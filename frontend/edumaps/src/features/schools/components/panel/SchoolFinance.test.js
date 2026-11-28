@@ -565,3 +565,35 @@ describe("SchoolFinance — a lista das escolas da folha por aluno (#625)", () =
   });
 });
 
+describe("SchoolFinance — o custo de levar à mediana (#628)", () => {
+  const L = [
+    { cod_inep: "1", escola: "E1", etapa: "outras", nivel: "Nível IV", matriculas: 100, por_aluno: 5000, prof_100: 8 },
+    { cod_inep: "2", escola: "E2", etapa: "outras", nivel: "Nível IV", matriculas: 200, por_aluno: 6000, prof_100: 9 },
+    { cod_inep: "3", escola: "E3", etapa: "outras", nivel: "Nível IV", matriculas: 100, por_aluno: 8000, prof_100: 12 },
+    { cod_inep: "4", escola: "E4", etapa: "outras", nivel: "Nível V", matriculas: 100, por_aluno: 7000, prof_100: 11 },
+  ];
+  const X = { ano_censo: 2025, meses: [1, 2, 3, 4, 5, 6], escolas: 4, sem_matricula: 0, secretaria: 0, lista: L,
+    grupos: [{ etapa: "outras", escolas: 4, mediana: 6500, menor: L[0], maior: L[2], niveis: [
+      { nivel: "Nível IV", escolas: 3, mediana: 6000, min: 5000, max: 8000, poucas: false },
+      { nivel: "Nível V", escolas: 1, mediana: 7000, min: 7000, max: 7000, poucas: true }] }] };
+  const props = { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X, salarioRede: { total: 5000 } } };
+
+  it("padrão: o nível mais baixo; o custo, os profissionais e as escolas marcadas", () => {
+    render(SchoolFinance, props);
+    expect(screen.getByTestId("reforco-texto")).toHaveTextContent(
+      "Levar à mediana da rede (R$ 6.500 por aluno) as 2 das 3 escolas de INSE nível IV que estão abaixo dela somaria cerca de R$ 250 mil por ano, o equivalente a cerca de 4 profissionais pelo salário típico do magistério da rede (R$ 5.000 por mês, 13 salários).");
+    expect(screen.getAllByTestId("marca-reforco")).toHaveLength(2);
+  });
+
+  it("trocar os níveis refaz a conta", async () => {
+    render(SchoolFinance, props);
+    const [iv, v] = screen.getAllByTestId("reforco-nivel");
+    await fireEvent.click(v);
+    expect(screen.getByTestId("reforco-texto")).toHaveTextContent("as 2 das 4 escolas de INSE nível IV ou V");
+    await fireEvent.click(iv);
+    expect(screen.getByTestId("reforco-texto")).toHaveTextContent("A escola de INSE nível V não está abaixo da mediana da rede (R$ 6.500 por aluno).");
+    await fireEvent.click(v);
+    expect(screen.getByTestId("reforco-texto")).toHaveTextContent("Escolha ao menos um nível.");
+  });
+});
+

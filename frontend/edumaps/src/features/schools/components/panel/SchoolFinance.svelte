@@ -342,7 +342,7 @@
   {#if ehRede}
     <FolhaFundeb {fundeb} {ano} />
     <!-- #619 (QG-02 da P5): a folha por aluno nas escolas, pela necessidade -->
-    <FolhaPorAluno {porAluno} {ano} />
+    <FolhaPorAluno {porAluno} {ano} salarioMensal={salarioRede?.total ?? null} />
   {/if}
 
   <!-- Folha completa (detalhes por competência) -->

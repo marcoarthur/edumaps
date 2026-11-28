@@ -58,6 +58,13 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   conferir as medianas: dá para filtrar pelo nível e pela etapa, ordenar
   por qualquer coluna e abrir o painel de cada escola no mesmo ano. A linha
   de fonte do painel cita também o Censo Escolar (as matrículas) e o INSE.
+  Em **Quanto custa levar as escolas à mediana da rede**, escolha a etapa e
+  os níveis de INSE (de início, o mais baixo com 3 escolas ou mais): a tela
+  diz quantas escolas ficam abaixo da mediana da rede, quanto somaria por
+  ano levar cada uma a ela ((mediana − folha por aluno) × matrículas) e o
+  equivalente em profissionais pelo salário típico do magistério, e marca
+  essas escolas na lista. É uma estimativa pela folha declarada, não o
+  custo real de contratar.
 - **Painel da rede municipal.** Quando a escola não tem folha própria no
   SIOPE, o painel é o de **toda a rede municipal**: a folha do município
   inteira no ano (as escolas, o total da Secretaria sem escola e escolas que

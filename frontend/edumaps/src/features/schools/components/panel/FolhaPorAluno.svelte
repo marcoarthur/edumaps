@@ -3,10 +3,23 @@
   // #619 (QG-02 da P5): a folha por aluno nas escolas da rede, pelo nível
   // socioeconômico (INSE) da escola, com as só de educação infantil à
   // parte. Responde "o recurso chegou às escolas que mais precisam?".
-  import { textoIntroPorAluno, textoComparaNiveis, linhaNivel, textoExtremos, textoForaPorAluno, textoIndisponivelPorAluno } from "../../utils/porAluno.js";
+  import { textoIntroPorAluno, textoComparaNiveis, linhaNivel, textoExtremos, textoForaPorAluno, textoIndisponivelPorAluno, niveisPadraoReforco, simulaReforco, textoReforco } from "../../utils/porAluno.js";
 
-  /** @type {{ porAluno: object|null, ano?: number|null }} */
-  let { porAluno = null, ano = null } = $props();
+  /** @type {{ porAluno: object|null, ano?: number|null, salarioMensal?: number|null }} */
+  let { porAluno = null, ano = null, salarioMensal = null } = $props();
+
+  // #628 (QN-01 da P2): quanto custa levar as escolas à mediana da rede
+  let etapaReforco = $state("outras");
+  let niveisReforco = $state(null);   // null = o padrão (o nível mais baixo com 3 escolas ou mais)
+  const niveisEscolhidos = $derived(niveisReforco ?? niveisPadraoReforco(porAluno, etapaReforco));
+  const niveisDaEtapa = $derived(((porAluno?.grupos ?? []).find((g) => g.etapa === etapaReforco)?.niveis ?? []).map((y) => y.nivel));
+  const sim = $derived(simulaReforco(porAluno, { etapa: etapaReforco, niveis: niveisEscolhidos, salarioMensal }));
+  const noReforco = $derived(new Set(sim?.escolas ?? []));
+  function alternaNivel(nv) {
+    const atual = new Set(niveisEscolhidos);
+    if (atual.has(nv)) atual.delete(nv); else atual.add(nv);
+    niveisReforco = [...atual].sort();
+  }
 
   // #625 (QV-02 da P6): a lista das escolas, ordenável e filtrável
   let filtroNivel = $state("");
@@ -54,6 +67,29 @@
       </div>
     {/each}
     {#if porAluno.lista?.length}
+      <div class="mb-3 rounded-md border border-blue-100 bg-blue-50/40 p-3" data-testid="reforco">
+        <p class="text-sm font-semibold text-gray-800">Quanto custa levar as escolas à mediana da rede</p>
+        <div class="flex flex-wrap gap-3 items-center mt-2 text-xs text-gray-700">
+          <label>Etapa
+            <select class="ml-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={etapaReforco}
+              onchange={() => (niveisReforco = null)} data-testid="reforco-etapa">
+              {#each (porAluno.grupos ?? []) as g (g.etapa)}<option value={g.etapa}>{g.etapa === "infantil" ? "Educação infantil" : "Fundamental e outras"}</option>{/each}
+            </select>
+          </label>
+          {#each niveisDaEtapa as nv (nv)}
+            <label class="inline-flex items-center gap-1">
+              <input type="checkbox" checked={niveisEscolhidos.includes(nv)} onchange={() => alternaNivel(nv)} data-testid="reforco-nivel" />
+              {nv === "sem INSE" ? "Sem INSE" : `INSE ${nv.replace(/^Nível/, "nível")}`}
+            </label>
+          {/each}
+        </div>
+        <p class="text-sm text-gray-800 mt-2" data-testid="reforco-texto">{textoReforco(sim, niveisEscolhidos, salarioMensal) || "Escolha ao menos um nível."}</p>
+        <p class="text-xs text-gray-500 mt-1">
+          A conta soma, escola a escola, (mediana − folha por aluno) × matrículas. É uma estimativa pela folha declarada,
+          não o custo real de contratar (encargos, vagas, concurso); a mediana muda com o reforço; não é a regra do VAAR.
+          As escolas da conta aparecem marcadas na lista abaixo.
+        </p>
+      </div>
       <details class="mb-3" data-testid="por-aluno-lista">
         <summary class="text-sm font-medium text-blue-700 cursor-pointer">Ver as {porAluno.lista.length} escolas, uma a uma</summary>
         <div class="flex flex-wrap gap-3 items-end mt-2 mb-2">
@@ -87,7 +123,7 @@
             <tbody>
               {#each linhas as e (e.cod_inep)}
                 <tr class="border-b border-gray-100" data-testid="linha-escola">
-                  <td class="py-1 pr-2"><a class="text-blue-700 underline" href={`/escola/financeiro?inep=${e.cod_inep}${ano ? `&ano=${ano}` : ""}`}>{e.escola ?? `Escola ${e.cod_inep}`}</a></td>
+                  <td class="py-1 pr-2"><a class="text-blue-700 underline" href={`/escola/financeiro?inep=${e.cod_inep}${ano ? `&ano=${ano}` : ""}`}>{e.escola ?? `Escola ${e.cod_inep}`}</a>{#if noReforco.has(e.cod_inep)}<span class="ml-1 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-1" data-testid="marca-reforco">no reforço</span>{/if}</td>
                   <td class="py-1 pr-2">{ETAPA_CURTA[e.etapa]}</td>
                   <td class="py-1 pr-2">{e.nivel ? e.nivel.replace(/^Nível /, "") : "—"}</td>
                   <td class="py-1 pr-2 text-right">{Number(e.matriculas).toLocaleString("pt-BR")}</td>
