@@ -21,6 +21,7 @@ subtest 'GET /api/cluster/regions: lista as 5 regiões' => sub {
   my $json = $tx->res->json;
   ok(ref($json) eq 'ARRAY', 'Resposta é um array');
   is scalar($json->@*), 5, '5 regiões do Brasil';
+  ok( !(grep { !defined $_->{co_regiao} } $json->@*), 'nenhuma região nula (escolas sem região no Censo ficam de fora)');
   ok(defined $json->[0]->{co_regiao}, 'co_regiao presente');
   ok(defined $json->[0]->{no_regiao}, 'no_regiao presente');
 };
