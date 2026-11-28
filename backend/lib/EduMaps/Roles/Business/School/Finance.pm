@@ -6,6 +6,7 @@ use DateTime::Format::Strptime;
 use Carp qw(croak);
 use EduMaps::BaseAnalise ();   # #557: meses incompletos da folha
 use Mojo::Collection ();
+use List::Util ();
 
 requires qw(schema default_columns);
 
@@ -649,9 +650,15 @@ sub financial_summary($self, $params) {
     ? EduMaps::BaseAnalise->salario_rede($dbh, "$siope->{cod_municipio}")->{"$siope->{cod_municipio}|$ano"}
     : undef);
 
+  # #557: os meses do ano em que a folha veio pela metade
+  my $incompletos = (defined $ano && $siope->{cod_municipio}
+    ? (EduMaps::BaseAnalise->meses_incompletos($dbh, "$siope->{cod_municipio}")->{"$siope->{cod_municipio}|$ano"} // [])
+    : []);
+
   # #611 (QE-02 da P2): a folha e o Fundeb, só no painel da rede.
   my $fundeb = $origem eq 'rede' && defined $ano
-    ? $self->_folha_fundeb($dbh, $siope->{cod_municipio}, $ano, $por_fonte, $salario_rede, scalar @{ $series // [] })
+    ? $self->_folha_fundeb($dbh, $siope->{cod_municipio}, $ano, $por_fonte, $salario_rede, scalar @{ $series // [] },
+        [ map { $_->{mes} } @$incompletos ])
     : undef;
 
   return {
@@ -716,9 +723,7 @@ sub financial_summary($self, $params) {
       : []),
     # #557 (QT-01 da P2): os meses do ano em que a folha do município veio
     # pela metade (vale para todas as escolas dele).
-    meses_incompletos => (defined $ano && $siope->{cod_municipio}
-      ? (EduMaps::BaseAnalise->meses_incompletos($dbh, "$siope->{cod_municipio}")->{"$siope->{cod_municipio}|$ano"} // [])
-      : []),
+    meses_incompletos => $incompletos,
     siope      => {
       habilitado     => $siope->{habilitado},
       cod_municipio  => $siope->{cod_municipio},
@@ -738,7 +743,11 @@ sub financial_summary($self, $params) {
 # - Ano sem DCA: só a adequação, medida contra a receita do último ano com
 #   DCA (referencia = 1, o texto diz o ano).
 # Não é a verificação legal (despesa liquidada, base da lei sem o VAAR).
-sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses) {
+# #618 (QG-01 da P5): com mês que veio pela metade, a parte da tela fica
+# abaixo da real. Estimativa: cada mês incompleto vale um mês típico da
+# parcela de 70% (a mediana dos meses completos, sem dezembro, que tem o
+# 13º). Cuiabá 2025: setembro e outubro; 77,8% na tela, ~83% estimado.
+sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, $incompletos = []) {
   return undef unless $cod6;
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano);
     SELECT exercicio::int AS ano, SUM(valor)::float AS receita,
@@ -762,6 +771,26 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses) 
   my $mesmo = $r->{ano} == $ano;
   my $pago  = $mesmo && $por_fonte ? $por_fonte->{fundeb_70} : undef;
   my $pct   = sub ($v) { defined $v ? 0 + sprintf('%.1f', 100 * $v / $r->{receita}) : undef };
+
+  my ($pago_est, @inc);
+  if ($mesmo && defined $pago && @$incompletos) {
+    my %inc = map { $_ => 1 } @$incompletos;
+    my $mes = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano);
+      SELECT CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
+               WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
+               WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END AS m,
+             COALESCE(SUM(salario_fundeb_max), 0)::float AS v
+        FROM clean.remuneracao_municipal
+       WHERE cod_municipio::text = ? AND ano = ?
+       GROUP BY 1
+      SQL
+    my @tipicos = sort { $a <=> $b } map { $_->{v} } grep { defined $_->{m} && !$inc{ $_->{m} } && $_->{m} != 12 } @$mes;
+    if (@tipicos) {
+      my $md = @tipicos % 2 ? $tipicos[$#tipicos / 2] : ($tipicos[@tipicos / 2 - 1] + $tipicos[@tipicos / 2]) / 2;
+      @inc = sort { $a <=> $b } grep { $inc{$_} } map { $_->{m} } grep { defined $_->{m} } @$mes;
+      $pago_est = $pago + List::Util::sum0(map { my $m = $_; my ($x) = grep { ($_->{m} // 0) == $m } @$mes; $md > $x->{v} ? $md - $x->{v} : 0 } @inc);
+    }
+  }
   return {
     ano_receita    => $r->{ano},
     referencia     => $mesmo ? 0 : 1,
@@ -775,6 +804,10 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses) 
     custo_piso_ano => $custo,
     parte_custo_piso => ($custo ? $pct->($custo) : undef),
     parte_70_com_piso => (defined $pago && $custo ? $pct->($pago + $custo) : undef),
+    # #618: os meses pela metade e a parte estimada com eles num mês típico
+    meses_incompletos => \@inc,
+    pago_70_estimado  => (defined $pago_est ? 0 + sprintf('%.2f', $pago_est) : undef),
+    parte_70_estimada => $pct->($pago_est),
   };
 }
 
