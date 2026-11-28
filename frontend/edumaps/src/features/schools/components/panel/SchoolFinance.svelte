@@ -8,6 +8,7 @@
   import FolhaFundeb from "./FolhaFundeb.svelte";   // #611
   import FolhaPorAluno from "./FolhaPorAluno.svelte";   // #619
   import FolhaPorAlunoEscola from "./FolhaPorAlunoEscola.svelte";   // #622
+  import FolhaIdeb from "./FolhaIdeb.svelte";   // #627
   import { urlPisoPagina } from "../../api/pisoApi.js";   // #601
   import { textoMotivoRede, textoPartesRede, textoDeclaracaoRede } from "../../utils/redeFolha.js";   // #610, #614
   import { listaMeses, faixasMeses, textoSalarioRede, textoPisoRede, textoQuebraAno, textoSalarioEscola, dataBR } from "@/features/fontes/utils.js";
@@ -343,6 +344,8 @@
     <FolhaFundeb {fundeb} {ano} />
     <!-- #619 (QG-02 da P5): a folha por aluno nas escolas, pela necessidade -->
     <FolhaPorAluno {porAluno} {ano} salarioMensal={salarioRede?.total ?? null} />
+    <!-- #627 (QR-01 da P4): a folha por aluno e o IDEB -->
+    <FolhaIdeb ideb={porAluno?.ideb ?? null} {ano} />
   {/if}
 
   <!-- Folha completa (detalhes por competência) -->

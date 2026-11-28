@@ -45,6 +45,9 @@ Gestores escolares, gestão pública, pesquisadores e investidores.
 - Sistema pode **simular o custo de levar as escolas mais vulneráveis à
   folha por aluno típica da rede**, por etapa e nível socioeconômico, com
   as escolas da conta marcadas e o equivalente em profissionais.
+- Sistema pode **mostrar a associação entre a folha por aluno e o IDEB** das
+  escolas da rede, por etapa, com o nível socioeconômico, a correlação, as
+  metades e os avisos de causa e de poucas escolas.
 - Sistema pode **abrir o painel financeiro da rede municipal pelo
   município**, a partir do perfil da rede e do painel de cada escola da rede,
   sem depender de uma escola fora da folha, com o ano no endereço para o

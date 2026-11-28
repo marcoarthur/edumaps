@@ -174,3 +174,42 @@ export function textoReforco(sim, niveis, salarioMensal) {
     + `somaria cerca de ${brlAprox(sim.custo)} por ano${prof}.`;
 }
 
+
+// ---------------------------------------------------------------------------
+// #627 (QR-01 da P4): a folha por aluno e o IDEB
+// ---------------------------------------------------------------------------
+
+/** "fraca", "moderada"… pelo |r| (convenção usual), com o sinal. */
+export function forcaCorrelacao(r) {
+  if (r == null) return "";
+  const a = Math.abs(Number(r));
+  const f = a < 0.2 ? "quase nula" : a < 0.4 ? "fraca" : a < 0.6 ? "moderada" : "forte";
+  return a < 0.2 ? f : `${f}, ${Number(r) > 0 ? "positiva" : "negativa"}`;
+}
+
+/**
+ * "Anos iniciais (IDEB 2023, 73 escolas): correlação de 0,11, quase nula.
+ * IDEB médio de 5,34 na metade com menos folha por aluno e de 5,59 na com mais."
+ */
+export function textoFolhaIdeb(g) {
+  if (!g) return "";
+  const dec = (v, k = 2) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: k, maximumFractionDigits: k });
+  const cab = `${g.rotulo.charAt(0).toUpperCase()}${g.rotulo.slice(1)} (IDEB ${g.ano_ideb}, ${n(g.escolas)} ${g.escolas === 1 ? "escola" : "escolas"})`;
+  if (g.correlacao == null) return `${cab}: escolas de menos para a conta.`;
+  const metades = g.ideb_metade_menor != null && g.ideb_metade_maior != null
+    ? ` IDEB médio de ${dec(g.ideb_metade_menor)} na metade com menos folha por aluno e de ${dec(g.ideb_metade_maior)} na com mais.` : "";
+  const poucas = g.escolas < 30 ? " Poucas escolas: não dá para concluir." : "";
+  return `${cab}: correlação de ${dec(g.correlacao)}, ${forcaCorrelacao(g.correlacao)}.${metades}${poucas}`;
+}
+
+// A rampa ordinal do nível socioeconômico (azul, do mais claro ao mais escuro;
+// validada com o validate_palette --ordinal no fundo claro): os níveis presentes
+// ocupam as posições em ordem; "sem INSE" em cinza.
+const RAMPA_INSE = ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b"];
+export const COR_SEM_INSE = "#898781";
+export function coresInse(niveis) {
+  const ord = [...new Set(niveis.filter((v) => v && v !== "sem INSE"))].sort();
+  const passo = ord.length <= 1 ? [1] : ord.length === 2 ? [0, 3] : ord.length === 3 ? [0, 2, 3] : [0, 1, 2, 3];
+  const m = new Map(ord.map((v, i) => [v, RAMPA_INSE[passo[Math.min(i, passo.length - 1)]] ?? RAMPA_INSE[3]]));
+  return (nv) => (nv && m.has(nv) ? m.get(nv) : COR_SEM_INSE);
+}
