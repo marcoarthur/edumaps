@@ -97,7 +97,7 @@
       series={data.series ?? []} categorias={data.categorias ?? []} porFonte={data.por_fonte ?? null}
       mesesIncompletos={data.meses_incompletos ?? []} salarioRede={data.salario_rede ?? null}
       cargaFolha={data.carga_folha ?? null} totalProfissionais={data.total_profissionais ?? 0}
-      origem="rede" rede={data.rede ?? null} fundeb={data.fundeb ?? null} ano={data.ano ?? null} periodo={data.periodo ?? null} />
+      origem="rede" rede={data.rede ?? null} fundeb={data.fundeb ?? null} porAluno={data.folha_por_aluno ?? null} ano={data.ano ?? null} periodo={data.periodo ?? null} />
   {/if}
   <FonteDado tela="financeiro" class="pt-2" />
 </div>

@@ -34,6 +34,10 @@ Gestores escolares, gestão pública, pesquisadores e investidores.
   (não como se fosse da unidade), dizendo por quê conforme o ano e de onde
   vem o total, com a folha detalhada da rede inteira no mês e onde cada
   pagamento foi declarado.
+- Sistema pode **mostrar a folha por aluno nas escolas da rede** pelo nível
+  socioeconômico das escolas, com as de educação infantil à parte, os
+  extremos e o que fica de fora, para responder se o recurso chegou às
+  escolas que mais precisam.
 - Sistema pode **abrir o painel financeiro da rede municipal pelo
   município**, a partir do perfil da rede e do painel de cada escola da rede,
   sem depender de uma escola fora da folha, com o ano no endereço para o

@@ -6,6 +6,7 @@
   import Icon from "../icons/Icon.svelte";
   import FolhaPorFonte from "./FolhaPorFonte.svelte";
   import FolhaFundeb from "./FolhaFundeb.svelte";   // #611
+  import FolhaPorAluno from "./FolhaPorAluno.svelte";   // #619
   import { urlPisoPagina } from "../../api/pisoApi.js";   // #601
   import { textoMotivoRede, textoPartesRede, textoDeclaracaoRede } from "../../utils/redeFolha.js";   // #610, #614
   import { listaMeses, faixasMeses, textoSalarioRede, textoPisoRede, textoQuebraAno, textoSalarioEscola, dataBR } from "@/features/fontes/utils.js";
@@ -40,7 +41,7 @@
    */
 
   /** @type {Props} */
-  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null } = $props();
+  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null } = $props();
 
   // #491 (RJ-02): o rótulo diz o ano e os meses ("em 2025 (jan a dez)").
   const noAno = $derived(ano ? ` em ${ano}${periodo ? ` (${periodoTexto(periodo)})` : ""}` : " (período)");
@@ -334,6 +335,8 @@
   <!-- #611 (QE-02 da P2): a folha e a receita do Fundeb -->
   {#if ehRede}
     <FolhaFundeb {fundeb} {ano} />
+    <!-- #619 (QG-02 da P5): a folha por aluno nas escolas, pela necessidade -->
+    <FolhaPorAluno {porAluno} {ano} />
   {/if}
 
   <!-- Folha completa (detalhes por competência) -->
