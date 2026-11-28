@@ -342,7 +342,9 @@ sub limpar_execucoes_vencidas($self) {
 
 sub regions($self) {
   my $rs = $self->dbic;
-  return $rs->search_rs(undef, {
+  # Escola sem região no Censo (ex.: as de teste) não vira uma "região" nula
+  # na lista; com a suíte em paralelo, o teste de 5 regiões falhava às vezes.
+  return $rs->search_rs({ co_regiao => { '!=' => undef } }, {
     select   => [ 'co_regiao', 'no_regiao' ],
     as       => [ 'co_regiao', 'no_regiao' ],
     distinct => 1,
@@ -352,7 +354,8 @@ sub regions($self) {
 
 sub ufs($self, $params = {}) {
   my $rs = $self->dbic;
-  my $search = $params->{codigo_regiao} ? { co_regiao => $params->{codigo_regiao} } : undef;
+  my $search = { co_uf => { '!=' => undef },
+                 ($params->{codigo_regiao} ? (co_regiao => $params->{codigo_regiao}) : ()) };
   return $rs->search_rs($search, {
     select   => [ 'co_uf', 'sg_uf', 'no_uf' ],
     as       => [ 'co_uf', 'sg_uf', 'no_uf' ],
