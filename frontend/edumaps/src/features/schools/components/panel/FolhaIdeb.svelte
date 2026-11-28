@@ -35,7 +35,7 @@
     <h2 class="text-base font-bold text-gray-900 mb-1">{titulo}</h2>
     <p class="text-xs text-gray-500 mb-3">
       Cada ponto é uma escola da rede (sem as só de educação infantil): a folha por aluno{ano ? ` de ${ano}` : ""} e o
-      IDEB do último ano da escola. A cor é o nível socioeconômico (INSE); clique num ponto para abrir o painel da escola.
+      IDEB da edição mais recente da etapa (escolas sem nota nessa edição ficam de fora). A cor é o nível socioeconômico (INSE); clique num ponto para abrir o painel da escola.
     </p>
     <ul class="flex flex-wrap gap-3 text-xs text-gray-700 mb-2" data-testid="legenda-inse">
       {#each legenda as nv (nv)}

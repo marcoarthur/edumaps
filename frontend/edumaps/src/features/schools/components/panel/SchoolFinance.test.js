@@ -659,7 +659,7 @@ describe("SchoolFinance — o IDEB da escola contra o das parecidas (#631)", () 
 
   it("sem IDEB: diz por quê e não mostra o gráfico; ensino médio no singular", () => {
     const { unmount } = render(SchoolFinance, props({ ...E, ideb: [] }));
-    expect(screen.getByTestId("ideb-escola-sem")).toHaveTextContent("A escola não tem IDEB (sem SAEB)");
+    expect(screen.getByTestId("ideb-escola-sem")).toHaveTextContent("A escola não tem IDEB na edição mais recente");
     expect(screen.queryByTestId("folha-ideb")).toBeNull();
     unmount();
     render(SchoolFinance, props({ ...E, nivel: null, ideb: [{ ...E.ideb[0], etapa: "ensino_medio", rotulo: "ensino médio", ideb_escola: 5.6, escolas_nivel: null, mediana_nivel: null }] }));

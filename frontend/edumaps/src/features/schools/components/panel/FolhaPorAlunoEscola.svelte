@@ -25,7 +25,7 @@
       <p class="text-sm text-gray-700 mt-1" data-testid="ideb-escola-{i.etapa}">{textoIdebEscola(i, x.nivel)}</p>
     {/each}
     {#if !(x.ideb ?? []).length && x.etapa === "outras"}
-      <p class="text-xs text-gray-500 mt-1" data-testid="ideb-escola-sem">A escola não tem IDEB (sem SAEB): o resultado não entra na comparação.</p>
+      <p class="text-xs text-gray-500 mt-1" data-testid="ideb-escola-sem">A escola não tem IDEB na edição mais recente (sem SAEB ou sem nota divulgada): o resultado não entra na comparação.</p>
     {/if}
     <p class="text-xs text-gray-500 mt-2">
       A mesma conta do painel da rede: os meses declarados por escola e completos, levados a 12 meses, divididos

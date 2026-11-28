@@ -70,7 +70,7 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   custo real de contratar.
 - **A folha por aluno e o IDEB (painel da rede).** Um gráfico por etapa do
   IDEB (anos iniciais, anos finais, ensino médio): cada ponto é uma escola,
-  com a folha por aluno e o IDEB do último ano publicado, na cor do nível
+  com a folha por aluno e o IDEB da edição mais recente, na cor do nível
   socioeconômico. A frase de cima dá a correlação (quase nula, fraca,
   moderada ou forte) e o IDEB médio na metade com menos e na com mais folha
   por aluno; com menos de 30 escolas, avisa que não dá para concluir. Cada
