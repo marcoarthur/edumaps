@@ -162,8 +162,27 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A porta do painel da rede (2026-11-27, **adotaria, em piloto**): QF-01
   (o painel da rede só abre por uma escola fora da folha) → #614, entregue (#616); QF-02 (o
   link não guarda o ano) → #615, entregue (#617).
+- O reforço das escolas mais vulneráveis (2026-11-28, **adotaria, em
+  piloto**, modo autônomo): QN-01 (o custo de levar à mediana da rede) → #628.
 
 ## Entradas
+
+### 2026-11-28 — O reforço das escolas mais vulneráveis (décima rodada, modo autônomo)
+
+**Material:** o painel da rede de Cuiabá (2025) com a folha por aluno e a
+lista das escolas. Consolidação em
+[`avaliacoes/2026-11-28-p2-reforco-escolas.md`](avaliacoes/2026-11-28-p2-reforco-escolas.md).
+
+**O que tentou:** levar ao prefeito quais escolas reforçar e quanto
+custaria levá-las à folha por aluno típica da rede.
+
+**O que funciona para ele:** o diagnóstico por INSE e a lista filtrável.
+
+**Barreiras:**
+- QN-01 (atrapalha): o custo do reforço só sai de planilha (cerca de
+  R$ 9,0 mi por ano para as 14 escolas de INSE IV abaixo da mediana).
+
+**Veredito:** **adotaria, em piloto numa rede** (mantido).
 
 ### 2026-11-27 — A porta do painel da rede (nona rodada)
 
