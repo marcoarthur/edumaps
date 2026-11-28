@@ -33,6 +33,14 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   escolhido fica no endereço: o link enviado ao conselho abre no mesmo ano
   (um ano sem folha abre o mais recente, com um aviso). O aviso do topo diz como o município declarou a folha
   naquele ano (por escola, em parte dos meses ou só no total da Secretaria).
+- **A folha por aluno desta escola (painel da escola).** No painel de uma
+  escola da rede municipal, nos anos declarados por escola, o bloco **A
+  folha por aluno desta escola e a da rede** diz quanto a folha da escola
+  deu por aluno, a posição dela entre as escolas da mesma etapa ("a menor
+  das 81") e a diferença para a mediana delas; quando a escola tem INSE, a
+  mediana das escolas do mesmo nível; e os profissionais da folha por 100
+  alunos contra os da rede, que costumam explicar boa parte da diferença. É
+  a mesma conta do painel da rede.
 - **A folha por aluno nas escolas da rede (painel da rede).** Nos anos em
   que o município declarou a folha por escola, o bloco **A folha por aluno
   nas escolas da rede** divide a folha de cada escola pelas matrículas do
