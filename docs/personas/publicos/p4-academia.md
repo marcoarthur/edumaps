@@ -245,10 +245,30 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   tirá-los da conta) → #561, entregue (#562).
   Trigésima nona rodada (2026-11-24, **adotaria**, modo autônomo): QF-01
   (o aviso de anos diferentes não fala da folha) → #583, entregue (#584).
+  Quadragésima rodada (2026-11-28, **adotaria**, modo autônomo): QR-01 (a
+  folha por aluno e o IDEB sem tela que os cruze) → #627.
 - Voltar a checar quando houver mais de um Censo carregado (séries) ou base
   nacional (assinatura).
 
 ## Entradas
+
+### 2026-11-28 — A folha por aluno e o IDEB (quadragésima rodada, modo autônomo)
+
+**Material:** o painel da rede de Cuiabá (2025) com a folha por aluno e a
+lista das escolas, o painel de uma escola com o IDEB e `/fontes`.
+Consolidação em [`avaliacoes/2026-11-28-p4-folha-e-ideb.md`](avaliacoes/2026-11-28-p4-folha-e-ideb.md).
+
+**O que tentou:** saber se as escolas com mais folha por aluno têm IDEB
+maior, controlando pelo nível socioeconômico.
+
+**O que funciona para ela:** a folha por aluno com método, fonte e lista;
+o IDEB por escola.
+
+**Barreiras:**
+- QR-01 (atrapalha): nenhuma tela cruza a folha por aluno com o IDEB
+  (fora da tela: r = 0,11 nos anos iniciais, 0,45 nos finais).
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-11-24 — Salário do professor e IDEB (trigésima nona rodada)
 
