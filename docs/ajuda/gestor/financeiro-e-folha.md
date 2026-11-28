@@ -33,6 +33,18 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   escolhido fica no endereço: o link enviado ao conselho abre no mesmo ano
   (um ano sem folha abre o mais recente, com um aviso). O aviso do topo diz como o município declarou a folha
   naquele ano (por escola, em parte dos meses ou só no total da Secretaria).
+- **A folha por aluno nas escolas da rede (painel da rede).** Nos anos em
+  que o município declarou a folha por escola, o bloco **A folha por aluno
+  nas escolas da rede** divide a folha de cada escola pelas matrículas do
+  Censo (só os meses declarados por escola e completos, levados a 12 meses)
+  e mostra a mediana por nível socioeconômico (INSE) das escolas, com as
+  escolas nos extremos. A frase do topo compara o nível mais baixo com o
+  mais alto: responde se o recurso chegou às escolas que mais precisam. As
+  escolas só de educação infantil ficam à parte (creche custa mais por
+  aluno), e um nível com menos de 3 escolas é marcado como leitura frágil.
+  Ficam de fora a folha da Secretaria sem escola e os meses incompletos; com
+  menos de 6 meses por escola no ano, a conta não é feita, e o painel diz
+  por quê. Não é a avaliação legal da equidade (VAAR).
 - **Painel da rede municipal.** Quando a escola não tem folha própria no
   SIOPE, o painel é o de **toda a rede municipal**: a folha do município
   inteira no ano (as escolas, o total da Secretaria sem escola e escolas que

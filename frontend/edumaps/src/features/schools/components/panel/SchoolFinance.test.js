@@ -428,3 +428,66 @@ describe("SchoolFinance — a parte do Fundeb com meses pela metade (#618)", () 
   });
 });
 
+describe("SchoolFinance — a folha por aluno nas escolas (#619)", () => {
+  const X = { ano_censo: 2025, meses: [1, 2, 3, 4, 5, 6, 7, 8, 11, 12], escolas: 167, sem_matricula: 2, secretaria: 16554918.12,
+    grupos: [
+      { etapa: "outras", escolas: 81, mediana: 6922,
+        menor: { cod_inep: "1", escola: "EMEB A", nivel: null, por_aluno: 4002 },
+        maior: { cod_inep: "2", escola: "EMEB B", nivel: "Nível V", por_aluno: 11058 },
+        niveis: [
+          { nivel: "Nível IV", escolas: 25, mediana: 6523, min: 4552, max: 10478, poucas: false },
+          { nivel: "Nível V", escolas: 26, mediana: 7381, min: 5838, max: 11058, poucas: false },
+          { nivel: "Nível VI", escolas: 1, mediana: 8072, min: 8072, max: 8072, poucas: true },
+          { nivel: "sem INSE", escolas: 29, mediana: 6633, min: 4002, max: 9271, poucas: false },
+        ] },
+      { etapa: "infantil", escolas: 86, mediana: 17353,
+        menor: { cod_inep: "3", escola: "EMEB C", nivel: null, por_aluno: 5906 },
+        maior: { cod_inep: "4", escola: "CEIC D", nivel: null, por_aluno: 26011 },
+        niveis: [{ nivel: "sem INSE", escolas: 86, mediana: 17353, min: 5906, max: 26011, poucas: false }] },
+    ] };
+  const props = (porAluno, extra = {}) => ({ props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno, ...extra } });
+
+  it("compara o nível mais baixo com o mais alto (com 3 escolas ou mais)", () => {
+    render(SchoolFinance, props(X));
+    expect(screen.getByTestId("por-aluno-compara")).toHaveTextContent(
+      "Nas escolas de nível socioeconômico mais baixo (INSE nível IV, 25 escolas), a mediana é de R$ 6.523 por aluno; nas de INSE nível V (26 escolas), R$ 7.381: as mais vulneráveis recebem menos por aluno.");
+    expect(screen.getByText(/Em 2025, a folha de cada escola dividida pelas matrículas do Censo 2025/)).toBeInTheDocument();
+  });
+
+  it("as linhas por nível, as poucas escolas, os extremos e a creche à parte", () => {
+    render(SchoolFinance, props(X));
+    const out = screen.getByTestId("por-aluno-outras");
+    expect(out).toHaveTextContent("INSE nível IV · 25 escolas · mediana R$ 6.523 por aluno (de R$ 4.552 a R$ 10.478)");
+    expect(out).toHaveTextContent("INSE nível VI · 1 escola · mediana R$ 8.072 por aluno · poucas escolas: leitura frágil");
+    expect(out).toHaveTextContent("Menor folha por aluno: EMEB A (R$ 4.002, sem INSE); maior: EMEB B (R$ 11.058, INSE nível V).");
+    expect(screen.getByTestId("por-aluno-infantil")).toHaveTextContent("Escolas só de educação infantil (creche e pré-escola): 86 escolas");
+    expect(screen.getByTestId("por-aluno-fora")).toHaveTextContent(
+      "Ficam de fora: R$ 16,6 mi da folha no total da Secretaria (sem escola), 2 escolas com folha e sem matrícula no Censo e os meses incompletos ou declarados só na Secretaria.");
+    expect(screen.getByTestId("por-aluno-aviso")).toHaveTextContent("não é a avaliação legal da equidade (VAAR)");
+  });
+
+  it("níveis parecidos: praticamente a mesma; um nível só: sem comparação", () => {
+    const parecido = structuredClone(X);
+    parecido.grupos[0].niveis[1].mediana = 6600;
+    const { unmount } = render(SchoolFinance, props(parecido));
+    expect(screen.getByTestId("por-aluno-compara")).toHaveTextContent("a folha por aluno é praticamente a mesma");
+    unmount();
+    const um = structuredClone(X);
+    um.grupos[0].niveis = um.grupos[0].niveis.filter((y) => y.nivel !== "Nível V");
+    render(SchoolFinance, props(um));
+    expect(screen.queryByTestId("por-aluno-compara")).toBeNull();
+  });
+
+  it("ano com poucos meses por escola: diz por que não calcula", () => {
+    render(SchoolFinance, props({ indisponivel: "poucos_meses_por_escola", meses: 2, minimo: 6 }, { ano: 2026 }));
+    expect(screen.getByTestId("por-aluno-indisponivel")).toHaveTextContent(
+      "Em 2026, a folha por escola tem só 2 meses completos: a folha por aluno nas escolas não é calculada (são precisos 6).");
+    expect(screen.queryByTestId("folha-por-aluno")).toBeNull();
+  });
+
+  it("fora do painel da rede, sem o bloco", () => {
+    render(SchoolFinance, props(X, { origem: "escola" }));
+    expect(screen.queryByTestId("folha-por-aluno")).toBeNull();
+  });
+});
+
