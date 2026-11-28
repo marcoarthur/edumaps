@@ -91,8 +91,9 @@ apresenta o mesmo painel ao conselho.
 
 ## Encaminhamento
 
-Propostas duas issues (só com a aprovação do developer): QG-01 primeiro
-(o número que vai à ata está errado sem aviso; correção pequena no bloco
-existente), depois QG-02 (um bloco novo no painel da rede).
+Duas issues, abertas com a aprovação do developer: QG-01 → #618 e QG-02 →
+#619. QG-01 primeiro (o número que vai à ata está errado sem aviso;
+correção pequena no bloco existente), depois QG-02 (um bloco novo no
+painel da rede).
 
 ## Andamento

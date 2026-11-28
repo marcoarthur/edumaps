@@ -150,7 +150,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O painel da rede de Cuiabá no conselho do Fundeb (2026-11-27, **não
   adotaria**, registro; mais perto): QG-01 (a parte do Fundeb ignora os
   meses pela metade) e QG-02 (a folha por aluno entre as escolas, pela
-  necessidade, sem resposta na tela), a abrir com aprovação.
+  necessidade, sem resposta na tela) → #618 e #619.
 
 ## Entradas
 
