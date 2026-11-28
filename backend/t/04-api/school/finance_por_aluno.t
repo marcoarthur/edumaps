@@ -47,6 +47,10 @@ $dbh->do('INSERT INTO clean.inse (nu_ano_saeb, id_escola, inse_classificacao) VA
 # #627: o IDEB dos anos iniciais das três escolas de fundamental
 $dbh->do(q{INSERT INTO clean.ideb_notas_escolas (id_escola, ano, etapa, ideb_observado) VALUES (?, 2023, 'fundamental_i', ?)}, {}, $_->[0], $_->[1])
   for [$INEP[0], 4.0], [$INEP[1], 5.0], [$INEP[2], 6.0];
+# #631: um IDEB antigo de anos finais (2005) não entra: a edição mais recente da etapa é a única
+$dbh->do(q{INSERT INTO clean.ideb_notas_escolas (id_escola, ano, etapa, ideb_observado) VALUES (?, 2005, 'fundamental_ii', 2.8)}, {}, $INEP[0]);
+$dbh->do(q{INSERT INTO clean.ideb_notas_escolas (id_escola, ano, etapa, ideb_observado) VALUES (?, 2023, 'fundamental_ii', ?)}, {}, $_->[0], $_->[1])
+  for [$INEP[1], 4.0], [$INEP[2], 4.5], [$INEP[0], undef];
 
 my $f = $dbh->prepare('INSERT INTO clean.remuneracao_municipal
    (ano, mes, nome_profissional, cpf, cod_inep, escola, cod_municipio, rede, categoria, tipo, salario_total,
@@ -85,17 +89,24 @@ subtest '#622: a folha por aluno da escola contra a rede' => sub {
   is [ @$x{qw(etapa nivel matriculas por_aluno escolas_etapa posicao mediana_etapa escolas_nivel mediana_nivel prof_100 prof_100_mediana)} ],
      ['outras', 'Nível IV', 100, 120, 3, 1, 240, undef, undef, 1, 1],
      'R$ 120 por aluno, a menor de 3 (mediana 240); o nível com 2 escolas não compara';
+  # #631 (P1-FA-02): o IDEB da escola contra o da rede (o nível IV tem só 2 escolas: sem mediana do nível)
+  is [ map { [ @$_{qw(etapa ano ideb_escola escolas_nivel mediana_nivel escolas mediana_rede)}, scalar @{ $_->{grupo}{pontos} } ] } @{ $x->{ideb} } ],
+     [['fundamental_i', 2023, 4, undef, undef, 3, 5, 3]], 'IDEB 4,0 contra a mediana 5,0 da rede, com o grupo para o gráfico';
   my $c = $t->get_ok("/api/school/$INEP[2]/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola};
   is [ @$c{qw(posicao escolas_etapa)} ], [3, 3], 'a maior das 3';
   my $d = $t->get_ok("/api/school/$INEP[3]/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola};
   is [ @$d{qw(etapa posicao escolas_etapa por_aluno)} ], ['infantil', 1, 1, 720], 'a creche comparada só com a educação infantil';
+  is $d->{ideb}, [], 'a creche, sem IDEB';
   is $t->get_ok("/api/school/$SEM/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola}, undef,
      'a escola sem folha própria (painel da rede) não tem o bloco da escola';
 };
 
 subtest '#627: a folha por aluno e o IDEB' => sub {
   my $x = $t->get_ok("/api/city/$CO_MUN/finance?ano=2025")->status_is(200)->tx->res->json->{folha_por_aluno}{ideb};
-  is scalar(@$x), 1, 'só os anos iniciais têm IDEB';
+  is [ map { $_->{etapa} } @$x ], ['fundamental_i', 'fundamental_ii'], 'as duas etapas';
+  is [ map { [ $_->{escola}, $_->{ano} ] } @{ $x->[1]{pontos} } ], [['Escola B', 2023], ['Escola C', 2023]],
+     '#631: nos anos finais, só a edição de 2023; o IDEB de 2005 da Escola A fica de fora';
+  is $x->[1]{sem_ideb}, 1, 'e a Escola A conta como sem IDEB';
   my $i = $x->[0];
   is [ @$i{qw(etapa rotulo ano_ideb escolas sem_ideb correlacao ideb_metade_menor ideb_metade_maior)} ],
      ['fundamental_i', 'anos iniciais', 2023, 3, 0, 1, 4, 5.5], 'r = 1; metade com menos 4,0, com mais 5,5; a creche fora';
