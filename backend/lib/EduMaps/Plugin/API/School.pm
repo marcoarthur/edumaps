@@ -17,6 +17,8 @@ sub register ($self, $app, @args) {
   $api->get('/:cod_inep/ivet' => $check)->to('school#ivet')->name('school_ivet');
 
   $api->get('/:cod_inep/isocrona' => $check)->to('school#isocrona')->name('school_isocrona');
+  # #429 (AN-10 da P3): o mercado em volta da escola, público
+  $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
 
   $api->get('/:cod_inep/evolution' => $check)->to('school#evolution')->name('school_evolution');
 

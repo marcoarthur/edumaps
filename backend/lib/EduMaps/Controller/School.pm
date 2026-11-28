@@ -114,6 +114,18 @@ sub ivet($self) {
 # frontend (h3-js) — o backend não tem H3. Escola fora da cobertura
 # (nunca extraída) -> 404; tempo inválido -> 400. populacao NULL = sem
 # dado de população na célula (#154), nunca 0.
+# #429 (AN-10 da P3): "quantas crianças em idade escolar há em volta da
+# unidade, e quem as atende?". Público. raio = 500, 1000 (padrão) ou 2000 m.
+sub mercado($self) {
+  my $raio = $self->param('raio') // 1000;
+  return $self->render(json => { error => 'Parâmetro raio deve ser 500, 1000 ou 2000' }, status => 400)
+    unless $raio =~ /^(500|1000|2000)$/;
+  my $r = $self->instantiate_model(model => 'Mercado')->em_volta($self->param('cod_inep'), 0 + $raio);
+  return $self->render(json => { error => 'Escola não encontrada no Censo Escolar' }, status => 404)
+    if ($r->{erro} // '') eq 'escola_inexistente';
+  $self->render(json => $r);
+}
+
 sub isocrona($self) {
   my $co = $self->param('cod_inep');
 

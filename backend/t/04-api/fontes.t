@@ -19,7 +19,7 @@ subtest 'GET /api/fontes: catálogo público' => sub {
   my $tx = $t->get_ok('/api/fontes')->status_is(200)
     ->header_like('Cache-Control' => qr/max-age=600/)->tx;
   my $r = $tx->res->json;
-  is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade indices_edumaps ivet_edumaps)], 'bases e ordem';
+  is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade ibge_setores indices_edumaps ivet_edumaps)], 'bases e ordem';
 
   my ($censo) = grep { $_->{id} eq 'censo' } @$r;
   my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo)::text FROM clean.censo_escolas');
@@ -29,6 +29,9 @@ subtest 'GET /api/fontes: catálogo público' => sub {
   # #624 (QV-01 da P6): a folha por aluno do painel financeiro usa o Censo e o INSE
   my @fin = map { $_->{id} } grep { grep { $_ eq 'financeiro' } @{ $_->{telas} } } @$r;
   is [ sort @fin ], [qw(censo inse siconfi_fundeb siope)], 'o painel financeiro cita a folha, a receita, o Censo e o INSE';
+  # #429: o mercado em volta da escola cita o Censo Escolar e os setores do Censo 2022
+  my @merc = map { $_->{id} } grep { grep { $_ eq 'mercado' } @{ $_->{telas} } } @$r;
+  is [ sort @merc ], [qw(censo ibge_setores)], 'o mercado cita o Censo Escolar e os setores';
 
   my $corpo = $tx->res->body;
   unlike $corpo, qr{/srv/|/tmp/|/data/|"caminho"|"notes"|Loader}, 'nenhum caminho ou nota interna';

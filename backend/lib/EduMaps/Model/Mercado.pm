@@ -1,0 +1,148 @@
+package EduMaps::Model::Mercado;
+use Mojo::Base 'EduMaps::Model::Base', -signatures;
+use utf8;
+
+=head1 NAME
+
+EduMaps::Model::Mercado - o mercado em volta da escola (#429, AN-10 da P3)
+
+=head1 DESCRIPTION
+
+"Quantas crianças em idade escolar há em volta da unidade, e quem as
+atende?" Leitura pública, por raio (500 m, 1 km ou 2 km, os da camada
+C<influencia-v1>), calculada na hora:
+
+=over
+
+=item * a demanda: os setores do Censo 2022 que tocam o raio, cada um
+ponderado pela parte da área dele dentro do raio (a mesma arealização da
+C<escola_entorno_socioeconomico>); crianças por faixa de idade, população e
+renda do responsável. Setor com a célula suprimida pelo IBGE fica sem idade
+e é contado à parte (#154: ausência não é zero);
+
+=item * a oferta: as escolas em funcionamento no raio (Censo Escolar mais
+recente), por rede, com as matrículas por etapa; as privadas com parceria
+com o poder público à parte (conveniadas);
+
+=item * os concorrentes: as escolas privadas do raio, uma a uma, com a
+distância, as matrículas por etapa, a categoria e a marca de conveniada; e
+quantas privadas do município não têm coordenada (ficam fora do mapa).
+
+=back
+
+O raio ignora barreiras (rio, rodovia) e os alunos atravessam o raio: a
+oferta e a demanda lado a lado não são uma taxa de atendimento.
+
+=cut
+
+our @RAIOS = (500, 1000, 2000);
+my %REDE = (1 => 'federal', 2 => 'estadual', 3 => 'municipal', 4 => 'privada');
+my @ETAPAS = qw(creche pre_escola anos_iniciais anos_finais medio eja);
+my $MAT = q{coalesce(m.qt_mat_inf_cre,0) AS creche, coalesce(m.qt_mat_inf_pre,0) AS pre_escola,
+            coalesce(m.qt_mat_fund_ai,0) AS anos_iniciais, coalesce(m.qt_mat_fund_af,0) AS anos_finais,
+            coalesce(m.qt_mat_med,0) AS medio, coalesce(m.qt_mat_eja,0) AS eja, coalesce(m.qt_mat_bas,0) AS total};
+
+sub _dbh ($self) { $self->schema->storage->dbh }
+
+sub em_volta ($self, $cod_inep, $raio) {
+  my $dbh = $self->_dbh;
+  my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE co_entidade = ?', undef, $cod_inep);
+  return { erro => 'escola_inexistente' } unless $ano;
+  my $e = $dbh->selectrow_hashref(<<~'SQL', undef, $cod_inep, $ano);
+    SELECT co_entidade::text AS cod_inep, no_entidade AS escola, tp_dependencia, co_municipio::text AS co_municipio,
+           no_bairro AS bairro, ST_Y(geometry) AS latitude, ST_X(geometry) AS longitude
+      FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?
+    SQL
+  my $escola = { %$e, rede => $REDE{ $e->{tp_dependencia} // 0 } };
+  delete $escola->{tp_dependencia};
+  return { erro => 'sem_coordenada', escola => $escola } unless defined $e->{latitude};
+
+  # A demanda: setores ponderados pela área dentro do raio
+  my $d = $dbh->selectrow_hashref(<<~'SQL', undef, $cod_inep, $ano, $raio);
+    WITH b AS (
+      SELECT ST_Buffer(geometry::geography, $3)::geometry AS g
+        FROM clean.censo_escolas WHERE co_entidade = $1 AND nu_ano_censo = $2
+    ), s AS (
+      SELECT c.*, ST_Area(ST_Intersection(b.g, m.geometry)::geography)
+                  / NULLIF(ST_Area(m.geometry::geography), 0) AS f
+        FROM b JOIN clean.malha_setor_censitario m ON ST_Intersects(b.g, m.geometry)
+        JOIN clean.censo2022_setor c ON c.codigo_setor = m.codigo_setor
+    )
+    SELECT count(*)::int AS setores,
+           (count(*) FILTER (WHERE idade_0_4 IS NULL))::int AS setores_sem_idade,
+           sum(pop_total * f)::float AS pop_total,
+           sum(idade_0_4 * f)::float AS idade_0_4, sum(idade_5_9 * f)::float AS idade_5_9,
+           sum(idade_10_14 * f)::float AS idade_10_14, sum(idade_15_19 * f)::float AS idade_15_19,
+           (sum(rend_media * rend_resp_count * f) FILTER (WHERE rend_media IS NOT NULL)
+             / NULLIF(sum(rend_resp_count * f) FILTER (WHERE rend_media IS NOT NULL), 0))::float AS renda_media,
+           (sum(rend_mediana * rend_resp_count * f) FILTER (WHERE rend_mediana IS NOT NULL)
+             / NULLIF(sum(rend_resp_count * f) FILTER (WHERE rend_mediana IS NOT NULL), 0))::float AS renda_mediana
+      FROM s
+    SQL
+
+  # A oferta e os concorrentes: escolas em funcionamento no raio
+  my ($ano_mat) = $dbh->selectrow_array(
+    'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
+  my $esc = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $cod_inep, $ano, $raio, $ano_mat);
+    WITH c AS (SELECT geometry AS g, geometry::geography AS p FROM clean.censo_escolas WHERE co_entidade = \$1 AND nu_ano_censo = \$2)
+    SELECT e.co_entidade::text AS cod_inep, e.no_entidade AS escola, e.tp_dependencia, e.no_bairro AS bairro,
+           (e.in_poder_publico_parceria = 1) AS conveniada,
+           CASE e.tp_categoria_escola_privada WHEN 1 THEN 'Particular' WHEN 2 THEN 'Comunitária'
+             WHEN 3 THEN 'Confessional' WHEN 4 THEN 'Filantrópica' END AS categoria,
+           ST_Y(e.geometry) AS latitude, ST_X(e.geometry) AS longitude,
+           round(ST_Distance(e.geometry::geography, c.p))::int AS distancia_m,
+           $MAT
+      FROM clean.censo_escolas e CROSS JOIN c
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = \$4
+     WHERE e.nu_ano_censo = \$2 AND e.tp_situacao_funcionamento = 1 AND e.geometry IS NOT NULL
+       -- a caixa em graus usa o índice GiST (raio/50.000 graus: folga de mais de 2x
+       -- até 60° de latitude); a distância exata, em metros, vem da geografia
+       AND e.geometry && ST_Expand(c.g, \$3 / 50000.0)
+       AND ST_DWithin(e.geometry::geography, c.p, \$3)
+     ORDER BY distancia_m
+    SQL
+
+  my %oferta;
+  for my $x (@$esc) {
+    my $rede = $REDE{ $x->{tp_dependencia} // 0 } // 'outra';
+    my $k = $rede eq 'privada' && $x->{conveniada} ? 'privada_conveniada' : $rede;
+    my $o = $oferta{$k} //= { rede => $k, escolas => 0, map { ($_ => 0) } @ETAPAS, 'total' };
+    $o->{escolas}++;
+    $o->{$_} += $x->{$_} // 0 for @ETAPAS, 'total';
+  }
+  my @ordem = qw(municipal estadual federal privada privada_conveniada outra);
+  my @concorrentes = map { my %c = %$_; $c{conveniada} = $c{conveniada} ? \1 : \0; delete $c{tp_dependencia}; \%c }
+                     grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne "$cod_inep" } @$esc;
+  my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $e->{co_municipio}, $ano);
+    SELECT count(*)::int FROM clean.censo_escolas
+     WHERE co_municipio::text = ? AND nu_ano_censo = ? AND tp_dependencia = 4
+       AND tp_situacao_funcionamento = 1 AND geometry IS NULL
+    SQL
+
+  my $r0 = sub ($v) { defined $v ? 0 + sprintf('%.0f', $v) : undef };
+  return {
+    escola        => $escola,
+    raio_m        => 0 + $raio,
+    raios         => [@RAIOS],
+    ano_censo     => 0 + $ano,
+    ano_matriculas => (defined $ano_mat ? 0 + $ano_mat : undef),
+    demanda       => {
+      setores           => $d->{setores} // 0,
+      setores_sem_idade => $d->{setores_sem_idade} // 0,
+      pop_total         => $r0->($d->{pop_total}),
+      (map { ($_ => $r0->($d->{$_})) } qw(idade_0_4 idade_5_9 idade_10_14 idade_15_19)),
+      renda_media       => $r0->($d->{renda_media}),
+      renda_mediana     => $r0->($d->{renda_mediana}),
+    },
+    oferta        => [ grep { defined } map { $oferta{$_} } @ordem ],
+    escolas_no_raio => scalar @$esc,
+    concorrentes  => \@concorrentes,
+    # as públicas do raio, para o mapa (o nome, a rede, a posição e a distância)
+    publicas      => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, rede => $REDE{ $_->{tp_dependencia} // 0 } // 'outra',
+                                 latitude => $_->{latitude}, longitude => $_->{longitude}, distancia_m => $_->{distancia_m} } }
+                       grep { ($_->{tp_dependencia} // 0) != 4 && $_->{cod_inep} ne "$cod_inep" } @$esc ],
+    privadas_sem_coordenada => $sem_coord // 0,
+  };
+}
+
+1;
