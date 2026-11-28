@@ -28,6 +28,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [@INEP, $SEM]);
   $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?)', {}, [@INEP]);
   $dbh->do('DELETE FROM clean.inse WHERE id_escola = ANY(?)', {}, [@INEP]);
+  $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', {}, [@INEP]);
 }
 limpar();
 END { limpar() }
@@ -42,6 +43,10 @@ $dbh->do('INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_
   for [$INEP[0], 0], [$INEP[1], 0], [$INEP[2], 0], [$INEP[3], 100];
 $dbh->do('INSERT INTO clean.inse (nu_ano_saeb, id_escola, inse_classificacao) VALUES (2023, ?, ?)', {}, $_->[0], $_->[1])
   for [$INEP[0], 'Nível IV'], [$INEP[1], 'Nível IV'], [$INEP[2], 'Nível V'];
+
+# #627: o IDEB dos anos iniciais das três escolas de fundamental
+$dbh->do(q{INSERT INTO clean.ideb_notas_escolas (id_escola, ano, etapa, ideb_observado) VALUES (?, 2023, 'fundamental_i', ?)}, {}, $_->[0], $_->[1])
+  for [$INEP[0], 4.0], [$INEP[1], 5.0], [$INEP[2], 6.0];
 
 my $f = $dbh->prepare('INSERT INTO clean.remuneracao_municipal
    (ano, mes, nome_profissional, cpf, cod_inep, escola, cod_municipio, rede, categoria, tipo, salario_total,
@@ -86,6 +91,16 @@ subtest '#622: a folha por aluno da escola contra a rede' => sub {
   is [ @$d{qw(etapa posicao escolas_etapa por_aluno)} ], ['infantil', 1, 1, 720], 'a creche comparada só com a educação infantil';
   is $t->get_ok("/api/school/$SEM/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola}, undef,
      'a escola sem folha própria (painel da rede) não tem o bloco da escola';
+};
+
+subtest '#627: a folha por aluno e o IDEB' => sub {
+  my $x = $t->get_ok("/api/city/$CO_MUN/finance?ano=2025")->status_is(200)->tx->res->json->{folha_por_aluno}{ideb};
+  is scalar(@$x), 1, 'só os anos iniciais têm IDEB';
+  my $i = $x->[0];
+  is [ @$i{qw(etapa rotulo ano_ideb escolas sem_ideb correlacao ideb_metade_menor ideb_metade_maior)} ],
+     ['fundamental_i', 'anos iniciais', 2023, 3, 0, 1, 4, 5.5], 'r = 1; metade com menos 4,0, com mais 5,5; a creche fora';
+  is [ map { [ $_->{escola}, $_->{por_aluno}, $_->{ideb} ] } @{ $i->{pontos} } ],
+     [['Escola A', 120, 4], ['Escola B', 240, 5], ['Escola C', 360, 6]], 'os pontos';
 };
 
 subtest 'mês incompleto e poucos meses' => sub {
