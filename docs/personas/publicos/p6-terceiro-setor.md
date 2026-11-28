@@ -137,8 +137,31 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Comparar a folha das prefeituras (2026-11-24, **adotaria**): QG-01 (a
   parte do Fundeb da folha inteira) e QG-02 (os números por município sem
   CSV) → #579, entregue (#581), e #580, entregue (#582).
+- A folha por aluno de Cuiabá como reportagem (2026-11-28, **adotaria**,
+  modo autônomo): QV-01 (o rodapé sem o Censo e o INSE) e QV-02 (a lista
+  das escolas por trás da mediana) → #624 e #625.
 
 ## Entradas
+
+### 2026-11-28 — A folha por aluno de Cuiabá como reportagem (modo autônomo)
+
+**Material:** o painel da rede de Cuiabá pelo município (2025), com a folha
+por aluno nas escolas (#619) e na escola (#622), e `/fontes`. Consolidação
+em [`avaliacoes/2026-11-28-p6-folha-por-aluno.md`](avaliacoes/2026-11-28-p6-folha-por-aluno.md).
+
+**O que tentou:** a pauta "as escolas mais vulneráveis recebem menos por
+aluno", com o número, a fonte e a lista das escolas.
+
+**O que funciona para ele:** o link com o ano, a frase pronta, os avisos;
+a fonte da folha e da receita.
+
+**Barreiras:**
+- QV-01 (atrapalha): o rodapé não cita o Censo nem o INSE, de que o número
+  depende.
+- QV-02 (atrapalha): a lista das escolas por trás da mediana não está na
+  tela.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-11-24 — Comparar a folha das prefeituras (quarta rodada)
 
