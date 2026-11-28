@@ -49,3 +49,13 @@ P2 e QR-01 da quadragésima avaliação da P4, em modo autônomo.
 ## Pendente
 
 - LXC: `deploy_backend_dev` e `deploy_frontend_dev` (roteiro).
+
+## Errata (2026-11-28)
+
+Os números do IDEB desta nota usavam o **último IDEB de cada escola**, que
+pode ser de 2005 (Cuiabá, anos finais), ao lado dos de 2023. A conferência
+visual da #631 achou o erro; o PR #632 passa a usar só a edição mais
+recente de cada etapa. Em Cuiabá 2025: anos iniciais 50 escolas, r = −0,11
+(quase nula), IDEB 5,82 × 5,71 nas metades; anos finais 7 escolas,
+r = 0,19, com o aviso de poucas escolas. Os 0,14 (72 escolas) e 0,45 (28)
+acima não valem.

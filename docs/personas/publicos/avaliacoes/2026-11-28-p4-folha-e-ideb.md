@@ -66,3 +66,10 @@ Uma issue (modo autônomo): QR-01 → #627.
   tem "A folha por aluno e o IDEB": anos iniciais r = 0,14 (72 escolas),
   anos finais r = 0,45 (28 escolas, com o aviso de poucas escolas), na cor
   do nível socioeconômico, com a tabela dos pontos.
+
+- 2026-11-28 (errata): a conta da avaliação e a do PR #630 usavam o último
+  IDEB de cada escola (há escolas com o último IDEB em 2005). Com só a
+  edição de 2023 (PR #632): anos iniciais r = −0,11 (50 escolas), anos
+  finais r = 0,19 (7 escolas). A associação que a pesquisadora via (0,45
+  nos anos finais) vinha de notas antigas; o achado QR-01 continua
+  resolvido, com a conta certa.

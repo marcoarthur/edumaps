@@ -51,3 +51,13 @@ correlação, com os avisos, citáveis.
 - Uma correlação na tela só ajuda com os limites ao lado: a frase dá o
   número e a força, e o aviso de poucas escolas impede que 0,45 em 28
   escolas vire manchete.
+
+## Errata (2026-11-28)
+
+Os números do IDEB deste ciclo usavam o **último IDEB de cada escola**, que
+pode ser de 2005 (Cuiabá, anos finais), ao lado dos de 2023. A conferência
+visual da #631 achou o erro; o PR #632 passa a usar só a edição mais
+recente de cada etapa. Em Cuiabá 2025: anos iniciais 50 escolas, r = −0,11
+(quase nula), IDEB 5,82 × 5,71 nas metades; anos finais 7 escolas,
+r = 0,19, com o aviso de poucas escolas. Os 0,14 (72 escolas) e 0,45 (28)
+acima não valem.
