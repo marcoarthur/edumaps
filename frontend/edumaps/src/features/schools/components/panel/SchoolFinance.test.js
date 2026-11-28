@@ -597,3 +597,40 @@ describe("SchoolFinance — o custo de levar à mediana (#628)", () => {
   });
 });
 
+describe("SchoolFinance — a folha por aluno e o IDEB (#627)", () => {
+  const P = (i, pa, ideb, nivel) => ({ cod_inep: String(i), escola: `E${i}`, nivel, por_aluno: pa, ideb, ano: 2023 });
+  const IDEB = [
+    { etapa: "fundamental_i", rotulo: "anos iniciais", ano_ideb: 2023, escolas: 73, sem_ideb: 8, correlacao: 0.11,
+      ideb_metade_menor: 5.34, ideb_metade_maior: 5.59, pontos: [P(1, 5000, 5.1, "Nível IV"), P(2, 7000, 5.6, "Nível V"), P(3, 9000, 5.2, null)] },
+    { etapa: "fundamental_ii", rotulo: "anos finais", ano_ideb: 2023, escolas: 28, sem_ideb: 53, correlacao: 0.45,
+      ideb_metade_menor: 3.99, ideb_metade_maior: 4.58, pontos: [P(4, 5000, 3.8, "Nível IV"), P(5, 7000, 4.4, "Nível V"), P(6, 9000, 4.9, "Nível VI")] },
+  ];
+  const X = { ano_censo: 2025, meses: [1, 2, 3, 4, 5, 6], escolas: 6, sem_matricula: 0, secretaria: 0, lista: [], grupos: [], ideb: IDEB };
+  const props = { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X } };
+
+  it("a frase de cada etapa: a correlação, a força, as metades e o aviso de poucas escolas", () => {
+    render(SchoolFinance, props);
+    expect(screen.getByTestId("ideb-texto-fundamental_i")).toHaveTextContent(
+      "Anos iniciais (IDEB 2023, 73 escolas): correlação de 0,11, quase nula. IDEB médio de 5,34 na metade com menos folha por aluno e de 5,59 na com mais.");
+    expect(screen.getByTestId("ideb-texto-fundamental_ii")).toHaveTextContent(
+      "Anos finais (IDEB 2023, 28 escolas): correlação de 0,45, moderada, positiva. IDEB médio de 3,99 na metade com menos folha por aluno e de 4,58 na com mais. Poucas escolas: não dá para concluir.");
+    expect(screen.getByTestId("ideb-aviso")).toHaveTextContent("Associação não é causa.");
+    expect(screen.getByTestId("ideb-aviso")).toHaveTextContent("Escolas sem IDEB na etapa ficam de fora (8 nos anos iniciais, 53 nos anos finais).");
+  });
+
+  it("cada ponto leva ao painel da escola; a legenda e o tooltip", async () => {
+    render(SchoolFinance, props);
+    expect(screen.getByRole("link", { name: "E1: R$ 5.000 por aluno, IDEB 5,1" })).toHaveAttribute("href", "/escola/financeiro?inep=1&ano=2025");
+    expect(screen.getByTestId("legenda-inse")).toHaveTextContent("INSE nível IV");
+    expect(screen.getByTestId("legenda-inse")).toHaveTextContent("Sem INSE");
+    const alvo = screen.getByRole("link", { name: "E2: R$ 7.000 por aluno, IDEB 5,6" }).querySelector("circle");
+    await fireEvent.mouseEnter(alvo);
+    expect(screen.getByTestId("ideb-tooltip")).toHaveTextContent("E2");
+  });
+
+  it("sem IDEB: sem o painel", () => {
+    render(SchoolFinance, { props: { ...props.props, porAluno: { ...X, ideb: [] } } });
+    expect(screen.queryByTestId("folha-ideb")).toBeNull();
+  });
+});
+

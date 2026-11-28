@@ -882,6 +882,62 @@ sub _por_aluno_escolas ($self, $dbh, $cod6, $ano, $meses) {
   return (\@ok, $sem_matricula // 0, $ano_censo);
 }
 
+# #627 (QR-01 da P4): "as escolas que recebem mais por aluno têm IDEB
+# maior?". Para cada etapa do IDEB, as escolas da conta (sem as só de
+# educação infantil) com o IDEB do último ano: os pontos, a correlação de
+# Pearson, o IDEB médio na metade com menos e na com mais folha por aluno e
+# quantas ficaram sem IDEB. Associação, não causa; anos diferentes.
+my %ETAPA_IDEB = (fundamental_i => 'anos iniciais', fundamental_ii => 'anos finais', ensino_medio => 'ensino médio');
+
+sub _pearson ($x, $y) {
+  my $n = @$x;
+  return undef if $n < 3;
+  my ($mx, $my) = (List::Util::sum0(@$x) / $n, List::Util::sum0(@$y) / $n);
+  my ($sxy, $sxx, $syy) = (0, 0, 0);
+  for my $i (0 .. $n - 1) {
+    my ($dx, $dy) = ($x->[$i] - $mx, $y->[$i] - $my);
+    $sxy += $dx * $dy; $sxx += $dx * $dx; $syy += $dy * $dy;
+  }
+  return ($sxx > 0 && $syy > 0) ? $sxy / sqrt($sxx * $syy) : undef;
+}
+
+sub _folha_e_ideb ($self, $dbh, $ok) {
+  my @esc = grep { !$_->{infantil} } @$ok;
+  return [] unless @esc;
+  my %por = map { $_->{cod_inep} => $_ } @esc;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, [ map { 0 + $_ } keys %por ]);
+    SELECT DISTINCT ON (id_escola, etapa) id_escola::text AS cod_inep, etapa, ano::int AS ano, ideb_observado::float AS ideb
+      FROM clean.ideb_notas_escolas
+     WHERE id_escola = ANY(?::bigint[]) AND ideb_observado IS NOT NULL
+     ORDER BY id_escola, etapa, ano DESC
+    SQL
+  my %et;
+  push @{ $et{ $_->{etapa} } }, $_ for @$rows;
+  my @out;
+  for my $etapa (grep { $et{$_} } qw(fundamental_i fundamental_ii ensino_medio)) {
+    my @p = sort { $a->{por_aluno} <=> $b->{por_aluno} }
+            map { my $e = $por{ $_->{cod_inep} }; { cod_inep => $_->{cod_inep}, escola => $e->{escola}, nivel => $e->{nivel},
+                    por_aluno => 0 + sprintf('%.0f', $e->{por_aluno}), ideb => $_->{ideb}, ano => $_->{ano} } } @{ $et{$etapa} };
+    my $r = _pearson([ map { $_->{por_aluno} } @p ], [ map { $_->{ideb} } @p ]);
+    my $md = _mediana(map { $_->{por_aluno} } @p);
+    my @menor = map { $_->{ideb} } grep { $_->{por_aluno} < $md } @p;
+    my @maior = map { $_->{ideb} } grep { $_->{por_aluno} >= $md } @p;
+    my $media = sub (@v) { @v ? 0 + sprintf('%.2f', List::Util::sum0(@v) / @v) : undef };
+    push @out, {
+      etapa        => $etapa,
+      rotulo       => $ETAPA_IDEB{$etapa},
+      ano_ideb     => List::Util::max(map { $_->{ano} } @p),
+      escolas      => scalar @p,
+      sem_ideb     => @esc - @p,
+      correlacao   => (defined $r ? 0 + sprintf('%.2f', $r) : undef),
+      ideb_metade_menor => $media->(@menor),
+      ideb_metade_maior => $media->(@maior),
+      pontos       => \@p,
+    };
+  }
+  return \@out;
+}
+
 # #622 (P1-FA-01 da P1): no painel da escola, a folha por aluno da escola
 # contra a mediana das escolas da mesma etapa (e do mesmo INSE, com 3 ou
 # mais), a posição (1 = a menor) e os profissionais por 100 alunos, a mesma
@@ -966,6 +1022,8 @@ sub _folha_por_aluno ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos) {
     sem_matricula  => $sem_matricula // 0,
     secretaria     => 0 + sprintf('%.2f', $sec // 0),
     grupos         => \@grupos,
+    # #627 (QR-01 da P4): a folha por aluno e o IDEB das escolas
+    ideb           => $self->_folha_e_ideb($dbh, \@ok),
     # #625 (QV-02 da P6): as escolas por trás das medianas, para conferir na tela
     lista          => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, nivel => $_->{nivel},
                                 etapa => ($_->{infantil} ? 'infantil' : 'outras'), matriculas => $_->{matriculas},

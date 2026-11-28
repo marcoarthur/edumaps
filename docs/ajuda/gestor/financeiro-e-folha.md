@@ -65,6 +65,15 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   equivalente em profissionais pelo salário típico do magistério, e marca
   essas escolas na lista. É uma estimativa pela folha declarada, não o
   custo real de contratar.
+- **A folha por aluno e o IDEB (painel da rede).** Um gráfico por etapa do
+  IDEB (anos iniciais, anos finais, ensino médio): cada ponto é uma escola,
+  com a folha por aluno e o IDEB do último ano publicado, na cor do nível
+  socioeconômico. A frase de cima dá a correlação (quase nula, fraca,
+  moderada ou forte) e o IDEB médio na metade com menos e na com mais folha
+  por aluno; com menos de 30 escolas, avisa que não dá para concluir. Cada
+  ponto abre o painel da escola, e os pontos também estão em tabela.
+  Associação não é causa: os anos são diferentes e o nível socioeconômico
+  pesa nos dois.
 - **Painel da rede municipal.** Quando a escola não tem folha própria no
   SIOPE, o painel é o de **toda a rede municipal**: a folha do município
   inteira no ano (as escolas, o total da Secretaria sem escola e escolas que
