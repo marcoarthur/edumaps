@@ -61,6 +61,13 @@ export function textosFolhaFundeb(f, ano) {
       const meses = Number(f.meses_folha) || 0;
       out.push(`Em ${f.ano_receita}, a rede pagou ${formatBRLCompact(Number(f.pago_70))} da remuneração pela parcela de 70% do Fundeb: ${pct1(f.parte_70)} da receita do Fundeb do ano (${receitaDe(f)}).`
         + (meses > 0 && meses < 12 ? ` A folha do SIOPE tem só ${meses} ${meses === 1 ? "mês" : "meses"} do ano: a parte do ano inteiro é maior.` : ""));
+      // #618 (QG-01 da P5): meses que vieram pela metade puxam a parte para baixo
+      const inc = f.meses_incompletos ?? [];
+      if (inc.length && f.parte_70_estimada != null) {
+        const t = faixasMeses(inc);
+        out.push(`${t.charAt(0).toUpperCase()}${t.slice(1)} ${inc.length === 1 ? "veio" : "vieram"} pela metade na folha do SIOPE: a parte acima fica abaixo da real. `
+          + `Com ${inc.length === 1 ? "esse mês" : "esses meses"} no valor de um mês típico (a mediana dos meses completos, sem dezembro), a parte seria de cerca de ${pct1(f.parte_70_estimada)} (estimativa).`);
+      }
     }
     if (custo > 0 && f.parte_70_com_piso != null)
       out.push(Number(f.parte_70_com_piso) === Number(f.parte_70)
