@@ -119,6 +119,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — o painel da rede com toda a folha](ciclos/2026-11-27-painel-rede-inteira.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-27 — a folha e o Fundeb](ciclos/2026-11-27-folha-e-fundeb.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
+- [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). QV-01 e QV-02 resolvidos.
 
 ## Pendências
 
@@ -139,7 +140,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   CSV) → #579, entregue (#581), e #580, entregue (#582).
 - A folha por aluno de Cuiabá como reportagem (2026-11-28, **adotaria**,
   modo autônomo): QV-01 (o rodapé sem o Censo e o INSE) e QV-02 (a lista
-  das escolas por trás da mediana) → #624 e #625.
+  das escolas por trás da mediana) → #624 e #625, entregues (#626).
 
 ## Entradas
 

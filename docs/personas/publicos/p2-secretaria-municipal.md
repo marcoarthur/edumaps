@@ -125,6 +125,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — o painel da rede com toda a folha](ciclos/2026-11-27-painel-rede-inteira.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). QE-01 resolvido.
 - [2026-11-27 — a folha e o Fundeb](ciclos/2026-11-27-folha-e-fundeb.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). QE-02 resolvido.
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). QF-01 e QF-02 resolvidos.
+- [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 
 ## Pendências
 

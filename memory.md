@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-28 (ev) — modo autônomo: P5, P1 e P6; a folha por aluno (#618, #619, #622, #624, #625)
+
+- Modo autônomo a pedido do developer (avaliar, planejar, implementar, abrir
+  PR sem esperar; merges com o OK dele). Avaliações: P5 sexta (QG-01 → #618,
+  QG-02 → #619), P1 (P1-FA-01 → #622), P6 (QV-01 → #624, QV-02 → #625).
+- #618: `fundeb` com `meses_incompletos` e `parte_70_estimada` (mês típico
+  = mediana dos completos sem dezembro). #619: `folha_por_aluno` no painel
+  da rede (INSE, educação infantil à parte, ≥6 meses por escola). #622:
+  `folha_por_aluno_escola` no painel da escola. #624: Censo e INSE fontes
+  da tela financeiro. #625: lista das escolas no bloco da rede.
+- PRs empilhados #620 → #621 → #623 → #626, mergeados na ordem com retarget.
+  Sem migração. LXC: backend + frontend. Nota técnica 290.
+
 ## Sessão 2026-11-27 (eu) — nona rodada da P2, #614 (PR #616) e #615 (PR #617), a porta da rede
 
 - Nona avaliação da P2 (a porta do painel da rede): adotaria em piloto

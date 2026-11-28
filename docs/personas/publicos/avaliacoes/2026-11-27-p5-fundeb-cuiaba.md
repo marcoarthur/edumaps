@@ -97,3 +97,9 @@ correção pequena no bloco existente), depois QG-02 (um bloco novo no
 painel da rede).
 
 ## Andamento
+
+- 2026-11-28: #618 (PR #620) e #619 (PR #621) mergeados: QG-01 e QG-02
+  resolvidos. O bloco do Fundeb diz os meses pela metade e a parte
+  estimada (77,8% → cerca de 82,8%); o painel da rede tem a folha por aluno
+  pelo INSE das escolas (nível IV R$ 6.523, nível V R$ 7.381), com a lista
+  das escolas (#625).

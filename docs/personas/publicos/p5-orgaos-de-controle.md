@@ -122,6 +122,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — o painel da rede com toda a folha](ciclos/2026-11-27-painel-rede-inteira.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Impacto alto.
 - [2026-11-27 — a folha e o Fundeb](ciclos/2026-11-27-folha-e-fundeb.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Impacto alto.
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Impacto médio.
+- [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido, mais perto). QG-01 e QG-02 resolvidos.
 
 ## Pendências
 
@@ -150,7 +151,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O painel da rede de Cuiabá no conselho do Fundeb (2026-11-27, **não
   adotaria**, registro; mais perto): QG-01 (a parte do Fundeb ignora os
   meses pela metade) e QG-02 (a folha por aluno entre as escolas, pela
-  necessidade, sem resposta na tela) → #618 e #619.
+  necessidade, sem resposta na tela) → #618, entregue (#620), e #619, entregue (#621).
 
 ## Entradas
 

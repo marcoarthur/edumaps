@@ -67,3 +67,7 @@ Duas issues (modo autônomo): QV-01 → #624 (pequena, no catálogo de fontes) e
 QV-02 → #625 (a lista no bloco da rede), depois dos PRs #621 e #623.
 
 ## Andamento
+
+- 2026-11-28: #624 e #625 (PR #626) mergeados: QV-01 e QV-02 resolvidos.
+  A linha de fonte do painel cita o Censo e o INSE; o bloco da rede tem a
+  lista das escolas, filtrável e ordenável, com o painel de cada uma.

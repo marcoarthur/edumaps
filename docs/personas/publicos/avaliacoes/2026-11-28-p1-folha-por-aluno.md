@@ -63,3 +63,8 @@ dela, mas está no painel da rede, e sem o porquê; no painel da escola, que
 Uma issue (modo autônomo): P1-FA-01 → #622, depois do #621 (usa a mesma conta).
 
 ## Andamento
+
+- 2026-11-28: #622 (PR #623) mergeado: P1-FA-01 resolvido. O painel da
+  escola diz a folha por aluno (R$ 4.002), a posição (a menor das 81), a
+  diferença para a mediana (42% abaixo) e os profissionais por 100 alunos
+  (8,4 contra 12,5).

@@ -126,6 +126,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — o painel da rede com toda a folha](ciclos/2026-11-27-painel-rede-inteira.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
 - [2026-11-27 — a folha e o Fundeb](ciclos/2026-11-27-folha-e-fundeb.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
+- [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). P1-FA-01 resolvido.
 
 ## Pendências
 
@@ -144,7 +145,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   P1-FL-03 (o salário da escola ao lado do da rede, na mesma conta) → #589, entregue (#590).
 - A folha por aluno da escola contra a rede (2026-11-28, **adotaria**, modo
   autônomo): P1-FA-01 (o painel da escola sem a folha por aluno nem a
-  posição na rede) → #622.
+  posição na rede) → #622, entregue (#623).
 
 ## Entradas
 
