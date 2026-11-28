@@ -147,8 +147,28 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A folha por aluno da escola contra a rede (2026-11-28, **adotaria**, modo
   autônomo): P1-FA-01 (o painel da escola sem a folha por aluno nem a
   posição na rede) → #622, entregue (#623).
+- A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
+  P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631.
 
 ## Entradas
+
+### 2026-11-28 — A folha e o resultado da escola (modo autônomo)
+
+**Material:** o painel financeiro da EMEB Orzina de Amorim Soares
+(51088541) em 2025 e o gráfico da folha por aluno e o IDEB da rede.
+Consolidação em [`avaliacoes/2026-11-28-p1-folha-e-resultado.md`](avaliacoes/2026-11-28-p1-folha-e-resultado.md).
+
+**O que tentou:** mostrar que a escola recebe pouco por aluno e como rende
+perto das escolas do mesmo perfil.
+
+**O que funciona para ela:** a folha por aluno contra a rede; o gráfico da
+rede com a tabela.
+
+**Barreiras:**
+- P1-FA-02 (atrapalha): o painel da escola não traz o IDEB da escola contra
+  o das parecidas, e o ponto dela não se destaca no gráfico da rede.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-11-28 — A folha por aluno da escola contra a rede (modo autônomo)
 
