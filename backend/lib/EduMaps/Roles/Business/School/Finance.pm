@@ -655,6 +655,11 @@ sub financial_summary($self, $params) {
     ? (EduMaps::BaseAnalise->meses_incompletos($dbh, "$siope->{cod_municipio}")->{"$siope->{cod_municipio}|$ano"} // [])
     : []);
 
+  # #619 (QG-02 da P5): a folha por aluno nas escolas da rede, pela necessidade
+  my $por_aluno = $origem eq 'rede' && defined $ano && $rede
+    ? $self->_folha_por_aluno($dbh, $siope->{cod_municipio}, $ano, $rede->{meses_escola}, [ map { $_->{mes} } @$incompletos ])
+    : undef;
+
   # #611 (QE-02 da P2): a folha e o Fundeb, só no painel da rede.
   my $fundeb = $origem eq 'rede' && defined $ano
     ? $self->_folha_fundeb($dbh, $siope->{cod_municipio}, $ano, $por_fonte, $salario_rede, scalar @{ $series // [] },
@@ -679,6 +684,7 @@ sub financial_summary($self, $params) {
       : undef,
     rede       => $rede,   # #610
     fundeb     => $fundeb, # #611
+    folha_por_aluno => $por_aluno, # #619
     total_profissionais => ($total_profissionais // 0) + 0,
     # null quando há dado; senão 'escola_inexistente', 'nao_municipal' (o
     # SIOPE só cobre a remuneração da rede municipal), 'escola_sem_folha' (o
@@ -808,6 +814,101 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, 
     meses_incompletos => \@inc,
     pago_70_estimado  => (defined $pago_est ? 0 + sprintf('%.2f', $pago_est) : undef),
     parte_70_estimada => $pct->($pago_est),
+  };
+}
+
+# #619 (QG-02 da P5): "o recurso chegou às escolas que mais precisam?". A
+# folha de cada escola da rede por aluno, pelo nível socioeconômico (INSE)
+# da escola, separando as só de educação infantil (creche custa mais por
+# aluno). Só nos meses declarados por escola e completos, levados a 12
+# meses; matrículas do Censo do ano (ou o mais recente antes dele). Com
+# menos de 6 meses por escola no ano, não calcula e diz por quê.
+my $MIN_MESES_POR_ALUNO = 6;
+my $MIN_ESCOLAS_NIVEL   = 3;
+
+sub _mediana (@v) {
+  my @s = sort { $a <=> $b } @v;
+  return undef unless @s;
+  return @s % 2 ? $s[$#s / 2] : ($s[@s / 2 - 1] + $s[@s / 2]) / 2;
+}
+
+sub _folha_por_aluno ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos) {
+  return undef unless $cod6;
+  my %inc   = map { $_ => 1 } @{ $incompletos // [] };
+  my @meses = grep { !$inc{$_} } @{ $meses_escola // [] };
+  return { indisponivel => 'poucos_meses_por_escola', meses => scalar @meses, minimo => $MIN_MESES_POR_ALUNO }
+    if @meses < $MIN_MESES_POR_ALUNO;
+
+  my ($ano_censo) = $dbh->selectrow_array(
+    'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
+  return undef unless $ano_censo;
+
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano, \@meses, $ano_censo);
+    WITH f AS (
+      SELECT cod_inep, SUM(salario_total) AS s
+        FROM clean.remuneracao_municipal
+       WHERE cod_municipio::text = ? AND ano = ? AND cod_inep <> 99999999
+         AND (CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
+                WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
+                WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END) = ANY(?::int[])
+       GROUP BY 1
+    ), i AS (
+      SELECT DISTINCT ON (id_escola) id_escola, inse_classificacao
+        FROM clean.inse ORDER BY id_escola, nu_ano_saeb DESC
+    )
+    SELECT f.cod_inep::text AS cod_inep, f.s::float AS folha, m.qt_mat_bas::int AS matriculas,
+           (coalesce(m.qt_mat_inf, 0) >= m.qt_mat_bas) AS infantil,
+           i.inse_classificacao AS nivel,
+           (SELECT no_entidade FROM clean.censo_escolas e WHERE e.co_entidade = f.cod_inep
+             ORDER BY nu_ano_censo DESC LIMIT 1) AS escola
+      FROM f
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = f.cod_inep AND m.nu_ano_censo = ?
+      LEFT JOIN i ON i.id_escola = f.cod_inep
+    SQL
+
+  my $fator = 12 / @meses;
+  my (@ok, $sem_matricula);
+  for my $r (@$rows) {
+    if (!$r->{matriculas} || $r->{matriculas} <= 0) { $sem_matricula++; next }
+    push @ok, { %$r, por_aluno => $r->{folha} * $fator / $r->{matriculas} };
+  }
+  my ($sec) = $dbh->selectrow_array(<<~'SQL', undef, "$cod6", $ano, \@meses);
+    SELECT coalesce(sum(salario_total), 0)::float FROM clean.remuneracao_municipal
+     WHERE cod_municipio::text = ? AND ano = ? AND cod_inep = 99999999
+       AND (CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
+              WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
+              WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END) = ANY(?::int[])
+    SQL
+
+  my $r2 = sub ($v) { defined $v ? 0 + sprintf('%.0f', $v) : undef };
+  my $esc = sub ($x) { { cod_inep => $x->{cod_inep}, escola => $x->{escola}, nivel => $x->{nivel}, por_aluno => $r2->($x->{por_aluno}) } };
+  my @grupos;
+  for my $etapa (qw(outras infantil)) {
+    my @e = grep { ($etapa eq 'infantil') == !!$_->{infantil} } @ok;
+    next unless @e;
+    my %niv;
+    push @{ $niv{ $_->{nivel} // 'sem INSE' } }, $_ for @e;
+    my @sorted = sort { $a->{por_aluno} <=> $b->{por_aluno} } @e;
+    push @grupos, {
+      etapa    => $etapa,
+      escolas  => scalar @e,
+      mediana  => $r2->(_mediana(map { $_->{por_aluno} } @e)),
+      menor    => $esc->($sorted[0]),
+      maior    => $esc->($sorted[-1]),
+      niveis   => [ map { my @v = map { $_->{por_aluno} } @{ $niv{$_} };
+                          { nivel => $_, escolas => scalar @v, mediana => $r2->(_mediana(@v)),
+                            min => $r2->(List::Util::min(@v)), max => $r2->(List::Util::max(@v)),
+                            poucas => (@v < $MIN_ESCOLAS_NIVEL ? \1 : \0) } }
+                    sort { ($a eq 'sem INSE') <=> ($b eq 'sem INSE') || $a cmp $b } keys %niv ],
+    };
+  }
+  return {
+    ano_censo      => 0 + $ano_censo,
+    meses          => [ sort { $a <=> $b } @meses ],
+    escolas        => scalar @ok,
+    sem_matricula  => $sem_matricula // 0,
+    secretaria     => 0 + sprintf('%.2f', $sec // 0),
+    grupos         => \@grupos,
   };
 }
 
