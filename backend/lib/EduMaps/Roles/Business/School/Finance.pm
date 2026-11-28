@@ -884,7 +884,7 @@ sub _por_aluno_escolas ($self, $dbh, $cod6, $ano, $meses) {
 
 # #627 (QR-01 da P4): "as escolas que recebem mais por aluno têm IDEB
 # maior?". Para cada etapa do IDEB, as escolas da conta (sem as só de
-# educação infantil) com o IDEB do último ano: os pontos, a correlação de
+# educação infantil) com o IDEB da edição mais recente da etapa (#631): os pontos, a correlação de
 # Pearson, o IDEB médio na metade com menos e na com mais folha por aluno e
 # quantas ficaram sem IDEB. Associação, não causa; anos diferentes.
 my %ETAPA_IDEB = (fundamental_i => 'anos iniciais', fundamental_ii => 'anos finais', ensino_medio => 'ensino médio');
@@ -911,8 +911,12 @@ sub _folha_e_ideb ($self, $dbh, $ok) {
      WHERE id_escola = ANY(?::bigint[]) AND ideb_observado IS NOT NULL
      ORDER BY id_escola, etapa, ano DESC
     SQL
+  # Só a edição mais recente do IDEB de cada etapa: o último IDEB de uma
+  # escola pode ser de 2005 (Cuiabá, anos finais) e não se compara ao de 2023.
+  my %ult;
+  for (@$rows) { $ult{ $_->{etapa} } = $_->{ano} if !defined $ult{ $_->{etapa} } || $_->{ano} > $ult{ $_->{etapa} } }
   my %et;
-  push @{ $et{ $_->{etapa} } }, $_ for @$rows;
+  push @{ $et{ $_->{etapa} } }, $_ for grep { $_->{ano} == $ult{ $_->{etapa} } } @$rows;
   my @out;
   for my $etapa (grep { $et{$_} } qw(fundamental_i fundamental_ii ensino_medio)) {
     my @p = sort { $a->{por_aluno} <=> $b->{por_aluno} }
@@ -933,6 +937,30 @@ sub _folha_e_ideb ($self, $dbh, $ok) {
       ideb_metade_menor => $media->(@menor),
       ideb_metade_maior => $media->(@maior),
       pontos       => \@p,
+    };
+  }
+  return \@out;
+}
+
+# #631 (P1-FA-02 da P1): por etapa do IDEB em que a escola tem nota, o IDEB
+# dela, a mediana das escolas do mesmo nível de INSE (com 3 ou mais) e a da
+# rede, e o grupo inteiro para o gráfico com a escola destacada.
+sub _ideb_da_escola ($self, $dbh, $ok, $eu) {
+  my @out;
+  for my $g (@{ $self->_folha_e_ideb($dbh, $ok) }) {
+    my ($p) = grep { $_->{cod_inep} eq $eu->{cod_inep} } @{ $g->{pontos} };
+    next unless $p;
+    my @niv = defined $eu->{nivel} ? map { $_->{ideb} } grep { ($_->{nivel} // '') eq $eu->{nivel} } @{ $g->{pontos} } : ();
+    push @out, {
+      etapa         => $g->{etapa},
+      rotulo        => $g->{rotulo},
+      ano           => $p->{ano},
+      ideb_escola   => $p->{ideb},
+      escolas_nivel => (@niv >= $MIN_ESCOLAS_NIVEL ? scalar @niv : undef),
+      mediana_nivel => (@niv >= $MIN_ESCOLAS_NIVEL ? 0 + sprintf('%.2f', _mediana(@niv)) : undef),
+      escolas       => $g->{escolas},
+      mediana_rede  => 0 + sprintf('%.2f', _mediana(map { $_->{ideb} } @{ $g->{pontos} })),
+      grupo         => $g,
     };
   }
   return \@out;
@@ -972,6 +1000,8 @@ sub _folha_por_aluno_escola ($self, $dbh, $cod6, $ano, $meses_escola, $incomplet
     mediana_nivel    => (@nivel >= $MIN_ESCOLAS_NIVEL ? $r0->(_mediana(map { $_->{por_aluno} } @nivel)) : undef),
     prof_100         => $r1->($eu->{prof_100}),
     prof_100_mediana => $r1->(_mediana(map { $_->{prof_100} } @etapa)),
+    # #631 (P1-FA-02): o IDEB da escola contra o das escolas do mesmo INSE e da rede
+    ideb             => ($eu->{infantil} ? [] : $self->_ideb_da_escola($dbh, $ok, $eu)),
   };
 }
 
