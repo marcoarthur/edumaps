@@ -142,8 +142,30 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   a soma das categorias) → #567, entregue (#569), e #568, entregue (#570).
 - Salário da escola e da rede (2026-11-25, **adotaria**, modo autônomo):
   P1-FL-03 (o salário da escola ao lado do da rede, na mesma conta) → #589, entregue (#590).
+- A folha por aluno da escola contra a rede (2026-11-28, **adotaria**, modo
+  autônomo): P1-FA-01 (o painel da escola sem a folha por aluno nem a
+  posição na rede) → #622.
 
 ## Entradas
+
+### 2026-11-28 — A folha por aluno da escola contra a rede (modo autônomo)
+
+**Material:** o painel financeiro da EMEB Prof. Zeferino (51171805) em 2025
+e o painel da rede, com o bloco da folha por aluno (#619). Consolidação em
+[`avaliacoes/2026-11-28-p1-folha-por-aluno.md`](avaliacoes/2026-11-28-p1-folha-por-aluno.md).
+
+**O que tentou:** saber se a escola recebe menos por aluno que as outras e
+por quê, para a reunião com a secretaria.
+
+**O que funciona para ela:** o link para o painel da rede; o salário e os
+docentes da escola ao lado da rede.
+
+**Barreiras:**
+- P1-FA-01 (atrapalha): o painel da escola não tem a folha por aluno nem a
+  posição; só o painel da rede a cita, como a menor (R$ 4.002 contra a
+  mediana de R$ 6.922), sem o porquê.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-11-25 — O salário da escola e o da rede (terceira rodada)
 
