@@ -1,7 +1,7 @@
 ---
 titulo: "Mercado em volta da escola"
 publico: [comunidade, gestor]
-modulo: analise
+modulo: comunidade
 nivel: basico
 status: ativo
 relacionadas: [painel-publico-da-escola, posicao-da-escola, base-de-analise]
