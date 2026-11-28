@@ -69,6 +69,21 @@ subtest 'a folha por aluno pelo INSE, com a creche à parte' => sub {
   is [ @$inf{qw(etapa escolas mediana)}, $inf->{niveis}[0]{nivel} ], ['infantil', 1, 720, 'sem INSE'], 'a creche à parte, sem INSE';
 };
 
+subtest '#622: a folha por aluno da escola contra a rede' => sub {
+  my $a = $t->get_ok("/api/school/$INEP[0]/finance?ano=2025")->status_is(200)->tx->res->json;
+  is $a->{origem}, 'escola', 'o painel da escola';
+  my $x = $a->{folha_por_aluno_escola};
+  is [ @$x{qw(etapa nivel matriculas por_aluno escolas_etapa posicao mediana_etapa escolas_nivel mediana_nivel prof_100 prof_100_mediana)} ],
+     ['outras', 'Nível IV', 100, 120, 3, 1, 240, undef, undef, 1, 1],
+     'R$ 120 por aluno, a menor de 3 (mediana 240); o nível com 2 escolas não compara';
+  my $c = $t->get_ok("/api/school/$INEP[2]/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola};
+  is [ @$c{qw(posicao escolas_etapa)} ], [3, 3], 'a maior das 3';
+  my $d = $t->get_ok("/api/school/$INEP[3]/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola};
+  is [ @$d{qw(etapa posicao escolas_etapa por_aluno)} ], ['infantil', 1, 1, 720], 'a creche comparada só com a educação infantil';
+  is $t->get_ok("/api/school/$SEM/finance?ano=2025")->tx->res->json->{folha_por_aluno_escola}, undef,
+     'a escola sem folha própria (painel da rede) não tem o bloco da escola';
+};
+
 subtest 'mês incompleto e poucos meses' => sub {
   my $model = EduMaps::Model::School->new(schema => $t->app->schema);
   my $x = $model->_folha_por_aluno($dbh, $MUN, 2025, [1 .. 6], [6]);
