@@ -7,7 +7,7 @@ const brl = (v) => `R$ ${Math.round(Number(v)).toLocaleString("pt-BR")}`;
 const n = (v) => Number(v).toLocaleString("pt-BR");
 const escolasTxt = (k) => `${n(k)} ${Number(k) === 1 ? "escola" : "escolas"}`;
 // "Nível IV" → "nível IV"
-const nivelTxt = (nv) => (nv === "sem INSE" ? "sem INSE" : `INSE ${nv.replace(/^Nível/, "nível")}`);
+const nivelTxt = (nv) => (!nv || nv === "sem INSE" ? "sem INSE" : `INSE ${nv.replace(/^Nível/, "nível")}`);
 
 /** "Em 2025, a folha de cada escola dividida pelas matrículas do Censo 2025 (…)" */
 export function textoIntroPorAluno(x, ano) {
@@ -212,4 +212,17 @@ export function coresInse(niveis) {
   const passo = ord.length <= 1 ? [1] : ord.length === 2 ? [0, 3] : ord.length === 3 ? [0, 2, 3] : [0, 1, 2, 3];
   const m = new Map(ord.map((v, i) => [v, RAMPA_INSE[passo[Math.min(i, passo.length - 1)]] ?? RAMPA_INSE[3]]));
   return (nv) => (nv && m.has(nv) ? m.get(nv) : COR_SEM_INSE);
+}
+
+/**
+ * #631 (P1-FA-02 da P1): "IDEB dos anos iniciais (2023): 5,0 nesta escola,
+ * contra 5,4 nas 25 escolas de INSE nível IV e 5,6 na rede (72 escolas)."
+ */
+export function textoIdebEscola(i, nivel) {
+  if (!i) return "";
+  const dec = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const niv = i.mediana_nivel != null ? ` ${dec(i.mediana_nivel)} nas ${n(i.escolas_nivel)} escolas de ${nivelTxt(nivel)} e` : "";
+  const d = Number(i.ideb_escola) - Number(i.mediana_rede);
+  const rel = Math.abs(d) < 0.05 ? "igual à da rede" : d < 0 ? "abaixo da rede" : "acima da rede";
+  return `IDEB ${i.rotulo.startsWith("anos") ? "dos" : "do"} ${i.rotulo} (${i.ano}): ${dec(i.ideb_escola)} nesta escola, contra${niv} ${dec(i.mediana_rede)} na rede (mediana de ${n(i.escolas)} escolas): ${rel}.`;
 }

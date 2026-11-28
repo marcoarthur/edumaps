@@ -337,7 +337,7 @@
   <!-- #611 (QE-02 da P2): a folha e a receita do Fundeb -->
   {#if !ehRede && porAlunoEscola}
     <!-- #622 (P1-FA-01): a folha por aluno da escola contra a rede -->
-    <FolhaPorAlunoEscola x={porAlunoEscola} {ano} {linkRede} />
+    <FolhaPorAlunoEscola x={porAlunoEscola} {ano} {linkRede} {inep} />
   {/if}
 
   {#if ehRede}

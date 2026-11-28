@@ -36,7 +36,8 @@ Gestores escolares, gestão pública, pesquisadores e investidores.
   pagamento foi declarado.
 - Sistema pode **comparar a folha por aluno da escola com a da rede**, no
   painel da escola, com a posição entre as escolas da mesma etapa, o nível
-  socioeconômico e os profissionais por aluno.
+  socioeconômico, os profissionais por aluno e o IDEB da escola contra o das
+  escolas parecidas, com a escola destacada no gráfico da rede.
 - Sistema pode **mostrar a folha por aluno nas escolas da rede** pelo nível
   socioeconômico das escolas, com as de educação infantil à parte, os
   extremos e o que fica de fora, para responder se o recurso chegou às

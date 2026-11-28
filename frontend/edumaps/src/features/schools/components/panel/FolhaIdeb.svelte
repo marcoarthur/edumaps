@@ -5,8 +5,8 @@
   // IDEB), com a cor do nível socioeconômico, a correlação e as metades.
   import { textoFolhaIdeb, coresInse, COR_SEM_INSE } from "../../utils/porAluno.js";
 
-  /** @type {{ ideb: Array<object>|null, ano?: number|null }} */
-  let { ideb = null, ano = null } = $props();
+  /** @type {{ ideb: Array<object>|null, ano?: number|null, destaque?: string|null, titulo?: string }} */
+  let { ideb = null, ano = null, destaque = null, titulo = "A folha por aluno e o IDEB" } = $props();   // #631: a escola destacada
 
   const W = 320, H = 220, M = { t: 10, r: 12, b: 34, l: 38 };
   const grupos = $derived((ideb ?? []).filter((g) => (g.pontos ?? []).length >= 3));
@@ -32,7 +32,7 @@
 
 {#if grupos.length}
   <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="folha-ideb">
-    <h2 class="text-base font-bold text-gray-900 mb-1">A folha por aluno e o IDEB</h2>
+    <h2 class="text-base font-bold text-gray-900 mb-1">{titulo}</h2>
     <p class="text-xs text-gray-500 mb-3">
       Cada ponto é uma escola da rede (sem as só de educação infantil): a folha por aluno{ano ? ` de ${ano}` : ""} e o
       IDEB do último ano da escola. A cor é o nível socioeconômico (INSE); clique num ponto para abrir o painel da escola.
@@ -43,6 +43,11 @@
           <span class="inline-block w-2.5 h-2.5 rounded-full" style={`background:${nv === "sem INSE" ? COR_SEM_INSE : cor(nv)}`}></span>{nivelTxt(nv)}
         </li>
       {/each}
+      {#if destaque}
+        <li class="inline-flex items-center gap-1" data-testid="legenda-destaque">
+          <span class="inline-block w-3 h-3 rounded-full border-2 border-gray-900"></span>Esta escola
+        </li>
+      {/if}
     </ul>
     <div class="grid gap-4 md:grid-cols-2">
       {#each grupos as g (g.etapa)}
@@ -67,6 +72,11 @@
                   onmouseleave={() => (hover = null)} />
                 <circle cx={s.X(p.por_aluno)} cy={s.Y(p.ideb)} r="4.5" fill={cor(p.nivel)} stroke="#fcfcfb" stroke-width="2" pointer-events="none" />
               </a>
+            {/each}
+            {#each g.pontos.filter((p) => destaque && p.cod_inep === String(destaque)) as p (p.cod_inep)}
+              <!-- #631: a escola por cima dos outros pontos, com anel escuro e o rótulo -->
+              <circle cx={s.X(p.por_aluno)} cy={s.Y(p.ideb)} r="7" fill={cor(p.nivel)} stroke="#1f1f1d" stroke-width="2.5" pointer-events="none" data-testid="ponto-destaque" />
+              <text x={s.X(p.por_aluno) + 10} y={s.Y(p.ideb) + 3} font-size="10" font-weight="600" fill="#1f1f1d" pointer-events="none">esta escola</text>
             {/each}
           </svg>
           {#if hover?.g === g.etapa}

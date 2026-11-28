@@ -634,3 +634,36 @@ describe("SchoolFinance — a folha por aluno e o IDEB (#627)", () => {
   });
 });
 
+describe("SchoolFinance — o IDEB da escola contra o das parecidas (#631)", () => {
+  const G = { etapa: "fundamental_i", rotulo: "anos iniciais", ano_ideb: 2023, escolas: 72, sem_ideb: 9, correlacao: 0.14,
+    ideb_metade_menor: 5.34, ideb_metade_maior: 5.61,
+    pontos: [
+      { cod_inep: "51088541", escola: "EMEB ORZINA", nivel: "Nível IV", por_aluno: 4552, ideb: 5.0, ano: 2023 },
+      { cod_inep: "2", escola: "E2", nivel: "Nível IV", por_aluno: 6000, ideb: 5.6, ano: 2023 },
+      { cod_inep: "3", escola: "E3", nivel: "Nível V", por_aluno: 7000, ideb: 6.0, ano: 2023 },
+    ] };
+  const E = { ano_censo: 2025, meses: [1, 2, 3, 4, 5, 6], etapa: "outras", nivel: "Nível IV", matriculas: 836, por_aluno: 4552,
+    escolas_etapa: 81, posicao: 3, mediana_etapa: 6922, escolas_nivel: 25, mediana_nivel: 6523, prof_100: 9.3, prof_100_mediana: 12.5,
+    ideb: [{ etapa: "fundamental_i", rotulo: "anos iniciais", ano: 2023, ideb_escola: 5.0, escolas_nivel: 25, mediana_nivel: 5.4,
+      escolas: 72, mediana_rede: 5.6, grupo: G }] };
+  const props = (x) => ({ props: { inep: "51088541", series: SERIES, categorias: CATEGORIAS, ano: 2025, porAlunoEscola: x } });
+
+  it("o IDEB da escola contra o do mesmo INSE e o da rede, e o gráfico com a escola destacada", () => {
+    render(SchoolFinance, props(E));
+    expect(screen.getByTestId("ideb-escola-fundamental_i")).toHaveTextContent(
+      "IDEB dos anos iniciais (2023): 5,0 nesta escola, contra 5,4 nas 25 escolas de INSE nível IV e 5,6 na rede (mediana de 72 escolas): abaixo da rede.");
+    expect(screen.getByText("A folha por aluno e o IDEB: esta escola na rede")).toBeInTheDocument();
+    expect(screen.getAllByTestId("ponto-destaque")).toHaveLength(1);
+    expect(screen.getByTestId("legenda-destaque")).toHaveTextContent("Esta escola");
+  });
+
+  it("sem IDEB: diz por quê e não mostra o gráfico; ensino médio no singular", () => {
+    const { unmount } = render(SchoolFinance, props({ ...E, ideb: [] }));
+    expect(screen.getByTestId("ideb-escola-sem")).toHaveTextContent("A escola não tem IDEB (sem SAEB)");
+    expect(screen.queryByTestId("folha-ideb")).toBeNull();
+    unmount();
+    render(SchoolFinance, props({ ...E, nivel: null, ideb: [{ ...E.ideb[0], etapa: "ensino_medio", rotulo: "ensino médio", ideb_escola: 5.6, escolas_nivel: null, mediana_nivel: null }] }));
+    expect(screen.getByTestId("ideb-escola-ensino_medio")).toHaveTextContent("IDEB do ensino médio (2023): 5,6 nesta escola, contra 5,6 na rede (mediana de 72 escolas): igual à da rede.");
+  });
+});
+

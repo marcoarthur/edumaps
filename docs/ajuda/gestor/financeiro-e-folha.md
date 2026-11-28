@@ -40,7 +40,10 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   das 81") e a diferença para a mediana delas; quando a escola tem INSE, a
   mediana das escolas do mesmo nível; e os profissionais da folha por 100
   alunos contra os da rede, que costumam explicar boa parte da diferença. É
-  a mesma conta do painel da rede.
+  a mesma conta do painel da rede. Quando a escola tem IDEB, o bloco diz
+  também o IDEB dela contra a mediana das escolas do mesmo nível de INSE e
+  da rede, na mesma etapa, e mostra o gráfico da folha por aluno e o IDEB
+  da rede com a escola destacada.
 - **A folha por aluno nas escolas da rede (painel da rede).** Nos anos em
   que o município declarou a folha por escola, o bloco **A folha por aluno
   nas escolas da rede** divide a folha de cada escola pelas matrículas do
