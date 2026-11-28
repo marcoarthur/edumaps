@@ -65,3 +65,55 @@ export function textoIndisponivelPorAluno(x, ano) {
   return `${ano ? `Em ${ano}, a` : "A"} folha por escola tem só ${n(x.meses)} ${Number(x.meses) === 1 ? "mês completo" : "meses completos"}: `
     + `a folha por aluno nas escolas não é calculada (são precisos ${x.minimo}).`;
 }
+
+// ---------------------------------------------------------------------------
+// #622 (P1-FA-01 da P1): a folha por aluno da escola contra a rede
+// ---------------------------------------------------------------------------
+const ETAPA = { outras: "com ensino fundamental ou outras etapas", infantil: "só de educação infantil" };
+const um = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function posicaoTxt(pos, total) {
+  if (Number(total) <= 1) return "a única";
+  if (pos === 1) return `a menor das ${n(total)}`;
+  if (pos === Number(total)) return `a maior das ${n(total)}`;
+  return `a ${n(pos)}ª menor das ${n(total)}`;
+}
+
+/**
+ * "Em 2025, a folha desta escola foi de R$ 4.002 por aluno (1.292 matrículas
+ * no Censo 2025): a menor das 81 escolas da rede com ensino fundamental ou
+ * outras etapas, 42% abaixo da mediana delas (R$ 6.922)."
+ */
+export function textoEscolaPorAluno(x, ano) {
+  if (!x || x.indisponivel) return "";
+  const d = Number(x.por_aluno) / Number(x.mediana_etapa) - 1;
+  const rel = Math.abs(d) < 0.02 ? "igual à mediana delas"
+    : `${Math.round(Math.abs(d) * 100)}% ${d < 0 ? "abaixo" : "acima"} da mediana delas`;
+  return `${ano ? `Em ${ano}, a` : "A"} folha desta escola foi de ${brl(x.por_aluno)} por aluno (${n(x.matriculas)} matrículas no Censo ${x.ano_censo}): `
+    + `${posicaoTxt(x.posicao, x.escolas_etapa)} escolas da rede ${ETAPA[x.etapa]}, ${rel} (${brl(x.mediana_etapa)}).`;
+}
+
+/** "Entre as 25 escolas de INSE nível IV, a mediana é R$ 6.523." ou o porquê de não comparar */
+export function textoNivelEscola(x) {
+  if (!x || x.indisponivel) return "";
+  if (x.mediana_nivel != null) return `Entre as ${n(x.escolas_nivel)} escolas de ${nivelTxt(x.nivel)} dessa etapa, a mediana é ${brl(x.mediana_nivel)}.`;
+  if (!x.nivel) return "A escola não tem INSE (sem SAEB): a comparação é só pela etapa.";
+  return `Há menos de 3 escolas de ${nivelTxt(x.nivel)} nessa etapa: a comparação é só pela etapa.`;
+}
+
+/** "Na folha, 8,1 profissionais por 100 alunos, contra 11,4 na mediana dessas escolas: …" */
+export function textoProfissionaisEscola(x) {
+  if (!x || x.indisponivel || x.prof_100 == null || x.prof_100_mediana == null) return "";
+  const r = Number(x.prof_100) / Number(x.prof_100_mediana);
+  const fim = r < 0.9 ? "menos gente por aluno ajuda a explicar a folha menor"
+    : r > 1.1 ? "mais gente por aluno ajuda a explicar a folha maior"
+    : "parecido com as outras escolas: a diferença vem mais do salário e da carga horária";
+  return `Na folha, ${um(x.prof_100)} profissionais por 100 alunos, contra ${um(x.prof_100_mediana)} na mediana dessas escolas: ${fim}.`;
+}
+
+/** O porquê de não calcular, no painel da escola. */
+export function textoIndisponivelEscola(x, ano) {
+  if (!x?.indisponivel) return "";
+  if (x.indisponivel === "poucos_meses_por_escola") return textoIndisponivelPorAluno(x, ano);
+  return "A escola não tem matrícula no Censo para o ano (ou não tem folha nos meses por escola): a folha por aluno não é calculada.";
+}

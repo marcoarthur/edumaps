@@ -34,6 +34,9 @@ Gestores escolares, gestão pública, pesquisadores e investidores.
   (não como se fosse da unidade), dizendo por quê conforme o ano e de onde
   vem o total, com a folha detalhada da rede inteira no mês e onde cada
   pagamento foi declarado.
+- Sistema pode **comparar a folha por aluno da escola com a da rede**, no
+  painel da escola, com a posição entre as escolas da mesma etapa, o nível
+  socioeconômico e os profissionais por aluno.
 - Sistema pode **mostrar a folha por aluno nas escolas da rede** pelo nível
   socioeconômico das escolas, com as de educação infantil à parte, os
   extremos e o que fica de fora, para responder se o recurso chegou às

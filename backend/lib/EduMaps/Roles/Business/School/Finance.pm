@@ -685,6 +685,12 @@ sub financial_summary($self, $params) {
     rede       => $rede,   # #610
     fundeb     => $fundeb, # #611
     folha_por_aluno => $por_aluno, # #619
+    # #622 (P1-FA-01): a folha por aluno da escola contra a rede (só no painel da escola municipal)
+    folha_por_aluno_escola => ($origem eq 'escola' && defined $ano && $siope->{habilitado} && $siope->{cod_municipio}
+      ? $self->_folha_por_aluno_escola($dbh, $siope->{cod_municipio}, $ano,
+          (EduMaps::BaseAnalise->meses_por_lugar($dbh, "$siope->{cod_municipio}")->{"$siope->{cod_municipio}|$ano"} // {})->{escola},
+          [ map { $_->{mes} } @$incompletos ], $cod)
+      : undef),
     total_profissionais => ($total_profissionais // 0) + 0,
     # null quando há dado; senão 'escola_inexistente', 'nao_municipal' (o
     # SIOPE só cobre a remuneração da rede municipal), 'escola_sem_folha' (o
@@ -832,31 +838,31 @@ sub _mediana (@v) {
   return @s % 2 ? $s[$#s / 2] : ($s[@s / 2 - 1] + $s[@s / 2]) / 2;
 }
 
-sub _folha_por_aluno ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos) {
-  return undef unless $cod6;
-  my %inc   = map { $_ => 1 } @{ $incompletos // [] };
-  my @meses = grep { !$inc{$_} } @{ $meses_escola // [] };
-  return { indisponivel => 'poucos_meses_por_escola', meses => scalar @meses, minimo => $MIN_MESES_POR_ALUNO }
-    if @meses < $MIN_MESES_POR_ALUNO;
-
+# #619/#622: a folha por aluno de cada escola da rede nos meses dados (por
+# escola e completos), levada a 12 meses, com as matrículas do Censo, o
+# INSE, se é só de educação infantil e as pessoas da folha (para os
+# profissionais por 100 alunos). Devolve (linhas, sem matrícula, ano do Censo).
+sub _por_aluno_escolas ($self, $dbh, $cod6, $ano, $meses) {
   my ($ano_censo) = $dbh->selectrow_array(
     'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
-  return undef unless $ano_censo;
+  return ([], 0, undef) unless $ano_censo;
 
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano, \@meses, $ano_censo);
-    WITH f AS (
-      SELECT cod_inep, SUM(salario_total) AS s
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano, $meses, $ano_censo);
+    WITH p AS (
+      SELECT cod_inep, cpf, nome_profissional, SUM(salario_total) AS s
         FROM clean.remuneracao_municipal
        WHERE cod_municipio::text = ? AND ano = ? AND cod_inep <> 99999999
          AND (CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
                 WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
                 WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END) = ANY(?::int[])
-       GROUP BY 1
+       GROUP BY 1, 2, 3
+    ), f AS (
+      SELECT cod_inep, SUM(s) AS s, COUNT(*) AS pessoas FROM p GROUP BY 1
     ), i AS (
       SELECT DISTINCT ON (id_escola) id_escola, inse_classificacao
         FROM clean.inse ORDER BY id_escola, nu_ano_saeb DESC
     )
-    SELECT f.cod_inep::text AS cod_inep, f.s::float AS folha, m.qt_mat_bas::int AS matriculas,
+    SELECT f.cod_inep::text AS cod_inep, f.s::float AS folha, f.pessoas::int AS pessoas, m.qt_mat_bas::int AS matriculas,
            (coalesce(m.qt_mat_inf, 0) >= m.qt_mat_bas) AS infantil,
            i.inse_classificacao AS nivel,
            (SELECT no_entidade FROM clean.censo_escolas e WHERE e.co_entidade = f.cod_inep
@@ -866,12 +872,63 @@ sub _folha_por_aluno ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos) {
       LEFT JOIN i ON i.id_escola = f.cod_inep
     SQL
 
-  my $fator = 12 / @meses;
+  my $fator = 12 / @$meses;
   my (@ok, $sem_matricula);
   for my $r (@$rows) {
     if (!$r->{matriculas} || $r->{matriculas} <= 0) { $sem_matricula++; next }
-    push @ok, { %$r, por_aluno => $r->{folha} * $fator / $r->{matriculas} };
+    push @ok, { %$r, por_aluno => $r->{folha} * $fator / $r->{matriculas},
+                prof_100 => 100 * $r->{pessoas} / $r->{matriculas} };
   }
+  return (\@ok, $sem_matricula // 0, $ano_censo);
+}
+
+# #622 (P1-FA-01 da P1): no painel da escola, a folha por aluno da escola
+# contra a mediana das escolas da mesma etapa (e do mesmo INSE, com 3 ou
+# mais), a posição (1 = a menor) e os profissionais por 100 alunos, a mesma
+# conta do bloco da rede (#619).
+sub _folha_por_aluno_escola ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos, $cod_inep) {
+  return undef unless $cod6;
+  my %inc   = map { $_ => 1 } @{ $incompletos // [] };
+  my @meses = grep { !$inc{$_} } @{ $meses_escola // [] };
+  return { indisponivel => 'poucos_meses_por_escola', meses => scalar @meses, minimo => $MIN_MESES_POR_ALUNO }
+    if @meses < $MIN_MESES_POR_ALUNO;
+  my ($ok, undef, $ano_censo) = $self->_por_aluno_escolas($dbh, $cod6, $ano, \@meses);
+  return undef unless $ano_censo;
+  my ($eu) = grep { $_->{cod_inep} eq "$cod_inep" } @$ok;
+  return { indisponivel => 'sem_matricula_ou_folha' } unless $eu;
+
+  my @etapa = sort { $a->{por_aluno} <=> $b->{por_aluno} } grep { !!$_->{infantil} == !!$eu->{infantil} } @$ok;
+  my ($pos) = grep { $etapa[$_]{cod_inep} eq "$cod_inep" } 0 .. $#etapa;
+  my @nivel = defined $eu->{nivel} ? grep { ($_->{nivel} // '') eq $eu->{nivel} } @etapa : ();
+  my $r0 = sub ($v) { defined $v ? 0 + sprintf('%.0f', $v) : undef };
+  my $r1 = sub ($v) { defined $v ? 0 + sprintf('%.1f', $v) : undef };
+  return {
+    ano_censo        => 0 + $ano_censo,
+    meses            => [ sort { $a <=> $b } @meses ],
+    etapa            => ($eu->{infantil} ? 'infantil' : 'outras'),
+    nivel            => $eu->{nivel},
+    matriculas       => $eu->{matriculas},
+    por_aluno        => $r0->($eu->{por_aluno}),
+    escolas_etapa    => scalar @etapa,
+    posicao          => $pos + 1,
+    mediana_etapa    => $r0->(_mediana(map { $_->{por_aluno} } @etapa)),
+    escolas_nivel    => (@nivel >= $MIN_ESCOLAS_NIVEL ? scalar @nivel : undef),
+    mediana_nivel    => (@nivel >= $MIN_ESCOLAS_NIVEL ? $r0->(_mediana(map { $_->{por_aluno} } @nivel)) : undef),
+    prof_100         => $r1->($eu->{prof_100}),
+    prof_100_mediana => $r1->(_mediana(map { $_->{prof_100} } @etapa)),
+  };
+}
+
+sub _folha_por_aluno ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos) {
+  return undef unless $cod6;
+  my %inc   = map { $_ => 1 } @{ $incompletos // [] };
+  my @meses = grep { !$inc{$_} } @{ $meses_escola // [] };
+  return { indisponivel => 'poucos_meses_por_escola', meses => scalar @meses, minimo => $MIN_MESES_POR_ALUNO }
+    if @meses < $MIN_MESES_POR_ALUNO;
+
+  my ($ok, $sem_matricula, $ano_censo) = $self->_por_aluno_escolas($dbh, $cod6, $ano, \@meses);
+  return undef unless $ano_censo;
+  my @ok = @$ok;
   my ($sec) = $dbh->selectrow_array(<<~'SQL', undef, "$cod6", $ano, \@meses);
     SELECT coalesce(sum(salario_total), 0)::float FROM clean.remuneracao_municipal
      WHERE cod_municipio::text = ? AND ano = ? AND cod_inep = 99999999

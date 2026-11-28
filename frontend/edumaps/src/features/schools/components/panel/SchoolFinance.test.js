@@ -491,3 +491,43 @@ describe("SchoolFinance — a folha por aluno nas escolas (#619)", () => {
   });
 });
 
+describe("SchoolFinance — a folha por aluno da escola (#622)", () => {
+  const E = { ano_censo: 2025, meses: [1, 2, 3, 4, 5, 6, 7, 8, 11, 12], etapa: "outras", nivel: null, matriculas: 1292,
+    por_aluno: 4002, escolas_etapa: 81, posicao: 1, mediana_etapa: 6922, escolas_nivel: null, mediana_nivel: null,
+    prof_100: 8.4, prof_100_mediana: 12.5 };
+  const props = (x, extra = {}) => ({ props: { inep: "51171805", series: SERIES, categorias: CATEGORIAS, ano: 2025, porAlunoEscola: x, ...extra } });
+
+  it("a escola contra a mediana da etapa, a posição e os profissionais por aluno", () => {
+    render(SchoolFinance, props(E, { linkRede: "/municipio/financeiro?codigo_ibge=5103403&ano=2025" }));
+    expect(screen.getByTestId("por-aluno-escola")).toHaveTextContent(
+      "Em 2025, a folha desta escola foi de R$ 4.002 por aluno (1.292 matrículas no Censo 2025): a menor das 81 escolas da rede com ensino fundamental ou outras etapas, 42% abaixo da mediana delas (R$ 6.922).");
+    expect(screen.getByTestId("por-aluno-escola-nivel")).toHaveTextContent("A escola não tem INSE (sem SAEB): a comparação é só pela etapa.");
+    expect(screen.getByTestId("por-aluno-escola-prof")).toHaveTextContent(
+      "Na folha, 8,4 profissionais por 100 alunos, contra 12,5 na mediana dessas escolas: menos gente por aluno ajuda a explicar a folha menor.");
+    expect(screen.getByRole("link", { name: "Ver todas as escolas no painel da rede" })).toBeInTheDocument();
+  });
+
+  it("no meio da lista, com o nível; parecida com a rede", () => {
+    render(SchoolFinance, props({ ...E, posicao: 12, por_aluno: 6900, nivel: "Nível IV", escolas_nivel: 25, mediana_nivel: 6523, prof_100: 12.3 }));
+    expect(screen.getByTestId("por-aluno-escola")).toHaveTextContent("a 12ª menor das 81 escolas da rede com ensino fundamental ou outras etapas, igual à mediana delas (R$ 6.922).");
+    expect(screen.getByTestId("por-aluno-escola-nivel")).toHaveTextContent("Entre as 25 escolas de INSE nível IV dessa etapa, a mediana é R$ 6.523.");
+    expect(screen.getByTestId("por-aluno-escola-prof")).toHaveTextContent("parecido com as outras escolas: a diferença vem mais do salário e da carga horária.");
+  });
+
+  it("a maior; nível com poucas escolas", () => {
+    render(SchoolFinance, props({ ...E, posicao: 81, por_aluno: 11058, nivel: "Nível VI", prof_100: 16 }));
+    expect(screen.getByTestId("por-aluno-escola")).toHaveTextContent("a maior das 81 escolas");
+    expect(screen.getByTestId("por-aluno-escola")).toHaveTextContent("60% acima da mediana delas");
+    expect(screen.getByTestId("por-aluno-escola-nivel")).toHaveTextContent("Há menos de 3 escolas de INSE nível VI nessa etapa");
+    expect(screen.getByTestId("por-aluno-escola-prof")).toHaveTextContent("mais gente por aluno ajuda a explicar a folha maior.");
+  });
+
+  it("sem a conta: diz por quê; no painel da rede, sem o bloco da escola", () => {
+    const { unmount } = render(SchoolFinance, props({ indisponivel: "poucos_meses_por_escola", meses: 2, minimo: 6 }, { ano: 2026 }));
+    expect(screen.getByTestId("por-aluno-escola-indisponivel")).toHaveTextContent("Em 2026, a folha por escola tem só 2 meses completos");
+    unmount();
+    render(SchoolFinance, props(E, { origem: "rede" }));
+    expect(screen.queryByTestId("folha-por-aluno-escola")).toBeNull();
+  });
+});
+
