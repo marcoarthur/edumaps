@@ -68,7 +68,10 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   proporcional à carga (em 13 salários). O balanço de um ano sai até 30 de
   abril do ano seguinte; no ano corrente, o bloco diz que a receita ainda não
   saiu e compara o custo do piso com a receita do último ano publicado.
-  Também **não é a verificação legal**, que usa a despesa liquidada e uma
+  Quando um mês do ano veio pela metade na folha do SIOPE, o bloco diz qual
+  e dá também a parte **estimada** com esse mês no valor de um mês típico
+  (a mediana dos meses completos, sem dezembro): a parte da tela fica abaixo
+  da real. Também **não é a verificação legal**, que usa a despesa liquidada e uma
   base que não conta toda a complementação da União. A fonte e a data da
   carga aparecem no bloco.
 - **Mês com a folha pela metade.** Quando um mês tem bem menos profissionais

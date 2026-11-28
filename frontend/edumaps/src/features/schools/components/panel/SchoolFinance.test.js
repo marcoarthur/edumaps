@@ -405,3 +405,26 @@ describe("SchoolFinance — a porta do painel da rede (#614)", () => {
   });
 });
 
+describe("SchoolFinance — a parte do Fundeb com meses pela metade (#618)", () => {
+  const F = { ano_receita: 2025, referencia: 0, receita: 587981545.84, complementacao: 2600428.8, pago_70: 457166369.05,
+    parte_70: 77.8, meses_folha: 12, custo_piso_ano: 0, fonte: "SICONFI", carregado_em: "2026-11-27",
+    meses_incompletos: [9, 10], pago_70_estimado: 487000000, parte_70_estimada: 82.8 };
+
+  it("diz os meses e dá a parte estimada", () => {
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, fundeb: F } });
+    expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent(
+      "Setembro e outubro vieram pela metade na folha do SIOPE: a parte acima fica abaixo da real. Com esses meses no valor de um mês típico (a mediana dos meses completos, sem dezembro), a parte seria de cerca de 82,8% (estimativa).");
+  });
+
+  it("um mês só, no singular; sem mês incompleto, sem a frase", () => {
+    const { unmount } = render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025,
+      fundeb: { ...F, meses_incompletos: [6] } } });
+    expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent("Junho veio pela metade na folha do SIOPE");
+    expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent("Com esse mês no valor de um mês típico");
+    unmount();
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025,
+      fundeb: { ...F, meses_incompletos: [], parte_70_estimada: null } } });
+    expect(screen.queryByTestId("folha-fundeb-1")).toBeNull();
+  });
+});
+

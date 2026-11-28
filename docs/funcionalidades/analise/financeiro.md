@@ -67,8 +67,9 @@ Gestores escolares, gestão pública, pesquisadores e investidores.
   município (balanço anual ao Tesouro, com a complementação da União): a
   parte da receita paga na remuneração pela parcela de 70% e a parte com a
   adequação ao piso. No ano ainda sem balanço, compara o custo do piso com a
-  receita do último ano publicado. Diz a fonte, a data e que não é a
-  verificação legal.
+  receita do último ano publicado. Com mês que veio pela metade, diz qual e
+  dá a parte estimada com ele num mês típico. Diz a fonte, a data e que não
+  é a verificação legal.
 - Sistema pode **avisar o mês com a folha pela metade** (bem menos
   profissionais declarados que no resto do ano), no painel, na cobertura e
   na base, sem corrigir os números nem afirmar a causa.
