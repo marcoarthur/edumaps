@@ -55,3 +55,8 @@ respondem "onde"; falta a conta do "quanto", que o prefeito vai pedir.
 Uma issue (modo autônomo): QN-01 → #628.
 
 ## Andamento
+
+- 2026-11-28: #628 (PR #629) mergeado: QN-01 resolvido. O bloco da folha
+  por aluno tem "Quanto custa levar as escolas à mediana da rede" (Cuiabá
+  2025: 14 das 25 de INSE nível IV, cerca de R$ 9 milhões por ano, ~124
+  profissionais), com as escolas marcadas na lista.

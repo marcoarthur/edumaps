@@ -127,6 +127,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — a folha e o Fundeb](ciclos/2026-11-27-folha-e-fundeb.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
 - [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). P1-FA-01 resolvido.
+- [2026-11-28 — o custo do reforço e a folha contra o IDEB](ciclos/2026-11-28-reforco-e-ideb.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
 
 ## Pendências
 

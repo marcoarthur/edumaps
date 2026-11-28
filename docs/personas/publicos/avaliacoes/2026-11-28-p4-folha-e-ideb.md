@@ -61,3 +61,8 @@ artigo.
 Uma issue (modo autônomo): QR-01 → #627.
 
 ## Andamento
+
+- 2026-11-28: #627 (PR #630) mergeado: QR-01 resolvido. O painel da rede
+  tem "A folha por aluno e o IDEB": anos iniciais r = 0,14 (72 escolas),
+  anos finais r = 0,45 (28 escolas, com o aviso de poucas escolas), na cor
+  do nível socioeconômico, com a tabela dos pontos.

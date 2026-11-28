@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-28 (ew) — modo autônomo: P4 e P2; #627 (PR #630) e #628 (PR #629)
+
+- Avaliações: P4 quadragésima (QR-01 → #627, a folha por aluno e o IDEB),
+  P2 décima (QN-01 → #628, o custo de levar à mediana).
+- #628 (só frontend): simulação no bloco da folha por aluno; escolas
+  marcadas na lista. #627: `folha_por_aluno.ideb` por etapa (Pearson,
+  metades, sem IDEB) e o gráfico de dispersão em SVG próprio, cor do INSE
+  numa rampa ordinal validada com o skill dataviz.
+- PR #630 empilhado sobre o #629; retarget e merge na ordem. Sem migração.
+  LXC: backend + frontend. Nota técnica 291.
+
 ## Sessão 2026-11-28 (ev) — modo autônomo: P5, P1 e P6; a folha por aluno (#618, #619, #622, #624, #625)
 
 - Modo autônomo a pedido do developer (avaliar, planejar, implementar, abrir

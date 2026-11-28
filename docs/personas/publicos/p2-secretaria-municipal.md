@@ -126,6 +126,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — a folha e o Fundeb](ciclos/2026-11-27-folha-e-fundeb.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). QE-02 resolvido.
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). QF-01 e QF-02 resolvidos.
 - [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
+- [2026-11-28 — o custo do reforço e a folha contra o IDEB](ciclos/2026-11-28-reforco-e-ideb.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). QN-01 resolvido.
 
 ## Pendências
 
@@ -163,7 +164,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   (o painel da rede só abre por uma escola fora da folha) → #614, entregue (#616); QF-02 (o
   link não guarda o ano) → #615, entregue (#617).
 - O reforço das escolas mais vulneráveis (2026-11-28, **adotaria, em
-  piloto**, modo autônomo): QN-01 (o custo de levar à mediana da rede) → #628.
+  piloto**, modo autônomo): QN-01 (o custo de levar à mediana da rede) → #628, entregue (#629).
 
 ## Entradas
 
