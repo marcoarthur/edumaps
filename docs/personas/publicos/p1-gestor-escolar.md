@@ -128,6 +128,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-27 — a porta do painel da rede](ciclos/2026-11-27-porta-da-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
 - [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). P1-FA-01 resolvido.
 - [2026-11-28 — o custo do reforço e a folha contra o IDEB](ciclos/2026-11-28-reforco-e-ideb.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
+- [2026-11-28 — o IDEB da escola contra o das parecidas](ciclos/2026-11-28-ideb-da-escola.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). P1-FA-02 resolvido.
 
 ## Pendências
 
@@ -148,7 +149,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   autônomo): P1-FA-01 (o painel da escola sem a folha por aluno nem a
   posição na rede) → #622, entregue (#623).
 - A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
-  P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631.
+  P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631, entregue (#632).
 
 ## Entradas
 

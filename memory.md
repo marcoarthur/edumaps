@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-28 (ex) — P1 e #631 (PR #632), o IDEB da escola; correção da #627
+
+- Avaliação da P1 (a folha e o resultado da escola): P1-FA-02 → #631.
+- #631: `folha_por_aluno_escola.ideb` (IDEB da escola, mediana do INSE e da
+  rede, grupo para o gráfico); `FolhaIdeb` com `destaque`.
+- Correção achada na conferência visual: o gráfico da #627 usava o último
+  IDEB de cada escola (há de 2005); agora só a edição mais recente de cada
+  etapa. Cuiabá: anos iniciais 50 escolas r −0,11; anos finais 7, r 0,19.
+  Errata na nota 291, no ciclo e na avaliação da P4. Nota técnica 292.
+
 ## Sessão 2026-11-28 (ew) — modo autônomo: P4 e P2; #627 (PR #630) e #628 (PR #629)
 
 - Avaliações: P4 quadragésima (QR-01 → #627, a folha por aluno e o IDEB),

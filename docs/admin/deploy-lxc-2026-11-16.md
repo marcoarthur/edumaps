@@ -362,6 +362,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       o painel `/municipio/financeiro?codigo_ibge=5103403&ano=2025` tem "A folha por aluno nas escolas da rede" (com a lista) e a frase dos meses pela metade no bloco do Fundeb; `/escola/financeiro?inep=51171805&ano=2025` tem "A folha por aluno desta escola e a da rede" (se a folha e o Censo do LXC forem os mesmos do local).
 - [ ] O custo do reforço e a folha contra o IDEB (#627/#628, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`):
       o painel `/municipio/financeiro?codigo_ibge=5103403&ano=2025` tem "Quanto custa levar as escolas à mediana da rede" e "A folha por aluno e o IDEB" (se a folha, o Censo e o IDEB do LXC forem os mesmos do local).
+- [ ] O IDEB da escola e só a edição mais recente (#631, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`):
+      `/escola/financeiro?inep=51088541&ano=2025` diz "IDEB dos anos iniciais (2023): 5,0 nesta escola…" sem nenhum IDEB de 2005, e o gráfico da rede de Cuiabá tem 50 escolas nos anos iniciais (se o IDEB do LXC for o mesmo do local).
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

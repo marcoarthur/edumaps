@@ -52,3 +52,9 @@ resultado, que dá o argumento, ainda pede a tela da rede e a tabela.
 Uma issue (modo autônomo): P1-FA-02 → #631.
 
 ## Andamento
+
+- 2026-11-28: #631 (PR #632) mergeado: P1-FA-02 resolvido. O painel da
+  escola diz o IDEB dela contra o das escolas do mesmo INSE e o da rede
+  (EMEB Orzina: 5,0 contra 5,6 e 5,8, na edição de 2023) e mostra o gráfico
+  da rede com a escola destacada. O mesmo PR corrigiu o gráfico da #627,
+  que usava IDEB de 2005 de algumas escolas.
