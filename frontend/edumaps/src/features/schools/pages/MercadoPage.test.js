@@ -1,0 +1,81 @@
+// src/features/schools/pages/MercadoPage.test.js
+// #429 (AN-10 da P3): o mercado em volta da escola.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
+import { ApiError } from "@/shared/api/client.js";
+
+const mocks = vi.hoisted(() => ({ getSchoolMercado: vi.fn() }));
+vi.mock("../api/schoolApi.js", () => ({ getSchoolMercado: mocks.getSchoolMercado }));
+vi.mock("../components/mercado/MercadoMap.svelte", async () => ({
+  default: (await import("@/features/network-compare/__tests__/CarbonChartStub.svelte")).default,
+}));
+
+import MercadoPage from "./MercadoPage.svelte";
+
+const M = (raio = 1000) => ({
+  escola: { cod_inep: "35004681", escola: "SENAC PINDAMONHANGABA", rede: "privada", bairro: "SANTANA", latitude: -22.9, longitude: -45.4 },
+  raio_m: raio, raios: [500, 1000, 2000], ano_censo: 2025, ano_matriculas: 2025,
+  demanda: { setores: 38, setores_sem_idade: 3, pop_total: 13416, idade_0_4: 779, idade_5_9: 794, idade_10_14: 791, idade_15_19: 760,
+    renda_media: 3676, renda_mediana: 2846 },
+  oferta: [
+    { rede: "municipal", escolas: 5, creche: 121, pre_escola: 349, anos_iniciais: 934, anos_finais: 0, medio: 0, eja: 9, total: 1413 },
+    { rede: "privada", escolas: 2, creche: 9, pre_escola: 12, anos_iniciais: 0, anos_finais: 0, medio: 196, eja: 0, total: 905 },
+    { rede: "privada_conveniada", escolas: 1, creche: 0, pre_escola: 0, anos_iniciais: 113, anos_finais: 19, medio: 0, eja: 0, total: 132 },
+  ],
+  escolas_no_raio: 11,
+  concorrentes: [
+    { cod_inep: "1", escola: "COLEGIO A", conveniada: false, categoria: "Particular", distancia_m: 800, creche: 9, pre_escola: 12, anos_iniciais: 0, anos_finais: 0, medio: 0, total: 21 },
+    { cod_inep: "2", escola: "ESCOLA B", conveniada: true, categoria: "Filantrópica", distancia_m: 450, creche: 0, pre_escola: 0, anos_iniciais: 113, anos_finais: 19, medio: 0, total: 132 },
+  ],
+  publicas: [], privadas_sem_coordenada: 4,
+});
+
+describe("MercadoPage (#429)", () => {
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("a demanda, a tabela por faixa, a oferta e os concorrentes", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    mocks.getSchoolMercado.mockResolvedValue(M());
+    render(MercadoPage);
+    expect(await screen.findByTestId("texto-demanda")).toHaveTextContent(
+      "Num raio de 1 km da escola moram cerca de 13.416 pessoas, 779 delas com 0 a 4 anos e 794 com 5 a 9 anos; a renda média do responsável pelo domicílio é de R$ 3.676 (mediana R$ 2.846).");
+    const linha04 = screen.getByText("0 a 4 anos").closest("tr");
+    expect(linha04).toHaveTextContent("779");
+    expect(linha04).toHaveTextContent("creche e pré-escola");
+    expect(linha04).toHaveTextContent("491");   // 121+349 + 9+12
+    expect(linha04).toHaveTextContent("21");    // só privadas
+    expect(screen.getByText(/3 sem a idade \(célula suprimida pelo IBGE\)/)).toBeInTheDocument();
+    expect(screen.getByTestId("oferta-privada_conveniada")).toHaveTextContent("Privada conveniada");
+    expect(screen.getByTestId("texto-concorrentes")).toHaveTextContent(
+      "2 escolas privadas num raio de 1 km (153 matrículas); 1 conveniada com o poder público. 4 escolas privadas do município não têm coordenada no Censo e não entram na conta.");
+    expect(screen.getAllByTestId("concorrente").map((r) => r.querySelector("a").textContent)).toEqual(["ESCOLA B", "COLEGIO A"]);
+    expect(window.location.search).toContain("raio=1000");
+  });
+
+  it("trocar o raio recarrega e põe o raio no endereço; ordenar os concorrentes", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681&raio=500");
+    mocks.getSchoolMercado.mockImplementation((_i, r) => Promise.resolve(M(r)));
+    render(MercadoPage);
+    await screen.findByTestId("texto-demanda");
+    expect(mocks.getSchoolMercado).toHaveBeenCalledWith("35004681", 500);
+    await fireEvent.click(screen.getByTestId("raio-2000"));
+    await waitFor(() => expect(window.location.search).toContain("raio=2000"));
+    // número: o primeiro clique ordena do maior para o menor; o segundo inverte
+    await fireEvent.click(screen.getByRole("button", { name: /^Total/ }));
+    expect(screen.getAllByTestId("concorrente").map((r) => r.querySelector("a").textContent)).toEqual(["ESCOLA B", "COLEGIO A"]);
+    await fireEvent.click(screen.getByRole("button", { name: /^Total/ }));
+    expect(screen.getAllByTestId("concorrente").map((r) => r.querySelector("a").textContent)).toEqual(["COLEGIO A", "ESCOLA B"]);
+  });
+
+  it("escola sem coordenada e erro", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=1");
+    mocks.getSchoolMercado.mockResolvedValue({ erro: "sem_coordenada", escola: { escola: "X" } });
+    const { unmount } = render(MercadoPage);
+    expect(await screen.findByTestId("sem-coordenada")).toHaveTextContent("Esta escola não tem coordenada no Censo Escolar");
+    unmount();
+    mocks.getSchoolMercado.mockRejectedValue(new ApiError("Escola não encontrada no Censo Escolar", { status: 404 }));
+    render(MercadoPage);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Escola não encontrada");
+  });
+});

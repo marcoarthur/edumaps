@@ -1,0 +1,42 @@
+---
+titulo: Mercado em volta da escola
+modulo: analise
+status: ativo
+audiencia: [investidor, gestor, pesquisador]
+relacionadas: [perfil-escola, painel-escola, base-de-analise]
+---
+
+# Mercado em volta da escola
+
+> Módulo: `analise` · Status: 🟢 ativo · Público: rede privada, gestor, pesquisador
+
+## O que é
+
+Uma leitura pública do entorno de qualquer escola com coordenada no Censo
+Escolar, num raio de 500 m, 1 km ou 2 km: quantas crianças e jovens moram em
+volta, por faixa de idade, com a renda do responsável pelo domicílio; quem
+atende no raio, por rede e etapa; e os concorrentes privados, um a um, com a
+distância e o mapa.
+
+## Capacidades
+
+- Sistema pode **estimar a demanda em volta da escola** pelos setores do Censo
+  Demográfico 2022, cada um pela parte da área dele dentro do raio, com as
+  crianças por faixa de idade, a população e a renda do responsável; setores
+  com o dado suprimido pelo IBGE são contados como ausentes, não como zero.
+- Sistema pode **mostrar a oferta no raio**: as escolas em funcionamento por
+  rede (municipal, estadual, federal, privada e privada conveniada) e as
+  matrículas por etapa, ao lado das crianças da faixa de idade mais próxima.
+- Sistema pode **listar os concorrentes privados** no raio, com a distância,
+  as matrículas por etapa, a categoria e a marca de conveniada, ordenáveis e
+  no mapa, e dizer quantas privadas do município não têm coordenada.
+- O raio fica no endereço: o link compartilhado abre o mesmo recorte.
+
+## Limites
+
+- O raio ignora barreiras (rio, rodovia) e os alunos atravessam o raio:
+  crianças e matrículas lado a lado não são uma taxa de atendimento.
+- As faixas de idade do Censo não batem com as idades das etapas.
+- Escola sem coordenada no Censo não tem a leitura.
+- Ainda não: um ponto livre no mapa ("vale abrir aqui?"), previsto como
+  segunda fase.

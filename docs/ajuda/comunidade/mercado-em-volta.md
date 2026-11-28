@@ -1,0 +1,64 @@
+---
+titulo: "Mercado em volta da escola"
+publico: [comunidade, gestor]
+modulo: analise
+nivel: basico
+status: ativo
+relacionadas: [painel-publico-da-escola, posicao-da-escola, base-de-analise]
+funcionalidade: ../../funcionalidades/analise/mercado-em-volta.md
+ultima_revisao: 2026-11-28
+---
+
+# Mercado em volta da escola
+
+> **Para quem:** mantenedor de escola privada, gestor e quem estuda o entorno de uma escola
+> **Tempo de leitura:** ~3 min
+
+## Em 30 segundos
+
+Para qualquer escola com coordenada no Censo Escolar, a tela diz quantas
+crianças e jovens moram num raio de 500 m, 1 km ou 2 km, a renda das famílias,
+quais escolas atendem ali e quais são os concorrentes privados, com o mapa.
+Não precisa de login.
+
+## Passo a passo
+
+1. **Onde ir:** no perfil ou no painel de uma escola, **Mercado em volta →**.
+2. **O que ver:** o raio (1 km de início) e três blocos: **Quem mora em
+   volta**, **Quem atende no raio** e **Os concorrentes privados**.
+3. **O que fazer:** trocar o raio (500 m, 1 km, 2 km); ordenar os
+   concorrentes pela distância ou pelas matrículas de uma etapa; abrir o
+   perfil de um concorrente pelo nome.
+4. **Como saber que deu certo:** o endereço da página tem o `raio`; o link
+   compartilhado abre o mesmo recorte.
+
+## Entendendo os números
+
+- **Quem mora em volta:** os setores do Censo Demográfico 2022 que tocam o
+  raio, cada um pela parte da área dele dentro do raio (um setor metade
+  dentro conta metade dos moradores). A renda é a do responsável pelo
+  domicílio (média e mediana dos setores, ponderadas). Setor com poucos
+  moradores tem o dado suprimido pelo IBGE: é contado como ausente, nunca
+  como zero, e a tela diz quantos são.
+- **A tabela por faixa:** as crianças de cada faixa ao lado das matrículas da
+  etapa mais próxima no raio (de todas as redes e só das privadas). As faixas
+  do Censo não batem com as idades das etapas, e os alunos atravessam o raio:
+  não é uma taxa de atendimento.
+- **Quem atende no raio:** as escolas em funcionamento, por rede, com as
+  matrículas por etapa (Censo Escolar). A conveniada é a escola privada com
+  parceria ou convênio com o poder público, como declarado ao Censo.
+- **Os concorrentes privados:** cada escola privada do raio, com a distância
+  em linha reta. As privadas do município sem coordenada no Censo ficam fora
+  da conta, e a tela diz quantas são.
+
+## Limitações conhecidas
+
+- O raio é em linha reta e ignora barreiras (rio, rodovia, linha de trem).
+- Escola sem coordenada no Censo não tem a leitura.
+- Ainda não dá para escolher um ponto livre no mapa (onde não há escola).
+
+## Veja também
+
+- [Painel público da escola](painel-publico-da-escola.md)
+- [Fontes e metodologia](fontes-e-metodologia.md)
+- Ficha da funcionalidade: [Mercado em volta da escola](../../funcionalidades/analise/mercado-em-volta.md)

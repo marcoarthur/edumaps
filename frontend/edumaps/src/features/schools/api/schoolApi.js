@@ -130,3 +130,8 @@ export function getCityFinanceAnos(codigoIbge) {
 export function getCityRedePayroll(codigoIbge, date = "10-2025") {
   return apiClient.get(`/api/city/${codigoIbge}/payroll/rede`, { date });
 }
+
+/** #429 (AN-10 da P3): o mercado em volta da escola, num raio de 500, 1000 ou 2000 m. */
+export function getSchoolMercado(codInep, raio = 1000) {
+  return apiClient.get(`${BASE}/${codInep}/mercado`, { raio });
+}
