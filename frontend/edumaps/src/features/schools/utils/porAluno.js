@@ -1,6 +1,6 @@
 // #619 (QG-02 da P5): "o recurso chegou às escolas que mais precisam?". Os
 // textos do bloco "A folha por aluno nas escolas da rede" do painel da rede.
-import { faixasMeses } from "@/features/fontes/utils.js";
+import { faixasMeses, brlAprox } from "@/features/fontes/utils.js";
 import { formatBRLCompact } from "./transformFinanceData.js";
 
 const brl = (v) => `R$ ${Math.round(Number(v)).toLocaleString("pt-BR")}`;
@@ -117,3 +117,60 @@ export function textoIndisponivelEscola(x, ano) {
   if (x.indisponivel === "poucos_meses_por_escola") return textoIndisponivelPorAluno(x, ano);
   return "A escola não tem matrícula no Censo para o ano (ou não tem folha nos meses por escola): a folha por aluno não é calculada.";
 }
+
+// ---------------------------------------------------------------------------
+// #628 (QN-01 da P2): quanto custa levar as escolas à mediana da rede
+// ---------------------------------------------------------------------------
+
+/** Os níveis padrão da simulação: o mais baixo com 3 escolas ou mais (sem o "sem INSE"). */
+export function niveisPadraoReforco(x, etapa = "outras") {
+  const g = (x?.grupos ?? []).find((y) => y.etapa === etapa);
+  const nv = (g?.niveis ?? []).filter((y) => y.nivel !== "sem INSE" && !y.poucas);
+  return nv.length ? [nv[0].nivel] : [];
+}
+
+/**
+ * As escolas da etapa e dos níveis escolhidos abaixo da mediana da etapa, e
+ * quanto somaria por ano levar cada uma à mediana: (mediana − folha por
+ * aluno) × matrículas. Profissionais equivalentes pelo salário total típico
+ * do magistério da rede (mediana por mês) × 13.
+ */
+export function simulaReforco(x, { etapa = "outras", niveis = [], salarioMensal = null } = {}) {
+  const g = (x?.grupos ?? []).find((y) => y.etapa === etapa);
+  if (!g || !niveis.length) return null;
+  const md = Number(g.mediana);
+  const escolas = (x.lista ?? []).filter((e) => e.etapa === etapa && niveis.includes(e.nivel ?? "sem INSE")
+    && Number(e.por_aluno) < md);
+  const total = (x.lista ?? []).filter((e) => e.etapa === etapa && niveis.includes(e.nivel ?? "sem INSE")).length;
+  const custo = escolas.reduce((s, e) => s + (md - Number(e.por_aluno)) * Number(e.matriculas), 0);
+  const sal = Number(salarioMensal);
+  return { mediana: md, total, escolas: escolas.map((e) => e.cod_inep), custo,
+    profissionais: sal > 0 ? Math.round(custo / (sal * 13)) : null };
+}
+
+const nivelLista = (niveis) => {
+  const t = niveis.map((nv) => (nv === "sem INSE" ? "sem INSE" : nv.replace(/^Nível /, "")));
+  const com = t.filter((v) => v !== "sem INSE");
+  const s = com.length ? `de INSE nível ${com.length > 1 ? `${com.slice(0, -1).join(", ")} ou ${com.at(-1)}` : com[0]}` : "";
+  return t.includes("sem INSE") ? (s ? `${s} ou sem INSE` : "sem INSE") : s;
+};
+
+/**
+ * "Levar à mediana da rede (R$ 6.922 por aluno) as 14 das 25 escolas de INSE
+ * nível IV que estão abaixo dela somaria cerca de R$ 9 milhões por ano, o
+ * equivalente a cerca de 125 profissionais pelo salário típico do magistério
+ * da rede (R$ 5.554 por mês, 13 salários)."
+ */
+export function textoReforco(sim, niveis, salarioMensal) {
+  if (!sim) return "";
+  if (!sim.total) return `Não há escolas ${nivelLista(niveis)} nessa etapa.`;
+  if (!sim.escolas.length) return sim.total === 1
+    ? `A escola ${nivelLista(niveis)} não está abaixo da mediana da rede (${brl(sim.mediana)} por aluno).`
+    : `Nenhuma das ${n(sim.total)} escolas ${nivelLista(niveis)} está abaixo da mediana da rede (${brl(sim.mediana)} por aluno).`;
+  const prof = sim.profissionais != null
+    ? `, o equivalente a cerca de ${n(sim.profissionais)} ${sim.profissionais === 1 ? "profissional" : "profissionais"} pelo salário típico do magistério da rede (${brl(salarioMensal)} por mês, 13 salários)`
+    : "";
+  return `Levar à mediana da rede (${brl(sim.mediana)} por aluno) as ${n(sim.escolas.length)} das ${n(sim.total)} escolas ${nivelLista(niveis)} que estão abaixo dela `
+    + `somaria cerca de ${brlAprox(sim.custo)} por ano${prof}.`;
+}
+
