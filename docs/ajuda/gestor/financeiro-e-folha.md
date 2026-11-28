@@ -52,7 +52,12 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   aluno), e um nível com menos de 3 escolas é marcado como leitura frágil.
   Ficam de fora a folha da Secretaria sem escola e os meses incompletos; com
   menos de 6 meses por escola no ano, a conta não é feita, e o painel diz
-  por quê. Não é a avaliação legal da equidade (VAAR).
+  por quê. Não é a avaliação legal da equidade (VAAR). Em **Ver as escolas,
+  uma a uma**, a lista de todas as escolas da conta (folha por aluno,
+  matrículas, nível de INSE, etapa e profissionais por 100 alunos), para
+  conferir as medianas: dá para filtrar pelo nível e pela etapa, ordenar
+  por qualquer coluna e abrir o painel de cada escola no mesmo ano. A linha
+  de fonte do painel cita também o Censo Escolar (as matrículas) e o INSE.
 - **Painel da rede municipal.** Quando a escola não tem folha própria no
   SIOPE, o painel é o de **toda a rede municipal**: a folha do município
   inteira no ano (as escolas, o total da Secretaria sem escola e escolas que

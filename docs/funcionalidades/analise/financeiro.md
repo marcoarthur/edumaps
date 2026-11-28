@@ -40,7 +40,8 @@ Gestores escolares, gestão pública, pesquisadores e investidores.
 - Sistema pode **mostrar a folha por aluno nas escolas da rede** pelo nível
   socioeconômico das escolas, com as de educação infantil à parte, os
   extremos e o que fica de fora, para responder se o recurso chegou às
-  escolas que mais precisam.
+  escolas que mais precisam, com a lista das escolas na tela (filtrável e
+  ordenável) e a fonte das matrículas e do nível socioeconômico.
 - Sistema pode **abrir o painel financeiro da rede municipal pelo
   município**, a partir do perfil da rede e do painel de cada escola da rede,
   sem depender de uma escola fora da folha, com o ano no endereço para o

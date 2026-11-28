@@ -67,6 +67,10 @@ subtest 'a folha por aluno pelo INSE, com a creche à parte' => sub {
   is [ $out->{menor}{escola}, $out->{menor}{por_aluno}, $out->{maior}{escola}, $out->{maior}{por_aluno} ],
      ['Escola A', 120, 'Escola C', 360], 'os extremos';
   is [ @$inf{qw(etapa escolas mediana)}, $inf->{niveis}[0]{nivel} ], ['infantil', 1, 720, 'sem INSE'], 'a creche à parte, sem INSE';
+  # #625 (QV-02 da P6): a lista das escolas, da menor para a maior folha por aluno
+  is [ map { [ @$_{qw(escola etapa nivel matriculas por_aluno prof_100)} ] } @{ $x->{lista} } ],
+     [['Escola A', 'outras', 'Nível IV', 100, 120, 1], ['Escola B', 'outras', 'Nível IV', 100, 240, 1],
+      ['Escola C', 'outras', 'Nível V', 100, 360, 1], ['Creche D', 'infantil', undef, 100, 720, 1]], 'a lista das escolas';
 };
 
 subtest '#622: a folha por aluno da escola contra a rede' => sub {

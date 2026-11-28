@@ -26,6 +26,9 @@ subtest 'GET /api/fontes: catálogo público' => sub {
   is $censo->{periodo}{fim}, $ano, 'ano do Censo lido da tabela';
   like $censo->{url}, qr{^https://www\.gov\.br/inep/}, 'link oficial';
   ok( (grep { $_ eq 'comparacao_redes' } @{ $censo->{telas} }), 'telas que usam a base');
+  # #624 (QV-01 da P6): a folha por aluno do painel financeiro usa o Censo e o INSE
+  my @fin = map { $_->{id} } grep { grep { $_ eq 'financeiro' } @{ $_->{telas} } } @$r;
+  is [ sort @fin ], [qw(censo inse siconfi_fundeb siope)], 'o painel financeiro cita a folha, a receita, o Censo e o INSE';
 
   my $corpo = $tx->res->body;
   unlike $corpo, qr{/srv/|/tmp/|/data/|"caminho"|"notes"|Loader}, 'nenhum caminho ou nota interna';

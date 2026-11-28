@@ -966,6 +966,11 @@ sub _folha_por_aluno ($self, $dbh, $cod6, $ano, $meses_escola, $incompletos) {
     sem_matricula  => $sem_matricula // 0,
     secretaria     => 0 + sprintf('%.2f', $sec // 0),
     grupos         => \@grupos,
+    # #625 (QV-02 da P6): as escolas por trás das medianas, para conferir na tela
+    lista          => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, nivel => $_->{nivel},
+                                etapa => ($_->{infantil} ? 'infantil' : 'outras'), matriculas => $_->{matriculas},
+                                por_aluno => $r2->($_->{por_aluno}), prof_100 => 0 + sprintf('%.1f', $_->{prof_100}) } }
+                        sort { $a->{por_aluno} <=> $b->{por_aluno} } @ok ],
   };
 }
 

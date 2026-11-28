@@ -31,7 +31,8 @@ our @CATALOGO = (
     periodo_sql => 'SELECT max(nu_ano_censo)::text, max(nu_ano_censo)::text FROM clean.censo_escolas',
     # #539: ranking_atendimento = o ranking de redes na taxa de atendimento
     # da educação infantil (matrículas do Censo sobre a população por idade).
-    telas     => [qw(comparacao_redes perfil_escola ranking ranking_atendimento agrupamento busca base_analise)],
+    # #624 (QV-01 da P6): as matrículas da folha por aluno (#619, #622)
+    telas     => [qw(comparacao_redes perfil_escola ranking ranking_atendimento agrupamento busca base_analise financeiro)],
   },
   {
     id        => 'ideb',
@@ -53,7 +54,8 @@ our @CATALOGO = (
     metodologia => 'https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/nivel-socioeconomico',
     tabelas   => [qw(clean.inse)],
     periodo_sql => 'SELECT max(nu_ano_saeb)::text, max(nu_ano_saeb)::text FROM clean.inse',
-    telas     => [qw(perfil_escola ranking base_analise)],
+    # #624: o nível socioeconômico da folha por aluno
+    telas     => [qw(perfil_escola ranking base_analise financeiro)],
   },
   {
     id        => 'siope',

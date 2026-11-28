@@ -531,3 +531,37 @@ describe("SchoolFinance — a folha por aluno da escola (#622)", () => {
   });
 });
 
+describe("SchoolFinance — a lista das escolas da folha por aluno (#625)", () => {
+  const L = [
+    { cod_inep: "1", escola: "EMEB A", etapa: "outras", nivel: null, matriculas: 1292, por_aluno: 4002, prof_100: 8.4 },
+    { cod_inep: "2", escola: "EMEB B", etapa: "outras", nivel: "Nível IV", matriculas: 300, por_aluno: 6523, prof_100: 12.5 },
+    { cod_inep: "3", escola: "CEIC C", etapa: "infantil", nivel: null, matriculas: 120, por_aluno: 17353, prof_100: 20 },
+  ];
+  const X = { ano_censo: 2025, meses: [1, 2, 3], escolas: 3, sem_matricula: 0, secretaria: 0, lista: L,
+    grupos: [{ etapa: "outras", escolas: 2, mediana: 5262, menor: L[0], maior: L[1],
+      niveis: [{ nivel: "Nível IV", escolas: 1, mediana: 6523, min: 6523, max: 6523, poucas: true }] }] };
+  const linhas = () => screen.getAllByTestId("linha-escola").map((tr) => tr.querySelector("td").textContent);
+
+  it("lista as escolas, com o link do painel de cada uma no ano", () => {
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X } });
+    expect(screen.getByText("Ver as 3 escolas, uma a uma")).toBeInTheDocument();
+    expect(linhas()).toEqual(["EMEB A", "EMEB B", "CEIC C"]);
+    expect(screen.getByRole("link", { name: "EMEB A" })).toHaveAttribute("href", "/escola/financeiro?inep=1&ano=2025");
+    expect(screen.getAllByTestId("linha-escola")[0]).toHaveTextContent("R$ 4.002");
+    expect(screen.getAllByTestId("linha-escola")[0]).toHaveTextContent("8,4");
+  });
+
+  it("filtra pelo nível e pela etapa, e ordena", async () => {
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X } });
+    await fireEvent.change(screen.getByTestId("filtro-etapa"), { target: { value: "infantil" } });
+    expect(linhas()).toEqual(["CEIC C"]);
+    expect(screen.getByTestId("lista-contagem")).toHaveTextContent("1 escola");
+    await fireEvent.change(screen.getByTestId("filtro-etapa"), { target: { value: "" } });
+    await fireEvent.change(screen.getByTestId("filtro-nivel"), { target: { value: "Nível IV" } });
+    expect(linhas()).toEqual(["EMEB B"]);
+    await fireEvent.change(screen.getByTestId("filtro-nivel"), { target: { value: "" } });
+    await fireEvent.click(screen.getByRole("button", { name: /Folha por aluno/ }));
+    expect(linhas()).toEqual(["CEIC C", "EMEB B", "EMEB A"]);
+  });
+});
+
