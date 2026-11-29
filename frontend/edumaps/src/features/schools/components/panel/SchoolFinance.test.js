@@ -371,6 +371,25 @@ describe("SchoolFinance — a folha e o Fundeb (#611)", () => {
     render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, fundeb: null } });
     expect(screen.queryByTestId("folha-fundeb")).toBeNull();
   });
+
+  it("#650: a nota do Fundeb fora do comum", () => {
+    const { unmount } = render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, fundeb: { ...F, nota: "acima_100" } } });
+    expect(screen.getByTestId("folha-fundeb-nota")).toHaveTextContent("passa de 100% da receita do ano: pode ser saldo do ano anterior ou erro de declaração");
+    unmount();
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, fundeb: F } });
+    expect(screen.queryByTestId("folha-fundeb-nota")).toBeNull();
+  });
+
+  it("#650: o aviso da declaração parcial provável, só no painel da rede", () => {
+    const p = { razao: 109.1, matriculas: 1637, magisterio: 15, mediana: 12.6, limite: 31.4, base: "uf", n: 141 };
+    const { unmount } = render(SchoolFinance, { props: { inep: null, porMunicipio: true, series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, declaracaoParcial: p } });
+    expect(screen.getByTestId("aviso-declaracao-parcial")).toHaveTextContent(
+      "Declaração parcial provável: em 2025, a folha declarada ao SIOPE tem 15 profissionais do magistério para 1.637 alunos da rede municipal "
+      + "(109,1 por profissional, mais de 2,5 vezes a mediana das redes municipais da UF (12,6)).");
+    unmount();
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, ano: 2025, declaracaoParcial: p } });
+    expect(screen.queryByTestId("aviso-declaracao-parcial")).toBeNull();
+  });
 });
 
 describe("SchoolFinance — a porta do painel da rede (#614)", () => {

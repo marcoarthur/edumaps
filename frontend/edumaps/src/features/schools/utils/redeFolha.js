@@ -105,3 +105,28 @@ export function urlPainelRede(codigoIbge, ano = null) {
   if (!codigoIbge) return null;
   return `/municipio/financeiro?codigo_ibge=${codigoIbge}${ano ? `&ano=${ano}` : ""}`;
 }
+
+/**
+ * #650 (QG-05 da P5): a declaração parcial provável da rede, em frase. A
+ * razão de alunos da rede municipal por profissional do magistério pago no
+ * ano, contra o critério (2,5x a mediana das redes da UF ou o corte fixo).
+ * @param {{ razao: number, matriculas: number, magisterio: number, mediana?: number, limite: number, base: "uf"|"fixo" }|null} p
+ * @param {number|null} ano
+ */
+export function textoDeclaracaoParcial(p, ano = null) {
+  if (!p) return "";
+  const n = (v, d = 0) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ref = p.base === "uf"
+    ? `mais de 2,5 vezes a mediana das redes municipais da UF (${n(p.mediana, 1)})`
+    : "acima de 30, o corte usado quando a UF tem poucas redes com folha";
+  return `Declaração parcial provável: ${ano ? `em ${ano}, ` : ""}a folha declarada ao SIOPE tem ${n(p.magisterio)} `
+    + `profissionais do magistério para ${n(p.matriculas)} alunos da rede municipal (${n(p.razao, 1)} por profissional, ${ref}). `
+    + "Os totais, a folha por aluno e a parte do Fundeb devem estar abaixo dos reais: confira a declaração antes de comparar.";
+}
+
+/** #650: a nota neutra da parte do Fundeb fora do comum, ou "". */
+export function textoFundebNota(nota) {
+  if (nota === "acima_100") return "A parte paga passa de 100% da receita do ano: pode ser saldo do ano anterior ou erro de declaração.";
+  if (nota === "abaixo_50") return "A parte paga fica abaixo de 50% da receita do ano: confira a declaração e as outras fontes da folha.";
+  return "";
+}

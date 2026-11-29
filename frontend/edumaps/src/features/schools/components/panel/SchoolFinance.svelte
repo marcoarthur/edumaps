@@ -1,4 +1,5 @@
 <script>
+  import { textoDeclaracaoParcial } from "../../utils/redeFolha.js";   // #650
   // src/features/schools/components/panel/SchoolFinance.svelte
   import { centroRosca } from "@/shared/ui/components/charts/centroRosca.js";
   import LineChart from "@/shared/ui/components/charts/LineChart.svelte";
@@ -43,7 +44,7 @@
    */
 
   /** @type {Props} */
-  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porAlunoEscola = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null } = $props();
+  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porAlunoEscola = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null, declaracaoParcial = null } = $props();
 
   // #491 (RJ-02): o rótulo diz o ano e os meses ("em 2025 (jan a dez)").
   const noAno = $derived(ano ? ` em ${ano}${periodo ? ` (${periodoTexto(periodo)})` : ""}` : " (período)");
@@ -161,6 +162,13 @@
     <a class="inline-block text-sm font-medium text-blue-700 underline" href={linkRede} data-testid="link-painel-rede">
       Ver o painel da rede municipal (total, Fundeb e piso) →
     </a>
+  {/if}
+
+  {#if ehRede && declaracaoParcial}
+    <!-- #650 (QG-05 da P5): poucos profissionais do magistério para o tamanho da rede -->
+    <p class="rounded-md bg-amber-50 border border-amber-300 text-amber-900 text-sm p-4" role="note" data-testid="aviso-declaracao-parcial">
+      {textoDeclaracaoParcial(declaracaoParcial, ano)}
+    </p>
   {/if}
 
   <!-- Totais -->

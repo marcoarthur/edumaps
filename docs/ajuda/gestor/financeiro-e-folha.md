@@ -117,7 +117,16 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   (a mediana dos meses completos, sem dezembro): a parte da tela fica abaixo
   da real. Também **não é a verificação legal**, que usa a despesa liquidada e uma
   base que não conta toda a complementação da União. A fonte e a data da
-  carga aparecem no bloco.
+  carga aparecem no bloco. Uma parte acima de 100% da receita (pode ser
+  saldo do ano anterior ou erro de declaração) ou abaixo de 50% ganha uma
+  nota no bloco.
+- **Declaração parcial provável (painel da rede).** Quando a folha do ano
+  tem poucos profissionais do magistério para o tamanho da rede (mais de 2,5
+  vezes a mediana de alunos por profissional das redes municipais da UF; com
+  menos de 10 redes com folha na UF, mais de 30), um aviso no topo do painel
+  diz a conta. Os totais, a folha por aluno e a parte do Fundeb devem estar
+  abaixo dos reais: confira a declaração ao SIOPE antes de comparar. É o
+  mesmo critério da [comparação das redes da UF](../comunidade/comparar-redes-municipais.md).
 - **Mês com a folha pela metade.** Quando um mês tem bem menos profissionais
   declarados que os outros (menos categorias, ou menos da metade dos
   registros de um mês típico), um aviso acima dos gráficos diz qual mês e os

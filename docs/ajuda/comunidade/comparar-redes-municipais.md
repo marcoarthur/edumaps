@@ -59,6 +59,18 @@ redes parecidas.
   ano está incompleta (a folha por aluno fica abaixo da real); "declaração
   mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do
   Fundeb" diz que a receita do ano não está na base.
+- **Declaração parcial provável:** a rede tem poucos profissionais do
+  magistério na folha para o tamanho dela: mais de 2,5 vezes a mediana de
+  alunos por profissional das redes da UF (com menos de 10 redes com folha
+  na UF, mais de 30). Os 12 meses podem estar lá e, mesmo assim, faltar
+  gente na declaração. A rede aparece no gráfico com um anel cinza
+  tracejado e o nome, tem o aviso na tabela e fica fora da frase da faixa:
+  o menor gasto da UF não pode ser um erro de declaração. O critério e a
+  mediana estão nas notas da tabela.
+- **Fundeb fora do comum:** acima de 100% (pode ser saldo do ano anterior
+  ou erro de declaração) ou abaixo de 50% (confira no painel da rede). É só
+  uma nota: a rede continua na comparação, porque a parte baixa pode ser
+  justamente o que se procura.
 
 ## Limitações conhecidas
 

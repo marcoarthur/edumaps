@@ -5,6 +5,7 @@ use DateTime;
 use DateTime::Format::Strptime;
 use Carp qw(croak);
 use EduMaps::BaseAnalise ();   # #557: meses incompletos da folha
+use EduMaps::Model::Redes ();   # #650: a declaração parcial provável
 use Mojo::Collection ();
 use List::Util ();
 
@@ -666,7 +667,20 @@ sub financial_summary($self, $params) {
         [ map { $_->{mes} } @$incompletos ])
     : undef;
 
+  # #650 (QG-05 da P5): a declaração parcial provável e a nota do Fundeb,
+  # na mesma conta da comparação das redes da UF (só no painel da rede).
+  my $parcial = $origem eq 'rede' && defined $ano && $siope->{cod_municipio}
+    ? do {
+        my ($uf) = $dbh->selectrow_array(
+          'SELECT sg_uf FROM clean.censo_escolas WHERE left(co_municipio::text, 6) = ? ORDER BY nu_ano_censo DESC LIMIT 1',
+          undef, "$siope->{cod_municipio}");
+        $uf ? EduMaps::Model::Redes->parcial(EduMaps::Model::Redes->razoes_uf($dbh, $uf, $ano), "$siope->{cod_municipio}") : undef;
+      }
+    : undef;
+  $fundeb->{nota} = EduMaps::Model::Redes->fundeb_nota($fundeb->{parte_70}) if $fundeb;
+
   return {
+    declaracao_parcial => $parcial,   # #650
     escola     => ($ibge ? undef : {
       codigo_inep                => $cod,
       nome                       => $nome,

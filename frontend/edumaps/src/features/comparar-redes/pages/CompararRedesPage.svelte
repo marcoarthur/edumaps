@@ -170,6 +170,14 @@
             matrículas da rede municipal no Censo {dados.ano_censo ?? ""}. É a conta do município, não o custo de uma vaga: rede com mais creche custa mais por aluno.</p>
           <p><strong>Fundeb na folha</strong>: a parte da receita do Fundeb do ano (DCA, com a complementação da União) paga na remuneração pela parcela de 70%,
             como o município declara ao SIOPE. Não é a verificação legal do mínimo.</p>
+          {#if dados.criterio_parcial?.limite}
+            <!-- #650 (QG-05 da P5) -->
+            <p data-testid="nota-parcial"><strong>Declaração parcial provável</strong>: a rede com mais de
+              {dados.criterio_parcial.base === "uf"
+                ? `${dec(dados.criterio_parcial.limite)} alunos por profissional do magistério pago no ano (2,5 vezes a mediana das ${dados.criterio_parcial.n} redes de ${dados.uf} com folha, ${dec(dados.criterio_parcial.mediana)})`
+                : "30 alunos por profissional do magistério pago no ano (o corte usado quando a UF tem menos de 10 redes com folha)"}.
+              A folha declarada tem poucos profissionais para o tamanho da rede: os números dela devem estar abaixo dos reais, e ela fica fora da frase da faixa.</p>
+          {/if}
           <p><strong>Abaixo do piso</strong>: profissionais do magistério com o salário base para 40 horas abaixo do piso no mês típico. Não é a verificação legal do piso.</p>
           <p><strong>IDEB</strong>: média das escolas municipais com nota na edição mais recente da etapa
             {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}.</p>

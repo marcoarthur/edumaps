@@ -33,7 +33,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   rede abre o painel de folha e Fundeb dela.
 - Sistema pode **avisar o que atrapalha a comparação**: mês faltando ou pela
   metade (folha por aluno abaixo da real), declaração que mudou no ano, rede
-  sem DCA do Fundeb; e **dizer a cobertura**: quantas redes da UF (e quantas
+  sem DCA do Fundeb, parte do Fundeb fora do comum (acima de 100% ou abaixo
+  de 50%); **marcar a declaração parcial provável** (poucos profissionais do
+  magistério para o tamanho da rede, contra a mediana da UF), fora da frase
+  da faixa e com marca própria no gráfico; e **dizer a cobertura**: quantas redes da UF (e quantas
   matrículas) têm a folha carregada, com a lista das que faltam.
 - A UF, o ano, o porte e a etapa ficam no endereço: o link compartilhado abre
   o mesmo recorte. Há atalhos no ranking de redes, no perfil da rede e na
