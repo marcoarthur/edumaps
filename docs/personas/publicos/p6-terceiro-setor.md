@@ -148,8 +148,29 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A folha por aluno de Cuiabá como reportagem (2026-11-28, **adotaria**,
   modo autônomo): QV-01 (o rodapé sem o Censo e o INSE) e QV-02 (a lista
   das escolas por trás da mediana) → #624 e #625, entregues (#626).
+- Onde faltam creches em Pindamonhangaba (2026-11-29, **adotaria**): QV-03
+  (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646.
 
 ## Entradas
+
+### 2026-11-29 — Onde faltam creches em Pindamonhangaba
+
+**Material:** o `/mercado` em Pindamonhangaba (0–4 anos com as escolas de
+creche e pré-escola), a comparação de redes e `/fontes`. Consolidação em
+[`avaliacoes/2026-11-29-p6-onde-faltam-creches.md`](avaliacoes/2026-11-29-p6-onde-faltam-creches.md).
+
+**O que tentou:** a pauta "onde faltam creches", com o número, o mapa e o
+link.
+
+**O que funciona para ele:** o mapa das crianças com a oferta; a lista das
+conveniadas; a fonte e a data.
+
+**Barreiras:**
+- QV-03 (atrapalha): o número "crianças longe de uma creche" não está na
+  tela (fora dela: ~3.239 de 10.207, 32%, a mais de 1 km).
+- QV-04 (incomoda): o link do mapa da cidade não guarda o município.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-11-28 — A folha por aluno de Cuiabá como reportagem (modo autônomo)
 
