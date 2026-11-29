@@ -71,7 +71,13 @@ visíveis, e o cinza é setor sem dado. Os **pontos** são as escolas da área
 que oferecem a etapa da camada (0 a 4 anos: creche e pré-escola; 5 a 9:
 anos iniciais; 10 a 14: anos finais; 15 a 19: ensino médio; na renda, as
 privadas), por rede, com o tamanho pelas matrículas: dá para ver onde há
-muitas crianças e pouca oferta antes de clicar. O ponto, o raio e a camada ficam no
+muitas crianças e pouca oferta antes de clicar. Com o município escolhido e
+uma faixa de idade, a tela diz **quantas crianças moram longe** de uma escola
+com a etapa (a mais de 1 km e de 2 km, em linha reta, contando as escolas do
+entorno do município) e destaca esses setores no mapa com um contorno
+tracejado. Perto não é ter vaga: a conta mede distância, não lugar na
+escola. O endereço guarda o município, a camada e a vista do mapa: o link
+abre a mesma cidade. O ponto, o raio e a camada ficam no
 endereço: o link compartilhado abre o mesmo lugar.
 
 ## Limitações conhecidas

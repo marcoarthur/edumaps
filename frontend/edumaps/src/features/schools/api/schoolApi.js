@@ -155,3 +155,8 @@ export function getMercadoSetores(bbox, camada) {
 export function getMercadoEscolas(bbox, camada) {
   return apiClient.get("/api/mercado/escolas", { bbox: bbox.join(","), camada });
 }
+
+/** #645 (QV-03 da P6): as crianças do município longe de uma escola com a etapa da camada. */
+export function getMercadoLonge(codigoIbge, camada) {
+  return apiClient.get(`/api/mercado/longe/${codigoIbge}`, { camada });
+}

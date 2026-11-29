@@ -40,6 +40,10 @@ $dbh->do(q{INSERT INTO clean.malha_setor_censitario (codigo_setor, codigo_ibge, 
            VALUES (?, ?, ST_SetSRID(ST_MakeEnvelope(-20.02, -30.02, -19.98, -29.98), 4674))}, {}, $SETOR, $CO_MUN);
 $dbh->do(q{INSERT INTO clean.censo2022_setor (codigo_setor, codigo_ibge, pop_total, idade_0_4, idade_5_9, idade_10_14, idade_15_19,
            rend_media, rend_mediana, rend_resp_count) VALUES (?, ?, 10000, 1000, 1000, 1000, 1000, 3000, 2500, 3000)}, {}, $SETOR, $CO_MUN);
+# #645: um segundo setor a leste (ponto em -19,94), a ~2,9 km da creche mais próxima (a Privada Longe)
+$dbh->do(q{INSERT INTO clean.malha_setor_censitario (codigo_setor, codigo_ibge, geometry)
+           VALUES (?, ?, ST_SetSRID(ST_MakeEnvelope(-19.95, -30.01, -19.93, -29.99), 4674))}, {}, "${SETOR}L", $CO_MUN);
+$dbh->do(q{INSERT INTO clean.censo2022_setor (codigo_setor, codigo_ibge, pop_total, idade_0_4) VALUES (?, ?, 2000, 500)}, {}, "${SETOR}L", $CO_MUN);
 
 my ($ano) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my ($ano_mat) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_matriculas');
@@ -135,6 +139,19 @@ subtest '#641: a oferta da etapa no mapa guia' => sub {
   $t->get_ok("/api/mercado/escolas?$bb&camada=xx")->status_is(400);
   local $EduMaps::Model::Mercado::MAX_ESCOLAS = 0;
   $t->get_ok("/api/mercado/escolas?$bb&camada=idade_0_4")->status_is(400)->json_like('/error', qr/aproxime/);
+};
+
+subtest '#645: as crianças longe de uma escola com a etapa' => sub {
+  my $r = $t->get_ok("/api/mercado/longe/$CO_MUN?camada=idade_0_4")->status_is(200)->tx->res->json;
+  is [ @$r{qw(municipio etapa total longe_1km longe_2km pct_1km setores)} ], ['Teste Mercado', 'creche', 1500, 500, 500, 33.3, 2],
+     'o setor perto da creche (Perto, a ~550 m) fica fora; o de leste, a ~2,9 km, conta nos dois raios';
+  is $r->{setores_longe}, ["${SETOR}L"], 'o setor longe, para o contorno no mapa';
+  ok $r->{escolas_etapa} >= 3, 'as escolas com creche do município';
+  ok defined $r->{escolas_entorno}, 'e as do entorno, à parte';
+  my $f = $t->get_ok("/api/mercado/longe/$CO_MUN?camada=idade_5_9")->status_is(200)->tx->res->json;
+  is [ @$f{qw(etapa total longe_1km)} ], ['anos iniciais', 1000, 0], 'anos iniciais: a Escola Centro atende o setor do centro';
+  $t->get_ok("/api/mercado/longe/$CO_MUN?camada=renda")->status_is(400);
+  $t->get_ok('/api/mercado/longe/6006139?camada=idade_0_4')->status_is(404);
 };
 
 subtest '#634: a caixa do município' => sub {

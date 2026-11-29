@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
 import { ApiError } from "@/shared/api/client.js";
 
-const mocks = vi.hoisted(() => ({ getMercadoPonto: vi.fn(), getMercadoMunicipio: vi.fn(), getMercadoSetores: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getMercadoPonto: vi.fn(), getMercadoMunicipio: vi.fn(), getMercadoSetores: vi.fn(), getMercadoLonge: vi.fn() }));
 vi.mock("../api/schoolApi.js", () => mocks);
 vi.mock("../api/autocompleteApi.js", () => ({ fetchMunicipioSuggestions: vi.fn().mockResolvedValue([]) }));
 vi.mock("../components/mercado/MercadoPontoMap.svelte", async () => ({
@@ -76,4 +76,38 @@ describe("MercadoPontoPage (#634)", () => {
     render(MercadoPontoPage);
     expect(await screen.findByRole("alert")).toHaveTextContent("O ponto não cai em nenhum município do Brasil");
   });
+
+  const L = { codigo_ibge: "3538006", municipio: "Pindamonhangaba", uf: "SP", camada: "idade_0_4", etapa: "creche", escolas_etapa: 36, escolas_entorno: 166,
+    total: 10207, longe_1km: 3239, longe_2km: 589, pct_1km: 31.7, pct_2km: 5.8, setores: 369, setores_sem_dado: 3, setores_longe: ["a", "b"] };
+
+  it("o link com o município abre a cidade e as crianças longe de uma creche (#645, #646)", async () => {
+    window.history.replaceState({}, "", "/mercado?ibge=3538006&camada=idade_0_4");
+    mocks.getMercadoMunicipio.mockResolvedValue({ codigo_ibge: "3538006", nome: "Pindamonhangaba", uf: "SP", bbox: [-45.7, -23.1, -45.3, -22.7] });
+    mocks.getMercadoLonge.mockResolvedValue(L);
+    render(MercadoPontoPage);
+    expect(await screen.findByTestId("texto-longe")).toHaveTextContent(
+      "Em Pindamonhangaba, cerca de 3.239 das 10.207 crianças de 0 a 4 anos (31,7%) moram a mais de 1 km de uma escola com creche; 589 (5,8%) a mais de 2 km.");
+    expect(mocks.getMercadoMunicipio).toHaveBeenCalledWith("3538006");
+    expect(mocks.getMercadoLonge).toHaveBeenCalledWith("3538006", "idade_0_4");
+    expect(screen.getByText(/as 36 do município e 166 dos municípios vizinhos/)).toBeInTheDocument();
+    expect(screen.getByTestId("destaque-n")).toHaveTextContent("2");
+    await fireEvent.click(screen.getByTestId("destacar-longe"));
+    expect(screen.getByTestId("destaque-n")).toHaveTextContent("0");
+    await fireEvent.click(screen.getByTestId("vista-mapa"));
+    expect(window.location.search).toContain("ibge=3538006");
+    expect(window.location.search).toContain("c=-22.9%2C-45.4");
+    expect(window.location.search).toContain("z=13");
+  });
+
+  it("na camada da renda, sem a conta; o ponto traz o município (#645)", async () => {
+    window.history.replaceState({}, "", "/mercado?lat=-22.925&lon=-45.46&camada=renda");
+    mocks.getMercadoPonto.mockResolvedValue(R);
+    mocks.getMercadoLonge.mockResolvedValue(L);
+    render(MercadoPontoPage);
+    await screen.findByTestId("ponto-municipio");
+    expect(screen.queryByTestId("longe")).toBeNull();
+    expect(mocks.getMercadoLonge).not.toHaveBeenCalled();
+    expect(window.location.search).toContain("ibge=3538006");
+  });
 });
+

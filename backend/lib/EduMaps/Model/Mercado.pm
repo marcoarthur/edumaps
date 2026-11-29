@@ -272,4 +272,83 @@ sub escolas_na_caixa ($self, $oeste, $sul, $leste, $norte, $camada) {
   };
 }
 
+# #645 (QV-03 da P6): "quantas crianças moram longe de uma escola com a
+# etapa?". Para o município, as crianças da faixa da camada nos setores cujo
+# ponto representativo fica a mais de 1 km (e de 2 km) da escola mais
+# próxima com a etapa (0–4: creche; 5–9: anos iniciais; 10–14: anos finais;
+# 15–19: médio), contando as escolas do entorno do município (a criança
+# atravessa a divisa). Distância geográfica exata; as escolas da caixa do
+# município numa tabela temporária com índice. São Paulo (27 mil setores)
+# leva ~5 s: o resultado fica em cache no processo.
+our %ETAPA_LONGE = (idade_0_4 => 'qt_mat_inf_cre', idade_5_9 => 'qt_mat_fund_ai',
+                    idade_10_14 => 'qt_mat_fund_af', idade_15_19 => 'qt_mat_med');
+our %ROTULO_LONGE = (idade_0_4 => 'creche', idade_5_9 => 'anos iniciais',
+                     idade_10_14 => 'anos finais', idade_15_19 => 'ensino médio');
+my %CACHE_LONGE;
+
+sub longe_da_oferta ($self, $ibge, $camada) {
+  my $col = $ETAPA_LONGE{$camada} or return { erro => 'camada' };
+  my $dbh = $self->_dbh;
+  my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas');
+  my ($ano_mat) = $dbh->selectrow_array(
+    'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
+  my $chave = join '|', $ibge, $camada, $ano, $ano_mat;
+  return $CACHE_LONGE{$chave} if $CACHE_LONGE{$chave};
+
+  my $mun = $dbh->selectrow_hashref('SELECT nome_municipio AS nome, sigla_uf AS uf FROM clean.malha_municipio WHERE codigo_ibge = ? AND geometry IS NOT NULL', undef, "$ibge");
+  return { erro => 'municipio' } unless $mun;
+
+  my $r;
+  $dbh->begin_work;
+  eval {
+    $dbh->do(<<~"SQL", undef, $ano_mat, $ano, "$ibge");
+      CREATE TEMP TABLE _mercado_esc ON COMMIT DROP AS
+        SELECT e.geometry AS g FROM clean.censo_escolas e
+          JOIN clean.censo_matriculas mm ON mm.co_entidade = e.co_entidade AND mm.nu_ano_censo = ?
+         WHERE e.nu_ano_censo = ? AND e.tp_situacao_funcionamento = 1 AND e.geometry IS NOT NULL
+           AND coalesce(mm.$col, 0) > 0
+           AND e.geometry && (SELECT ST_Expand(geometry, 0.05) FROM clean.malha_municipio WHERE codigo_ibge = ?)
+      SQL
+    $dbh->do('CREATE INDEX ON _mercado_esc USING gist (g)');
+    $dbh->do('ANALYZE _mercado_esc');
+    my ($n_esc, $n_mun) = $dbh->selectrow_array(
+      'SELECT count(*), count(*) FILTER (WHERE ST_Contains((SELECT geometry FROM clean.malha_municipio WHERE codigo_ibge = ?), g)) FROM _mercado_esc',
+      undef, "$ibge");
+    my $setores = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, "$ibge");
+      WITH s AS (
+        SELECT m.codigo_setor, c.$camada AS v, ST_PointOnSurface(m.geometry) AS p
+          FROM clean.malha_setor_censitario m JOIN clean.censo2022_setor c ON c.codigo_setor = m.codigo_setor
+         WHERE m.codigo_ibge = ?
+      )
+      SELECT codigo_setor, v::float AS v,
+             EXISTS (SELECT 1 FROM _mercado_esc WHERE g && ST_Expand(s.p, 1000 / 50000.0)
+                       AND ST_DWithin(g::geography, s.p::geography, 1000)) AS perto1,
+             EXISTS (SELECT 1 FROM _mercado_esc WHERE g && ST_Expand(s.p, 2000 / 50000.0)
+                       AND ST_DWithin(g::geography, s.p::geography, 2000)) AS perto2
+        FROM s
+      SQL
+    $dbh->commit;
+    my ($tot, $l1, $l2, $sem) = (0, 0, 0, 0);
+    my @longe;
+    for my $x (@$setores) {
+      if (!defined $x->{v}) { $sem++; next }
+      $tot += $x->{v};
+      if (!$x->{perto1}) { $l1 += $x->{v}; push @longe, $x->{codigo_setor} if $x->{v} > 0 }
+      $l2 += $x->{v} if !$x->{perto2};
+    }
+    my $pct = sub ($v) { $tot > 0 ? 0 + sprintf('%.1f', 100 * $v / $tot) : undef };
+    $r = {
+      codigo_ibge => "$ibge", municipio => $mun->{nome}, uf => $mun->{uf},
+      camada => $camada, etapa => $ROTULO_LONGE{$camada},
+      escolas_etapa => 0 + $n_mun, escolas_entorno => $n_esc - $n_mun,   # as do município e as de fora dele na conta
+      total => 0 + sprintf('%.0f', $tot), longe_1km => 0 + sprintf('%.0f', $l1), longe_2km => 0 + sprintf('%.0f', $l2),
+      pct_1km => $pct->($l1), pct_2km => $pct->($l2),
+      setores => scalar @$setores, setores_sem_dado => $sem,
+      setores_longe => \@longe,
+    };
+    1;
+  } or do { my $err = $@; eval { $dbh->rollback }; die $err };
+  return $CACHE_LONGE{$chave} = $r;
+}
+
 1;

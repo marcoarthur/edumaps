@@ -13,13 +13,24 @@
 
   /** @type {{ centro?: number[]|null, caixa?: number[]|null, camada: string, ponto?: {latitude:number,longitude:number}|null,
    *   raio?: number, escolas?: Array<object>, onPick: (lat:number, lon:number) => void, onLegenda?: (l:object) => void, height?: string }} */
-  let { centro = null, caixa = null, camada, ponto = null, raio = 1000, escolas = [], onPick, onLegenda, height = "420px" } = $props();
+  let { centro = null, zoom = null, caixa = null, camada, ponto = null, raio = 1000, escolas = [], onPick, onLegenda, onVista,
+    destaque = null, height = "420px" } = $props();   // #645: destaque = Set dos setores longe; #646: zoom e onVista
 
   const ZOOM_MIN = 9;
   const COR = { publica: "#2a78d6", privada: "#eb6834", privada_conveniada: "#1baf7a" };
   let mapa = $state(null);
   let setoresLayer = null, ofertaLayer = null, pontoLayers = [], pedido = 0, timer = null;
   let aviso = $state("");
+
+  // #645: os setores longe da oferta ganham o contorno escuro tracejado
+  let limitesAtuais = [];
+  function estiloSetor(f, lim) {
+    limitesAtuais = lim;
+    const longe = destaque?.has?.(f.properties.setor);
+    return longe
+      ? { color: "#1f1f1d", weight: 1.8, dashArray: "3 3", fillColor: corDaClasse(f.properties.valor, lim), fillOpacity: 0.7 }
+      : { color: "#fcfcfb", weight: 0.5, fillColor: corDaClasse(f.properties.valor, lim), fillOpacity: 0.55 };
+  }
 
   function grupo(e) { return e.rede === "privada" ? (e.conveniada ? "privada_conveniada" : "privada") : "publica"; }
 
@@ -39,8 +50,8 @@
       if (meu !== pedido) return;
       const lim = classes(r.setores.map((s) => s.valor));
       if (setoresLayer) mapa.removeLayer(setoresLayer);
-      setoresLayer = L.geoJSON({ type: "FeatureCollection", features: r.setores.map((s) => ({ type: "Feature", geometry: s.geometria, properties: { valor: s.valor } })) }, {
-        style: (f) => ({ color: "#fcfcfb", weight: 0.5, fillColor: corDaClasse(f.properties.valor, lim), fillOpacity: 0.55 }),
+      setoresLayer = L.geoJSON({ type: "FeatureCollection", features: r.setores.map((s) => ({ type: "Feature", geometry: s.geometria, properties: { valor: s.valor, setor: s.setor } })) }, {
+        style: (f) => estiloSetor(f, lim),
         interactive: false,
       }).addTo(mapa);
       setoresLayer.bringToBack();
@@ -93,21 +104,26 @@
       m.scrollWheelZoom.enable();
       onPick(Number(ev.latlng.lat.toFixed(5)), Number(ev.latlng.lng.toFixed(5)));
     });
-    m.on("moveend", agendar);
+    m.on("moveend", () => {
+      agendar();
+      const c = m.getCenter();
+      onVista?.([Number(c.lat.toFixed(5)), Number(c.lng.toFixed(5))], m.getZoom());   // #646: a vista no endereço
+    });
   }
 
   // enquadra a cidade escolhida, ou o ponto do endereço
   $effect(() => {
     if (!mapa) return;
     if (caixa) mapa.fitBounds([[caixa[1], caixa[0]], [caixa[3], caixa[2]]]);
-    else if (centro) mapa.setView(centro, 14);
+    else if (centro) mapa.setView(centro, zoom ?? 14);
   });
   $effect(() => { if (mapa && camada) agendar(); });
+  $effect(() => { destaque; if (setoresLayer) setoresLayer.setStyle((f) => estiloSetor(f, limitesAtuais)); });
   $effect(() => { if (mapa) { ponto; raio; escolas; desenharPonto(); } });
 </script>
 
 <div data-testid="mercado-ponto-mapa" class="relative">
-  <LeafletMap center={centro ?? [-15.5, -55]} zoom={centro ? 14 : 4} {height} onMapReady={pronto} />
+  <LeafletMap center={centro ?? [-15.5, -55]} zoom={centro ? (zoom ?? 14) : 4} {height} onMapReady={pronto} />
   {#if aviso}
     <p class="absolute top-2 left-14 z-[500] bg-white/95 border border-gray-200 rounded px-2 py-1 text-xs text-gray-700" data-testid="aviso-mapa">{aviso}</p>
   {/if}
