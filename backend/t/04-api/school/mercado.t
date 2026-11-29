@@ -55,7 +55,8 @@ $e->execute($ano, @$_) for
   [$I{irma},     'Irmã da Perto',   4, $CO_MUN, 0, 1,     '60000000000101', -19.989, -19.989, -30.002];
 $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai)
            VALUES (?, ?, ?, ?, ?, ?)}, {}, $ano_mat, @$_)
-  for [$I{centro}, 300, 0, 100, 200], [$I{perto}, 120, 60, 60, 0], [$I{conv}, 80, 80, 0, 0], [$I{longe}, 50, 50, 0, 0];
+  # a Perto: 30 matrículas em outras modalidades (o total menos as etapas)
+  for [$I{centro}, 300, 0, 100, 200], [$I{perto}, 150, 60, 60, 0], [$I{conv}, 80, 80, 0, 0], [$I{longe}, 50, 50, 0, 0];
 
 subtest 'a demanda, a oferta e os concorrentes no raio de 1 km' => sub {
   my $r = $t->get_ok("/api/school/$I{centro}/mercado?raio=1000")->status_is(200)->tx->res->json;
@@ -66,12 +67,17 @@ subtest 'a demanda, a oferta e os concorrentes no raio de 1 km' => sub {
   ok $d->{idade_0_4} > 170 && $d->{idade_0_4} < 200, "crianças de 0 a 4 ponderadas pela área (~18% de 1.000): $d->{idade_0_4}";
   is [ @$d{qw(renda_media renda_mediana setores_sem_idade)} ], [3000, 2500, 0], 'a renda do responsável';
   is [ map { [ @$_{qw(rede escolas creche pre_escola anos_iniciais total)} ] } @{ $r->{oferta} } ],
-     [['municipal', 1, 0, 100, 200, 300], ['privada', 1, 60, 60, 0, 120], ['privada_conveniada', 1, 80, 0, 0, 80]],
+     [['municipal', 1, 0, 100, 200, 300], ['privada', 1, 60, 60, 0, 150], ['privada_conveniada', 1, 80, 0, 0, 80]],
      'a oferta por rede, com a conveniada à parte; a longe fica de fora';
   is [ map { [ $_->{escola}, !!$_->{conveniada}, $_->{categoria} ] } @{ $r->{concorrentes} } ],
      [['Privada Perto', !!0, 'Particular'], ['Conveniada', !!1, 'Filantrópica']], 'os concorrentes, do mais perto ao mais longe';
   ok $r->{concorrentes}[0]{distancia_m} > 400 && $r->{concorrentes}[0]{distancia_m} < 700, 'a distância em metros';
   is $r->{privadas_sem_coordenada}, 1, 'a privada sem coordenada contada à parte';
+  # #637 (QM-01 da P3): as outras modalidades fecham o total; os índices (da
+  # matview, que o teste não alimenta) vêm com as seis chaves ou vazios
+  is [ map { $_->{outras} } @{ $r->{concorrentes} } ], [30, 0], 'as outras modalidades: o total menos as etapas';
+  like $r->{indices_versao}, qr/^indices-v\d+$/, 'a versão citável dos índices';
+  ok( (!defined $r->{concorrentes}[0]{indices} || keys %{ $r->{concorrentes}[0]{indices} } == 6), 'os seis índices, ou nenhum');
   is $r->{publicas}, [], 'nenhuma outra pública no raio (a do centro não entra no mapa)';
   is $r->{mesma_mantenedora}, [], 'a escola do centro (pública, sem CNPJ) não tem unidades irmãs';
 };

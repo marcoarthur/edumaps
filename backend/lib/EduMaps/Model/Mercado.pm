@@ -1,6 +1,8 @@
 package EduMaps::Model::Mercado;
 use Mojo::Base 'EduMaps::Model::Base', -signatures;
 use utf8;
+use List::Util ();
+use EduMaps::Model::Rank::School ();   # #637: a versão citável dos índices
 
 =head1 NAME
 
@@ -36,6 +38,8 @@ oferta e a demanda lado a lado não são uma taxa de atendimento.
 =cut
 
 our @RAIOS = (500, 1000, 2000);
+# #637 (QM-01 da P3): os índices do EduMaps na lista dos concorrentes
+our @INDICES = qw(infraestrutura capacitacao_docente capacidade_gestora capacidade_atendimento diversidade_discente sustentabilidade);
 my %REDE = (1 => 'federal', 2 => 'estadual', 3 => 'municipal', 4 => 'privada');
 my @ETAPAS = qw(creche pre_escola anos_iniciais anos_finais medio eja);
 my $MAT = q{coalesce(m.qt_mat_inf_cre,0) AS creche, coalesce(m.qt_mat_inf_pre,0) AS pre_escola,
@@ -117,7 +121,16 @@ sub em_volta ($self, $cod_inep, $raio) {
   # ao Censo) não são concorrentes; ficam à parte. O CNPJ não sai na resposta.
   my $cnpj = $e->{cnpj_mantenedora};
   my $mesma = sub ($x) { defined $cnpj && defined $x->{cnpj_mantenedora} && $x->{cnpj_mantenedora} eq $cnpj };
-  my $limpa = sub ($x) { my %c = %$x; $c{conveniada} = $c{conveniada} ? \1 : \0; delete @c{qw(tp_dependencia cnpj_mantenedora)}; \%c };
+  # #637: os índices da escola do centro e das privadas do raio (a última
+  # materialização) e as matrículas de outras modalidades (o total fecha)
+  my $sc = $dbh->selectall_hashref(
+    'SELECT co_entidade::text AS cod_inep, ' . join(', ', map { "round(score_${_}::numeric, 2)::float AS ${_}" } @INDICES)
+    . ' FROM clean.mv_escolas_scores WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.mv_escolas_scores) AND co_entidade = ANY(?::bigint[])',
+    'cod_inep', undef, [ "$cod_inep", map { $_->{cod_inep} } grep { ($_->{tp_dependencia} // 0) == 4 } @$esc ]);
+  my $ind = sub ($c) { my $r = $sc->{$c}; $r ? { map { ($_ => $r->{$_}) } @INDICES } : undef };
+  my $limpa = sub ($x) { my %c = %$x; $c{conveniada} = $c{conveniada} ? \1 : \0; delete @c{qw(tp_dependencia cnpj_mantenedora)};
+    $c{outras} = ($c{total} // 0) - List::Util::sum0(map { $c{$_} // 0 } qw(creche pre_escola anos_iniciais anos_finais medio));
+    $c{indices} = $ind->($c{cod_inep}); \%c };
   my @privadas = grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne "$cod_inep" } @$esc;
   my @concorrentes = map { $limpa->($_) } grep { !$mesma->($_) } @privadas;
   my @mesma        = map { $limpa->($_) } grep {  $mesma->($_) } @privadas;
@@ -146,6 +159,9 @@ sub em_volta ($self, $cod_inep, $raio) {
     escolas_no_raio => scalar @$esc,
     concorrentes  => \@concorrentes,
     mesma_mantenedora => \@mesma,   # #636
+    # #637: os índices da escola do centro (a linha de referência) e a versão
+    indices_escola => $ind->("$cod_inep"),
+    indices_versao => $EduMaps::Model::Rank::School::INDICES_VERSAO,
     # as públicas do raio, para o mapa (o nome, a rede, a posição e a distância)
     publicas      => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, rede => $REDE{ $_->{tp_dependencia} // 0 } // 'outra',
                                  latitude => $_->{latitude}, longitude => $_->{longitude}, distancia_m => $_->{distancia_m} } }

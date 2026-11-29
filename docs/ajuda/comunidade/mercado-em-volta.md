@@ -51,7 +51,12 @@ Não precisa de login.
   em linha reta. As unidades da **mesma mantenedora** (o mesmo CNPJ da
   mantenedora declarado ao Censo) ficam à parte, fora dos concorrentes, e
   aparecem no mapa em vazado; unidades da mesma marca com outro CNPJ não
-  são ligadas. As privadas do município sem coordenada no Censo ficam fora
+  são ligadas. Em **Índices do EduMaps**, a lista troca as matrículas pelos
+  índices de cada concorrente (infraestrutura, formação docente, gestão e
+  atendimento, de 0 a 10), com **esta escola** numa linha de referência no
+  topo e ▲ acima, ▼ abaixo ou = igual a ela; dá para ordenar por qualquer
+  índice. Em **Matrículas por etapa**, a coluna **Outras modalidades** (EJA,
+  profissional) faz o total fechar. As privadas do município sem coordenada no Censo ficam fora
   da conta, e a tela diz quantas são.
 
 ## Limitações conhecidas
