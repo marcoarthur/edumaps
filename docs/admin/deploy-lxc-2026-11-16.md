@@ -371,6 +371,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `/escola/mercado?inep=35004681&raio=1000` diz "779 delas com 0 a 4 anos".
 - [ ] Os concorrentes certos e comparáveis (#636/#637, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, depois do item da #429):
       `/escola/mercado?inep=35004897&raio=2000` põe o EMILIO RIBAS DE ENSINO FUNDAMENTAL COLEGIO em "Da mesma mantenedora" e a vista "Índices do EduMaps" mostra "Esta escola" no topo.
+- [ ] Vale abrir aqui? O mercado de um ponto (#634, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, depois da carga dos setores da #429):
+      `curl -s "$API/api/mercado?lat=-22.925&lon=-45.46&raio=1000" | jq .municipio.nome` dá "Pindamonhangaba", e `/mercado` mostra os setores ao escolher o município.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

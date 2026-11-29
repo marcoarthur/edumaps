@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fa) — #634 (PR #640), o mercado em volta de um ponto
+
+- Decisões do developer: município + clique (sem geocodificação externa);
+  camada pela faixa de idade escolhível e renda; um ponto por vez.
+- `Mercado::_leitura` comum à escola e ao ponto (`em_volta_ponto`); rotas
+  `/api/mercado`, `/api/mercado/municipio/:ibge`, `/api/mercado/setores`
+  (≤ 3.000 setores). Página `/mercado`, `MercadoLeitura.svelte` extraído.
+- Conferência no navegador: roda do mouse só após o clique; zoom mínimo da
+  camada 13 → 9. Rampa ordinal começando no passo 250 (o 100 falhou no
+  contraste). Nota técnica 295.
+
 ## Sessão 2026-11-29 (ez) — quinta rodada da P3; #636 (PR #638) e #637 (PR #639)
 
 - Quinta avaliação da P3 (o mercado em volta da unidade): veredito sobe para

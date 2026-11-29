@@ -78,3 +78,8 @@ QM-01 → #637 (os índices na lista).
   Censo) ficam à parte; a lista dos concorrentes tem a vista "Índices do
   EduMaps", com a escola numa linha de referência e ▲/▼/=, e a coluna
   "outras modalidades". Falta o ponto livre no mapa (#634).
+
+- 2026-11-29: #634 (PR #640) mergeado: o "vale abrir aqui?" da rodada tem
+  resposta: um ponto livre no mapa da cidade, com os setores do Censo 2022
+  pela faixa de idade (por km²) ou pela renda, e a mesma leitura do mercado
+  em volta.

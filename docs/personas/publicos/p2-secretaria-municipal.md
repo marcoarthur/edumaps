@@ -130,6 +130,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-28 — o IDEB da escola contra o das parecidas](ciclos/2026-11-28-ideb-da-escola.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto pequeno.
 - [2026-11-29 — o mercado em volta da escola](ciclos/2026-11-29-mercado-em-volta.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 - [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Sem impacto relevante.
+- [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 
 ## Pendências
 

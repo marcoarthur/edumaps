@@ -127,6 +127,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-28 — o IDEB da escola contra o das parecidas](ciclos/2026-11-28-ideb-da-escola.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido). Sem impacto relevante.
 - [2026-11-29 — o mercado em volta da escola](ciclos/2026-11-29-mercado-em-volta.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido; sem reavaliação). AN-10 (#429) resolvido.
 - [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade e ler o entorno (mantido). QM-01 e QM-02 resolvidos.
+- [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade e ler o entorno (mantido; sem reavaliação). O "vale abrir aqui?" resolvido.
 
 ## Pendências
 
@@ -142,8 +143,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   escolher a cidade**; era não adotaria): sem achado novo; a escolha do
   bairro depende do AN-10 (#429) e da carga dos setores do Censo 2022.
 - AN-10 (#429), o mercado em volta da escola: entregue (#635), público, nos
-  raios de 500 m, 1 km e 2 km. Reavaliar a P3 com a leitura; o ponto livre
-  no mapa ("vale abrir aqui?") é a #634.
+  raios de 500 m, 1 km e 2 km. O ponto livre no mapa ("vale abrir aqui?"),
+  #634, entregue (#640). Reavaliar a P3 com as duas fases.
 - O mercado em volta da unidade (2026-11-29, **adotaria, em piloto, para
   escolher a cidade e ler o entorno**): QM-01 (os concorrentes sem os
   índices) → #637, entregue (#639), e QM-02 (as próprias unidades como
