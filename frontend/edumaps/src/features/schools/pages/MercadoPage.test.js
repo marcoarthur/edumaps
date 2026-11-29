@@ -89,4 +89,31 @@ describe("MercadoPage (#429)", () => {
     expect(screen.getByTestId("mesma-mantenedora")).toHaveTextContent("EMILIO RIBAS DE ENSINO FUNDAMENTAL COLEGIO · 1.854 m · 484 matrículas");
     expect(screen.getAllByTestId("concorrente")).toHaveLength(2);
   });
+
+  it("os índices contra esta escola, ordenáveis, e as outras modalidades (#637)", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004897");
+    const base = M();
+    base.indices_escola = { infraestrutura: 7.94, capacitacao_docente: 3.75, capacidade_gestora: 3.89, capacidade_atendimento: 4.19 };
+    base.indices_versao = "indices-v7";
+    base.concorrentes[0] = { ...base.concorrentes[0], outras: 5, indices: { infraestrutura: 7.67, capacitacao_docente: 4.71, capacidade_gestora: 3.9, capacidade_atendimento: 6.3 } };
+    base.concorrentes[1] = { ...base.concorrentes[1], outras: 0, indices: null };
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    expect(screen.getByRole("button", { name: /Outras modalidades/ })).toBeInTheDocument();
+    await fireEvent.click(screen.getByTestId("vista-indices"));
+    expect(screen.getByTestId("referencia")).toHaveTextContent("Esta escola");
+    expect(screen.getByTestId("referencia")).toHaveTextContent("7,9");
+    const colegio = screen.getAllByTestId("concorrente").find((r) => r.textContent.includes("COLEGIO A"));
+    expect(colegio.querySelectorAll('[data-testid="idx-infraestrutura"]')[0]).toHaveTextContent("7,7 ▼");
+    expect(colegio.querySelectorAll('[data-testid="idx-capacitacao_docente"]')[0]).toHaveTextContent("4,7 ▲");
+    expect(colegio.querySelectorAll('[data-testid="idx-capacidade_gestora"]')[0]).toHaveTextContent("3,9 =");
+    const semIndice = screen.getAllByTestId("concorrente").find((r) => r.textContent.includes("ESCOLA B"));
+    expect(semIndice.querySelectorAll('[data-testid="idx-infraestrutura"]')[0]).toHaveTextContent("—");
+    expect(screen.getByTestId("nota-indices")).toHaveTextContent("Índices do EduMaps (indices-v7)");
+    // ordena pelo atendimento: o maior primeiro (sem índice por último)
+    await fireEvent.click(screen.getByRole("button", { name: /^Atendimento/ }));
+    expect(screen.getAllByTestId("concorrente")[0]).toHaveTextContent("COLEGIO A");
+  });
 });
+

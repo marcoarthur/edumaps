@@ -32,6 +32,9 @@ distância e o mapa.
   no mapa, e dizer quantas privadas do município não têm coordenada; as
   unidades da mesma mantenedora (pelo CNPJ declarado ao Censo) ficam à
   parte, fora dos concorrentes.
+- Sistema pode **comparar os concorrentes com a escola** pelos índices do
+  EduMaps, com a escola numa linha de referência e a marca de acima ou
+  abaixo dela, ordenável por índice.
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
 
 ## Limites
