@@ -192,6 +192,8 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       declaracao_parcial => $class->parcial($razoes, $cod6),   # #650
       magisterio     => $s->{pessoas},
       abaixo_piso    => $s->{abaixo_piso},
+      abaixo_piso_pct => $s->{abaixo_piso_pct},   # #655
+      piso_base      => $s->{piso_base},
       ideb           => { map { ($_ => $ideb{ $m->{codigo_ibge} }{$_}) } sort keys %ETAPA_IDEB },
       comparavel_ano_anterior => ($comp ? (${ $comp->{comparavel} } ? \1 : \0) : undef),
       data_carga     => $carga{"$cod6|$ano"},

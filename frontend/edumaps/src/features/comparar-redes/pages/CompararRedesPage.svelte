@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso } from "../utils/comparar.js";
   import { tick } from "svelte";
 
   let uf = $state("");
@@ -38,7 +38,7 @@
     { id: "folha_por_aluno", label: "Folha por aluno", num: true },
     { id: "vs_mediana_porte", label: "vs. mediana do porte", num: true },   // #651
     { id: "fundeb_parte_70", label: "Fundeb na folha (70%)", num: true },
-    { id: "abaixo_piso", label: "Abaixo do piso", num: true },
+    { id: "abaixo_piso", label: "Abaixo do piso (% do magistério)", num: true },   // #655
     { id: "anos_iniciais", label: "IDEB anos iniciais", num: true },
     { id: "anos_finais", label: "IDEB anos finais", num: true },
   ];
@@ -187,10 +187,10 @@
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
                 </td>
                 <td class="text-right">{int(r.matriculas)}</td>
-                <td class="text-right font-medium">{brl(r.folha_por_aluno)}</td>
+                <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}</td>
                 <td class="text-right" title={r.mediana_porte ? `Mediana de ${brl(r.mediana_porte)} entre ${r.redes_porte} redes do porte` : ""}>{vsMediana(r.vs_mediana_porte)}</td>
                 <td class="text-right">{pct(r.fundeb_parte_70)}</td>
-                <td class="text-right">{int(r.abaixo_piso)}</td>
+                <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_iniciais"))}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_finais"))}</td>
                 <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
@@ -213,7 +213,9 @@
                 : "30 alunos por profissional do magistério pago no ano (o corte usado quando a UF tem menos de 10 redes com folha)"}.
               A folha declarada tem poucos profissionais para o tamanho da rede: os números dela devem estar abaixo dos reais, e ela fica fora da frase da faixa.</p>
           {/if}
-          <p><strong>Abaixo do piso</strong>: profissionais do magistério com o salário base para 40 horas abaixo do piso no mês típico. Não é a verificação legal do piso.</p>
+          <p data-testid="nota-piso"><strong>Abaixo do piso</strong>: a parte dos profissionais do magistério que receberam 3 meses ou mais no ano com o salário base
+            para 40 horas abaixo do piso no mês típico (ex.: "87% · 20 de 23"). A coluna ordena pela parte, não pelo número: a rede pequena com quase todos abaixo
+            vem antes da grande com poucos. Não é a verificação legal do piso.</p>
           <p><strong>IDEB</strong>: média das escolas municipais com nota na edição mais recente da etapa
             {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}.</p>
         </div>

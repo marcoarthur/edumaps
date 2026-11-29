@@ -54,6 +54,10 @@ describe("piso na rede inteira (#575)", () => {
     expect(t).toContain("Abaixo do piso de 2026 (R$ 5.130,63 por 40 horas) no mês típico, entre quem recebeu 3 meses ou mais: 1.559 profissionais do magistério, 1.421 deles só no total da Secretaria.");
     expect(t).toContain("Não é a verificação legal do piso");
   });
+  it("#655: a parte sobre quem recebeu 3 meses ou mais", () => {
+    const t = textoPisoRede({ piso: 5130.63, abaixo_piso: 249, abaixo_piso_so_secretaria: 0, piso_base: 2483, abaixo_piso_pct: 10 }, 2025);
+    expect(t).toContain("entre quem recebeu 3 meses ou mais: 249 profissionais do magistério (10% dos 2.483 que receberam 3 meses ou mais).");
+  });
   it("#597: por situação e o perfil de quem fica abaixo", () => {
     const t = textoPisoRede({ piso: 5130.63, abaixo_piso: 1559, abaixo_piso_so_secretaria: 1421,
       abaixo_piso_situacao: { efetivo: 137, temporario: 1422, outros: 0 },

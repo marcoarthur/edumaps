@@ -160,8 +160,9 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   a carga não parece ser em horas semanais (ex.: Taubaté, carga 18). No
   painel da Secretaria, a linha diz também quantos profissionais da rede
   inteira ficam abaixo do piso no mês típico (entre quem recebeu 3 meses ou
-  mais), quantos deles só no total da Secretaria, com o aviso de que não é a
-  verificação legal. Diz também quantos deles são temporários, efetivos ou
+  mais) e que parte eles são dessa base (ex.: "249 profissionais do
+  magistério (10% dos 2.483 que receberam 3 meses ou mais)"), quantos deles
+  só no total da Secretaria, com o aviso de que não é a verificação legal. Diz também quantos deles são temporários, efetivos ou
   de outra situação (a que o município declarou ao SIOPE nos mais meses do
   ano) e o perfil mais comum: a carga (e quantos a têm), o salário base
   mediano por mês de quem tem essa carga e o piso proporcional a ela. Em Cuiabá (2026): 1.417 temporários e 142

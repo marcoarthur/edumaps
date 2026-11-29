@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes } from "./comparar.js";
+import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -99,6 +99,14 @@ describe("comparar redes (#648)", () => {
     expect(p.get("c").anchor).toBe("end");              // na borda direita, à esquerda do ponto
     const cheio = posicionarNomes(Array.from({ length: 30 }, (_, i) => ({ id: String(i), x: 150, y: 100, r: 4, texto: "Município" })), area);
     expect(cheio.size).toBeLessThan(30);                // o que não cabe fica sem nome
+  });
+
+  it("#655: a proporção abaixo do piso com o número, e a ordem pela proporção", () => {
+    expect(textoPiso(R({ abaixo_piso: 20, piso_base: 23, abaixo_piso_pct: 87 }))).toBe("87% · 20 de 23");
+    expect(textoPiso(R({ abaixo_piso: 249, piso_base: 2483, abaixo_piso_pct: 10 }))).toBe("10% · 249 de 2.483");
+    expect(textoPiso(R({ abaixo_piso: null }))).toBe("—");
+    const l = [R({ codigo_ibge: "grande", abaixo_piso: 249, abaixo_piso_pct: 10 }), R({ codigo_ibge: "pequena", abaixo_piso: 20, abaixo_piso_pct: 87 })];
+    expect(ordenar(l, "abaixo_piso").map((r) => r.codigo_ibge)).toEqual(["pequena", "grande"]);
   });
 
   it("o raio pela matrícula e o endereço", () => {

@@ -75,6 +75,9 @@ subtest 'lista em JSON' => sub {
   ok !grep({ exists $_->{cpf} } @{ $r->{pessoas} }), 'só o CPF mascarado, com esse nome';
   my $s = EduMaps::BaseAnalise->salario_rede($dbh, $MUN)->{"$MUN|$ANO"};
   is $r->{total}, $s->{abaixo_piso}, 'o mesmo total da contagem do painel';
+  # #655 (QG-08 da P5): a proporção sobre a mesma base (3 meses ou mais: ANA,
+  # BIA e CAIO; DUDA, com um mês, fica fora)
+  is [ @$s{qw(piso_base abaixo_piso_pct)} ], [3, 66.7], '2 de 3 abaixo do piso';
   ok scalar(@{ $r->{colunas} }) >= 10, 'as colunas descritas';
 };
 
