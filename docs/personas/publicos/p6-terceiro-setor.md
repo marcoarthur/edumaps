@@ -127,6 +127,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
+- [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). QV-03 e QV-04 resolvidos.
 
 ## Pendências
 
@@ -149,7 +150,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   modo autônomo): QV-01 (o rodapé sem o Censo e o INSE) e QV-02 (a lista
   das escolas por trás da mediana) → #624 e #625, entregues (#626).
 - Onde faltam creches em Pindamonhangaba (2026-11-29, **adotaria**): QV-03
-  (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646.
+  (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
 
 ## Entradas
 

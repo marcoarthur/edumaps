@@ -62,3 +62,10 @@ link do mapa (QV-04) não abre a cidade.
 Duas issues: QV-03 → #645 (o número, na tela) e QV-04 → #646 (o link).
 
 ## Andamento
+
+- 2026-11-29: #645 e #646 (PR #647) mergeados: QV-03 e QV-04 resolvidos. O
+  `/mercado` diz quantas crianças da faixa moram a mais de 1 e 2 km de uma
+  escola com a etapa (Pindamonhangaba: 3.239 das 10.207 de 0 a 4 anos,
+  31,7%, a mais de 1 km de uma creche; 589 a mais de 2 km, contando as
+  creches dos vizinhos), com os setores tracejados; o link guarda o
+  município, a camada e a vista.

@@ -133,6 +133,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno.
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno.
 - [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno.
+- [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

@@ -130,6 +130,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade e ler o entorno (mantido; sem reavaliação). O "vale abrir aqui?" resolvido.
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p3--rede-privada-mantenedor): **adotaria** (sobe na sexta rodada). QM-03 resolvido.
 - [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p3--rede-privada-mantenedor): adotaria (mantido). Impacto pequeno.
+- [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p3--rede-privada-mantenedor): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

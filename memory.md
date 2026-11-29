@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fe) — #645 e #646 (PR #647), as crianças longe da oferta
+
+- `Mercado::longe_da_oferta`: setores (ponto representativo) a mais de 1 e
+  2 km da escola com a etapa, com as do entorno; tabela temporária indexada
+  + cache no processo (São Paulo ~5 s; o KNN numa CTE levou >10 min).
+  `GET /api/mercado/longe/:ibge?camada=`. No `/mercado`: o cartão, os setores
+  tracejados e `ibge`/`camada`/`c`/`z` no endereço.
+- Pindamonhangaba: 3.239 de 10.207 (31,7%) de 0 a 4 a mais de 1 km de
+  creche. `conveniadas.t` movido de ponto (corrida com o `mercado.t`).
+  Nota técnica 298.
+
 ## Sessão 2026-11-29 (fd) — avaliação da P6 (onde faltam creches) e o posicionamento da P5
 
 - Avaliação da P6 (Pindamonhangaba, onde faltam creches): adotaria
