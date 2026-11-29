@@ -116,3 +116,19 @@ export function raioPonto(mat, max) {
   if (!(Number(max) > 0)) return 4;
   return 3 + 7 * Math.sqrt(Math.max(0, Number(mat)) / Number(max));
 }
+
+// #645 (QV-03 da P6): "quantas crianças moram longe de uma escola com a etapa?"
+const FAIXA_TXT = { idade_0_4: "crianças de 0 a 4 anos", idade_5_9: "crianças de 5 a 9 anos",
+  idade_10_14: "jovens de 10 a 14 anos", idade_15_19: "jovens de 15 a 19 anos" };
+const pct1 = (v) => `${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+/**
+ * "Em Pindamonhangaba, cerca de 3.239 das 10.207 crianças de 0 a 4 anos
+ * (31,7%) moram a mais de 1 km de uma escola com creche; 589 (5,8%) a mais
+ * de 2 km."
+ */
+export function textoLonge(l) {
+  if (!l || !(Number(l.total) > 0)) return "";
+  const nn = (v) => Math.round(Number(v)).toLocaleString("pt-BR");
+  return `Em ${l.municipio}, cerca de ${nn(l.longe_1km)} das ${nn(l.total)} ${FAIXA_TXT[l.camada]} (${pct1(l.pct_1km)}) moram a mais de 1 km `
+    + `de uma escola com ${l.etapa}; ${nn(l.longe_2km)} (${pct1(l.pct_2km)}) a mais de 2 km.`;
+}

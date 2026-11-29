@@ -41,7 +41,9 @@ distância e o mapa.
   aparecem coloridos pela faixa de idade escolhida (por km²) ou pela renda,
   e um clique dá a mesma leitura em volta do ponto, com o ponto no endereço;
   o mapa mostra também as escolas da área que oferecem a etapa da camada,
-  por rede, com o tamanho pelas matrículas.
+  por rede, com o tamanho pelas matrículas; e quantas crianças da faixa moram
+  a mais de 1 km e de 2 km da escola mais próxima com a etapa, com os setores
+  longe destacados. O município, a camada e a vista ficam no endereço.
 
 ## Limites
 
