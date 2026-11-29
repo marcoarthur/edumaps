@@ -137,6 +137,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — comparar as redes municipais](ciclos/2026-11-29-comparar-redes.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-11-29 — a declaração parcial provável](ciclos/2026-11-29-declaracao-parcial.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-11-29 — o padrão e a posição de cada rede](ciclos/2026-11-29-padrao-redes.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
+- [2026-11-29 — a proporção abaixo do piso](ciclos/2026-11-29-piso-proporcao.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 
 ## Pendências
 

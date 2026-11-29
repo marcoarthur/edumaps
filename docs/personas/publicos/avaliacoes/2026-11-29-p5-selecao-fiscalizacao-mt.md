@@ -87,3 +87,5 @@ piso). O detalhe
 da exportação entra junto do QG-07.
 
 ## Andamento
+
+- QG-08 → #655, entregue (#656, 2026-11-29): a parte do magistério abaixo do piso (sobre quem recebeu 3 meses ou mais), ordenável na comparação, com o número ao lado, e dita no painel da rede.

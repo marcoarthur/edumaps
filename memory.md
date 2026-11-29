@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fk) — #655 (PR #656), a proporção abaixo do piso
+
+- PR #656 mergeado (merge `68b279f`), fecha #655 (QG-08 da P5).
+- `BaseAnalise->salario_rede` ganhou `piso_base` (magistério com 3 meses ou
+  mais, de `mv_salario_rede_md`) e `abaixo_piso_pct`; a comparação ordena a
+  coluna do piso pela proporção ("87% · 20 de 23"); o painel diz a parte.
+- MT 2025: Luciara 100% (20 de 20), Porto Esperidião 81,8%, Rondonópolis 10%.
+- Pendente da P5: #654 (gasta mais e entrega menos, com o CSV). Nota 302.
+
 ## Sessão 2026-11-29 (fj) — #651 (PR #653), o padrão e a posição de cada rede; décima rodada da P5
 
 - PR #653 mergeado (merge `e7baefc`), fecha #651 (QG-06 da P5).
