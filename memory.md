@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (ey) — #429 (PR #635), o mercado em volta da escola
+
+- Decisões do developer (2026-11-28), as recomendadas: pública; raios 500 m,
+  1 km, 2 km; entrada pela escola (fase 2, ponto no mapa → #634); P3 piloto.
+- `EduMaps::Model::Mercado` + `GET /api/school/:cod_inep/mercado?raio=`:
+  setores ponderados pela área no buffer, oferta por rede (conveniada à
+  parte), concorrentes privados com distância; caixa no GiST antes do
+  `ST_DWithin` geográfico (2,8 s → 0,4 s). Página `/escola/mercado`, fonte
+  `ibge_setores`. Sem migração.
+- O validador da ajuda só aceita os perfis em `modulo` (o primeiro CI falhou).
+- LXC: carga dos setores (~1,5 GB) + backend + frontend. Nota técnica 293.
+
 ## Sessão 2026-11-28 (ex) — P1 e #631 (PR #632), o IDEB da escola; correção da #627
 
 - Avaliação da P1 (a folha e o resultado da escola): P1-FA-02 → #631.

@@ -111,3 +111,11 @@ Protocolo em [`../README.md`](../README.md).
 - 2026-11-15: #430 (PR #436) mergeado: AN-11 resolvido. Fechamento em
   [`../ciclos/2026-11-15-ranking-de-redes.md`](../ciclos/2026-11-15-ranking-de-redes.md).
   Fica só AN-10 (#429, decisão de produto) e AN-12 (cobertura da folha, carga).
+
+- 2026-11-29: #429 (PR #635) mergeado: AN-10 resolvido, com as decisões do
+  developer de 2026-11-28 (pública; raios de 500 m, 1 km e 2 km; entrada
+  pela escola; P3 em piloto). A página "O mercado em volta da escola" diz,
+  em volta de cada escola, as crianças por faixa e a renda (Censo 2022 por
+  setor), a oferta por rede e etapa e os concorrentes privados, com o mapa.
+  O ponto livre no mapa ficou para a #634. Dos achados desta curadoria,
+  resta o AN-12 (cobertura da folha, carga).

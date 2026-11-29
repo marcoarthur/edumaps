@@ -364,6 +364,11 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       o painel `/municipio/financeiro?codigo_ibge=5103403&ano=2025` tem "Quanto custa levar as escolas à mediana da rede" e "A folha por aluno e o IDEB" (se a folha, o Censo e o IDEB do LXC forem os mesmos do local).
 - [ ] O IDEB da escola e só a edição mais recente (#631, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`):
       `/escola/financeiro?inep=51088541&ano=2025` diz "IDEB dos anos iniciais (2023): 5,0 nesta escola…" sem nenhum IDEB de 2005, e o gráfico da rede de Cuiabá tem 50 escolas nos anos iniciais (se o IDEB do LXC for o mesmo do local).
+- [ ] O mercado em volta da escola (#429, sem change nova; **carga nova**): a carga dos setores do Censo 2022
+      (`perl ingestion_runner.pl --job=SetoresCenso2022`, ~1,5 GB do IBGE; precisa do `unzip` da #587 na imagem do minion,
+      `deploy_minion_dev`), depois `deploy_backend_dev` e `deploy_frontend_dev`:
+      `psql edumaps_dev -Atc "SELECT count(*) FROM clean.censo2022_setor"` ≈ 468 mil e
+      `/escola/mercado?inep=35004681&raio=1000` diz "779 delas com 0 a 4 anos".
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

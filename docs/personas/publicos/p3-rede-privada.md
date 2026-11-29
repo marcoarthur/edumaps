@@ -125,6 +125,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-28 — a folha por aluno, na rede e na escola](ciclos/2026-11-28-folha-por-aluno.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido). Sem impacto relevante.
 - [2026-11-28 — o custo do reforço e a folha contra o IDEB](ciclos/2026-11-28-reforco-e-ideb.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido). Sem impacto relevante.
 - [2026-11-28 — o IDEB da escola contra o das parecidas](ciclos/2026-11-28-ideb-da-escola.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido). Sem impacto relevante.
+- [2026-11-29 — o mercado em volta da escola](ciclos/2026-11-29-mercado-em-volta.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido; sem reavaliação). AN-10 (#429) resolvido.
 
 ## Pendências
 
@@ -139,6 +140,9 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Expansão da educação infantil (2026-11-23, **adotaria, em piloto, para
   escolher a cidade**; era não adotaria): sem achado novo; a escolha do
   bairro depende do AN-10 (#429) e da carga dos setores do Censo 2022.
+- AN-10 (#429), o mercado em volta da escola: entregue (#635), público, nos
+  raios de 500 m, 1 km e 2 km. Reavaliar a P3 com a leitura; o ponto livre
+  no mapa ("vale abrir aqui?") é a #634.
 - Salário da rede municipal (2026-11-24, **adotaria, em piloto**): QI-01
   (município só com a Secretaria sem salário) e QI-02 (a conversão por 40
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
