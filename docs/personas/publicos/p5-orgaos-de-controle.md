@@ -189,7 +189,30 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   orientando produto): QG-07 (gasta mais e entrega menos que as
   semelhantes) → #654, entregue (#657), e QG-08 (a proporção do magistério abaixo do piso)
   → #655, entregue (#656).
+- O papel de trabalho da seleção de MT (2026-11-29, **adotaria em piloto**,
+  com condição): QG-09 (a seleção usa a folha declarada, abaixo da real nos
+  meses pela metade) e QG-10 (dois "folha por aluno" para a mesma rede).
 ## Entradas
+
+### 2026-11-29 — O papel de trabalho da seleção de MT (décima primeira rodada)
+
+**Material:** o quadro "gastam mais e entregam menos" da comparação de MT
+(#654) e os painéis das redes marcadas.
+Consolidação em [`avaliacoes/2026-11-29-p5-papel-de-trabalho-mt.md`](avaliacoes/2026-11-29-p5-papel-de-trabalho-mt.md).
+
+**O que tentou:** levar as redes selecionadas ao papel de trabalho,
+conferindo os números no painel de cada uma.
+
+**O que funciona para ele:** a seleção com o critério, o link ao painel e o
+CSV; o painel do Fundeb já estima os meses pela metade (#618).
+
+**Barreiras:**
+- QG-09 (bloqueia): a seleção usa a folha declarada; com a estimada, entram
+  Poconé e Porto Alegre do Norte e sai São José do Xingu.
+- QG-10 (atrapalha): R$ 10.890 na comparação e R$ 15.613 de mediana entre
+  as escolas no painel de Santa Terezinha, sem explicação.
+
+**Veredito:** **adotaria em piloto** (mantido; com a condição do QG-09).
 
 ### 2026-11-29 — A seleção das redes de MT para a fiscalização (décima rodada)
 
