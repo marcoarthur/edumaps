@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fm) — #658 (PR #660), a seleção na folha estimada
+
+- PR #660 mergeado (merge `b2abd2b`), fecha #658 (QG-09 da P5, a condição
+  do piloto).
+- `EduMaps::Model::Redes->estimar_ano`: os meses pela metade e os ausentes
+  (até o último declarado) no mês típico (mediana dos completos, sem
+  dezembro), a regra do #618. `folha_por_aluno`/`fundeb_parte_70` da
+  comparação são as estimadas; `*_declarada` e `meses_estimados` ao lado.
+- No painel, `_folha_fundeb` conta o mês ausente; o teste do #618 ganhou
+  maio a novembro no cenário.
+- MT 2025: quadro com Poconé e Porto Alegre do Norte; sai São José do Xingu.
+- Pendente: #659 (QG-10, o mesmo número no painel). Nota técnica 304.
+
 ## Sessão 2026-11-29 (fl) — #654 (PR #657), quem gasta mais e entrega menos
 
 - PR #657 mergeado (merge `91be26e`), fecha #654 (QG-07 da P5). Fecha a

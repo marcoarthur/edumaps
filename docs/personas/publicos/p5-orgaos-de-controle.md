@@ -147,6 +147,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — o padrão e a posição de cada rede](ciclos/2026-11-29-padrao-redes.md#p5--órgãos-de-controle-e-conselhos): **adotaria em piloto** (sobe; orienta produto). QG-06 resolvido.
 - [2026-11-29 — a proporção abaixo do piso](ciclos/2026-11-29-piso-proporcao.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-08 resolvido.
 - [2026-11-29 — quem gasta mais e entrega menos](ciclos/2026-11-29-gasta-mais-entrega-menos.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-07 resolvido.
+- [2026-11-29 — a seleção na folha estimada](ciclos/2026-11-29-folha-estimada.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-09 resolvido (a condição do piloto).
 
 ## Pendências
 
@@ -191,7 +192,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   → #655, entregue (#656).
 - O papel de trabalho da seleção de MT (2026-11-29, **adotaria em piloto**,
   com condição): QG-09 (a seleção usa a folha declarada, abaixo da real nos
-  meses pela metade) → #658 e QG-10 (dois "folha por aluno" para a mesma
+  meses pela metade) → #658, entregue (#660), e QG-10 (dois "folha por aluno" para a mesma
   rede) → #659.
 ## Entradas
 
