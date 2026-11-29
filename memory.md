@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fh) — folha de MT inteira e nona rodada da P5 (matriz de risco)
+
+- A pedido do developer, 133 jobs `query_siope` (2025) enfileirados de uma
+  vez no minion local (`script/edumaps.pl eval` com `app->minion->enqueue`,
+  ids 4184–4316): 132 concluídos, ~10 s cada. Boa Esperança do Norte
+  (`510183`, município novo) falhou duas vezes ("Cannot open
+  /tmp/510183_2025.xlsx.Planilha.csv"): sem planilha no SIOPE. MT: 141 de
+  142 redes com folha de 2025.
+- A comparação da UF inteira responde em ~4 s.
+- Nona avaliação da P5: QG-05 (declaração parcial passa como gasto baixo:
+  Rosário Oeste, 109 alunos por profissional do magistério, Fundeb 16,6%) e
+  QG-06 (o padrão e a posição na tela). Issues dependem do developer.
+
 ## Sessão 2026-11-29 (fg) — #648 (PR #649), comparar as redes municipais da UF
 
 - PR #649 mergeado (merge `8caaae4`), fecha #648 (QG-04 da P5).

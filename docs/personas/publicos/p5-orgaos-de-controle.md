@@ -176,8 +176,32 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   mais perto): QG-03 (a lista das conveniadas com a prefeitura) → #643, entregue (#644).
 - Comparar as redes de MT (2026-11-29, **não adotaria**, orientando produto;
   mais perto): QG-04 (o painel de comparação entre redes municipais) → #648, entregue (#649).
+- A matriz de risco das 141 redes de MT (2026-11-29, **não adotaria**,
+  orientando produto; bem mais perto): QG-05 (a declaração parcial passa
+  como gasto baixo) e QG-06 (o padrão e a posição de cada rede na tela).
 
 ## Entradas
+
+### 2026-11-29 — A matriz de risco das 141 redes de MT (nona rodada)
+
+**Material:** `/municipio/comparar-redes?uf=MT&ano=2025`, com a folha de
+2025 de 141 das 142 redes municipais de MT carregada para a rodada.
+Consolidação em [`avaliacoes/2026-11-29-p5-matriz-de-risco-mt.md`](avaliacoes/2026-11-29-p5-matriz-de-risco-mt.md).
+
+**O que tentou:** a matriz de risco do TCE-MT, ou seja, quem foge do padrão
+das semelhantes no gasto e no resultado.
+
+**O que funciona para ele:** a UF inteira numa tela, com a cobertura, o
+porte, os avisos de mês e o link de cada rede.
+
+**Barreiras:**
+- QG-05 (bloqueia): Rosário Oeste (15 do magistério para 1.637 alunos,
+  Fundeb 16,6%) aparece como o menor gasto da UF, sem aviso de declaração
+  parcial.
+- QG-06 (atrapalha): a nuvem de 133 pontos sem nomes e sem a mediana; a
+  posição no porte é calculada fora da tela.
+
+**Veredito:** **não adotaria** (mantido, orientando produto; bem mais perto).
 
 ### 2026-11-29 — Comparar o gasto e o resultado de nove redes de MT (oitava rodada)
 

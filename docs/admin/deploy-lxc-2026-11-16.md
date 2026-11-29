@@ -382,6 +382,9 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
 - [ ] Folha do SIOPE de 2025 de oito municípios de MT (carga, não código; para a comparação da #648): no minion do LXC,
       `query_siope` com `["510760",2025]`, `["510840",2025]`, `["510795",2025]`, `["510650",2025]`, `["510790",2025]`, `["510250",2025]`, `["510792",2025]` e `["510180",2025]`;
       `psql edumaps_dev -Atc "SELECT count(DISTINCT cod_municipio) FROM clean.remuneracao_municipal WHERE ano = 2025 AND cod_municipio::text LIKE '51%'"` dá 9.
+- [ ] Folha do SIOPE de 2025 do resto de MT (carga, não código; 133 municípios, para a matriz de risco da P5): no minion do LXC,
+      `query_siope` com `[<cod6>, 2025]` para cada rede de `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq -r '.sem_folha[].codigo_ibge[:6]'`;
+      depois o mesmo `curl … | jq .cobertura.com_folha` dá 141 (Boa Esperança do Norte, `510183`, não tem planilha no SIOPE).
 - [ ] Comparar as redes municipais da UF (#648, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, depois da carga da folha de MT):
       `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq .cobertura.com_folha` dá 9, e `/municipio/comparar-redes?uf=MT&ano=2025` mostra Cuiabá com R$ 8.239 por aluno.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
