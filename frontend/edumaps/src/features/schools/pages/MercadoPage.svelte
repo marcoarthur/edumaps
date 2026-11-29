@@ -29,6 +29,7 @@
     });
   });
   const escolasMapa = $derived((m?.concorrentes ?? []).map((c) => ({ ...c, rede: "privada" }))
+    .concat((m?.mesma_mantenedora ?? []).map((c) => ({ ...c, rede: "privada", mesma_mantenedora: true })))   // #636
     .concat((m?.publicas ?? [])));
   const fmt = (v) => Math.round(Number(v) || 0).toLocaleString("pt-BR");
   function ordenar(campo) { ordem = ordem.campo === campo ? { campo, sobe: !ordem.sobe } : { campo, sobe: campo === "distancia_m" || campo === "escola" }; }
@@ -156,6 +157,17 @@
               {/each}
             </tbody>
           </table>
+        </div>
+      {/if}
+      {#if (m.mesma_mantenedora ?? []).length}
+        <div class="mt-3" data-testid="mesma-mantenedora">
+          <p class="text-sm font-semibold text-gray-800">Da mesma mantenedora (fora dos concorrentes)</p>
+          <ul class="text-sm text-gray-700 mt-1">
+            {#each m.mesma_mantenedora as c (c.cod_inep)}
+              <li><a class="text-blue-700 underline" href={`/escola/perfil?inep=${c.cod_inep}`}>{c.escola}</a> · {fmt(c.distancia_m)} m · {fmt(c.total)} matrículas</li>
+            {/each}
+          </ul>
+          <p class="text-xs text-gray-500 mt-1">O vínculo é pelo CNPJ da mantenedora declarado ao Censo: unidades da mesma marca com outro CNPJ não são ligadas.</p>
         </div>
       {/if}
       <p class="text-xs text-gray-500 mt-2">Conveniada: escola privada com parceria ou convênio com o poder público, como declarado ao Censo (o Censo marca a escola, não a vaga).</p>

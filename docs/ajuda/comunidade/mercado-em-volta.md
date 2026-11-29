@@ -48,7 +48,10 @@ Não precisa de login.
   matrículas por etapa (Censo Escolar). A conveniada é a escola privada com
   parceria ou convênio com o poder público, como declarado ao Censo.
 - **Os concorrentes privados:** cada escola privada do raio, com a distância
-  em linha reta. As privadas do município sem coordenada no Censo ficam fora
+  em linha reta. As unidades da **mesma mantenedora** (o mesmo CNPJ da
+  mantenedora declarado ao Censo) ficam à parte, fora dos concorrentes, e
+  aparecem no mapa em vazado; unidades da mesma marca com outro CNPJ não
+  são ligadas. As privadas do município sem coordenada no Censo ficam fora
   da conta, e a tela diz quantas são.
 
 ## Limitações conhecidas

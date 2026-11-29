@@ -29,7 +29,9 @@ distância e o mapa.
   matrículas por etapa, ao lado das crianças da faixa de idade mais próxima.
 - Sistema pode **listar os concorrentes privados** no raio, com a distância,
   as matrículas por etapa, a categoria e a marca de conveniada, ordenáveis e
-  no mapa, e dizer quantas privadas do município não têm coordenada.
+  no mapa, e dizer quantas privadas do município não têm coordenada; as
+  unidades da mesma mantenedora (pelo CNPJ declarado ao Censo) ficam à
+  parte, fora dos concorrentes.
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
 
 ## Limites
