@@ -87,6 +87,22 @@ sub fundeb_nota ($class, $parte) {
   return $parte > 100 ? 'acima_100' : $parte < 50 ? 'abaixo_50' : undef;
 }
 
+# #654: o quantil p (0 a 1) por interpolação linear, como no front.
+sub _quantil ($p, @v) {
+  @v = sort { $a <=> $b } @v;
+  return undef unless @v;
+  my $k = (@v - 1) * $p;
+  my $f = int $k;
+  my $c = $f + 1 > $#v ? $#v : $f + 1;
+  return $v[$f] + ($v[$c] - $v[$f]) * ($k - $f);
+}
+
+# #654 (QG-07 da P5): "gasta mais e entrega menos que as semelhantes": a
+# folha por aluno acima do 3º quartil das redes do mesmo porte na UF e o
+# IDEB da etapa abaixo do 1º quartil delas; só em porte com 5 redes ou mais
+# (sem as de declaração parcial).
+our $GASTA_MIN_REDES = 5;
+
 sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef }
 
 # #651: a UF inteira no ano (todas as redes, sem o filtro de porte), com
@@ -215,7 +231,31 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     $l->{vs_mediana_porte} = $l->{declaracao_parcial} ? undef : _num(100 * ($l->{folha_por_aluno} / $md - 1), 1);
   }
 
+  # #654: os quartis de cada porte (folha e IDEB por etapa) e a marca
+  my %quartis;
+  for my $porte (keys %por_porte) {
+    my @base = grep { ($_->{porte} // '') eq $porte && defined $_->{folha_por_aluno} && !$_->{declaracao_parcial} } @linhas;
+    my $q = sub (@v) { +{ n => scalar @v, p25 => _num(_quantil(0.25, @v), 2), med => _num(_quantil(0.5, @v), 2), p75 => _num(_quantil(0.75, @v), 2) } };
+    $quartis{$porte} = {
+      folha => $q->(map { $_->{folha_por_aluno} } @base),
+      ideb  => { map { my $e = $_; ($e => $q->(grep { defined } map { $_->{ideb}{$e} ? $_->{ideb}{$e}{ideb} : undef } @base)) } sort keys %ETAPA_IDEB },
+    };
+  }
+  for my $l (@linhas) {
+    my $qp = defined $l->{porte} ? $quartis{ $l->{porte} } : undef;
+    for my $e (sort keys %ETAPA_IDEB) {
+      my $i = $l->{ideb}{$e} ? $l->{ideb}{$e}{ideb} : undef;
+      my $qi = $qp ? $qp->{ideb}{$e} : undef;
+      $l->{ideb_vs_mediana_porte}{$e} = (defined $i && $qi && $qi->{n} && !$l->{declaracao_parcial})
+        ? _num($i - $qi->{med}, 1) : undef;
+      $l->{gasta_mais_entrega_menos}{$e} = (defined $i && $qi && !$l->{declaracao_parcial} && defined $l->{folha_por_aluno}
+          && $qp->{folha}{n} >= $GASTA_MIN_REDES && $qi->{n} >= $GASTA_MIN_REDES
+          && $l->{folha_por_aluno} > $qp->{folha}{p75} && $i < $qi->{p25}) ? \1 : \0;
+    }
+  }
+
   my $dados = {
+    quartis => \%quartis,
     ano => (defined $ano ? 0 + $ano : undef), anos => \@anos, censo => $censo, edicao => \%edicao,
     razoes => $razoes, linhas => \@linhas, redes_mun => [ values %rede ], com_folha => \%com_folha,
   };
@@ -253,6 +293,9 @@ sub comparar ($class, $dbh, %o) {
     },
     # #650: o critério da declaração parcial provável
     criterio_parcial => { map { ($_ => $razoes->{$_}) } qw(mediana limite base n) },
+    # #654: o critério de "gasta mais e entrega menos" e os quartis dos portes mostrados
+    criterio_gasta => { min_redes => $GASTA_MIN_REDES,
+      portes => { map { ($_ => $d->{quartis}{$_}) } grep { !defined $o{porte} || $_ eq $o{porte} } keys %{ $d->{quartis} } } },
     redes      => \@linhas,
     sem_folha  => \@sem,
   };
