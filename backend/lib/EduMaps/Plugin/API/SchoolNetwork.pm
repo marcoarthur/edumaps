@@ -17,6 +17,9 @@ sub register ($self, $app, @args) {
   $api->get('/:codigo_ibge/profile' => $check)->to('school_network#network_profile')->name('network_profile');
   # #643 (QG-03 da P5): a lista das creches conveniadas com a prefeitura
   $api->get('/:codigo_ibge/conveniadas' => $check)->to('school_network#conveniadas')->name('network_conveniadas');
+
+  # #648 (QG-04 da P5): comparar as redes municipais da UF
+  $r->get('/api/redes/comparar')->to('school_network#comparar')->name('redes_comparar');
 }
 
 1;

@@ -1,0 +1,153 @@
+package EduMaps::Model::Redes;
+use Mojo::Base -strict, -signatures;
+use utf8;
+
+use EduMaps::BaseAnalise;
+use EduMaps::Porte;
+
+# #648 (QG-04 da P5): comparar as redes municipais de uma UF, lado a lado.
+# Uma linha por rede municipal com folha do SIOPE no ano: a folha inteira
+# (escolas, Secretaria e fora da lista do Censo) por aluno da rede municipal,
+# a parte da receita do Fundeb (DCA) paga na remuneração pela parcela de 70%,
+# o magistério abaixo do piso, o IDEB da rede por etapa (edição mais recente)
+# e os avisos de comparação (meses pela metade, ano não comparável). O
+# recorte é a UF, com filtro opcional de porte (população).
+#
+# Folha por aluno = folha inteira declarada ao SIOPE no ano ÷ matrículas da
+# rede municipal no Censo mais recente. A folha inclui quem não está em sala
+# (Secretaria, apoio) e a parte de educação infantil, que custa mais por
+# aluno: é a conta do município, não o custo de uma vaga.
+
+our %ETAPA_IDEB = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental_ii');
+
+sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef }
+
+sub comparar ($class, $dbh, %o) {
+  my $uf = $o{uf};
+  my $cob = EduMaps::BaseAnalise->cobertura_siope($dbh, $uf);
+  my %anos;
+  for my $m (@$cob) { $anos{ $_->{ano} } = 1 for grep { $_->{escolas} > 0 || $_->{meses} } @{ $m->{anos} } }
+  my @anos = sort { $b <=> $a } map { 0 + $_ } keys %anos;
+  my $ano = $o{ano} // EduMaps::BaseAnalise->siope_padrao_uf($cob) // $anos[0];
+
+  my ($censo) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE sg_uf = ?', undef, $uf);
+  my $porte_case = EduMaps::Porte->case_sql('pm.populacao_estimada');
+
+  # As redes municipais da UF (escolas municipais em funcionamento), com as
+  # matrículas, a população e o porte.
+  my $redes = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $censo, $censo, $uf);
+    SELECT e.co_municipio::text AS codigo_ibge, max(e.no_municipio) AS municipio,
+           count(*)::int AS escolas, coalesce(sum(m.qt_mat_bas), 0)::int AS matriculas,
+           max(pm.populacao_estimada)::int AS populacao, max($porte_case) AS porte
+      FROM clean.censo_escolas e
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = ?
+      LEFT JOIN clean.populacao_municipal pm ON pm.codigo_ibge::text = e.co_municipio::text
+     WHERE e.nu_ano_censo = ? AND e.sg_uf = ? AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
+     GROUP BY 1
+    SQL
+  my %rede = map { ($_->{codigo_ibge} => $_) } @$redes;
+
+  my $fech = EduMaps::BaseAnalise->fechamento_folha($dbh, $uf, $censo);
+
+  # A receita do Fundeb do DCA no mesmo ano (último snapshot de cada linha).
+  my %receita = map { ($_->[0] => $_->[1]) } @{ $dbh->selectall_arrayref(<<~'SQL', undef, $ano, [ map { substr($_, 0, 6) } keys %rede ]) };
+    SELECT left(codigo_ibge, 6), sum(valor)::float
+      FROM (SELECT DISTINCT ON (codigo_ibge, coluna_receita) codigo_ibge, valor
+              FROM clean.siconfi_receita
+             WHERE tipo_receita = 'fundeb' AND classificacao = 'realizada' AND exercicio = ?
+               AND left(codigo_ibge, 6) = ANY(?)
+             ORDER BY codigo_ibge, coluna_receita, dt_snapshot DESC) r
+     GROUP BY 1
+    SQL
+
+  # O IDEB da rede municipal: média das escolas municipais na edição mais
+  # recente de cada etapa na UF.
+  my (%ideb, %edicao);
+  for my $etapa (sort keys %ETAPA_IDEB) {
+    my ($ed) = $dbh->selectrow_array(
+      'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND sg_uf = ? AND ideb_observado IS NOT NULL',
+      undef, $ETAPA_IDEB{$etapa}, $uf);
+    next unless $ed;
+    $edicao{$etapa} = 0 + $ed;
+    my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ETAPA_IDEB{$etapa}, $ed, $uf);
+      SELECT co_municipio::text, avg(ideb_observado)::float, count(*)::int
+        FROM clean.ideb_notas_escolas
+       WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE 'municipal%' AND ideb_observado IS NOT NULL
+       GROUP BY 1
+      SQL
+    $ideb{ $_->[0] }{$etapa} = { ideb => _num($_->[1], 1), escolas => $_->[2] } for @$rows;
+  }
+
+  my ($manifesto) = eval { $dbh->selectrow_array(
+    q{SELECT raw_manifest::text FROM clean.import_metadata WHERE table_name = 'clean.remuneracao_municipal'}) };
+  my %carga;
+  for my $e (@{ (eval { Mojo::JSON::decode_json($manifesto // '[]') }) // [] }) {
+    next unless ref $e eq 'HASH' && $e->{cod_municipio} && $e->{ano} && $e->{baixado_em};
+    $carga{"$e->{cod_municipio}|$e->{ano}"} = substr($e->{baixado_em}, 0, 10);
+  }
+
+  my (@linhas, %com_folha);
+  for my $m (@$cob) {
+    my $r = $rede{ $m->{codigo_ibge} } or next;
+    my ($y) = grep { $_->{ano} == $ano } @{ $m->{anos} } or next;
+    my $cod6 = substr($m->{codigo_ibge}, 0, 6);
+    my $f = $fech->{"$cod6|$ano"} or next;
+    next unless $f->{total} > 0;
+    $com_folha{ $m->{codigo_ibge} } = 1;
+    next if defined $o{porte} && ($r->{porte} // '') ne $o{porte};
+    my $s = $y->{salario_magisterio} // {};
+    my $rec = $receita{$cod6};
+    my $f70 = $f->{por_fonte}{fundeb_70};
+    my @inc = map { $_->{mes} } @{ $y->{incompletos} // [] };
+    my $comp = $s->{comparacao_ano_anterior};
+    push @linhas, {
+      codigo_ibge    => $m->{codigo_ibge},
+      municipio      => $m->{municipio},
+      populacao      => $r->{populacao},
+      porte          => $r->{porte},
+      escolas        => $r->{escolas},
+      matriculas     => $r->{matriculas},
+      meses          => $y->{meses},
+      meses_incompletos => \@inc,
+      folha_total    => _num($f->{total}),
+      parte_secretaria => ($f->{total} ? _num(100 * $f->{secretaria} / $f->{total}, 1) : undef),
+      folha_por_aluno => ($r->{matriculas} ? _num($f->{total} / $r->{matriculas}) : undef),
+      fundeb_receita => _num($rec, 2),
+      fundeb_parte_70 => ($rec && $rec > 0 ? _num(100 * $f70 / $rec, 1) : undef),
+      magisterio     => $s->{pessoas},
+      abaixo_piso    => $s->{abaixo_piso},
+      ideb           => { map { ($_ => $ideb{ $m->{codigo_ibge} }{$_}) } sort keys %ETAPA_IDEB },
+      comparavel_ano_anterior => ($comp ? (${ $comp->{comparavel} } ? \1 : \0) : undef),
+      data_carga     => $carga{"$cod6|$ano"},
+    };
+  }
+  @linhas = sort { ($b->{folha_por_aluno} // -1) <=> ($a->{folha_por_aluno} // -1) } @linhas;
+
+  my @no_porte = grep { !defined $o{porte} || ($_->{porte} // '') eq $o{porte} } values %rede;
+  my @sem = sort { $b->{matriculas} <=> $a->{matriculas} || $a->{municipio} cmp $b->{municipio} }
+            map { +{ codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, matriculas => $_->{matriculas} } }
+            grep { !$com_folha{ $_->{codigo_ibge} } } @no_porte;
+  my $mat_total = 0; $mat_total += $_->{matriculas} for @no_porte;
+  my $mat_com = 0;   $mat_com += $_->{matriculas} for @linhas;
+
+  return {
+    uf         => $uf,
+    ano        => (defined $ano ? 0 + $ano : undef),
+    anos       => \@anos,
+    porte      => $o{porte},
+    portes     => EduMaps::Porte->lista,
+    ano_censo  => (defined $censo ? 0 + $censo : undef),
+    ideb_edicao => \%edicao,
+    cobertura  => {
+      redes_municipais => scalar @no_porte,
+      com_folha        => scalar @linhas,
+      ano_completo     => scalar(grep { $_->{meses} >= 12 && !@{ $_->{meses_incompletos} } } @linhas),
+      matriculas       => $mat_total,
+      matriculas_com_folha => $mat_com,
+    },
+    redes      => \@linhas,
+    sem_folha  => \@sem,
+  };
+}
+
+1;

@@ -1,6 +1,10 @@
 package EduMaps::Controller::SchoolNetwork;
 use Mojo::Base 'EduMaps::Controller::Base', -signatures;
 
+use EduMaps::BaseAnalise;
+use EduMaps::Porte;
+use EduMaps::Model::Redes;
+
 has default_limit => 100;
 
 # #643 (QG-03 da P5): "quais creches conveniadas a prefeitura mantém, e
@@ -36,6 +40,24 @@ sub conveniadas($self) {
     sem_infantil   => @$rows - @inf,
     sem_coordenada => scalar(grep { !$_->{tem_coordenada} } @inf),
   });
+}
+
+# #648 (QG-04 da P5): as redes municipais da UF lado a lado (folha por
+# aluno, Fundeb, piso, IDEB). Público.
+sub comparar($self) {
+  my $uf    = uc($self->param('uf') // '');
+  my $ano   = $self->param('ano');
+  my $porte = $self->param('porte');
+  $porte = undef if defined $porte && $porte eq '';
+  return $self->render(status => 400, json => { erro => 'uf_invalida' })
+    unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano && $ano ne '' && $ano !~ /^\d{4}$/;
+  return $self->render(status => 400, json => { erro => 'porte_invalido' })
+    if defined $porte && !EduMaps::Porte->valido($porte);
+  my $dbh = $self->app->schema->storage->dbh;
+  $self->render(json => EduMaps::Model::Redes->comparar($dbh, uf => $uf,
+    ano => (defined $ano && $ano ne '' ? 0 + $ano : undef), porte => $porte));
 }
 
 sub summary($self) {
