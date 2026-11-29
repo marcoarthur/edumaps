@@ -15,6 +15,8 @@ sub register ($self, $app, @args) {
   $api->get('/:codigo_ibge/markers' => $check)->to('school_network#markers')->name('network_markers');
 
   $api->get('/:codigo_ibge/profile' => $check)->to('school_network#network_profile')->name('network_profile');
+  # #643 (QG-03 da P5): a lista das creches conveniadas com a prefeitura
+  $api->get('/:codigo_ibge/conveniadas' => $check)->to('school_network#conveniadas')->name('network_conveniadas');
 }
 
 1;

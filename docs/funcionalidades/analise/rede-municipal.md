@@ -29,7 +29,9 @@ oferta educacional local.
   baixar.
 - Sistema pode **mostrar as escolas privadas conveniadas com a prefeitura**
   e as matrículas delas em creche e pré-escola, para somar à oferta da rede
-  municipal como teto (o Censo marca a escola conveniada, não a vaga).
+  municipal como teto (o Censo marca a escola conveniada, não a vaga), e
+  listá-las uma a uma (bairro, esfera do convênio, categoria, matrículas,
+  sem coordenada), com o link para o mercado em volta de cada uma.
 - Sistema pode **mostrar a taxa de atendimento da creche e da pré-escola**
   (a meta 1 do PNE) em todas as redes, na rede municipal e na municipal com
   as conveniadas, com as crianças na idade contadas pelo Censo Demográfico

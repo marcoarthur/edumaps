@@ -33,7 +33,12 @@ Brasil.
    - quando o município tem **escolas privadas conveniadas com a
      prefeitura**, uma nota diz quantas são e quantas matrículas em creche
      e pré-escola elas têm (somadas às da rede municipal, são o máximo da
-     oferta pública);
+     oferta pública); em **Ver as escolas conveniadas**, a lista delas, uma
+     a uma: o bairro, se o convênio é com a prefeitura ou com a prefeitura e
+     o estado, a categoria e as matrículas de creche e de pré-escola; o nome
+     leva ao mercado em volta da escola, e as sem coordenada no Censo vêm
+     marcadas (não aparecem em mapa nenhum). A nota e a lista contam só as
+     conveniadas com creche ou pré-escola;
    - o **atendimento da educação infantil:** a taxa de atendimento da
      creche e da pré-escola (a meta 1 do PNE), em todas as redes, na rede
      municipal e, com conveniadas, na municipal somada a elas (veja

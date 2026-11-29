@@ -11,6 +11,7 @@
     getNetworkMarkers,
     getNetworkPerformance,
     getNetworkSummary,
+    getNetworkConveniadas,
   } from "../api/networkCompareApi.js";
   import NetworkSummaryBanner from "../components/NetworkSummaryBanner.svelte";
   import NetworkKpis from "../components/NetworkKpis.svelte";
@@ -21,6 +22,7 @@
   import NetworkCompareTable from "../components/NetworkCompareTable.svelte";
   import NetworkAtendimentoInfantil from "../components/NetworkAtendimentoInfantil.svelte";
   import NetworkSchoolMap from "../components/NetworkSchoolMap.svelte";
+  import ConveniadasLista from "../components/ConveniadasLista.svelte";   // #643
   import { formatInt, ehDistritoFederal } from "../utils/transformNetworkData.js";
 
   const CITY_KEY = "municipio";
@@ -35,6 +37,8 @@
 
   // #518 (QW-01): parte da oferta de creche das prefeituras é feita por
   // convênio com escolas privadas; elas continuam na rede privada.
+  // #643 (QG-03 da P5): a lista das conveniadas (a frase conta as da lista)
+  let listaConveniadas = $state(null);
   const conveniadas = $derived(
     networks.find((n) => n.rede === "privada" && Number(n.escolas_conveniadas) > 0) ?? null,
   );
@@ -54,6 +58,9 @@
       markers = features?.features ?? [];
       codigoIbge = code;
       municipioName = summary[0]?.no_municipio ?? "";
+      listaConveniadas = null;
+      Promise.resolve(getNetworkConveniadas(code)).then((l) => { if (codigoIbge === code) listaConveniadas = l ?? null; })
+        .catch(() => { listaConveniadas = null; });
     } catch (err) {
       networks = [];
       performance = [];
@@ -149,7 +156,12 @@
       <p class="bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-md p-4" data-testid="nota-conveniadas">
         Na rede privada, {formatInt(conveniadas.matriculas_creche_conveniada)} matrículas em creche e
         {formatInt(conveniadas.matriculas_pre_conveniada)} na pré-escola estão em
-        {formatInt(conveniadas.escolas_conveniadas)} {Number(conveniadas.escolas_conveniadas) === 1 ? "escola conveniada" : "escolas conveniadas"}
+        {#if listaConveniadas?.escolas}
+          <!-- #643: a mesma contagem da lista (só as com creche ou pré-escola) -->
+          {formatInt(listaConveniadas.escolas.length)} {listaConveniadas.escolas.length === 1 ? "escola conveniada" : "escolas conveniadas"}
+        {:else}
+          {formatInt(conveniadas.escolas_conveniadas)} {Number(conveniadas.escolas_conveniadas) === 1 ? "escola conveniada" : "escolas conveniadas"}
+        {/if}
         {#if ehDistritoFederal(codigoIbge)}
           <!-- #545: no DF o convênio é com o governo distrital -->
           com o governo do DF. Somadas às da rede distrital, dão o máximo da oferta pública:
@@ -158,6 +170,7 @@
         {/if}
         o Censo marca a escola conveniada, não a vaga.
       </p>
+      <ConveniadasLista lista={listaConveniadas} />
     {/if}
 
     <NetworkAtendimentoInfantil {networks} />
