@@ -65,7 +65,7 @@ export function textosFolhaFundeb(f, ano) {
       const inc = f.meses_incompletos ?? [];
       if (inc.length && f.parte_70_estimada != null) {
         const t = faixasMeses(inc);
-        out.push(`${t.charAt(0).toUpperCase()}${t.slice(1)} ${inc.length === 1 ? "veio" : "vieram"} pela metade na folha do SIOPE: a parte acima fica abaixo da real. `
+        out.push(`${t.charAt(0).toUpperCase()}${t.slice(1)} ${inc.length === 1 ? "veio" : "vieram"} pela metade ou ${inc.length === 1 ? "falta" : "faltam"} na folha do SIOPE: a parte acima fica abaixo da real. `
           + `Com ${inc.length === 1 ? "esse mês" : "esses meses"} no valor de um mês típico (a mediana dos meses completos, sem dezembro), a parte seria de cerca de ${pct1(f.parte_70_estimada)} (estimativa).`);
       }
     }

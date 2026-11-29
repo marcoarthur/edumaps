@@ -49,7 +49,7 @@ describe("CompararRedesPage (#648)", () => {
     const linhas = screen.getAllByTestId("linha-rede");
     expect(linhas.map((l) => l.querySelector("a").textContent)).toEqual(["Cuiabá", "Sinop", "Rondonópolis"]);
     expect(within(linhas[0]).getByRole("link")).toHaveAttribute("href", "/municipio/financeiro?codigo_ibge=5103403&ano=2025");
-    expect(linhas[0]).toHaveTextContent("pela metade: set, out");
+    expect(linhas[0]).toHaveTextContent("estimados no mês típico: set, out");
     expect(linhas[2]).toHaveTextContent("5 de 12 meses por escola; sem DCA do Fundeb no ano");
     expect(linhas[0]).toHaveTextContent("77,8%");
     expect(screen.getByTestId("sem-folha")).toHaveTextContent("Lucas do Rio Verde (14.249)");
@@ -134,6 +134,21 @@ describe("CompararRedesPage (#648)", () => {
     expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Sinop"]);
     await fireEvent.change(screen.getByTestId("filtro-etapa"), { target: { value: "anos_finais" } });
     expect(await screen.findByTestId("nenhuma-gasta")).toHaveTextContent("Nenhuma rede cumpre o critério nos anos finais.");
+  });
+
+  it("#658: a folha estimada, com a declarada embaixo", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, redes: DADOS.redes.map((r) => r.codigo_ibge === "5103403"
+      ? { ...r, folha_por_aluno: 8885, folha_por_aluno_declarada: 8239, fundeb_parte_70: 82.8, fundeb_parte_70_declarada: 77.8, meses_estimados: [9, 10] }
+      : { ...r, folha_por_aluno_declarada: r.folha_por_aluno }) });
+    render(CompararRedesPage);
+    await screen.findByTestId("tabela-redes");
+    const cuiaba = screen.getAllByTestId("linha-rede").find((l) => l.dataset.ibge === "5103403");
+    expect(cuiaba).toHaveTextContent("R$ 8.885declarada R$ 8.239");
+    expect(cuiaba).toHaveTextContent("82,8%declarada 77,8%");
+    expect(cuiaba).toHaveTextContent("estimados no mês típico: set, out");
+    expect(screen.getAllByTestId("folha-declarada")).toHaveLength(1);
+    expect(screen.getByTestId("nota-estimada")).toHaveTextContent("a mediana dos meses completos, sem dezembro");
   });
 
   it("sem rede com folha no recorte, diz", async () => {

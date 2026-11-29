@@ -34,7 +34,7 @@ redes parecidas.
    - uma frase com a **faixa da folha por aluno** (da menor à maior);
    - o **gráfico**: cada ponto é uma rede, a folha por aluno no eixo
      horizontal e o IDEB da rede no vertical, o tamanho pela matrícula. Ponto
-     vazado é ano com mês faltando ou pela metade;
+     vazado é ano com mês estimado (pela metade ou faltando);
    - no gráfico, a **faixa sombreada** é a metade central das redes (do
      primeiro ao terceiro quartil) nos dois eixos, com as linhas da mediana.
      Só têm o nome as redes **bem fora dela** (a mais de 1,5 vez a largura da
@@ -74,8 +74,15 @@ redes parecidas.
   com poucos. Não é a verificação legal do piso.
 - **IDEB:** a média das escolas municipais com nota na edição mais recente da
   etapa.
-- **Avisos:** "x de 12 meses por escola" e "pela metade" dizem que a folha do
-  ano está incompleta (a folha por aluno fica abaixo da real); "declaração
+- **Estimada e declarada:** quando um mês veio pela metade ou falta na
+  folha do SIOPE, a folha por aluno e a parte do Fundeb são **estimadas** com
+  esse mês no valor de um mês típico da rede (a mediana dos meses completos,
+  sem dezembro), a mesma regra do painel da rede. A estimada é a que conta:
+  nas medianas, nos quartis, no gráfico e no quadro "gastam mais e entregam
+  menos". A declarada aparece embaixo, menor, e as duas vão no CSV. Dezembro
+  pela metade sobe só ao mês típico, sem o 13º: a estimativa é conservadora.
+- **Avisos:** "x de 12 meses por escola" diz em quantos meses a folha veio por
+  escola; "estimados no mês típico" diz quais meses foram estimados; "declaração
   mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do
   Fundeb" diz que a receita do ano não está na base.
 - **vs. mediana do porte:** a folha por aluno da rede acima (+) ou abaixo

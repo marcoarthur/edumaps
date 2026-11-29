@@ -18,9 +18,14 @@ export function idebDa(rede, etapa) {
   return rede?.ideb?.[etapa]?.ideb ?? null;
 }
 
-/** O ano da rede tem os 12 meses por escola e nenhum pela metade. */
+/** O ano da rede tem os 12 meses por escola e nenhum estimado (pela metade ou faltando). */
 export function anoCompleto(rede) {
-  return (rede.meses ?? 0) >= 12 && !(rede.meses_incompletos ?? []).length;
+  return (rede.meses ?? 0) >= 12 && !(rede.meses_estimados ?? rede.meses_incompletos ?? []).length;
+}
+
+/** #658: a declarada difere da estimada (a tela mostra as duas). */
+export function temEstimada(rede) {
+  return rede?.folha_por_aluno_declarada != null && rede.folha_por_aluno_declarada !== rede.folha_por_aluno;
 }
 
 /** #650: a rede tem a marca de declaração parcial provável. */
@@ -52,7 +57,9 @@ export function avisos(rede) {
   if (rede.declaracao_parcial) a.push(textoParcial(rede.declaracao_parcial));   // #650
   if ((rede.meses ?? 0) < 12) a.push(`${rede.meses ?? 0} de 12 meses por escola`);
   const inc = rede.meses_incompletos ?? [];
-  if (inc.length) a.push(`pela metade: ${inc.map((m) => MESES[m - 1]).join(", ")}`);
+  // #658: os meses pela metade e os que faltam entram no mês típico da rede
+  const est = rede.meses_estimados ?? inc;
+  if (est.length) a.push(`estimados no mês típico: ${est.map((m) => MESES[m - 1]).join(", ")}`);
   if (rede.comparavel_ano_anterior === false) a.push("declaração mudou no ano");
   if (rede.fundeb_parte_70 == null) a.push("sem DCA do Fundeb no ano");
   const nf = textoFundebNota(rede.fundeb_nota);   // #650
@@ -114,7 +121,7 @@ export function resumo(dados) {
   const inc = base.filter((r) => !anoCompleto(r)).length;
   return `Entre as ${base.length} redes com folha, a folha por aluno vai de ${brl(menor.folha_por_aluno)} (${menor.municipio})`
     + ` a ${brl(maior.folha_por_aluno)} (${maior.municipio})${vezes ? `, ${dec(vezes)} vez${vezes >= 2 ? "es" : ""} a menor` : ""}.`
-    + (inc ? ` ${inc === base.length ? "Todas têm" : `${inc} ${inc > 1 ? "têm" : "tem"}`} mês faltando ou pela metade no ano: nelas, a folha por aluno fica abaixo da real.` : "")
+    + (inc ? ` ${inc === base.length ? "Todas têm" : `${inc} ${inc > 1 ? "têm" : "tem"}`} mês pela metade ou faltando no ano: nelas, a folha por aluno é estimada, com esses meses no mês típico da rede.` : "")
     + aviso;
 }
 
@@ -252,13 +259,15 @@ export function textoCriterioGasta(etapa, minRedes = 5) {
  * @param {string} etapa a etapa do IDEB da marca
  */
 export function tabelaComparacao(dados, linhas, etapa) {
-  const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "folha_total", "folha_por_aluno",
-    "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
+  const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "folha_total_declarada", "folha_total_estimada",
+    "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados",
+    "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga"];
   const out = (linhas ?? []).map((r) => [
-    dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_por_aluno,
-    r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
+    dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
+    r.folha_por_aluno, r.folha_por_aluno_declarada ?? r.folha_por_aluno, (r.meses_estimados ?? []).map((m) => MESES[m - 1]).join(", "),
+    r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.fundeb_parte_70_declarada ?? r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
     idebDa(r, "anos_iniciais"), idebDa(r, "anos_finais"), r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não", parcial(r) ? "sim" : "não", r.meses, avisos(r).join("; "), r.data_carga,
   ]);

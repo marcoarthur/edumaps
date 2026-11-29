@@ -432,13 +432,13 @@ describe("SchoolFinance — a parte do Fundeb com meses pela metade (#618)", () 
   it("diz os meses e dá a parte estimada", () => {
     render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, fundeb: F } });
     expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent(
-      "Setembro e outubro vieram pela metade na folha do SIOPE: a parte acima fica abaixo da real. Com esses meses no valor de um mês típico (a mediana dos meses completos, sem dezembro), a parte seria de cerca de 82,8% (estimativa).");
+      "Setembro e outubro vieram pela metade ou faltam na folha do SIOPE: a parte acima fica abaixo da real. Com esses meses no valor de um mês típico (a mediana dos meses completos, sem dezembro), a parte seria de cerca de 82,8% (estimativa).");
   });
 
   it("um mês só, no singular; sem mês incompleto, sem a frase", () => {
     const { unmount } = render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025,
       fundeb: { ...F, meses_incompletos: [6] } } });
-    expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent("Junho veio pela metade na folha do SIOPE");
+    expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent("Junho veio pela metade ou falta na folha do SIOPE");
     expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent("Com esse mês no valor de um mês típico");
     unmount();
     render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025,
