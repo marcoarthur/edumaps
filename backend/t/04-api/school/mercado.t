@@ -1,0 +1,86 @@
+# t/04-api/school/mercado.t
+# #429 (AN-10 da P3): o mercado em volta da escola. Público; raio de 500 m,
+# 1 km ou 2 km. A demanda: setores do Censo 2022 ponderados pela área dentro
+# do raio; a oferta: escolas do raio por rede; os concorrentes: as privadas.
+# Fixtures no Atlântico (lat -30, lon -20), longe de qualquer dado real.
+use lib qw(t/lib lib);
+use Imports;
+use Test::Mojo;
+use utf8;
+use open ':std', ':encoding(UTF-8)';
+
+my $t = Test::Mojo->new('EduMaps');
+$t->app->log->level('fatal');
+my $dbh = $t->app->schema->storage->dbh;
+
+plan skip_all => 'clean.malha_setor_censitario ausente'
+  unless $dbh->selectrow_array("SELECT to_regclass('clean.malha_setor_censitario')");
+
+my $CO_MUN = '6006131';
+my %I = (centro => '60061301', perto => '60061302', conv => '60061303', longe => '60061304', semcoord => '60061305');
+my $SETOR = 'TSTMERCADO01';
+
+sub limpar {
+  $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?)', {}, [values %I]);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [values %I]);
+  $dbh->do('DELETE FROM clean.censo2022_setor WHERE codigo_setor LIKE ?', {}, "$SETOR%");
+  $dbh->do('DELETE FROM clean.malha_setor_censitario WHERE codigo_setor LIKE ?', {}, "$SETOR%");
+  $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $CO_MUN);
+}
+limpar();
+END { limpar() }
+
+$dbh->do('INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, ?, ?)', {}, $CO_MUN, 'Teste Mercado', 'XX');
+# um setor de 0,04° × 0,04° centrado na escola (3,9 km × 4,4 km a 30° S,
+# 17,1 km²): o raio de 1 km (3,14 km²) cobre ~18% dele
+$dbh->do(q{INSERT INTO clean.malha_setor_censitario (codigo_setor, codigo_ibge, geometry)
+           VALUES (?, ?, ST_SetSRID(ST_MakeEnvelope(-20.02, -30.02, -19.98, -29.98), 4674))}, {}, $SETOR, $CO_MUN);
+$dbh->do(q{INSERT INTO clean.censo2022_setor (codigo_setor, codigo_ibge, pop_total, idade_0_4, idade_5_9, idade_10_14, idade_15_19,
+           rend_media, rend_mediana, rend_resp_count) VALUES (?, ?, 10000, 1000, 1000, 1000, 1000, 3000, 2500, 3000)}, {}, $SETOR, $CO_MUN);
+
+my ($ano) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
+my ($ano_mat) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_matriculas');
+my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio,
+  tp_situacao_funcionamento, in_poder_publico_parceria, tp_categoria_escola_privada, geometry)
+  VALUES (?, ?, ?, ?, ?, 1, ?, ?, CASE WHEN ?::float IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint(?, ?), 4674) END)});
+# centro (municipal); privada a ~550 m; conveniada a ~900 m; longe a ~3,3 km; privada sem coordenada
+$e->execute($ano, @$_) for
+  [$I{centro},   'Escola Centro',   3, $CO_MUN, 0, undef, -20,      -20,      -30],
+  [$I{perto},    'Privada Perto',   4, $CO_MUN, 0, 1,     -19.995, -19.995, -30.002],
+  [$I{conv},     'Conveniada',      4, $CO_MUN, 1, 4,     -20.007, -20.007, -30.005],
+  [$I{longe},    'Privada Longe',   4, $CO_MUN, 0, 1,     -19.97,  -19.97,  -30.01],
+  [$I{semcoord}, 'Privada Sem Mapa', 4, $CO_MUN, 0, 1,    undef,   undef,   undef];
+$dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai)
+           VALUES (?, ?, ?, ?, ?, ?)}, {}, $ano_mat, @$_)
+  for [$I{centro}, 300, 0, 100, 200], [$I{perto}, 120, 60, 60, 0], [$I{conv}, 80, 80, 0, 0], [$I{longe}, 50, 50, 0, 0];
+
+subtest 'a demanda, a oferta e os concorrentes no raio de 1 km' => sub {
+  my $r = $t->get_ok("/api/school/$I{centro}/mercado?raio=1000")->status_is(200)->tx->res->json;
+  is [ @{ $r->{escola} }{qw(cod_inep escola rede)} ], [$I{centro}, 'Escola Centro', 'municipal'], 'a escola';
+  is [ $r->{raio_m}, $r->{raios} ], [1000, [500, 1000, 2000]], 'o raio e os disponíveis';
+  my $d = $r->{demanda};
+  is $d->{setores}, 1, 'um setor no raio';
+  ok $d->{idade_0_4} > 170 && $d->{idade_0_4} < 200, "crianças de 0 a 4 ponderadas pela área (~18% de 1.000): $d->{idade_0_4}";
+  is [ @$d{qw(renda_media renda_mediana setores_sem_idade)} ], [3000, 2500, 0], 'a renda do responsável';
+  is [ map { [ @$_{qw(rede escolas creche pre_escola anos_iniciais total)} ] } @{ $r->{oferta} } ],
+     [['municipal', 1, 0, 100, 200, 300], ['privada', 1, 60, 60, 0, 120], ['privada_conveniada', 1, 80, 0, 0, 80]],
+     'a oferta por rede, com a conveniada à parte; a longe fica de fora';
+  is [ map { [ $_->{escola}, !!$_->{conveniada}, $_->{categoria} ] } @{ $r->{concorrentes} } ],
+     [['Privada Perto', !!0, 'Particular'], ['Conveniada', !!1, 'Filantrópica']], 'os concorrentes, do mais perto ao mais longe';
+  ok $r->{concorrentes}[0]{distancia_m} > 400 && $r->{concorrentes}[0]{distancia_m} < 700, 'a distância em metros';
+  is $r->{privadas_sem_coordenada}, 1, 'a privada sem coordenada contada à parte';
+  is $r->{publicas}, [], 'nenhuma outra pública no raio (a do centro não entra no mapa)';
+};
+
+subtest 'outros raios e erros' => sub {
+  my $r = $t->get_ok("/api/school/$I{centro}/mercado?raio=500")->status_is(200)->tx->res->json;
+  is [ map { $_->{escola} } @{ $r->{concorrentes} } ], [], 'no raio de 500 m, nenhuma privada';
+  my $g = $t->get_ok("/api/school/$I{centro}/mercado")->status_is(200)->tx->res->json;
+  is $g->{raio_m}, 1000, 'o padrão é 1 km';
+  $t->get_ok("/api/school/$I{centro}/mercado?raio=300")->status_is(400);
+  $t->get_ok('/api/school/99999999/mercado')->status_is(404);
+  my $s = $t->get_ok("/api/school/$I{semcoord}/mercado")->status_is(200)->tx->res->json;
+  is [ $s->{erro}, $s->{escola}{escola} ], ['sem_coordenada', 'Privada Sem Mapa'], 'escola sem coordenada: diz por quê';
+};
+
+done_testing;

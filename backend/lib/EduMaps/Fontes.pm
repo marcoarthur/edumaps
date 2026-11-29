@@ -32,7 +32,7 @@ our @CATALOGO = (
     # #539: ranking_atendimento = o ranking de redes na taxa de atendimento
     # da educação infantil (matrículas do Censo sobre a população por idade).
     # #624 (QV-01 da P6): as matrículas da folha por aluno (#619, #622)
-    telas     => [qw(comparacao_redes perfil_escola ranking ranking_atendimento agrupamento busca base_analise financeiro)],
+    telas     => [qw(comparacao_redes perfil_escola ranking ranking_atendimento agrupamento busca base_analise financeiro mercado)],
   },
   {
     id        => 'ideb',
@@ -118,6 +118,20 @@ our @CATALOGO = (
     tabelas   => [qw(clean.populacao_idade)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.populacao_idade',
     telas     => [qw(comparacao_redes ranking_atendimento base_analise)],
+  },
+  {
+    # #429 (AN-10 da P3): a população por setor censitário, para o mercado
+    # em volta da escola (crianças por faixa de idade e renda do responsável)
+    id        => 'ibge_setores',
+    nome      => 'Censo Demográfico 2022 por setor censitário',
+    orgao     => 'IBGE',
+    descricao => 'Moradores por faixa de idade e renda do responsável pelo domicílio em cada setor censitário, com a malha dos setores. '
+      . 'Setores com poucos moradores têm células suprimidas pelo IBGE (ficam sem o dado, não com zero).',
+    url       => 'https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html',
+    metodologia => 'https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html',
+    tabelas   => [qw(clean.censo2022_setor clean.malha_setor_censitario)],
+    periodo   => ['2022', '2022'],
+    telas     => [qw(mercado)],
   },
   # #462 (RX-01): os seis índices calculados pelo EduMaps a partir do Censo.
   # Não é base de terceiros: a versão e o histórico vêm do registro em

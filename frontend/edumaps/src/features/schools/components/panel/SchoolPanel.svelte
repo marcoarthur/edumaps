@@ -69,6 +69,13 @@
       >
         Painel financeiro →
       </a>
+      <a
+        href={`/escola/mercado?inep=${school.id_escola}`}
+        class="px-3 py-2 text-sm font-medium rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
+        data-testid="link-mercado"
+      >
+        Mercado em volta →
+      </a>
     </div>
   </header>
 
