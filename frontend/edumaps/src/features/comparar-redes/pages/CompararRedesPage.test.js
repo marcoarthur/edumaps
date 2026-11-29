@@ -42,7 +42,7 @@ describe("CompararRedesPage (#648)", () => {
     mocks.getCompararRedes.mockResolvedValue(DADOS);
     render(CompararRedesPage);
     expect(await screen.findByTestId("cobertura")).toHaveTextContent(
-      "3 de 142 redes municipais de MT têm a folha de 2025 na base (92.020 de 455.769 matrículas municipais). As demais ainda não foram carregadas, não estão sem folha.");
+      "3 de 142 redes municipais de MT têm a folha de 2025 na base (92.020 de 455.769 matrículas municipais). As demais não estão na base: não foram carregadas ou não têm a planilha no SIOPE.");
     expect(mocks.getCompararRedes).toHaveBeenCalledWith({ uf: "MT", ano: 2025, porte: null });
     expect(screen.getByTestId("resumo")).toHaveTextContent("de R$ 5.427 (Rondonópolis) a R$ 8.239 (Cuiabá)");
     expect(screen.getAllByTestId("ponto-rede")).toHaveLength(3);
@@ -95,6 +95,26 @@ describe("CompararRedesPage (#648)", () => {
     expect(linha).toHaveTextContent("declaração parcial provável: 109,1 alunos por profissional do magistério");
     expect(linha).toHaveTextContent("Fundeb na folha abaixo de 50%");
     expect(screen.getByTestId("nota-parcial")).toHaveTextContent("31,4 alunos por profissional do magistério pago no ano (2,5 vezes a mediana das 141 redes de MT com folha, 12,6)");
+  });
+
+  it("#651: a busca filtra a tabela, e o destaque marca a rede no gráfico e na tabela", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025&destaque=5107602");
+    const d = { ...DADOS, redes: DADOS.redes.map((r) => r.codigo_ibge === "5107602"
+      ? { ...r, vs_mediana_porte: -24.3, mediana_porte: 7166, redes_porte: 5 } : r) };
+    mocks.getCompararRedes.mockResolvedValue(d);
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("texto-destaque")).toHaveTextContent(
+      "Rondonópolis: R$ 5.427 por aluno, −24,3% da mediana das 5 redes do porte (R$ 7.166).");
+    expect(screen.getByTestId("ponto-destaque")).toBeInTheDocument();
+    const linha = screen.getAllByTestId("linha-rede").find((l) => l.dataset.ibge === "5107602");
+    expect(linha.className).toContain("bg-amber-50");
+    expect(linha).toHaveTextContent("−24,3%");
+    expect(window.location.search).toBe("?uf=MT&ano=2025&destaque=5107602");
+    await fireEvent.input(screen.getByTestId("busca-rede"), { target: { value: "cuiaba" } });
+    expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Cuiabá"]);
+    await fireEvent.click(screen.getByRole("button", { name: "tirar o destaque" }));
+    expect(screen.queryByTestId("texto-destaque")).toBeNull();
+    expect(window.location.search).toBe("?uf=MT&ano=2025");
   });
 
   it("sem rede com folha no recorte, diz", async () => {

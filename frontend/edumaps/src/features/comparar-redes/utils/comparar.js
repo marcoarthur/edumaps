@@ -69,6 +69,7 @@ const VALOR = {
   anos_iniciais: (r) => idebDa(r, "anos_iniciais"),
   anos_finais: (r) => idebDa(r, "anos_finais"),
   meses: (r) => r.meses,
+  vs_mediana_porte: (r) => r.vs_mediana_porte,   // #651
 };
 
 /**
@@ -122,12 +123,96 @@ export function raio(matriculas, max) {
   return 4 + 10 * Math.sqrt(matriculas / max);
 }
 
+/** #651: a diferença para a mediana do porte, com sinal ("+73,3%", "−2,3%", "0%"). */
+export function vsMediana(v) {
+  if (v == null) return "—";
+  const t = Math.abs(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  return v > 0 ? `+${t}%` : v < 0 ? `−${t}%` : "0%";
+}
+
+/** #651: o quantil p (0 a 1) por interpolação linear; null sem valores. */
+export function quantil(valores, p) {
+  const v = [...valores].filter((x) => x != null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const k = (v.length - 1) * p, f = Math.floor(k), c = Math.min(f + 1, v.length - 1);
+  return v[f] + (v[c] - v[f]) * (k - f);
+}
+
+/**
+ * #651 (QG-06 da P5): a faixa central (P25 a P75) e a mediana dos dois eixos
+ * do gráfico, sem as redes de declaração parcial provável; null com menos de
+ * 4 redes.
+ */
+export function faixaCentral(redes, etapa) {
+  const base = (redes ?? []).filter((r) => !parcial(r) && r.folha_por_aluno != null && idebDa(r, etapa) != null);
+  if (base.length < 4) return null;
+  const eixo = (vals) => ({ p25: quantil(vals, 0.25), med: quantil(vals, 0.5), p75: quantil(vals, 0.75) });
+  return { n: base.length, x: eixo(base.map((r) => r.folha_por_aluno)), y: eixo(base.map((r) => idebDa(r, etapa))) };
+}
+
+/** #651: a rede fica fora de 1,5 vez a faixa central em algum eixo. */
+export function foraDaFaixa(rede, faixa, etapa) {
+  if (!faixa || parcial(rede)) return false;
+  const fora = (v, e) => {
+    const d = 1.5 * (e.p75 - e.p25);
+    return v != null && (v < e.p25 - d || v > e.p75 + d);
+  };
+  return fora(rede.folha_por_aluno, faixa.x) || fora(idebDa(rede, etapa), faixa.y);
+}
+
+/** #651: a faixa em frase. */
+export function textoFaixa(faixa, etapa) {
+  if (!faixa) return "";
+  const rot = ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa;
+  return `A faixa sombreada é a metade central das ${faixa.n} redes: folha por aluno de ${brl(faixa.x.p25)} a ${brl(faixa.x.p75)}`
+    + ` (mediana ${brl(faixa.x.med)}) e IDEB dos ${rot} de ${dec(faixa.y.p25)} a ${dec(faixa.y.p75)} (mediana ${dec(faixa.y.med)}).`
+    + " Têm o nome as redes bem fora dela (a mais de 1,5 vez a largura da faixa) e as de declaração parcial provável.";
+}
+
+/** #651: o nome sem acento e em minúsculas, para a busca. */
+export function normalizar(t) {
+  return String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 /** O endereço da página com os filtros. */
-export function endereco({ uf, ano, porte, etapa }) {
+export function endereco({ uf, ano, porte, etapa, destaque = null }) {
   const q = new URLSearchParams();
   if (uf) q.set("uf", uf);
   if (ano) q.set("ano", String(ano));
   if (porte) q.set("porte", porte);
   if (etapa && etapa !== "anos_iniciais") q.set("etapa", etapa);
+  if (destaque) q.set("destaque", destaque);   // #651
   return `/municipio/comparar-redes?${q}`;
+}
+
+/**
+ * #651: a posição dos nomes no gráfico, sem sobrepor. Cada nome tenta à
+ * direita do ponto, à esquerda, acima e abaixo; o que não cabe sem colidir
+ * com outro nome ou sair da área fica sem nome (está na tabela e na dica).
+ * Os prioritários (destaque) entram primeiro.
+ * @param {Array<{ id: string, x: number, y: number, r: number, texto: string, prioridade?: number }>} itens
+ * @param {{ x0: number, x1: number, y0: number, y1: number }} area
+ * @param {number} [px] largura média de um caractere
+ * @returns {Map<string, { x: number, y: number, anchor: "start"|"end"|"middle" }>}
+ */
+export function posicionarNomes(itens, area, px = 5.6) {
+  const caixas = [];
+  const out = new Map();
+  const ord = [...itens].sort((a, b) => (b.prioridade ?? 0) - (a.prioridade ?? 0));
+  const colide = (c) => caixas.some((o) => c.x0 < o.x1 && c.x1 > o.x0 && c.y0 < o.y1 && c.y1 > o.y0);
+  const dentro = (c) => c.x0 >= area.x0 && c.x1 <= area.x1 && c.y0 >= area.y0 && c.y1 <= area.y1;
+  for (const it of ord) {
+    const w = it.texto.length * px, h = 11;
+    const opcoes = [
+      { x: it.x + it.r + 3, y: it.y + 3, anchor: "start", c: { x0: it.x + it.r + 3, x1: it.x + it.r + 3 + w, y0: it.y - 7, y1: it.y + 4 } },
+      { x: it.x - it.r - 3, y: it.y + 3, anchor: "end", c: { x0: it.x - it.r - 3 - w, x1: it.x - it.r - 3, y0: it.y - 7, y1: it.y + 4 } },
+      { x: it.x, y: it.y - it.r - 4, anchor: "middle", c: { x0: it.x - w / 2, x1: it.x + w / 2, y0: it.y - it.r - 4 - h + 3, y1: it.y - it.r - 2 } },
+      { x: it.x, y: it.y + it.r + 11, anchor: "middle", c: { x0: it.x - w / 2, x1: it.x + w / 2, y0: it.y + it.r + 2, y1: it.y + it.r + 13 } },
+    ];
+    const ok = opcoes.find((o) => dentro(o.c) && !colide(o.c));
+    if (!ok) continue;
+    caixas.push(ok.c);
+    out.set(it.id, { x: ok.x, y: ok.y, anchor: ok.anchor });
+  }
+  return out;
 }

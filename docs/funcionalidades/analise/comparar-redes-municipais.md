@@ -38,7 +38,12 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   magistério para o tamanho da rede, contra a mediana da UF), fora da frase
   da faixa e com marca própria no gráfico; e **dizer a cobertura**: quantas redes da UF (e quantas
   matrículas) têm a folha carregada, com a lista das que faltam.
-- A UF, o ano, o porte e a etapa ficam no endereço: o link compartilhado abre
+- Sistema pode **mostrar o padrão e quem foge dele**: a faixa central
+  (do primeiro ao terceiro quartil) e as medianas no gráfico, com o nome só
+  das redes bem fora da faixa; a folha por aluno de cada rede contra a
+  mediana das redes do mesmo porte da UF; buscar um município na tabela e
+  abrir a página com uma rede destacada.
+- A UF, o ano, o porte, a etapa e a rede destacada ficam no endereço: o link compartilhado abre
   o mesmo recorte. Há atalhos no ranking de redes, no perfil da rede e na
   comparação de redes do município.
 
