@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -8,7 +8,7 @@ describe("comparar redes (#648)", () => {
   it("os avisos de comparação", () => {
     expect(avisos(R({}))).toEqual([]);
     expect(avisos(R({ meses: 5, meses_incompletos: [9, 10], comparavel_ano_anterior: false, fundeb_parte_70: null })))
-      .toEqual(["5 de 12 meses por escola", "pela metade: set, out", "declaração mudou no ano", "sem DCA do Fundeb no ano"]);
+      .toEqual(["5 de 12 meses por escola", "estimados no mês típico: set, out", "declaração mudou no ano", "sem DCA do Fundeb no ano"]);
   });
 
   it("ano completo: 12 meses e nenhum pela metade", () => {
@@ -35,7 +35,7 @@ describe("comparar redes (#648)", () => {
       R({ municipio: "Sinop", folha_por_aluno: 8204, meses_incompletos: [2] }),
     ] };
     expect(resumo(d)).toBe("Entre as 3 redes com folha, a folha por aluno vai de R$ 5.427 (Rondonópolis) a R$ 8.239 (Cuiabá), "
-      + "1,5 vez a menor. 2 têm mês faltando ou pela metade no ano: nelas, a folha por aluno fica abaixo da real.");
+      + "1,5 vez a menor. 2 têm mês pela metade ou faltando no ano: nelas, a folha por aluno é estimada, com esses meses no mês típico da rede.");
     expect(resumo({ redes: [R({ folha_por_aluno: 1 })] })).toBe("");
   });
 
@@ -131,6 +131,18 @@ describe("comparar redes (#648)", () => {
       l.gasta_mais_entrega_menos_anos_iniciais, l.declaracao_parcial_provavel, l.abaixo_piso_pct])
       .toEqual(["MT", 2025, "Santa Terezinha", 28.1, -0.8, "sim", "não", 46.9]);
     expect(nomeCsvComparacao({ uf: "MT", ano: 2025 }, "5_10mil")).toBe("comparar-redes-MT-2025-5_10mil.csv");
+  });
+
+  it("#658: os meses estimados nos avisos e a estimada contra a declarada", () => {
+    expect(avisos(R({ meses_estimados: [1, 6], meses_incompletos: [1] }))).toEqual(["estimados no mês típico: jan, jun"]);
+    expect(anoCompleto(R({ meses_estimados: [6], meses_incompletos: [] }))).toBe(false);
+    expect([temEstimada(R({ folha_por_aluno: 9058, folha_por_aluno_declarada: 7661 })), temEstimada(R({ folha_por_aluno: 10, folha_por_aluno_declarada: 10 })), temEstimada(R({ folha_por_aluno: 10 }))])
+      .toEqual([true, false, false]);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [R({ municipio: "Poconé", folha_total: 28e6, folha_total_estimada: 33e6, folha_por_aluno: 9058,
+      folha_por_aluno_declarada: 7661, meses_estimados: [11, 12], fundeb_parte_70: 89.2, fundeb_parte_70_declarada: 75.8 })], "anos_iniciais");
+    const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
+    expect([l.folha_por_aluno_estimada, l.folha_por_aluno_declarada, l.meses_estimados, l.fundeb_parte_70_estimada_pct, l.fundeb_parte_70_declarada_pct, l.folha_total_estimada])
+      .toEqual([9058, 7661, "nov, dez", 89.2, 75.8, 33e6]);
   });
 
   it("o raio pela matrícula e o endereço", () => {

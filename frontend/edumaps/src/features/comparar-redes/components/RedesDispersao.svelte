@@ -3,7 +3,7 @@
   // #648 (QG-04 da P5): "quanto cada rede gasta por aluno e que resultado
   // tem?". Cada ponto é uma rede municipal: a folha por aluno no eixo x, o
   // IDEB da rede na etapa no y, o tamanho pela matrícula. Ponto vazado: ano
-  // com mês faltando ou pela metade (a folha por aluno fica abaixo da real).
+  // com mês faltando ou pela metade (#658: estimado no mês típico da rede).
   import { brl, dec, int, idebDa, anoCompleto, raio, parcial, faixaCentral, foraDaFaixa, textoFaixa, posicionarNomes, marcada, ETAPAS } from "../utils/comparar.js";
 
   /** @type {{ redes: Array<object>, etapa?: string, ano?: number|null, edicao?: number|null, destaque?: string|null }} */
@@ -51,7 +51,7 @@
     </p>
     <ul class="flex flex-wrap gap-4 text-xs text-gray-700 mb-2" data-testid="legenda-dispersao">
       <li class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full" style={`background:${COR}`}></span>Ano completo</li>
-      <li class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full border-2 bg-white" style={`border-color:${COR}`}></span>Mês faltando ou pela metade (folha por aluno abaixo da real)</li>
+      <li class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full border-2 bg-white" style={`border-color:${COR}`}></span>Mês estimado (pela metade ou faltando, no mês típico da rede)</li>
       {#if marcadas.length}
         <li class="inline-flex items-center gap-1" data-testid="legenda-marcada"><span class="inline-block w-3 h-3 rounded-full border-2 bg-white" style={`border-color:${COR_MARCA}`}></span>Gasta mais e entrega menos que as semelhantes</li>
       {/if}

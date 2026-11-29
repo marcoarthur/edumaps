@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -233,10 +233,10 @@
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
                 </td>
                 <td class="text-right">{int(r.matriculas)}</td>
-                <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}</td>
+                <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}{#if temEstimada(r)}<span class="block text-xs font-normal text-gray-500" data-testid="folha-declarada">declarada {brl(r.folha_por_aluno_declarada)}</span>{/if}</td>
                 <td class="text-right" title={r.mediana_porte ? `Mediana de ${brl(r.mediana_porte)} entre ${r.redes_porte} redes do porte` : ""}>{vsMediana(r.vs_mediana_porte)}</td>
                 <td class="text-right" title={`IDEB dos ${rotEtapa} contra a mediana das redes do porte`}>{vsIdeb(r.ideb_vs_mediana_porte?.[etapa])}{#if marcada(r, etapa)}<span class="ml-1 text-[#b84c1f]" title="Gasta mais e entrega menos que as semelhantes">●</span>{/if}</td>
-                <td class="text-right">{pct(r.fundeb_parte_70)}</td>
+                <td class="text-right">{pct(r.fundeb_parte_70)}{#if r.fundeb_parte_70_declarada != null && r.fundeb_parte_70_declarada !== r.fundeb_parte_70}<span class="block text-xs text-gray-500">declarada {pct(r.fundeb_parte_70_declarada)}</span>{/if}</td>
                 <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_iniciais"))}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_finais"))}</td>
@@ -249,6 +249,9 @@
           </tbody>
         </table>
         <div class="text-xs text-gray-500 mt-3 space-y-1" data-testid="notas-tabela">
+          <p data-testid="nota-estimada"><strong>Estimada e declarada</strong>: quando um mês veio pela metade ou falta na folha do SIOPE, a folha por aluno e a parte do Fundeb
+            são estimadas com esse mês no valor de um mês típico da rede (a mediana dos meses completos, sem dezembro), como no painel da rede; a declarada fica embaixo.
+            As medianas, os quartis, o gráfico e o quadro usam a estimada. Dezembro pela metade sobe só ao mês típico, sem o 13º: a estimativa é conservadora.</p>
           <p><strong>Folha por aluno</strong>: a folha inteira declarada ao SIOPE no ano (escolas, Secretaria e apoio) dividida pelas
             matrículas da rede municipal no Censo {dados.ano_censo ?? ""}. É a conta do município, não o custo de uma vaga: rede com mais creche custa mais por aluno.</p>
           <p data-testid="nota-ideb-vs"><strong>IDEB vs. mediana do porte</strong>: o IDEB da rede na etapa escolhida menos a mediana das redes do mesmo porte de {dados.uf}

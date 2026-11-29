@@ -31,6 +31,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
 - Sistema pode **cruzar a folha por aluno com o IDEB da rede** (anos iniciais
   ou finais) num gráfico de dispersão, com o tamanho pela matrícula; cada
   rede abre o painel de folha e Fundeb dela.
+- Sistema pode **estimar a folha do ano** com os meses pela metade ou que
+  faltam no valor de um mês típico da rede (a regra do painel da rede), e
+  usar a estimada nas medianas, nos quartis, no gráfico e na seleção, com a
+  declarada ao lado.
 - Sistema pode **avisar o que atrapalha a comparação**: mês faltando ou pela
   metade (folha por aluno abaixo da real), declaração que mudou no ano, rede
   sem DCA do Fundeb, parte do Fundeb fora do comum (acima de 100% ou abaixo
