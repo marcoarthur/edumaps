@@ -19,6 +19,10 @@ sub register ($self, $app, @args) {
   $api->get('/:cod_inep/isocrona' => $check)->to('school#isocrona')->name('school_isocrona');
   # #429 (AN-10 da P3): o mercado em volta da escola, público
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
+  # #634 (fase 2 da #429): o mercado em volta de um ponto do mapa e a camada guia
+  $r->get('/api/mercado/setores')->to('school#mercado_setores')->name('mercado_setores');
+  $r->get('/api/mercado/municipio/:codigo_ibge' => [codigo_ibge => qr/\d{7}/])->to('school#mercado_municipio')->name('mercado_municipio');
+  $r->get('/api/mercado')->to('school#mercado_ponto')->name('mercado_ponto');
 
   $api->get('/:cod_inep/evolution' => $check)->to('school#evolution')->name('school_evolution');
 

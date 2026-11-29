@@ -135,3 +135,18 @@ export function getCityRedePayroll(codigoIbge, date = "10-2025") {
 export function getSchoolMercado(codInep, raio = 1000) {
   return apiClient.get(`${BASE}/${codInep}/mercado`, { raio });
 }
+
+/** #634 (fase 2 da #429): o mercado em volta de um ponto do mapa. */
+export function getMercadoPonto(lat, lon, raio = 1000) {
+  return apiClient.get("/api/mercado", { lat, lon, raio });
+}
+
+/** #634: a caixa e o nome do município (para enquadrar o mapa). */
+export function getMercadoMunicipio(codigoIbge) {
+  return apiClient.get(`/api/mercado/municipio/${codigoIbge}`);
+}
+
+/** #634: os setores do Censo 2022 na caixa visível, com o valor da camada. */
+export function getMercadoSetores(bbox, camada) {
+  return apiClient.get("/api/mercado/setores", { bbox: bbox.join(","), camada });
+}

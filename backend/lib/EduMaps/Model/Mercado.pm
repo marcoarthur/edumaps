@@ -2,6 +2,7 @@ package EduMaps::Model::Mercado;
 use Mojo::Base 'EduMaps::Model::Base', -signatures;
 use utf8;
 use List::Util ();
+use Mojo::JSON ();
 use EduMaps::Model::Rank::School ();   # #637: a versão citável dos índices
 
 =head1 NAME
@@ -62,11 +63,41 @@ sub em_volta ($self, $cod_inep, $raio) {
   delete $escola->{$_} for qw(tp_dependencia cnpj_mantenedora);   # o CNPJ só serve para ligar as unidades
   return { erro => 'sem_coordenada', escola => $escola } unless defined $e->{latitude};
 
+  my $r = $self->_leitura($e->{latitude}, $e->{longitude}, $raio, $ano,
+    co_municipio => $e->{co_municipio}, excluir => "$cod_inep", cnpj => $e->{cnpj_mantenedora});
+  return { escola => $escola, %$r };
+}
+
+# #634 (fase 2 da #429): a mesma leitura em volta de um ponto livre do mapa
+# ("vale abrir aqui?"). Sem escola de referência: sem a linha dos índices
+# nem as unidades da mesma mantenedora. O ponto precisa cair num município.
+sub em_volta_ponto ($self, $lat, $lon, $raio) {
+  my $dbh = $self->_dbh;
+  my $mun = $dbh->selectrow_hashref(<<~'SQL', undef, $lon, $lat);
+    SELECT codigo_ibge, nome_municipio, sigla_uf FROM clean.malha_municipio
+     WHERE ST_Contains(geometry, ST_SetSRID(ST_MakePoint(?, ?), 4674)) LIMIT 1
+    SQL
+  return { erro => 'fora_do_brasil' } unless $mun;
+  my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas');
+  my $r = $self->_leitura($lat, $lon, $raio, $ano, co_municipio => $mun->{codigo_ibge});
+  return {
+    ponto     => { latitude => 0 + $lat, longitude => 0 + $lon },
+    municipio => { codigo_ibge => $mun->{codigo_ibge}, nome => $mun->{nome_municipio}, uf => $mun->{sigla_uf} },
+    %$r,
+  };
+}
+
+# A leitura em volta de um ponto (#429, #634): a demanda, a oferta e os
+# concorrentes. %o: co_municipio (as privadas sem coordenada), excluir (a
+# escola do centro), cnpj (a mantenedora dela, #636).
+sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
+  my $dbh = $self->_dbh;
+  my $ponto = 'ST_SetSRID(ST_MakePoint($1, $2), 4674)';
+
   # A demanda: setores ponderados pela área dentro do raio
-  my $d = $dbh->selectrow_hashref(<<~'SQL', undef, $cod_inep, $ano, $raio);
+  my $d = $dbh->selectrow_hashref(<<~"SQL", undef, $lon, $lat, $raio);
     WITH b AS (
-      SELECT ST_Buffer(geometry::geography, $3)::geometry AS g
-        FROM clean.censo_escolas WHERE co_entidade = $1 AND nu_ano_censo = $2
+      SELECT ST_Buffer(($ponto)::geography, \$3)::geometry AS g
     ), s AS (
       SELECT c.*, ST_Area(ST_Intersection(b.g, m.geometry)::geography)
                   / NULLIF(ST_Area(m.geometry::geography), 0) AS f
@@ -88,8 +119,8 @@ sub em_volta ($self, $cod_inep, $raio) {
   # A oferta e os concorrentes: escolas em funcionamento no raio
   my ($ano_mat) = $dbh->selectrow_array(
     'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
-  my $esc = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $cod_inep, $ano, $raio, $ano_mat);
-    WITH c AS (SELECT geometry AS g, geometry::geography AS p FROM clean.censo_escolas WHERE co_entidade = \$1 AND nu_ano_censo = \$2)
+  my $esc = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $lon, $lat, $raio, $ano, $ano_mat);
+    WITH c AS (SELECT $ponto AS g, ($ponto)::geography AS p)
     SELECT e.co_entidade::text AS cod_inep, e.no_entidade AS escola, e.tp_dependencia, e.no_bairro AS bairro,
            nullif(trim(e.nu_cnpj_mantenedora::text), '') AS cnpj_mantenedora,
            (e.in_poder_publico_parceria = 1) AS conveniada,
@@ -99,8 +130,8 @@ sub em_volta ($self, $cod_inep, $raio) {
            round(ST_Distance(e.geometry::geography, c.p))::int AS distancia_m,
            $MAT
       FROM clean.censo_escolas e CROSS JOIN c
-      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = \$4
-     WHERE e.nu_ano_censo = \$2 AND e.tp_situacao_funcionamento = 1 AND e.geometry IS NOT NULL
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = \$5
+     WHERE e.nu_ano_censo = \$4 AND e.tp_situacao_funcionamento = 1 AND e.geometry IS NOT NULL
        -- a caixa em graus usa o índice GiST (raio/50.000 graus: folga de mais de 2x
        -- até 60° de latitude); a distância exata, em metros, vem da geografia
        AND e.geometry && ST_Expand(c.g, \$3 / 50000.0)
@@ -112,29 +143,30 @@ sub em_volta ($self, $cod_inep, $raio) {
   for my $x (@$esc) {
     my $rede = $REDE{ $x->{tp_dependencia} // 0 } // 'outra';
     my $k = $rede eq 'privada' && $x->{conveniada} ? 'privada_conveniada' : $rede;
-    my $o = $oferta{$k} //= { rede => $k, escolas => 0, map { ($_ => 0) } @ETAPAS, 'total' };
-    $o->{escolas}++;
-    $o->{$_} += $x->{$_} // 0 for @ETAPAS, 'total';
+    my $of = $oferta{$k} //= { rede => $k, escolas => 0, map { ($_ => 0) } @ETAPAS, 'total' };
+    $of->{escolas}++;
+    $of->{$_} += $x->{$_} // 0 for @ETAPAS, 'total';
   }
   my @ordem = qw(municipal estadual federal privada privada_conveniada outra);
+  my $excluir = $o{excluir} // '';
   # #636 (QM-02 da P3): as privadas da mesma mantenedora (pelo CNPJ declarado
   # ao Censo) não são concorrentes; ficam à parte. O CNPJ não sai na resposta.
-  my $cnpj = $e->{cnpj_mantenedora};
+  my $cnpj = $o{cnpj};
   my $mesma = sub ($x) { defined $cnpj && defined $x->{cnpj_mantenedora} && $x->{cnpj_mantenedora} eq $cnpj };
   # #637: os índices da escola do centro e das privadas do raio (a última
   # materialização) e as matrículas de outras modalidades (o total fecha)
   my $sc = $dbh->selectall_hashref(
     'SELECT co_entidade::text AS cod_inep, ' . join(', ', map { "round(score_${_}::numeric, 2)::float AS ${_}" } @INDICES)
     . ' FROM clean.mv_escolas_scores WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.mv_escolas_scores) AND co_entidade = ANY(?::bigint[])',
-    'cod_inep', undef, [ "$cod_inep", map { $_->{cod_inep} } grep { ($_->{tp_dependencia} // 0) == 4 } @$esc ]);
+    'cod_inep', undef, [ grep { length } $excluir, map { $_->{cod_inep} } grep { ($_->{tp_dependencia} // 0) == 4 } @$esc ]);
   my $ind = sub ($c) { my $r = $sc->{$c}; $r ? { map { ($_ => $r->{$_}) } @INDICES } : undef };
   my $limpa = sub ($x) { my %c = %$x; $c{conveniada} = $c{conveniada} ? \1 : \0; delete @c{qw(tp_dependencia cnpj_mantenedora)};
     $c{outras} = ($c{total} // 0) - List::Util::sum0(map { $c{$_} // 0 } qw(creche pre_escola anos_iniciais anos_finais medio));
     $c{indices} = $ind->($c{cod_inep}); \%c };
-  my @privadas = grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne "$cod_inep" } @$esc;
+  my @privadas = grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne $excluir } @$esc;
   my @concorrentes = map { $limpa->($_) } grep { !$mesma->($_) } @privadas;
   my @mesma        = map { $limpa->($_) } grep {  $mesma->($_) } @privadas;
-  my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $e->{co_municipio}, $ano);
+  my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $o{co_municipio} // '', $ano);
     SELECT count(*)::int FROM clean.censo_escolas
      WHERE co_municipio::text = ? AND nu_ano_censo = ? AND tp_dependencia = 4
        AND tp_situacao_funcionamento = 1 AND geometry IS NULL
@@ -142,7 +174,6 @@ sub em_volta ($self, $cod_inep, $raio) {
 
   my $r0 = sub ($v) { defined $v ? 0 + sprintf('%.0f', $v) : undef };
   return {
-    escola        => $escola,
     raio_m        => 0 + $raio,
     raios         => [@RAIOS],
     ano_censo     => 0 + $ano,
@@ -160,13 +191,44 @@ sub em_volta ($self, $cod_inep, $raio) {
     concorrentes  => \@concorrentes,
     mesma_mantenedora => \@mesma,   # #636
     # #637: os índices da escola do centro (a linha de referência) e a versão
-    indices_escola => $ind->("$cod_inep"),
+    indices_escola => (length $excluir ? $ind->($excluir) : undef),
     indices_versao => $EduMaps::Model::Rank::School::INDICES_VERSAO,
     # as públicas do raio, para o mapa (o nome, a rede, a posição e a distância)
     publicas      => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, rede => $REDE{ $_->{tp_dependencia} // 0 } // 'outra',
                                  latitude => $_->{latitude}, longitude => $_->{longitude}, distancia_m => $_->{distancia_m} } }
-                       grep { ($_->{tp_dependencia} // 0) != 4 && $_->{cod_inep} ne "$cod_inep" } @$esc ],
+                       grep { ($_->{tp_dependencia} // 0) != 4 && $_->{cod_inep} ne $excluir } @$esc ],
     privadas_sem_coordenada => $sem_coord // 0,
+  };
+}
+
+# #634: a camada guia do mapa da cidade: os setores do Censo 2022 na caixa
+# visível, com o valor da camada (crianças da faixa por km² ou a renda do
+# responsável). Geometria simplificada; caixa grande demais → erro (o mapa
+# pede para aproximar). São Paulo tem 27 mil setores.
+our %CAMADAS = (idade_0_4 => 1, idade_5_9 => 1, idade_10_14 => 1, idade_15_19 => 1, renda => 1);
+our $MAX_SETORES = 3000;
+
+sub setores_na_caixa ($self, $oeste, $sul, $leste, $norte, $camada) {
+  my $dbh = $self->_dbh;
+  my $caixa = 'ST_MakeEnvelope(?, ?, ?, ?, 4674)';
+  my ($n) = $dbh->selectrow_array(
+    "SELECT count(*) FROM clean.malha_setor_censitario WHERE geometry && $caixa", undef, $oeste, $sul, $leste, $norte);
+  return { erro => 'caixa_grande', setores => 0 + $n, maximo => $MAX_SETORES } if $n > $MAX_SETORES;
+  my $valor = $camada eq 'renda'
+    ? 'c.rend_media'
+    : "c.$camada / NULLIF(ST_Area(m.geometry::geography) / 1e6, 0)";
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $oeste, $sul, $leste, $norte);
+    SELECT m.codigo_setor AS setor, ($valor)::float AS valor,
+           ST_AsGeoJSON(ST_SimplifyPreserveTopology(m.geometry, 0.0001), 5) AS geojson
+      FROM clean.malha_setor_censitario m
+      LEFT JOIN clean.censo2022_setor c ON c.codigo_setor = m.codigo_setor
+     WHERE m.geometry && $caixa
+    SQL
+  return {
+    camada  => $camada,
+    unidade => ($camada eq 'renda' ? 'reais' : 'por_km2'),
+    setores => [ map { { setor => $_->{setor}, valor => (defined $_->{valor} ? 0 + sprintf('%.1f', $_->{valor}) : undef),
+                         geometria => Mojo::JSON::decode_json($_->{geojson}) } } @$rows ],
   };
 }
 

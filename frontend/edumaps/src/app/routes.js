@@ -46,6 +46,7 @@ import {
   SchoolFinancePage,
   MunicipioFinanceiroPage,
   MercadoPage,
+  MercadoPontoPage,
   SchoolPanelPage,
   SchoolProfilePage,
   SchoolSearchPageRx,
@@ -68,6 +69,7 @@ export const routes = [
   { path: "/escola/financeiro", component: SchoolFinancePage },
   { path: "/municipio/financeiro", component: MunicipioFinanceiroPage },   // #614
   { path: "/escola/mercado", component: MercadoPage },   // #429
+  { path: "/mercado", component: MercadoPontoPage },   // #634
   { path: "/escola/panel", component: SchoolPanelPage },
   { path: "/escola/perfil", component: SchoolProfilePage },
   { path: "/gestor", component: GestorAcessoPage },

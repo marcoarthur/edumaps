@@ -31,7 +31,9 @@ sub limpar {
 limpar();
 END { limpar() }
 
-$dbh->do('INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, ?, ?)', {}, $CO_MUN, 'Teste Mercado', 'XX');
+# #634: o município com a malha (o ponto livre precisa cair num município)
+$dbh->do(q{INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf, geometry)
+           VALUES (?, ?, ?, ST_Multi(ST_MakeEnvelope(-20.1, -30.1, -19.9, -29.9, 4674)))}, {}, $CO_MUN, 'Teste Mercado', 'XX');
 # um setor de 0,04° × 0,04° centrado na escola (3,9 km × 4,4 km a 30° S,
 # 17,1 km²): o raio de 1 km (3,14 km²) cobre ~18% dele
 $dbh->do(q{INSERT INTO clean.malha_setor_censitario (codigo_setor, codigo_ibge, geometry)
@@ -87,6 +89,42 @@ subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {
   is [ map { $_->{escola} } @{ $r->{mesma_mantenedora} } ], ['Irmã da Perto'], 'a irmã, pelo CNPJ da mantenedora, à parte';
   is [ map { $_->{escola} } @{ $r->{concorrentes} } ], ['Conveniada'], 'os concorrentes, sem a irmã (a longe está a 2,4 km)';
   ok !(grep { exists $_->{cnpj_mantenedora} } @{ $r->{concorrentes} }, @{ $r->{mesma_mantenedora} }), 'o CNPJ não sai na resposta';
+};
+
+subtest '#634: o mercado em volta de um ponto do mapa' => sub {
+  my $r = $t->get_ok('/api/mercado?lat=-30&lon=-20&raio=1000')->status_is(200)->tx->res->json;
+  is [ @{ $r->{municipio} }{qw(codigo_ibge nome uf)} ], [$CO_MUN, 'Teste Mercado', 'XX'], 'o município do ponto';
+  is [ @{ $r->{ponto} }{qw(latitude longitude)} ], [-30, -20], 'o ponto';
+  ok !exists $r->{escola}, 'sem escola de referência';
+  is [ $r->{demanda}{setores}, $r->{indices_escola}, $r->{mesma_mantenedora} ], [1, undef, []], 'a demanda; sem índices de referência nem irmãs';
+  is [ map { $_->{escola} } @{ $r->{concorrentes} } ], ['Privada Perto', 'Conveniada'], 'os concorrentes do ponto';
+  is [ map { $_->{escola} } @{ $r->{publicas} } ], ['Escola Centro'], 'a pública do ponto entra no mapa (não há escola excluída)';
+  is $r->{privadas_sem_coordenada}, 1, 'as privadas sem coordenada do município do ponto';
+  $t->get_ok('/api/mercado?lat=-30&lon=-40')->status_is(404);
+  $t->get_ok('/api/mercado?lat=abc&lon=-20')->status_is(400);
+  $t->get_ok('/api/mercado?lat=-30&lon=-20&raio=300')->status_is(400);
+  $t->get_ok('/api/mercado?lon=-20')->status_is(400);
+};
+
+subtest '#634: a camada guia dos setores' => sub {
+  my $r = $t->get_ok('/api/mercado/setores?bbox=-20.05,-30.05,-19.95,-29.95&camada=idade_0_4')->status_is(200)->tx->res->json;
+  my ($s) = grep { $_->{setor} eq $SETOR } @{ $r->{setores} };
+  ok $s && $s->{valor} > 55 && $s->{valor} < 62, "crianças de 0 a 4 por km² (1.000 em ~17,1 km²): $s->{valor}";
+  is [ $r->{unidade}, $s->{geometria}{type} ], ['por_km2', 'Polygon'], 'a unidade e a geometria';
+  my $g = $t->get_ok('/api/mercado/setores?bbox=-20.05,-30.05,-19.95,-29.95&camada=renda')->status_is(200)->tx->res->json;
+  my ($sr) = grep { $_->{setor} eq $SETOR } @{ $g->{setores} };
+  is [ $g->{unidade}, $sr->{valor} ], ['reais', 3000], 'a renda do responsável';
+  $t->get_ok('/api/mercado/setores?bbox=-20.05,-30.05,-19.95,-29.95&camada=xx')->status_is(400);
+  $t->get_ok('/api/mercado/setores?bbox=1,2,3')->status_is(400);
+  local $EduMaps::Model::Mercado::MAX_SETORES = 0;
+  $t->get_ok('/api/mercado/setores?bbox=-20.05,-30.05,-19.95,-29.95&camada=idade_0_4')->status_is(400)
+    ->json_like('/error', qr/aproxime/);
+};
+
+subtest '#634: a caixa do município' => sub {
+  my $r = $t->get_ok("/api/mercado/municipio/$CO_MUN")->status_is(200)->tx->res->json;
+  is [ $r->{nome}, $r->{uf}, $r->{bbox} ], ['Teste Mercado', 'XX', [-20.1, -30.1, -19.9, -29.9]], 'o nome e a caixa';
+  $t->get_ok('/api/mercado/municipio/6006139')->status_is(404);
 };
 
 subtest 'outros raios e erros' => sub {
