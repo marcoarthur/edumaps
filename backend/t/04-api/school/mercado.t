@@ -17,7 +17,8 @@ plan skip_all => 'clean.malha_setor_censitario ausente'
   unless $dbh->selectrow_array("SELECT to_regclass('clean.malha_setor_censitario')");
 
 my $CO_MUN = '6006131';
-my %I = (centro => '60061301', perto => '60061302', conv => '60061303', longe => '60061304', semcoord => '60061305');
+my %I = (centro => '60061301', perto => '60061302', conv => '60061303', longe => '60061304', semcoord => '60061305',
+         irma => '60061306');   # #636: outra unidade da mesma mantenedora da "Privada Perto"
 my $SETOR = 'TSTMERCADO01';
 
 sub limpar {
@@ -41,15 +42,17 @@ $dbh->do(q{INSERT INTO clean.censo2022_setor (codigo_setor, codigo_ibge, pop_tot
 my ($ano) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my ($ano_mat) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_matriculas');
 my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio,
-  tp_situacao_funcionamento, in_poder_publico_parceria, tp_categoria_escola_privada, geometry)
-  VALUES (?, ?, ?, ?, ?, 1, ?, ?, CASE WHEN ?::float IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint(?, ?), 4674) END)});
+  tp_situacao_funcionamento, in_poder_publico_parceria, tp_categoria_escola_privada, nu_cnpj_mantenedora, geometry)
+  VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, CASE WHEN ?::float IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint(?, ?), 4674) END)});
 # centro (municipal); privada a ~550 m; conveniada a ~900 m; longe a ~3,3 km; privada sem coordenada
 $e->execute($ano, @$_) for
-  [$I{centro},   'Escola Centro',   3, $CO_MUN, 0, undef, -20,      -20,      -30],
-  [$I{perto},    'Privada Perto',   4, $CO_MUN, 0, 1,     -19.995, -19.995, -30.002],
-  [$I{conv},     'Conveniada',      4, $CO_MUN, 1, 4,     -20.007, -20.007, -30.005],
-  [$I{longe},    'Privada Longe',   4, $CO_MUN, 0, 1,     -19.97,  -19.97,  -30.01],
-  [$I{semcoord}, 'Privada Sem Mapa', 4, $CO_MUN, 0, 1,    undef,   undef,   undef];
+  [$I{centro},   'Escola Centro',   3, $CO_MUN, 0, undef, undef,            -20,      -20,      -30],
+  [$I{perto},    'Privada Perto',   4, $CO_MUN, 0, 1,     '60000000000101', -19.995, -19.995, -30.002],
+  [$I{conv},     'Conveniada',      4, $CO_MUN, 1, 4,     '60000000000202', -20.007, -20.007, -30.005],
+  [$I{longe},    'Privada Longe',   4, $CO_MUN, 0, 1,     undef,            -19.97,  -19.97,  -30.01],
+  [$I{semcoord}, 'Privada Sem Mapa', 4, $CO_MUN, 0, 1,    undef,            undef,   undef,   undef],
+  # a ~580 m da Perto e a ~1,08 km do centro (fora do raio de 1 km dele)
+  [$I{irma},     'Irmã da Perto',   4, $CO_MUN, 0, 1,     '60000000000101', -19.989, -19.989, -30.002];
 $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai)
            VALUES (?, ?, ?, ?, ?, ?)}, {}, $ano_mat, @$_)
   for [$I{centro}, 300, 0, 100, 200], [$I{perto}, 120, 60, 60, 0], [$I{conv}, 80, 80, 0, 0], [$I{longe}, 50, 50, 0, 0];
@@ -70,6 +73,14 @@ subtest 'a demanda, a oferta e os concorrentes no raio de 1 km' => sub {
   ok $r->{concorrentes}[0]{distancia_m} > 400 && $r->{concorrentes}[0]{distancia_m} < 700, 'a distância em metros';
   is $r->{privadas_sem_coordenada}, 1, 'a privada sem coordenada contada à parte';
   is $r->{publicas}, [], 'nenhuma outra pública no raio (a do centro não entra no mapa)';
+  is $r->{mesma_mantenedora}, [], 'a escola do centro (pública, sem CNPJ) não tem unidades irmãs';
+};
+
+subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {
+  my $r = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->status_is(200)->tx->res->json;
+  is [ map { $_->{escola} } @{ $r->{mesma_mantenedora} } ], ['Irmã da Perto'], 'a irmã, pelo CNPJ da mantenedora, à parte';
+  is [ map { $_->{escola} } @{ $r->{concorrentes} } ], ['Conveniada'], 'os concorrentes, sem a irmã (a longe está a 2,4 km)';
+  ok !(grep { exists $_->{cnpj_mantenedora} } @{ $r->{concorrentes} }, @{ $r->{mesma_mantenedora} }), 'o CNPJ não sai na resposta';
 };
 
 subtest 'outros raios e erros' => sub {
