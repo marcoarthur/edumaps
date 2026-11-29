@@ -143,11 +143,35 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - AN-10 (#429), o mercado em volta da escola: entregue (#635), público, nos
   raios de 500 m, 1 km e 2 km. Reavaliar a P3 com a leitura; o ponto livre
   no mapa ("vale abrir aqui?") é a #634.
+- O mercado em volta da unidade (2026-11-29, **adotaria, em piloto, para
+  escolher a cidade e ler o entorno**): QM-01 (os concorrentes sem os
+  índices) → #637 e QM-02 (as próprias unidades como concorrentes) → #636.
 - Salário da rede municipal (2026-11-24, **adotaria, em piloto**): QI-01
   (município só com a Secretaria sem salário) e QI-02 (a conversão por 40
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
 
 ## Entradas
+
+### 2026-11-29 — O mercado em volta da unidade (quinta rodada)
+
+**Material:** a página "O mercado em volta da escola" da Escola Emilio Ribas
+(35004897, Pindamonhangaba) em 1 km e 2 km, e os perfis de concorrentes.
+Consolidação em [`avaliacoes/2026-11-29-p3-mercado-em-volta.md`](avaliacoes/2026-11-29-p3-mercado-em-volta.md).
+
+**O que tentou:** saber quantas crianças moram em volta, quem as atende, como
+os concorrentes se comparam e se vale abrir uma unidade no bairro.
+
+**O que funciona para ele:** a demanda, a renda, a oferta por rede e os
+concorrentes com distância e mapa, sem login.
+
+**Barreiras:**
+- QM-01 (atrapalha): os concorrentes sem os índices, e a unidade dele sem
+  linha de referência; comparar pede um perfil por escola.
+- QM-02 (atrapalha): unidades do próprio grupo (mesmo CNPJ da mantenedora)
+  contadas como concorrentes.
+
+**Veredito:** **adotaria, em piloto, para escolher a cidade e ler o
+entorno da unidade** (sobe).
 
 ### 2026-11-24 — O salário da rede municipal (quarta rodada)
 
