@@ -291,6 +291,13 @@
         O nível socioeconômico (INSE) aparece ao lado: posição sem contexto não diz quem faz mais com o que tem.
       {/if}
     </p>
+    {#if aba === "redes" && !atendimento}
+      <!-- #648 (QG-04 da P5): a folha e o Fundeb das redes, lado a lado -->
+      <a href={`/municipio/comparar-redes?uf=${abrangencia === "uf" ? uf : ""}${porte ? `&porte=${porte}` : ""}`} data-testid="link-comparar-redes"
+        class="inline-block mt-1 text-sm text-blue-700 underline">
+        Comparar a folha por aluno, o Fundeb e o IDEB das redes municipais{abrangencia === "uf" ? ` de ${uf}` : " de uma UF"} →
+      </a>
+    {/if}
   </header>
 
   <div class="flex gap-2 border-b border-gray-200" role="tablist">

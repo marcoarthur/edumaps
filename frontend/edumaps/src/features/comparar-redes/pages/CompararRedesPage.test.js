@@ -1,0 +1,88 @@
+// src/features/comparar-redes/pages/CompararRedesPage.test.js
+// #648 (QG-04 da P5): as redes municipais da UF lado a lado.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/svelte";
+
+const mocks = vi.hoisted(() => ({ getCompararRedes: vi.fn() }));
+vi.mock("../api/compararRedesApi.js", () => ({ getCompararRedes: mocks.getCompararRedes }));
+vi.mock("@/features/fontes/components/FonteDado.svelte", async () => ({
+  default: (await import("@/features/network-compare/__tests__/CarbonChartStub.svelte")).default,
+}));
+
+import CompararRedesPage from "./CompararRedesPage.svelte";
+
+const rede = (o) => ({ meses: 12, meses_incompletos: [], porte: "100_500mil", comparavel_ano_anterior: true, abaixo_piso: 1,
+  ideb: { anos_iniciais: { ideb: 6 }, anos_finais: null }, fundeb_parte_70: 70, ...o });
+const DADOS = {
+  uf: "MT", ano: 2025, anos: [2026, 2025], porte: null, ano_censo: 2025, ideb_edicao: { anos_iniciais: 2023, anos_finais: 2023 },
+  cobertura: { redes_municipais: 142, com_folha: 3, ano_completo: 1, matriculas: 455769, matriculas_com_folha: 92020 },
+  redes: [
+    rede({ codigo_ibge: "5103403", municipio: "Cuiabá", porte: "mais_500mil", matriculas: 59411, folha_por_aluno: 8239, fundeb_parte_70: 77.8,
+      meses_incompletos: [9, 10], ideb: { anos_iniciais: { ideb: 5.8 }, anos_finais: { ideb: 4.9 } } }),
+    rede({ codigo_ibge: "5107909", municipio: "Sinop", matriculas: 23195, folha_por_aluno: 8204, ideb: { anos_iniciais: { ideb: 6.2 } } }),
+    rede({ codigo_ibge: "5107602", municipio: "Rondonópolis", matriculas: 29614, folha_por_aluno: 5427, meses: 5, fundeb_parte_70: null,
+      abaixo_piso: 249, ideb: { anos_iniciais: { ideb: 5.5 } } }),
+  ],
+  sem_folha: [{ codigo_ibge: "5105259", municipio: "Lucas do Rio Verde", matriculas: 14249 }],
+};
+
+describe("CompararRedesPage (#648)", () => {
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("sem UF, pede a UF e não busca", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes");
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("escolha-uf")).toBeInTheDocument();
+    expect(mocks.getCompararRedes).not.toHaveBeenCalled();
+  });
+
+  it("abre a UF do endereço com a cobertura, o resumo, o gráfico e a tabela", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue(DADOS);
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("cobertura")).toHaveTextContent(
+      "3 de 142 redes municipais de MT têm a folha de 2025 na base (92.020 de 455.769 matrículas municipais). As demais ainda não foram carregadas, não estão sem folha.");
+    expect(mocks.getCompararRedes).toHaveBeenCalledWith({ uf: "MT", ano: 2025, porte: null });
+    expect(screen.getByTestId("resumo")).toHaveTextContent("de R$ 5.427 (Rondonópolis) a R$ 8.239 (Cuiabá)");
+    expect(screen.getAllByTestId("ponto-rede")).toHaveLength(3);
+    const linhas = screen.getAllByTestId("linha-rede");
+    expect(linhas.map((l) => l.querySelector("a").textContent)).toEqual(["Cuiabá", "Sinop", "Rondonópolis"]);
+    expect(within(linhas[0]).getByRole("link")).toHaveAttribute("href", "/municipio/financeiro?codigo_ibge=5103403&ano=2025");
+    expect(linhas[0]).toHaveTextContent("pela metade: set, out");
+    expect(linhas[2]).toHaveTextContent("5 de 12 meses por escola; sem DCA do Fundeb no ano");
+    expect(linhas[0]).toHaveTextContent("77,8%");
+    expect(screen.getByTestId("sem-folha")).toHaveTextContent("Lucas do Rio Verde (14.249)");
+    expect(window.location.search).toBe("?uf=MT&ano=2025");
+  });
+
+  it("ordena pela coluna clicada", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT");
+    mocks.getCompararRedes.mockResolvedValue(DADOS);
+    render(CompararRedesPage);
+    await screen.findByTestId("tabela-redes");
+    await fireEvent.click(screen.getByRole("button", { name: /IDEB anos iniciais/ }));
+    expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Sinop", "Cuiabá", "Rondonópolis"]);
+    await fireEvent.click(screen.getByRole("button", { name: /IDEB anos iniciais/ }));
+    expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Rondonópolis", "Cuiabá", "Sinop"]);
+  });
+
+  it("o porte e a etapa mudam a busca e o endereço", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue(DADOS);
+    render(CompararRedesPage);
+    await screen.findByTestId("tabela-redes");
+    await fireEvent.change(screen.getByTestId("filtro-porte"), { target: { value: "100_500mil" } });
+    await waitFor(() => expect(mocks.getCompararRedes).toHaveBeenLastCalledWith({ uf: "MT", ano: 2025, porte: "100_500mil" }));
+    await fireEvent.change(screen.getByTestId("filtro-etapa"), { target: { value: "anos_finais" } });
+    await waitFor(() => expect(window.location.search).toBe("?uf=MT&ano=2025&porte=100_500mil&etapa=anos_finais"));
+    expect(mocks.getCompararRedes).toHaveBeenCalledTimes(2);
+  });
+
+  it("sem rede com folha no recorte, diz", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=AC");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, uf: "AC", redes: [], sem_folha: [], cobertura: { ...DADOS.cobertura, com_folha: 0 } });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("sem-redes")).toHaveTextContent("Nenhuma rede municipal de AC tem folha de 2025 na base.");
+  });
+});

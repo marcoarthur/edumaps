@@ -92,5 +92,7 @@ describe("NetworkProfilePage", () => {
     expect(link).toHaveAttribute("href", "/municipio/financeiro?codigo_ibge=5103403&ano=2026");
     expect(link).toHaveTextContent("Folha e Fundeb da rede municipal");
     expect(link).toHaveTextContent("folha do SIOPE de 2025 a 2026");
+    // #648: a rede ao lado das outras da UF
+    expect(screen.getByTestId("link-comparar-redes")).toHaveAttribute("href", "/municipio/comparar-redes?uf=MT&ano=2026");
   });
 });

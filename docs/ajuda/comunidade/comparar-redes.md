@@ -167,6 +167,7 @@ linha por escola, para somar por rede (separando as conveniadas) ou
 comparar com outros municípios.
 
 ## Veja também
+- [Comparar as redes municipais da UF](comparar-redes-municipais.md)
 - [Rankings](rankings.md)
 - [Base de análise](base-de-analise.md)
 - [Fontes e metodologia](fontes-e-metodologia.md)

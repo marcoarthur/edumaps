@@ -49,6 +49,7 @@
 | [Base de análise](analise/base-de-analise.md) | Baixar, sem login, uma planilha por escola com os indicadores escolhidos (infraestrutura, docência, IDEB/SAEB por etapa, INSE, porte, remuneração do SIOPE), a versão dos dados e o dicionário das colunas. | 🟢 |
 | [Clusters de escolas](analise/clusters.md) | Agrupar escolas por características e geografia. | 🟢 |
 | [Comparação de redes](analise/rede-municipal.md) | Comparar as redes (federal, estadual, municipal, privada) de um município. | 🟢 |
+| [Comparar as redes municipais da UF](analise/comparar-redes-municipais.md) | Sem login: as redes municipais de uma UF lado a lado, com filtro de porte: folha por aluno, Fundeb na folha, magistério abaixo do piso e IDEB da rede, num gráfico e numa tabela, com os avisos e a cobertura da folha. | 🟢 |
 | [Painel financeiro](analise/financeiro.md) | Acompanhar recursos e gastos da educação. | 🟢 |
 | [Folha de pagamento](analise/folha-pagamento.md) | Ler a remuneração e o perfil dos profissionais. | 🟢 |
 | [Assistente do Censo](analise/assistente-censo.md) | Gestor logado pergunta em linguagem natural e recebe a resposta formatada, com números e gráfico, no escopo da sua escola. | 🟢 |
