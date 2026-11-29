@@ -23,6 +23,8 @@ sub register ($self, $app, @args) {
   $r->get('/api/mercado/setores')->to('school#mercado_setores')->name('mercado_setores');
   # #641 (QM-03 da P3): a oferta da etapa no mapa guia
   $r->get('/api/mercado/escolas')->to('school#mercado_escolas')->name('mercado_escolas');
+  # #645 (QV-03 da P6): as crianças longe de uma escola com a etapa
+  $r->get('/api/mercado/longe/:codigo_ibge' => [codigo_ibge => qr/\d{7}/])->to('school#mercado_longe')->name('mercado_longe');
   $r->get('/api/mercado/municipio/:codigo_ibge' => [codigo_ibge => qr/\d{7}/])->to('school#mercado_municipio')->name('mercado_municipio');
   $r->get('/api/mercado')->to('school#mercado_ponto')->name('mercado_ponto');
 

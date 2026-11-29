@@ -153,6 +153,17 @@ sub mercado_municipio($self) {
     bbox => [ @$m{qw(oeste sul leste norte)} ] });
 }
 
+# #645 (QV-03 da P6): as crianças do município longe da escola com a etapa.
+sub mercado_longe($self) {
+  my $camada = $self->param('camada') // 'idade_0_4';
+  return $self->render(json => { error => 'camada deve ser uma faixa de idade (idade_0_4, idade_5_9, idade_10_14, idade_15_19)' }, status => 400)
+    unless $EduMaps::Model::Mercado::ETAPA_LONGE{$camada};
+  my $r = $self->instantiate_model(model => 'Mercado')->longe_da_oferta($self->param('codigo_ibge'), $camada);
+  return $self->render(json => { error => 'Município sem malha' }, status => 404) if ($r->{erro} // '') eq 'municipio';
+  $self->res->headers->cache_control('public, max-age=3600');
+  $self->render(json => $r);
+}
+
 # #641 (QM-03 da P3): as escolas da caixa que oferecem a etapa da camada.
 sub mercado_escolas($self) {
   my $camada = $self->param('camada') // 'idade_0_4';

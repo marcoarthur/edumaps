@@ -26,7 +26,7 @@ my ($ano) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM
 my ($ano_mat) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_matriculas');
 my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, no_bairro, tp_dependencia, co_municipio,
   tp_situacao_funcionamento, in_poder_publico_parceria, tp_poder_publico_parceria, tp_categoria_escola_privada, geometry)
-  VALUES (?, ?, ?, 'CENTRO', ?, ?, ?, ?, ?, ?, CASE WHEN ? THEN ST_SetSRID(ST_MakePoint(-20, -30), 4674) END)});
+  VALUES (?, ?, ?, 'CENTRO', ?, ?, ?, ?, ?, ?, CASE WHEN ? THEN ST_SetSRID(ST_MakePoint(-25, -35), 4674) END)});
 $e->execute($ano, @$_) for
   [$I{a},       'Creche A',      4, $CO_MUN, 1, 1, 1, 4, 1],   # municipal, com coordenada
   [$I{b},       'Creche B',      4, $CO_MUN, 1, 1, 3, 3, 0],   # estadual e municipal, sem coordenada
