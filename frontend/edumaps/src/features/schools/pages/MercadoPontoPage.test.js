@@ -65,6 +65,9 @@ describe("MercadoPontoPage (#634)", () => {
     expect(l).toHaveTextContent("40 a 80");
     expect(l).toHaveTextContent("mais de 80");
     expect(l).toHaveTextContent("sem dado");
+    // #641: os pontos são as escolas da etapa da camada na área
+    expect(screen.getByTestId("legenda-oferta")).toHaveTextContent("Pontos: 23 escolas com creche e pré-escola na área (tamanho pelas matrículas):");
+    expect(screen.getByTestId("legenda-oferta")).toHaveTextContent("pública");
   });
 
   it("ponto fora do Brasil: a mensagem do servidor", async () => {

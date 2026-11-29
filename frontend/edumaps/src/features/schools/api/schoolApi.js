@@ -150,3 +150,8 @@ export function getMercadoMunicipio(codigoIbge) {
 export function getMercadoSetores(bbox, camada) {
   return apiClient.get("/api/mercado/setores", { bbox: bbox.join(","), camada });
 }
+
+/** #641 (QM-03 da P3): as escolas da caixa visível que oferecem a etapa da camada. */
+export function getMercadoEscolas(bbox, camada) {
+  return apiClient.get("/api/mercado/escolas", { bbox: bbox.join(","), camada });
+}
