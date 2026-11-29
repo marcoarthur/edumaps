@@ -182,7 +182,30 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   como gasto baixo) → #650, entregue (#652), e QG-06 (o padrão e a posição de cada rede na
   tela) → #651.
 
+- A seleção para a fiscalização em MT (2026-11-29, **adotaria em piloto**,
+  orientando produto): QG-07 (gasta mais e entrega menos que as
+  semelhantes) e QG-08 (a proporção do magistério abaixo do piso).
 ## Entradas
+
+### 2026-11-29 — A seleção das redes de MT para a fiscalização (décima rodada)
+
+**Material:** `/municipio/comparar-redes?uf=MT&ano=2025` com o padrão do
+porte, a declaração parcial e o destaque (#651, PR #653, no Docker local).
+Consolidação em [`avaliacoes/2026-11-29-p5-selecao-fiscalizacao-mt.md`](avaliacoes/2026-11-29-p5-selecao-fiscalizacao-mt.md).
+
+**O que tentou:** escolher as redes de MT para a fiscalização de 2025 por
+três critérios: gasta mais e entrega menos que as semelhantes, piso e Fundeb.
+
+**O que funciona para ele:** a triagem inteira começa na tela, com o padrão
+do porte, a declaração parcial separada e a rede destacada pelo link.
+
+**Barreiras:**
+- QG-07 (atrapalha): o IDEB sem a referência do porte; as 5 redes que gastam
+  mais e entregam menos saem de um cruzamento fora da tela.
+- QG-08 (atrapalha): "abaixo do piso" em número; Luciara (87%) fica atrás de
+  Rondonópolis (9,6%).
+
+**Veredito:** **adotaria em piloto** (sobe de "não adotaria"; orientando produto).
 
 ### 2026-11-29 — A matriz de risco das 141 redes de MT (nona rodada)
 
