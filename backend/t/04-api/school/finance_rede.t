@@ -83,10 +83,12 @@ subtest '#614: o painel da rede pelo município' => sub {
   is $sem_ano->{ano}, 2026, 'sem ano, o mais recente';
   $t->get_ok("/api/city/$CO_MUN/finance?ano=2019")->status_is(400)->json_is('/anos', [2026]);
   $t->get_ok("/api/city/$CO_MUN/finance?ano=xx")->status_is(400);
-  $t->get_ok('/api/city/6006129/finance')->status_is(404)->json_like('/error', qr/Sem folha do SIOPE/);
+  # o município sem folha tem um código que nenhum teste grava (6006129 colidia com
+  # o 600612 de finance_por_aluno.t com -j4)
+  $t->get_ok('/api/city/6006909/finance')->status_is(404)->json_like('/error', qr/Sem folha do SIOPE/);
   $t->get_ok('/api/city/123/finance')->status_is(404);
   $t->get_ok("/api/city/$CO_MUN/finance/anos")->status_is(200)->json_is('/anos', [2026]);
-  $t->get_ok('/api/city/6006129/finance/anos')->status_is(200)->json_is('/anos', []);
+  $t->get_ok('/api/city/6006909/finance/anos')->status_is(200)->json_is('/anos', []);
 };
 
 subtest '#614: a folha da rede no mês pelo município' => sub {
