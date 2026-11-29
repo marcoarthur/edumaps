@@ -5,6 +5,7 @@
 use lib qw(t/lib lib);
 use Imports;
 use Test::Mojo;
+use EduMaps::Model::Redes;
 use utf8;
 use open ':std', ':encoding(UTF-8)';
 
@@ -34,13 +35,13 @@ sub limpar {
   }
 }
 limpar();
-END { limpar() }
+END { limpar(); $dbh->do('SELECT analytics.refresh_salario_rede()') if $dbh }
 
 my ($censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my ($ideb_ed) = $dbh->selectrow_array(q{SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = 'fundamental_i' AND sg_uf = ?}, {}, $UF);
 $ideb_ed //= 2023;
 my %POP = (A => 4_000, B => 30_000, C => 8_000);
-my %MAT = (A => 100, B => 400, C => 50);
+my %MAT = (A => 50, B => 400, C => 50);
 for my $k (sort keys %MUN) {
   $dbh->do('INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
             VALUES (?, ?, ?, 3, ?, ?, ?, 1)', {}, $censo, $INEP{$k}, "Escola $k", $MUN{$k}, "Rede Teste $k", $UF);
@@ -58,6 +59,9 @@ $f->execute($ANO, 'Janeiro', 'ANA', 'xxx.ANA.648-xx', $INEP{A}, 'Escola A', '600
 $f->execute($ANO, 'Janeiro', 'BIA', 'xxx.BIA.648-xx', $SEC, 'SEC MUN', '600648', 'Municipal', 'Docente', 'Profissionais do magistério', 500, 400, 50, 50);
 # B: R$ 2.000 na escola
 $f->execute($ANO, 'Janeiro', 'CAU', 'xxx.CAU.648-xx', $INEP{B}, 'Escola B', '600649', 'Municipal', 'Docente', 'Profissionais do magistério', 2000, 2000, 0, 0);
+
+# #650: a contagem do magistério vem da matview
+$dbh->do('SELECT analytics.refresh_salario_rede()');
 
 my $r = $dbh->prepare(q{INSERT INTO clean.siconfi_receita
    (codigo_ibge, exercicio, tipo_receita, coluna_receita, descricao_receita, valor, classificacao, dt_snapshot)
@@ -80,10 +84,15 @@ subtest 'as redes da UF lado a lado' => sub {
   my ($a, $b) = @r{ @MUN{qw(A B)} };
   ok $a && $b, 'as duas redes com folha';
   ok !$r{ $MUN{C} }, 'a rede sem folha fora da tabela';
-  is [ @$a{qw(folha_total matriculas folha_por_aluno parte_secretaria)} ], [1500, 100, 15, 33.3],
-     'A: R$ 1.500 (com a Secretaria) por 100 matrículas';
+  is [ @$a{qw(folha_total matriculas folha_por_aluno parte_secretaria)} ], [1500, 50, 30, 33.3],
+     'A: R$ 1.500 (com a Secretaria) por 50 matrículas';
   is [ @$a{qw(fundeb_receita fundeb_parte_70)} ], [2000, 60], 'A: R$ 1.200 de R$ 2.000 do Fundeb';
   is [ @$b{qw(folha_por_aluno fundeb_parte_70)} ], [5, undef], 'B: R$ 5 por aluno, sem DCA';
+  # #650: B tem 400 alunos para 1 profissional do magistério; A, 25 para 2
+  is $a->{declaracao_parcial}, undef, 'A: sem a marca (25 alunos por profissional)';
+  is [ @{ $b->{declaracao_parcial} }{qw(razao matriculas magisterio)} ], [400, 400, 1], 'B: declaração parcial provável';
+  is [ @{ $j->{criterio_parcial} }{qw(base limite)} ], ['fixo', 30], 'com menos de 10 redes, o corte fixo de 30';
+  is $a->{fundeb_nota}, undef, 'A: Fundeb de 60%, sem nota';
   is $a->{ideb}{anos_iniciais}{ideb}, 5.4, 'o IDEB da rede A';
   is $b->{ideb}{anos_finais}, undef, 'sem IDEB dos anos finais';
   is [ @$a{qw(porte populacao)} ], ['ate_5mil', 4000], 'o porte pela população';
@@ -100,6 +109,26 @@ subtest 'o filtro de porte' => sub {
   is \@nossas, [ $MUN{B} ], 'só a rede B (30 mil habitantes)';
   ok !(grep { $_->{codigo_ibge} eq $MUN{C} } @{ $j->{sem_folha} }), 'C (8 mil) fora do porte';
   is $j->{porte}, '20_50mil', 'o porte devolvido';
+};
+
+subtest '#650: o critério com 10 redes ou mais e a nota do Fundeb' => sub {
+  my %redes = map { ("c$_" => { razao => 10 + $_ }) } 1 .. 9;
+  $redes{x} = { razao => 100 };
+  my $med = EduMaps::Model::Redes::_mediana(map { $_->{razao} } values %redes);
+  is $med, 15.5, 'a mediana de 10 redes';
+  my $R = 'EduMaps::Model::Redes';
+  is $R->parcial({ redes => \%redes, limite => 2.5 * $med, mediana => $med, base => 'uf', n => 10 }, 'x')->{razao},
+     100, 'acima de 2,5x a mediana: marcada';
+  is $R->parcial({ redes => \%redes, limite => 2.5 * $med }, 'c9'), undef, 'abaixo: sem a marca';
+  is [ map { EduMaps::Model::Redes->fundeb_nota($_) } 102.4, 49.9, 50, 100, undef ],
+     ['acima_100', 'abaixo_50', undef, undef, undef], 'a nota do Fundeb';
+};
+
+subtest '#650: a marca no painel da rede' => sub {
+  my $f = $t->get_ok("/api/city/$MUN{B}/finance?ano=$ANO")->status_is(200)->tx->res->json;
+  is $f->{declaracao_parcial}{razao}, 400, 'B: a mesma marca no painel';
+  my $fa = $t->get_ok("/api/city/$MUN{A}/finance?ano=$ANO")->status_is(200)->tx->res->json;
+  is $fa->{declaracao_parcial}, undef, 'A: sem a marca';
 };
 
 subtest 'parâmetros inválidos' => sub {

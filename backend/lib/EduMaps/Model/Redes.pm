@@ -20,6 +20,73 @@ use EduMaps::Porte;
 
 our %ETAPA_IDEB = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental_ii');
 
+# #650 (QG-05 da P5): a declaração parcial provável. Rede com os meses
+# declarados, mas com muito menos gente que o tamanho dela pede (Rosário
+# Oeste 2025: 15 do magistério para 1.637 alunos), saía como o menor gasto
+# da UF. A medida: alunos da rede municipal (Censo) por profissional do
+# magistério pago no ano (toda a folha, analytics.mv_salario_rede). Marca
+# acima de 2,5x a mediana das redes da UF com folha no ano; com menos de 10
+# redes, acima de 30 (corte fixo).
+our $PARCIAL_FATOR = 2.5;
+our $PARCIAL_MIN_REDES = 10;
+our $PARCIAL_FIXO = 30;
+my %CACHE_RAZOES;   # "uf|ano" => [epoch, dados]
+
+sub _mediana (@v) {
+  @v = sort { $a <=> $b } @v;
+  return undef unless @v;
+  return @v % 2 ? $v[$#v / 2] : ($v[@v / 2 - 1] + $v[@v / 2]) / 2;
+}
+
+# Alunos por profissional do magistério de cada rede municipal da UF no ano
+# e o critério: { redes => { cod6 => { matriculas, magisterio, razao } },
+# mediana, limite, n, base => 'uf'|'fixo' }. Cache de 10 min no processo.
+sub razoes_uf ($class, $dbh, $uf, $ano) {
+  my $k = "$uf|$ano";
+  my $c = $CACHE_RAZOES{$k};
+  return $c->[1] if $c && time - $c->[0] < 600;
+  my ($censo) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE sg_uf = ?', undef, $uf);
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $censo, $censo, $uf, $ano);
+    WITH mat AS (
+      SELECT left(e.co_municipio::text, 6) AS cod6, coalesce(sum(m.qt_mat_bas), 0)::int AS matriculas
+        FROM clean.censo_escolas e
+        LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = ?
+       WHERE e.nu_ano_censo = ? AND e.sg_uf = ? AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
+       GROUP BY 1
+    )
+    SELECT mat.cod6, mat.matriculas, s.pessoas::int AS magisterio
+      FROM mat JOIN analytics.mv_salario_rede s ON s.cod6 = mat.cod6 AND s.ano = ?
+     WHERE s.pessoas > 0 AND mat.matriculas > 0
+    SQL
+  my %redes = map { ($_->{cod6} => { %$_, razao => $_->{matriculas} / $_->{magisterio} }) } @$rows;
+  my $n = scalar keys %redes;
+  my $med = _mediana(map { $_->{razao} } values %redes);
+  my $base = $n >= $PARCIAL_MIN_REDES ? 'uf' : 'fixo';
+  my $dados = {
+    redes   => \%redes,
+    n       => $n,
+    mediana => (defined $med ? _num($med, 1) : undef),
+    limite  => ($base eq 'uf' ? _num($PARCIAL_FATOR * $med, 1) : $PARCIAL_FIXO),
+    base    => $base,
+  };
+  $CACHE_RAZOES{$k} = [time, $dados];
+  return $dados;
+}
+
+# A marca de uma rede: undef ou { razao, mediana, limite, base, n }.
+sub parcial ($class, $razoes, $cod6) {
+  my $r = $razoes->{redes}{$cod6} or return undef;
+  return undef unless $r->{razao} > $razoes->{limite};
+  return { razao => _num($r->{razao}, 1), matriculas => $r->{matriculas}, magisterio => $r->{magisterio},
+           map { ($_ => $razoes->{$_}) } qw(mediana limite base n) };
+}
+
+# A nota neutra da parte do Fundeb: 'acima_100', 'abaixo_50' ou undef.
+sub fundeb_nota ($class, $parte) {
+  return undef unless defined $parte;
+  return $parte > 100 ? 'acima_100' : $parte < 50 ? 'abaixo_50' : undef;
+}
+
 sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef }
 
 sub comparar ($class, $dbh, %o) {
@@ -86,6 +153,7 @@ sub comparar ($class, $dbh, %o) {
     $carga{"$e->{cod_municipio}|$e->{ano}"} = substr($e->{baixado_em}, 0, 10);
   }
 
+  my $razoes = defined $ano ? $class->razoes_uf($dbh, $uf, $ano) : { redes => {} };
   my (@linhas, %com_folha);
   for my $m (@$cob) {
     my $r = $rede{ $m->{codigo_ibge} } or next;
@@ -100,6 +168,7 @@ sub comparar ($class, $dbh, %o) {
     my $f70 = $f->{por_fonte}{fundeb_70};
     my @inc = map { $_->{mes} } @{ $y->{incompletos} // [] };
     my $comp = $s->{comparacao_ano_anterior};
+    my $parte = $rec && $rec > 0 ? _num(100 * $f70 / $rec, 1) : undef;
     push @linhas, {
       codigo_ibge    => $m->{codigo_ibge},
       municipio      => $m->{municipio},
@@ -113,7 +182,9 @@ sub comparar ($class, $dbh, %o) {
       parte_secretaria => ($f->{total} ? _num(100 * $f->{secretaria} / $f->{total}, 1) : undef),
       folha_por_aluno => ($r->{matriculas} ? _num($f->{total} / $r->{matriculas}) : undef),
       fundeb_receita => _num($rec, 2),
-      fundeb_parte_70 => ($rec && $rec > 0 ? _num(100 * $f70 / $rec, 1) : undef),
+      fundeb_parte_70 => $parte,
+      fundeb_nota    => $class->fundeb_nota($parte),   # #650
+      declaracao_parcial => $class->parcial($razoes, $cod6),   # #650
       magisterio     => $s->{pessoas},
       abaixo_piso    => $s->{abaixo_piso},
       ideb           => { map { ($_ => $ideb{ $m->{codigo_ibge} }{$_}) } sort keys %ETAPA_IDEB },
@@ -145,6 +216,8 @@ sub comparar ($class, $dbh, %o) {
       matriculas       => $mat_total,
       matriculas_com_folha => $mat_com,
     },
+    # #650: o critério da declaração parcial provável
+    criterio_parcial => { map { ($_ => $razoes->{$_}) } qw(mediana limite base n) },
     redes      => \@linhas,
     sem_folha  => \@sem,
   };
