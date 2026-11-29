@@ -11,7 +11,8 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar } from "../utils/comparar.js";
+  import { tick } from "svelte";
 
   let uf = $state("");
   let ano = $state(null);
@@ -22,8 +23,12 @@
   let error = $state(null);
   let coluna = $state("folha_por_aluno");
   let sentido = $state("desc");
+  let busca = $state("");          // #651: filtra a tabela pelo nome
+  let destaque = $state(null);     // #651: a rede destacada (código IBGE), no endereço
 
-  const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido));
+  const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido)
+    .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim()))));
+  const realce = $derived((dados?.redes ?? []).find((r) => r.codigo_ibge === destaque) ?? null);
   const frase = $derived(resumo(dados));
   const cob = $derived(dados?.cobertura ?? null);
 
@@ -31,6 +36,7 @@
     { id: "municipio", label: "Município", num: false },
     { id: "matriculas", label: "Matrículas", num: true },
     { id: "folha_por_aluno", label: "Folha por aluno", num: true },
+    { id: "vs_mediana_porte", label: "vs. mediana do porte", num: true },   // #651
     { id: "fundeb_parte_70", label: "Fundeb na folha (70%)", num: true },
     { id: "abaixo_piso", label: "Abaixo do piso", num: true },
     { id: "anos_iniciais", label: "IDEB anos iniciais", num: true },
@@ -43,7 +49,7 @@
   }
 
   function atualizaEndereco() {
-    window.history.replaceState(window.history.state, "", endereco({ uf, ano, porte, etapa }));
+    window.history.replaceState(window.history.state, "", endereco({ uf, ano, porte, etapa, destaque }));
   }
 
   async function carregar() {
@@ -54,6 +60,12 @@
       dados = await getCompararRedes({ uf, ano, porte: porte || null });
       ano = dados.ano;
       atualizaEndereco();
+      // #651: a rede destacada à vista
+      if (destaque) {
+        loading = false;   // a tabela precisa existir para rolar até a linha
+        await tick();
+        document.querySelector(`[data-ibge="${destaque}"]`)?.scrollIntoView?.({ block: "center" });
+      }
     } catch (err) {
       dados = null;
       error = err instanceof ApiError ? err.message : "Erro ao carregar as redes.";
@@ -72,6 +84,8 @@
     porte = PORTES.some((x) => x.id === pt) ? pt : "";
     const e = p.get("etapa");
     etapa = ETAPAS.some((x) => x.id === e) ? e : "anos_iniciais";
+    const d = p.get("destaque");
+    destaque = d && /^\d{7}$/.test(d) ? d : null;
     carregar();
   });
 </script>
@@ -115,7 +129,11 @@
   {#if !uf}
     <p class="text-sm text-gray-600" data-testid="escolha-uf">Escolha a UF para comparar as redes municipais dela.</p>
   {:else if loading}
-    <div class="text-center py-12"><p class="text-gray-500">Carregando as redes…</p></div>
+    <div class="text-center py-12">
+      <p class="text-gray-500">Carregando as redes…</p>
+      <!-- #651: a UF inteira pode demorar -->
+      <p class="text-xs text-gray-400 mt-1" data-testid="carregando-uf">A primeira consulta de uma UF inteira pode levar alguns segundos.</p>
+    </div>
   {:else if error}
     <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md p-4" role="alert">{error}</div>
   {:else if dados}
@@ -123,16 +141,30 @@
       <p class="text-sm text-gray-800" data-testid="cobertura">
         {cob.com_folha} de {cob.redes_municipais} redes municipais{porte ? ` (${rotuloPorte(porte)})` : ""} de {dados.uf} têm a folha de {dados.ano} na base
         ({int(cob.matriculas_com_folha)} de {int(cob.matriculas)} matrículas municipais).
-        {#if cob.com_folha < cob.redes_municipais}As demais ainda não foram carregadas, não estão sem folha.{/if}
+        {#if cob.com_folha < cob.redes_municipais}As demais não estão na base: não foram carregadas ou não têm a planilha no SIOPE.{/if}
       </p>
     {/if}
     {#if frase}<p class="text-sm text-gray-800" data-testid="resumo">{frase}</p>{/if}
 
     {#if linhas.length}
-      <RedesDispersao redes={dados.redes} {etapa} ano={dados.ano} edicao={dados.ideb_edicao?.[etapa] ?? null} />
+      <RedesDispersao redes={dados.redes} {etapa} ano={dados.ano} edicao={dados.ideb_edicao?.[etapa] ?? null} {destaque} />
 
       <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 overflow-x-auto">
-        <h2 class="text-base font-bold text-gray-900 mb-2">As redes, uma por linha</h2>
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-2">
+          <h2 class="text-base font-bold text-gray-900">As redes, uma por linha</h2>
+          <!-- #651: buscar um município -->
+          <label class="text-xs text-gray-600 flex flex-col gap-1">Buscar município
+            <input type="search" bind:value={busca} placeholder="ex.: Poconé" data-testid="busca-rede"
+              class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white w-56" />
+          </label>
+        </div>
+        {#if realce}
+          <p class="text-sm text-gray-800 mb-2" data-testid="texto-destaque">
+            <strong>{realce.municipio}</strong>: {brl(realce.folha_por_aluno)} por aluno{#if realce.vs_mediana_porte != null},
+              {vsMediana(realce.vs_mediana_porte)} da mediana das {realce.redes_porte} redes do porte ({brl(realce.mediana_porte)}){/if}.
+            <button type="button" class="text-blue-700 underline ml-1" onclick={() => { destaque = null; atualizaEndereco(); }}>tirar o destaque</button>
+          </p>
+        {/if}
         <table class="w-full text-sm" data-testid="tabela-redes">
           <thead>
             <tr class="text-left text-gray-500 text-xs">
@@ -149,13 +181,14 @@
           <tbody>
             {#each linhas as r (r.codigo_ibge)}
               {@const av = avisos(r)}
-              <tr class="border-t border-gray-100 align-top" data-testid="linha-rede">
+              <tr class={`border-t border-gray-100 align-top ${r.codigo_ibge === destaque ? "bg-amber-50 font-medium" : ""}`} data-testid="linha-rede" data-ibge={r.codigo_ibge}>
                 <td class="py-1.5">
                   <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${r.codigo_ibge}&ano=${dados.ano}`}>{r.municipio}</a>
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
                 </td>
                 <td class="text-right">{int(r.matriculas)}</td>
                 <td class="text-right font-medium">{brl(r.folha_por_aluno)}</td>
+                <td class="text-right" title={r.mediana_porte ? `Mediana de ${brl(r.mediana_porte)} entre ${r.redes_porte} redes do porte` : ""}>{vsMediana(r.vs_mediana_porte)}</td>
                 <td class="text-right">{pct(r.fundeb_parte_70)}</td>
                 <td class="text-right">{int(r.abaixo_piso)}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_iniciais"))}</td>
@@ -168,6 +201,8 @@
         <div class="text-xs text-gray-500 mt-3 space-y-1" data-testid="notas-tabela">
           <p><strong>Folha por aluno</strong>: a folha inteira declarada ao SIOPE no ano (escolas, Secretaria e apoio) dividida pelas
             matrículas da rede municipal no Censo {dados.ano_censo ?? ""}. É a conta do município, não o custo de uma vaga: rede com mais creche custa mais por aluno.</p>
+          <p data-testid="nota-vs-mediana"><strong>vs. mediana do porte</strong>: a folha por aluno da rede acima (+) ou abaixo (−) da mediana das redes
+            do mesmo porte de {dados.uf} com folha no ano, sem as de declaração parcial provável. A mediana é da UF inteira, com ou sem o filtro de porte.</p>
           <p><strong>Fundeb na folha</strong>: a parte da receita do Fundeb do ano (DCA, com a complementação da União) paga na remuneração pela parcela de 70%,
             como o município declara ao SIOPE. Não é a verificação legal do mínimo.</p>
           {#if dados.criterio_parcial?.limite}
@@ -189,8 +224,8 @@
 
     {#if (dados.sem_folha ?? []).length}
       <details class="text-sm" data-testid="sem-folha">
-        <summary class="text-blue-700 cursor-pointer">As {dados.sem_folha.length} redes sem a folha na base</summary>
-        <p class="text-xs text-gray-500 mt-1">Da maior para a menor matrícula. A folha é carregada do SIOPE município a município.</p>
+        <summary class="text-blue-700 cursor-pointer">As {dados.sem_folha.length} rede{dados.sem_folha.length > 1 ? "s" : ""} sem a folha na base</summary>
+        <p class="text-xs text-gray-500 mt-1">Da maior para a menor matrícula. A folha é carregada do SIOPE município a município; um município novo pode ainda não ter a planilha lá.</p>
         <ul class="mt-1 columns-2 md:columns-3 text-xs text-gray-700">
           {#each dados.sem_folha as s (s.codigo_ibge)}<li>{s.municipio} ({int(s.matriculas)})</li>{/each}
         </ul>

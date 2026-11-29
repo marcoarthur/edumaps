@@ -106,7 +106,7 @@
     </a>
     {#if ufDoMunicipio(ibge)}
       <!-- #648 (QG-04 da P5): a rede ao lado das outras da UF -->
-      <a href={`/municipio/comparar-redes?uf=${ufDoMunicipio(ibge)}&ano=${anosFolha.at(-1)}`} data-testid="link-comparar-redes"
+      <a href={`/municipio/comparar-redes?uf=${ufDoMunicipio(ibge)}&ano=${anosFolha.at(-1)}&destaque=${ibge}`} data-testid="link-comparar-redes"
         class="block text-sm text-blue-700 underline">
         Comparar a folha por aluno, o Fundeb e o IDEB com as outras redes municipais de {ufDoMunicipio(ibge)} →
       </a>

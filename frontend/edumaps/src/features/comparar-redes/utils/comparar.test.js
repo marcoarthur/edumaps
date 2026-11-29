@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial } from "./comparar.js";
+import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -58,6 +58,47 @@ describe("comparar redes (#648)", () => {
     ] };
     expect(resumo(d)).toBe("Entre as 2 redes com folha, a folha por aluno vai de R$ 8.204 (Sinop) a R$ 8.239 (Cuiabá), 1,0 vez a menor."
       + " Rosário Oeste e Jangada ficam fora da faixa: declaração parcial provável (poucos profissionais do magistério para o tamanho da rede).");
+  });
+
+  it("#651: quantis, a faixa central e quem fica bem fora dela", () => {
+    expect(quantil([1, 2, 3, 4, 5], 0.5)).toBe(3);
+    expect(quantil([1, 2, 3, 4], 0.25)).toBe(1.75);
+    expect(quantil([], 0.5)).toBeNull();
+    const pt = (c, f, i, o = {}) => R({ codigo_ibge: c, municipio: c, folha_por_aluno: f, ideb: { anos_iniciais: { ideb: i } }, ...o });
+    const redes = [pt("a", 8000, 5.5), pt("b", 8200, 5.6), pt("c", 8400, 5.8), pt("d", 8600, 6.0), pt("e", 16000, 5.7),
+      pt("p", 1600, 4.7, { declaracao_parcial: { razao: 109 } })];
+    const f = faixaCentral(redes, "anos_iniciais");
+    expect(f.n).toBe(5);   // sem a de declaração parcial
+    expect([f.x.p25, f.x.med, f.x.p75]).toEqual([8200, 8400, 8600]);
+    expect(foraDaFaixa(redes[4], f, "anos_iniciais")).toBe(true);    // 16.000 > 8.600 + 1,5 × 400
+    expect(foraDaFaixa(redes[0], f, "anos_iniciais")).toBe(false);
+    expect(foraDaFaixa(redes[5], f, "anos_iniciais")).toBe(false);   // a parcial tem marca própria
+    expect(faixaCentral(redes.slice(0, 3), "anos_iniciais")).toBeNull();
+    expect(textoFaixa(f, "anos_iniciais")).toBe("A faixa sombreada é a metade central das 5 redes: folha por aluno de R$ 8.200 a R$ 8.600"
+      + " (mediana R$ 8.400) e IDEB dos anos iniciais de 5,6 a 5,8 (mediana 5,7)."
+      + " Têm o nome as redes bem fora dela (a mais de 1,5 vez a largura da faixa) e as de declaração parcial provável.");
+  });
+
+  it("#651: a diferença para a mediana, a busca sem acento e o destaque no endereço", () => {
+    expect([vsMediana(73.3), vsMediana(-2.3), vsMediana(0), vsMediana(null)]).toEqual(["+73,3%", "−2,3%", "0%", "—"]);
+    expect(normalizar("Poconé")).toBe("pocone");
+    expect(endereco({ uf: "MT", ano: 2025, destaque: "5103403" })).toBe("/municipio/comparar-redes?uf=MT&ano=2025&destaque=5103403");
+    const l = [R({ codigo_ibge: "a", vs_mediana_porte: -2 }), R({ codigo_ibge: "b", vs_mediana_porte: 70 }), R({ codigo_ibge: "c", vs_mediana_porte: null })];
+    expect(ordenar(l, "vs_mediana_porte").map((r) => r.codigo_ibge)).toEqual(["b", "a", "c"]);
+  });
+
+  it("#651: os nomes sem sobrepor, dentro da área, com o destaque primeiro", () => {
+    const area = { x0: 0, x1: 300, y0: 0, y1: 200 };
+    const p = posicionarNomes([
+      { id: "a", x: 100, y: 100, r: 4, texto: "Ribeirão Cascalheira" },
+      { id: "b", x: 104, y: 101, r: 4, texto: "Nova Santa Helena", prioridade: 2 },
+      { id: "c", x: 295, y: 50, r: 4, texto: "Novo Santo Antônio" },
+    ], area);
+    expect(p.get("b").anchor).toBe("start");            // o destaque escolhe primeiro
+    expect(p.get("a").anchor).not.toBe("start");        // o outro vai para outro lado
+    expect(p.get("c").anchor).toBe("end");              // na borda direita, à esquerda do ponto
+    const cheio = posicionarNomes(Array.from({ length: 30 }, (_, i) => ({ id: String(i), x: 150, y: 100, r: 4, texto: "Município" })), area);
+    expect(cheio.size).toBeLessThan(30);                // o que não cabe fica sem nome
   });
 
   it("o raio pela matrícula e o endereço", () => {

@@ -35,11 +35,20 @@ redes parecidas.
    - o **gráfico**: cada ponto é uma rede, a folha por aluno no eixo
      horizontal e o IDEB da rede no vertical, o tamanho pela matrícula. Ponto
      vazado é ano com mês faltando ou pela metade;
-   - a **tabela**, ordenável por qualquer coluna, com os avisos de cada rede;
-     o nome do município abre a folha e o Fundeb da rede;
+   - no gráfico, a **faixa sombreada** é a metade central das redes (do
+     primeiro ao terceiro quartil) nos dois eixos, com as linhas da mediana.
+     Só têm o nome as redes **bem fora dela** (a mais de 1,5 vez a largura da
+     faixa), as de declaração parcial provável e a rede destacada;
+   - a **tabela**, ordenável por qualquer coluna, com os avisos de cada rede e
+     a coluna **vs. mediana do porte**; o nome do município abre a folha e o
+     Fundeb da rede. A caixa **Buscar município** filtra a tabela pelo nome;
    - a lista das redes **sem a folha na base**.
-4. **Como saber que deu certo:** o endereço guarda a UF, o ano, o porte e a
-   etapa; o link compartilhado abre o mesmo recorte.
+4. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
+   município, a página abre com a rede **destacada**: anel escuro e nome no
+   gráfico, a linha marcada na tabela e uma frase com a folha por aluno contra
+   a mediana do porte. "tirar o destaque" volta à UF sem marca.
+5. **Como saber que deu certo:** o endereço guarda a UF, o ano, o porte, a
+   etapa e a rede destacada; o link compartilhado abre o mesmo recorte.
 
 ## Entendendo os números
 
@@ -59,6 +68,10 @@ redes parecidas.
   ano está incompleta (a folha por aluno fica abaixo da real); "declaração
   mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do
   Fundeb" diz que a receita do ano não está na base.
+- **vs. mediana do porte:** a folha por aluno da rede acima (+) ou abaixo
+  (−) da mediana das redes do mesmo porte da UF com folha no ano, sem as de
+  declaração parcial provável. A mediana é sempre da UF inteira, com ou sem o
+  filtro de porte; passe o mouse para ver a mediana e quantas redes.
 - **Declaração parcial provável:** a rede tem poucos profissionais do
   magistério na folha para o tamanho dela: mais de 2,5 vezes a mediana de
   alunos por profissional das redes da UF (com menos de 10 redes com folha
@@ -75,7 +88,8 @@ redes parecidas.
 ## Limitações conhecidas
 
 - Só entram as redes com a folha do SIOPE carregada no ano; as demais não
-  estão sem folha, só não foram carregadas.
+  foram carregadas ou não têm a planilha no SIOPE (um município novo, por
+  exemplo). A primeira consulta de uma UF inteira pode levar alguns segundos.
 - Associação não é causa: o porte, a educação infantil e o nível
   socioeconômico pesam nos dois eixos, e os anos da folha e do IDEB diferem.
 

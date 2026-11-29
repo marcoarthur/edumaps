@@ -93,6 +93,6 @@ describe("NetworkProfilePage", () => {
     expect(link).toHaveTextContent("Folha e Fundeb da rede municipal");
     expect(link).toHaveTextContent("folha do SIOPE de 2025 a 2026");
     // #648: a rede ao lado das outras da UF
-    expect(screen.getByTestId("link-comparar-redes")).toHaveAttribute("href", "/municipio/comparar-redes?uf=MT&ano=2026");
+    expect(screen.getByTestId("link-comparar-redes")).toHaveAttribute("href", "/municipio/comparar-redes?uf=MT&ano=2026&destaque=5103403");
   });
 });

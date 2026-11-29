@@ -93,6 +93,9 @@ subtest 'as redes da UF lado a lado' => sub {
   is [ @{ $b->{declaracao_parcial} }{qw(razao matriculas magisterio)} ], [400, 400, 1], 'B: declaração parcial provável';
   is [ @{ $j->{criterio_parcial} }{qw(base limite)} ], ['fixo', 30], 'com menos de 10 redes, o corte fixo de 30';
   is $a->{fundeb_nota}, undef, 'A: Fundeb de 60%, sem nota';
+  # #651: a folha por aluno contra a mediana do porte (sem as de declaração parcial)
+  is [ @$a{qw(mediana_porte redes_porte vs_mediana_porte)} ], [30, 1, 0], 'A: a própria mediana do porte (sozinha)';
+  is $b->{vs_mediana_porte}, undef, 'B: declaração parcial, sem a diferença';
   is $a->{ideb}{anos_iniciais}{ideb}, 5.4, 'o IDEB da rede A';
   is $b->{ideb}{anos_finais}, undef, 'sem IDEB dos anos finais';
   is [ @$a{qw(porte populacao)} ], ['ate_5mil', 4000], 'o porte pela população';
@@ -109,6 +112,9 @@ subtest 'o filtro de porte' => sub {
   is \@nossas, [ $MUN{B} ], 'só a rede B (30 mil habitantes)';
   ok !(grep { $_->{codigo_ibge} eq $MUN{C} } @{ $j->{sem_folha} }), 'C (8 mil) fora do porte';
   is $j->{porte}, '20_50mil', 'o porte devolvido';
+  # #651: a mediana do porte é da UF inteira, com ou sem o filtro
+  my ($b) = grep { $_->{codigo_ibge} eq $MUN{B} } @{ $j->{redes} };
+  is $b->{declaracao_parcial}{razao}, 400, 'B continua marcada com o filtro';
 };
 
 subtest '#650: o critério com 10 redes ou mais e a nota do Fundeb' => sub {

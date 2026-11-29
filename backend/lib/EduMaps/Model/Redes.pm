@@ -89,13 +89,19 @@ sub fundeb_nota ($class, $parte) {
 
 sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef }
 
-sub comparar ($class, $dbh, %o) {
-  my $uf = $o{uf};
+# #651: a UF inteira no ano (todas as redes, sem o filtro de porte), com
+# cache de 10 min no processo: MT inteira leva ~4 s.
+my %CACHE_UF;   # "uf|ano pedido" => [epoch, dados]
+
+sub _uf ($class, $dbh, $uf, $ano_pedido) {
+  my $k = join '|', $uf, $ano_pedido // '';
+  my $c = $CACHE_UF{$k};
+  return $c->[1] if $c && time - $c->[0] < 600;
   my $cob = EduMaps::BaseAnalise->cobertura_siope($dbh, $uf);
   my %anos;
   for my $m (@$cob) { $anos{ $_->{ano} } = 1 for grep { $_->{escolas} > 0 || $_->{meses} } @{ $m->{anos} } }
   my @anos = sort { $b <=> $a } map { 0 + $_ } keys %anos;
-  my $ano = $o{ano} // EduMaps::BaseAnalise->siope_padrao_uf($cob) // $anos[0];
+  my $ano = $ano_pedido // EduMaps::BaseAnalise->siope_padrao_uf($cob) // $anos[0];
 
   my ($censo) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE sg_uf = ?', undef, $uf);
   my $porte_case = EduMaps::Porte->case_sql('pm.populacao_estimada');
@@ -162,7 +168,6 @@ sub comparar ($class, $dbh, %o) {
     my $f = $fech->{"$cod6|$ano"} or next;
     next unless $f->{total} > 0;
     $com_folha{ $m->{codigo_ibge} } = 1;
-    next if defined $o{porte} && ($r->{porte} // '') ne $o{porte};
     my $s = $y->{salario_magisterio} // {};
     my $rec = $receita{$cod6};
     my $f70 = $f->{por_fonte}{fundeb_70};
@@ -194,21 +199,49 @@ sub comparar ($class, $dbh, %o) {
   }
   @linhas = sort { ($b->{folha_por_aluno} // -1) <=> ($a->{folha_por_aluno} // -1) } @linhas;
 
-  my @no_porte = grep { !defined $o{porte} || ($_->{porte} // '') eq $o{porte} } values %rede;
+  # #651 (QG-06 da P5): a folha por aluno de cada rede contra a mediana das
+  # redes do mesmo porte na UF (sem as de declaração parcial provável).
+  my %por_porte;
+  push @{ $por_porte{ $_->{porte} } }, $_->{folha_por_aluno}
+    for grep { defined $_->{porte} && defined $_->{folha_por_aluno} && !$_->{declaracao_parcial} } @linhas;
+  my %med_porte = map { ($_ => _mediana(@{ $por_porte{$_} })) } keys %por_porte;
+  for my $l (@linhas) {
+    my $md = defined $l->{porte} ? $med_porte{ $l->{porte} } : undef;
+    next unless $md && defined $l->{folha_por_aluno};
+    $l->{mediana_porte} = _num($md);
+    $l->{redes_porte} = scalar @{ $por_porte{ $l->{porte} } };
+    $l->{vs_mediana_porte} = $l->{declaracao_parcial} ? undef : _num(100 * ($l->{folha_por_aluno} / $md - 1), 1);
+  }
+
+  my $dados = {
+    ano => (defined $ano ? 0 + $ano : undef), anos => \@anos, censo => $censo, edicao => \%edicao,
+    razoes => $razoes, linhas => \@linhas, redes_mun => [ values %rede ], com_folha => \%com_folha,
+  };
+  $CACHE_UF{$k} = [time, $dados];
+  return $dados;
+}
+
+sub comparar ($class, $dbh, %o) {
+  my $uf = $o{uf};
+  my $d = $class->_uf($dbh, $uf, $o{ano});
+  my $no = sub ($x) { !defined $o{porte} || ($x->{porte} // '') eq $o{porte} };
+  my @linhas = grep { $no->($_) } @{ $d->{linhas} };
+  my @no_porte = grep { $no->($_) } @{ $d->{redes_mun} };
   my @sem = sort { $b->{matriculas} <=> $a->{matriculas} || $a->{municipio} cmp $b->{municipio} }
             map { +{ codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, matriculas => $_->{matriculas} } }
-            grep { !$com_folha{ $_->{codigo_ibge} } } @no_porte;
+            grep { !$d->{com_folha}{ $_->{codigo_ibge} } } @no_porte;
   my $mat_total = 0; $mat_total += $_->{matriculas} for @no_porte;
   my $mat_com = 0;   $mat_com += $_->{matriculas} for @linhas;
+  my $razoes = $d->{razoes};
 
   return {
     uf         => $uf,
-    ano        => (defined $ano ? 0 + $ano : undef),
-    anos       => \@anos,
+    ano        => $d->{ano},
+    anos       => $d->{anos},
     porte      => $o{porte},
     portes     => EduMaps::Porte->lista,
-    ano_censo  => (defined $censo ? 0 + $censo : undef),
-    ideb_edicao => \%edicao,
+    ano_censo  => (defined $d->{censo} ? 0 + $d->{censo} : undef),
+    ideb_edicao => $d->{edicao},
     cobertura  => {
       redes_municipais => scalar @no_porte,
       com_folha        => scalar @linhas,
