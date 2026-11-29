@@ -39,7 +39,9 @@ distância e o mapa.
 - Sistema pode **ler o mercado em volta de um ponto livre do mapa** ("vale
   abrir aqui?"): o município enquadra o mapa, os setores do Censo 2022
   aparecem coloridos pela faixa de idade escolhida (por km²) ou pela renda,
-  e um clique dá a mesma leitura em volta do ponto, com o ponto no endereço.
+  e um clique dá a mesma leitura em volta do ponto, com o ponto no endereço;
+  o mapa mostra também as escolas da área que oferecem a etapa da camada,
+  por rede, com o tamanho pelas matrículas.
 
 ## Limites
 

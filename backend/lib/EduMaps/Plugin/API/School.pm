@@ -21,6 +21,8 @@ sub register ($self, $app, @args) {
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
   # #634 (fase 2 da #429): o mercado em volta de um ponto do mapa e a camada guia
   $r->get('/api/mercado/setores')->to('school#mercado_setores')->name('mercado_setores');
+  # #641 (QM-03 da P3): a oferta da etapa no mapa guia
+  $r->get('/api/mercado/escolas')->to('school#mercado_escolas')->name('mercado_escolas');
   $r->get('/api/mercado/municipio/:codigo_ibge' => [codigo_ibge => qr/\d{7}/])->to('school#mercado_municipio')->name('mercado_municipio');
   $r->get('/api/mercado')->to('school#mercado_ponto')->name('mercado_ponto');
 

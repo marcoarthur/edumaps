@@ -8,8 +8,8 @@
   // o ponto; o raio e as escolas da leitura aparecem por cima.
   import LeafletMap from "@/features/map/components/LeafletMap.svelte";
   import L from "leaflet";
-  import { getMercadoSetores } from "../../api/schoolApi.js";
-  import { classes, corDaClasse } from "../../utils/mercado.js";
+  import { getMercadoSetores, getMercadoEscolas } from "../../api/schoolApi.js";
+  import { classes, corDaClasse, raioPonto } from "../../utils/mercado.js";
 
   /** @type {{ centro?: number[]|null, caixa?: number[]|null, camada: string, ponto?: {latitude:number,longitude:number}|null,
    *   raio?: number, escolas?: Array<object>, onPick: (lat:number, lon:number) => void, onLegenda?: (l:object) => void, height?: string }} */
@@ -18,7 +18,7 @@
   const ZOOM_MIN = 9;
   const COR = { publica: "#2a78d6", privada: "#eb6834", privada_conveniada: "#1baf7a" };
   let mapa = $state(null);
-  let setoresLayer = null, pontoLayers = [], pedido = 0, timer = null;
+  let setoresLayer = null, ofertaLayer = null, pontoLayers = [], pedido = 0, timer = null;
   let aviso = $state("");
 
   function grupo(e) { return e.rede === "privada" ? (e.conveniada ? "privada_conveniada" : "privada") : "publica"; }
@@ -27,8 +27,9 @@
     if (!mapa) return;
     if (mapa.getZoom() < ZOOM_MIN) {
       if (setoresLayer) { mapa.removeLayer(setoresLayer); setoresLayer = null; }
+      if (ofertaLayer) { mapa.removeLayer(ofertaLayer); ofertaLayer = null; }
       aviso = "Aproxime o mapa para ver os setores do Censo 2022.";
-      onLegenda?.({ limites: [], camada });
+      onLegenda?.({ limites: [], camada, escolas: null });
       return;
     }
     const b = mapa.getBounds();
@@ -44,7 +45,22 @@
       }).addTo(mapa);
       setoresLayer.bringToBack();
       aviso = "";
-      onLegenda?.({ limites: lim, camada });
+      // #641 (QM-03 da P3): a oferta da etapa na área visível, por cima dos setores
+      let nEscolas = null;
+      try {
+        const o = await getMercadoEscolas([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((x) => x.toFixed(5)), camada);
+        if (meu !== pedido) return;
+        if (ofertaLayer) mapa.removeLayer(ofertaLayer);
+        const max = Math.max(0, ...o.escolas.map((e) => e.matriculas));
+        ofertaLayer = L.layerGroup(o.escolas.map((e) => L.circleMarker([e.latitude, e.longitude], {
+          radius: raioPonto(e.matriculas, max), color: "#fcfcfb", weight: 1.5, fillColor: COR[grupo(e)], fillOpacity: 0.9,
+        }).bindTooltip(`${e.escola} · ${e.matriculas.toLocaleString("pt-BR")} matrículas`))).addTo(mapa);
+        nEscolas = o.escolas.length;
+      } catch (err) {
+        if (ofertaLayer) { mapa.removeLayer(ofertaLayer); ofertaLayer = null; }
+        if (err?.status === 400) aviso = "Muitas escolas na área: aproxime o mapa para vê-las.";
+      }
+      onLegenda?.({ limites: lim, camada, escolas: nEscolas });
     } catch (err) {
       if (meu !== pedido) return;
       aviso = err?.status === 400 ? "Área grande demais: aproxime o mapa." : "Não foi possível carregar os setores.";

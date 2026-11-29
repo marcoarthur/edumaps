@@ -67,7 +67,11 @@ e clique onde pensa em abrir uma unidade. A mesma leitura aparece abaixo,
 em volta do ponto. O mapa mostra os setores do Censo 2022 coloridos pela
 **camada** escolhida: crianças e jovens de cada faixa por km², ou a renda
 média do responsável; as 5 cores vão das menores às maiores dos setores
-visíveis, e o cinza é setor sem dado. O ponto, o raio e a camada ficam no
+visíveis, e o cinza é setor sem dado. Os **pontos** são as escolas da área
+que oferecem a etapa da camada (0 a 4 anos: creche e pré-escola; 5 a 9:
+anos iniciais; 10 a 14: anos finais; 15 a 19: ensino médio; na renda, as
+privadas), por rede, com o tamanho pelas matrículas: dá para ver onde há
+muitas crianças e pouca oferta antes de clicar. O ponto, o raio e a camada ficam no
 endereço: o link compartilhado abre o mesmo lugar.
 
 ## Limitações conhecidas

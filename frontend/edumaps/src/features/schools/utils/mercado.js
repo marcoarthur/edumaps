@@ -105,3 +105,14 @@ export function rotulosClasses(limites, camada) {
   return [`até ${f(limites[0])}`, `${f(limites[0])} a ${f(limites[1])}`, `${f(limites[1])} a ${f(limites[2])}`,
     `${f(limites[2])} a ${f(limites[3])}`, `mais de ${f(limites[3])}`];
 }
+
+// #641 (QM-03 da P3): a etapa que os pontos do mapa guia mostram, por camada
+export const OFERTA_CAMADA = {
+  idade_0_4: "creche e pré-escola", idade_5_9: "anos iniciais", idade_10_14: "anos finais",
+  idade_15_19: "ensino médio", renda: "escolas privadas (todas as etapas)",
+};
+/** O raio do ponto pelas matrículas da etapa (área proporcional), de 3 a 10 px. */
+export function raioPonto(mat, max) {
+  if (!(Number(max) > 0)) return 4;
+  return 3 + 7 * Math.sqrt(Math.max(0, Number(mat)) / Number(max));
+}

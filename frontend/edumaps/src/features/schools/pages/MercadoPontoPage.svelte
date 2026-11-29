@@ -13,7 +13,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import MercadoPontoMap from "../components/mercado/MercadoPontoMap.svelte";
   import MercadoLeitura from "../components/mercado/MercadoLeitura.svelte";
-  import { raioTxt, CAMADAS, RAMPA, SEM_DADO, rotulosClasses } from "../utils/mercado.js";
+  import { raioTxt, CAMADAS, RAMPA, SEM_DADO, rotulosClasses, OFERTA_CAMADA } from "../utils/mercado.js";
 
   let municipioTexto = $state("");
   let caixa = $state(null);
@@ -111,6 +111,15 @@
       <span class="inline-flex items-center gap-1"><span class="inline-block w-4 h-3 rounded-sm" style={`background:${SEM_DADO}`}></span>sem dado</span>
       <span class="text-gray-500">(classes pelos setores visíveis; setores do Censo 2022)</span>
     </div>
+    {#if legenda.escolas != null}
+      <!-- #641 (QM-03 da P3): o que os pontos do mapa são -->
+      <div class="flex flex-wrap items-center gap-3 mt-1 text-xs text-gray-700" data-testid="legenda-oferta">
+        <span class="font-medium">Pontos: {legenda.escolas} {legenda.escolas === 1 ? "escola" : "escolas"} com {OFERTA_CAMADA[legenda.camada]} na área (tamanho pelas matrículas):</span>
+        {#if legenda.camada !== "renda"}<span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full" style="background:#2a78d6"></span>pública</span>{/if}
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full" style="background:#eb6834"></span>privada</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full" style="background:#1baf7a"></span>conveniada</span>
+      </div>
+    {/if}
   </section>
 
   {#if loading}
