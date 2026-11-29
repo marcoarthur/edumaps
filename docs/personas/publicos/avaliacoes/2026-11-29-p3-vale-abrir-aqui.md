@@ -61,3 +61,8 @@ cliques. O posicionamento da P3 no plano de negócios segue com o developer.
 Uma issue: QM-03 → #641.
 
 ## Andamento
+
+- 2026-11-29: #641 (PR #642) mergeado: QM-03 resolvido. O mapa guia mostra
+  as escolas da área que oferecem a etapa da camada, por rede e pelo
+  tamanho (Pindamonhangaba: 34 com creche e pré-escola; a leste, só
+  públicas).

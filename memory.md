@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fb) — sexta rodada da P3 (adotaria); #641 (PR #642); épico #368 fechado
+
+- Sexta avaliação da P3 (escolher o bairro no mapa): sobe para **adotaria**;
+  QM-03 → #641 (o mapa da cidade sem a oferta).
+- #641: `GET /api/mercado/escolas?bbox=&camada=` (≤ 2.000) e os pontos por
+  rede, com o tamanho pelas matrículas da etapa, no mapa guia.
+- Épico #368 fechado (as sete issues entregues), a pedido do developer.
+  Nota técnica 296. Backlog aberto restante: #295, #138 (dependem do LXC) e
+  #454 (dado externo).
+
 ## Sessão 2026-11-29 (fa) — #634 (PR #640), o mercado em volta de um ponto
 
 - Decisões do developer: município + clique (sem geocodificação externa);

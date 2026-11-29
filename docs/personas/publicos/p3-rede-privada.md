@@ -128,6 +128,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — o mercado em volta da escola](ciclos/2026-11-29-mercado-em-volta.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido; sem reavaliação). AN-10 (#429) resolvido.
 - [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade e ler o entorno (mantido). QM-01 e QM-02 resolvidos.
 - [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade e ler o entorno (mantido; sem reavaliação). O "vale abrir aqui?" resolvido.
+- [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p3--rede-privada-mantenedor): **adotaria** (sobe na sexta rodada). QM-03 resolvido.
 
 ## Pendências
 
@@ -146,7 +147,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   raios de 500 m, 1 km e 2 km. O ponto livre no mapa ("vale abrir aqui?"),
   #634, entregue (#640).
 - Escolher o bairro no mapa (2026-11-29, **adotaria**; era em piloto):
-  QM-03 (o mapa da cidade sem a oferta) → #641.
+  QM-03 (o mapa da cidade sem a oferta) → #641, entregue (#642).
 - O mercado em volta da unidade (2026-11-29, **adotaria, em piloto, para
   escolher a cidade e ler o entorno**): QM-01 (os concorrentes sem os
   índices) → #637, entregue (#639), e QM-02 (as próprias unidades como
