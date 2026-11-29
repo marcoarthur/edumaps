@@ -76,8 +76,8 @@ o mesmo número no quadro e no painel, ou a diferença explicada.
 
 ## Encaminhamento
 
-Duas issues, com a aprovação do developer: QG-09 (a folha por aluno
-estimada nos meses pela metade, usada na seleção) e QG-10 (o mesmo número
-no painel e na comparação). O detalhe da capital fica registrado aqui.
+Duas issues, com a aprovação do developer: QG-09 → #658 (a folha por
+aluno estimada nos meses pela metade, usada na seleção) e QG-10 → #659 (o
+mesmo número no painel e na comparação). O detalhe da capital fica registrado aqui.
 
 ## Andamento

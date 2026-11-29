@@ -191,7 +191,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   → #655, entregue (#656).
 - O papel de trabalho da seleção de MT (2026-11-29, **adotaria em piloto**,
   com condição): QG-09 (a seleção usa a folha declarada, abaixo da real nos
-  meses pela metade) e QG-10 (dois "folha por aluno" para a mesma rede).
+  meses pela metade) → #658 e QG-10 (dois "folha por aluno" para a mesma
+  rede) → #659.
 ## Entradas
 
 ### 2026-11-29 — O papel de trabalho da seleção de MT (décima primeira rodada)
