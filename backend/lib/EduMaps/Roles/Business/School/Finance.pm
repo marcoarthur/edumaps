@@ -799,7 +799,7 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, 
   my $pct   = sub ($v) { defined $v ? 0 + sprintf('%.1f', 100 * $v / $r->{receita}) : undef };
 
   my ($pago_est, @inc);
-  if ($mesmo && defined $pago && @$incompletos) {
+  if ($mesmo && defined $pago) {
     my %inc = map { $_ => 1 } @$incompletos;
     my $mes = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano);
       SELECT CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
@@ -810,8 +810,15 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, 
        WHERE cod_municipio::text = ? AND ano = ?
        GROUP BY 1
       SQL
+    # #658 (QG-09 da P5): o mês sem registro nenhum (até o último declarado)
+    # também entra como mês típico, como na comparação das redes
+    my %tem = map { ($_->{m} => 1) } grep { defined $_->{m} } @$mes;
+    my ($ult) = sort { $b <=> $a } keys %tem;
+    my @ausentes = grep { !$tem{$_} } 1 .. ($ult // 0);
+    $inc{$_} = 1 for @ausentes;
+    push @$mes, map { +{ m => $_, v => 0 } } @ausentes;
     my @tipicos = sort { $a <=> $b } map { $_->{v} } grep { defined $_->{m} && !$inc{ $_->{m} } && $_->{m} != 12 } @$mes;
-    if (@tipicos) {
+    if (@tipicos && %inc) {   # sem mês pela metade nem ausente, sem estimativa
       my $md = @tipicos % 2 ? $tipicos[$#tipicos / 2] : ($tipicos[@tipicos / 2 - 1] + $tipicos[@tipicos / 2]) / 2;
       @inc = sort { $a <=> $b } grep { $inc{$_} } map { $_->{m} } grep { defined $_->{m} } @$mes;
       $pago_est = $pago + List::Util::sum0(map { my $m = $_; my ($x) = grep { ($_->{m} // 0) == $m } @$mes; $md > $x->{v} ? $md - $x->{v} : 0 } @inc);

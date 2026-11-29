@@ -130,6 +130,24 @@ subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {
   is ${ $rb->{gasta_mais_entrega_menos}{anos_iniciais} }, 0, 'B: porte com menos de 5 redes, sem a marca';
 };
 
+subtest '#658: a folha estimada com os meses pela metade e os ausentes' => sub {
+  my $R = 'EduMaps::Model::Redes';
+  my %m = map { ($_ => 100) } 1 .. 11;
+  $m{12} = 200;          # dezembro com o 13º, fora do mês típico
+  $m{4} = 40;            # abril pela metade
+  delete $m{6};          # junho sem registro
+  my ($tot, $est) = $R->estimar_ano(\%m, [4]);
+  is [ $tot, $est ], [100 * 9 + 40 + 200 + 60 + 100, [4, 6]], 'abril sobe 60 e junho entra com 100 (o mês típico)';
+  my ($t2, $e2) = $R->estimar_ano({ 1 => 100, 2 => 100, 3 => 50 }, []);
+  is [ $t2, $e2 ], [250, []], 'ano em curso: os meses depois do último declarado não entram';
+  my ($t3) = $R->estimar_ano({ 1 => 100, 12 => 300 }, [1]);
+  is $t3, undef, 'sem mês típico (só dezembro completo), sem estimativa';
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->tx->res->json;
+  my ($a) = grep { $_->{codigo_ibge} eq $MUN{A} } @{ $j->{redes} };
+  is [ @$a{qw(folha_por_aluno folha_por_aluno_declarada folha_total_estimada)}, $a->{meses_estimados} ], [30, 30, 1500, []],
+     'A: um mês só, sem estimativa (a estimada é a declarada)';
+};
+
 subtest 'o filtro de porte' => sub {
   my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&porte=20_50mil")->status_is(200)->tx->res->json;
   my @nossas = grep { /^600(64[89]|650)/ } map { $_->{codigo_ibge} } @{ $j->{redes} };

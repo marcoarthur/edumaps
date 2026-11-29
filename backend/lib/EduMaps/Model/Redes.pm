@@ -4,6 +4,7 @@ use utf8;
 
 use EduMaps::BaseAnalise;
 use EduMaps::Porte;
+use List::Util ();
 
 # #648 (QG-04 da P5): comparar as redes municipais de uma UF, lado a lado.
 # Uma linha por rede municipal com folha do SIOPE no ano: a folha inteira
@@ -85,6 +86,26 @@ sub parcial ($class, $razoes, $cod6) {
 sub fundeb_nota ($class, $parte) {
   return undef unless defined $parte;
   return $parte > 100 ? 'acima_100' : $parte < 50 ? 'abaixo_50' : undef;
+}
+
+# #658 (QG-09 da P5): a folha do ano com os meses pela metade (e os que
+# faltam inteiros, até o último mês declarado) levados ao mês típico da
+# rede: a mediana dos meses completos, sem dezembro (o 13º). A regra da
+# parte do Fundeb (#618). Dezembro pela metade sobe só ao mês típico (sem o
+# 13º): a estimativa é conservadora. $mes: { mês => valor }; devolve
+# (total estimado, [meses estimados]) ou (undef, []) sem mês típico.
+sub estimar_ano ($class, $mes, $incompletos) {
+  my @m = grep { defined $mes->{$_} } 1 .. 12;
+  return (undef, []) unless @m;
+  my %est = map { ($_ => 1) } @$incompletos;
+  $est{$_} = 1 for grep { !defined $mes->{$_} } 1 .. $m[-1];   # ausentes até o último declarado
+  my @tipicos = map { $mes->{$_} } grep { !$est{$_} && $_ != 12 } @m;
+  my $md = _mediana(@tipicos);
+  my $total = 0; $total += $mes->{$_} for @m;
+  return ($total, []) unless %est;
+  return (undef, []) unless defined $md;
+  $total += List::Util::max(0, $md - ($mes->{$_} // 0)) for keys %est;
+  return ($total, [ sort { $a <=> $b } keys %est ]);
 }
 
 # #654: o quantil p (0 a 1) por interpolação linear, como no front.
@@ -175,6 +196,22 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     $carga{"$e->{cod_municipio}|$e->{ano}"} = substr($e->{baixado_em}, 0, 10);
   }
 
+  # #658: a folha de cada mês por rede (a total e a da parcela de 70%)
+  my %mes;
+  if (defined $ano) {
+    my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ano, [ map { substr($_, 0, 6) } keys %rede ]);
+      SELECT cod_municipio::text,
+             CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
+               WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
+               WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END AS m,
+             round(sum(salario_total))::float8, coalesce(sum(salario_fundeb_max), 0)::float8
+        FROM clean.remuneracao_municipal
+       WHERE ano = ? AND cod_municipio::text = ANY(?)
+       GROUP BY 1, 2
+      SQL
+    for (@$rows) { next unless defined $_->[1]; $mes{ $_->[0] }{total}{ $_->[1] } = $_->[2]; $mes{ $_->[0] }{f70}{ $_->[1] } = $_->[3] }
+  }
+
   my $razoes = defined $ano ? $class->razoes_uf($dbh, $uf, $ano) : { redes => {} };
   my (@linhas, %com_folha);
   for my $m (@$cob) {
@@ -190,6 +227,12 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     my @inc = map { $_->{mes} } @{ $y->{incompletos} // [] };
     my $comp = $s->{comparacao_ano_anterior};
     my $parte = $rec && $rec > 0 ? _num(100 * $f70 / $rec, 1) : undef;
+    # #658: a estimada (os meses pela metade e os ausentes no mês típico)
+    my ($tot_est, $est) = $class->estimar_ano($mes{$cod6}{total} // {}, \@inc);
+    my ($f70_est) = $class->estimar_ano($mes{$cod6}{f70} // {}, \@inc);
+    $tot_est //= $f->{total};
+    $f70_est //= $f70;
+    my $parte_est = $rec && $rec > 0 ? _num(100 * $f70_est / $rec, 1) : undef;
     push @linhas, {
       codigo_ibge    => $m->{codigo_ibge},
       municipio      => $m->{municipio},
@@ -201,10 +244,15 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       meses_incompletos => \@inc,
       folha_total    => _num($f->{total}),
       parte_secretaria => ($f->{total} ? _num(100 * $f->{secretaria} / $f->{total}, 1) : undef),
-      folha_por_aluno => ($r->{matriculas} ? _num($f->{total} / $r->{matriculas}) : undef),
+      # #658: folha_por_aluno é a estimada (medianas, quartis, marca, gráfico); a declarada ao lado
+      folha_total_estimada => _num($tot_est),
+      folha_por_aluno => ($r->{matriculas} ? _num($tot_est / $r->{matriculas}) : undef),
+      folha_por_aluno_declarada => ($r->{matriculas} ? _num($f->{total} / $r->{matriculas}) : undef),
+      meses_estimados => $est,
       fundeb_receita => _num($rec, 2),
-      fundeb_parte_70 => $parte,
-      fundeb_nota    => $class->fundeb_nota($parte),   # #650
+      fundeb_parte_70 => $parte_est,   # #658: a estimada
+      fundeb_parte_70_declarada => $parte,
+      fundeb_nota    => $class->fundeb_nota($parte_est),   # #650
       declaracao_parcial => $class->parcial($razoes, $cod6),   # #650
       magisterio     => $s->{pessoas},
       abaixo_piso    => $s->{abaixo_piso},

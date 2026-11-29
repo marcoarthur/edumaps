@@ -92,14 +92,23 @@ subtest '#618: mês pela metade, a parte estimada com um mês típico' => sub {
   $f->execute(2025, 'Março', 'ANA', 'xxx.ANA.611-xx', $SEC, 'SEC MUN', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 500, 450, 50);
   $f->execute(2025, 'Abril', 'ANA', 'xxx.ANA.611-xx', $SEC, 'SEC MUN', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 200, 150, 50);
   $f->execute(2025, 'Dezembro', 'ANA', 'xxx.ANA.611-xx', $SEC, 'SEC MUN', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 1000, 900, 100);
+  # #658: maio a novembro típicos (sem mês ausente no meio do ano)
+  $f->execute(2025, $_, 'ANA', 'xxx.ANA.611-xx', $SEC, 'SEC MUN', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 500, 450, 50)
+    for qw(Maio Junho Julho Agosto Setembro Outubro Novembro);
   my $x = $model->_folha_fundeb($dbh, $MUN, 2025, { fundeb_70 => 2400 }, undef, 5, [4]);
   is [ @$x{qw(meses_incompletos pago_70 pago_70_estimado parte_70 parte_70_estimada)} ],
      [[4], 2400, 2700, 200, 225], 'abril levado à mediana (450) dos meses completos sem dezembro';
   my $sem = $model->_folha_fundeb($dbh, $MUN, 2025, { fundeb_70 => 2400 }, undef, 5, []);
   is [ @$sem{qw(meses_incompletos pago_70_estimado parte_70_estimada)} ], [[], undef, undef], 'sem mês incompleto, sem estimativa';
+  # #658 (QG-09 da P5): o mês sem registro (junho) também entra como mês típico
+  $dbh->do(q{DELETE FROM clean.remuneracao_municipal WHERE cod_municipio::text = ? AND ano = 2025 AND mes = 'Junho'}, {}, $MUN);
+  my $aus = $model->_folha_fundeb($dbh, $MUN, 2025, { fundeb_70 => 2400 }, undef, 5, [4]);
+  is [ @$aus{qw(meses_incompletos pago_70_estimado)} ], [[4, 6], 3150], 'abril pela metade e junho ausente, os dois no mês típico';
+  my $so = $model->_folha_fundeb($dbh, $MUN, 2025, { fundeb_70 => 2400 }, undef, 5, []);
+  is [ @$so{qw(meses_incompletos pago_70_estimado)} ], [[6], 2850], 'só o ausente também tem estimativa';
   my $ref = $model->_folha_fundeb($dbh, $MUN, 2026, undef, undef, 1, [1]);
   is $ref->{parte_70_estimada}, undef, 'ano sem receita: sem estimativa';
-  $dbh->do(q{DELETE FROM clean.remuneracao_municipal WHERE cod_municipio::text = ? AND ano = 2025 AND mes IN ('Março', 'Abril', 'Dezembro')}, {}, $MUN);
+  $dbh->do(q{DELETE FROM clean.remuneracao_municipal WHERE cod_municipio::text = ? AND ano = 2025 AND mes IN ('Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro')}, {}, $MUN);
 };
 
 done_testing;
