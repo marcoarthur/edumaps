@@ -4,13 +4,14 @@
   // tem?". Cada ponto é uma rede municipal: a folha por aluno no eixo x, o
   // IDEB da rede na etapa no y, o tamanho pela matrícula. Ponto vazado: ano
   // com mês faltando ou pela metade (a folha por aluno fica abaixo da real).
-  import { brl, dec, int, idebDa, anoCompleto, raio, parcial, faixaCentral, foraDaFaixa, textoFaixa, posicionarNomes, ETAPAS } from "../utils/comparar.js";
+  import { brl, dec, int, idebDa, anoCompleto, raio, parcial, faixaCentral, foraDaFaixa, textoFaixa, posicionarNomes, marcada, ETAPAS } from "../utils/comparar.js";
 
   /** @type {{ redes: Array<object>, etapa?: string, ano?: number|null, edicao?: number|null, destaque?: string|null }} */
   let { redes = [], etapa = "anos_iniciais", ano = null, edicao = null, destaque = null } = $props();
 
   const COR = "#2a78d6";
   const COR_PARCIAL = "#898781";   // #650: declaração parcial provável
+  const COR_MARCA = "#eb6834";     // #654: gasta mais e entrega menos que as semelhantes
   const W = 640, H = 340, M = { t: 16, r: 24, b: 40, l: 44 };
   const pontos = $derived(redes.filter((r) => r.folha_por_aluno != null && idebDa(r, etapa) != null));
   const sem = $derived(redes.length - pontos.length);
@@ -32,11 +33,12 @@
   const temParcial = $derived(pontos.some(parcial));
   // #651 (QG-06 da P5): a faixa central e os nomes de quem fica bem fora dela
   const faixa = $derived(faixaCentral(pontos, etapa));
-  const comNome = $derived(pontos.filter((p) => rotular || parcial(p) || foraDaFaixa(p, faixa, etapa) || p.codigo_ibge === destaque));
+  const comNome = $derived(pontos.filter((p) => rotular || parcial(p) || marcada(p, etapa) || foraDaFaixa(p, faixa, etapa) || p.codigo_ibge === destaque));
+  const marcadas = $derived(pontos.filter((p) => marcada(p, etapa)));
   const realce = $derived(pontos.find((p) => p.codigo_ibge === destaque) ?? null);
   const nomes = $derived(posicionarNomes(comNome.map((p) => ({
     id: p.codigo_ibge, x: esc.X(p.folha_por_aluno), y: esc.Y(idebDa(p, etapa)), r: raio(p.matriculas, maxMat), texto: p.municipio,
-    prioridade: p.codigo_ibge === destaque ? 2 : parcial(p) ? 1 : 0,
+    prioridade: p.codigo_ibge === destaque ? 3 : marcada(p, etapa) ? 2 : parcial(p) ? 1 : 0,
   })), { x0: M.l, x1: W - 2, y0: 0, y1: H - M.b + 2 }));
 </script>
 
@@ -50,6 +52,9 @@
     <ul class="flex flex-wrap gap-4 text-xs text-gray-700 mb-2" data-testid="legenda-dispersao">
       <li class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full" style={`background:${COR}`}></span>Ano completo</li>
       <li class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full border-2 bg-white" style={`border-color:${COR}`}></span>Mês faltando ou pela metade (folha por aluno abaixo da real)</li>
+      {#if marcadas.length}
+        <li class="inline-flex items-center gap-1" data-testid="legenda-marcada"><span class="inline-block w-3 h-3 rounded-full border-2 bg-white" style={`border-color:${COR_MARCA}`}></span>Gasta mais e entrega menos que as semelhantes</li>
+      {/if}
       {#if realce}
         <li class="inline-flex items-center gap-1" data-testid="legenda-destaque"><span class="inline-block w-3 h-3 rounded-full border-2 border-gray-900"></span>{realce.municipio}</li>
       {/if}
@@ -106,6 +111,11 @@
             font-size="10" fill="#3d3c39" stroke="#fcfcfb" stroke-width="3" paint-order="stroke" stroke-linejoin="round"
             pointer-events="none" data-testid="nome-ponto"
             font-weight={p.codigo_ibge === destaque ? "700" : "400"}>{p.municipio}</text>
+        {/each}
+        {#each marcadas as m (m.codigo_ibge)}
+          <!-- #654: gasta mais e entrega menos que as semelhantes -->
+          <circle cx={esc.X(m.folha_por_aluno)} cy={esc.Y(idebDa(m, etapa))} r={raio(m.matriculas, maxMat) + 3}
+            fill="none" stroke={COR_MARCA} stroke-width="2.5" pointer-events="none" data-testid="ponto-marcado" />
         {/each}
         {#if realce}
           <!-- #651: a rede destacada pelo endereço, por cima -->

@@ -117,6 +117,25 @@ describe("CompararRedesPage (#648)", () => {
     expect(window.location.search).toBe("?uf=MT&ano=2025");
   });
 
+  it("#654: o quadro de quem gasta mais e entrega menos, o filtro e a etapa", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    const d = { ...DADOS, criterio_gasta: { min_redes: 5, portes: {} },
+      redes: DADOS.redes.map((r) => r.codigo_ibge === "5107909"
+        ? { ...r, vs_mediana_porte: 12.5, ideb_vs_mediana_porte: { anos_iniciais: -0.8, anos_finais: null },
+            gasta_mais_entrega_menos: { anos_iniciais: true, anos_finais: false } }
+        : { ...r, gasta_mais_entrega_menos: { anos_iniciais: false, anos_finais: false } }) };
+    mocks.getCompararRedes.mockResolvedValue(d);
+    render(CompararRedesPage);
+    const lista = await screen.findByTestId("lista-gasta");
+    expect(lista).toHaveTextContent("Sinop (100 a 500 mil hab.): folha por aluno R$ 8.204 (+12,5% da mediana do porte), IDEB 6,2 (−0,8 da mediana do porte)");
+    expect(screen.getByTestId("criterio-gasta")).toHaveTextContent("acima do 3º quartil das redes do mesmo porte na UF e IDEB dos anos iniciais abaixo do 1º quartil");
+    expect(screen.getAllByTestId("ponto-marcado")).toHaveLength(1);
+    await fireEvent.click(screen.getByTestId("so-marcadas"));
+    expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Sinop"]);
+    await fireEvent.change(screen.getByTestId("filtro-etapa"), { target: { value: "anos_finais" } });
+    expect(await screen.findByTestId("nenhuma-gasta")).toHaveTextContent("Nenhuma rede cumpre o critério nos anos finais.");
+  });
+
   it("sem rede com folha no recorte, diz", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=AC");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, uf: "AC", redes: [], sem_folha: [], cobertura: { ...DADOS.cobertura, com_folha: 0 } });

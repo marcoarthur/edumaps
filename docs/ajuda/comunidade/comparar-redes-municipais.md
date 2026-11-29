@@ -43,11 +43,18 @@ redes parecidas.
      a coluna **vs. mediana do porte**; o nome do município abre a folha e o
      Fundeb da rede. A caixa **Buscar município** filtra a tabela pelo nome;
    - a lista das redes **sem a folha na base**.
-4. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
+4. **Gastam mais e entregam menos que as semelhantes:** um quadro acima da
+   tabela lista as redes com a folha por aluno acima do 3º quartil das redes
+   do mesmo porte na UF e o IDEB (da etapa escolhida) abaixo do 1º quartil
+   delas, só em porte com 5 redes ou mais. No gráfico elas têm um anel
+   laranja e o nome; "Mostrar só essas redes na tabela" filtra a tabela.
+   **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
+   com os avisos, a marca e as fontes.
+5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
    município, a página abre com a rede **destacada**: anel escuro e nome no
    gráfico, a linha marcada na tabela e uma frase com a folha por aluno contra
    a mediana do porte. "tirar o destaque" volta à UF sem marca.
-5. **Como saber que deu certo:** o endereço guarda a UF, o ano, o porte, a
+6. **Como saber que deu certo:** o endereço guarda a UF, o ano, o porte, a
    etapa e a rede destacada; o link compartilhado abre o mesmo recorte.
 
 ## Entendendo os números
@@ -75,6 +82,11 @@ redes parecidas.
   (−) da mediana das redes do mesmo porte da UF com folha no ano, sem as de
   declaração parcial provável. A mediana é sempre da UF inteira, com ou sem o
   filtro de porte; passe o mouse para ver a mediana e quantas redes.
+- **IDEB vs. mediana do porte:** o IDEB da rede na etapa escolhida menos a
+  mediana das redes do mesmo porte da UF (sem as de declaração parcial).
+  "Gasta mais e entrega menos" é um ponto de partida para olhar a rede, não
+  uma conclusão: a parte de educação infantil, o nível socioeconômico dos
+  alunos e a declaração ao SIOPE pesam, e associação não é causa.
 - **Declaração parcial provável:** a rede tem poucos profissionais do
   magistério na folha para o tamanho dela: mais de 2,5 vezes a mediana de
   alunos por profissional das redes da UF (com menos de 10 redes com folha

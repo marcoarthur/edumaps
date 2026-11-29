@@ -11,7 +11,11 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "../utils/comparar.js";
+  import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
+  import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
+  import { fontesDaTela } from "@/features/fontes/utils.js";
+  import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { tick } from "svelte";
 
   let uf = $state("");
@@ -25,9 +29,24 @@
   let sentido = $state("desc");
   let busca = $state("");          // #651: filtra a tabela pelo nome
   let destaque = $state(null);     // #651: a rede destacada (código IBGE), no endereço
+  let soMarcadas = $state(false);  // #654: só as que gastam mais e entregam menos
 
-  const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido)
-    .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim()))));
+  const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido, etapa)
+    .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim())))
+    .filter((r) => !soMarcadas || !temMarcadas || marcada(r, etapa)));
+  // #654 (QG-07 da P5): gasta mais e entrega menos que as semelhantes, na etapa
+  // (sem nenhuma marcada na etapa, o filtro "só essas" não esvazia a tabela)
+  const temMarcadas = $derived((dados?.redes ?? []).some((r) => marcada(r, etapa)));
+  const marcadas = $derived(ordenar((dados?.redes ?? []).filter((r) => marcada(r, etapa)), "vs_mediana_porte", "desc"));
+  const rotEtapa = $derived(ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa);
+
+  // #654: a tabela como está na tela, com as fontes do rodapé
+  async function exportar() {
+    let fontes = null;
+    try { fontes = fontesDaTela(await getFontes(), "financeiro"); } catch { fontes = null; }
+    const t = comFontes(tabelaComparacao(dados, linhas, etapa), fontes);
+    baixarCsv(nomeCsvComparacao(dados, porte || null), csv(t.cabecalho, t.linhas));
+  }
   const realce = $derived((dados?.redes ?? []).find((r) => r.codigo_ibge === destaque) ?? null);
   const frase = $derived(resumo(dados));
   const cob = $derived(dados?.cobertura ?? null);
@@ -37,6 +56,7 @@
     { id: "matriculas", label: "Matrículas", num: true },
     { id: "folha_por_aluno", label: "Folha por aluno", num: true },
     { id: "vs_mediana_porte", label: "vs. mediana do porte", num: true },   // #651
+    { id: "ideb_vs_porte", label: "IDEB vs. mediana do porte", num: true },   // #654 (na etapa escolhida)
     { id: "fundeb_parte_70", label: "Fundeb na folha (70%)", num: true },
     { id: "abaixo_piso", label: "Abaixo do piso (% do magistério)", num: true },   // #655
     { id: "anos_iniciais", label: "IDEB anos iniciais", num: true },
@@ -146,12 +166,38 @@
     {/if}
     {#if frase}<p class="text-sm text-gray-800" data-testid="resumo">{frase}</p>{/if}
 
-    {#if linhas.length}
+    {#if (dados.redes ?? []).length}
       <RedesDispersao redes={dados.redes} {etapa} ano={dados.ano} edicao={dados.ideb_edicao?.[etapa] ?? null} {destaque} />
+
+      <!-- #654 (QG-07 da P5): gasta mais e entrega menos que as semelhantes -->
+      <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="quadro-gasta">
+        <h2 class="text-base font-bold text-gray-900 mb-1">Gastam mais e entregam menos que as semelhantes ({rotEtapa})</h2>
+        <p class="text-xs text-gray-600 mb-2" data-testid="criterio-gasta">{textoCriterioGasta(etapa, dados.criterio_gasta?.min_redes ?? 5)}</p>
+        {#if marcadas.length}
+          <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
+            {#each marcadas as m (m.codigo_ibge)}
+              <li>
+                <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${m.codigo_ibge}&ano=${dados.ano}`}>{m.municipio}</a>
+                <span class="text-gray-500">({rotuloPorte(m.porte)})</span>:
+                folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)} da mediana do porte),
+                IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+              </li>
+            {/each}
+          </ul>
+          <label class="inline-flex items-center gap-2 mt-3 text-sm text-gray-700">
+            <input type="checkbox" bind:checked={soMarcadas} data-testid="so-marcadas" /> Mostrar só essas redes na tabela
+          </label>
+        {:else}
+          <p class="text-sm text-gray-700" data-testid="nenhuma-gasta">Nenhuma rede{porte ? " deste porte" : ""} cumpre o critério nos {rotEtapa}.</p>
+        {/if}
+      </section>
 
       <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 overflow-x-auto">
         <div class="flex flex-wrap items-end justify-between gap-3 mb-2">
           <h2 class="text-base font-bold text-gray-900">As redes, uma por linha</h2>
+          <!-- #654: a tabela como está na tela -->
+          <button type="button" onclick={exportar} data-testid="baixar-csv"
+            class="px-3 py-1.5 text-sm rounded-md bg-blue-700 text-white hover:bg-blue-800">Baixar CSV</button>
           <!-- #651: buscar um município -->
           <label class="text-xs text-gray-600 flex flex-col gap-1">Buscar município
             <input type="search" bind:value={busca} placeholder="ex.: Poconé" data-testid="busca-rede"
@@ -189,6 +235,7 @@
                 <td class="text-right">{int(r.matriculas)}</td>
                 <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}</td>
                 <td class="text-right" title={r.mediana_porte ? `Mediana de ${brl(r.mediana_porte)} entre ${r.redes_porte} redes do porte` : ""}>{vsMediana(r.vs_mediana_porte)}</td>
+                <td class="text-right" title={`IDEB dos ${rotEtapa} contra a mediana das redes do porte`}>{vsIdeb(r.ideb_vs_mediana_porte?.[etapa])}{#if marcada(r, etapa)}<span class="ml-1 text-[#b84c1f]" title="Gasta mais e entrega menos que as semelhantes">●</span>{/if}</td>
                 <td class="text-right">{pct(r.fundeb_parte_70)}</td>
                 <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_iniciais"))}</td>
@@ -196,11 +243,16 @@
                 <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
               </tr>
             {/each}
+            {#if !linhas.length}
+              <tr><td colspan="9" class="py-3 text-sm text-gray-600" data-testid="tabela-vazia">Nenhuma rede com esta busca.</td></tr>
+            {/if}
           </tbody>
         </table>
         <div class="text-xs text-gray-500 mt-3 space-y-1" data-testid="notas-tabela">
           <p><strong>Folha por aluno</strong>: a folha inteira declarada ao SIOPE no ano (escolas, Secretaria e apoio) dividida pelas
             matrículas da rede municipal no Censo {dados.ano_censo ?? ""}. É a conta do município, não o custo de uma vaga: rede com mais creche custa mais por aluno.</p>
+          <p data-testid="nota-ideb-vs"><strong>IDEB vs. mediana do porte</strong>: o IDEB da rede na etapa escolhida menos a mediana das redes do mesmo porte de {dados.uf}
+            (sem as de declaração parcial provável). ● marca a rede que gasta mais e entrega menos que as semelhantes. O CSV leva a tabela como está na tela (filtros, busca e ordem).</p>
           <p data-testid="nota-vs-mediana"><strong>vs. mediana do porte</strong>: a folha por aluno da rede acima (+) ou abaixo (−) da mediana das redes
             do mesmo porte de {dados.uf} com folha no ano, sem as de declaração parcial provável. A mediana é da UF inteira, com ou sem o filtro de porte.</p>
           <p><strong>Fundeb na folha</strong>: a parte da receita do Fundeb do ano (DCA, com a complementação da União) paga na remuneração pela parcela de 70%,
