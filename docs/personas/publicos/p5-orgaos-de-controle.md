@@ -126,6 +126,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-28 — o custo do reforço e a folha contra o IDEB](ciclos/2026-11-28-reforco-e-ideb.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Impacto médio.
 - [2026-11-28 — o IDEB da escola contra o das parecidas](ciclos/2026-11-28-ideb-da-escola.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Impacto pequeno.
 - [2026-11-29 — o mercado em volta da escola](ciclos/2026-11-29-mercado-em-volta.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Impacto pequeno.
+- [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Sem impacto relevante.
 
 ## Pendências
 

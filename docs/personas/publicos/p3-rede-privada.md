@@ -126,6 +126,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-28 — o custo do reforço e a folha contra o IDEB](ciclos/2026-11-28-reforco-e-ideb.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido). Sem impacto relevante.
 - [2026-11-28 — o IDEB da escola contra o das parecidas](ciclos/2026-11-28-ideb-da-escola.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido). Sem impacto relevante.
 - [2026-11-29 — o mercado em volta da escola](ciclos/2026-11-29-mercado-em-volta.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade (mantido; sem reavaliação). AN-10 (#429) resolvido.
+- [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p3--rede-privada-mantenedor): adotaria em piloto para escolher a cidade e ler o entorno (mantido). QM-01 e QM-02 resolvidos.
 
 ## Pendências
 
@@ -145,7 +146,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   no mapa ("vale abrir aqui?") é a #634.
 - O mercado em volta da unidade (2026-11-29, **adotaria, em piloto, para
   escolher a cidade e ler o entorno**): QM-01 (os concorrentes sem os
-  índices) → #637 e QM-02 (as próprias unidades como concorrentes) → #636.
+  índices) → #637, entregue (#639), e QM-02 (as próprias unidades como
+  concorrentes) → #636, entregue (#638).
 - Salário da rede municipal (2026-11-24, **adotaria, em piloto**): QI-01
   (município só com a Secretaria sem salário) e QI-02 (a conversão por 40
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).

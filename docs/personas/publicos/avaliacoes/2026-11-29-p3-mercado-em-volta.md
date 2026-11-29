@@ -72,3 +72,9 @@ Duas issues: QM-02 → #636 (pequena, corrige uma leitura errada da tela) e
 QM-01 → #637 (os índices na lista).
 
 ## Andamento
+
+- 2026-11-29: #636 (PR #638) e #637 (PR #639) mergeados: QM-02 e QM-01
+  resolvidos. As unidades da mesma mantenedora (pelo CNPJ declarado ao
+  Censo) ficam à parte; a lista dos concorrentes tem a vista "Índices do
+  EduMaps", com a escola numa linha de referência e ▲/▼/=, e a coluna
+  "outras modalidades". Falta o ponto livre no mapa (#634).

@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (ez) — quinta rodada da P3; #636 (PR #638) e #637 (PR #639)
+
+- Quinta avaliação da P3 (o mercado em volta da unidade): veredito sobe para
+  "adotaria, em piloto, para escolher a cidade e ler o entorno"; QM-02 →
+  #636, QM-01 → #637.
+- #636: `mesma_mantenedora` pelo `nu_cnpj_mantenedora` do Censo (CNPJ fora
+  da resposta), lista e marcador vazado. #637: `indices` (seis, da
+  `mv_escolas_scores`), `indices_escola`, `indices_versao`, `outras`; vista
+  "Índices do EduMaps" com linha de referência e ▲/▼/=.
+- PR #639 empilhado sobre o #638; retarget e merge na ordem. A extensão do
+  Chrome desconectou: conferência visual do #639 com o developer.
+  Nota técnica 294.
+
 ## Sessão 2026-11-29 (ey) — #429 (PR #635), o mercado em volta da escola
 
 - Decisões do developer (2026-11-28), as recomendadas: pública; raios 500 m,
