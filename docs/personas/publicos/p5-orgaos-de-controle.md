@@ -158,8 +158,29 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   adotaria**, registro; mais perto): QG-01 (a parte do Fundeb ignora os
   meses pela metade) e QG-02 (a folha por aluno entre as escolas, pela
   necessidade, sem resposta na tela) → #618, entregue (#620), e #619, entregue (#621).
+- As creches conveniadas de Cuiabá (2026-11-29, **não adotaria**, registro;
+  mais perto): QG-03 (a lista das conveniadas com a prefeitura) → #643.
 
 ## Entradas
+
+### 2026-11-29 — As creches conveniadas de Cuiabá (sétima rodada, só registro)
+
+**Material:** a comparação de redes de Cuiabá, o painel da rede pelo
+município (2025), o mercado em volta de um ponto e a base de análise.
+Consolidação em [`avaliacoes/2026-11-29-p5-conveniadas.md`](avaliacoes/2026-11-29-p5-conveniadas.md).
+
+**O que tentou:** auditar as creches conveniadas: quais, onde, quanto cada
+uma atende e se ficam onde faltam vagas públicas.
+
+**O que funciona para ele:** a folha da rede e o Fundeb com as ressalvas; a
+folha por aluno pela necessidade; o total das conveniadas, com o aviso.
+
+**Barreiras:**
+- QG-03 (atrapalha): a tela diz quantas matrículas há nas conveniadas, mas
+  não lista quais são nem onde ficam (20 com a prefeitura, 17 com educação
+  infantil, 6 sem coordenada; a tela diz 21).
+
+**Veredito:** **não adotaria** (registro; mantido, mais perto).
 
 ### 2026-11-27 — O painel da rede de Cuiabá no conselho do Fundeb (sexta rodada, só registro)
 
