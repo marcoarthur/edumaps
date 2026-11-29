@@ -16,6 +16,10 @@
   maio a novembro no cenário.
 - MT 2025: quadro com Poconé e Porto Alegre do Norte; sai São José do Xingu.
 - Pendente: #659 (QG-10, o mesmo número no painel). Nota técnica 304.
+- CI do main vermelho depois do #660: `finance_rede.t` usava 6006129 como
+  "sem folha", com o mesmo cod6 (600612) de `finance_por_aluno.t`; com -j4,
+  ganhava folha. PR #661 (merge `652f142`) troca para 6006909. Regra: o
+  código de 6 dígitos de teste também tem de ser único por arquivo.
 
 ## Sessão 2026-11-29 (fl) — #654 (PR #657), quem gasta mais e entrega menos
 
