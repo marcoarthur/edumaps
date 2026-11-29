@@ -107,7 +107,12 @@ export function textoPisoRede(s, ano) {
   if (!s || s.abaixo_piso == null || s.piso == null) return "";
   const n = Number(s.abaixo_piso);
   const sec = Number(s.abaixo_piso_so_secretaria) || 0;
-  const pessoas = `${n.toLocaleString("pt-BR")} ${n === 1 ? "profissional" : "profissionais"} do magistério`;
+  // #655 (QG-08 da P5): a parte, sobre a mesma base da contagem
+  const base = Number(s.piso_base) || 0;
+  const parte = base && s.abaixo_piso_pct != null
+    ? ` (${Number(s.abaixo_piso_pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% dos ${base.toLocaleString("pt-BR")} que receberam 3 meses ou mais)`
+    : "";
+  const pessoas = `${n.toLocaleString("pt-BR")} ${n === 1 ? "profissional" : "profissionais"} do magistério${parte}`;
   const daSec = sec ? `, ${sec.toLocaleString("pt-BR")} ${sec === 1 ? "dele" : "deles"} só no total da Secretaria` : "";
   return `Abaixo do piso${ano ? ` de ${ano}` : ""} (${brl2(s.piso)} por 40 horas) no mês típico, entre quem recebeu 3 meses ou mais: ${pessoas}${daSec}. `
     + textoPisoPerfil(s)

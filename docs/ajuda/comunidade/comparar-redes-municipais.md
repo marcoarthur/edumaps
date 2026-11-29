@@ -60,8 +60,11 @@ redes parecidas.
   SICONFI, com a complementação da União) paga na remuneração pela parcela de
   70%, como o município declara ao SIOPE. Não é a verificação legal do
   mínimo.
-- **Abaixo do piso:** profissionais do magistério com o salário base para 40
-  horas abaixo do piso no mês típico. Não é a verificação legal do piso.
+- **Abaixo do piso:** a parte dos profissionais do magistério que receberam
+  3 meses ou mais no ano com o salário base para 40 horas abaixo do piso no
+  mês típico, com o número ao lado ("87% · 20 de 23"). A coluna ordena pela
+  parte: a rede pequena com quase todos abaixo do piso vem antes da grande
+  com poucos. Não é a verificação legal do piso.
 - **IDEB:** a média das escolas municipais com nota na edição mais recente da
   etapa.
 - **Avisos:** "x de 12 meses por escola" e "pela metade" dizem que a folha do

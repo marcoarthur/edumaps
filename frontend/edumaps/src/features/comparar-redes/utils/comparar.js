@@ -65,7 +65,7 @@ const VALOR = {
   matriculas: (r) => r.matriculas,
   folha_por_aluno: (r) => r.folha_por_aluno,
   fundeb_parte_70: (r) => r.fundeb_parte_70,
-  abaixo_piso: (r) => r.abaixo_piso,
+  abaixo_piso: (r) => r.abaixo_piso_pct,   // #655: ordena pela proporção
   anos_iniciais: (r) => idebDa(r, "anos_iniciais"),
   anos_finais: (r) => idebDa(r, "anos_finais"),
   meses: (r) => r.meses,
@@ -121,6 +121,12 @@ export function resumo(dados) {
 export function raio(matriculas, max) {
   if (!matriculas || !max) return 4;
   return 4 + 10 * Math.sqrt(matriculas / max);
+}
+
+/** #655 (QG-08 da P5): a proporção abaixo do piso com o número ("87% · 20 de 23"). */
+export function textoPiso(r) {
+  if (r?.abaixo_piso_pct == null) return r?.abaixo_piso == null ? "—" : int(r.abaixo_piso);
+  return `${pct(r.abaixo_piso_pct)} · ${int(r.abaixo_piso)} de ${int(r.piso_base)}`;
 }
 
 /** #651: a diferença para a mediana do porte, com sinal ("+73,3%", "−2,3%", "0%"). */
