@@ -1,4 +1,5 @@
 package EduMaps::Controller::School;
+use EduMaps::Model::Mercado ();   # #634: as camadas
 use Mojo::Base 'EduMaps::Controller::Base', -signatures;
 
 has default_distance => 10;
@@ -123,6 +124,46 @@ sub mercado($self) {
   my $r = $self->instantiate_model(model => 'Mercado')->em_volta($self->param('cod_inep'), 0 + $raio);
   return $self->render(json => { error => 'Escola não encontrada no Censo Escolar' }, status => 404)
     if ($r->{erro} // '') eq 'escola_inexistente';
+  $self->render(json => $r);
+}
+
+# #634: o mercado em volta de um ponto livre (lat, lon em graus, no Brasil).
+sub mercado_ponto($self) {
+  my ($lat, $lon, $raio) = map { $self->param($_) } qw(lat lon raio);
+  $raio //= 1000;
+  my $num = qr/^-?\d{1,3}(?:\.\d+)?$/;
+  return $self->render(json => { error => 'Parâmetros lat e lon (graus) obrigatórios; raio deve ser 500, 1000 ou 2000' }, status => 400)
+    unless defined $lat && defined $lon && $lat =~ $num && $lon =~ $num && $raio =~ /^(500|1000|2000)$/
+      && abs($lat) <= 90 && abs($lon) <= 180;
+  my $r = $self->instantiate_model(model => 'Mercado')->em_volta_ponto(0 + $lat, 0 + $lon, 0 + $raio);
+  return $self->render(json => { error => 'O ponto não cai em nenhum município do Brasil' }, status => 404)
+    if ($r->{erro} // '') eq 'fora_do_brasil';
+  $self->render(json => $r);
+}
+
+# #634: o município escolhido no mapa: o nome e a caixa, para enquadrar o mapa.
+sub mercado_municipio($self) {
+  my $m = $self->app->schema->storage->dbh->selectrow_hashref(q{
+    SELECT codigo_ibge, nome_municipio AS nome, sigla_uf AS uf,
+           ST_XMin(geometry)::float AS oeste, ST_YMin(geometry)::float AS sul,
+           ST_XMax(geometry)::float AS leste, ST_YMax(geometry)::float AS norte
+      FROM clean.malha_municipio WHERE codigo_ibge = ? AND geometry IS NOT NULL}, undef, $self->param('codigo_ibge'));
+  return $self->render(json => { error => 'Município sem malha' }, status => 404) unless $m;
+  $self->render(json => { codigo_ibge => $m->{codigo_ibge}, nome => $m->{nome}, uf => $m->{uf},
+    bbox => [ @$m{qw(oeste sul leste norte)} ] });
+}
+
+# #634: a camada guia, os setores do Censo 2022 numa caixa (bbox=oeste,sul,leste,norte).
+sub mercado_setores($self) {
+  my $camada = $self->param('camada') // 'idade_0_4';
+  my @b = split /,/, ($self->param('bbox') // '');
+  return $self->render(json => { error => 'bbox=oeste,sul,leste,norte (graus) e camada válida obrigatórios' }, status => 400)
+    unless @b == 4 && !(grep { !/^-?\d{1,3}(?:\.\d+)?$/ } @b) && $b[0] < $b[2] && $b[1] < $b[3]
+      && $EduMaps::Model::Mercado::CAMADAS{$camada};
+  my $r = $self->instantiate_model(model => 'Mercado')->setores_na_caixa(@b, $camada);
+  return $self->render(json => { error => 'Área grande demais: aproxime o mapa', setores => $r->{setores}, maximo => $r->{maximo} }, status => 400)
+    if ($r->{erro} // '') eq 'caixa_grande';
+  $self->res->headers->cache_control('public, max-age=3600');
   $self->render(json => $r);
 }
 
