@@ -135,6 +135,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
+- [2026-11-29 — comparar as redes municipais](ciclos/2026-11-29-comparar-redes.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 
 ## Pendências
 

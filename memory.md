@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fg) — #648 (PR #649), comparar as redes municipais da UF
+
+- PR #649 mergeado (merge `8caaae4`), fecha #648 (QG-04 da P5).
+- `GET /api/redes/comparar?uf=&ano=&porte=` (`EduMaps::Model::Redes`,
+  pública) e a página `/municipio/comparar-redes?uf=&ano=&porte=&etapa=`.
+- Decisões do developer: página própria com atalhos; folha inteira ÷
+  matrículas da rede municipal; UF com filtro de porte.
+- MT 2025: 9 de 142 redes com folha; só Sorriso e Tangará da Serra com o ano
+  completo. Nota técnica 299; ciclo `2026-11-29-comparar-redes.md`.
+- Fixture: `clean.siconfi_receita` tem FK para `clean.malha_municipio`
+  (o teste insere o município na malha).
+- LXC: item novo no roteiro (sem change nova).
+
 ## Sessão 2026-11-29 (ff) — carga da folha de MT e oitava rodada da P5 (comparar redes)
 
 - A pedido do developer, oito jobs `query_siope` (2025) disparados à mão

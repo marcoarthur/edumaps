@@ -142,6 +142,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). Sem impacto relevante.
 - [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p5--órgãos-de-controle-e-conselhos): não adotaria (registro; mantido). QG-03 resolvido.
 - [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p5--órgãos-de-controle-e-conselhos): não adotaria (mantido; posicionamento decidido, passa a orientar produto). Impacto médio.
+- [2026-11-29 — comparar as redes municipais](ciclos/2026-11-29-comparar-redes.md#p5--órgãos-de-controle-e-conselhos): não adotaria (mantido; orienta produto). QG-04 resolvido.
 
 ## Pendências
 
@@ -174,7 +175,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - As creches conveniadas de Cuiabá (2026-11-29, **não adotaria**, registro;
   mais perto): QG-03 (a lista das conveniadas com a prefeitura) → #643, entregue (#644).
 - Comparar as redes de MT (2026-11-29, **não adotaria**, orientando produto;
-  mais perto): QG-04 (o painel de comparação entre redes municipais) → #648.
+  mais perto): QG-04 (o painel de comparação entre redes municipais) → #648, entregue (#649).
 
 ## Entradas
 

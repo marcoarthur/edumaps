@@ -76,3 +76,5 @@ compara municípios. O QG-04 é o primeiro passo dessa linha.
 Uma issue: QG-04 → #648 (o painel de comparação entre redes municipais).
 
 ## Andamento
+
+- QG-04 → #648, entregue (#649, 2026-11-29): `/municipio/comparar-redes`, as redes municipais da UF lado a lado (folha por aluno, Fundeb na folha, abaixo do piso, IDEB), com filtro de porte, avisos e cobertura.
