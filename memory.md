@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fd) — avaliação da P6 (onde faltam creches) e o posicionamento da P5
+
+- Avaliação da P6 (Pindamonhangaba, onde faltam creches): adotaria
+  (mantido); QV-03 → #645 (as crianças longe de uma creche, ~3.239 de
+  10.207 a mais de 1 km, sem número na tela) e QV-04 → #646 (o link do mapa
+  da cidade sem o município).
+- **Posicionamento da P5 decidido pelo developer: ambos, com separação de
+  produto.** Dados públicos neutros e iguais para todos; CACS-Fundeb na
+  oferta do município; TCE/TCU/MP como linha institucional separada, depois
+  do piloto da P2. A P5 deixa de ser "só registro" e passa a orientar
+  produto (para essa linha). Registrado na persona P5 e no README das
+  personas; o plano de negócios (fora do repositório) não foi editado.
+
 ## Sessão 2026-11-29 (fc) — sétima rodada da P5; #643 (PR #644), as conveniadas
 
 - Sétima avaliação da P5 (as creches conveniadas de Cuiabá): não adotaria

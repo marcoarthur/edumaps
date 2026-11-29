@@ -21,9 +21,20 @@
   ranking, fontes de dados.
 - **O que valoriza:** rastro da fonte, comparabilidade, dado que não pode ser
   maquiado por quem é fiscalizado.
-- **Ressalva do plano de negócios:** vender ao fiscal, ao fiscalizado ou aos
-  dois é uma **decisão de posicionamento ainda não tomada**. Esta persona não
-  orienta produto até essa decisão.
+- **Posicionamento (decisão do developer, 2026-11-29): ambos, com separação
+  de produto.** Era a ressalva do plano de negócios ("vender ao fiscal, ao
+  fiscalizado ou aos dois"). A decisão:
+  - **os dados públicos ficam neutros e iguais para todos** (folha, Fundeb,
+    conveniadas, mercado em volta, comparações): o auditor e o secretário
+    veem a mesma tela, sem versão "para tribunal";
+  - **o CACS-Fundeb entra na oferta do município**: a secretaria mostra o
+    painel da rede ao conselho (a pergunta do conselho é a do secretário que
+    presta contas, como nas rodadas da P2);
+  - **TCE, TCU e Ministério Público são uma linha institucional separada**
+    (comparação entre municípios, trilha de evidências, exportação para
+    auditoria), prospectada só depois do piloto da P2;
+  - **a P5 passa a orientar produto**: as rodadas deixam de ser "só
+    registro", e o veredito vale para essa linha institucional.
 
 ## Progresso por ciclo
 

@@ -25,7 +25,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | Secretário municipal de educação | [`p2-secretaria-municipal.md`](p2-secretaria-municipal.md) | P2 | 🎯 alvo principal: maior ticket e recorrência |
 | Mantenedor de rede privada | [`p3-rede-privada.md`](p3-rede-privada.md) | P3 | 🥇 entrada: ciclo curto, financia o B2G |
 | Pesquisadora em políticas educacionais | [`p4-academia.md`](p4-academia.md) | P4 | 🥈 imediata: validação metodológica |
-| Auditor de controle externo / conselheiro | [`p5-orgaos-de-controle.md`](p5-orgaos-de-controle.md) | P5 | ⏳ estratégico, depende de decisão de posicionamento |
+| Auditor de controle externo / conselheiro | [`p5-orgaos-de-controle.md`](p5-orgaos-de-controle.md) | P5 | ⏳ estratégico; posicionamento decidido em 2026-11-29: ambos, com separação de produto (CACS na oferta do município; TCE/TCU/MP como linha institucional, depois do piloto da P2) |
 | Analista de ONG ou jornalista de dados | [`p6-terceiro-setor.md`](p6-terceiro-setor.md) | P6 | 🥉 visibilidade |
 
 ## Protocolo de avaliação de uma funcionalidade
@@ -87,7 +87,8 @@ Motivos de "não se aplica" para os planos de gestão:
 - **P4 (academia):** o plano é dado interno da escola, sem agregação nem
   exportação para pesquisa, e não é público.
 - **P5 (órgãos de controle):** recebe o relatório **do município**, não usa a
-  ferramenta. Avaliar como produto para o fiscal depende da decisão de
-  posicionamento que o plano de negócios pede (P5, "Ressalva honesta").
+  ferramenta. Com o posicionamento decidido (2026-11-29: ambos, com
+  separação de produto), o CACS vê o relatório pela secretaria, e a linha
+  institucional para tribunais não inclui os planos internos da escola.
 - **P6 (terceiro setor):** o plano não é público, e o perfil usa dado aberto
   e citável.
