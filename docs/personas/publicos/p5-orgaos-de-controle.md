@@ -144,6 +144,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p5--órgãos-de-controle-e-conselhos): não adotaria (mantido; posicionamento decidido, passa a orientar produto). Impacto médio.
 - [2026-11-29 — comparar as redes municipais](ciclos/2026-11-29-comparar-redes.md#p5--órgãos-de-controle-e-conselhos): não adotaria (mantido; orienta produto). QG-04 resolvido.
 - [2026-11-29 — a declaração parcial provável](ciclos/2026-11-29-declaracao-parcial.md#p5--órgãos-de-controle-e-conselhos): não adotaria (mantido; orienta produto). QG-05 resolvido.
+- [2026-11-29 — o padrão e a posição de cada rede](ciclos/2026-11-29-padrao-redes.md#p5--órgãos-de-controle-e-conselhos): **adotaria em piloto** (sobe; orienta produto). QG-06 resolvido.
 
 ## Pendências
 
@@ -180,7 +181,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A matriz de risco das 141 redes de MT (2026-11-29, **não adotaria**,
   orientando produto; bem mais perto): QG-05 (a declaração parcial passa
   como gasto baixo) → #650, entregue (#652), e QG-06 (o padrão e a posição de cada rede na
-  tela) → #651.
+  tela) → #651, entregue (#653).
 
 - A seleção para a fiscalização em MT (2026-11-29, **adotaria em piloto**,
   orientando produto): QG-07 (gasta mais e entrega menos que as

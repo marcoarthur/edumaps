@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fj) — #651 (PR #653), o padrão e a posição de cada rede; décima rodada da P5
+
+- PR #653 mergeado (merge `e7baefc`), fecha #651 (QG-06 da P5).
+- `EduMaps::Model::Redes->_uf`: a UF inteira em cache de 10 min (MT ~6 s
+  na primeira vez, 0,01 s depois); o filtro de porte só em `comparar`;
+  `vs_mediana_porte` contra a mediana do porte (sem declaração parcial).
+- Front: faixa central (P25–P75) e medianas; nomes fora de 1,5× a faixa
+  com `posicionarNomes` (sem colisão); busca; `destaque=<ibge>` no endereço
+  (os links do perfil e da comparação de redes do município passam).
+- Décima rodada da P5: **adotaria em piloto** (a primeira); QG-07 → #654
+  (gasta mais e entrega menos que as semelhantes, com o CSV junto) e QG-08 →
+  #655 (a proporção abaixo do piso). Nota técnica 301.
+
 ## Sessão 2026-11-29 (fi) — #650 (PR #652), a declaração parcial provável
 
 - PR #652 mergeado (merge `4919cbe`), fecha #650 (QG-05 da P5).

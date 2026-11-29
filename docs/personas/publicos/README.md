@@ -25,7 +25,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | Secretário municipal de educação | [`p2-secretaria-municipal.md`](p2-secretaria-municipal.md) | P2 | 🎯 alvo principal: maior ticket e recorrência |
 | Mantenedor de rede privada | [`p3-rede-privada.md`](p3-rede-privada.md) | P3 | 🥇 entrada: ciclo curto, financia o B2G |
 | Pesquisadora em políticas educacionais | [`p4-academia.md`](p4-academia.md) | P4 | 🥈 imediata: validação metodológica |
-| Auditor de controle externo / conselheiro | [`p5-orgaos-de-controle.md`](p5-orgaos-de-controle.md) | P5 | ⏳ estratégico; posicionamento decidido em 2026-11-29: ambos, com separação de produto (CACS na oferta do município; TCE/TCU/MP como linha institucional, depois do piloto da P2) |
+| Auditor de controle externo / conselheiro | [`p5-orgaos-de-controle.md`](p5-orgaos-de-controle.md) | P5 | ⏳ estratégico; posicionamento decidido em 2026-11-29: ambos, com separação de produto (CACS na oferta do município; TCE/TCU/MP como linha institucional, depois do piloto da P2); adotaria em piloto desde a décima rodada (2026-11-29) |
 | Analista de ONG ou jornalista de dados | [`p6-terceiro-setor.md`](p6-terceiro-setor.md) | P6 | 🥉 visibilidade |
 
 ## Protocolo de avaliação de uma funcionalidade
