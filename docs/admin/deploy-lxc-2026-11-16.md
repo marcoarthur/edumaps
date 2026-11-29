@@ -375,6 +375,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/mercado?lat=-22.925&lon=-45.46&raio=1000" | jq .municipio.nome` dá "Pindamonhangaba", e `/mercado` mostra os setores ao escolher o município.
 - [ ] O mapa da cidade com a oferta (#641, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da #429 e da #634):
       `curl -s "$API/api/mercado/escolas?bbox=-45.50,-22.96,-45.40,-22.88&camada=idade_0_4" | jq '.escolas|length'` ≈ 34.
+- [ ] A lista das creches conveniadas (#643, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`):
+      `curl -s "$API/api/network/5103403/conveniadas" | jq '.escolas|length'` dá 17, e `/municipio/compare?codigo_ibge=5103403` tem "Ver as 17 escolas conveniadas".
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

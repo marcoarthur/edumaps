@@ -71,3 +71,8 @@ ou aos dois) continua o que separa a P5 de "adotaria".
 Uma issue: QG-03 → #643.
 
 ## Andamento
+
+- 2026-11-29: #643 (PR #644) mergeado: QG-03 resolvido. A comparação de
+  redes lista as 17 conveniadas com a prefeitura que têm creche ou
+  pré-escola (bairro, esfera, categoria, matrículas, sem coordenada, mercado
+  em volta), e a nota passa a contar as mesmas 17.

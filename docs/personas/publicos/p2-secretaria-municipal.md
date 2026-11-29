@@ -132,6 +132,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Sem impacto relevante.
 - [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
+- [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 
 ## Pendências
 

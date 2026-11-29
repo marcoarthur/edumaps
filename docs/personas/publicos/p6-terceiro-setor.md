@@ -126,6 +126,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — os concorrentes certos e comparáveis](ciclos/2026-11-29-concorrentes.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto pequeno.
 - [2026-11-29 — vale abrir aqui? o mercado de um ponto](ciclos/2026-11-29-mercado-ponto.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-29 — o mapa da cidade com a oferta](ciclos/2026-11-29-mapa-com-oferta.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
+- [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

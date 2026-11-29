@@ -4,6 +4,14 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fc) — sétima rodada da P5; #643 (PR #644), as conveniadas
+
+- Sétima avaliação da P5 (as creches conveniadas de Cuiabá): não adotaria
+  (registro; mantido, mais perto); QG-03 → #643.
+- #643: `GET /api/network/:ibge/conveniadas` (critério da `mv_rede_escolas`,
+  só com creche/pré); a lista na comparação de redes e a nota com a mesma
+  contagem (Cuiabá 21 → 17). Sem migração. Nota técnica 297.
+
 ## Sessão 2026-11-29 (fb) — sexta rodada da P3 (adotaria); #641 (PR #642); épico #368 fechado
 
 - Sexta avaliação da P3 (escolher o bairro no mapa): sobe para **adotaria**;
