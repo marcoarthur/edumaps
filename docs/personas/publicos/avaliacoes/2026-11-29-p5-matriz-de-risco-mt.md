@@ -84,3 +84,5 @@ parcial provável) e QG-06 → #651 (o padrão e a posição na tela). Os
 detalhes entram junto do QG-06.
 
 ## Andamento
+
+- QG-05 → #650, entregue (#652, 2026-11-29): a declaração parcial provável (alunos por profissional do magistério acima de 2,5× a mediana da UF) fora da frase da faixa, marcada no gráfico, na tabela e no painel da rede; nota neutra do Fundeb fora do comum.

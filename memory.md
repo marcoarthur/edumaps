@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fi) — #650 (PR #652), a declaração parcial provável
+
+- PR #652 mergeado (merge `4919cbe`), fecha #650 (QG-05 da P5).
+- Critério (decisão do developer): alunos da rede municipal por profissional
+  do magistério (`mv_salario_rede.pessoas`) acima de 2,5× a mediana da UF;
+  com menos de 10 redes, 30. MT 2025: mediana 12,6, limite 31,4 (Jangada e
+  Rosário Oeste). Fundeb acima de 100% ou abaixo de 50%: só nota neutra.
+- `EduMaps::Model::Redes->razoes_uf` (cache de 10 min no processo) é usada
+  pela comparação e pelo painel da rede (`declaracao_parcial`, `fundeb.nota`).
+- Teste: `comparar_redes.t` chama `analytics.refresh_salario_rede()`.
+- Pendente: #651 (QG-06, o padrão e a posição na tela). Nota técnica 300.
+
 ## Sessão 2026-11-29 (fh) — folha de MT inteira e nona rodada da P5 (matriz de risco)
 
 - A pedido do developer, 133 jobs `query_siope` (2025) enfileirados de uma

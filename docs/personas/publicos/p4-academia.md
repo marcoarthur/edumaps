@@ -135,6 +135,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — as creches conveniadas, uma a uma](ciclos/2026-11-29-conveniadas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno.
 - [2026-11-29 — as crianças longe da oferta](ciclos/2026-11-29-longe-da-oferta.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-11-29 — comparar as redes municipais](ciclos/2026-11-29-comparar-redes.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
+- [2026-11-29 — a declaração parcial provável](ciclos/2026-11-29-declaracao-parcial.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 
 ## Pendências
 
