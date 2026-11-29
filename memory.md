@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fl) — #654 (PR #657), quem gasta mais e entrega menos
+
+- PR #657 mergeado (merge `91be26e`), fecha #654 (QG-07 da P5). Fecha a
+  série da comparação das redes (QG-04 a QG-08: #648, #650, #651, #654, #655).
+- Critério (developer): folha acima do 3º quartil do porte e IDEB (etapa)
+  abaixo do 1º quartil, porte com 5 redes ou mais, sem declaração parcial.
+  MT 2025: 4 nos anos iniciais, 2 nos finais.
+- `_quantil` (interpolação linear, igual ao front); `criterio_gasta`;
+  CSV da comparação com `csv`/`baixarCsv`/`comFontes` do ranking.
+- Teste: `comparar_redes.t` tem 7 redes (D a G no porte de A). Nota 303.
+
 ## Sessão 2026-11-29 (fk) — #655 (PR #656), a proporção abaixo do piso
 
 - PR #656 mergeado (merge `68b279f`), fecha #655 (QG-08 da P5).

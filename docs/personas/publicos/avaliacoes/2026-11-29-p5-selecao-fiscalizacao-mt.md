@@ -89,3 +89,4 @@ da exportação entra junto do QG-07.
 ## Andamento
 
 - QG-08 → #655, entregue (#656, 2026-11-29): a parte do magistério abaixo do piso (sobre quem recebeu 3 meses ou mais), ordenável na comparação, com o número ao lado, e dita no painel da rede.
+- QG-07 → #654, entregue (#657, 2026-11-29): o quadro "gastam mais e entregam menos que as semelhantes" (quartis do porte), o filtro, o anel no gráfico, a coluna do IDEB contra a mediana do porte e o CSV da comparação.

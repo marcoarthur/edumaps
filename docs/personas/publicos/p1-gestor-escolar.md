@@ -139,6 +139,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — a declaração parcial provável](ciclos/2026-11-29-declaracao-parcial.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-29 — o padrão e a posição de cada rede](ciclos/2026-11-29-padrao-redes.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-29 — a proporção abaixo do piso](ciclos/2026-11-29-piso-proporcao.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
+- [2026-11-29 — quem gasta mais e entrega menos](ciclos/2026-11-29-gasta-mais-entrega-menos.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 
 ## Pendências
 

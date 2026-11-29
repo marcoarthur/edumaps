@@ -146,6 +146,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — a declaração parcial provável](ciclos/2026-11-29-declaracao-parcial.md#p5--órgãos-de-controle-e-conselhos): não adotaria (mantido; orienta produto). QG-05 resolvido.
 - [2026-11-29 — o padrão e a posição de cada rede](ciclos/2026-11-29-padrao-redes.md#p5--órgãos-de-controle-e-conselhos): **adotaria em piloto** (sobe; orienta produto). QG-06 resolvido.
 - [2026-11-29 — a proporção abaixo do piso](ciclos/2026-11-29-piso-proporcao.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-08 resolvido.
+- [2026-11-29 — quem gasta mais e entrega menos](ciclos/2026-11-29-gasta-mais-entrega-menos.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-07 resolvido.
 
 ## Pendências
 
@@ -186,7 +187,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 - A seleção para a fiscalização em MT (2026-11-29, **adotaria em piloto**,
   orientando produto): QG-07 (gasta mais e entrega menos que as
-  semelhantes) → #654 e QG-08 (a proporção do magistério abaixo do piso)
+  semelhantes) → #654, entregue (#657), e QG-08 (a proporção do magistério abaixo do piso)
   → #655, entregue (#656).
 ## Entradas
 
