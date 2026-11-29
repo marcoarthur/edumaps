@@ -144,7 +144,9 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   bairro depende do AN-10 (#429) e da carga dos setores do Censo 2022.
 - AN-10 (#429), o mercado em volta da escola: entregue (#635), público, nos
   raios de 500 m, 1 km e 2 km. O ponto livre no mapa ("vale abrir aqui?"),
-  #634, entregue (#640). Reavaliar a P3 com as duas fases.
+  #634, entregue (#640).
+- Escolher o bairro no mapa (2026-11-29, **adotaria**; era em piloto):
+  QM-03 (o mapa da cidade sem a oferta) → #641.
 - O mercado em volta da unidade (2026-11-29, **adotaria, em piloto, para
   escolher a cidade e ler o entorno**): QM-01 (os concorrentes sem os
   índices) → #637, entregue (#639), e QM-02 (as próprias unidades como
@@ -154,6 +156,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
 
 ## Entradas
+
+### 2026-11-29 — Escolher o bairro de uma unidade nova no mapa (sexta rodada)
+
+**Material:** a página `/mercado` em Pindamonhangaba, com as camadas das
+crianças de 0 a 4 anos por km² e da renda, e a leitura em dois pontos.
+Consolidação em [`avaliacoes/2026-11-29-p3-vale-abrir-aqui.md`](avaliacoes/2026-11-29-p3-vale-abrir-aqui.md).
+
+**O que tentou:** escolher o bairro de uma unidade de educação infantil:
+muitas crianças pequenas, renda e pouca oferta.
+
+**O que funciona para ele:** a densidade de crianças e a renda por setor, a
+leitura completa em qualquer ponto, o link de cada candidato.
+
+**Barreiras:**
+- QM-03 (atrapalha): o mapa da cidade não mostra a oferta; as escolas só
+  aparecem no raio do ponto clicado.
+
+**Veredito:** **adotaria** (sobe).
 
 ### 2026-11-29 — O mercado em volta da unidade (quinta rodada)
 
