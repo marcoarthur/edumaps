@@ -1,0 +1,51 @@
+---
+titulo: Comparar as redes municipais da UF
+modulo: analise
+status: ativo
+audiencia: [controle, gestor, pesquisador, comunidade]
+relacionadas: [rede-municipal, financeiro, folha-pagamento, ranking]
+---
+
+# Comparar as redes municipais da UF
+
+> Módulo: `analise` · Status: 🟢 ativo · Público: órgãos de controle, secretaria municipal, pesquisador, comunidade
+
+## O que é
+
+Uma tela pública que põe lado a lado as redes municipais de uma UF que têm a
+folha do SIOPE na base: quanto cada uma gasta com a folha por aluno, quanto
+da receita do Fundeb vai para a folha, quantos profissionais do magistério
+ficam abaixo do piso e qual o IDEB da rede. Responde "esta rede gasta mais ou
+menos que as parecidas, e com que resultado?" sem montar planilha.
+
+## Capacidades
+
+- Sistema pode **comparar as redes municipais de uma UF num ano da folha**,
+  com filtro pelo porte do município (classes de população do IBGE).
+- Sistema pode **calcular a folha por aluno de cada rede**: a folha inteira
+  declarada ao SIOPE no ano (escolas, Secretaria e apoio) dividida pelas
+  matrículas da rede municipal no Censo Escolar.
+- Sistema pode **mostrar a parte da receita do Fundeb paga na folha** pela
+  parcela de 70%, com a receita do ano do DCA (SICONFI), e o magistério
+  abaixo do piso de cada rede.
+- Sistema pode **cruzar a folha por aluno com o IDEB da rede** (anos iniciais
+  ou finais) num gráfico de dispersão, com o tamanho pela matrícula; cada
+  rede abre o painel de folha e Fundeb dela.
+- Sistema pode **avisar o que atrapalha a comparação**: mês faltando ou pela
+  metade (folha por aluno abaixo da real), declaração que mudou no ano, rede
+  sem DCA do Fundeb; e **dizer a cobertura**: quantas redes da UF (e quantas
+  matrículas) têm a folha carregada, com a lista das que faltam.
+- A UF, o ano, o porte e a etapa ficam no endereço: o link compartilhado abre
+  o mesmo recorte. Há atalhos no ranking de redes, no perfil da rede e na
+  comparação de redes do município.
+
+## Limites
+
+- A folha por aluno é a conta do município, não o custo de uma vaga: rede
+  com mais creche custa mais por aluno, e a folha inclui quem não está em
+  sala.
+- A parte do Fundeb e o piso não são as verificações legais (despesa
+  liquidada, base da lei, gratificações).
+- Associação não é causa: porte, educação infantil e nível socioeconômico
+  pesam nos dois eixos do gráfico, e os anos da folha e do IDEB diferem.
+- Só entram as redes com a folha do SIOPE carregada no ano.

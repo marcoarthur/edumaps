@@ -1,0 +1,75 @@
+---
+titulo: "Comparar as redes municipais da UF"
+publico: [comunidade]
+modulo: comunidade
+nivel: intermediario
+status: ativo
+relacionadas: [comparar-redes, rankings, fontes-e-metodologia]
+funcionalidade: ../../funcionalidades/analise/comparar-redes-municipais.md
+ultima_revisao: 2026-11-29
+---
+
+# Comparar as redes municipais da UF
+
+> **Para quem:** conselhos, órgãos de controle, secretarias e pesquisadores
+> que querem saber se uma rede gasta mais ou menos que as outras da UF, e com
+> que resultado
+> **Tempo de leitura:** ~4 min
+
+## Em 30 segundos
+Escolha a UF e veja as redes municipais com a folha do SIOPE na base lado a
+lado: a folha por aluno, a parte do Fundeb que vai para a folha, o magistério
+abaixo do piso e o IDEB da rede. Filtre pelo porte do município para comparar
+redes parecidas.
+
+## Passo a passo
+1. **Onde ir:** em `/municipio/comparar-redes`, ou pelo atalho no
+   [ranking de redes](rankings.md), no perfil da rede municipal ou na
+   [comparação de redes do município](comparar-redes.md).
+2. **O que escolher:** a UF, o ano da folha, o porte do município (opcional)
+   e a etapa do IDEB do gráfico (anos iniciais ou finais).
+3. **O que ver:**
+   - a **cobertura**: quantas redes municipais da UF têm a folha do ano na
+     base, e quantas matrículas elas somam;
+   - uma frase com a **faixa da folha por aluno** (da menor à maior);
+   - o **gráfico**: cada ponto é uma rede, a folha por aluno no eixo
+     horizontal e o IDEB da rede no vertical, o tamanho pela matrícula. Ponto
+     vazado é ano com mês faltando ou pela metade;
+   - a **tabela**, ordenável por qualquer coluna, com os avisos de cada rede;
+     o nome do município abre a folha e o Fundeb da rede;
+   - a lista das redes **sem a folha na base**.
+4. **Como saber que deu certo:** o endereço guarda a UF, o ano, o porte e a
+   etapa; o link compartilhado abre o mesmo recorte.
+
+## Entendendo os números
+
+- **Folha por aluno:** a folha inteira declarada ao SIOPE no ano (escolas,
+  Secretaria e apoio) dividida pelas matrículas da rede municipal no Censo
+  Escolar. É a conta do município, não o custo de uma vaga: rede com mais
+  creche custa mais por aluno.
+- **Fundeb na folha (70%):** a parte da receita do Fundeb do ano (DCA do
+  SICONFI, com a complementação da União) paga na remuneração pela parcela de
+  70%, como o município declara ao SIOPE. Não é a verificação legal do
+  mínimo.
+- **Abaixo do piso:** profissionais do magistério com o salário base para 40
+  horas abaixo do piso no mês típico. Não é a verificação legal do piso.
+- **IDEB:** a média das escolas municipais com nota na edição mais recente da
+  etapa.
+- **Avisos:** "x de 12 meses por escola" e "pela metade" dizem que a folha do
+  ano está incompleta (a folha por aluno fica abaixo da real); "declaração
+  mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do
+  Fundeb" diz que a receita do ano não está na base.
+
+## Limitações conhecidas
+
+- Só entram as redes com a folha do SIOPE carregada no ano; as demais não
+  estão sem folha, só não foram carregadas.
+- Associação não é causa: o porte, a educação infantil e o nível
+  socioeconômico pesam nos dois eixos, e os anos da folha e do IDEB diferem.
+
+## Veja também
+
+- [Comparar redes do município](comparar-redes.md)
+- [Rankings](rankings.md)
+- [Fontes e metodologia](fontes-e-metodologia.md)
+- Ficha da funcionalidade: [Comparar as redes municipais da UF](../../funcionalidades/analise/comparar-redes-municipais.md)

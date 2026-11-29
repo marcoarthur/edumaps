@@ -1,0 +1,14 @@
+// src/features/comparar-redes/api/compararRedesApi.js
+// #648 (QG-04 da P5): espelha GET /api/redes/comparar (Controller::SchoolNetwork#comparar).
+import { apiClient } from "@/shared/api/client.js";
+
+/**
+ * As redes municipais da UF lado a lado.
+ * @param {{ uf: string, ano?: number|null, porte?: string|null }} p
+ */
+export function getCompararRedes({ uf, ano = null, porte = null }) {
+  const q = new URLSearchParams({ uf });
+  if (ano) q.set("ano", String(ano));
+  if (porte) q.set("porte", porte);
+  return apiClient.get(`/api/redes/comparar?${q}`);
+}

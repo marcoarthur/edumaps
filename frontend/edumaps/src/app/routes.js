@@ -4,6 +4,7 @@ import HomePage from "@/features/home";
 import { NetworkComparePage, NetworkProfilePage } from "@/features/network-compare";
 import { ClusterGeotagPage } from "@/features/cluster-geotag";
 import { FontesPage } from "@/features/fontes";
+import { CompararRedesPage } from "@/features/comparar-redes";
 import { RankingRecortePage } from "@/features/ranking-recorte";
 import { BaseAnalisePage } from "@/features/base-analise";
 import { ChatPage, ChatHistoricoPage } from "@/features/chat";
@@ -68,6 +69,7 @@ export const routes = [
   { path: "/municipio/piso", component: PisoListaPage },   // #601
   { path: "/escola/financeiro", component: SchoolFinancePage },
   { path: "/municipio/financeiro", component: MunicipioFinanceiroPage },   // #614
+  { path: "/municipio/comparar-redes", component: CompararRedesPage },   // #648
   { path: "/escola/mercado", component: MercadoPage },   // #429
   { path: "/mercado", component: MercadoPontoPage },   // #634
   { path: "/escola/panel", component: SchoolPanelPage },

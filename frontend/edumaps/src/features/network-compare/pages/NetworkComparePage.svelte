@@ -113,6 +113,13 @@
       ← Voltar para busca
     </button>
   </header>
+  {#if codigoIbge && ufDoMunicipio(codigoIbge)}
+    <!-- #648 (QG-04 da P5): a rede municipal ao lado das outras da UF -->
+    <a href={`/municipio/comparar-redes?uf=${ufDoMunicipio(codigoIbge)}`} data-testid="link-comparar-redes"
+      class="inline-block text-sm text-blue-700 underline">
+      Comparar a rede municipal com as outras de {ufDoMunicipio(codigoIbge)}: folha por aluno, Fundeb e IDEB →
+    </a>
+  {/if}
 
   <div class="bg-white border border-gray-200 rounded-card shadow-card p-5 max-w-xl" data-tour="comparar-municipio">
     <InputAutocomplete

@@ -22,6 +22,7 @@ comunidade escolar.
 | encontrar uma escola pelo nome ou no mapa | [Buscar escola](buscar-escola.md) |
 | ver os dados de uma escola | [Painel público da escola](painel-publico-da-escola.md) |
 | comparar a rede do meu município com outras | [Comparar redes](comparar-redes.md) |
+| comparar a folha por aluno, o Fundeb e o IDEB das redes municipais da UF | [Comparar as redes municipais da UF](comparar-redes-municipais.md) |
 | ver as redes de um estado ou as escolas de um município em ordem | [Rankings de redes e de escolas](rankings.md) |
 | saber em que posição uma escola está no município e no estado | [Posição da escola](posicao-da-escola.md) |
 | saber quantas crianças moram em volta de uma escola e quem as atende | [Mercado em volta da escola](mercado-em-volta.md) |
