@@ -173,8 +173,28 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   necessidade, sem resposta na tela) → #618, entregue (#620), e #619, entregue (#621).
 - As creches conveniadas de Cuiabá (2026-11-29, **não adotaria**, registro;
   mais perto): QG-03 (a lista das conveniadas com a prefeitura) → #643, entregue (#644).
+- Comparar as redes de MT (2026-11-29, **não adotaria**, orientando produto;
+  mais perto): QG-04 (o painel de comparação entre redes municipais) → #648.
 
 ## Entradas
+
+### 2026-11-29 — Comparar o gasto e o resultado de nove redes de MT (oitava rodada)
+
+**Material:** os painéis de rede de nove municípios de MT (folha de 2025
+carregada para a rodada), o ranking de redes de MT e a base de análise.
+Consolidação em [`avaliacoes/2026-11-29-p5-comparar-municipios.md`](avaliacoes/2026-11-29-p5-comparar-municipios.md).
+
+**O que tentou:** a matriz de risco do TCE: quem gasta e entrega fora do
+padrão entre as redes de MT.
+
+**O que funciona para ele:** cada painel de rede, com as ressalvas.
+
+**Barreiras:**
+- QG-04 (bloqueia): nenhuma tela compara as redes pela folha por aluno, pela
+  parte do Fundeb e pelo resultado (fora da tela: R$ 5.427 a R$ 8.239 por
+  aluno; Fundeb de 53% a 84,5%).
+
+**Veredito:** **não adotaria** (mantido, orientando produto; mais perto).
 
 ### 2026-11-29 — As creches conveniadas de Cuiabá (sétima rodada, só registro)
 

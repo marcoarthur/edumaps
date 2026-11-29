@@ -379,6 +379,9 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/network/5103403/conveniadas" | jq '.escolas|length'` dá 17, e `/municipio/compare?codigo_ibge=5103403` tem "Ver as 17 escolas conveniadas".
 - [ ] As crianças longe da oferta e o link da cidade (#645/#646, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens do mercado):
       `curl -s "$API/api/mercado/longe/3538006?camada=idade_0_4" | jq .longe_1km` ≈ 3239, e `/mercado?ibge=3538006&camada=idade_0_4` abre Pindamonhangaba com os setores tracejados.
+- [ ] Folha do SIOPE de 2025 de oito municípios de MT (carga, não código; para a comparação da #648): no minion do LXC,
+      `query_siope` com `["510760",2025]`, `["510840",2025]`, `["510795",2025]`, `["510650",2025]`, `["510790",2025]`, `["510250",2025]`, `["510792",2025]` e `["510180",2025]`;
+      `psql edumaps_dev -Atc "SELECT count(DISTINCT cod_municipio) FROM clean.remuneracao_municipal WHERE ano = 2025 AND cod_municipio::text LIKE '51%'"` dá 9.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

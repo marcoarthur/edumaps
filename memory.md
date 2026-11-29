@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (ff) — carga da folha de MT e oitava rodada da P5 (comparar redes)
+
+- A pedido do developer, oito jobs `query_siope` (2025) disparados à mão
+  no minion local (`carton exec ./script/edumaps.pl minion job -e
+  query_siope -a '["<cod6>",2025]' -A 3` no contêiner `edumaps-minion`):
+  Rondonópolis, Várzea Grande, Tangará da Serra, Poconé, Sinop, Cáceres,
+  Sorriso e Barra do Garças; todos com 12 meses; as matviews da folha já os
+  incluem. O `script/tasks/siope.pl` sorteia municípios de SP: não serviu.
+- Oitava avaliação da P5 (primeira orientando produto, linha
+  institucional): QG-04 → #648, o painel "comparar as redes municipais"
+  (folha por aluno de R$ 5.427 a R$ 8.239; Fundeb de 53% a 84,5%).
+- No LXC, a mesma carga (os oito municípios, 2025) entra no roteiro.
+
 ## Sessão 2026-11-29 (fe) — #645 e #646 (PR #647), as crianças longe da oferta
 
 - `Mercado::longe_da_oferta`: setores (ponto representativo) a mais de 1 e
