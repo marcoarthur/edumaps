@@ -43,6 +43,11 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   das redes bem fora da faixa; a folha por aluno de cada rede contra a
   mediana das redes do mesmo porte da UF; buscar um município na tabela e
   abrir a página com uma rede destacada.
+- Sistema pode **apontar quem gasta mais e entrega menos que as
+  semelhantes** (folha por aluno acima do 3º quartil do porte e IDEB abaixo
+  do 1º quartil, na etapa escolhida), num quadro com o critério, no gráfico
+  e num filtro da tabela, com o IDEB de cada rede contra a mediana do porte;
+  e **baixar a tabela** como está na tela (CSV, com os avisos e as fontes).
 - A UF, o ano, o porte, a etapa e a rede destacada ficam no endereço: o link compartilhado abre
   o mesmo recorte. Há atalhos no ranking de redes, no perfil da rede e na
   comparação de redes do município.

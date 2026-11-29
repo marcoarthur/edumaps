@@ -18,9 +18,11 @@ plan skip_all => 'clean.siconfi_receita ausente'
 
 my $UF  = 'AC';
 my $ANO = 2025;
-# três redes de teste: A e B com folha, C sem
-my %MUN = (A => '6006481', B => '6006491', C => '6006501');
-my %INEP = (A => '60064811', B => '60064911', C => '60065011');
+# três redes de teste: A e B com folha, C sem; #654: D a G no porte de A
+# (até 5 mil), para os quartis do porte (5 redes)
+my %MUN = (A => '6006481', B => '6006491', C => '6006501',
+           D => '6006511', E => '6006521', F => '6006531', G => '6006541');
+my %INEP = map { ($_ => $MUN{$_} . '1') } keys %MUN;
 my $SEC = 99999999;
 
 sub limpar {
@@ -40,8 +42,8 @@ END { limpar(); $dbh->do('SELECT analytics.refresh_salario_rede()') if $dbh }
 my ($censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my ($ideb_ed) = $dbh->selectrow_array(q{SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = 'fundamental_i' AND sg_uf = ?}, {}, $UF);
 $ideb_ed //= 2023;
-my %POP = (A => 4_000, B => 30_000, C => 8_000);
-my %MAT = (A => 50, B => 400, C => 50);
+my %POP = (A => 4_000, B => 30_000, C => 8_000, map { ($_ => 3_000) } qw(D E F G));
+my %MAT = (A => 50, B => 400, C => 50, map { ($_ => 20) } qw(D E F G));
 for my $k (sort keys %MUN) {
   $dbh->do('INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
             VALUES (?, ?, ?, 3, ?, ?, ?, 1)', {}, $censo, $INEP{$k}, "Escola $k", $MUN{$k}, "Rede Teste $k", $UF);
@@ -60,6 +62,11 @@ $f->execute($ANO, 'Janeiro', 'BIA', 'xxx.BIA.648-xx', $SEC, 'SEC MUN', '600648',
 # B: R$ 2.000 na escola
 $f->execute($ANO, 'Janeiro', 'CAU', 'xxx.CAU.648-xx', $INEP{B}, 'Escola B', '600649', 'Municipal', 'Docente', 'Profissionais do magistério', 2000, 2000, 0, 0);
 
+# #654: D a G, um profissional e 20 alunos cada; folha por aluno 20, 25, 35 e 60
+my %FOLHA = (D => 400, E => 500, F => 700, G => 1200);
+$f->execute($ANO, 'Janeiro', "P$_", "xxx.P$_.654-xx", $INEP{$_}, "Escola $_", substr($MUN{$_}, 0, 6), 'Municipal', 'Docente',
+  'Profissionais do magistério', $FOLHA{$_}, $FOLHA{$_}, 0, 0) for qw(D E F G);
+
 # #650: a contagem do magistério vem da matview
 $dbh->do('SELECT analytics.refresh_salario_rede()');
 
@@ -75,6 +82,8 @@ my $i = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, 
    VALUES (?, ?, ?, 'Municipal', ?, ?, ?)});
 $i->execute($INEP{A}, $UF, $MUN{A}, $ideb_ed, 'fundamental_i', 5.4);
 $i->execute($INEP{B}, $UF, $MUN{B}, $ideb_ed, 'fundamental_i', 6.1);
+my %IDEB = (D => 6.0, E => 5.8, F => 5.6, G => 4.0);
+$i->execute($INEP{$_}, $UF, $MUN{$_}, $ideb_ed, 'fundamental_i', $IDEB{$_}) for qw(D E F G);
 
 subtest 'as redes da UF lado a lado' => sub {
   my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->status_is(200)->tx->res->json;
@@ -94,7 +103,7 @@ subtest 'as redes da UF lado a lado' => sub {
   is [ @{ $j->{criterio_parcial} }{qw(base limite)} ], ['fixo', 30], 'com menos de 10 redes, o corte fixo de 30';
   is $a->{fundeb_nota}, undef, 'A: Fundeb de 60%, sem nota';
   # #651: a folha por aluno contra a mediana do porte (sem as de declaração parcial)
-  is [ @$a{qw(mediana_porte redes_porte vs_mediana_porte)} ], [30, 1, 0], 'A: a própria mediana do porte (sozinha)';
+  is [ @$a{qw(mediana_porte redes_porte vs_mediana_porte)} ], [30, 5, 0], 'A: a mediana das 5 redes do porte (20, 25, 30, 35, 60)';
   is $b->{vs_mediana_porte}, undef, 'B: declaração parcial, sem a diferença';
   is $a->{ideb}{anos_iniciais}{ideb}, 5.4, 'o IDEB da rede A';
   is $b->{ideb}{anos_finais}, undef, 'sem IDEB dos anos finais';
@@ -104,6 +113,21 @@ subtest 'as redes da UF lado a lado' => sub {
   is \@ord, [ @MUN{qw(A B)} ], 'da maior folha por aluno para a menor';
   ok((grep { $_->{codigo_ibge} eq $MUN{C} && $_->{matriculas} == 50 } @{ $j->{sem_folha} }), 'C entre as redes sem folha');
   ok $j->{cobertura}{redes_municipais} >= 3 && $j->{cobertura}{com_folha} >= 2, 'a cobertura conta as redes';
+};
+
+subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&porte=ate_5mil")->status_is(200)->tx->res->json;
+  my %r = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
+  my @marc = sort grep { /^6006/ && ${ $r{$_}{gasta_mais_entrega_menos}{anos_iniciais} } } keys %r;
+  is \@marc, [ $MUN{G} ], 'só G: folha 60 (3º quartil 35) e IDEB 4,0 (1º quartil 5,4)';
+  is $r{ $MUN{G} }{ideb_vs_mediana_porte}{anos_iniciais}, -1.6, 'G: 1,6 abaixo da mediana do porte (5,6)';
+  is ${ $r{ $MUN{G} }{gasta_mais_entrega_menos}{anos_finais} }, 0, 'sem IDEB dos anos finais, sem a marca';
+  my $q = $j->{criterio_gasta}{portes}{ate_5mil};
+  is [ $j->{criterio_gasta}{min_redes}, @{ $q->{folha} }{qw(n p25 med p75)} ], [5, 5, 25, 30, 35], 'os quartis da folha do porte';
+  is [ @{ $q->{ideb}{anos_iniciais} }{qw(n p25 med p75)} ], [5, 5.4, 5.6, 5.8], 'os quartis do IDEB';
+  my $b = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->tx->res->json;
+  my ($rb) = grep { $_->{codigo_ibge} eq $MUN{B} } @{ $b->{redes} };
+  is ${ $rb->{gasta_mais_entrega_menos}{anos_iniciais} }, 0, 'B: porte com menos de 5 redes, sem a marca';
 };
 
 subtest 'o filtro de porte' => sub {

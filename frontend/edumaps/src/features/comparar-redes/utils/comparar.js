@@ -78,8 +78,9 @@ const VALOR = {
  * @param {string} coluna
  * @param {"asc"|"desc"} sentido
  */
-export function ordenar(redes, coluna, sentido = "desc") {
-  const v = VALOR[coluna] ?? VALOR.folha_por_aluno;
+export function ordenar(redes, coluna, sentido = "desc", etapa = "anos_iniciais") {
+  // #654: o IDEB contra o porte segue a etapa escolhida
+  const v = coluna === "ideb_vs_porte" ? (r) => r.ideb_vs_mediana_porte?.[etapa] ?? null : (VALOR[coluna] ?? VALOR.folha_por_aluno);
   const s = sentido === "asc" ? 1 : -1;
   return [...(redes ?? [])].sort((a, b) => {
     const x = v(a), y = v(b);
@@ -221,4 +222,50 @@ export function posicionarNomes(itens, area, px = 5.6) {
     out.set(it.id, { x: ok.x, y: ok.y, anchor: ok.anchor });
   }
   return out;
+}
+
+/** #654 (QG-07 da P5): a rede gasta mais e entrega menos que as semelhantes na etapa. */
+export function marcada(rede, etapa) {
+  return !!rede?.gasta_mais_entrega_menos?.[etapa];
+}
+
+/** #654: a diferença do IDEB para a mediana do porte ("+0,3", "−1,1", "0,0"). */
+export function vsIdeb(v) {
+  if (v == null) return "—";
+  const t = Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return v > 0 ? `+${t}` : v < 0 ? `−${t}` : t;
+}
+
+/** #654: o critério da marca em frase. */
+export function textoCriterioGasta(etapa, minRedes = 5) {
+  const rot = ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa;
+  return `Folha por aluno acima do 3º quartil das redes do mesmo porte na UF e IDEB dos ${rot} abaixo do 1º quartil delas`
+    + ` (só em porte com ${minRedes} redes ou mais, sem as de declaração parcial provável).`
+    + " Associação não é causa: a parte de educação infantil, o nível socioeconômico dos alunos e a declaração ao SIOPE pesam;"
+    + " é um ponto de partida para olhar a rede, não uma conclusão.";
+}
+
+/**
+ * #654: a tabela da tela para o CSV, na ordem e com os filtros da tela.
+ * @param {object} dados a resposta de /api/redes/comparar
+ * @param {Array<object>} linhas as redes como estão na tabela
+ * @param {string} etapa a etapa do IDEB da marca
+ */
+export function tabelaComparacao(dados, linhas, etapa) {
+  const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "folha_total", "folha_por_aluno",
+    "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
+    "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
+    "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga"];
+  const out = (linhas ?? []).map((r) => [
+    dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_por_aluno,
+    r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
+    idebDa(r, "anos_iniciais"), idebDa(r, "anos_finais"), r.ideb_vs_mediana_porte?.[etapa] ?? null,
+    marcada(r, etapa) ? "sim" : "não", parcial(r) ? "sim" : "não", r.meses, avisos(r).join("; "), r.data_carga,
+  ]);
+  return { cabecalho, linhas: out };
+}
+
+/** #654: o nome do arquivo do CSV. */
+export function nomeCsvComparacao(dados, porte = null) {
+  return `comparar-redes-${dados?.uf ?? "UF"}-${dados?.ano ?? ""}${porte ? `-${porte}` : ""}.csv`;
 }

@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso } from "./comparar.js";
+import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -107,6 +107,30 @@ describe("comparar redes (#648)", () => {
     expect(textoPiso(R({ abaixo_piso: null }))).toBe("—");
     const l = [R({ codigo_ibge: "grande", abaixo_piso: 249, abaixo_piso_pct: 10 }), R({ codigo_ibge: "pequena", abaixo_piso: 20, abaixo_piso_pct: 87 })];
     expect(ordenar(l, "abaixo_piso").map((r) => r.codigo_ibge)).toEqual(["pequena", "grande"]);
+  });
+
+  it("#654: a marca, o IDEB contra o porte e a ordem por ele", () => {
+    const g = R({ codigo_ibge: "g", gasta_mais_entrega_menos: { anos_iniciais: true, anos_finais: false }, ideb_vs_mediana_porte: { anos_iniciais: -1.6, anos_finais: null } });
+    expect([marcada(g, "anos_iniciais"), marcada(g, "anos_finais"), marcada(R({}), "anos_iniciais")]).toEqual([true, false, false]);
+    expect([vsIdeb(0.3), vsIdeb(-1.6), vsIdeb(0), vsIdeb(null)]).toEqual(["+0,3", "−1,6", "0,0", "—"]);
+    const a = R({ codigo_ibge: "a", ideb_vs_mediana_porte: { anos_iniciais: 0.4, anos_finais: -0.5 } });
+    expect(ordenar([g, a], "ideb_vs_porte", "asc", "anos_iniciais").map((r) => r.codigo_ibge)).toEqual(["g", "a"]);
+    expect(ordenar([g, a], "ideb_vs_porte", "asc", "anos_finais").map((r) => r.codigo_ibge)).toEqual(["a", "g"]);
+    expect(textoCriterioGasta("anos_finais")).toContain("IDEB dos anos finais abaixo do 1º quartil delas (só em porte com 5 redes ou mais");
+  });
+
+  it("#654: a tabela do CSV e o nome do arquivo", () => {
+    const g = R({ codigo_ibge: "5107909", municipio: "Santa Terezinha", porte: "5_10mil", matriculas: 900, folha_total: 1e6, folha_por_aluno: 10888,
+      vs_mediana_porte: 28.1, mediana_porte: 8499, abaixo_piso: 75, piso_base: 160, abaixo_piso_pct: 46.9,
+      ideb: { anos_iniciais: { ideb: 4.9 } }, ideb_vs_mediana_porte: { anos_iniciais: -0.8 }, gasta_mais_entrega_menos: { anos_iniciais: true },
+      fundeb_parte_70: 65.6, data_carga: "2026-11-29" });
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [g], "anos_iniciais");
+    expect(t.cabecalho).toContain("gasta_mais_entrega_menos_anos_iniciais");
+    const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
+    expect([l.uf, l.ano_folha, l.municipio, l.folha_vs_mediana_porte_pct, l.ideb_vs_mediana_porte_anos_iniciais,
+      l.gasta_mais_entrega_menos_anos_iniciais, l.declaracao_parcial_provavel, l.abaixo_piso_pct])
+      .toEqual(["MT", 2025, "Santa Terezinha", 28.1, -0.8, "sim", "não", 46.9]);
+    expect(nomeCsvComparacao({ uf: "MT", ano: 2025 }, "5_10mil")).toBe("comparar-redes-MT-2025-5_10mil.csv");
   });
 
   it("o raio pela matrícula e o endereço", () => {
