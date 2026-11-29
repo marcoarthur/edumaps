@@ -81,8 +81,9 @@ da P2.
 
 ## Encaminhamento
 
-Duas issues, com a aprovação do developer: QG-07 (gasta mais e entrega
-menos que as semelhantes) e QG-08 (a proporção abaixo do piso). O detalhe
+Duas issues, com a aprovação do developer: QG-07 → #654 (gasta mais e
+entrega menos que as semelhantes) e QG-08 → #655 (a proporção abaixo do
+piso). O detalhe
 da exportação entra junto do QG-07.
 
 ## Andamento

@@ -184,7 +184,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 - A seleção para a fiscalização em MT (2026-11-29, **adotaria em piloto**,
   orientando produto): QG-07 (gasta mais e entrega menos que as
-  semelhantes) e QG-08 (a proporção do magistério abaixo do piso).
+  semelhantes) → #654 e QG-08 (a proporção do magistério abaixo do piso)
+  → #655.
 ## Entradas
 
 ### 2026-11-29 — A seleção das redes de MT para a fiscalização (décima rodada)
