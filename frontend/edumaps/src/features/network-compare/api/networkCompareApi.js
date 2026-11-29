@@ -56,3 +56,7 @@ export function getNetworkProfile(codigoIbge, { tpDependencia } = {}) {
     tp_dependencia: tpDependencia,
   });
 }
+/** #643 (QG-03 da P5): as creches conveniadas com a prefeitura, uma a uma. */
+export function getNetworkConveniadas(codigoIbge) {
+  return apiClient.get(`/api/network/${codigoIbge}/conveniadas`);
+}

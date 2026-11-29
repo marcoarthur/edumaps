@@ -19,6 +19,7 @@ vi.mock("../api/networkCompareApi.js", () => ({
   getNetworkMarkers: vi.fn(),
   getNetworkPerformance: vi.fn(),
   getNetworkSummary: vi.fn(),
+  getNetworkConveniadas: vi.fn(),
 }));
 
 // O motor do Carbon depende de APIs de SVG ausentes no jsdom; usa um stub
@@ -203,4 +204,30 @@ describe("NetworkComparePage", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("a lista das conveniadas e a frase com a mesma contagem (#643)", async () => {
+    const { getNetworkConveniadas } = await import("../api/networkCompareApi.js");
+    getNetworkSummary.mockResolvedValue(NETWORK_SUMMARY_FIXTURE);
+    getNetworkPerformance.mockResolvedValue(NETWORK_PERFORMANCE_FIXTURE);
+    getNetworkMarkers.mockResolvedValue(NETWORK_MARKERS_FIXTURE);
+    getNetworkConveniadas.mockResolvedValue({ ano_censo: 2025, sem_infantil: 1, sem_coordenada: 1, escolas: [
+      { cod_inep: "1", escola: "CRECHE A", bairro: "CENTRO", esfera: "Municipal", categoria: "Filantrópica", creche: 150, pre_escola: 40, tem_coordenada: true },
+      { cod_inep: "2", escola: "CRECHE B", bairro: null, esfera: "Estadual e municipal", categoria: "Confessional", creche: 60, pre_escola: 5, tem_coordenada: false },
+    ] });
+    window.location = new URL("http://localhost/municipio/compare?codigo_ibge=3551702");
+    render(NetworkComparePage);
+    const nota = await screen.findByTestId("nota-conveniadas");
+    await waitFor(() => expect(nota).toHaveTextContent(/estão em 2 escolas conveniadas com a prefeitura/));
+    const lista = screen.getByTestId("lista-conveniadas");
+    expect(lista).toHaveTextContent("Ver as 2 escolas conveniadas com creche ou pré-escola");
+    const [a, b] = screen.getAllByTestId("conveniada");
+    expect(a.querySelector("a")).toHaveAttribute("href", "/escola/mercado?inep=1");
+    expect(a).toHaveTextContent("Prefeitura");
+    expect(b).toHaveTextContent("sem coordenada");
+    expect(b).toHaveTextContent("Prefeitura e estado");
+    expect(b.querySelector("a")).toHaveAttribute("href", "/escola/perfil?inep=2");
+    expect(screen.getByTestId("nota-lista-conveniadas")).toHaveTextContent(
+      "1 sem coordenada no Censo não aparece em nenhum mapa. 1 conveniada não tem creche nem pré-escola e fica fora da lista.");
+  });
 });
+
