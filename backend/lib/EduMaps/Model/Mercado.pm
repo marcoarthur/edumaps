@@ -232,4 +232,44 @@ sub setores_na_caixa ($self, $oeste, $sul, $leste, $norte, $camada) {
   };
 }
 
+# #641 (QM-03 da P3): a oferta no mapa guia. As escolas em funcionamento da
+# caixa visível que oferecem a etapa da camada (0–4: creche e pré-escola;
+# 5–9: anos iniciais; 10–14: anos finais; 15–19: ensino médio), com as
+# matrículas da etapa; na camada da renda, as privadas com o total.
+our %ETAPA_CAMADA = (
+  idade_0_4   => 'coalesce(m.qt_mat_inf_cre,0) + coalesce(m.qt_mat_inf_pre,0)',
+  idade_5_9   => 'coalesce(m.qt_mat_fund_ai,0)',
+  idade_10_14 => 'coalesce(m.qt_mat_fund_af,0)',
+  idade_15_19 => 'coalesce(m.qt_mat_med,0)',
+  renda       => 'coalesce(m.qt_mat_bas,0)',
+);
+our $MAX_ESCOLAS = 2000;
+
+sub escolas_na_caixa ($self, $oeste, $sul, $leste, $norte, $camada) {
+  my $dbh = $self->_dbh;
+  my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas');
+  my ($ano_mat) = $dbh->selectrow_array(
+    'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
+  my $mat = $ETAPA_CAMADA{$camada};
+  my $so_privadas = $camada eq 'renda' ? 'AND e.tp_dependencia = 4' : '';
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $ano_mat, $ano, $oeste, $sul, $leste, $norte);
+    SELECT e.co_entidade::text AS cod_inep, e.no_entidade AS escola, e.tp_dependencia,
+           (e.in_poder_publico_parceria = 1) AS conveniada,
+           ST_Y(e.geometry) AS latitude, ST_X(e.geometry) AS longitude, ($mat)::int AS matriculas
+      FROM clean.censo_escolas e
+      JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = ?
+     WHERE e.nu_ano_censo = ? AND e.tp_situacao_funcionamento = 1 AND e.geometry IS NOT NULL
+       AND e.geometry && ST_MakeEnvelope(?, ?, ?, ?, 4674) AND ($mat) > 0 $so_privadas
+     ORDER BY 7 DESC
+    SQL
+  return { erro => 'caixa_grande', escolas => scalar @$rows, maximo => $MAX_ESCOLAS } if @$rows > $MAX_ESCOLAS;
+  return {
+    camada  => $camada,
+    escolas => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, matriculas => $_->{matriculas},
+                         latitude => $_->{latitude}, longitude => $_->{longitude},
+                         rede => (($_->{tp_dependencia} // 0) == 4 ? 'privada' : 'publica'),
+                         conveniada => ($_->{conveniada} ? \1 : \0) } } @$rows ],
+  };
+}
+
 1;

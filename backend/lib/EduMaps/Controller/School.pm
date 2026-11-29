@@ -153,6 +153,20 @@ sub mercado_municipio($self) {
     bbox => [ @$m{qw(oeste sul leste norte)} ] });
 }
 
+# #641 (QM-03 da P3): as escolas da caixa que oferecem a etapa da camada.
+sub mercado_escolas($self) {
+  my $camada = $self->param('camada') // 'idade_0_4';
+  my @b = split /,/, ($self->param('bbox') // '');
+  return $self->render(json => { error => 'bbox=oeste,sul,leste,norte (graus) e camada válida obrigatórios' }, status => 400)
+    unless @b == 4 && !(grep { !/^-?\d{1,3}(?:\.\d+)?$/ } @b) && $b[0] < $b[2] && $b[1] < $b[3]
+      && $EduMaps::Model::Mercado::ETAPA_CAMADA{$camada};
+  my $r = $self->instantiate_model(model => 'Mercado')->escolas_na_caixa(@b, $camada);
+  return $self->render(json => { error => 'Área grande demais: aproxime o mapa', escolas => $r->{escolas}, maximo => $r->{maximo} }, status => 400)
+    if ($r->{erro} // '') eq 'caixa_grande';
+  $self->res->headers->cache_control('public, max-age=3600');
+  $self->render(json => $r);
+}
+
 # #634: a camada guia, os setores do Censo 2022 numa caixa (bbox=oeste,sul,leste,norte).
 sub mercado_setores($self) {
   my $camada = $self->param('camada') // 'idade_0_4';

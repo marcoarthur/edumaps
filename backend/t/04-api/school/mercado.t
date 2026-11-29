@@ -121,6 +121,22 @@ subtest '#634: a camada guia dos setores' => sub {
     ->json_like('/error', qr/aproxime/);
 };
 
+subtest '#641: a oferta da etapa no mapa guia' => sub {
+  my $bb = 'bbox=-20.05,-30.05,-19.95,-29.95';
+  my $r = $t->get_ok("/api/mercado/escolas?$bb&camada=idade_0_4")->status_is(200)->tx->res->json;
+  my %m = map { ($_->{escola} => [ $_->{matriculas}, $_->{rede}, !!$_->{conveniada} ]) } @{ $r->{escolas} };
+  is $m{'Privada Perto'}, [120, 'privada', !!0], 'creche + pré-escola da privada';
+  is $m{'Escola Centro'}, [100, 'publica', !!0], 'só a pré-escola da pública';
+  is $m{'Conveniada'}, [80, 'privada', !!1], 'a conveniada';
+  my $f = $t->get_ok("/api/mercado/escolas?$bb&camada=idade_5_9")->status_is(200)->tx->res->json;
+  is [ map { $_->{escola} } @{ $f->{escolas} } ], ['Escola Centro'], 'nos anos iniciais, só quem oferece a etapa';
+  my $g = $t->get_ok("/api/mercado/escolas?$bb&camada=renda")->status_is(200)->tx->res->json;
+  ok !(grep { $_->{rede} ne 'privada' } @{ $g->{escolas} }), 'na camada da renda, só as privadas';
+  $t->get_ok("/api/mercado/escolas?$bb&camada=xx")->status_is(400);
+  local $EduMaps::Model::Mercado::MAX_ESCOLAS = 0;
+  $t->get_ok("/api/mercado/escolas?$bb&camada=idade_0_4")->status_is(400)->json_like('/error', qr/aproxime/);
+};
+
 subtest '#634: a caixa do município' => sub {
   my $r = $t->get_ok("/api/mercado/municipio/$CO_MUN")->status_is(200)->tx->res->json;
   is [ $r->{nome}, $r->{uf}, $r->{bbox} ], ['Teste Mercado', 'XX', [-20.1, -30.1, -19.9, -29.9]], 'o nome e a caixa';
