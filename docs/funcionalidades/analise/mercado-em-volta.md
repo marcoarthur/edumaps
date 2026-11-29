@@ -36,6 +36,10 @@ distância e o mapa.
   EduMaps, com a escola numa linha de referência e a marca de acima ou
   abaixo dela, ordenável por índice.
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
+- Sistema pode **ler o mercado em volta de um ponto livre do mapa** ("vale
+  abrir aqui?"): o município enquadra o mapa, os setores do Censo 2022
+  aparecem coloridos pela faixa de idade escolhida (por km²) ou pela renda,
+  e um clique dá a mesma leitura em volta do ponto, com o ponto no endereço.
 
 ## Limites
 
@@ -43,5 +47,4 @@ distância e o mapa.
   crianças e matrículas lado a lado não são uma taxa de atendimento.
 - As faixas de idade do Censo não batem com as idades das etapas.
 - Escola sem coordenada no Censo não tem a leitura.
-- Ainda não: um ponto livre no mapa ("vale abrir aqui?"), previsto como
-  segunda fase.
+- O mapa de setores só aparece com o mapa aproximado.

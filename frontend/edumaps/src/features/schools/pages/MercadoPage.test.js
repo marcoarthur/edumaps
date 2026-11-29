@@ -115,5 +115,12 @@ describe("MercadoPage (#429)", () => {
     await fireEvent.click(screen.getByRole("button", { name: /^Atendimento/ }));
     expect(screen.getAllByTestId("concorrente")[0]).toHaveTextContent("COLEGIO A");
   });
+
+  it("o link para explorar outro ponto a partir da escola (#634)", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681&raio=2000");
+    mocks.getSchoolMercado.mockImplementation((_i, r) => Promise.resolve(M(r)));
+    render(MercadoPage);
+    expect(await screen.findByTestId("link-explorar")).toHaveAttribute("href", "/mercado?lat=-22.90000&lon=-45.40000&raio=2000");
+  });
 });
 

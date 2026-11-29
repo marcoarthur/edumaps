@@ -59,11 +59,23 @@ Não precisa de login.
   profissional) faz o total fechar. As privadas do município sem coordenada no Censo ficam fora
   da conta, e a tela diz quantas são.
 
+## Escolher um ponto no mapa ("vale abrir aqui?")
+
+Para um lugar onde ainda não há escola: em **Mercado em volta → Explorar
+outro ponto** (ou direto em `/mercado`), digite o município, aproxime o mapa
+e clique onde pensa em abrir uma unidade. A mesma leitura aparece abaixo,
+em volta do ponto. O mapa mostra os setores do Censo 2022 coloridos pela
+**camada** escolhida: crianças e jovens de cada faixa por km², ou a renda
+média do responsável; as 5 cores vão das menores às maiores dos setores
+visíveis, e o cinza é setor sem dado. O ponto, o raio e a camada ficam no
+endereço: o link compartilhado abre o mesmo lugar.
+
 ## Limitações conhecidas
 
 - O raio é em linha reta e ignora barreiras (rio, rodovia, linha de trem).
 - Escola sem coordenada no Censo não tem a leitura.
-- Ainda não dá para escolher um ponto livre no mapa (onde não há escola).
+- O mapa de setores só aparece com o mapa aproximado (as cidades grandes
+  têm dezenas de milhares de setores).
 
 ## Veja também
 

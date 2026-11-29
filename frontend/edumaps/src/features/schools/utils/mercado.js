@@ -41,7 +41,7 @@ export function textoDemanda(m) {
   if (!d || !d.setores) return "Nenhum setor do Censo 2022 no raio: sem a leitura da demanda.";
   const renda = d.renda_media != null
     ? `; a renda média do responsável pelo domicílio é de ${brl(d.renda_media)}${d.renda_mediana != null ? ` (mediana ${brl(d.renda_mediana)})` : ""}` : "";
-  return `Num raio de ${raioTxt(m.raio_m)} da escola moram cerca de ${n(d.pop_total)} pessoas, ${n(d.idade_0_4)} delas com 0 a 4 anos e ${n(d.idade_5_9)} com 5 a 9 anos${renda}.`;
+  return `Num raio de ${raioTxt(m.raio_m)} ${m.escola ? "da escola" : "do ponto"} moram cerca de ${n(d.pop_total)} pessoas, ${n(d.idade_0_4)} delas com 0 a 4 anos e ${n(d.idade_5_9)} com 5 a 9 anos${renda}.`;
 }
 
 /** "Os 38 setores do Censo 2022 que tocam o raio, cada um pela parte da área dentro dele; 3 sem a idade (célula suprimida pelo IBGE)." */
@@ -65,4 +65,43 @@ export function textoConcorrentes(m) {
   const mat = c.reduce((s, x) => s + (Number(x.total) || 0), 0);
   return `${c.length} ${c.length === 1 ? "escola privada concorrente" : "escolas privadas concorrentes"} num raio de ${raioTxt(m.raio_m)} (${n(mat)} matrículas)`
     + `${conv ? `; ${conv} ${conv === 1 ? "conveniada" : "conveniadas"} com o poder público` : ""}.${irmas}${sem}`;
+}
+
+// ---------------------------------------------------------------------------
+// #634 (fase 2): a camada guia do mapa da cidade
+// ---------------------------------------------------------------------------
+export const CAMADAS = [
+  { id: "idade_0_4", rotulo: "Crianças de 0 a 4 anos por km²" },
+  { id: "idade_5_9", rotulo: "Crianças de 5 a 9 anos por km²" },
+  { id: "idade_10_14", rotulo: "Jovens de 10 a 14 anos por km²" },
+  { id: "idade_15_19", rotulo: "Jovens de 15 a 19 anos por km²" },
+  { id: "renda", rotulo: "Renda média do responsável (R$)" },
+];
+
+// Rampa ordinal azul (do claro ao escuro), de 5 classes, validada com o
+// validate_palette --ordinal (o passo mais claro passa de 2:1 no fundo); o
+// setor sem dado em cinza claro (ausência não é zero, #154).
+export const RAMPA = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#0d366b"];
+export const SEM_DADO = "#e5e4e0";
+
+/** Os limites das 5 classes pelos quantis dos valores visíveis (sem os nulos). */
+export function classes(valores) {
+  const v = valores.filter((x) => x != null && Number.isFinite(Number(x))).map(Number).sort((a, b) => a - b);
+  if (!v.length) return [];
+  const q = (p) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+  return [q(0.2), q(0.4), q(0.6), q(0.8)];
+}
+
+export function corDaClasse(valor, limites) {
+  if (valor == null || !limites.length) return SEM_DADO;
+  const i = limites.findIndex((l) => Number(valor) <= l);
+  return RAMPA[i === -1 ? 4 : i];
+}
+
+/** "até 120", "120 a 340", …, "mais de 900" (renda em R$) */
+export function rotulosClasses(limites, camada) {
+  const f = (x) => (camada === "renda" ? brl(x) : Math.round(x).toLocaleString("pt-BR"));
+  if (!limites.length) return [];
+  return [`até ${f(limites[0])}`, `${f(limites[0])} a ${f(limites[1])}`, `${f(limites[1])} a ${f(limites[2])}`,
+    `${f(limites[2])} a ${f(limites[3])}`, `mais de ${f(limites[3])}`];
 }
