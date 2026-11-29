@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa } from "./comparar.js";
+import { avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -37,6 +37,27 @@ describe("comparar redes (#648)", () => {
     expect(resumo(d)).toBe("Entre as 3 redes com folha, a folha por aluno vai de R$ 5.427 (Rondonópolis) a R$ 8.239 (Cuiabá), "
       + "1,5 vez a menor. 2 têm mês faltando ou pela metade no ano: nelas, a folha por aluno fica abaixo da real.");
     expect(resumo({ redes: [R({ folha_por_aluno: 1 })] })).toBe("");
+  });
+
+  it("#650: a declaração parcial provável e a nota do Fundeb nos avisos", () => {
+    const p = { razao: 109.1, matriculas: 1637, magisterio: 15, mediana: 12.6, limite: 31.4, base: "uf", n: 141 };
+    expect(textoParcial(p)).toBe("declaração parcial provável: 109,1 alunos por profissional do magistério (15 para 1.637 alunos; mediana da UF: 12,6)");
+    expect(avisos(R({ declaracao_parcial: p, fundeb_nota: "abaixo_50" }))).toEqual([textoParcial(p),
+      "Fundeb na folha abaixo de 50%: confira no painel da rede"]);
+    expect(avisos(R({ fundeb_nota: "acima_100" }))).toEqual(["Fundeb na folha acima de 100%: pode ser saldo do ano anterior ou erro de declaração"]);
+    expect(textoParcial({ ...p, base: "fixo" })).toContain("corte fixo: 30");
+  });
+
+  it("#650: a declaração parcial fica fora da faixa, e a frase diz", () => {
+    const p = { razao: 109.1, matriculas: 1637, magisterio: 15, mediana: 12.6, limite: 31.4, base: "uf" };
+    const d = { redes: [
+      R({ municipio: "Cuiabá", folha_por_aluno: 8239 }),
+      R({ municipio: "Sinop", folha_por_aluno: 8204 }),
+      R({ municipio: "Rosário Oeste", folha_por_aluno: 1611, declaracao_parcial: p }),
+      R({ municipio: "Jangada", folha_por_aluno: 5087, declaracao_parcial: p }),
+    ] };
+    expect(resumo(d)).toBe("Entre as 2 redes com folha, a folha por aluno vai de R$ 8.204 (Sinop) a R$ 8.239 (Cuiabá), 1,0 vez a menor."
+      + " Rosário Oeste e Jangada ficam fora da faixa: declaração parcial provável (poucos profissionais do magistério para o tamanho da rede).");
   });
 
   it("o raio pela matrícula e o endereço", () => {

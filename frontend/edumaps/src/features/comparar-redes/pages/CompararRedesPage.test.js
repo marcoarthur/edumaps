@@ -79,6 +79,24 @@ describe("CompararRedesPage (#648)", () => {
     expect(mocks.getCompararRedes).toHaveBeenCalledTimes(2);
   });
 
+  it("#650: a declaração parcial provável no gráfico, na tabela e na nota", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    const p = { razao: 109.1, matriculas: 1637, magisterio: 15, mediana: 12.6, limite: 31.4, base: "uf", n: 141 };
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS,
+      criterio_parcial: { mediana: 12.6, limite: 31.4, base: "uf", n: 141 },
+      redes: [...DADOS.redes, rede({ codigo_ibge: "5107701", municipio: "Rosário Oeste", matriculas: 1637, folha_por_aluno: 1611,
+        fundeb_parte_70: 16.6, fundeb_nota: "abaixo_50", declaracao_parcial: p, ideb: { anos_iniciais: { ideb: 4.7 } } })] });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("resumo")).toHaveTextContent("de R$ 5.427 (Rondonópolis) a R$ 8.239 (Cuiabá)");
+    expect(screen.getByTestId("resumo")).toHaveTextContent("Rosário Oeste fica fora da faixa: declaração parcial provável");
+    expect(screen.getAllByTestId("ponto-parcial")).toHaveLength(1);
+    expect(screen.getByTestId("legenda-parcial")).toBeInTheDocument();
+    const linha = screen.getAllByTestId("linha-rede").find((l) => l.textContent.includes("Rosário Oeste"));
+    expect(linha).toHaveTextContent("declaração parcial provável: 109,1 alunos por profissional do magistério");
+    expect(linha).toHaveTextContent("Fundeb na folha abaixo de 50%");
+    expect(screen.getByTestId("nota-parcial")).toHaveTextContent("31,4 alunos por profissional do magistério pago no ano (2,5 vezes a mediana das 141 redes de MT com folha, 12,6)");
+  });
+
   it("sem rede com folha no recorte, diz", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=AC");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, uf: "AC", redes: [], sem_folha: [], cobertura: { ...DADOS.cobertura, com_folha: 0 } });
