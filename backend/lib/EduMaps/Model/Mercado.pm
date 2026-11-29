@@ -50,11 +50,12 @@ sub em_volta ($self, $cod_inep, $raio) {
   return { erro => 'escola_inexistente' } unless $ano;
   my $e = $dbh->selectrow_hashref(<<~'SQL', undef, $cod_inep, $ano);
     SELECT co_entidade::text AS cod_inep, no_entidade AS escola, tp_dependencia, co_municipio::text AS co_municipio,
+           nullif(trim(nu_cnpj_mantenedora::text), '') AS cnpj_mantenedora,
            no_bairro AS bairro, ST_Y(geometry) AS latitude, ST_X(geometry) AS longitude
       FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?
     SQL
   my $escola = { %$e, rede => $REDE{ $e->{tp_dependencia} // 0 } };
-  delete $escola->{tp_dependencia};
+  delete $escola->{$_} for qw(tp_dependencia cnpj_mantenedora);   # o CNPJ só serve para ligar as unidades
   return { erro => 'sem_coordenada', escola => $escola } unless defined $e->{latitude};
 
   # A demanda: setores ponderados pela área dentro do raio
@@ -86,6 +87,7 @@ sub em_volta ($self, $cod_inep, $raio) {
   my $esc = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $cod_inep, $ano, $raio, $ano_mat);
     WITH c AS (SELECT geometry AS g, geometry::geography AS p FROM clean.censo_escolas WHERE co_entidade = \$1 AND nu_ano_censo = \$2)
     SELECT e.co_entidade::text AS cod_inep, e.no_entidade AS escola, e.tp_dependencia, e.no_bairro AS bairro,
+           nullif(trim(e.nu_cnpj_mantenedora::text), '') AS cnpj_mantenedora,
            (e.in_poder_publico_parceria = 1) AS conveniada,
            CASE e.tp_categoria_escola_privada WHEN 1 THEN 'Particular' WHEN 2 THEN 'Comunitária'
              WHEN 3 THEN 'Confessional' WHEN 4 THEN 'Filantrópica' END AS categoria,
@@ -111,8 +113,14 @@ sub em_volta ($self, $cod_inep, $raio) {
     $o->{$_} += $x->{$_} // 0 for @ETAPAS, 'total';
   }
   my @ordem = qw(municipal estadual federal privada privada_conveniada outra);
-  my @concorrentes = map { my %c = %$_; $c{conveniada} = $c{conveniada} ? \1 : \0; delete $c{tp_dependencia}; \%c }
-                     grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne "$cod_inep" } @$esc;
+  # #636 (QM-02 da P3): as privadas da mesma mantenedora (pelo CNPJ declarado
+  # ao Censo) não são concorrentes; ficam à parte. O CNPJ não sai na resposta.
+  my $cnpj = $e->{cnpj_mantenedora};
+  my $mesma = sub ($x) { defined $cnpj && defined $x->{cnpj_mantenedora} && $x->{cnpj_mantenedora} eq $cnpj };
+  my $limpa = sub ($x) { my %c = %$x; $c{conveniada} = $c{conveniada} ? \1 : \0; delete @c{qw(tp_dependencia cnpj_mantenedora)}; \%c };
+  my @privadas = grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne "$cod_inep" } @$esc;
+  my @concorrentes = map { $limpa->($_) } grep { !$mesma->($_) } @privadas;
+  my @mesma        = map { $limpa->($_) } grep {  $mesma->($_) } @privadas;
   my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $e->{co_municipio}, $ano);
     SELECT count(*)::int FROM clean.censo_escolas
      WHERE co_municipio::text = ? AND nu_ano_censo = ? AND tp_dependencia = 4
@@ -137,6 +145,7 @@ sub em_volta ($self, $cod_inep, $raio) {
     oferta        => [ grep { defined } map { $oferta{$_} } @ordem ],
     escolas_no_raio => scalar @$esc,
     concorrentes  => \@concorrentes,
+    mesma_mantenedora => \@mesma,   # #636
     # as públicas do raio, para o mapa (o nome, a rede, a posição e a distância)
     publicas      => [ map { { cod_inep => $_->{cod_inep}, escola => $_->{escola}, rede => $REDE{ $_->{tp_dependencia} // 0 } // 'outra',
                                  latitude => $_->{latitude}, longitude => $_->{longitude}, distancia_m => $_->{distancia_m} } }

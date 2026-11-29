@@ -48,7 +48,7 @@ describe("MercadoPage (#429)", () => {
     expect(screen.getByText(/3 sem a idade \(célula suprimida pelo IBGE\)/)).toBeInTheDocument();
     expect(screen.getByTestId("oferta-privada_conveniada")).toHaveTextContent("Privada conveniada");
     expect(screen.getByTestId("texto-concorrentes")).toHaveTextContent(
-      "2 escolas privadas num raio de 1 km (153 matrículas); 1 conveniada com o poder público. 4 escolas privadas do município não têm coordenada no Censo e não entram na conta.");
+      "2 escolas privadas concorrentes num raio de 1 km (153 matrículas); 1 conveniada com o poder público. 4 escolas privadas do município não têm coordenada no Censo e não entram na conta.");
     expect(screen.getAllByTestId("concorrente").map((r) => r.querySelector("a").textContent)).toEqual(["ESCOLA B", "COLEGIO A"]);
     expect(window.location.search).toContain("raio=1000");
   });
@@ -77,5 +77,16 @@ describe("MercadoPage (#429)", () => {
     mocks.getSchoolMercado.mockRejectedValue(new ApiError("Escola não encontrada no Censo Escolar", { status: 404 }));
     render(MercadoPage);
     expect(await screen.findByRole("alert")).toHaveTextContent("Escola não encontrada");
+  });
+
+  it("as unidades da mesma mantenedora à parte (#636)", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004897");
+    mocks.getSchoolMercado.mockResolvedValue({ ...M(), mesma_mantenedora: [
+      { cod_inep: "35288020", escola: "EMILIO RIBAS DE ENSINO FUNDAMENTAL COLEGIO", distancia_m: 1854, total: 484, conveniada: false } ] });
+    render(MercadoPage);
+    expect(await screen.findByTestId("texto-concorrentes")).toHaveTextContent(
+      "2 escolas privadas concorrentes num raio de 1 km (153 matrículas); 1 conveniada com o poder público. 1 escola da mesma mantenedora fica à parte (pelo CNPJ declarado ao Censo).");
+    expect(screen.getByTestId("mesma-mantenedora")).toHaveTextContent("EMILIO RIBAS DE ENSINO FUNDAMENTAL COLEGIO · 1.854 m · 484 matrículas");
+    expect(screen.getAllByTestId("concorrente")).toHaveLength(2);
   });
 });

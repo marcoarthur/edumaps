@@ -58,8 +58,11 @@ export function textoConcorrentes(m) {
   const conv = c.filter((x) => x.conveniada).length;
   const sem = Number(m?.privadas_sem_coordenada) > 0
     ? ` ${n(m.privadas_sem_coordenada)} ${Number(m.privadas_sem_coordenada) === 1 ? "escola privada" : "escolas privadas"} do município não ${Number(m.privadas_sem_coordenada) === 1 ? "tem" : "têm"} coordenada no Censo e não entra${Number(m.privadas_sem_coordenada) === 1 ? "" : "m"} na conta.` : "";
-  if (!c.length) return `Nenhuma escola privada num raio de ${raioTxt(m?.raio_m)}.${sem}`;
+  // #636 (QM-02 da P3): as unidades da mesma mantenedora ficam à parte
+  const k = (m?.mesma_mantenedora ?? []).length;
+  const irmas = k ? ` ${k === 1 ? "1 escola da mesma mantenedora fica" : `${k} escolas da mesma mantenedora ficam`} à parte (pelo CNPJ declarado ao Censo).` : "";
+  if (!c.length) return `Nenhuma escola privada concorrente num raio de ${raioTxt(m?.raio_m)}.${irmas}${sem}`;
   const mat = c.reduce((s, x) => s + (Number(x.total) || 0), 0);
-  return `${c.length} ${c.length === 1 ? "escola privada" : "escolas privadas"} num raio de ${raioTxt(m.raio_m)} (${n(mat)} matrículas)`
-    + `${conv ? `; ${conv} ${conv === 1 ? "conveniada" : "conveniadas"} com o poder público` : ""}.${sem}`;
+  return `${c.length} ${c.length === 1 ? "escola privada concorrente" : "escolas privadas concorrentes"} num raio de ${raioTxt(m.raio_m)} (${n(mat)} matrículas)`
+    + `${conv ? `; ${conv} ${conv === 1 ? "conveniada" : "conveniadas"} com o poder público` : ""}.${irmas}${sem}`;
 }
