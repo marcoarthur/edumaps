@@ -79,8 +79,8 @@ fora dela.
 
 ## Encaminhamento
 
-Duas issues, com a aprovação do developer: QG-05 (a declaração parcial
-provável) e QG-06 (o padrão e a posição na tela). Os detalhes entram junto
-do QG-06.
+Duas issues, com a aprovação do developer: QG-05 → #650 (a declaração
+parcial provável) e QG-06 → #651 (o padrão e a posição na tela). Os
+detalhes entram junto do QG-06.
 
 ## Andamento

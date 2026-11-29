@@ -178,7 +178,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   mais perto): QG-04 (o painel de comparação entre redes municipais) → #648, entregue (#649).
 - A matriz de risco das 141 redes de MT (2026-11-29, **não adotaria**,
   orientando produto; bem mais perto): QG-05 (a declaração parcial passa
-  como gasto baixo) e QG-06 (o padrão e a posição de cada rede na tela).
+  como gasto baixo) → #650 e QG-06 (o padrão e a posição de cada rede na
+  tela) → #651.
 
 ## Entradas
 
