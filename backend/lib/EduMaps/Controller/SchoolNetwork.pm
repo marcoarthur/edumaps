@@ -3,6 +3,41 @@ use Mojo::Base 'EduMaps::Controller::Base', -signatures;
 
 has default_limit => 100;
 
+# #643 (QG-03 da P5): "quais creches conveniadas a prefeitura mantém, e
+# onde?". As escolas privadas em funcionamento com parceria com a prefeitura
+# (esfera municipal, ou estadual e municipal: o critério da mv_rede_escolas,
+# #518) que têm matrícula de creche ou pré-escola, uma a uma; e quantas
+# conveniadas não têm educação infantil. O Censo marca a escola, não a vaga.
+sub conveniadas($self) {
+  my $ibge = $self->param('codigo_ibge');
+  my $dbh  = $self->app->schema->storage->dbh;
+  my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas');
+  my ($ano_mat) = $dbh->selectrow_array(
+    'SELECT coalesce(max(nu_ano_censo) FILTER (WHERE nu_ano_censo <= ?), max(nu_ano_censo)) FROM clean.censo_matriculas', undef, $ano);
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ano_mat, $ibge, $ano);
+    SELECT e.co_entidade::text AS cod_inep, e.no_entidade AS escola, e.no_bairro AS bairro,
+           CASE e.tp_categoria_escola_privada WHEN 1 THEN 'Particular' WHEN 2 THEN 'Comunitária'
+             WHEN 3 THEN 'Confessional' WHEN 4 THEN 'Filantrópica' END AS categoria,
+           CASE e.tp_poder_publico_parceria WHEN 1 THEN 'Municipal' WHEN 3 THEN 'Estadual e municipal' END AS esfera,
+           coalesce(m.qt_mat_inf_cre, 0)::int AS creche, coalesce(m.qt_mat_inf_pre, 0)::int AS pre_escola,
+           (e.geometry IS NOT NULL) AS tem_coordenada
+      FROM clean.censo_escolas e
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = ?
+     WHERE e.co_municipio::text = ? AND e.nu_ano_censo = ? AND e.tp_dependencia = 4
+       AND e.tp_situacao_funcionamento = 1 AND e.in_poder_publico_parceria = 1
+       AND e.tp_poder_publico_parceria IN (1, 3)
+     ORDER BY coalesce(m.qt_mat_inf_cre, 0) + coalesce(m.qt_mat_inf_pre, 0) DESC, e.no_entidade
+    SQL
+  my @inf = grep { $_->{creche} + $_->{pre_escola} > 0 } @$rows;
+  $self->render(json => {
+    codigo_ibge    => $ibge,
+    ano_censo      => (defined $ano ? 0 + $ano : undef),
+    escolas        => [ map { { %$_, tem_coordenada => ($_->{tem_coordenada} ? \1 : \0) } } @inf ],
+    sem_infantil   => @$rows - @inf,
+    sem_coordenada => scalar(grep { !$_->{tem_coordenada} } @inf),
+  });
+}
+
 sub summary($self) {
   my $result = $self->instantiate_model(model => 'SchoolNetwork')
   ->summary({ codigo_ibge => $self->param('codigo_ibge') });
