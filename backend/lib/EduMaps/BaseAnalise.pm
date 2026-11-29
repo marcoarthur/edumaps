@@ -719,13 +719,15 @@ sub salario_rede ($class, $dbh, $cod6 = undef) {
       -- comparar com o ano anterior; sem o piso (vale para todo ano)
       , vol AS (
         SELECT cod6, ano, sum(n)::int AS mag, coalesce(sum(n) FILTER (WHERE NOT esc), 0)::int AS so_sec,
-               max(meses)::int AS meses_ano
+               max(meses)::int AS meses_ano,
+               -- #655 (QG-08 da P5): a base da contagem do piso (quem recebeu 3 meses ou mais)
+               coalesce(sum(n) FILTER (WHERE meses >= $MESES_MIN_PISO), 0)::int AS elegiveis
           FROM analytics.mv_salario_rede_md
          WHERE (?::text[] IS NULL OR cod6 = ANY(?::text[]))
          GROUP BY 1, 2
       )
       SELECT r.cod6, r.ano, r.pessoas, r.total, r.base, r.carga, r.suspeita,
-             vol.mag, vol.so_sec, vol.meses_ano,
+             vol.mag, vol.so_sec, vol.meses_ano, vol.elegiveis,
              cont.piso::float8 AS piso, cont.abaixo, cont.abaixo_sec,
              cont.ab_efetivo, cont.ab_temporario, cont.ab_outros,
              cg.carga::float8 AS ab_carga, cg.n AS ab_carga_n, round(bs.base::numeric, 2)::float8 AS ab_base,
@@ -748,6 +750,9 @@ sub salario_rede ($class, $dbh, $cod6 = undef) {
     piso => $_->{piso},
     ((defined $_->{piso} && !$_->{suspeita})
       ? (abaixo_piso => $_->{abaixo} // 0, abaixo_piso_so_secretaria => $_->{abaixo_sec} // 0,
+         # #655 (QG-08 da P5): a proporção, sobre a mesma base da contagem
+         piso_base => $_->{elegiveis} // 0,
+         abaixo_piso_pct => ($_->{elegiveis} ? 0 + sprintf('%.1f', 100 * ($_->{abaixo} // 0) / $_->{elegiveis}) : undef),
          # #597 (QB-01 da P2): por situação e o perfil de quem fica abaixo
          abaixo_piso_situacao => { efetivo => $_->{ab_efetivo} // 0, temporario => $_->{ab_temporario} // 0,
                                    outros => $_->{ab_outros} // 0 },
@@ -761,7 +766,7 @@ sub salario_rede ($class, $dbh, $cod6 = undef) {
            piso_proporcional => (defined $_->{ab_carga} && $_->{ab_carga} > 0
              ? 0 + sprintf('%.2f', $_->{piso} * $_->{ab_carga} / 40) : undef),
          } : undef))
-      : (abaixo_piso => undef, abaixo_piso_so_secretaria => undef,
+      : (abaixo_piso => undef, abaixo_piso_so_secretaria => undef, piso_base => undef, abaixo_piso_pct => undef,
          abaixo_piso_situacao => undef, abaixo_piso_perfil => undef,
          abaixo_piso_diferenca_mensal => undef, abaixo_piso_diferenca_situacao => undef)),
   }) } @$rows;
