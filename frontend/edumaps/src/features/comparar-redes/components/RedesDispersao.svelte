@@ -4,7 +4,7 @@
   // tem?". Cada ponto é uma rede municipal: a folha por aluno no eixo x, o
   // IDEB da rede na etapa no y, o tamanho pela matrícula. Ponto vazado: ano
   // com mês faltando ou pela metade (#658: estimado no mês típico da rede).
-  import { brl, dec, int, idebDa, anoCompleto, raio, parcial, faixaCentral, foraDaFaixa, textoFaixa, posicionarNomes, marcada, ETAPAS } from "../utils/comparar.js";
+  import { brl, dec, int, idebDa, anoCompleto, raio, parcial, faixaCentral, foraDaFaixa, textoFaixa, posicionarNomes, marcada, fragil, ETAPAS } from "../utils/comparar.js";
 
   /** @type {{ redes: Array<object>, etapa?: string, ano?: number|null, edicao?: number|null, destaque?: string|null }} */
   let { redes = [], etapa = "anos_iniciais", ano = null, edicao = null, destaque = null } = $props();
@@ -58,6 +58,9 @@
       {#if realce}
         <li class="inline-flex items-center gap-1" data-testid="legenda-destaque"><span class="inline-block w-3 h-3 rounded-full border-2 border-gray-900"></span>{realce.municipio}</li>
       {/if}
+      {#if pontos.some(fragil)}
+        <li class="inline-flex items-center gap-1" data-testid="legenda-fragil"><span class="inline-block w-3 h-3 rounded-full border-2 border-dotted bg-white" style={`border-color:${COR}`}></span>Estimativa frágil (4 meses estimados ou mais)</li>
+      {/if}
       {#if temParcial}
         <li class="inline-flex items-center gap-1" data-testid="legenda-parcial"><span class="inline-block w-3 h-3 rounded-full border-2 border-dashed bg-white" style={`border-color:${COR_PARCIAL}`}></span>Declaração parcial provável (poucos profissionais para o tamanho da rede)</li>
       {/if}
@@ -100,7 +103,8 @@
             {:else}
               <circle cx={x} cy={y} r={r} pointer-events="none"
                 fill={anoCompleto(p) ? COR : "#fcfcfb"} fill-opacity={anoCompleto(p) ? 0.85 : 1}
-                stroke={anoCompleto(p) ? "#fcfcfb" : COR} stroke-width="2" />
+                stroke={anoCompleto(p) ? "#fcfcfb" : COR} stroke-width="2"
+                stroke-dasharray={fragil(p) ? "1.5 2" : undefined} data-testid={fragil(p) ? "ponto-fragil" : undefined} />
             {/if}
           </a>
         {/each}
