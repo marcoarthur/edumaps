@@ -153,6 +153,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — a dependência e o grau da estimativa](ciclos/2026-11-29-grau-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-11 resolvido.
 - [2026-11-30 — a estimativa frágil pelo peso](ciclos/2026-11-30-peso-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-13 resolvido.
 - [2026-11-30 — as redes que a estimativa tira do quadro](ciclos/2026-11-30-excluidas-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-14 resolvido.
+- [2026-11-30 — os cortes de cada porte](ciclos/2026-11-30-cortes-porte.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-15 resolvido.
 
 ## Pendências
 
@@ -207,7 +208,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   → #667, entregue (#669), e QG-14 (as redes que a estimativa tira da seleção não aparecem)
   → #668, entregue (#670).
 - O alcance e os cortes da seleção de MT (2026-11-30, **adotaria em
-  piloto**): QG-15 (os cortes do porte não aparecem) → #671 e QG-16 (o
+  piloto**): QG-15 (os cortes do porte não aparecem) → #671, entregue (#673), e QG-16 (o
   quadro não diz o que ficou sem avaliação) → #672.
 ## Entradas
 

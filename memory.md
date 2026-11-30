@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fs) — 14ª rodada da P5; #671 (PR #673), os cortes de cada porte
+
+- 14ª rodada da P5 (adotaria em piloto, mantido): QG-15 → #671 (os cortes
+  do porte não apareciam) e QG-16 → #672 (o alcance: nos anos finais, 14
+  redes com 55% das matrículas ficam fora pelo porte; só 51 de 139
+  avaliadas).
+- PR #673 mergeado (merge `7673eef`), fecha #671. Só frontend
+  (`cortesPorte`, `linhasCortes`, `textoRegraCortes`, `brlCorte`,
+  `idebCorte`); CSV com os cortes do porte em cada linha. Teste Perl: os
+  quartis publicados são os das redes do porte.
+- CI do main falhou duas vezes por rede (apt do Ubuntu fora); `gh run rerun
+  --failed` resolveu.
+- `frontend/.vitest.log` entrou por engano no PR (vitest rodado fora de
+  `frontend/edumaps`); removido no fechamento. Nota técnica 310. Pendente:
+  #672 (QG-16).
+
 ## Sessão 2026-11-30 (fr) — #668 (PR #670), as redes que a estimativa tira do quadro
 
 - PR #670 mergeado (merge `ae77f9b`), fecha #668 (QG-14 da P5). Os dois

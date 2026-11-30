@@ -86,3 +86,7 @@ sobre o estado.
 Duas issues, com a aprovação do developer:
 - QG-15 → #671 (os cortes do porte na tela e no CSV);
 - QG-16 → #672 (o alcance da seleção).
+
+## Andamento
+
+- QG-15 → #671, entregue (#673, 2026-11-30): a tabela dos cortes de cada porte no quadro (redes na conta, 3º quartil da folha estimada e declarada, 1º quartil do IDEB, "não avaliado" com menos de 5 redes), a regra do cálculo e os cortes no CSV.
