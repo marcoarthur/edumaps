@@ -130,3 +130,21 @@ export function textoFundebNota(nota) {
   if (nota === "abaixo_50") return "A parte paga fica abaixo de 50% da receita do ano: confira a declaração e as outras fontes da folha.";
   return "";
 }
+
+/**
+ * #659 (QG-10 da P5): por que a folha por aluno da rede inteira difere da
+ * conta entre as escolas (#619), em frase.
+ * @param {{ matriculas: number, meses_estimados?: number[] }|null} x
+ */
+export function textoFolhaPorAlunoRede(x) {
+  if (!x) return "";
+  const est = (x.meses_estimados ?? []).length;
+  return `A folha inteira declarada ao SIOPE (escolas, Secretaria e apoio) sobre as ${Number(x.matriculas).toLocaleString("pt-BR")} matrículas da rede municipal`
+    + (est ? `, com ${est === 1 ? "o mês pela metade ou que falta" : `os ${est} meses pela metade ou que faltam`} no valor de um mês típico` : "")
+    + ". É a conta da comparação das redes. A folha por aluno entre as escolas, mais abaixo, é outra conta: a mediana das escolas, só nos meses completos e sem a Secretaria.";
+}
+
+/** #659: a comparação das redes da UF com esta rede destacada. */
+export function urlCompararRedes(x, codigoIbge) {
+  return `/municipio/comparar-redes?uf=${x.uf}&ano=${x.ano}&destaque=${codigoIbge}`;
+}

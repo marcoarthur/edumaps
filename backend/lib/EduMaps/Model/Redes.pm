@@ -108,6 +108,63 @@ sub estimar_ano ($class, $mes, $incompletos) {
   return ($total, [ sort { $a <=> $b } keys %est ]);
 }
 
+# #658/#659: a folha de cada mês dos municípios (código de 6 dígitos) no
+# ano: { cod6 => { total => { mês => valor }, f70 => { mês => valor } } }.
+# A total arredondada por mês: a comparação e o painel somam igual.
+sub meses_folha ($class, $dbh, $cod6s, $ano) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ano, [ map {"$_"} @$cod6s ]);
+    SELECT cod_municipio::text,
+           CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
+             WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
+             WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END AS m,
+           round(sum(salario_total))::float8, coalesce(sum(salario_fundeb_max), 0)::float8
+      FROM clean.remuneracao_municipal
+     WHERE ano = ? AND cod_municipio::text = ANY(?)
+     GROUP BY 1, 2
+    SQL
+  my %mes;
+  for (@$rows) { next unless defined $_->[1]; $mes{ $_->[0] }{total}{ $_->[1] } = $_->[2]; $mes{ $_->[0] }{f70}{ $_->[1] } = $_->[3] }
+  return \%mes;
+}
+
+# #659 (QG-10 da P5): as matrículas da rede municipal no Censo mais recente
+# da UF (escolas municipais em funcionamento), a mesma conta da comparação.
+sub matriculas_rede ($class, $dbh, $codigo_ibge) {
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, "$codigo_ibge", "$codigo_ibge");
+    WITH uf AS (SELECT max(sg_uf) AS uf FROM clean.censo_escolas WHERE co_municipio::text = ?),
+         censo AS (SELECT max(e.nu_ano_censo) AS ano FROM clean.censo_escolas e JOIN uf ON e.sg_uf = uf.uf)
+    SELECT (SELECT uf FROM uf) AS uf, coalesce(sum(m.qt_mat_bas), 0)::int AS matriculas
+      FROM clean.censo_escolas e
+      CROSS JOIN censo
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = censo.ano
+     WHERE e.co_municipio::text = ? AND e.nu_ano_censo = censo.ano
+       AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
+    SQL
+  return $r // { uf => undef, matriculas => 0 };
+}
+
+# #659: a folha por aluno da rede inteira num ano, a mesma da comparação:
+# a folha declarada ao SIOPE (escolas, Secretaria e fora da lista) e a
+# estimada (#658) sobre as matrículas da rede municipal. $incompletos: os
+# meses pela metade (meses_incompletos). undef sem folha ou sem matrícula.
+sub folha_por_aluno_rede ($class, $dbh, $codigo_ibge, $ano, $incompletos = []) {
+  my $cod6 = substr("$codigo_ibge", 0, 6);
+  my $mes = $class->meses_folha($dbh, [$cod6], $ano)->{$cod6} or return undef;
+  my $mat = $class->matriculas_rede($dbh, $codigo_ibge);
+  return undef unless $mat->{matriculas};
+  my $decl = 0; $decl += $_ for values %{ $mes->{total} };
+  return undef unless $decl > 0;
+  my ($est, $meses) = $class->estimar_ano($mes->{total}, $incompletos);
+  $est //= $decl;
+  return {
+    uf => $mat->{uf}, ano => 0 + $ano, matriculas => $mat->{matriculas},
+    folha_total => _num($decl), folha_total_estimada => _num($est),
+    folha_por_aluno => _num($est / $mat->{matriculas}),
+    folha_por_aluno_declarada => _num($decl / $mat->{matriculas}),
+    meses_estimados => $meses,
+  };
+}
+
 # #654: o quantil p (0 a 1) por interpolação linear, como no front.
 sub _quantil ($p, @v) {
   @v = sort { $a <=> $b } @v;
@@ -197,20 +254,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
   }
 
   # #658: a folha de cada mês por rede (a total e a da parcela de 70%)
-  my %mes;
-  if (defined $ano) {
-    my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ano, [ map { substr($_, 0, 6) } keys %rede ]);
-      SELECT cod_municipio::text,
-             CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
-               WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
-               WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END AS m,
-             round(sum(salario_total))::float8, coalesce(sum(salario_fundeb_max), 0)::float8
-        FROM clean.remuneracao_municipal
-       WHERE ano = ? AND cod_municipio::text = ANY(?)
-       GROUP BY 1, 2
-      SQL
-    for (@$rows) { next unless defined $_->[1]; $mes{ $_->[0] }{total}{ $_->[1] } = $_->[2]; $mes{ $_->[0] }{f70}{ $_->[1] } = $_->[3] }
-  }
+  my %mes = defined $ano ? %{ $class->meses_folha($dbh, [ map { substr($_, 0, 6) } keys %rede ], $ano) } : ();
 
   my $razoes = defined $ano ? $class->razoes_uf($dbh, $uf, $ano) : { redes => {} };
   my (@linhas, %com_folha);
@@ -230,7 +274,10 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     # #658: a estimada (os meses pela metade e os ausentes no mês típico)
     my ($tot_est, $est) = $class->estimar_ano($mes{$cod6}{total} // {}, \@inc);
     my ($f70_est) = $class->estimar_ano($mes{$cod6}{f70} // {}, \@inc);
-    $tot_est //= $f->{total};
+    # #659: a declarada pela soma dos meses (a mesma do painel da rede)
+    my $decl = 0; $decl += $_ for values %{ $mes{$cod6}{total} // {} };
+    $decl ||= $f->{total};
+    $tot_est //= $decl;
     $f70_est //= $f70;
     my $parte_est = $rec && $rec > 0 ? _num(100 * $f70_est / $rec, 1) : undef;
     push @linhas, {
@@ -247,7 +294,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       # #658: folha_por_aluno é a estimada (medianas, quartis, marca, gráfico); a declarada ao lado
       folha_total_estimada => _num($tot_est),
       folha_por_aluno => ($r->{matriculas} ? _num($tot_est / $r->{matriculas}) : undef),
-      folha_por_aluno_declarada => ($r->{matriculas} ? _num($f->{total} / $r->{matriculas}) : undef),
+      folha_por_aluno_declarada => ($r->{matriculas} ? _num($decl / $r->{matriculas}) : undef),
       meses_estimados => $est,
       fundeb_receita => _num($rec, 2),
       fundeb_parte_70 => $parte_est,   # #658: a estimada

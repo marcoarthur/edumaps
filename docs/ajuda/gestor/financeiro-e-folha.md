@@ -104,6 +104,15 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   lei:** essa conta divide o gasto com os profissionais pela receita do
   Fundeb do município. Serve para conferir a prestação de contas, por
   exemplo no conselho do Fundeb.
+- **Folha por aluno da rede (painel da rede).** Um cartão ao lado do custo
+  total dá a folha inteira declarada ao SIOPE (escolas, Secretaria e apoio)
+  sobre as matrículas da rede municipal, com os meses pela metade ou que
+  faltam no valor de um mês típico (e a declarada embaixo, quando difere). É
+  o mesmo número da [comparação das redes da UF](../comunidade/comparar-redes-municipais.md),
+  e o link "Ver ao lado das outras redes" abre a comparação com a rede
+  destacada. A folha por aluno entre as escolas, mais abaixo no painel, é
+  outra conta: a mediana das escolas, só nos meses completos e sem a
+  Secretaria.
 - **A folha e o Fundeb (painel da rede).** No painel da rede municipal, o
   bloco **A folha e o Fundeb** compara a folha com a receita do Fundeb do
   município no ano (o balanço anual do município ao Tesouro, o DCA, com a

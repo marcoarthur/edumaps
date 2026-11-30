@@ -34,6 +34,7 @@
   let fundeb = $state(null); // #611
   let porAluno = $state(null); // #619
   let declaracaoParcial = $state(null); // #650
+  let folhaPorAlunoRede = $state(null); // #659
   let porAlunoEscola = $state(null); // #622
   let rotuloOrigem = $state(null);
   // #422: por que não há folha e onde há (vêm do /finance)
@@ -103,6 +104,7 @@
       fundeb = data.fundeb ?? null;
       porAluno = data.folha_por_aluno ?? null;
       declaracaoParcial = data.declaracao_parcial ?? null;
+      folhaPorAlunoRede = data.folha_por_aluno_rede ?? null;
       porAlunoEscola = data.folha_por_aluno_escola ?? null;
       rotuloOrigem = data.rotulo_origem ?? null;
       siope = data.siope ?? null;
@@ -120,6 +122,7 @@
       fundeb = null;
       porAluno = null;
       declaracaoParcial = null;
+      folhaPorAlunoRede = null;
       porAlunoEscola = null;
       series = [];
       categorias = [];
@@ -319,7 +322,7 @@
           <span class="text-xs text-gray-500">Os totais, as categorias e os gráficos são deste ano.</span>
         </div>
       {/if}
-      <SchoolFinance {inep} {escola} {series} {categorias} {porFonte} {mesesIncompletos} {mesesSecretaria} {docentes} {salarioRede} {municipioIbge} {cargaFolha} {salarioEscola} {totalProfissionais} {origem} {rede} {fundeb} {porAluno} {declaracaoParcial} {porAlunoEscola} {linkRede} {ano} {periodo} />
+      <SchoolFinance {inep} {escola} {series} {categorias} {porFonte} {mesesIncompletos} {mesesSecretaria} {docentes} {salarioRede} {municipioIbge} {cargaFolha} {salarioEscola} {totalProfissionais} {origem} {rede} {fundeb} {porAluno} {declaracaoParcial} {folhaPorAlunoRede} {porAlunoEscola} {linkRede} {ano} {periodo} />
     {/if}
   {/if}
   <FonteDado tela="financeiro" class="pt-2" />
