@@ -128,6 +128,14 @@ subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {
   is $j->{criterio_gasta}{fragil_min_peso}, 10, '#667: o corte da estimativa frágil, pelo peso';
   is $r{ $MUN{G} }{peso_estimativa}, 0, 'G: peso 0%';
   is [ @{ $j->{criterio_gasta}{portes}{ate_5mil}{folha_declarada} }{qw(n p75)} ], [5, 35], 'os quartis da declarada';
+  # #668 (QG-14 da P5): a excluída pela estimativa sai pelo corte, não pela própria folha
+  my $todas = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->tx->res->json;
+  my @abaixo = grep { defined $_->{folha_por_aluno_declarada} && $_->{folha_por_aluno} < $_->{folha_por_aluno_declarada} } @{ $todas->{redes} };
+  is scalar @abaixo, 0, 'a estimada de nenhuma rede fica abaixo da declarada';
+  for my $r (grep { ${ $_->{gasta_mais_entrega_menos_declarada}{anos_iniciais} } && !${ $_->{gasta_mais_entrega_menos}{anos_iniciais} } } @{ $todas->{redes} }) {
+    my $q = $todas->{criterio_gasta}{portes}{ $r->{porte} };
+    ok $q->{folha}{p75} > $q->{folha_declarada}{p75}, "$r->{municipio}: excluída porque o corte subiu";
+  }
   my $q = $j->{criterio_gasta}{portes}{ate_5mil};
   is [ $j->{criterio_gasta}{min_redes}, @{ $q->{folha} }{qw(n p25 med p75)} ], [5, 5, 25, 30, 35], 'os quartis da folha do porte';
   is [ @{ $q->{ideb}{anos_iniciais} }{qw(n p25 med p75)} ], [5, 5.4, 5.6, 5.8], 'os quartis do IDEB';
