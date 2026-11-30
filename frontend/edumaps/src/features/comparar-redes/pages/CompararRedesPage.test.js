@@ -198,6 +198,13 @@ describe("CompararRedesPage (#648)", () => {
     expect(await screen.findByTestId("dependencia")).toHaveTextContent("não entre as de INSE parecido");
     expect(screen.getByTestId("lista-so-inse")).toHaveTextContent("Cuiabá");
     expect(screen.getByTestId("regra-inse-parecido")).toHaveTextContent("a seleção acima não muda");
+    // #681: o resumo antes do método, que fica em "Como a seleção foi feita"
+    const resumo = screen.getByTestId("resumo-quadro");
+    expect(resumo).toHaveTextContent("1 rede marcada");
+    const como = screen.getByTestId("como-selecao");
+    expect(resumo.compareDocumentPosition(como) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(como).getByTestId("criterio-gasta")).toBeInTheDocument();
+    expect(resumo.compareDocumentPosition(screen.getByTestId("lista-gasta")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("#658: a folha estimada, com a declarada embaixo", async () => {

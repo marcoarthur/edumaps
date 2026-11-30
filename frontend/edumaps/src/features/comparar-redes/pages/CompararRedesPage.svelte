@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -178,52 +178,9 @@
       <!-- #654 (QG-07 da P5): gasta mais e entrega menos que as semelhantes -->
       <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="quadro-gasta">
         <h2 class="text-base font-bold text-gray-900 mb-1">Gastam mais e entregam menos que as semelhantes ({rotEtapa})</h2>
-        <p class="text-xs text-gray-600 mb-2" data-testid="criterio-gasta">{textoCriterioGasta(etapa, dados.criterio_gasta?.min_redes ?? 5)}</p>
-        <!-- #671 (QG-15 da P5): os cortes de cada porte, para refazer a seleção -->
-        {#if cortes.length}
-          <details class="mb-3" data-testid="cortes-porte" open>
-            <summary class="text-xs font-semibold text-gray-700 cursor-pointer">Os cortes de cada porte ({rotEtapa})</summary>
-            <div class="overflow-x-auto">
-              <table class="text-xs text-gray-700 mt-1">
-                <thead>
-                  <tr class="text-left text-gray-500">
-                    <th class="pr-3 font-medium">Porte</th>
-                    <th class="pr-3 font-medium text-right">Redes (folha · IDEB)</th>
-                    <th class="pr-3 font-medium text-right">Folha por aluno, 3º quartil (estimada · declarada)</th>
-                    <th class="font-medium text-right">IDEB, 1º quartil</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each cortes as c (c.porte)}
-                    <tr data-testid="corte-porte">
-                      <td class="pr-3">{rotuloPorte(c.porte)}</td>
-                      <td class="pr-3 text-right">{int(c.n_folha)} · {int(c.n_ideb)}</td>
-                      {#if c.avaliado}
-                        <td class="pr-3 text-right whitespace-nowrap">{brlCorte(c.folha_p75)} · {brlCorte(c.folha_p75_declarada)}</td>
-                        <td class="text-right">{idebCorte(c.ideb_p25)}</td>
-                      {:else}
-                        <td class="text-gray-500" colspan="2">não avaliado (menos de {dados.criterio_gasta?.min_redes ?? 5} redes)</td>
-                      {/if}
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
-            </div>
-            <p class="text-xs text-gray-500 mt-1" data-testid="regra-cortes">{textoRegraCortes(dados.criterio_gasta?.min_redes ?? 5)}</p>
-          </details>
-        {/if}
-        <!-- #672 (QG-16 da P5): o alcance, o que ficou sem avaliação -->
-        {#if alc.total && dados.criterio_gasta?.portes}
-          <div class="mb-3 text-xs text-gray-700" data-testid="alcance">
-            <p data-testid="alcance-frase">{textoAlcance(alc, rotEtapa)}</p>
-            {#if alc.fora.length}
-              <ul class="list-disc ml-5 mt-1 space-y-0.5" data-testid="alcance-fora">
-                {#each alc.fora as f (f.motivo)}
-                  <li data-testid={`fora-${f.motivo}`}>{textoMotivoFora(f, dados.criterio_gasta?.min_redes ?? 5, rotEtapa)}</li>
-                {/each}
-              </ul>
-            {/if}
-          </div>
+        <!-- #681 (QG-20 da P5): o resultado e o núcleo antes do método -->
+        {#if textoResumoQuadro(marcadas, etapa, alc, rotEtapa)}
+          <p class="text-sm text-gray-800 mb-2" data-testid="resumo-quadro">{textoResumoQuadro(marcadas, etapa, alc, rotEtapa)}</p>
         {/if}
         <!-- #677 (QG-18 da P5): o nível socioeconômico das redes marcadas -->
         {#if fraseInseMarcadas(marcadas, dados.criterio_inse)}
@@ -281,15 +238,67 @@
               </ul>
             </div>
           {/if}
-          {#if textoRegraInseParecido(dados.criterio_inse_parecido)}
-            <p class="text-xs text-gray-500 mt-2" data-testid="regra-inse-parecido">{textoRegraInseParecido(dados.criterio_inse_parecido)}</p>
-          {/if}
           <label class="inline-flex items-center gap-2 mt-3 text-sm text-gray-700">
             <input type="checkbox" bind:checked={soMarcadas} data-testid="so-marcadas" /> Mostrar só essas redes na tabela
           </label>
         {:else}
           <p class="text-sm text-gray-700" data-testid="nenhuma-gasta">Nenhuma rede{porte ? " deste porte" : ""} cumpre o critério nos {rotEtapa}.</p>
         {/if}
+        <details class="mt-4 border-t border-gray-100 pt-2" data-testid="como-selecao" open>
+          <summary class="text-sm font-semibold text-gray-800 cursor-pointer">Como a seleção foi feita</summary>
+          <div class="mt-2">
+          <p class="text-xs text-gray-600 mb-2" data-testid="criterio-gasta">{textoCriterioGasta(etapa, dados.criterio_gasta?.min_redes ?? 5)}</p>
+          <!-- #671 (QG-15 da P5): os cortes de cada porte, para refazer a seleção -->
+          {#if cortes.length}
+            <details class="mb-3" data-testid="cortes-porte" open>
+              <summary class="text-xs font-semibold text-gray-700 cursor-pointer">Os cortes de cada porte ({rotEtapa})</summary>
+              <div class="overflow-x-auto">
+                <table class="text-xs text-gray-700 mt-1">
+                  <thead>
+                    <tr class="text-left text-gray-500">
+                      <th class="pr-3 font-medium">Porte</th>
+                      <th class="pr-3 font-medium text-right">Redes (folha · IDEB)</th>
+                      <th class="pr-3 font-medium text-right">Folha por aluno, 3º quartil (estimada · declarada)</th>
+                      <th class="font-medium text-right">IDEB, 1º quartil</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each cortes as c (c.porte)}
+                      <tr data-testid="corte-porte">
+                        <td class="pr-3">{rotuloPorte(c.porte)}</td>
+                        <td class="pr-3 text-right">{int(c.n_folha)} · {int(c.n_ideb)}</td>
+                        {#if c.avaliado}
+                          <td class="pr-3 text-right whitespace-nowrap">{brlCorte(c.folha_p75)} · {brlCorte(c.folha_p75_declarada)}</td>
+                          <td class="text-right">{idebCorte(c.ideb_p25)}</td>
+                        {:else}
+                          <td class="text-gray-500" colspan="2">não avaliado (menos de {dados.criterio_gasta?.min_redes ?? 5} redes)</td>
+                        {/if}
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-gray-500 mt-1" data-testid="regra-cortes">{textoRegraCortes(dados.criterio_gasta?.min_redes ?? 5)}</p>
+            </details>
+          {/if}
+          <!-- #672 (QG-16 da P5): o alcance, o que ficou sem avaliação -->
+          {#if alc.total && dados.criterio_gasta?.portes}
+            <div class="mb-3 text-xs text-gray-700" data-testid="alcance">
+              <p data-testid="alcance-frase">{textoAlcance(alc, rotEtapa)}</p>
+              {#if alc.fora.length}
+                <ul class="list-disc ml-5 mt-1 space-y-0.5" data-testid="alcance-fora">
+                  {#each alc.fora as f (f.motivo)}
+                    <li data-testid={`fora-${f.motivo}`}>{textoMotivoFora(f, dados.criterio_gasta?.min_redes ?? 5, rotEtapa)}</li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          {/if}
+            {#if textoRegraInseParecido(dados.criterio_inse_parecido)}
+              <p class="text-xs text-gray-500 mt-2" data-testid="regra-inse-parecido">{textoRegraInseParecido(dados.criterio_inse_parecido)}</p>
+            {/if}
+          </div>
+        </details>
       </section>
 
       <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 overflow-x-auto">

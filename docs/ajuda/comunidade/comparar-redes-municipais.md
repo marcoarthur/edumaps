@@ -44,7 +44,11 @@ redes parecidas.
      Fundeb da rede. A caixa **Buscar município** filtra a tabela pelo nome;
    - a lista das redes **sem a folha na base**.
 4. **Gastam mais e entregam menos que as semelhantes:** um quadro acima da
-   tabela lista as redes com a folha por aluno acima do 3º quartil das redes
+   tabela começa pelo resultado: quantas redes foram marcadas entre as
+   avaliadas e **quais resistem às duas leituras de sensibilidade** (a folha
+   declarada e o INSE parecido), por nome. Logo abaixo vêm as redes, e o
+   método fica em **Como a seleção foi feita** (aberto, e dá para recolher).
+   O quadro lista as redes com a folha por aluno acima do 3º quartil das redes
    do mesmo porte na UF e o IDEB (da etapa escolhida) abaixo do 1º quartil
    delas, só em porte com 5 redes ou mais. **Os cortes de cada porte** ficam
    numa tabela dentro do quadro: quantas redes entram na conta da folha e
@@ -82,7 +86,7 @@ redes parecidas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
    com os avisos (entre eles, o das escolas municipais sem folha, quando
    passam de 20% das matrículas da rede: a comparação entre as escolas no
-   painel fica distorcida), a marca, o INSE da rede com a cobertura, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   painel fica distorcida), a marca, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
