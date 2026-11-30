@@ -200,7 +200,33 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O papel de trabalho de Poconé, que entrou pela estimativa (2026-11-29,
   **adotaria em piloto**): QG-11 (a dependência e o grau da estimativa)
   → #663, entregue (#666), e QG-12 (a parte estimada do Fundeb acima de 100%) → #664, entregue (#665).
+- O peso da estimativa na seleção de MT (2026-11-30, **adotaria em
+  piloto**): QG-13 (a marca "estimativa frágil" conta meses, não o peso) e
+  QG-14 (as redes que a estimativa tira da seleção não aparecem). Issues
+  dependem do developer.
 ## Entradas
+
+### 2026-11-30 — O peso da estimativa na seleção de MT (13ª rodada)
+
+**Material:** o quadro da comparação de MT com a dependência, a marca
+"estimativa frágil" e o SHA-256 no CSV (#663, PR #666); os painéis de Santa
+Cruz do Xingu e de São José do Xingu.
+Consolidação em [`avaliacoes/2026-11-30-p5-peso-estimativa-mt.md`](avaliacoes/2026-11-30-p5-peso-estimativa-mt.md).
+
+**O que tentou:** conferir se a marca de fragilidade separa as seleções em
+que a estimativa pesa, e se alguma rede ficou de fora por causa dela.
+
+**O que funciona para ele:** a frase da dependência e o SHA-256 entram no
+papel de trabalho como estão.
+
+**Barreiras:**
+- QG-13 (atrapalha): a marca conta meses. Tabaporã (6 meses, +0,0%) é
+  frágil, e Poconé (2, +18,2%) e Porto Alegre do Norte (3, +22,9%) não são.
+- QG-14 (atrapalha): São José do Xingu (anos iniciais) e Jaciara (anos
+  finais) entrariam pela declarada e saem porque a estimativa das outras
+  sobe o corte; o quadro não as mostra.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-29 — O papel de trabalho de Poconé, que entrou pela estimativa (12ª rodada)
 
