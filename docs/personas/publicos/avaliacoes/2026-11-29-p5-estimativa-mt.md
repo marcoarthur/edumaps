@@ -75,8 +75,9 @@ Fundeb estimado que passa de 100% sem que a nota diga por quê (QG-12).
 
 ## Encaminhamento
 
-Duas issues, com a aprovação do developer: QG-11 (a dependência e o grau
-da estimativa) e QG-12 (a parte estimada do Fundeb acima de 100%). O
+Duas issues, com a aprovação do developer: QG-11 → #663 (a dependência e
+o grau da estimativa) e QG-12 → #664 (a parte estimada do Fundeb acima de
+100%). O
 detalhe do SHA-256 entra junto do QG-11.
 
 ## Andamento

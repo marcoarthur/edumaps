@@ -196,8 +196,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   meses pela metade) → #658, entregue (#660), e QG-10 (dois "folha por aluno" para a mesma
   rede) → #659, entregue (#662).
 - O papel de trabalho de Poconé, que entrou pela estimativa (2026-11-29,
-  **adotaria em piloto**): QG-11 (a dependência e o grau da estimativa) e
-  QG-12 (a parte estimada do Fundeb acima de 100%).
+  **adotaria em piloto**): QG-11 (a dependência e o grau da estimativa)
+  → #663 e QG-12 (a parte estimada do Fundeb acima de 100%) → #664.
 ## Entradas
 
 ### 2026-11-29 — O papel de trabalho de Poconé, que entrou pela estimativa (12ª rodada)
