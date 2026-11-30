@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -186,6 +186,10 @@
         {#if fraseInseMarcadas(marcadas, dados.criterio_inse)}
           <p class="text-xs text-gray-700 mb-2" data-testid="inse-marcadas">{fraseInseMarcadas(marcadas, dados.criterio_inse)}</p>
         {/if}
+        <!-- #683 (QG-21 da P5): as marcadas com o IDEB de uma escola só -->
+        {#if fraseIdebUmaEscola(marcadas, etapa, rotEtapa)}
+          <p class="text-xs text-gray-700 mb-2" data-testid="ideb-uma-escola">{fraseIdebUmaEscola(marcadas, etapa, rotEtapa)}</p>
+        {/if}
         {#if marcadas.length || excluidas.length || soInse.length}
           {#if marcadas.length}
           <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
@@ -195,6 +199,7 @@
                 <span class="text-gray-500">({rotuloPorte(m.porte)})</span>:
                 folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)} da mediana do porte),
                 IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+                <span class="block text-xs text-gray-600" data-testid="ideb-escolas">{textoIdebEscolas(m, etapa)}</span>
                 <span class="block text-xs text-gray-600" data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</span>
                 <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
                 <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}; {textoInseParecido(m, etapa)}</span>
@@ -215,6 +220,7 @@
                     <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${x.codigo_ibge}&ano=${dados.ano}`}>{x.municipio}</a>
                     <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
                     IDEB {dec(idebDa(x, etapa))} ({vsIdeb(x.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+                    <span class="block text-xs text-gray-600">{textoIdebEscolas(x, etapa)}</span>
                     <span class="block text-xs text-gray-600">{textoInseQuadro(x, dados.criterio_inse)}</span>
                     <span class="block text-xs text-gray-600" data-testid="excluida-texto">{textoExcluida(x, dados.criterio_gasta)}</span>
                   </li>
@@ -232,6 +238,7 @@
                     <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${x.codigo_ibge}&ano=${dados.ano}`}>{x.municipio}</a>
                     <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
                     folha por aluno {brl(x.folha_por_aluno)}, IDEB {dec(idebDa(x, etapa))}
+                    <span class="block text-xs text-gray-600">{textoIdebEscolas(x, etapa)}</span>
                     <span class="block text-xs text-gray-600">{textoInseQuadro(x, dados.criterio_inse)}</span>
                   </li>
                 {/each}
@@ -347,8 +354,8 @@
                 <td class="text-right" title={`IDEB dos ${rotEtapa} contra a mediana das redes do porte`}>{vsIdeb(r.ideb_vs_mediana_porte?.[etapa])}{#if marcada(r, etapa)}<span class="ml-1 text-[#b84c1f]" title="Gasta mais e entrega menos que as semelhantes">●</span>{/if}</td>
                 <td class="text-right">{pct(r.fundeb_parte_70)}{#if r.fundeb_parte_70_declarada != null && r.fundeb_parte_70_declarada !== r.fundeb_parte_70}<span class="block text-xs text-gray-500">declarada {pct(r.fundeb_parte_70_declarada)}</span>{/if}</td>
                 <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
-                <td class="text-right">{dec(idebDa(r, "anos_iniciais"))}</td>
-                <td class="text-right">{dec(idebDa(r, "anos_finais"))}</td>
+                <td class="text-right whitespace-nowrap" data-testid="ideb-ai">{textoIdebCelula(r, "anos_iniciais")}</td>
+                <td class="text-right whitespace-nowrap" data-testid="ideb-af">{textoIdebCelula(r, "anos_finais")}</td>
                 <td class="text-right whitespace-nowrap" data-testid="inse-rede">{textoInse(r)}{#if r.inse?.baixo}<span class="ml-1 text-gray-500" title="No 1º quartil do INSE das redes da UF">▾</span>{/if}</td>
                 <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
               </tr>
@@ -386,7 +393,8 @@
             para 40 horas abaixo do piso no mês típico (ex.: "87% · 20 de 23"). A coluna ordena pela parte, não pelo número: a rede pequena com quase todos abaixo
             vem antes da grande com poucos. Não é a verificação legal do piso.</p>
           <p><strong>IDEB</strong>: média das escolas municipais com nota na edição mais recente da etapa
-            {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}.</p>
+            {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}. Na tabela, ao lado do IDEB, o número de escolas
+            com nota ("5,1 · 1 esc."): com poucas escolas, o IDEB da rede varia muito de uma edição para outra.</p>
         </div>
       </section>
     {:else}

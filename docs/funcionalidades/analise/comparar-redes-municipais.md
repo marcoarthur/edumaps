@@ -52,6 +52,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   selecionadas estão nele; e **dizer se a seleção resiste à comparação com
   redes de INSE parecido** (o mesmo porte e a mesma metade do INSE), com as
   redes que só entrariam nela.
+- Sistema pode **dizer de quantas escolas vem o IDEB de cada rede**, no
+  quadro, na tabela e no CSV, e avisar quando ele vem de uma escola só (varia
+  muito de uma edição para outra), contando as redes selecionadas nessa
+  situação.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

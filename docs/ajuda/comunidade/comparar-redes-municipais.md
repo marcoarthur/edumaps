@@ -73,6 +73,14 @@ redes parecidas.
    mesmo critério e o mínimo de 5 redes), e uma lista à parte mostra as
    redes que só entrariam nessa comparação. É uma leitura de
    sensibilidade, como a da folha declarada.
+   **De quantas escolas vem o IDEB:** o IDEB da rede é a média das escolas
+   municipais com nota na etapa, e o quadro diz quantas são ("IDEB de 6
+   escolas"). Na tabela, o número vem ao lado do IDEB ("5,1 · 1 esc.").
+   Quando o IDEB vem de uma escola só, a rede leva o aviso "IDEB de uma
+   escola: varia muito de uma edição para outra", e uma frase no topo do
+   quadro diz quantas das redes marcadas estão assim. Numa rede pequena, a
+   nota de uma escola sobe ou desce bastante de uma edição para outra:
+   confira as edições anteriores antes de concluir que a rede entrega menos.
    Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
@@ -86,7 +94,7 @@ redes parecidas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
    com os avisos (entre eles, o das escolas municipais sem folha, quando
    passam de 20% das matrículas da rede: a comparação entre as escolas no
-   painel fica distorcida), a marca, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   painel fica distorcida), a marca, o número de escolas do IDEB em cada etapa, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
