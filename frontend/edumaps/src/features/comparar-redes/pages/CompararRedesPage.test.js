@@ -185,6 +185,20 @@ describe("CompararRedesPage (#648)", () => {
     expect(screen.getAllByTestId("inse-rede").map((c) => c.textContent)).toContain("4,82 · 6 de 15▾");
   });
 
+  it("#683: o número de escolas do IDEB no quadro e na tabela", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_gasta: { min_redes: 5, portes: {} },
+      redes: DADOS.redes.map((r) => r.codigo_ibge === "5107909"
+        ? { ...r, ideb: { anos_iniciais: { ideb: 6.2, escolas: 1 } }, vs_mediana_porte: 10, gasta_mais_entrega_menos: { anos_iniciais: true } }
+        : { ...r, ideb: { anos_iniciais: { ideb: r.ideb?.anos_iniciais?.ideb ?? 5, escolas: 4 } } }) });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("ideb-uma-escola")).toHaveTextContent("A rede marcada tem o IDEB dos anos iniciais de uma escola só.");
+    expect(screen.getByTestId("ideb-escolas")).toHaveTextContent("IDEB de uma escola: varia muito de uma edição para outra");
+    const celulas = screen.getAllByTestId("ideb-ai").map((c) => c.textContent);
+    expect(celulas).toContain("6,2 · 1 esc.");
+    expect(celulas).toContain("5,8 · 4 esc.");
+  });
+
   it("#679: a dependência com INSE parecido e as que só entrariam nela", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_inse: { n: 3, p25: 4.9, med: 5.1 }, criterio_inse_parecido: { mediana: 5.1, min_redes: 5 },

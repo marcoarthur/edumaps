@@ -462,6 +462,35 @@ export function fraseInseMarcadas(marcadas, criterio) {
     + ` mediana ${idebCorte(criterio.med)}). O INSE pesa no IDEB: confira antes de concluir que a rede gasta mal.`;
 }
 
+/** #683 (QG-21 da P5): de quantas escolas municipais com nota vem o IDEB da rede na etapa (null sem IDEB). */
+export function idebEscolas(rede, etapa) {
+  return rede?.ideb?.[etapa]?.ideb == null ? null : (rede.ideb[etapa].escolas ?? null);
+}
+
+/** #683: a cobertura do IDEB no quadro; com uma escola só, o aviso. */
+export function textoIdebEscolas(rede, etapa) {
+  const n = idebEscolas(rede, etapa);
+  if (n == null) return "";
+  return n === 1 ? "IDEB de uma escola: varia muito de uma edição para outra" : `IDEB de ${int(n)} escolas`;
+}
+
+/** #683: o IDEB na célula da tabela, com o número de escolas ("5,1 · 1 esc."). */
+export function textoIdebCelula(rede, etapa) {
+  const v = idebDa(rede, etapa);
+  if (v == null) return "—";
+  const n = idebEscolas(rede, etapa);
+  return n == null ? dec(v) : `${dec(v)} · ${int(n)} esc.`;
+}
+
+/** #683: quantas das redes marcadas têm o IDEB da etapa de uma escola só. */
+export function fraseIdebUmaEscola(marcadas, etapa, rot) {
+  if (!marcadas?.length) return "";
+  const n = marcadas.filter((r) => idebEscolas(r, etapa) === 1).length;
+  if (!n) return "";
+  const sujeito = marcadas.length === 1 ? "A rede marcada tem" : `${n} das ${marcadas.length} redes marcadas ${n === 1 ? "tem" : "têm"}`;
+  return `${sujeito} o IDEB dos ${rot} de uma escola só. O IDEB de uma escola varia muito de uma edição para outra: confira as edições anteriores antes de concluir que a rede entrega menos.`;
+}
+
 /** #654: a diferença do IDEB para a mediana do porte ("+0,3", "−1,1", "0,0"). */
 export function vsIdeb(v) {
   if (v == null) return "—";
@@ -488,7 +517,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
   const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "folha_total_declarada", "folha_total_estimada",
     "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados", "peso_estimativa_pct",
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
-    "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
+    "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
     `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
@@ -496,7 +525,8 @@ export function tabelaComparacao(dados, linhas, etapa) {
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
     r.folha_por_aluno, r.folha_por_aluno_declarada ?? r.folha_por_aluno, (r.meses_estimados ?? []).map((m) => MESES[m - 1]).join(", "), r.peso_estimativa ?? null,
     r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.fundeb_parte_70_declarada ?? r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
-    idebDa(r, "anos_iniciais"), idebDa(r, "anos_finais"), r.ideb_vs_mediana_porte?.[etapa] ?? null,
+    idebDa(r, "anos_iniciais"), idebEscolas(r, "anos_iniciais"), idebDa(r, "anos_finais"), idebEscolas(r, "anos_finais"),   // #683
+    r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não",
     marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",
     excluidaPelaEstimativa(r, etapa) ? "sim" : "não", fragil(r) ? "sim" : "não",
