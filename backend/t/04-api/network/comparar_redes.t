@@ -148,6 +148,18 @@ subtest '#658: a folha estimada com os meses pela metade e os ausentes' => sub {
      'A: um mês só, sem estimativa (a estimada é a declarada)';
 };
 
+subtest '#659: o painel da rede com a mesma folha por aluno da comparação' => sub {
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->tx->res->json;
+  for my $k (qw(A G)) {
+    my ($c) = grep { $_->{codigo_ibge} eq $MUN{$k} } @{ $j->{redes} };
+    my $p = $t->get_ok("/api/city/$MUN{$k}/finance?ano=$ANO")->status_is(200)->tx->res->json->{folha_por_aluno_rede};
+    is [ @$p{qw(folha_por_aluno folha_por_aluno_declarada matriculas uf)} ],
+       [ @$c{qw(folha_por_aluno folha_por_aluno_declarada matriculas)}, $UF ], "$k: o mesmo número no painel e na comparação";
+  }
+  my $p = $t->get_ok("/api/city/$MUN{A}/finance?ano=$ANO")->tx->res->json->{folha_por_aluno_rede};
+  is [ @$p{qw(folha_total folha_por_aluno)} ], [1500, 30], 'A: a folha inteira (escola e Secretaria) por 50 matrículas';
+};
+
 subtest 'o filtro de porte' => sub {
   my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&porte=20_50mil")->status_is(200)->tx->res->json;
   my @nossas = grep { /^600(64[89]|650)/ } map { $_->{codigo_ibge} } @{ $j->{redes} };

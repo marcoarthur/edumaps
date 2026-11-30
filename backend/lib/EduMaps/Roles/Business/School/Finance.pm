@@ -679,7 +679,18 @@ sub financial_summary($self, $params) {
     : undef;
   $fundeb->{nota} = EduMaps::Model::Redes->fundeb_nota($fundeb->{parte_70}) if $fundeb;
 
+  # #659 (QG-10 da P5): a folha por aluno da rede inteira, a mesma conta da
+  # comparação das redes (estimada e declarada), só no painel da rede
+  my $fpa_rede = $origem eq 'rede' && defined $ano && $siope->{cod_municipio}
+    ? do {
+        my $ib = $ibge // scalar $dbh->selectrow_array(
+          'SELECT co_municipio::text FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1', undef, $cod);
+        $ib ? EduMaps::Model::Redes->folha_por_aluno_rede($dbh, $ib, $ano, [ map { $_->{mes} } @$incompletos ]) : undef;
+      }
+    : undef;
+
   return {
+    folha_por_aluno_rede => $fpa_rede,   # #659
     declaracao_parcial => $parcial,   # #650
     escola     => ($ibge ? undef : {
       codigo_inep                => $cod,
