@@ -83,6 +83,6 @@ sobre o estado.
 
 ## Encaminhamento
 
-Duas issues, se o developer aprovar:
-- QG-15 → os cortes do porte na tela e no CSV;
-- QG-16 → o alcance da seleção.
+Duas issues, com a aprovação do developer:
+- QG-15 → #671 (os cortes do porte na tela e no CSV);
+- QG-16 → #672 (o alcance da seleção).

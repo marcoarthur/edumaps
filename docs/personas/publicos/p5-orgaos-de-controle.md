@@ -207,8 +207,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   → #667, entregue (#669), e QG-14 (as redes que a estimativa tira da seleção não aparecem)
   → #668, entregue (#670).
 - O alcance e os cortes da seleção de MT (2026-11-30, **adotaria em
-  piloto**): QG-15 (os cortes do porte não aparecem) e QG-16 (o quadro não
-  diz o que ficou sem avaliação). Issues dependem do developer.
+  piloto**): QG-15 (os cortes do porte não aparecem) → #671 e QG-16 (o
+  quadro não diz o que ficou sem avaliação) → #672.
 ## Entradas
 
 ### 2026-11-30 — O alcance e os cortes da seleção de MT (14ª rodada)
