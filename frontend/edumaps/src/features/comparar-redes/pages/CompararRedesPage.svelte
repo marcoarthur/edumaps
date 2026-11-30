@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -40,6 +40,7 @@
   // #668 (QG-14 da P5): as que a declarada marcaria e a estimativa das outras tirou
   const excluidas = $derived(excluidasPelaEstimativa(dados?.redes ?? [], etapa));
   const cortes = $derived(linhasCortes(dados?.criterio_gasta, etapa));   // #671
+  const alc = $derived(alcance(dados?.redes ?? [], dados?.criterio_gasta, etapa));   // #672
   const marcadas = $derived(ordenar((dados?.redes ?? []).filter((r) => marcada(r, etapa)), "vs_mediana_porte", "desc"));
   const rotEtapa = $derived(ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa);
 
@@ -208,6 +209,19 @@
             </div>
             <p class="text-xs text-gray-500 mt-1" data-testid="regra-cortes">{textoRegraCortes(dados.criterio_gasta?.min_redes ?? 5)}</p>
           </details>
+        {/if}
+        <!-- #672 (QG-16 da P5): o alcance, o que ficou sem avaliação -->
+        {#if alc.total && dados.criterio_gasta?.portes}
+          <div class="mb-3 text-xs text-gray-700" data-testid="alcance">
+            <p data-testid="alcance-frase">{textoAlcance(alc, rotEtapa)}</p>
+            {#if alc.fora.length}
+              <ul class="list-disc ml-5 mt-1 space-y-0.5" data-testid="alcance-fora">
+                {#each alc.fora as f (f.motivo)}
+                  <li data-testid={`fora-${f.motivo}`}>{textoMotivoFora(f, dados.criterio_gasta?.min_redes ?? 5, rotEtapa)}</li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
         {/if}
         {#if marcadas.length || excluidas.length}
           {#if marcadas.length}

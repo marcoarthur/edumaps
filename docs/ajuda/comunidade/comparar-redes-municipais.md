@@ -52,7 +52,12 @@ redes parecidas.
    quartil do IDEB, com centavos e duas casas quando o quartil cai entre
    duas redes; o porte com menos de 5 redes aparece como "não avaliado". Os
    quartis são por interpolação linear, sem as redes de declaração parcial
-   provável. Cada rede do quadro diz se seria
+   provável. **O alcance** vem logo abaixo: quantas redes com folha foram
+   avaliadas na etapa, com a parte das matrículas e da folha, e as que
+   ficaram fora, por motivo (porte com menos de 5 redes, com os nomes;
+   declaração parcial provável; sem IDEB da rede na etapa). Nos anos finais
+   o alcance costuma ser bem menor: muitas redes municipais não oferecem
+   essa etapa, e os portes grandes têm poucas redes. Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
    têm um anel laranja e o nome. Abaixo, **"Sairiam só pela estimativa das
@@ -63,7 +68,7 @@ redes parecidas.
    aviso. "Mostrar só essas redes na tabela" filtra a tabela pelas duas
    listas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
-   com os avisos, a marca, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   com os avisos, a marca, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do

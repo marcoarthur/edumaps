@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -163,6 +163,31 @@ describe("comparar redes (#648)", () => {
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.marcada_tambem_declarada_anos_iniciais, l.estimativa_fragil, l.sha256_planilha]).toEqual(["sim", "sim", "735af0c365"]);
     expect(l.peso_estimativa_pct).toBe(12.5);
+  });
+
+  it("#672: o alcance da avaliação e o motivo de cada rede fora", () => {
+    const crit = { min_redes: 5, portes: {
+      "5_10mil": { folha: { n: 6 }, ideb: { anos_iniciais: { n: 5 } } },
+      mais_500mil: { folha: { n: 1 }, ideb: { anos_iniciais: { n: 1 } } } } };
+    const ai = (v) => ({ anos_iniciais: v == null ? null : { ideb: v } });
+    const redes = [
+      R({ municipio: "A", porte: "5_10mil", matriculas: 100, folha_total: 1000, ideb: ai(5) }),
+      R({ municipio: "B", porte: "5_10mil", matriculas: 100, folha_total: 1000, ideb: ai(null) }),
+      R({ municipio: "C", porte: "5_10mil", matriculas: 50, folha_total: 500, ideb: ai(5), declaracao_parcial: { razao: 40 } }),
+      R({ municipio: "Cuiabá", porte: "mais_500mil", matriculas: 750, folha_total: 7500, ideb: ai(5.8) }),
+    ];
+    expect(redes.map((r) => foraDaAvaliacao(r, crit, "anos_iniciais"))).toEqual([null, "sem_ideb", "parcial", "porte"]);
+    expect(foraDaAvaliacao(redes[0], null, "anos_iniciais")).toBeNull();
+    const a = alcance(redes, crit, "anos_iniciais");
+    expect([a.total, a.avaliadas.n, a.avaliadas.pct_matriculas, a.fora.map((f) => [f.motivo, f.n])]).toEqual([4, 1, 10, [["porte", 1], ["parcial", 1], ["sem_ideb", 1]]]);
+    expect(textoAlcance(a, "anos iniciais")).toBe("Avaliadas nos anos iniciais: 1 de 4 redes com folha (10% das matrículas e 10% da folha dessas redes). As demais ficam fora do quadro:");
+    expect(a.fora.map((f) => textoMotivoFora(f, 5, "anos iniciais"))).toEqual([
+      "porte com menos de 5 redes: 1 rede (75% das matrículas): Cuiabá",
+      "declaração parcial provável: 1 rede (5% das matrículas)",
+      "sem IDEB da rede nos anos iniciais: 1 rede (10% das matrículas)"]);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025, criterio_gasta: crit }, redes, "anos_iniciais");
+    const i = t.cabecalho.indexOf("fora_da_avaliacao_anos_iniciais");
+    expect(t.linhas.map((l) => l[i])).toEqual(["", "sem IDEB da rede nos anos iniciais", "declaração parcial provável", "porte com menos de 5 redes"]);
   });
 
   it("#671: os cortes de cada porte, na tela e no CSV", () => {
