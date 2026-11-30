@@ -1,5 +1,5 @@
 <script>
-  import { textoDeclaracaoParcial, textoFolhaPorAlunoRede, urlCompararRedes } from "../../utils/redeFolha.js";   // #650, #659
+  import { textoDeclaracaoParcial, textoFolhaPorAlunoRede, textoPesoRede, urlCompararRedes } from "../../utils/redeFolha.js";   // #650, #659, #667
   // src/features/schools/components/panel/SchoolFinance.svelte
   import { centroRosca } from "@/shared/ui/components/charts/centroRosca.js";
   import LineChart from "@/shared/ui/components/charts/LineChart.svelte";
@@ -205,7 +205,10 @@
         <p class="text-xs text-gray-500">Folha por aluno da rede{noAno}</p>
         <p class="text-xl font-bold text-gray-900 mt-1">{formatBRL(folhaPorAlunoRede.folha_por_aluno)}</p>
         {#if folhaPorAlunoRede.folha_por_aluno_declarada !== folhaPorAlunoRede.folha_por_aluno}
-          <p class="text-xs text-gray-500" data-testid="folha-aluno-rede-declarada">estimada; declarada {formatBRL(folhaPorAlunoRede.folha_por_aluno_declarada)}</p>
+          <p class="text-xs text-gray-500" data-testid="folha-aluno-rede-declarada">estimada; declarada {formatBRL(folhaPorAlunoRede.folha_por_aluno_declarada)}{textoPesoRede(folhaPorAlunoRede) ? ` (${textoPesoRede(folhaPorAlunoRede)})` : ""}</p>
+          {#if folhaPorAlunoRede.estimativa_fragil}
+            <p class="text-xs font-medium text-amber-800" data-testid="folha-aluno-rede-fragil">estimativa frágil</p>
+          {/if}
         {/if}
         {#if folhaPorAlunoRede.uf && municipioIbge}
           <a class="block text-xs text-blue-700 underline mt-1" data-testid="link-comparar-redes-painel"

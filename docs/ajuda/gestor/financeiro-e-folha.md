@@ -110,7 +110,9 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   faltam no valor de um mês típico (e a declarada embaixo, quando difere). É
   o mesmo número da [comparação das redes da UF](../comunidade/comparar-redes-municipais.md),
   e o link "Ver ao lado das outras redes" abre a comparação com a rede
-  destacada. A folha por aluno entre as escolas, mais abaixo no painel, é
+  destacada. Quando a estimada fica mais de 10% acima da declarada, o cartão
+  diz o peso (ex.: "+18,2%") e marca a **estimativa frágil**, como na
+  comparação. A folha por aluno entre as escolas, mais abaixo no painel, é
   outra conta: a mediana das escolas, só nos meses completos e sem a
   Secretaria.
 - **A folha e o Fundeb (painel da rede).** No painel da rede municipal, o

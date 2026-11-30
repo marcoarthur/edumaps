@@ -125,7 +125,8 @@ subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {
   # #663: sem mês estimado, a declarada marca igual e a estimativa não é frágil
   is ${ $r{ $MUN{G} }{gasta_mais_entrega_menos_declarada}{anos_iniciais} }, 1, 'G: marcada também pela declarada';
   is ${ $r{ $MUN{G} }{estimativa_fragil} }, 0, 'G: sem mês estimado, não é frágil';
-  is $j->{criterio_gasta}{fragil_min_meses}, 4, 'o corte da estimativa frágil';
+  is $j->{criterio_gasta}{fragil_min_peso}, 10, '#667: o corte da estimativa frágil, pelo peso';
+  is $r{ $MUN{G} }{peso_estimativa}, 0, 'G: peso 0%';
   is [ @{ $j->{criterio_gasta}{portes}{ate_5mil}{folha_declarada} }{qw(n p75)} ], [5, 35], 'os quartis da declarada';
   my $q = $j->{criterio_gasta}{portes}{ate_5mil};
   is [ $j->{criterio_gasta}{min_redes}, @{ $q->{folha} }{qw(n p25 med p75)} ], [5, 5, 25, 30, 35], 'os quartis da folha do porte';
@@ -160,6 +161,8 @@ subtest '#659: o painel da rede com a mesma folha por aluno da comparação' => 
     my $p = $t->get_ok("/api/city/$MUN{$k}/finance?ano=$ANO")->status_is(200)->tx->res->json->{folha_por_aluno_rede};
     is [ @$p{qw(folha_por_aluno folha_por_aluno_declarada matriculas uf)} ],
        [ @$c{qw(folha_por_aluno folha_por_aluno_declarada matriculas)}, $UF ], "$k: o mesmo número no painel e na comparação";
+    is [ $p->{peso_estimativa}, ${ $p->{estimativa_fragil} } ], [ $c->{peso_estimativa}, ${ $c->{estimativa_fragil} } ],
+       "$k: #667, o mesmo peso e a mesma marca no painel";
   }
   my $p = $t->get_ok("/api/city/$MUN{A}/finance?ano=$ANO")->tx->res->json->{folha_por_aluno_rede};
   is [ @$p{qw(folha_total folha_por_aluno)} ], [1500, 30], 'A: a folha inteira (escola e Secretaria) por 50 matrículas';
@@ -190,6 +193,13 @@ subtest '#650: o critério com 10 redes ou mais e a nota do Fundeb' => sub {
   is [ $R->fundeb_parte(111.2, 102.4) ], [111.2, undef], 'as duas acima de 100%: fica a estimada (nota da declaração)';
   is [ $R->fundeb_parte(80, 75) ], [80, undef], 'abaixo de 100%: a estimada';
   is [ $R->fundeb_parte(undef, 75) ], [75, undef], 'sem estimada: a declarada';
+  # #667: o peso da estimativa decide a marca, não os meses
+  is [ map { $R->peso_estimativa(@$_) } [1000, 1000], [1182, 1000], [1101, 1000], [990, 1000], [100, undef] ],
+     [0, 18.2, 10.1, 0, undef], 'o peso: o quanto a estimada soma à declarada';
+  is [ map { ${ $R->estimativa_fragil($_) } } 0, 10, 10.1, 22.9, undef ], [0, 0, 1, 1, 0], 'frágil acima de 10%';
+  my ($tab, $mt) = $R->estimar_ano({ (map { ($_ => 100) } 1 .. 6), (map { ($_ => 120) } 7 .. 12) }, [7 .. 12]);
+  is [ scalar @$mt, ${ $R->estimativa_fragil($R->peso_estimativa($tab, 1320)) } ], [6, 0],
+     '6 meses pela metade já acima do mês típico: peso 0, não é frágil';
   is [ map { EduMaps::Model::Redes->fundeb_nota($_) } 102.4, 49.9, 50, 100, undef ],
      ['acima_100', 'abaixo_50', undef, undef, undef], 'a nota do Fundeb';
 };

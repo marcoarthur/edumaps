@@ -23,9 +23,16 @@ export function anoCompleto(rede) {
   return (rede.meses ?? 0) >= 12 && !(rede.meses_estimados ?? rede.meses_incompletos ?? []).length;
 }
 
-/** #663 (QG-11 da P5): a estimativa da rede é frágil (4 meses estimados ou mais). */
+/** #663/#667 (QG-11/QG-13 da P5): a estimativa da rede é frágil (soma mais de 10% à declarada). */
 export function fragil(rede) {
   return !!rede?.estimativa_fragil;
+}
+
+/** #667: o peso da estimativa, "+18,2% sobre a declarada" (vazio sem estimativa). */
+export function textoPeso(rede) {
+  const p = rede?.peso_estimativa;
+  if (p == null || !(rede.meses_estimados ?? []).length) return "";
+  return `+${dec(p)}% sobre a declarada`;
 }
 
 /**
@@ -35,10 +42,14 @@ export function fragil(rede) {
 export function textoDependencia(rede, etapa) {
   if (!marcada(rede, etapa)) return "";
   const n = (rede.meses_estimados ?? []).length;
+  const meses = `${n} ${n === 1 ? "mês estimado" : "meses estimados"}`;
+  const peso = textoPeso(rede);
   const dep = rede.gasta_mais_entrega_menos_declarada?.[etapa]
     ? "também com a folha declarada"
-    : `só com a estimada (${n} ${n === 1 ? "mês estimado" : "meses estimados"})`;
-  return fragil(rede) ? `${dep}; estimativa frágil (${n} meses estimados)` : dep;
+    : `só com a estimada (${meses}${peso ? `, ${peso}` : ""})`;
+  if (!fragil(rede)) return dep;
+  // #667: o peso e os meses ditos uma vez só
+  return dep.startsWith("só") ? `${dep}; estimativa frágil` : `${dep}; estimativa frágil (${peso}; ${meses})`;
 }
 
 /** #658: a declarada difere da estimada (a tela mostra as duas). */
@@ -80,7 +91,7 @@ export function avisos(rede) {
   const inc = rede.meses_incompletos ?? [];
   // #658: os meses pela metade e os que faltam entram no mês típico da rede
   const est = rede.meses_estimados ?? inc;
-  if (est.length) a.push(`${rede.estimativa_fragil ? `estimativa frágil, ${est.length} meses` : "estimados"} no mês típico: ${est.map((m) => MESES[m - 1]).join(", ")}`);   // #663
+  if (est.length) a.push(`${rede.estimativa_fragil ? "estimativa frágil, " : ""}${est.length === 1 ? "estimado" : "estimados"} no mês típico: ${est.map((m) => MESES[m - 1]).join(", ")}${rede.peso_estimativa != null ? ` (+${dec(rede.peso_estimativa)}% sobre a declarada)` : ""}`);   // #663/#667
   if (rede.comparavel_ano_anterior === false) a.push("declaração mudou no ano");
   if (rede.fundeb_parte_70 == null) a.push("sem DCA do Fundeb no ano");
   const nf = textoFundebNota(rede.fundeb_nota, rede.fundeb_estimada_descartada);   // #650/#664
@@ -281,14 +292,14 @@ export function textoCriterioGasta(etapa, minRedes = 5) {
  */
 export function tabelaComparacao(dados, linhas, etapa) {
   const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "folha_total_declarada", "folha_total_estimada",
-    "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados",
+    "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados", "peso_estimativa_pct",
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, "estimativa_fragil",
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
-    r.folha_por_aluno, r.folha_por_aluno_declarada ?? r.folha_por_aluno, (r.meses_estimados ?? []).map((m) => MESES[m - 1]).join(", "),
+    r.folha_por_aluno, r.folha_por_aluno_declarada ?? r.folha_por_aluno, (r.meses_estimados ?? []).map((m) => MESES[m - 1]).join(", "), r.peso_estimativa ?? null,
     r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.fundeb_parte_70_declarada ?? r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
     idebDa(r, "anos_iniciais"), idebDa(r, "anos_finais"), r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não",

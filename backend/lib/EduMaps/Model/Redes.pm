@@ -29,6 +29,9 @@ our %ETAPA_IDEB = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental
 # acima de 2,5x a mediana das redes da UF com folha no ano; com menos de 10
 # redes, acima de 30 (corte fixo).
 our $PARCIAL_FATOR = 2.5;
+# #663 (QG-11 da P5): a estimativa frágil. #667 (QG-13 da P5): pelo peso,
+# o quanto a estimada soma à declarada, acima de 10%; os meses não decidem.
+our $FRAGIL_MIN_PESO = 10;
 our $PARCIAL_MIN_REDES = 10;
 our $PARCIAL_FIXO = 30;
 my %CACHE_RAZOES;   # "uf|ano" => [epoch, dados]
@@ -167,12 +170,16 @@ sub folha_por_aluno_rede ($class, $dbh, $codigo_ibge, $ano, $incompletos = []) {
   return undef unless $decl > 0;
   my ($est, $meses) = $class->estimar_ano($mes->{total}, $incompletos);
   $est //= $decl;
+  my $peso = $class->peso_estimativa($est, $decl);   # #667
   return {
     uf => $mat->{uf}, ano => 0 + $ano, matriculas => $mat->{matriculas},
     folha_total => _num($decl), folha_total_estimada => _num($est),
     folha_por_aluno => _num($est / $mat->{matriculas}),
     folha_por_aluno_declarada => _num($decl / $mat->{matriculas}),
     meses_estimados => $meses,
+    peso_estimativa => $peso,   # #667
+    estimativa_fragil => $class->estimativa_fragil($peso),
+    fragil_min_peso => $FRAGIL_MIN_PESO,
   };
 }
 
@@ -191,9 +198,15 @@ sub _quantil ($p, @v) {
 # IDEB da etapa abaixo do 1º quartil delas; só em porte com 5 redes ou mais
 # (sem as de declaração parcial).
 our $GASTA_MIN_REDES = 5;
-# #663 (QG-11 da P5): a estimativa da rede com 4 meses estimados ou mais
-# (um terço do ano) é frágil.
-our $FRAGIL_MIN_MESES = 4;
+
+# #667: o peso da estimativa em % da declarada (uma casa) e a marca.
+sub peso_estimativa ($class, $estimada, $declarada) {
+  return undef unless defined $estimada && $declarada && $declarada > 0;
+  my $p = _num(100 * ($estimada - $declarada) / $declarada, 1);
+  return $p < 0 ? 0 : $p;
+}
+
+sub estimativa_fragil ($class, $peso) { defined $peso && $peso > $FRAGIL_MIN_PESO ? \1 : \0 }
 
 sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef }
 
@@ -326,7 +339,8 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       comparavel_ano_anterior => ($comp ? (${ $comp->{comparavel} } ? \1 : \0) : undef),
       data_carga     => $carga{"$cod6|$ano"},
       sha256_planilha => $sha{"$cod6|$ano"},   # #663
-      estimativa_fragil => (@$est >= $FRAGIL_MIN_MESES ? \1 : \0),   # #663
+      peso_estimativa => $class->peso_estimativa($tot_est, $decl),   # #667
+      estimativa_fragil => $class->estimativa_fragil($class->peso_estimativa($tot_est, $decl)),   # #663/#667
     };
   }
   @linhas = sort { ($b->{folha_por_aluno} // -1) <=> ($a->{folha_por_aluno} // -1) } @linhas;
@@ -414,7 +428,7 @@ sub comparar ($class, $dbh, %o) {
     # #650: o critério da declaração parcial provável
     criterio_parcial => { map { ($_ => $razoes->{$_}) } qw(mediana limite base n) },
     # #654: o critério de "gasta mais e entrega menos" e os quartis dos portes mostrados
-    criterio_gasta => { min_redes => $GASTA_MIN_REDES, fragil_min_meses => $FRAGIL_MIN_MESES,
+    criterio_gasta => { min_redes => $GASTA_MIN_REDES, fragil_min_peso => $FRAGIL_MIN_PESO,
       portes => { map { ($_ => $d->{quartis}{$_}) } grep { !defined $o{porte} || $_ eq $o{porte} } keys %{ $d->{quartis} } } },
     redes      => \@linhas,
     sem_folha  => \@sem,

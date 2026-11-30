@@ -59,7 +59,7 @@
         <li class="inline-flex items-center gap-1" data-testid="legenda-destaque"><span class="inline-block w-3 h-3 rounded-full border-2 border-gray-900"></span>{realce.municipio}</li>
       {/if}
       {#if pontos.some(fragil)}
-        <li class="inline-flex items-center gap-1" data-testid="legenda-fragil"><span class="inline-block w-3 h-3 rounded-full border-2 border-dotted bg-white" style={`border-color:${COR}`}></span>Estimativa frágil (4 meses estimados ou mais)</li>
+        <li class="inline-flex items-center gap-1" data-testid="legenda-fragil"><span class="inline-block w-3 h-3 rounded-full border-2 border-dotted bg-white" style={`border-color:${COR}`}></span>Estimativa frágil (estimada mais de 10% acima da declarada)</li>
       {/if}
       {#if temParcial}
         <li class="inline-flex items-center gap-1" data-testid="legenda-parcial"><span class="inline-block w-3 h-3 rounded-full border-2 border-dashed bg-white" style={`border-color:${COR_PARCIAL}`}></span>Declaração parcial provável (poucos profissionais para o tamanho da rede)</li>
