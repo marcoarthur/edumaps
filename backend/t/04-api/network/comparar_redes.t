@@ -128,6 +128,14 @@ subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {
   is $j->{criterio_gasta}{fragil_min_peso}, 10, '#667: o corte da estimativa frágil, pelo peso';
   is $r{ $MUN{G} }{peso_estimativa}, 0, 'G: peso 0%';
   is [ @{ $j->{criterio_gasta}{portes}{ate_5mil}{folha_declarada} }{qw(n p75)} ], [5, 35], 'os quartis da declarada';
+  # #671 (QG-15 da P5): os cortes publicados são os quartis das redes do porte (sem as de declaração parcial)
+  my $tp = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->tx->res->json;
+  for my $porte (sort keys %{ $tp->{criterio_gasta}{portes} }) {
+    my @base = grep { $_->{porte} eq $porte && !$_->{declaracao_parcial} && defined $_->{folha_por_aluno} } @{ $tp->{redes} };
+    my $q = $tp->{criterio_gasta}{portes}{$porte}{folha};
+    is [ $q->{n}, $q->{p75} ], [ scalar @base, 0 + sprintf('%.2f', EduMaps::Model::Redes::_quantil(0.75, map { $_->{folha_por_aluno} } @base)) ],
+       "$porte: o 3º quartil publicado é o das redes do porte";
+  }
   # #668 (QG-14 da P5): a excluída pela estimativa sai pelo corte, não pela própria folha
   my $todas = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->tx->res->json;
   my @abaixo = grep { defined $_->{folha_por_aluno_declarada} && $_->{folha_por_aluno} < $_->{folha_por_aluno_declarada} } @{ $todas->{redes} };
