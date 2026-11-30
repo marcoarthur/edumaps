@@ -69,3 +69,7 @@ que metade das escolas ficou fora da folha por escola (QG-17).
 ## Encaminhamento
 
 Uma issue, aberta no modo autônomo autorizado pelo developer: QG-17 → #675.
+
+## Andamento
+
+- QG-17 → #675, entregue (#676, 2026-11-30): no painel da rede, "6 de 15 escolas municipais do Censo com folha declarada no ano (48% das matrículas)" em Poconé, a lista das escolas sem folha e o aviso a partir de 20% das matrículas; o aviso na comparação (14 redes em MT) e no CSV.

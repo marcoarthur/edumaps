@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fu) — 15ª rodada da P5; #675 (PR #676), as escolas municipais sem folha
+
+- 15ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-17 →
+  #675. Em Poconé, 9 de 15 escolas municipais sem nenhuma linha de folha
+  (52% das matrículas); as 6 que aparecem carregam a folha toda (até
+  R$ 53.976 por aluno). Em MT, 43 redes, 88 escolas, 19.015 matrículas; 14
+  redes acima de 20%.
+- PR #676 mergeado (merge `6f8b70c`), fecha #675.
+  `EduMaps::Model::Redes->escolas_sem_folha` (`$SEM_FOLHA_AVISO_PCT = 20`)
+  na comparação e no painel da rede; frase, lista e aviso no bloco
+  `FolhaPorAluno`; aviso e colunas na comparação. Teste novo
+  `t/04-api/network/escolas_sem_folha.t` (UF TO, INEPs 6006561x). Nota
+  técnica 312.
+
 ## Sessão 2026-11-30 (ft) — #672 (PR #674), o alcance da seleção; modo autônomo
 
 - Modo autônomo autorizado pelo developer às 11:18 por 3 h: decisões
