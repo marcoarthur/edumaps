@@ -84,6 +84,9 @@ redes parecidas.
   nas medianas, nos quartis, no gráfico e no quadro "gastam mais e entregam
   menos". A declarada aparece embaixo, menor, e as duas vão no CSV. Dezembro
   pela metade sobe só ao mês típico, sem o 13º: a estimativa é conservadora.
+  Se a parte estimada do Fundeb passaria de 100% e a declarada não, vale a
+  declarada: os meses estimados podem ter sido pagos por outra fonte, e o
+  aviso da linha diz o valor descartado.
 - **Avisos:** "x de 12 meses por escola" diz em quantos meses a folha veio por
   escola; "estimados no mês típico" diz quais meses foram estimados; "declaração
   mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do
@@ -105,8 +108,8 @@ redes parecidas.
   tracejado e o nome, tem o aviso na tabela e fica fora da frase da faixa:
   o menor gasto da UF não pode ser um erro de declaração. O critério e a
   mediana estão nas notas da tabela.
-- **Fundeb fora do comum:** acima de 100% (pode ser saldo do ano anterior
-  ou erro de declaração) ou abaixo de 50% (confira no painel da rede). É só
+- **Fundeb fora do comum:** acima de 100% na declarada (pode ser saldo do
+  ano anterior ou erro de declaração) ou abaixo de 50% (confira no painel da rede). É só
   uma nota: a rede continua na comparação, porque a parte baixa pode ser
   justamente o que se procura.
 

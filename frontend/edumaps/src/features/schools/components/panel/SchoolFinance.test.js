@@ -380,6 +380,14 @@ describe("SchoolFinance — a folha e o Fundeb (#611)", () => {
     expect(screen.queryByTestId("folha-fundeb-nota")).toBeNull();
   });
 
+  it("#664: a estimativa do Fundeb acima de 100% descartada no painel", () => {
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025,
+      fundeb: { ...F, meses_incompletos: [4, 6], parte_70_estimada: null, pago_70_estimado: null, estimada_descartada: 122.4, nota: "estimativa_acima_100" } } });
+    expect(screen.getByTestId("folha-fundeb-1")).toHaveTextContent(
+      "Abril e junho vieram pela metade ou faltam na folha do SIOPE. Com esses meses no valor de um mês típico, a parte passaria de 100% da receita (122,4%): esses meses podem ter sido pagos por outra fonte, e a estimativa não vale. Vale a parte declarada, acima.");
+    expect(screen.queryByTestId("folha-fundeb-nota")).toBeNull();
+  });
+
   it("#659: a folha por aluno da rede inteira, a mesma da comparação, com o link", () => {
     const x = { uf: "MT", ano: 2025, matriculas: 856, folha_total: 9321935, folha_total_estimada: 9895000,
       folha_por_aluno: 11560, folha_por_aluno_declarada: 10890, meses_estimados: [1, 3, 11] };

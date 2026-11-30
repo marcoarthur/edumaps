@@ -63,7 +63,13 @@ export function textosFolhaFundeb(f, ano) {
         + (meses > 0 && meses < 12 ? ` A folha do SIOPE tem só ${meses} ${meses === 1 ? "mês" : "meses"} do ano: a parte do ano inteiro é maior.` : ""));
       // #618 (QG-01 da P5): meses que vieram pela metade puxam a parte para baixo
       const inc = f.meses_incompletos ?? [];
-      if (inc.length && f.parte_70_estimada != null) {
+      if (inc.length && f.estimada_descartada != null) {
+        // #664 (QG-12 da P5): a estimativa passaria de 100% e a declarada não
+        const t = faixasMeses(inc);
+        out.push(`${t.charAt(0).toUpperCase()}${t.slice(1)} ${inc.length === 1 ? "veio" : "vieram"} pela metade ou ${inc.length === 1 ? "falta" : "faltam"} na folha do SIOPE. `
+          + `Com ${inc.length === 1 ? "esse mês" : "esses meses"} no valor de um mês típico, a parte passaria de 100% da receita (${pct1(f.estimada_descartada)}): `
+          + `${inc.length === 1 ? "esse mês pode ter sido pago" : "esses meses podem ter sido pagos"} por outra fonte, e a estimativa não vale. Vale a parte declarada, acima.`);
+      } else if (inc.length && f.parte_70_estimada != null) {
         const t = faixasMeses(inc);
         out.push(`${t.charAt(0).toUpperCase()}${t.slice(1)} ${inc.length === 1 ? "veio" : "vieram"} pela metade ou ${inc.length === 1 ? "falta" : "faltam"} na folha do SIOPE: a parte acima fica abaixo da real. `
           + `Com ${inc.length === 1 ? "esse mês" : "esses meses"} no valor de um mês típico (a mediana dos meses completos, sem dezembro), a parte seria de cerca de ${pct1(f.parte_70_estimada)} (estimativa).`);
