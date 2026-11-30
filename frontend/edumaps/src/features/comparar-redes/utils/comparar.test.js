@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -163,6 +163,24 @@ describe("comparar redes (#648)", () => {
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.marcada_tambem_declarada_anos_iniciais, l.estimativa_fragil, l.sha256_planilha]).toEqual(["sim", "sim", "735af0c365"]);
     expect(l.peso_estimativa_pct).toBe(12.5);
+  });
+
+  it("#668: a excluída pela estimativa das outras", () => {
+    const sjx = R({ municipio: "São José do Xingu", porte: "5_10mil", folha_por_aluno: 9442, folha_por_aluno_declarada: 9442,
+      gasta_mais_entrega_menos: { anos_iniciais: false }, gasta_mais_entrega_menos_declarada: { anos_iniciais: true } });
+    const pc = R({ municipio: "Poconé", gasta_mais_entrega_menos: { anos_iniciais: true }, gasta_mais_entrega_menos_declarada: { anos_iniciais: false } });
+    expect([excluidaPelaEstimativa(sjx, "anos_iniciais"), excluidaPelaEstimativa(pc, "anos_iniciais"), excluidaPelaEstimativa(sjx, "anos_finais")])
+      .toEqual([true, false, false]);
+    expect(excluidasPelaEstimativa([pc, sjx], "anos_iniciais").map((r) => r.municipio)).toEqual(["São José do Xingu"]);
+    const crit = { portes: { "5_10mil": { folha: { p75: 9713.5 }, folha_declarada: { p75: 9406 } } } };
+    expect(textoExcluida(sjx, crit)).toBe("folha por aluno R$ 9.442, acima do corte do porte com a declarada (R$ 9.406) e abaixo com a estimada (R$ 9.714): o corte subiu com a estimativa das outras redes do porte");
+    expect(textoExcluida({ ...sjx, folha_por_aluno: 9500 }, crit)).toMatch(/^folha por aluno R\$ 9\.442 declarada, R\$ 9\.500 estimada, acima/);
+    expect(textoExcluida(sjx, {})).toBe("folha por aluno R$ 9.442; sairia só pela estimativa das outras redes do porte");
+    expect(avisos(sjx, "anos_iniciais")).toEqual(["sairia do quadro só pela estimativa das outras redes do porte"]);
+    expect(avisos(sjx)).toEqual([]);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [sjx, pc], "anos_iniciais");
+    const i = t.cabecalho.indexOf("excluida_pela_estimativa_anos_iniciais");
+    expect(t.linhas.map((l) => l[i])).toEqual(["sim", "não"]);
   });
 
   it("#667: o peso decide a marca, não os meses", () => {

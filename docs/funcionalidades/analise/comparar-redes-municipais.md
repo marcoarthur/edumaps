@@ -38,7 +38,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
 - Sistema pode **dizer o quanto a seleção depende da estimativa**: se a
   rede seria marcada também com a folha declarada ou só com a estimada, e
   dizer o peso da estimativa (o quanto a estimada soma à declarada), marcando
-  como frágil a que soma mais de 10%, aqui e no painel da rede; o CSV leva o
+  como frágil a que soma mais de 10%, aqui e no painel da rede; e mostrar à
+  parte as redes que a declarada marcaria e a estimativa das outras tirou
+  (o corte do porte nas duas folhas); o CSV leva o
   SHA-256 da planilha de cada rede, para a trilha de evidência.
 - Sistema pode **avisar o que atrapalha a comparação**: mês faltando ou pela
   metade (folha por aluno abaixo da real), declaração que mudou no ano, rede

@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -33,10 +33,12 @@
 
   const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido, etapa)
     .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim())))
-    .filter((r) => !soMarcadas || !temMarcadas || marcada(r, etapa)));
+    .filter((r) => !soMarcadas || !temMarcadas || marcada(r, etapa) || excluidaPelaEstimativa(r, etapa)));   // #668: com as excluídas
   // #654 (QG-07 da P5): gasta mais e entrega menos que as semelhantes, na etapa
   // (sem nenhuma marcada na etapa, o filtro "só essas" não esvazia a tabela)
-  const temMarcadas = $derived((dados?.redes ?? []).some((r) => marcada(r, etapa)));
+  const temMarcadas = $derived((dados?.redes ?? []).some((r) => marcada(r, etapa) || excluidaPelaEstimativa(r, etapa)));
+  // #668 (QG-14 da P5): as que a declarada marcaria e a estimativa das outras tirou
+  const excluidas = $derived(excluidasPelaEstimativa(dados?.redes ?? [], etapa));
   const marcadas = $derived(ordenar((dados?.redes ?? []).filter((r) => marcada(r, etapa)), "vs_mediana_porte", "desc"));
   const rotEtapa = $derived(ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa);
 
@@ -173,7 +175,8 @@
       <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="quadro-gasta">
         <h2 class="text-base font-bold text-gray-900 mb-1">Gastam mais e entregam menos que as semelhantes ({rotEtapa})</h2>
         <p class="text-xs text-gray-600 mb-2" data-testid="criterio-gasta">{textoCriterioGasta(etapa, dados.criterio_gasta?.min_redes ?? 5)}</p>
-        {#if marcadas.length}
+        {#if marcadas.length || excluidas.length}
+          {#if marcadas.length}
           <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
             {#each marcadas as m (m.codigo_ibge)}
               <li>
@@ -186,6 +189,26 @@
               </li>
             {/each}
           </ul>
+          {:else}
+            <p class="text-sm text-gray-700" data-testid="nenhuma-gasta">Nenhuma rede{porte ? " deste porte" : ""} cumpre o critério nos {rotEtapa} com a folha estimada.</p>
+          {/if}
+          {#if excluidas.length}
+            <!-- #668 (QG-14 da P5): quem a estimativa das outras tirou do quadro -->
+            <div class="mt-3 border-t border-gray-100 pt-2" data-testid="excluidas">
+              <h3 class="text-sm font-semibold text-gray-800">Sairiam só pela estimativa das outras</h3>
+              <p class="text-xs text-gray-600 mb-1">Com a folha declarada, estas redes também seriam marcadas. Com a estimada, ficam fora: a estimativa das outras redes do porte sobe o corte (o 3º quartil).</p>
+              <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-excluidas">
+                {#each excluidas as x (x.codigo_ibge)}
+                  <li>
+                    <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${x.codigo_ibge}&ano=${dados.ano}`}>{x.municipio}</a>
+                    <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
+                    IDEB {dec(idebDa(x, etapa))} ({vsIdeb(x.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+                    <span class="block text-xs text-gray-600" data-testid="excluida-texto">{textoExcluida(x, dados.criterio_gasta)}</span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
           <label class="inline-flex items-center gap-2 mt-3 text-sm text-gray-700">
             <input type="checkbox" bind:checked={soMarcadas} data-testid="so-marcadas" /> Mostrar só essas redes na tabela
           </label>
@@ -228,7 +251,7 @@
           </thead>
           <tbody>
             {#each linhas as r (r.codigo_ibge)}
-              {@const av = avisos(r)}
+              {@const av = avisos(r, etapa)}
               <tr class={`border-t border-gray-100 align-top ${r.codigo_ibge === destaque ? "bg-amber-50 font-medium" : ""}`} data-testid="linha-rede" data-ibge={r.codigo_ibge}>
                 <td class="py-1.5">
                   <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${r.codigo_ibge}&ano=${dados.ano}`}>{r.municipio}</a>
