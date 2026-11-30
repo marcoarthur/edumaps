@@ -180,6 +180,11 @@ subtest '#650: o critério com 10 redes ou mais e a nota do Fundeb' => sub {
   is $R->parcial({ redes => \%redes, limite => 2.5 * $med, mediana => $med, base => 'uf', n => 10 }, 'x')->{razao},
      100, 'acima de 2,5x a mediana: marcada';
   is $R->parcial({ redes => \%redes, limite => 2.5 * $med }, 'c9'), undef, 'abaixo: sem a marca';
+  # #664: a estimada acima de 100% com a declarada abaixo volta à declarada
+  is [ $R->fundeb_parte(122.4, 98.0) ], [98.0, 122.4], 'estimada 122,4% descartada, vale a declarada';
+  is [ $R->fundeb_parte(111.2, 102.4) ], [111.2, undef], 'as duas acima de 100%: fica a estimada (nota da declaração)';
+  is [ $R->fundeb_parte(80, 75) ], [80, undef], 'abaixo de 100%: a estimada';
+  is [ $R->fundeb_parte(undef, 75) ], [75, undef], 'sem estimada: a declarada';
   is [ map { EduMaps::Model::Redes->fundeb_nota($_) } 102.4, 49.9, 50, 100, undef ],
      ['acima_100', 'abaixo_50', undef, undef, undef], 'a nota do Fundeb';
 };
