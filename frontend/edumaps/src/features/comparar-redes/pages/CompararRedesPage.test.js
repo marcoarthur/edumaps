@@ -173,6 +173,18 @@ describe("CompararRedesPage (#648)", () => {
     expect(screen.getByTestId("fora-porte")).toHaveTextContent("porte com menos de 5 redes: 1 rede (53% das matrículas): Cuiabá");
   });
 
+  it("#677: o INSE na tabela e a frase das marcadas no quadro", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_inse: { n: 3, p25: 4.9, med: 5.1 }, criterio_gasta: { min_redes: 5, portes: {} },
+      redes: DADOS.redes.map((r) => r.codigo_ibge === "5107909"
+        ? { ...r, inse: { media: 4.82, escolas_com: 6, escolas: 15, baixo: true }, vs_mediana_porte: 10, gasta_mais_entrega_menos: { anos_iniciais: true } }
+        : { ...r, inse: { media: 5.3, escolas_com: 2, escolas: 4, baixo: false } }) });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("inse-marcadas")).toHaveTextContent("1 das 1 redes marcadas está no 1º quartil do nível socioeconômico (INSE) das redes da UF (até 4,9; mediana 5,1)");
+    expect(screen.getByTestId("inse-quadro")).toHaveTextContent("INSE 4,82, no 1º quartil da UF (até 4,9) (INSE de 6 de 15 escolas)");
+    expect(screen.getAllByTestId("inse-rede").map((c) => c.textContent)).toContain("4,82 · 6 de 15▾");
+  });
+
   it("#658: a folha estimada, com a declarada embaixo", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, redes: DADOS.redes.map((r) => r.codigo_ibge === "5103403"

@@ -47,6 +47,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   parte as redes que a declarada marcaria e a estimativa das outras tirou
   (o corte do porte nas duas folhas); o CSV leva o
   SHA-256 da planilha de cada rede, para a trilha de evidência.
+- Sistema pode **mostrar o nível socioeconômico (INSE) de cada rede**, com
+  a cobertura e a marca do 1º quartil da UF, e dizer quantas das redes
+  selecionadas estão nele.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

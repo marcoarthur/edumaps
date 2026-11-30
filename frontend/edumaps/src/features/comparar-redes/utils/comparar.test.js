@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -163,6 +163,24 @@ describe("comparar redes (#648)", () => {
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.marcada_tambem_declarada_anos_iniciais, l.estimativa_fragil, l.sha256_planilha]).toEqual(["sim", "sim", "735af0c365"]);
     expect(l.peso_estimativa_pct).toBe(12.5);
+  });
+
+  it("#677: o INSE da rede, a marca do 1º quartil e a frase do quadro", () => {
+    const crit = { n: 135, p25: 4.88, med: 5.01 };
+    const pc = R({ municipio: "Poconé", inse: { media: 4.82, escolas_com: 6, escolas: 15, baixo: true } });
+    const sx = R({ municipio: "Santa Cruz do Xingu", inse: { media: 5.01, escolas_com: 1, escolas: 3, baixo: false } });
+    const sem = R({ inse: { media: null, escolas_com: 0, escolas: 2 } });
+    expect([textoInse(pc), textoInse(sem), textoInse(R({}))]).toEqual(["4,82 · 6 de 15", "sem INSE · 0 de 2", "—"]);
+    expect([inseBaixo(pc), inseBaixo(sx), inseBaixo(sem)]).toEqual([true, false, false]);
+    expect(textoInseQuadro(pc, crit)).toBe("INSE 4,82, no 1º quartil da UF (até 4,88) (INSE de 6 de 15 escolas)");
+    expect(textoInseQuadro(sx, crit)).toBe("INSE 5,01 (INSE de 1 de 3 escolas)");
+    expect(textoInseQuadro(sem, crit)).toBe("sem INSE das escolas (0 de 2)");
+    expect(fraseInseMarcadas([pc, sx], crit)).toBe("1 das 2 redes marcadas está no 1º quartil do nível socioeconômico (INSE) das redes da UF (até 4,88; mediana 5,01). O INSE pesa no IDEB: confira antes de concluir que a rede gasta mal.");
+    expect(fraseInseMarcadas([], crit)).toBe("");
+    expect(ordenar([sem, sx, pc], "inse", "asc").map((r) => r.inse.media)).toEqual([4.82, 5.01, null]);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [pc, sem], "anos_iniciais");
+    const col = (c) => t.linhas.map((l) => l[t.cabecalho.indexOf(c)]);
+    expect([col("inse_rede"), col("inse_escolas_com"), col("inse_1o_quartil_uf")]).toEqual([[4.82, null], [6, 0], ["sim", ""]]);
   });
 
   it("#675: o aviso das escolas sem folha e as colunas do CSV", () => {

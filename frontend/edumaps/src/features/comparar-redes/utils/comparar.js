@@ -114,6 +114,7 @@ const VALOR = {
   anos_finais: (r) => idebDa(r, "anos_finais"),
   meses: (r) => r.meses,
   vs_mediana_porte: (r) => r.vs_mediana_porte,   // #651
+  inse: (r) => r.inse?.media ?? null,   // #677
 };
 
 /**
@@ -390,6 +391,35 @@ export function textoMotivoFora(f, min, rot) {
   return f.motivo === "porte" ? `${base}: ${f.redes.map((r) => r.municipio).join(", ")}` : base;
 }
 
+/** #677 (QG-18 da P5): o INSE da rede na tabela, com a cobertura ("4,82 · 6 de 15"). */
+export function textoInse(rede) {
+  const x = rede?.inse;
+  if (!x?.escolas) return "—";
+  if (x.media == null) return `sem INSE · 0 de ${x.escolas}`;
+  return `${idebCorte(x.media)} · ${x.escolas_com} de ${x.escolas}`;
+}
+
+/** #677: a rede está no 1º quartil do INSE das redes da UF. */
+export function inseBaixo(rede) {
+  return !!rede?.inse?.baixo;
+}
+
+/** #677: o INSE no quadro, com a marca e a cobertura. */
+export function textoInseQuadro(rede, criterio) {
+  const x = rede?.inse;
+  if (!x?.escolas || x.media == null) return `sem INSE das escolas${x?.escolas ? ` (0 de ${x.escolas})` : ""}`;
+  const cob = `INSE de ${x.escolas_com} de ${x.escolas} ${x.escolas === 1 ? "escola" : "escolas"}`;
+  return `INSE ${idebCorte(x.media)}${x.baixo ? `, no 1º quartil da UF (até ${idebCorte(criterio?.p25)})` : ""} (${cob})`;
+}
+
+/** #677: quantas das redes marcadas estão no 1º quartil do INSE da UF. */
+export function fraseInseMarcadas(marcadas, criterio) {
+  if (!marcadas?.length || criterio?.p25 == null) return "";
+  const n = marcadas.filter(inseBaixo).length;
+  return `${n} das ${marcadas.length} redes marcadas ${n === 1 ? "está" : "estão"} no 1º quartil do nível socioeconômico (INSE) das redes da UF (até ${idebCorte(criterio.p25)};`
+    + ` mediana ${idebCorte(criterio.med)}). O INSE pesa no IDEB: confira antes de concluir que a rede gasta mal.`;
+}
+
 /** #654: a diferença do IDEB para a mediana do porte ("+0,3", "−1,1", "0,0"). */
 export function vsIdeb(v) {
   if (v == null) return "—";
@@ -418,7 +448,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
-    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
+    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -431,6 +461,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     // #672 (QG-16 da P5): o motivo de ficar fora da avaliação
     ((m) => (m ? MOTIVOS_FORA[m](dados?.criterio_gasta?.min_redes ?? 5, ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa) : ""))(foraDaAvaliacao(r, dados?.criterio_gasta, etapa)),
     r.escolas_sem_folha?.n ?? null, r.escolas_sem_folha?.pct ?? null,   // #675
+    r.inse?.media ?? null, r.inse?.escolas_com ?? null, r.inse?.escolas ?? null, r.inse?.media == null ? "" : (r.inse.baixo ? "sim" : "não"),   // #677
     // #671 (QG-15 da P5): os cortes do porte da rede na etapa
     ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",

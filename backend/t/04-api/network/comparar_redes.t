@@ -31,6 +31,7 @@ sub limpar {
     $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ?', {}, $INEP{$k});
     $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $INEP{$k});
     $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $INEP{$k});
+    $dbh->do('DELETE FROM clean.inse WHERE id_escola = ?', {}, $INEP{$k});
     $dbh->do('DELETE FROM clean.siconfi_receita WHERE codigo_ibge = ?', {}, $MUN{$k});
     $dbh->do('DELETE FROM clean.populacao_municipal WHERE codigo_ibge = ?', {}, $MUN{$k});
     $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $MUN{$k});
@@ -66,6 +67,10 @@ $f->execute($ANO, 'Janeiro', 'CAU', 'xxx.CAU.648-xx', $INEP{B}, 'Escola B', '600
 my %FOLHA = (D => 400, E => 500, F => 700, G => 1200);
 $f->execute($ANO, 'Janeiro', "P$_", "xxx.P$_.654-xx", $INEP{$_}, "Escola $_", substr($MUN{$_}, 0, 6), 'Municipal', 'Docente',
   'Profissionais do magistério', $FOLHA{$_}, $FOLHA{$_}, 0, 0) for qw(D E F G);
+
+# #677: o INSE das escolas (B sem INSE); 1º quartil de 4,0 4,2 4,5 5,0 5,6 = 4,2
+my %INSE = (A => 5.6, D => 4.0, E => 4.5, F => 5.0, G => 4.2);
+$dbh->do('INSERT INTO clean.inse (nu_ano_saeb, id_escola, media_inse) VALUES (2023, ?, ?)', {}, $INEP{$_}, $INSE{$_}) for sort keys %INSE;
 
 # #650: a contagem do magistério vem da matview
 $dbh->do('SELECT analytics.refresh_salario_rede()');
@@ -115,6 +120,16 @@ subtest 'as redes da UF lado a lado' => sub {
   is \@ord, [ @MUN{qw(A B)} ], 'da maior folha por aluno para a menor';
   ok((grep { $_->{codigo_ibge} eq $MUN{C} && $_->{matriculas} == 50 } @{ $j->{sem_folha} }), 'C entre as redes sem folha');
   ok $j->{cobertura}{redes_municipais} >= 3 && $j->{cobertura}{com_folha} >= 2, 'a cobertura conta as redes';
+};
+
+subtest '#677: o INSE das redes e o 1º quartil da UF' => sub {
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->status_is(200)->tx->res->json;
+  my %r = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
+  is [ @{ $j->{criterio_inse} }{qw(n p25 med)} ], [5, 4.2, 4.5], 'o 1º quartil e a mediana do INSE das 5 redes com INSE';
+  is [ @{ $r{ $MUN{G} }{inse} }{qw(media escolas_com escolas)}, ${ $r{ $MUN{G} }{inse}{baixo} } ], [4.2, 1, 1, 1], 'G: INSE 4,2, no 1º quartil';
+  is ${ $r{ $MUN{A} }{inse}{baixo} }, 0, 'A: 5,6, fora do 1º quartil';
+  is [ @{ $r{ $MUN{B} }{inse} }{qw(media escolas_com escolas)} ], [undef, 0, 1], 'B: sem INSE, com a cobertura';
+  ok !exists $r{ $MUN{B} }{inse}{baixo}, 'B: sem a marca';
 };
 
 subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {

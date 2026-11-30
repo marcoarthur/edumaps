@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -65,6 +65,7 @@
     { id: "abaixo_piso", label: "Abaixo do piso (% do magistério)", num: true },   // #655
     { id: "anos_iniciais", label: "IDEB anos iniciais", num: true },
     { id: "anos_finais", label: "IDEB anos finais", num: true },
+    { id: "inse", label: "INSE (escolas com INSE)", num: true },   // #677
   ];
 
   function ordenarPor(id) {
@@ -223,6 +224,10 @@
             {/if}
           </div>
         {/if}
+        <!-- #677 (QG-18 da P5): o nível socioeconômico das redes marcadas -->
+        {#if fraseInseMarcadas(marcadas, dados.criterio_inse)}
+          <p class="text-xs text-gray-700 mb-2" data-testid="inse-marcadas">{fraseInseMarcadas(marcadas, dados.criterio_inse)}</p>
+        {/if}
         {#if marcadas.length || excluidas.length}
           {#if marcadas.length}
           <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
@@ -232,6 +237,7 @@
                 <span class="text-gray-500">({rotuloPorte(m.porte)})</span>:
                 folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)} da mediana do porte),
                 IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+                <span class="block text-xs text-gray-600" data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</span>
                 <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
                 <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}</span>
               </li>
@@ -251,6 +257,7 @@
                     <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${x.codigo_ibge}&ano=${dados.ano}`}>{x.municipio}</a>
                     <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
                     IDEB {dec(idebDa(x, etapa))} ({vsIdeb(x.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+                    <span class="block text-xs text-gray-600">{textoInseQuadro(x, dados.criterio_inse)}</span>
                     <span class="block text-xs text-gray-600" data-testid="excluida-texto">{textoExcluida(x, dados.criterio_gasta)}</span>
                   </li>
                 {/each}
@@ -313,11 +320,12 @@
                 <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_iniciais"))}</td>
                 <td class="text-right">{dec(idebDa(r, "anos_finais"))}</td>
+                <td class="text-right whitespace-nowrap" data-testid="inse-rede">{textoInse(r)}{#if r.inse?.baixo}<span class="ml-1 text-gray-500" title="No 1º quartil do INSE das redes da UF">▾</span>{/if}</td>
                 <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
               </tr>
             {/each}
             {#if !linhas.length}
-              <tr><td colspan="9" class="py-3 text-sm text-gray-600" data-testid="tabela-vazia">Nenhuma rede com esta busca.</td></tr>
+              <tr><td colspan="11" class="py-3 text-sm text-gray-600" data-testid="tabela-vazia">Nenhuma rede com esta busca.</td></tr>
             {/if}
           </tbody>
         </table>

@@ -279,6 +279,21 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     SQL
   my %rede = map { ($_->{codigo_ibge} => $_) } @$redes;
 
+  # #677 (QG-18 da P5): o INSE da rede, a média do INSE das escolas
+  # municipais (a edição mais recente de cada uma) ponderada pelas
+  # matrículas, só nas escolas com INSE; com a cobertura.
+  my %inse = map { ($_->{codigo_ibge} => $_) } @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $censo, $censo, $uf) };
+    WITH i AS (SELECT DISTINCT ON (id_escola) id_escola, media_inse
+                 FROM clean.inse WHERE media_inse IS NOT NULL ORDER BY id_escola, nu_ano_saeb DESC)
+    SELECT e.co_municipio::text AS codigo_ibge, count(*)::int AS escolas, count(i.media_inse)::int AS escolas_com,
+           (sum(i.media_inse * coalesce(m.qt_mat_bas, 0)) / nullif(sum(coalesce(m.qt_mat_bas, 0)) FILTER (WHERE i.media_inse IS NOT NULL), 0))::float AS media
+      FROM clean.censo_escolas e
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = ?
+      LEFT JOIN i ON i.id_escola = e.co_entidade
+     WHERE e.nu_ano_censo = ? AND e.sg_uf = ? AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
+     GROUP BY 1
+    SQL
+
   my $fech = EduMaps::BaseAnalise->fechamento_folha($dbh, $uf, $censo);
 
   # A receita do Fundeb do DCA no mesmo ano (último snapshot de cada linha).
@@ -378,6 +393,8 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       comparavel_ano_anterior => ($comp ? (${ $comp->{comparavel} } ? \1 : \0) : undef),
       data_carga     => $carga{"$cod6|$ano"},
       sha256_planilha => $sha{"$cod6|$ano"},   # #663
+      inse           => do { my $x = $inse{ $m->{codigo_ibge} };   # #677
+        $x ? { media => _num($x->{media}, 2), escolas_com => $x->{escolas_com}, escolas => $x->{escolas} } : undef },
       peso_estimativa => $class->peso_estimativa($tot_est, $decl),   # #667
       estimativa_fragil => $class->estimativa_fragil($class->peso_estimativa($tot_est, $decl)),   # #663/#667
       escolas_sem_folha => do { my $x = $sem_folha->{$cod6};   # #675
@@ -429,7 +446,16 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     }
   }
 
+  # #677: o 1º quartil do INSE das redes com folha e INSE, e a marca
+  my @iv = grep { defined } map { $_->{inse} && $_->{inse}{media} } @linhas;
+  my $inse_q = { n => scalar @iv, p25 => _num(_quantil(0.25, @iv), 2), med => _num(_quantil(0.5, @iv), 2) };
+  for my $l (@linhas) {
+    next unless $l->{inse} && defined $l->{inse}{media};
+    $l->{inse}{baixo} = defined $inse_q->{p25} && $l->{inse}{media} <= $inse_q->{p25} ? \1 : \0;
+  }
+
   my $dados = {
+    inse => $inse_q,
     quartis => \%quartis,
     ano => (defined $ano ? 0 + $ano : undef), anos => \@anos, censo => $censo, edicao => \%edicao,
     razoes => $razoes, linhas => \@linhas, redes_mun => [ values %rede ], com_folha => \%com_folha,
@@ -471,6 +497,8 @@ sub comparar ($class, $dbh, %o) {
     # #654: o critério de "gasta mais e entrega menos" e os quartis dos portes mostrados
     criterio_gasta => { min_redes => $GASTA_MIN_REDES, fragil_min_peso => $FRAGIL_MIN_PESO,
       portes => { map { ($_ => $d->{quartis}{$_}) } grep { !defined $o{porte} || $_ eq $o{porte} } keys %{ $d->{quartis} } } },
+    # #677 (QG-18 da P5): o INSE das redes da UF (1º quartil e mediana)
+    criterio_inse => $d->{inse},
     redes      => \@linhas,
     sem_folha  => \@sem,
   };
