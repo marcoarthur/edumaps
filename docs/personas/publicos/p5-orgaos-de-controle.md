@@ -221,7 +221,26 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   piloto**): QG-18 (o INSE das redes na comparação) → #677, entregue (#678).
 - A seleção contra redes de INSE parecido (2026-11-30, **adotaria em
   piloto**): QG-19 → #679, entregue (#680).
+- O quadro de MT no colegiado (2026-11-30, **adotaria em piloto**): QG-20
+  → #681.
 ## Entradas
+
+### 2026-11-30 — O quadro de MT no colegiado (18ª rodada)
+
+**Material:** o quadro de MT nos anos iniciais, depois de #667 a #679.
+Consolidação em [`avaliacoes/2026-11-30-p5-quadro-colegiado-mt.md`](avaliacoes/2026-11-30-p5-quadro-colegiado-mt.md).
+
+**O que tentou:** projetar o quadro para o colegiado, que lê o resultado
+antes do método.
+
+**O que funciona para ele:** cada informação responde uma pergunta do papel
+de trabalho.
+
+**Barreiras:**
+- QG-20 (atrapalha): cerca de 25 linhas de método antes da primeira rede;
+  o núcleo que resiste às duas leituras (3 de 5) não aparece.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — A seleção contra redes de INSE parecido (17ª rodada)
 
