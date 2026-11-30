@@ -1,0 +1,7 @@
+npm error npx canceled due to missing packages and no YES option: ["vitest@5.1.2"]
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-30T13_37_15_990Z-debug-0.log

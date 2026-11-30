@@ -158,6 +158,18 @@ describe("CompararRedesPage (#648)", () => {
     expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Sinop"]);
   });
 
+  it("#671: os cortes de cada porte no quadro, com a regra", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_gasta: { min_redes: 5, portes: {
+      "100_500mil": { folha: { n: 5, p75: 7980 }, folha_declarada: { n: 5, p75: 7980 }, ideb: { anos_iniciais: { n: 5, p25: 5.5 } } },
+      mais_500mil: { folha: { n: 1, p75: 8885 }, folha_declarada: { n: 1, p75: 8239 }, ideb: { anos_iniciais: { n: 1, p25: 5.8 } } } } } });
+    render(CompararRedesPage);
+    const linhas = await screen.findAllByTestId("corte-porte");
+    expect(linhas[0]).toHaveTextContent("100 a 500 mil hab.5 · 5R$ 7.980 · R$ 7.980 5,5");
+    expect(linhas[1]).toHaveTextContent("Mais de 500 mil hab.1 · 1não avaliado (menos de 5 redes)");
+    expect(screen.getByTestId("regra-cortes")).toHaveTextContent("interpolação linear");
+  });
+
   it("#658: a folha estimada, com a declarada embaixo", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, redes: DADOS.redes.map((r) => r.codigo_ibge === "5103403"

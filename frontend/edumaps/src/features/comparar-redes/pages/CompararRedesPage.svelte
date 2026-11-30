@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -39,6 +39,7 @@
   const temMarcadas = $derived((dados?.redes ?? []).some((r) => marcada(r, etapa) || excluidaPelaEstimativa(r, etapa)));
   // #668 (QG-14 da P5): as que a declarada marcaria e a estimativa das outras tirou
   const excluidas = $derived(excluidasPelaEstimativa(dados?.redes ?? [], etapa));
+  const cortes = $derived(linhasCortes(dados?.criterio_gasta, etapa));   // #671
   const marcadas = $derived(ordenar((dados?.redes ?? []).filter((r) => marcada(r, etapa)), "vs_mediana_porte", "desc"));
   const rotEtapa = $derived(ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa);
 
@@ -175,6 +176,39 @@
       <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="quadro-gasta">
         <h2 class="text-base font-bold text-gray-900 mb-1">Gastam mais e entregam menos que as semelhantes ({rotEtapa})</h2>
         <p class="text-xs text-gray-600 mb-2" data-testid="criterio-gasta">{textoCriterioGasta(etapa, dados.criterio_gasta?.min_redes ?? 5)}</p>
+        <!-- #671 (QG-15 da P5): os cortes de cada porte, para refazer a seleção -->
+        {#if cortes.length}
+          <details class="mb-3" data-testid="cortes-porte" open>
+            <summary class="text-xs font-semibold text-gray-700 cursor-pointer">Os cortes de cada porte ({rotEtapa})</summary>
+            <div class="overflow-x-auto">
+              <table class="text-xs text-gray-700 mt-1">
+                <thead>
+                  <tr class="text-left text-gray-500">
+                    <th class="pr-3 font-medium">Porte</th>
+                    <th class="pr-3 font-medium text-right">Redes (folha · IDEB)</th>
+                    <th class="pr-3 font-medium text-right">Folha por aluno, 3º quartil (estimada · declarada)</th>
+                    <th class="font-medium text-right">IDEB, 1º quartil</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each cortes as c (c.porte)}
+                    <tr data-testid="corte-porte">
+                      <td class="pr-3">{rotuloPorte(c.porte)}</td>
+                      <td class="pr-3 text-right">{int(c.n_folha)} · {int(c.n_ideb)}</td>
+                      {#if c.avaliado}
+                        <td class="pr-3 text-right whitespace-nowrap">{brlCorte(c.folha_p75)} · {brlCorte(c.folha_p75_declarada)}</td>
+                        <td class="text-right">{idebCorte(c.ideb_p25)}</td>
+                      {:else}
+                        <td class="text-gray-500" colspan="2">não avaliado (menos de {dados.criterio_gasta?.min_redes ?? 5} redes)</td>
+                      {/if}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-gray-500 mt-1" data-testid="regra-cortes">{textoRegraCortes(dados.criterio_gasta?.min_redes ?? 5)}</p>
+          </details>
+        {/if}
         {#if marcadas.length || excluidas.length}
           {#if marcadas.length}
           <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">

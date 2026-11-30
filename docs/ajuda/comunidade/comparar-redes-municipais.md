@@ -46,7 +46,13 @@ redes parecidas.
 4. **Gastam mais e entregam menos que as semelhantes:** um quadro acima da
    tabela lista as redes com a folha por aluno acima do 3º quartil das redes
    do mesmo porte na UF e o IDEB (da etapa escolhida) abaixo do 1º quartil
-   delas, só em porte com 5 redes ou mais. Cada rede do quadro diz se seria
+   delas, só em porte com 5 redes ou mais. **Os cortes de cada porte** ficam
+   numa tabela dentro do quadro: quantas redes entram na conta da folha e
+   na do IDEB, o 3º quartil da folha por aluno (estimada e declarada) e o 1º
+   quartil do IDEB, com centavos e duas casas quando o quartil cai entre
+   duas redes; o porte com menos de 5 redes aparece como "não avaliado". Os
+   quartis são por interpolação linear, sem as redes de declaração parcial
+   provável. Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
    têm um anel laranja e o nome. Abaixo, **"Sairiam só pela estimativa das
@@ -57,7 +63,7 @@ redes parecidas.
    aviso. "Mostrar só essas redes na tabela" filtra a tabela pelas duas
    listas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
-   com os avisos, a marca, a dependência da estimada, as excluídas pela
+   com os avisos, a marca, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
