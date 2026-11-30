@@ -432,6 +432,28 @@ export function textoRegraInseParecido(c) {
     + ` com o mesmo critério e o mínimo de ${c.min_redes ?? 5} redes no grupo. É uma leitura de sensibilidade: a seleção acima não muda.`;
 }
 
+/** #681 (QG-20 da P5): a rede marcada resiste à folha declarada e ao INSE parecido (null sem a comparação do INSE). */
+export function resisteDuas(rede, etapa) {
+  if (!marcada(rede, etapa)) return null;
+  const inse = rede.gasta_mais_entrega_menos_inse?.[etapa];
+  if (inse == null) return null;
+  return !!rede.gasta_mais_entrega_menos_declarada?.[etapa] && !!inse;
+}
+
+/** #681: o resumo do quadro, antes do método. */
+export function textoResumoQuadro(marcadas, etapa, alc, rot) {
+  if (!marcadas?.length) return "";
+  const n = marcadas.length;
+  const base = `${n} ${n === 1 ? "rede marcada" : "redes marcadas"}${alc?.avaliadas ? ` entre as ${int(alc.avaliadas.n)} avaliadas nos ${rot}` : ""}`;
+  const nuc = marcadas.filter((r) => resisteDuas(r, etapa) === true).map((r) => r.municipio);
+  const sem = marcadas.filter((r) => resisteDuas(r, etapa) === null).length;
+  const lista = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
+  const k = nuc.length
+    ? `${nuc.length} ${nuc.length === 1 ? "resiste" : "resistem"} à folha declarada e ao INSE parecido: ${lista(nuc)}`
+    : "nenhuma resiste à folha declarada e ao INSE parecido";
+  return `${base}; ${k}${sem ? ` (${sem} sem a comparação com INSE parecido)` : ""}.`;
+}
+
 /** #677: quantas das redes marcadas estão no 1º quartil do INSE da UF. */
 export function fraseInseMarcadas(marcadas, criterio) {
   if (!marcadas?.length || criterio?.p25 == null) return "";
@@ -468,7 +490,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
-    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
+    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -483,6 +505,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.escolas_sem_folha?.n ?? null, r.escolas_sem_folha?.pct ?? null,   // #675
     r.inse?.media ?? null, r.inse?.escolas_com ?? null, r.inse?.escolas ?? null, r.inse?.media == null ? "" : (r.inse.baixo ? "sim" : "não"),   // #677
     r.gasta_mais_entrega_menos_inse?.[etapa] == null ? "" : (r.gasta_mais_entrega_menos_inse[etapa] ? "sim" : "não"),   // #679
+    ((v) => (v == null ? "" : v ? "sim" : "não"))(resisteDuas(r, etapa)),   // #681
     // #671 (QG-15 da P5): os cortes do porte da rede na etapa
     ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",
