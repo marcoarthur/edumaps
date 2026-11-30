@@ -97,6 +97,8 @@ subtest 'as redes da UF lado a lado' => sub {
      'A: R$ 1.500 (com a Secretaria) por 50 matrículas';
   is [ @$a{qw(fundeb_receita fundeb_parte_70)} ], [2000, 60], 'A: R$ 1.200 de R$ 2.000 do Fundeb';
   is [ @$b{qw(folha_por_aluno fundeb_parte_70)} ], [5, undef], 'B: R$ 5 por aluno, sem DCA';
+  # #675: as escolas sem folha na comparação (A tem uma escola, com folha)
+  is [ @{ $a->{escolas_sem_folha} }{qw(n escolas matriculas pct)}, ${ $a->{escolas_sem_folha}{aviso} } ], [0, 1, 0, 0, 0], 'A: nenhuma escola sem folha';
   # #650: B tem 400 alunos para 1 profissional do magistério; A, 25 para 2
   is $a->{declaracao_parcial}, undef, 'A: sem a marca (25 alunos por profissional)';
   is [ @{ $b->{declaracao_parcial} }{qw(razao matriculas magisterio)} ], [400, 400, 1], 'B: declaração parcial provável';

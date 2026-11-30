@@ -44,7 +44,7 @@
    */
 
   /** @type {Props} */
-  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porAlunoEscola = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null, declaracaoParcial = null, folhaPorAlunoRede = null } = $props();
+  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porAlunoEscola = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null, declaracaoParcial = null, folhaPorAlunoRede = null, escolasSemFolha = null } = $props();
 
   // #491 (RJ-02): o rótulo diz o ano e os meses ("em 2025 (jan a dez)").
   const noAno = $derived(ano ? ` em ${ano}${periodo ? ` (${periodoTexto(periodo)})` : ""}` : " (período)");
@@ -371,7 +371,7 @@
   {#if ehRede}
     <FolhaFundeb {fundeb} {ano} />
     <!-- #619 (QG-02 da P5): a folha por aluno nas escolas, pela necessidade -->
-    <FolhaPorAluno {porAluno} {ano} salarioMensal={salarioRede?.total ?? null} />
+    <FolhaPorAluno {porAluno} {ano} salarioMensal={salarioRede?.total ?? null} semFolha={escolasSemFolha} />
     <!-- #627 (QR-01 da P4): a folha por aluno e o IDEB -->
     <FolhaIdeb ideb={porAluno?.ideb ?? null} {ano} />
   {/if}

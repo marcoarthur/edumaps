@@ -47,6 +47,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   parte as redes que a declarada marcaria e a estimativa das outras tirou
   (o corte do porte nas duas folhas); o CSV leva o
   SHA-256 da planilha de cada rede, para a trilha de evidência.
+- Sistema pode **dizer quais escolas municipais ficaram sem folha
+  declarada** no painel da rede e avisar, na comparação e no painel, quando
+  elas passam de 20% das matrículas (a comparação entre as escolas fica
+  distorcida).
 - Sistema pode **avisar o que atrapalha a comparação**: mês faltando ou pela
   metade (folha por aluno abaixo da real), declaração que mudou no ano, rede
   sem DCA do Fundeb, parte do Fundeb fora do comum (acima de 100% ou abaixo

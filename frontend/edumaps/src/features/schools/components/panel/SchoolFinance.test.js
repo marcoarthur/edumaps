@@ -606,6 +606,23 @@ describe("SchoolFinance — a lista das escolas da folha por aluno (#625)", () =
     expect(screen.getAllByTestId("linha-escola")[0]).toHaveTextContent("8,4");
   });
 
+  it("#675: as escolas municipais sem folha, com o aviso acima do corte", async () => {
+    const lista = Array.from({ length: 9 }, (_, i) => ({ cod_inep: String(100 + i), escola: `EM RURAL ${i + 1}`, matriculas: 300 - i }));
+    const sf = { escolas: 15, com_folha: 6, matriculas: 3666, matriculas_sem: 1922, pct: 52.4, aviso: true, aviso_pct: 20, lista };
+    const { unmount } = render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X, escolasSemFolha: sf } });
+    expect(screen.getByTestId("escolas-com-folha")).toHaveTextContent("6 de 15 escolas municipais do Censo com folha declarada no ano (48% das matrículas).");
+    expect(screen.getByTestId("aviso-sem-folha")).toHaveTextContent("9 escolas municipais, com 52,4% das matrículas, não têm nenhuma linha na folha do SIOPE.");
+    expect(screen.queryByTestId("lista-sem-folha")).toBeNull();
+    await fireEvent.click(screen.getByTestId("ver-sem-folha"));
+    expect(screen.getByTestId("lista-sem-folha")).toHaveTextContent("EM RURAL 1 (300 matrículas)");
+    unmount();
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X,
+      escolasSemFolha: { escolas: 6, com_folha: 5, matriculas: 856, matriculas_sem: 100, pct: 11.7, aviso: false, lista: [{ cod_inep: "9", escola: "EM X", matriculas: 100 }] } } });
+    expect(screen.getByTestId("escolas-com-folha")).toHaveTextContent("5 de 6 escolas municipais");
+    expect(screen.queryByTestId("aviso-sem-folha")).toBeNull();
+    expect(screen.getByTestId("lista-sem-folha")).toHaveTextContent("EM X (100 matrículas)");
+  });
+
   it("filtra pelo nível e pela etapa, e ordena", async () => {
     render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, porAluno: X } });
     await fireEvent.change(screen.getByTestId("filtro-etapa"), { target: { value: "infantil" } });

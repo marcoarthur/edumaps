@@ -690,7 +690,13 @@ sub financial_summary($self, $params) {
       }
     : undef;
 
+  # #675 (QG-17 da P5): as escolas municipais do Censo sem folha no ano, só no painel da rede
+  my $sem_folha = $origem eq 'rede' && defined $ano && $siope->{cod_municipio} && $fpa_rede && $fpa_rede->{uf}
+    ? EduMaps::Model::Redes->escolas_sem_folha($dbh, $fpa_rede->{uf}, $ano, ["$siope->{cod_municipio}"])->{"$siope->{cod_municipio}"}
+    : undef;
+
   return {
+    escolas_sem_folha => $sem_folha,   # #675
     folha_por_aluno_rede => $fpa_rede,   # #659
     declaracao_parcial => $parcial,   # #650
     escola     => ($ibge ? undef : {

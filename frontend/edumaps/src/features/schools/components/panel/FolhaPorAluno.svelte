@@ -3,10 +3,12 @@
   // #619 (QG-02 da P5): a folha por aluno nas escolas da rede, pelo nível
   // socioeconômico (INSE) da escola, com as só de educação infantil à
   // parte. Responde "o recurso chegou às escolas que mais precisam?".
+  import { textoEscolasComFolha, textoAvisoSemFolha } from "../../utils/redeFolha.js";   // #675
   import { textoIntroPorAluno, textoComparaNiveis, linhaNivel, textoExtremos, textoForaPorAluno, textoIndisponivelPorAluno, niveisPadraoReforco, simulaReforco, textoReforco } from "../../utils/porAluno.js";
 
   /** @type {{ porAluno: object|null, ano?: number|null, salarioMensal?: number|null }} */
-  let { porAluno = null, ano = null, salarioMensal = null } = $props();
+  let { porAluno = null, ano = null, salarioMensal = null, semFolha = null } = $props();   // #675: semFolha
+  let verSemFolha = $state(false);
 
   // #628 (QN-01 da P2): quanto custa levar as escolas à mediana da rede
   let etapaReforco = $state("outras");
@@ -54,6 +56,29 @@
   <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="folha-por-aluno">
     <h2 class="text-base font-bold text-gray-900 mb-1">A folha por aluno nas escolas da rede</h2>
     <p class="text-xs text-gray-500 mb-3">{textoIntroPorAluno(porAluno, ano)}</p>
+    <!-- #675 (QG-17 da P5): as escolas municipais sem nenhuma linha na folha -->
+    {#if semFolha?.escolas}
+      <div class="text-xs mb-3" data-testid="escolas-sem-folha">
+        <p class="text-gray-700" data-testid="escolas-com-folha">{textoEscolasComFolha(semFolha)}</p>
+        {#if semFolha.aviso}
+          <p class="mt-1 text-amber-800" data-testid="aviso-sem-folha">{textoAvisoSemFolha(semFolha)}</p>
+        {/if}
+        {#if semFolha.lista?.length}
+          {#if semFolha.lista.length > 5}
+            <button type="button" class="text-blue-700 underline mt-1" data-testid="ver-sem-folha" onclick={() => (verSemFolha = !verSemFolha)}>
+              {verSemFolha ? "Esconder" : "Ver"} as {semFolha.lista.length} escolas sem folha
+            </button>
+          {/if}
+          {#if semFolha.lista.length <= 5 || verSemFolha}
+            <ul class="mt-1 list-disc ml-5 text-gray-700" data-testid="lista-sem-folha">
+              {#each semFolha.lista as e (e.cod_inep)}
+                <li>{e.escola} ({Number(e.matriculas).toLocaleString("pt-BR")} {e.matriculas === 1 ? "matrícula" : "matrículas"})</li>
+              {/each}
+            </ul>
+          {/if}
+        {/if}
+      </div>
+    {/if}
     {#if compara}
       <p class="text-sm text-gray-800 mb-3" data-testid="por-aluno-compara">{compara}</p>
     {/if}

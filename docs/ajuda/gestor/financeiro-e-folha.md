@@ -55,7 +55,13 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   aluno), e um nível com menos de 3 escolas é marcado como leitura frágil.
   Ficam de fora a folha da Secretaria sem escola e os meses incompletos; com
   menos de 6 meses por escola no ano, a conta não é feita, e o painel diz
-  por quê. Não é a avaliação legal da equidade (VAAR). Em **Ver as escolas,
+  por quê. O bloco diz quantas escolas municipais do Censo têm folha
+  declarada no ano (ex.: "6 de 15 escolas ... (48% das matrículas)") e
+  lista as que não têm nenhuma linha na folha. Quando 20% ou mais das
+  matrículas estão nessas escolas, um aviso explica: os profissionais delas
+  devem estar lançados nas escolas que aparecem, a folha por aluno destas
+  fica acima da real, e a comparação entre as escolas não descreve a rede.
+  Não é a avaliação legal da equidade (VAAR). Em **Ver as escolas,
   uma a uma**, a lista de todas as escolas da conta (folha por aluno,
   matrículas, nível de INSE, etapa e profissionais por 100 alunos), para
   conferir as medianas: dá para filtrar pelo nível e pela etapa, ordenar
