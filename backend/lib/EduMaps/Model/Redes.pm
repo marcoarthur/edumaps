@@ -32,6 +32,9 @@ our $PARCIAL_FATOR = 2.5;
 # #663 (QG-11 da P5): a estimativa frágil. #667 (QG-13 da P5): pelo peso,
 # o quanto a estimada soma à declarada, acima de 10%; os meses não decidem.
 our $FRAGIL_MIN_PESO = 10;
+# #675 (QG-17 da P5): o aviso das escolas municipais sem folha a partir desta
+# parte das matrículas da rede.
+our $SEM_FOLHA_AVISO_PCT = 20;
 our $PARCIAL_MIN_REDES = 10;
 our $PARCIAL_FIXO = 30;
 my %CACHE_RAZOES;   # "uf|ano" => [epoch, dados]
@@ -155,6 +158,41 @@ sub matriculas_rede ($class, $dbh, $codigo_ibge) {
        AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
     SQL
   return $r // { uf => undef, matriculas => 0 };
+}
+
+# #675 (QG-17 da P5): as escolas municipais em funcionamento no Censo mais
+# recente da UF sem nenhuma linha na folha do SIOPE no ano, por rede
+# (código de 6 dígitos): { cod6 => { escolas, com_folha, matriculas,
+# matriculas_sem, pct, aviso, lista => [{ cod_inep, escola, matriculas }] } }.
+sub escolas_sem_folha ($class, $dbh, $uf, $ano, $cod6s = undef) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $uf, $uf, $ano, $ano, ($cod6s ? [ map {"$_"} @$cod6s ] : undef) x 2);
+    WITH censo AS (SELECT max(nu_ano_censo) AS ano FROM clean.censo_escolas WHERE sg_uf = ?),
+         esc AS (
+           SELECT left(e.co_municipio::text, 6) AS cod6, e.co_entidade, e.no_entidade, coalesce(m.qt_mat_bas, 0)::int AS mat
+             FROM clean.censo_escolas e CROSS JOIN censo
+             LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = censo.ano
+            WHERE e.sg_uf = ? AND e.nu_ano_censo = censo.ano AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1),
+         fol AS (SELECT DISTINCT cod_municipio::text AS cod6, cod_inep FROM clean.remuneracao_municipal
+                  WHERE ano = ? AND cod_inep IS NOT NULL)
+    SELECT esc.cod6, esc.co_entidade, esc.no_entidade, esc.mat, (fol.cod_inep IS NOT NULL) AS com_folha
+      FROM esc LEFT JOIN fol ON fol.cod6 = esc.cod6 AND fol.cod_inep = esc.co_entidade
+     WHERE esc.cod6 IN (SELECT DISTINCT cod_municipio::text FROM clean.remuneracao_municipal WHERE ano = ?)
+       AND (?::text[] IS NULL OR esc.cod6 = ANY(?::text[]))
+    SQL
+  my %r;
+  for my $e (@$rows) {
+    my $x = $r{ $e->{cod6} } //= { escolas => 0, com_folha => 0, matriculas => 0, matriculas_sem => 0, lista => [] };
+    $x->{escolas}++; $x->{matriculas} += $e->{mat};
+    if ($e->{com_folha}) { $x->{com_folha}++ }
+    else { $x->{matriculas_sem} += $e->{mat}; push @{ $x->{lista} }, { cod_inep => "$e->{co_entidade}", escola => $e->{no_entidade}, matriculas => $e->{mat} } }
+  }
+  for my $x (values %r) {
+    $x->{pct} = $x->{matriculas} ? _num(100 * $x->{matriculas_sem} / $x->{matriculas}, 1) : 0;
+    $x->{aviso} = $x->{pct} >= $SEM_FOLHA_AVISO_PCT ? \1 : \0;
+    $x->{aviso_pct} = $SEM_FOLHA_AVISO_PCT;
+    @{ $x->{lista} } = sort { $b->{matriculas} <=> $a->{matriculas} } @{ $x->{lista} };
+  }
+  return \%r;
 }
 
 # #659: a folha por aluno da rede inteira num ano, a mesma da comparação:
@@ -285,6 +323,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
   my %mes = defined $ano ? %{ $class->meses_folha($dbh, [ map { substr($_, 0, 6) } keys %rede ], $ano) } : ();
 
   my $razoes = defined $ano ? $class->razoes_uf($dbh, $uf, $ano) : { redes => {} };
+  my $sem_folha = defined $ano ? $class->escolas_sem_folha($dbh, $uf, $ano) : {};   # #675
   my (@linhas, %com_folha);
   for my $m (@$cob) {
     my $r = $rede{ $m->{codigo_ibge} } or next;
@@ -341,6 +380,8 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       sha256_planilha => $sha{"$cod6|$ano"},   # #663
       peso_estimativa => $class->peso_estimativa($tot_est, $decl),   # #667
       estimativa_fragil => $class->estimativa_fragil($class->peso_estimativa($tot_est, $decl)),   # #663/#667
+      escolas_sem_folha => do { my $x = $sem_folha->{$cod6};   # #675
+        $x ? { n => $x->{escolas} - $x->{com_folha}, escolas => $x->{escolas}, matriculas => $x->{matriculas_sem}, pct => $x->{pct}, aviso => $x->{aviso} } : undef },
     };
   }
   @linhas = sort { ($b->{folha_por_aluno} // -1) <=> ($a->{folha_por_aluno} // -1) } @linhas;
