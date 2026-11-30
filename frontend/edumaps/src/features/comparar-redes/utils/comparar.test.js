@@ -172,7 +172,7 @@ describe("comparar redes (#648)", () => {
     expect([fragil(tab), fragil(pc)]).toEqual([false, true]);
     expect(textoPeso(tab)).toBe("+0,0% sobre a declarada");
     expect(textoPeso(R({ peso_estimativa: 0 }))).toBe("");
-    expect(textoDependencia(pc, "anos_iniciais")).toBe("só com a estimada (2 meses estimados); estimativa frágil (+18,2% sobre a declarada; 2 meses estimados)");
+    expect(textoDependencia(pc, "anos_iniciais")).toBe("só com a estimada (2 meses estimados, +18,2% sobre a declarada); estimativa frágil");
     expect(avisos(tab)).toEqual(["estimados no mês típico: jul, ago, set, out, nov, dez (+0,0% sobre a declarada)"]);
   });
 

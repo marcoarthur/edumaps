@@ -42,10 +42,14 @@ export function textoPeso(rede) {
 export function textoDependencia(rede, etapa) {
   if (!marcada(rede, etapa)) return "";
   const n = (rede.meses_estimados ?? []).length;
+  const meses = `${n} ${n === 1 ? "mês estimado" : "meses estimados"}`;
+  const peso = textoPeso(rede);
   const dep = rede.gasta_mais_entrega_menos_declarada?.[etapa]
     ? "também com a folha declarada"
-    : `só com a estimada (${n} ${n === 1 ? "mês estimado" : "meses estimados"})`;
-  return fragil(rede) ? `${dep}; estimativa frágil (${textoPeso(rede)}; ${n} ${n === 1 ? "mês estimado" : "meses estimados"})` : dep;
+    : `só com a estimada (${meses}${peso ? `, ${peso}` : ""})`;
+  if (!fragil(rede)) return dep;
+  // #667: o peso e os meses ditos uma vez só
+  return dep.startsWith("só") ? `${dep}; estimativa frágil` : `${dep}; estimativa frágil (${peso}; ${meses})`;
 }
 
 /** #658: a declarada difere da estimada (a tela mostra as duas). */

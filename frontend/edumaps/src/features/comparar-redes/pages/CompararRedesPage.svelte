@@ -235,7 +235,7 @@
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
                 </td>
                 <td class="text-right">{int(r.matriculas)}</td>
-                <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}{#if temEstimada(r)}<span class="block text-xs font-normal text-gray-500" data-testid="folha-declarada">declarada {brl(r.folha_por_aluno_declarada)}{#if r.peso_estimativa != null} (+{dec(r.peso_estimativa)}%){/if}</span>{/if}</td>
+                <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}{#if temEstimada(r)}<span class="block text-xs font-normal text-gray-500" data-testid="folha-declarada">declarada {brl(r.folha_por_aluno_declarada)}{#if r.peso_estimativa != null}{` (+${dec(r.peso_estimativa)}%)`}{/if}</span>{/if}</td>
                 <td class="text-right" title={r.mediana_porte ? `Mediana de ${brl(r.mediana_porte)} entre ${r.redes_porte} redes do porte` : ""}>{vsMediana(r.vs_mediana_porte)}</td>
                 <td class="text-right" title={`IDEB dos ${rotEtapa} contra a mediana das redes do porte`}>{vsIdeb(r.ideb_vs_mediana_porte?.[etapa])}{#if marcada(r, etapa)}<span class="ml-1 text-[#b84c1f]" title="Gasta mais e entrega menos que as semelhantes">●</span>{/if}</td>
                 <td class="text-right">{pct(r.fundeb_parte_70)}{#if r.fundeb_parte_70_declarada != null && r.fundeb_parte_70_declarada !== r.fundeb_parte_70}<span class="block text-xs text-gray-500">declarada {pct(r.fundeb_parte_70_declarada)}</span>{/if}</td>
