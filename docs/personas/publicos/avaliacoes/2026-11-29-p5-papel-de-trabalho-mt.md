@@ -83,3 +83,4 @@ mesmo número no painel e na comparação). O detalhe da capital fica registrado
 ## Andamento
 
 - QG-09 → #658, entregue (#660, 2026-11-29): a folha por aluno e a parte do Fundeb estimadas (meses pela metade ou que faltam no mês típico da rede), usadas na seleção, nas medianas e no gráfico, com a declarada embaixo. Com a estimada, Poconé e Porto Alegre do Norte entram no quadro e São José do Xingu sai.
+- QG-10 → #659, entregue (#662, 2026-11-29): o cartão "Folha por aluno da rede" no painel, o mesmo número da comparação (estimada e declarada), com a diferença para a conta entre as escolas e o link à comparação com a rede destacada.

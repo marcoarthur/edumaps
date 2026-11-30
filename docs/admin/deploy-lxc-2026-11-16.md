@@ -397,6 +397,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq '[.redes[]|select(.gasta_mais_entrega_menos.anos_iniciais)|.municipio]'` dá as 4 redes (Santa Cruz do Xingu, Santa Terezinha, General Carneiro, São José do Xingu).
 - [ ] A seleção na folha estimada (#658, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
       `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq '.redes[]|select(.municipio=="Poconé")|[.folha_por_aluno,.folha_por_aluno_declarada]'` dá [9058,7661].
+- [ ] A folha por aluno da rede no painel (#659, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
+      `curl -s "$API/api/city/5107776/finance?ano=2025" | jq '.folha_por_aluno_rede|[.folha_por_aluno,.folha_por_aluno_declarada]'` dá [11560,10890], o mesmo da comparação.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fn) — #659 (PR #662), a folha por aluno da rede no painel; 12ª rodada da P5
+
+- PR #662 mergeado (merge `b34ccea`), fecha #659 (QG-10 da P5).
+- `EduMaps::Model::Redes`: `meses_folha`, `matriculas_rede` e
+  `folha_por_aluno_rede` (a conta comum); a declarada da comparação é a soma
+  dos meses (igual ao painel); o teste confere a igualdade.
+- Painel: cartão "Folha por aluno da rede" (estimada, declarada, link à
+  comparação com destaque); a explicação abaixo da grade.
+- 12ª rodada da P5 (adotaria em piloto, mantido): QG-11 (a dependência e o
+  grau da estimativa; Poconé e Porto Alegre do Norte só pela estimada; 24
+  redes com 4 a 6 meses estimados) e QG-12 (o Fundeb estimado acima de 100%
+  em 4 redes). Issues dependem do developer. Nota técnica 305.
+
 ## Sessão 2026-11-29 (fm) — #658 (PR #660), a seleção na folha estimada
 
 - PR #660 mergeado (merge `b2abd2b`), fecha #658 (QG-09 da P5, a condição

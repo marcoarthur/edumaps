@@ -148,6 +148,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — a proporção abaixo do piso](ciclos/2026-11-29-piso-proporcao.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-08 resolvido.
 - [2026-11-29 — quem gasta mais e entrega menos](ciclos/2026-11-29-gasta-mais-entrega-menos.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-07 resolvido.
 - [2026-11-29 — a seleção na folha estimada](ciclos/2026-11-29-folha-estimada.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-09 resolvido (a condição do piloto).
+- [2026-11-29 — a folha por aluno da rede no painel](ciclos/2026-11-29-folha-aluno-painel.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-10 resolvido.
 
 ## Pendências
 
@@ -193,7 +194,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O papel de trabalho da seleção de MT (2026-11-29, **adotaria em piloto**,
   com condição): QG-09 (a seleção usa a folha declarada, abaixo da real nos
   meses pela metade) → #658, entregue (#660), e QG-10 (dois "folha por aluno" para a mesma
-  rede) → #659.
+  rede) → #659, entregue (#662).
 - O papel de trabalho de Poconé, que entrou pela estimativa (2026-11-29,
   **adotaria em piloto**): QG-11 (a dependência e o grau da estimativa) e
   QG-12 (a parte estimada do Fundeb acima de 100%).

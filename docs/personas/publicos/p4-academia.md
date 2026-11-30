@@ -140,6 +140,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — a proporção abaixo do piso](ciclos/2026-11-29-piso-proporcao.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 - [2026-11-29 — quem gasta mais e entrega menos](ciclos/2026-11-29-gasta-mais-entrega-menos.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-11-29 — a seleção na folha estimada](ciclos/2026-11-29-folha-estimada.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
+- [2026-11-29 — a folha por aluno da rede no painel](ciclos/2026-11-29-folha-aluno-painel.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 
 ## Pendências
 
