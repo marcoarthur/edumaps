@@ -71,4 +71,4 @@ entrega menor.
 
 ## Encaminhamento
 
-As issues dependem da aprovação do developer: QG-21 e QG-22.
+Duas issues, abertas com a aprovação do developer: QG-21 → #683 e QG-22 → #684.

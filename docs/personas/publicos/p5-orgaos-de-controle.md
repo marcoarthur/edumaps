@@ -225,8 +225,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O quadro de MT no colegiado (2026-11-30, **adotaria em piloto**): QG-20
   → #681, entregue (#682).
 - A entrega menor se repete? (2026-11-30, **adotaria em piloto**): QG-21
-  (o IDEB da rede sem o número de escolas) e QG-22 (a entrega menor de uma
-  edição só), aguardando aprovação. Registro: a folha de 2024 de MT não
+  (o IDEB da rede sem o número de escolas) → #683 e QG-22 (a entrega
+  menor de uma edição só) → #684. Registro: a folha de 2024 de MT não
   está na base.
 ## Entradas
 
