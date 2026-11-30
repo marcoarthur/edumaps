@@ -211,7 +211,30 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O alcance e os cortes da seleção de MT (2026-11-30, **adotaria em
   piloto**): QG-15 (os cortes do porte não aparecem) → #671, entregue (#673), e QG-16 (o
   quadro não diz o que ficou sem avaliação) → #672, entregue (#674).
+- A fiscalização na escola, em Poconé (2026-11-30, **adotaria em piloto**):
+  QG-17 (as escolas municipais sem folha e a comparação entre escolas
+  distorcida) → #675.
 ## Entradas
+
+### 2026-11-30 — A fiscalização na escola, em Poconé (15ª rodada)
+
+**Material:** o painel de folha e Fundeb de Poconé (folha por aluno entre
+as escolas) e o Censo 2025.
+Consolidação em [`avaliacoes/2026-11-30-p5-escolas-sem-folha-mt.md`](avaliacoes/2026-11-30-p5-escolas-sem-folha-mt.md).
+
+**O que tentou:** responder "o recurso chegou às escolas que mais
+precisam?" em uma rede selecionada.
+
+**O que funciona para ele:** a folha por aluno da rede inteira não depende
+da declaração por escola.
+
+**Barreiras:**
+- QG-17 (atrapalha): 9 das 15 escolas municipais de Poconé (52% das
+  matrículas) não têm folha; as 6 que aparecem carregam a folha toda (até
+  R$ 53.976 por aluno), e o painel não diz. Em MT, 43 redes e 19.015
+  matrículas.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — O alcance e os cortes da seleção de MT (14ª rodada)
 
