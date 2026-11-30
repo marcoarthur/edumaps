@@ -89,6 +89,9 @@ export function avisos(rede, etapa = null) {
   const a = [];
   if (etapa && excluidaPelaEstimativa(rede, etapa)) a.push("sairia do quadro só pela estimativa das outras redes do porte");   // #668
   if (rede.declaracao_parcial) a.push(textoParcial(rede.declaracao_parcial));   // #650
+  // #675 (QG-17 da P5): escolas municipais sem nenhuma linha na folha
+  const sf = rede.escolas_sem_folha;
+  if (sf?.aviso) a.push(`${sf.n} ${sf.n === 1 ? "escola municipal" : "escolas municipais"} sem folha (${Number(sf.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das matrículas): a comparação entre as escolas no painel fica distorcida`);
   if ((rede.meses ?? 0) < 12) a.push(`${rede.meses ?? 0} de 12 meses por escola`);
   const inc = rede.meses_incompletos ?? [];
   // #658: os meses pela metade e os que faltam entram no mês típico da rede
@@ -415,7 +418,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
-    `fora_da_avaliacao_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
+    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -427,6 +430,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     excluidaPelaEstimativa(r, etapa) ? "sim" : "não", fragil(r) ? "sim" : "não",
     // #672 (QG-16 da P5): o motivo de ficar fora da avaliação
     ((m) => (m ? MOTIVOS_FORA[m](dados?.criterio_gasta?.min_redes ?? 5, ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa) : ""))(foraDaAvaliacao(r, dados?.criterio_gasta, etapa)),
+    r.escolas_sem_folha?.n ?? null, r.escolas_sem_folha?.pct ?? null,   // #675
     // #671 (QG-15 da P5): os cortes do porte da rede na etapa
     ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",

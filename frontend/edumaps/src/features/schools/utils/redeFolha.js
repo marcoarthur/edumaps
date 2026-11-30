@@ -159,6 +159,24 @@ export function textoPesoRede(x) {
   return `+${Number(x.peso_estimativa).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
+/**
+ * #675 (QG-17 da P5): as escolas municipais do Censo com e sem folha no ano.
+ * "6 de 15 escolas municipais com folha declarada (48% das matrículas)."
+ */
+export function textoEscolasComFolha(x) {
+  if (!x?.escolas) return "";
+  const pctCom = x.matriculas ? Math.round(100 - (100 * x.matriculas_sem) / x.matriculas) : 100;
+  return `${x.com_folha} de ${x.escolas} ${x.escolas === 1 ? "escola municipal" : "escolas municipais"} do Censo com folha declarada no ano (${pctCom}% das matrículas).`;
+}
+
+/** #675: o aviso junto da folha por aluno entre as escolas (só acima do corte). */
+export function textoAvisoSemFolha(x) {
+  if (!x?.aviso) return "";
+  const n = x.escolas - x.com_folha;
+  return `${n} ${n === 1 ? "escola municipal, com" : "escolas municipais, com"} ${Number(x.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% das matrículas, ${n === 1 ? "não tem" : "não têm"} nenhuma linha na folha do SIOPE.`
+    + " Os profissionais delas devem estar lançados nas escolas que aparecem: a folha por aluno destas fica acima da real, e a comparação entre as escolas não descreve a rede.";
+}
+
 /** #659: a comparação das redes da UF com esta rede destacada. */
 export function urlCompararRedes(x, codigoIbge) {
   return `/municipio/comparar-redes?uf=${x.uf}&ano=${x.ano}&destaque=${codigoIbge}`;

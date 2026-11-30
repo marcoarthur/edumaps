@@ -68,7 +68,9 @@ redes parecidas.
    aviso. "Mostrar só essas redes na tabela" filtra a tabela pelas duas
    listas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
-   com os avisos, a marca, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   com os avisos (entre eles, o das escolas municipais sem folha, quando
+   passam de 20% das matrículas da rede: a comparação entre as escolas no
+   painel fica distorcida), a marca, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do

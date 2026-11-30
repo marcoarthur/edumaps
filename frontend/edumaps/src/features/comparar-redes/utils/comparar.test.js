@@ -165,6 +165,16 @@ describe("comparar redes (#648)", () => {
     expect(l.peso_estimativa_pct).toBe(12.5);
   });
 
+  it("#675: o aviso das escolas sem folha e as colunas do CSV", () => {
+    const pc = R({ escolas_sem_folha: { n: 9, escolas: 15, matriculas: 1922, pct: 52.4, aviso: true } });
+    const st = R({ escolas_sem_folha: { n: 1, escolas: 6, matriculas: 100, pct: 11.7, aviso: false } });
+    expect(avisos(pc)).toEqual(["9 escolas municipais sem folha (52,4% das matrículas): a comparação entre as escolas no painel fica distorcida"]);
+    expect(avisos(st)).toEqual([]);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [pc, R({})], "anos_iniciais");
+    const col = (c) => t.linhas.map((l) => l[t.cabecalho.indexOf(c)]);
+    expect([col("escolas_sem_folha"), col("matriculas_sem_folha_pct")]).toEqual([[9, null], [52.4, null]]);
+  });
+
   it("#672: o alcance da avaliação e o motivo de cada rede fora", () => {
     const crit = { min_redes: 5, portes: {
       "5_10mil": { folha: { n: 6 }, ideb: { anos_iniciais: { n: 5 } } },
