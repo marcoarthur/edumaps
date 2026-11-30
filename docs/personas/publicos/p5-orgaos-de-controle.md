@@ -194,7 +194,31 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   com condição): QG-09 (a seleção usa a folha declarada, abaixo da real nos
   meses pela metade) → #658, entregue (#660), e QG-10 (dois "folha por aluno" para a mesma
   rede) → #659.
+- O papel de trabalho de Poconé, que entrou pela estimativa (2026-11-29,
+  **adotaria em piloto**): QG-11 (a dependência e o grau da estimativa) e
+  QG-12 (a parte estimada do Fundeb acima de 100%).
 ## Entradas
+
+### 2026-11-29 — O papel de trabalho de Poconé, que entrou pela estimativa (12ª rodada)
+
+**Material:** o quadro da comparação de MT na folha estimada (#658) e os
+painéis com o cartão da folha por aluno da rede (#659, PR #662).
+Consolidação em [`avaliacoes/2026-11-29-p5-estimativa-mt.md`](avaliacoes/2026-11-29-p5-estimativa-mt.md).
+
+**O que tentou:** escrever por que Poconé foi selecionada e o quanto a
+seleção depende da estimativa.
+
+**O que funciona para ele:** o mesmo número no quadro, no CSV e no painel;
+a trilha fecha.
+
+**Barreiras:**
+- QG-11 (atrapalha): Poconé e Porto Alegre do Norte entram só pela
+  estimada, e o quadro não diz; 24 redes com 4 a 6 meses estimados, sem
+  grau na tela.
+- QG-12 (atrapalha): o Fundeb estimado passa de 100% em 4 redes (Porto dos
+  Gaúchos 122,4%, contra 98,0% declarada), e a nota culpa a declaração.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-29 — O papel de trabalho da seleção de MT (décima primeira rodada)
 
