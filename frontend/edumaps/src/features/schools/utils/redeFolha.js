@@ -147,7 +147,16 @@ export function textoFolhaPorAlunoRede(x) {
   const est = (x.meses_estimados ?? []).length;
   return `A folha inteira declarada ao SIOPE (escolas, Secretaria e apoio) sobre as ${Number(x.matriculas).toLocaleString("pt-BR")} matrículas da rede municipal`
     + (est ? `, com ${est === 1 ? "o mês pela metade ou que falta" : `os ${est} meses pela metade ou que faltam`} no valor de um mês típico` : "")
-    + ". É a conta da comparação das redes. A folha por aluno entre as escolas, mais abaixo, é outra conta: a mediana das escolas, só nos meses completos e sem a Secretaria.";
+    + ". É a conta da comparação das redes."
+    // #667 (QG-13 da P5): a mesma marca e o mesmo corte da comparação
+    + (x.estimativa_fragil ? ` A estimativa soma ${textoPesoRede(x)} à declarada, acima do corte de ${x.fragil_min_peso ?? 10}%: é uma estimativa frágil, como na comparação.` : "")
+    + " A folha por aluno entre as escolas, mais abaixo, é outra conta: a mediana das escolas, só nos meses completos e sem a Secretaria.";
+}
+
+/** #667: o peso da estimativa da rede ("+18,2%"), vazio sem mês estimado. */
+export function textoPesoRede(x) {
+  if (x?.peso_estimativa == null || !(x.meses_estimados ?? []).length) return "";
+  return `+${Number(x.peso_estimativa).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 }
 
 /** #659: a comparação das redes da UF com esta rede destacada. */

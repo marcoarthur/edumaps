@@ -90,10 +90,16 @@ redes parecidas.
   Se a parte estimada do Fundeb passaria de 100% e a declarada não, vale a
   declarada: os meses estimados podem ter sido pagos por outra fonte, e o
   aviso da linha diz o valor descartado.
-- **Estimativa frágil:** a rede com 4 meses estimados ou mais (um terço do
-  ano). Ela continua na comparação e no quadro, com a marca na tabela
-  ("estimativa frágil, N meses") e um contorno pontilhado no gráfico: confira
-  a declarada antes de tirar conclusões.
+- **Peso da estimativa:** o quanto a folha estimada soma à declarada, em %.
+  Aparece ao lado da declarada na tabela ("declarada R$ 7.661 (+18,2%)"), no
+  aviso da linha e no CSV (`peso_estimativa_pct`).
+- **Estimativa frágil:** a rede cuja folha estimada fica mais de 10% acima
+  da declarada. Quem decide é o peso, não o número de meses estimados: um mês
+  pela metade que já está perto do mês típico quase não muda a folha, e dois
+  meses que faltam podem mudá-la muito. A rede frágil continua na comparação
+  e no quadro, com a marca na tabela, no quadro e no painel da rede, e um
+  contorno pontilhado no gráfico: confira a declarada antes de tirar
+  conclusões.
 - **Avisos:** "x de 12 meses por escola" diz em quantos meses a folha veio por
   escola; "estimados no mês típico" diz quais meses foram estimados; "declaração
   mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do
