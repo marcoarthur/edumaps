@@ -96,3 +96,4 @@ Duas issues, com a aprovação do developer:
 ## Andamento
 
 - QG-13 → #667, entregue (#669, 2026-11-30): o peso da estimativa (o quanto a estimada soma à declarada) na tabela, no quadro, no CSV e no painel da rede; a marca "estimativa frágil" acima de 10%. Em MT, Poconé e Porto Alegre do Norte passam a frágeis; Tabaporã e Salto do Céu deixam de ser.
+- QG-14 → #668, entregue (#670, 2026-11-30): no quadro, à parte, as redes que a declarada marcaria e a estimativa das outras tirou, com o corte do porte nas duas folhas; o aviso na tabela e a coluna no CSV. Em MT, São José do Xingu (anos iniciais) e Jaciara (anos finais).

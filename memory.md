@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fr) — #668 (PR #670), as redes que a estimativa tira do quadro
+
+- PR #670 mergeado (merge `ae77f9b`), fecha #668 (QG-14 da P5). Os dois
+  achados da 13ª rodada estão entregues.
+- Só frontend (`comparar.js`: `excluidaPelaEstimativa`,
+  `excluidasPelaEstimativa`, `textoExcluida`; `avisos(rede, etapa)`); a API
+  já tinha a marca da declarada e os quartis nas duas folhas. Teste Perl do
+  invariante (estimada >= declarada; excluída só porque o P75 subiu).
+- MT 2025: São José do Xingu (anos iniciais), Jaciara (anos finais). Nota
+  técnica 309.
+
 ## Sessão 2026-11-30 (fq) — 13ª rodada da P5; #667 (PR #669), a estimativa frágil pelo peso
 
 - 13ª rodada da P5 (adotaria em piloto, mantido): QG-13 → #667 (a marca

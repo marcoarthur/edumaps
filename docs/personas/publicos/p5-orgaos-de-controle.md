@@ -152,6 +152,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — o Fundeb estimado acima de 100%](ciclos/2026-11-29-fundeb-estimada-100.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-12 resolvido.
 - [2026-11-29 — a dependência e o grau da estimativa](ciclos/2026-11-29-grau-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-11 resolvido.
 - [2026-11-30 — a estimativa frágil pelo peso](ciclos/2026-11-30-peso-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-13 resolvido.
+- [2026-11-30 — as redes que a estimativa tira do quadro](ciclos/2026-11-30-excluidas-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-14 resolvido.
 
 ## Pendências
 
@@ -204,7 +205,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O peso da estimativa na seleção de MT (2026-11-30, **adotaria em
   piloto**): QG-13 (a marca "estimativa frágil" conta meses, não o peso)
   → #667, entregue (#669), e QG-14 (as redes que a estimativa tira da seleção não aparecem)
-  → #668.
+  → #668, entregue (#670).
 ## Entradas
 
 ### 2026-11-30 — O peso da estimativa na seleção de MT (13ª rodada)

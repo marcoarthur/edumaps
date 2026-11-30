@@ -144,6 +144,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — o Fundeb estimado acima de 100%](ciclos/2026-11-29-fundeb-estimada-100.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 - [2026-11-29 — a dependência e o grau da estimativa](ciclos/2026-11-29-grau-estimativa.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 - [2026-11-30 — a estimativa frágil pelo peso](ciclos/2026-11-30-peso-estimativa.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
+- [2026-11-30 — as redes que a estimativa tira do quadro](ciclos/2026-11-30-excluidas-estimativa.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 
 ## Pendências
 
