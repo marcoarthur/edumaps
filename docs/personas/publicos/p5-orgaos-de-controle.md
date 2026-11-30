@@ -224,7 +224,32 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   piloto**): QG-19 → #679, entregue (#680).
 - O quadro de MT no colegiado (2026-11-30, **adotaria em piloto**): QG-20
   → #681, entregue (#682).
+- A entrega menor se repete? (2026-11-30, **adotaria em piloto**): QG-21
+  (o IDEB da rede sem o número de escolas) e QG-22 (a entrega menor de uma
+  edição só), aguardando aprovação. Registro: a folha de 2024 de MT não
+  está na base.
 ## Entradas
+
+### 2026-11-30 — A entrega menor se repete? (19ª rodada)
+
+**Material:** o quadro de MT nos anos iniciais depois do #681, com as
+edições 2017 a 2021 do IDEB tiradas da base.
+Consolidação em [`avaliacoes/2026-11-30-p5-entrega-persistente-mt.md`](avaliacoes/2026-11-30-p5-entrega-persistente-mt.md).
+
+**O que tentou:** conferir se o resultado das redes do núcleo é
+estrutural antes de propor a fiscalização.
+
+**O que funciona para ele:** o resumo no topo; o aviso de que os anos da
+folha e do IDEB são diferentes.
+
+**Barreiras:**
+- QG-21 (atrapalha): o IDEB das 3 redes do núcleo vem de uma escola só (50
+  das 133 redes em MT), e a tela não diz.
+- QG-22 (atrapalha): a tela não diz se a entrega menor se repete. Poconé,
+  Porto Alegre do Norte e Santa Terezinha ficam abaixo em todas as edições
+  com nota; Santa Cruz do Xingu e General Carneiro não.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — O quadro de MT no colegiado (18ª rodada)
 
