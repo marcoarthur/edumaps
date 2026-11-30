@@ -63,3 +63,7 @@ que gasta mal da rede que atende os alunos mais pobres.
 Uma issue, aberta no modo autônomo autorizado pelo developer: QG-18 → #677. A
 regra da seleção não muda aqui. Mudar o critério para comparar com redes
 de INSE parecido é decisão de método, e fica para o developer.
+
+## Andamento
+
+- QG-18 → #677, entregue (#678, 2026-11-30): o INSE de cada rede com a cobertura na tabela e no quadro, a marca do 1º quartil (até 4,88 em MT) e a frase "3 das 5 redes marcadas estão no 1º quartil"; as colunas no CSV. A regra da seleção não muda.

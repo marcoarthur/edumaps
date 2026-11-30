@@ -142,6 +142,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — os cortes de cada porte](ciclos/2026-11-30-cortes-porte.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-30 — o alcance da seleção](ciclos/2026-11-30-alcance-selecao.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-30 — as escolas municipais sem folha](ciclos/2026-11-30-escolas-sem-folha.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
+- [2026-11-30 — o INSE das redes na comparação](ciclos/2026-11-30-inse-redes.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

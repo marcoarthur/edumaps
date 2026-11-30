@@ -413,6 +413,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       em `/municipio/comparar-redes?uf=MT&ano=2025`, anos finais, o quadro diz "Avaliadas nos anos finais: 45 de 141 redes com folha" e "porte com menos de 5 redes: 14 redes (55% das matrículas)".
 - [ ] As escolas municipais sem folha (#675, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
       `curl -s "$API/api/city/5106505/finance?ano=2025" | jq -c '.escolas_sem_folha|[.escolas,.com_folha,.pct]'` dá [15,6,52.4]; na comparação de MT, 14 redes com `escolas_sem_folha.aviso`.
+- [ ] O INSE das redes na comparação (#677, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
+      `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq -c '[.criterio_inse, (.redes[]|select(.municipio=="Poconé")|.inse)]'` dá p25 4.88, med 5.01 e Poconé 4.82 (6 de 15, baixo).
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fv) — 16ª rodada da P5; #677 (PR #678), o INSE das redes
+
+- 16ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-18 →
+  #677. 3 das 5 marcadas (anos iniciais) e 3 de 3 (anos finais) no 1º
+  quartil de INSE de MT; correlação INSE × IDEB 0,47 e 0,50.
+- PR #678 mergeado (merge `9218ce5`), fecha #677. `_uf`: `inse` por rede
+  (média ponderada pelas matrículas, cobertura, `baixo`) e
+  `criterio_inse` (p25 4,88, med 5,01 em MT). Tabela, quadro, frase e CSV.
+  A regra da seleção não muda: comparar com INSE parecido fica para o
+  developer. Nota técnica 313.
+
 ## Sessão 2026-11-30 (fu) — 15ª rodada da P5; #675 (PR #676), as escolas municipais sem folha
 
 - 15ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-17 →

@@ -156,6 +156,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — os cortes de cada porte](ciclos/2026-11-30-cortes-porte.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-15 resolvido.
 - [2026-11-30 — o alcance da seleção](ciclos/2026-11-30-alcance-selecao.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-16 resolvido.
 - [2026-11-30 — as escolas municipais sem folha](ciclos/2026-11-30-escolas-sem-folha.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-17 resolvido.
+- [2026-11-30 — o INSE das redes na comparação](ciclos/2026-11-30-inse-redes.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-18 resolvido.
 
 ## Pendências
 
@@ -216,7 +217,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   QG-17 (as escolas municipais sem folha e a comparação entre escolas
   distorcida) → #675, entregue (#676).
 - A seleção e o nível socioeconômico das redes (2026-11-30, **adotaria em
-  piloto**): QG-18 (o INSE das redes na comparação) → #677.
+  piloto**): QG-18 (o INSE das redes na comparação) → #677, entregue (#678).
 ## Entradas
 
 ### 2026-11-30 — A seleção e o nível socioeconômico das redes (16ª rodada)
