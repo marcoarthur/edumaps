@@ -59,3 +59,7 @@ município selecionado:
 Uma issue, aberta no modo autônomo autorizado pelo developer: QG-19 → #679. A
 regra principal não muda. A comparação com INSE parecido entra como
 leitura de sensibilidade, do mesmo jeito que a folha declarada.
+
+## Andamento
+
+- QG-19 → #679, entregue (#680, 2026-11-30): "também entre as de INSE parecido" ou "não entre" na dependência de cada marcada, a lista das que só entrariam nessa comparação e a coluna no CSV; a regra principal não muda.

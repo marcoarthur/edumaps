@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fw) — 17ª rodada da P5; #679 (PR #680), o INSE parecido
+
+- 17ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-19 →
+  #679, a seleção contra redes de INSE parecido.
+- PR #680 mergeado (merge `3f8ad9e`), fecha #679. `_uf`: quartis por
+  porte e metade do INSE (mediana da UF), `gasta_mais_entrega_menos_inse`
+  (null sem comparação), `criterio_inse_parecido`. Quadro: dependência,
+  lista "Entrariam só…", regra; coluna no CSV. Regra principal intacta.
+- MT anos iniciais: 4 de 5 resistem; Porto Alegre do Norte não; entrariam
+  Diamantino, Juscimeira, São José do Xingu, Nova Mutum. Nota técnica 314.
+
 ## Sessão 2026-11-30 (fv) — 16ª rodada da P5; #677 (PR #678), o INSE das redes
 
 - 16ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-18 →

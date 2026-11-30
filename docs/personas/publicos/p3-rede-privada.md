@@ -146,6 +146,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — o alcance da seleção](ciclos/2026-11-30-alcance-selecao.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto relevante.
 - [2026-11-30 — as escolas municipais sem folha](ciclos/2026-11-30-escolas-sem-folha.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto relevante.
 - [2026-11-30 — o INSE das redes na comparação](ciclos/2026-11-30-inse-redes.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto relevante.
+- [2026-11-30 — a seleção contra redes de INSE parecido](ciclos/2026-11-30-inse-parecido.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto relevante.
 
 ## Pendências
 

@@ -149,6 +149,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — o alcance da seleção](ciclos/2026-11-30-alcance-selecao.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 - [2026-11-30 — as escolas municipais sem folha](ciclos/2026-11-30-escolas-sem-folha.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 - [2026-11-30 — o INSE das redes na comparação](ciclos/2026-11-30-inse-redes.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
+- [2026-11-30 — a seleção contra redes de INSE parecido](ciclos/2026-11-30-inse-parecido.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 
 ## Pendências
 
