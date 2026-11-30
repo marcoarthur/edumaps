@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -163,6 +163,26 @@ describe("comparar redes (#648)", () => {
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.marcada_tambem_declarada_anos_iniciais, l.estimativa_fragil, l.sha256_planilha]).toEqual(["sim", "sim", "735af0c365"]);
     expect(l.peso_estimativa_pct).toBe(12.5);
+  });
+
+  it("#671: os cortes de cada porte, na tela e no CSV", () => {
+    const crit = { min_redes: 5, portes: {
+      "5_10mil": { folha: { n: 30, p75: 9713.5 }, folha_declarada: { n: 30, p75: 9406 }, ideb: { anos_iniciais: { n: 29, p25: 5.2 }, anos_finais: { n: 11, p25: 4.5 } } },
+      mais_500mil: { folha: { n: 1, p75: 8885 }, folha_declarada: { n: 1, p75: 8239 }, ideb: { anos_iniciais: { n: 1, p25: 5.8 } } },
+      "100_500mil": { folha: { n: 5, p75: 7980 }, folha_declarada: { n: 5, p75: 7980 }, ideb: { anos_iniciais: { n: 5, p25: 5.5 }, anos_finais: { n: 2, p25: 4.58 } } },
+    } };
+    expect(linhasCortes(crit, "anos_iniciais").map((c) => [c.porte, c.avaliado])).toEqual([["5_10mil", true], ["100_500mil", true], ["mais_500mil", false]]);
+    expect(linhasCortes(crit, "anos_finais").map((c) => [c.porte, c.n_ideb, c.avaliado])).toEqual([["5_10mil", 11, true], ["100_500mil", 2, false], ["mais_500mil", 0, false]]);
+    expect(cortesPorte(crit, "5_10mil", "anos_iniciais")).toEqual({ porte: "5_10mil", n_folha: 30, n_ideb: 29, folha_p75: 9713.5, folha_p75_declarada: 9406, ideb_p25: 5.2, avaliado: true });
+    expect(cortesPorte(crit, "ate_5mil", "anos_iniciais")).toBeNull();
+    expect([brlCorte(9713.5), brlCorte(9406), idebCorte(4.58), idebCorte(5.2)]).toEqual(["R$ 9.713,50", "R$ 9.406", "4,58", "5,2"]);
+    expect(textoRegraCortes(5)).toContain("interpolação linear");
+    const t = tabelaComparacao({ uf: "MT", ano: 2025, criterio_gasta: crit }, [R({ porte: "5_10mil" }), R({ porte: "ate_5mil" })], "anos_iniciais");
+    const col = (c) => t.linhas.map((l) => l[t.cabecalho.indexOf(c)]);
+    expect(col("corte_folha_p75_estimada")).toEqual([9713.5, null]);
+    expect(col("corte_folha_p75_declarada")).toEqual([9406, null]);
+    expect(col("corte_ideb_p25_anos_iniciais")).toEqual([5.2, null]);
+    expect(col("porte_redes_ideb_anos_iniciais")).toEqual([29, null]);
   });
 
   it("#668: a excluída pela estimativa das outras", () => {

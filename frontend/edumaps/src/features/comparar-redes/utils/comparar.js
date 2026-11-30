@@ -1,5 +1,6 @@
 // src/features/comparar-redes/utils/comparar.js
 // #648 (QG-04 da P5): funções puras da página de comparar redes.
+import { PORTES } from "@/features/ranking-recorte/constants.js";
 
 export const ETAPAS = [
   { id: "anos_iniciais", label: "Anos iniciais" },
@@ -298,6 +299,40 @@ export function textoExcluida(rede, criterio) {
     + " o corte subiu com a estimativa das outras redes do porte";
 }
 
+/**
+ * #671 (QG-15 da P5): os cortes de um porte na etapa: as redes na conta da
+ * folha e do IDEB, o 3º quartil da folha (estimada e declarada) e o 1º
+ * quartil do IDEB; avaliado só com o mínimo de redes nas duas contas.
+ */
+export function cortesPorte(criterio, porte, etapa) {
+  const q = criterio?.portes?.[porte];
+  if (!q) return null;
+  const min = criterio?.min_redes ?? 5;
+  const nFolha = q.folha?.n ?? 0;
+  const nIdeb = q.ideb?.[etapa]?.n ?? 0;
+  return {
+    porte, n_folha: nFolha, n_ideb: nIdeb,
+    folha_p75: q.folha?.p75 ?? null, folha_p75_declarada: q.folha_declarada?.p75 ?? null,
+    ideb_p25: q.ideb?.[etapa]?.p25 ?? null,
+    avaliado: nFolha >= min && nIdeb >= min,
+  };
+}
+
+/** #671: os cortes de todos os portes da resposta, do menor ao maior. */
+export function linhasCortes(criterio, etapa) {
+  return PORTES.map((p) => cortesPorte(criterio, p.id, etapa)).filter(Boolean);
+}
+
+/** #671: o corte como foi calculado (os centavos e a 2ª casa do IDEB não somem no arredondamento). */
+export const brlCorte = (v) => (v == null ? "—" : `R$ ${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2 })}`);
+export const idebCorte = (v) => (v == null ? "—" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }));
+
+/** #671: a regra do cálculo dos cortes, em frase. */
+export function textoRegraCortes(minRedes = 5) {
+  return "Os quartis são calculados por interpolação linear entre as redes do porte com folha no ano, sem as de declaração parcial provável;"
+    + ` o porte só é avaliado com ${minRedes} redes ou mais na conta da folha e na do IDEB da etapa.`;
+}
+
 /** #654: a diferença do IDEB para a mediana do porte ("+0,3", "−1,1", "0,0"). */
 export function vsIdeb(v) {
   if (v == null) return "—";
@@ -326,6 +361,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
+    "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -335,6 +371,8 @@ export function tabelaComparacao(dados, linhas, etapa) {
     marcada(r, etapa) ? "sim" : "não",
     marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",
     excluidaPelaEstimativa(r, etapa) ? "sim" : "não", fragil(r) ? "sim" : "não",
+    // #671 (QG-15 da P5): os cortes do porte da rede na etapa
+    ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",
   ]);
   return { cabecalho, linhas: out };

@@ -35,6 +35,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   faltam no valor de um mês típico da rede (a regra do painel da rede), e
   usar a estimada nas medianas, nos quartis, no gráfico e na seleção, com a
   declarada ao lado.
+- Sistema pode **publicar os cortes do critério** de cada porte (as redes na
+  conta, o 3º quartil da folha e o 1º quartil do IDEB), na tela e no CSV,
+  para que outra pessoa refaça a seleção.
 - Sistema pode **dizer o quanto a seleção depende da estimativa**: se a
   rede seria marcada também com a folha declarada ou só com a estimada, e
   dizer o peso da estimativa (o quanto a estimada soma à declarada), marcando
