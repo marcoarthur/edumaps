@@ -49,9 +49,16 @@ redes parecidas.
    delas, só em porte com 5 redes ou mais. Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
-   têm um anel laranja e o nome; "Mostrar só essas redes na tabela" filtra a tabela.
+   têm um anel laranja e o nome. Abaixo, **"Sairiam só pela estimativa das
+   outras"** lista as redes que a folha declarada também marcaria e a
+   estimada não marca: a folha delas não mudou, mas a estimativa das outras
+   redes do porte subiu o corte (o 3º quartil). A frase de cada uma dá a
+   folha por aluno e o corte nas duas folhas, e a linha da tabela leva o
+   aviso. "Mostrar só essas redes na tabela" filtra a tabela pelas duas
+   listas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
-   com os avisos, a marca, a dependência da estimada, a estimativa frágil, o
+   com os avisos, a marca, a dependência da estimada, as excluídas pela
+   estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
    município, a página abre com a rede **destacada**: anel escuro e nome no

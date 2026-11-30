@@ -84,8 +84,9 @@ export function textoFundebNota(nota, descartada = null) {
  * ou vieram pela metade (a folha por aluno fica abaixo da real), ano não
  * comparável ao anterior, sem DCA do Fundeb.
  */
-export function avisos(rede) {
+export function avisos(rede, etapa = null) {
   const a = [];
+  if (etapa && excluidaPelaEstimativa(rede, etapa)) a.push("sairia do quadro só pela estimativa das outras redes do porte");   // #668
   if (rede.declaracao_parcial) a.push(textoParcial(rede.declaracao_parcial));   // #650
   if ((rede.meses ?? 0) < 12) a.push(`${rede.meses ?? 0} de 12 meses por escola`);
   const inc = rede.meses_incompletos ?? [];
@@ -268,6 +269,35 @@ export function marcada(rede, etapa) {
   return !!rede?.gasta_mais_entrega_menos?.[etapa];
 }
 
+/**
+ * #668 (QG-14 da P5): a rede que a folha declarada marcaria e a estimada não
+ * marca. A estimada da própria rede nunca fica abaixo da declarada: ela sai
+ * porque a estimativa das outras redes do porte subiu o corte.
+ */
+export function excluidaPelaEstimativa(rede, etapa) {
+  return !marcada(rede, etapa) && !!rede?.gasta_mais_entrega_menos_declarada?.[etapa];
+}
+
+/** #668: as excluídas pela estimativa, da maior folha por aluno para a menor. */
+export function excluidasPelaEstimativa(redes, etapa) {
+  return (redes ?? []).filter((r) => excluidaPelaEstimativa(r, etapa))
+    .sort((a, b) => (b.folha_por_aluno ?? 0) - (a.folha_por_aluno ?? 0));
+}
+
+/** #668: a frase da excluída, com o corte do porte (3º quartil) nas duas folhas. */
+export function textoExcluida(rede, criterio) {
+  const q = criterio?.portes?.[rede.porte];
+  const decl = q?.folha_declarada?.p75;
+  const est = q?.folha?.p75;
+  const fd = rede.folha_por_aluno_declarada ?? rede.folha_por_aluno;
+  const base = rede.folha_por_aluno !== fd
+    ? `folha por aluno ${brl(fd)} declarada, ${brl(rede.folha_por_aluno)} estimada`
+    : `folha por aluno ${brl(fd)}`;
+  if (decl == null || est == null) return `${base}; sairia só pela estimativa das outras redes do porte`;
+  return `${base}, acima do corte do porte com a declarada (${brl(decl)}) e abaixo com a estimada (${brl(est)}):`
+    + " o corte subiu com a estimativa das outras redes do porte";
+}
+
 /** #654: a diferença do IDEB para a mediana do porte ("+0,3", "−1,1", "0,0"). */
 export function vsIdeb(v) {
   if (v == null) return "—";
@@ -295,7 +325,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados", "peso_estimativa_pct",
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
-    `marcada_tambem_declarada_${etapa}`, "estimativa_fragil",
+    `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -303,8 +333,9 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.fundeb_parte_70_declarada ?? r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
     idebDa(r, "anos_iniciais"), idebDa(r, "anos_finais"), r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não",
-    marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "", fragil(r) ? "sim" : "não",
-    parcial(r) ? "sim" : "não", r.meses, avisos(r).join("; "), r.data_carga, r.sha256_planilha ?? "",
+    marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",
+    excluidaPelaEstimativa(r, etapa) ? "sim" : "não", fragil(r) ? "sim" : "não",
+    parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",
   ]);
   return { cabecalho, linhas: out };
 }

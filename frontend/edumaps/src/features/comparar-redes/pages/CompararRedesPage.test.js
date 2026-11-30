@@ -138,6 +138,26 @@ describe("CompararRedesPage (#648)", () => {
     expect(await screen.findByTestId("nenhuma-gasta")).toHaveTextContent("Nenhuma rede cumpre o critério nos anos finais.");
   });
 
+  it("#668: as redes que a estimativa das outras tira do quadro, à parte, com o corte nas duas folhas", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    const d = { ...DADOS, criterio_gasta: { min_redes: 5, portes: { "100_500mil": { folha: { p75: 9714 }, folha_declarada: { p75: 9406 } } } },
+      redes: DADOS.redes.map((r) => r.codigo_ibge === "5107909"
+        ? { ...r, folha_por_aluno: 9442, folha_por_aluno_declarada: 9442, ideb_vs_mediana_porte: { anos_iniciais: -1.1 },
+            gasta_mais_entrega_menos: { anos_iniciais: false }, gasta_mais_entrega_menos_declarada: { anos_iniciais: true } }
+        : { ...r, gasta_mais_entrega_menos: { anos_iniciais: false } }) };
+    mocks.getCompararRedes.mockResolvedValue(d);
+    render(CompararRedesPage);
+    const ex = await screen.findByTestId("lista-excluidas");
+    expect(ex).toHaveTextContent("Sinop (100 a 500 mil hab.): IDEB 6,2 (−1,1 da mediana do porte)");
+    expect(screen.getByTestId("excluida-texto")).toHaveTextContent(
+      "folha por aluno R$ 9.442, acima do corte do porte com a declarada (R$ 9.406) e abaixo com a estimada (R$ 9.714): o corte subiu com a estimativa das outras redes do porte");
+    expect(screen.getByTestId("nenhuma-gasta")).toHaveTextContent("Nenhuma rede cumpre o critério nos anos iniciais com a folha estimada.");
+    const sinop = screen.getAllByTestId("linha-rede").find((l) => l.querySelector("a").textContent === "Sinop");
+    expect(sinop).toHaveTextContent("sairia do quadro só pela estimativa das outras redes do porte");
+    await fireEvent.click(screen.getByTestId("so-marcadas"));
+    expect(screen.getAllByTestId("linha-rede").map((l) => l.querySelector("a").textContent)).toEqual(["Sinop"]);
+  });
+
   it("#658: a folha estimada, com a declarada embaixo", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, redes: DADOS.redes.map((r) => r.codigo_ibge === "5103403"
