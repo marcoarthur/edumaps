@@ -193,7 +193,7 @@ describe("comparar redes (#648)", () => {
       .toEqual([true, false, false]);
     expect(excluidasPelaEstimativa([pc, sjx], "anos_iniciais").map((r) => r.municipio)).toEqual(["São José do Xingu"]);
     const crit = { portes: { "5_10mil": { folha: { p75: 9713.5 }, folha_declarada: { p75: 9406 } } } };
-    expect(textoExcluida(sjx, crit)).toBe("folha por aluno R$ 9.442, acima do corte do porte com a declarada (R$ 9.406) e abaixo com a estimada (R$ 9.714): o corte subiu com a estimativa das outras redes do porte");
+    expect(textoExcluida(sjx, crit)).toBe("folha por aluno R$ 9.442, acima do corte do porte com a declarada (R$ 9.406) e abaixo com a estimada (R$ 9.713,50): o corte subiu com a estimativa das outras redes do porte");
     expect(textoExcluida({ ...sjx, folha_por_aluno: 9500 }, crit)).toMatch(/^folha por aluno R\$ 9\.442 declarada, R\$ 9\.500 estimada, acima/);
     expect(textoExcluida(sjx, {})).toBe("folha por aluno R$ 9.442; sairia só pela estimativa das outras redes do porte");
     expect(avisos(sjx, "anos_iniciais")).toEqual(["sairia do quadro só pela estimativa das outras redes do porte"]);

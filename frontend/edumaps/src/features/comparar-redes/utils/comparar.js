@@ -295,7 +295,7 @@ export function textoExcluida(rede, criterio) {
     ? `folha por aluno ${brl(fd)} declarada, ${brl(rede.folha_por_aluno)} estimada`
     : `folha por aluno ${brl(fd)}`;
   if (decl == null || est == null) return `${base}; sairia só pela estimativa das outras redes do porte`;
-  return `${base}, acima do corte do porte com a declarada (${brl(decl)}) e abaixo com a estimada (${brl(est)}):`
+  return `${base}, acima do corte do porte com a declarada (${brlCorte(decl)}) e abaixo com a estimada (${brlCorte(est)}):`   // #671: o corte como na tabela
     + " o corte subiu com a estimativa das outras redes do porte";
 }
 
