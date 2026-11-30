@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fx) — 18ª rodada da P5; #681 (PR #682), o resultado antes do método
+
+- 18ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-20 →
+  #681. O quadro tinha ~25 linhas de método antes da primeira rede e não
+  dizia o núcleo.
+- PR #682 mergeado (merge `28b96ac`), fecha #681. Só frontend
+  (`resisteDuas`, `textoResumoQuadro`): resumo no topo, listas, método em
+  `<details>` "Como a seleção foi feita"; coluna do núcleo no CSV. MT anos
+  iniciais: núcleo = Santa Cruz do Xingu, Santa Terezinha, General
+  Carneiro. Nota técnica 315.
+- Pendente para o developer: a decisão de método (comparar com INSE
+  parecido como regra principal, não só como leitura de sensibilidade).
+
 ## Sessão 2026-11-30 (fw) — 17ª rodada da P5; #679 (PR #680), o INSE parecido
 
 - 17ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-19 →

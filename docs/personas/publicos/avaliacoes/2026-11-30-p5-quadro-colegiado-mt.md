@@ -55,3 +55,7 @@ colegiado: o resultado e o núcleo primeiro, o método depois (QG-20).
 ## Encaminhamento
 
 Uma issue, aberta no modo autônomo autorizado pelo developer: QG-20 → #681.
+
+## Andamento
+
+- QG-20 → #681, entregue (#682, 2026-11-30): o resumo no topo ("5 redes marcadas entre as 130 avaliadas nos anos iniciais; 3 resistem à folha declarada e ao INSE parecido: Santa Cruz do Xingu, Santa Terezinha e General Carneiro"), as redes logo depois e o método em "Como a seleção foi feita"; a coluna do núcleo no CSV.

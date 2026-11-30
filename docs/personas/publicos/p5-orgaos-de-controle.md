@@ -158,6 +158,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — as escolas municipais sem folha](ciclos/2026-11-30-escolas-sem-folha.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-17 resolvido.
 - [2026-11-30 — o INSE das redes na comparação](ciclos/2026-11-30-inse-redes.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-18 resolvido.
 - [2026-11-30 — a seleção contra redes de INSE parecido](ciclos/2026-11-30-inse-parecido.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-19 resolvido.
+- [2026-11-30 — o resultado e o núcleo antes do método](ciclos/2026-11-30-quadro-resumo.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-20 resolvido.
 
 ## Pendências
 
@@ -222,7 +223,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A seleção contra redes de INSE parecido (2026-11-30, **adotaria em
   piloto**): QG-19 → #679, entregue (#680).
 - O quadro de MT no colegiado (2026-11-30, **adotaria em piloto**): QG-20
-  → #681.
+  → #681, entregue (#682).
 ## Entradas
 
 ### 2026-11-30 — O quadro de MT no colegiado (18ª rodada)
