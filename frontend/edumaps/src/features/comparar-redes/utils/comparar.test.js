@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -163,6 +163,21 @@ describe("comparar redes (#648)", () => {
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.marcada_tambem_declarada_anos_iniciais, l.estimativa_fragil, l.sha256_planilha]).toEqual(["sim", "sim", "735af0c365"]);
     expect(l.peso_estimativa_pct).toBe(12.5);
+  });
+
+  it("#679: a seleção contra as redes de INSE parecido", () => {
+    const pc = R({ municipio: "Poconé", folha_por_aluno: 9058, gasta_mais_entrega_menos: { anos_iniciais: true }, gasta_mais_entrega_menos_inse: { anos_iniciais: true, anos_finais: false } });
+    const pa = R({ municipio: "Porto Alegre do Norte", gasta_mais_entrega_menos: { anos_iniciais: true }, gasta_mais_entrega_menos_inse: { anos_iniciais: false } });
+    const di = R({ municipio: "Diamantino", folha_por_aluno: 13587, gasta_mais_entrega_menos: { anos_iniciais: false }, gasta_mais_entrega_menos_inse: { anos_iniciais: true } });
+    const ju = R({ municipio: "Juscimeira", folha_por_aluno: 10799, gasta_mais_entrega_menos: { anos_iniciais: false }, gasta_mais_entrega_menos_inse: { anos_iniciais: true } });
+    expect([textoInseParecido(pc, "anos_iniciais"), textoInseParecido(pa, "anos_iniciais"), textoInseParecido(R({}), "anos_iniciais")])
+      .toEqual(["também entre as de INSE parecido", "não entre as de INSE parecido", "sem comparação com INSE parecido"]);
+    expect(soComInseParecido([pc, pa, ju, di], "anos_iniciais").map((r) => r.municipio)).toEqual(["Diamantino", "Juscimeira"]);
+    expect(textoRegraInseParecido({ mediana: 5.01, min_redes: 5 })).toContain("até 5,01 ou acima");
+    expect(textoRegraInseParecido(null)).toBe("");
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [pc, pa, R({})], "anos_iniciais");
+    const i = t.cabecalho.indexOf("marcada_inse_parecido_anos_iniciais");
+    expect(t.linhas.map((l) => l[i])).toEqual(["sim", "não", ""]);
   });
 
   it("#677: o INSE da rede, a marca do 1º quartil e a frase do quadro", () => {

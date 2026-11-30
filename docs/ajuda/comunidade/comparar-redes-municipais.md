@@ -63,7 +63,12 @@ redes parecidas.
    quantas escolas têm INSE (só as que fizeram o SAEB). A rede no 1º quartil
    do INSE das redes da UF leva a marca, e uma frase diz quantas das redes
    marcadas estão nele. O INSE pesa no IDEB: uma rede que atende os alunos
-   mais pobres tende a ter IDEB menor. A regra da seleção não usa o INSE.
+   mais pobres tende a ter IDEB menor. A regra da seleção não usa o INSE,
+   mas cada rede marcada diz se seria marcada **também entre as de INSE
+   parecido** (o mesmo porte e a mesma metade do INSE das redes da UF, com o
+   mesmo critério e o mínimo de 5 redes), e uma lista à parte mostra as
+   redes que só entrariam nessa comparação. É uma leitura de
+   sensibilidade, como a da folha declarada.
    Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
