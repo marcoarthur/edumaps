@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fp) — #663 (PR #666), a dependência e o grau da estimativa
+
+- PR #666 mergeado (merge `dc0eb4f`), fecha #663 (QG-11 da P5). Os dois
+  achados da 12ª rodada estão entregues.
+- `EduMaps::Model::Redes->_uf`: quartis do porte também na folha declarada,
+  `gasta_mais_entrega_menos_declarada{etapa}`, `estimativa_fragil`
+  (`$FRAGIL_MIN_MESES = 4`, em `criterio_gasta.fragil_min_meses`) e
+  `sha256_planilha` (do manifesto da carga).
+- Tela: o quadro diz "também com a declarada" ou "só com a estimada (N
+  meses)"; marca frágil no quadro, na tabela e no gráfico; CSV com as novas
+  colunas.
+- MT 2025: Poconé e Porto Alegre do Norte só pela estimada; 24 redes
+  frágeis. Nota técnica 307.
+
 ## Sessão 2026-11-29 (fo) — #664 (PR #665), o Fundeb estimado acima de 100%
 
 - PR #665 mergeado (merge `6424795`), fecha #664 (QG-12 da P5).

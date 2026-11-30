@@ -82,4 +82,5 @@ detalhe do SHA-256 entra junto do QG-11.
 
 ## Andamento
 
+- QG-11 → #663, entregue (#666, 2026-11-30): o quadro diz, para cada rede, se entraria também com a folha declarada ou só com a estimada (N meses estimados); a marca "estimativa frágil" (4 meses ou mais) no quadro, na tabela e no gráfico; o SHA-256 da planilha no CSV.
 - QG-12 → #664, entregue (#665, 2026-11-29): a parte estimada do Fundeb acima de 100%, com a declarada abaixo, volta à declarada; a estimada fica como descartada, com o motivo, na comparação e no painel.

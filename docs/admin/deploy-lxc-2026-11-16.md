@@ -401,6 +401,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/city/5107776/finance?ano=2025" | jq '.folha_por_aluno_rede|[.folha_por_aluno,.folha_por_aluno_declarada]'` dá [11560,10890], o mesmo da comparação.
 - [ ] O Fundeb estimado acima de 100% (#664, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
       `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq '.redes[]|select(.fundeb_nota=="estimativa_acima_100")|.municipio'` dá as 4 redes (Porto dos Gaúchos, Ribeirão Cascalheira, Porto Alegre do Norte, Gaúcha do Norte).
+- [ ] A dependência e o grau da estimativa (#663, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
+      `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq '[([.redes[]|select(.estimativa_fragil)]|length), [.redes[]|select(.gasta_mais_entrega_menos.anos_iniciais and (.gasta_mais_entrega_menos_declarada.anos_iniciais|not))|.municipio]]'` dá 24 e ["Porto Alegre do Norte","Poconé"].
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC
