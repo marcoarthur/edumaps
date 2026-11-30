@@ -218,7 +218,26 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   distorcida) → #675, entregue (#676).
 - A seleção e o nível socioeconômico das redes (2026-11-30, **adotaria em
   piloto**): QG-18 (o INSE das redes na comparação) → #677, entregue (#678).
+- A seleção contra redes de INSE parecido (2026-11-30, **adotaria em
+  piloto**): QG-19 → #679.
 ## Entradas
+
+### 2026-11-30 — A seleção contra redes de INSE parecido (17ª rodada)
+
+**Material:** o quadro de MT com o INSE de cada rede (#677).
+Consolidação em [`avaliacoes/2026-11-30-p5-selecao-inse-parecido-mt.md`](avaliacoes/2026-11-30-p5-selecao-inse-parecido-mt.md).
+
+**O que tentou:** saber se a seleção se mantém quando cada rede é comparada
+com as do mesmo porte e da mesma metade de INSE.
+
+**O que funciona para ele:** o INSE de cada rede com a cobertura.
+
+**Barreiras:**
+- QG-19 (atrapalha): a tela não faz a conta. Nos anos iniciais, 4 das 5
+  marcadas continuam; Porto Alegre do Norte sai; entram Diamantino, São
+  José do Xingu, Juscimeira e Nova Mutum.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — A seleção e o nível socioeconômico das redes (16ª rodada)
 
