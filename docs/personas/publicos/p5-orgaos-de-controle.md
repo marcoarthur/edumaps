@@ -206,7 +206,31 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   piloto**): QG-13 (a marca "estimativa frágil" conta meses, não o peso)
   → #667, entregue (#669), e QG-14 (as redes que a estimativa tira da seleção não aparecem)
   → #668, entregue (#670).
+- O alcance e os cortes da seleção de MT (2026-11-30, **adotaria em
+  piloto**): QG-15 (os cortes do porte não aparecem) e QG-16 (o quadro não
+  diz o que ficou sem avaliação). Issues dependem do developer.
 ## Entradas
+
+### 2026-11-30 — O alcance e os cortes da seleção de MT (14ª rodada)
+
+**Material:** a comparação de MT nas duas etapas, com o peso e as
+excluídas pela estimativa (#667, #668), e o CSV.
+Consolidação em [`avaliacoes/2026-11-30-p5-cobertura-selecao-mt.md`](avaliacoes/2026-11-30-p5-cobertura-selecao-mt.md).
+
+**O que tentou:** anexar a seleção à matriz de planejamento, com o critério
+em números e o alcance.
+
+**O que funciona para ele:** a seleção explica quem entra e quem sai pela
+estimativa.
+
+**Barreiras:**
+- QG-15 (atrapalha): os quartis de cada porte não aparecem na tela nem no
+  CSV; o CSV filtrado não permite recalculá-los.
+- QG-16 (atrapalha): nos anos finais, 14 redes (55% das matrículas, 52% da
+  folha) ficam fora pelo porte com menos de 5 redes, e só 51 de 139 são
+  avaliadas; a tela não diz.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — O peso da estimativa na seleção de MT (13ª rodada)
 
