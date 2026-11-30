@@ -149,7 +149,7 @@ export function textoFolhaPorAlunoRede(x) {
     + (est ? `, com ${est === 1 ? "o mês pela metade ou que falta" : `os ${est} meses pela metade ou que faltam`} no valor de um mês típico` : "")
     + ". É a conta da comparação das redes."
     // #667 (QG-13 da P5): a mesma marca e o mesmo corte da comparação
-    + (x.estimativa_fragil ? ` A estimativa soma ${textoPesoRede(x)} à declarada, acima do corte de ${x.fragil_min_peso ?? 10}%: é uma estimativa frágil, como na comparação.` : "")
+    + (x.estimativa_fragil ? ` A estimativa soma ${textoPesoRede(x).replace("+", "")} à declarada, acima do corte de ${x.fragil_min_peso ?? 10}%: é uma estimativa frágil, como na comparação.` : "")
     + " A folha por aluno entre as escolas, mais abaixo, é outra conta: a mediana das escolas, só nos meses completos e sem a Secretaria.";
 }
 

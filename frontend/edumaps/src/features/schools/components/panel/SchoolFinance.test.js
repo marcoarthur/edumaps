@@ -409,7 +409,7 @@ describe("SchoolFinance — a folha e o Fundeb (#611)", () => {
     expect(screen.getByTestId("folha-aluno-rede-declarada")).toHaveTextContent("(+18,2%)");
     expect(screen.getByTestId("folha-aluno-rede-fragil")).toHaveTextContent("estimativa frágil");
     expect(screen.getByTestId("folha-aluno-rede-texto")).toHaveTextContent(
-      "A estimativa soma +18,2% à declarada, acima do corte de 10%: é uma estimativa frágil, como na comparação.");
+      "A estimativa soma 18,2% à declarada, acima do corte de 10%: é uma estimativa frágil, como na comparação.");
     unmount();
     render(SchoolFinance, { props: { inep: null, porMunicipio: true, municipioIbge: "5107954", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025,
       folhaPorAlunoRede: { ...x, folha_por_aluno: 9996, folha_por_aluno_declarada: 9995, meses_estimados: [7, 8, 9, 10, 11, 12], peso_estimativa: 0, estimativa_fragil: false } } });
