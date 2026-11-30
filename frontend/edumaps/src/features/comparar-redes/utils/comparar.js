@@ -333,6 +333,60 @@ export function textoRegraCortes(minRedes = 5) {
     + ` o porte só é avaliado com ${minRedes} redes ou mais na conta da folha e na do IDEB da etapa.`;
 }
 
+/**
+ * #672 (QG-16 da P5): por que a rede ficou fora da avaliação na etapa (um
+ * motivo, nesta ordem): "porte" (o porte tem menos redes que o mínimo na
+ * conta da folha ou do IDEB), "parcial" (declaração parcial provável),
+ * "sem_ideb" (sem IDEB da rede na etapa); null quando foi avaliada.
+ */
+export function foraDaAvaliacao(rede, criterio, etapa) {
+  if (!criterio?.portes) return null;   // sem o critério, não há o que dizer
+  const c = cortesPorte(criterio, rede?.porte, etapa);
+  if (!c || !c.avaliado) return "porte";
+  if (rede.declaracao_parcial) return "parcial";
+  if (idebDa(rede, etapa) == null) return "sem_ideb";
+  return null;
+}
+
+export const MOTIVOS_FORA = {
+  porte: (min) => `porte com menos de ${min} redes`,
+  parcial: () => "declaração parcial provável",
+  sem_ideb: (_m, rot) => `sem IDEB da rede nos ${rot}`,
+};
+
+/** #672: o alcance da avaliação na etapa: redes, matrículas e folha, avaliadas e fora por motivo. */
+export function alcance(redes, criterio, etapa) {
+  const tot = { n: 0, matriculas: 0, folha: 0 };
+  const grupos = { avaliadas: { n: 0, matriculas: 0, folha: 0, redes: [] } };
+  for (const r of redes ?? []) {
+    const m = foraDaAvaliacao(r, criterio, etapa) ?? "avaliadas";
+    const g = (grupos[m] ??= { n: 0, matriculas: 0, folha: 0, redes: [] });
+    for (const x of [g, tot]) { x.n += 1; x.matriculas += r.matriculas ?? 0; x.folha += r.folha_total ?? 0; }
+    g.redes.push(r);
+  }
+  const parte = (g, k) => (tot[k] ? (100 * g[k]) / tot[k] : 0);
+  const fmt = (g) => g && { ...g, pct_matriculas: parte(g, "matriculas"), pct_folha: parte(g, "folha"),
+    redes: [...g.redes].sort((a, b) => (b.matriculas ?? 0) - (a.matriculas ?? 0)) };
+  return { total: tot.n, avaliadas: fmt(grupos.avaliadas),
+    fora: ["porte", "parcial", "sem_ideb"].filter((k) => grupos[k]).map((k) => ({ motivo: k, ...fmt(grupos[k]) })) };
+}
+
+const pct0 = (v) => (v > 0 && v < 0.5 ? "menos de 1%" : `${Math.round(v).toLocaleString("pt-BR")}%`);
+
+/** #672: a frase do alcance. */
+export function textoAlcance(a, rot) {
+  if (!a?.total) return "";
+  const v = a.avaliadas;
+  return `Avaliadas nos ${rot}: ${int(v.n)} de ${int(a.total)} redes com folha (${pct0(v.pct_matriculas)} das matrículas e ${pct0(v.pct_folha)} da folha dessas redes).`
+    + (a.fora.length ? " As demais ficam fora do quadro:" : "");
+}
+
+/** #672: a linha de um motivo, com os nomes só no do porte (onde estão as redes grandes). */
+export function textoMotivoFora(f, min, rot) {
+  const base = `${MOTIVOS_FORA[f.motivo](min, rot)}: ${int(f.n)} ${f.n === 1 ? "rede" : "redes"} (${pct0(f.pct_matriculas)} das matrículas)`;
+  return f.motivo === "porte" ? `${base}: ${f.redes.map((r) => r.municipio).join(", ")}` : base;
+}
+
 /** #654: a diferença do IDEB para a mediana do porte ("+0,3", "−1,1", "0,0"). */
 export function vsIdeb(v) {
   if (v == null) return "—";
@@ -361,7 +415,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
-    "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
+    `fora_da_avaliacao_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -371,6 +425,8 @@ export function tabelaComparacao(dados, linhas, etapa) {
     marcada(r, etapa) ? "sim" : "não",
     marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",
     excluidaPelaEstimativa(r, etapa) ? "sim" : "não", fragil(r) ? "sim" : "não",
+    // #672 (QG-16 da P5): o motivo de ficar fora da avaliação
+    ((m) => (m ? MOTIVOS_FORA[m](dados?.criterio_gasta?.min_redes ?? 5, ETAPAS.find((e) => e.id === etapa)?.label.toLowerCase() ?? etapa) : ""))(foraDaAvaliacao(r, dados?.criterio_gasta, etapa)),
     // #671 (QG-15 da P5): os cortes do porte da rede na etapa
     ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",

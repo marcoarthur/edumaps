@@ -37,7 +37,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   declarada ao lado.
 - Sistema pode **publicar os cortes do critério** de cada porte (as redes na
   conta, o 3º quartil da folha e o 1º quartil do IDEB), na tela e no CSV,
-  para que outra pessoa refaça a seleção.
+  para que outra pessoa refaça a seleção, e **dizer o alcance**: as redes
+  avaliadas na etapa (com a parte das matrículas e da folha) e as que
+  ficaram fora, por motivo.
 - Sistema pode **dizer o quanto a seleção depende da estimativa**: se a
   rede seria marcada também com a folha declarada ou só com a estimada, e
   dizer o peso da estimativa (o quanto a estimada soma à declarada), marcando

@@ -168,6 +168,9 @@ describe("CompararRedesPage (#648)", () => {
     expect(linhas[0]).toHaveTextContent("100 a 500 mil hab.5 · 5R$ 7.980 · R$ 7.980 5,5");
     expect(linhas[1]).toHaveTextContent("Mais de 500 mil hab.1 · 1não avaliado (menos de 5 redes)");
     expect(screen.getByTestId("regra-cortes")).toHaveTextContent("interpolação linear");
+    // #672: o alcance, com o porte não avaliado pelo nome
+    expect(screen.getByTestId("alcance-frase")).toHaveTextContent("Avaliadas nos anos iniciais: 2 de 3 redes com folha (47% das matrículas");
+    expect(screen.getByTestId("fora-porte")).toHaveTextContent("porte com menos de 5 redes: 1 rede (53% das matrículas): Cuiabá");
   });
 
   it("#658: a folha estimada, com a declarada embaixo", async () => {
