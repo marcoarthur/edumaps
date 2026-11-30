@@ -89,6 +89,6 @@ ficou de fora pode questionar o critério.
 
 ## Encaminhamento
 
-Duas issues, se o developer aprovar:
-- QG-13 → o peso da estimativa, com o detalhe do painel;
-- QG-14 → as redes que a estimativa tira da seleção.
+Duas issues, com a aprovação do developer:
+- QG-13 → #667 (o peso da estimativa, com o detalhe do painel);
+- QG-14 → #668 (as redes que a estimativa tira da seleção).

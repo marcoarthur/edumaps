@@ -201,9 +201,9 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   **adotaria em piloto**): QG-11 (a dependência e o grau da estimativa)
   → #663, entregue (#666), e QG-12 (a parte estimada do Fundeb acima de 100%) → #664, entregue (#665).
 - O peso da estimativa na seleção de MT (2026-11-30, **adotaria em
-  piloto**): QG-13 (a marca "estimativa frágil" conta meses, não o peso) e
-  QG-14 (as redes que a estimativa tira da seleção não aparecem). Issues
-  dependem do developer.
+  piloto**): QG-13 (a marca "estimativa frágil" conta meses, não o peso)
+  → #667 e QG-14 (as redes que a estimativa tira da seleção não aparecem)
+  → #668.
 ## Entradas
 
 ### 2026-11-30 — O peso da estimativa na seleção de MT (13ª rodada)
