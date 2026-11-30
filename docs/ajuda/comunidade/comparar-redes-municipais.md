@@ -57,7 +57,14 @@ redes parecidas.
    ficaram fora, por motivo (porte com menos de 5 redes, com os nomes;
    declaração parcial provável; sem IDEB da rede na etapa). Nos anos finais
    o alcance costuma ser bem menor: muitas redes municipais não oferecem
-   essa etapa, e os portes grandes têm poucas redes. Cada rede do quadro diz se seria
+   essa etapa, e os portes grandes têm poucas redes. **O nível
+   socioeconômico (INSE)** de cada rede aparece na tabela e no quadro: a
+   média do INSE das escolas municipais, ponderada pelas matrículas, com
+   quantas escolas têm INSE (só as que fizeram o SAEB). A rede no 1º quartil
+   do INSE das redes da UF leva a marca, e uma frase diz quantas das redes
+   marcadas estão nele. O INSE pesa no IDEB: uma rede que atende os alunos
+   mais pobres tende a ter IDEB menor. A regra da seleção não usa o INSE.
+   Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
    têm um anel laranja e o nome. Abaixo, **"Sairiam só pela estimativa das
@@ -70,7 +77,7 @@ redes parecidas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
    com os avisos (entre eles, o das escolas municipais sem folha, quando
    passam de 20% das matrículas da rede: a comparação entre as escolas no
-   painel fica distorcida), a marca, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   painel fica distorcida), a marca, o INSE da rede com a cobertura, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
