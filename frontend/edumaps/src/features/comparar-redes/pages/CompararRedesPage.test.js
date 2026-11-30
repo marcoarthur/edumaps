@@ -185,6 +185,21 @@ describe("CompararRedesPage (#648)", () => {
     expect(screen.getAllByTestId("inse-rede").map((c) => c.textContent)).toContain("4,82 · 6 de 15▾");
   });
 
+  it("#679: a dependência com INSE parecido e as que só entrariam nela", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_inse: { n: 3, p25: 4.9, med: 5.1 }, criterio_inse_parecido: { mediana: 5.1, min_redes: 5 },
+      criterio_gasta: { min_redes: 5, portes: {} },
+      redes: DADOS.redes.map((r) => r.codigo_ibge === "5107909"
+        ? { ...r, gasta_mais_entrega_menos: { anos_iniciais: true }, gasta_mais_entrega_menos_inse: { anos_iniciais: false } }
+        : r.codigo_ibge === "5103403"
+          ? { ...r, gasta_mais_entrega_menos: { anos_iniciais: false }, gasta_mais_entrega_menos_inse: { anos_iniciais: true } }
+          : { ...r, gasta_mais_entrega_menos: { anos_iniciais: false } }) });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("dependencia")).toHaveTextContent("não entre as de INSE parecido");
+    expect(screen.getByTestId("lista-so-inse")).toHaveTextContent("Cuiabá");
+    expect(screen.getByTestId("regra-inse-parecido")).toHaveTextContent("a seleção acima não muda");
+  });
+
   it("#658: a folha estimada, com a declarada embaixo", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, redes: DADOS.redes.map((r) => r.codigo_ibge === "5103403"

@@ -454,6 +454,37 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     $l->{inse}{baixo} = defined $inse_q->{p25} && $l->{inse}{media} <= $inse_q->{p25} ? \1 : \0;
   }
 
+  # #679 (QG-19 da P5): a mesma marca entre as redes do mesmo porte e da
+  # mesma metade do INSE da UF (até a mediana ou acima); leitura de
+  # sensibilidade, a regra principal não muda. undef: sem INSE, declaração
+  # parcial, sem IDEB na etapa ou grupo com menos de 5 redes.
+  my $metade = sub ($l) {
+    return undef unless defined $inse_q->{med} && $l->{inse} && defined $l->{inse}{media};
+    return $l->{inse}{media} <= $inse_q->{med} ? 'ate_mediana' : 'acima';
+  };
+  my %grupo;
+  for my $l (@linhas) {
+    my $m = $metade->($l);
+    next unless defined $m && defined $l->{porte} && defined $l->{folha_por_aluno} && !$l->{declaracao_parcial};
+    push @{ $grupo{"$l->{porte}|$m"} }, $l;
+  }
+  my %qg = map {
+    my @b = @{ $grupo{$_} };
+    ($_ => { folha => { n => scalar @b, p75 => _quantil(0.75, map { $_->{folha_por_aluno} } @b) },
+             ideb  => { map { my $e = $_; my @v = grep { defined } map { $_->{ideb}{$e} ? $_->{ideb}{$e}{ideb} : undef } @b;
+                              ($e => { n => scalar @v, p25 => _quantil(0.25, @v) }) } sort keys %ETAPA_IDEB } })
+  } keys %grupo;
+  for my $l (@linhas) {
+    my $m = $metade->($l);
+    my $g = defined $m && defined $l->{porte} && !$l->{declaracao_parcial} ? $qg{"$l->{porte}|$m"} : undef;
+    for my $e (sort keys %ETAPA_IDEB) {
+      my $i = $l->{ideb}{$e} ? $l->{ideb}{$e}{ideb} : undef;
+      $l->{gasta_mais_entrega_menos_inse}{$e} = ($g && defined $i && defined $l->{folha_por_aluno}
+          && $g->{folha}{n} >= $GASTA_MIN_REDES && $g->{ideb}{$e}{n} >= $GASTA_MIN_REDES)
+        ? (($l->{folha_por_aluno} > $g->{folha}{p75} && $i < $g->{ideb}{$e}{p25}) ? \1 : \0) : undef;
+    }
+  }
+
   my $dados = {
     inse => $inse_q,
     quartis => \%quartis,
@@ -499,6 +530,8 @@ sub comparar ($class, $dbh, %o) {
       portes => { map { ($_ => $d->{quartis}{$_}) } grep { !defined $o{porte} || $_ eq $o{porte} } keys %{ $d->{quartis} } } },
     # #677 (QG-18 da P5): o INSE das redes da UF (1º quartil e mediana)
     criterio_inse => $d->{inse},
+    # #679 (QG-19 da P5): a comparação com INSE parecido (o grupo)
+    criterio_inse_parecido => { mediana => $d->{inse}{med}, min_redes => $GASTA_MIN_REDES },
     redes      => \@linhas,
     sem_folha  => \@sem,
   };

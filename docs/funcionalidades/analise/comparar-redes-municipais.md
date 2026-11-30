@@ -49,7 +49,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   SHA-256 da planilha de cada rede, para a trilha de evidência.
 - Sistema pode **mostrar o nível socioeconômico (INSE) de cada rede**, com
   a cobertura e a marca do 1º quartil da UF, e dizer quantas das redes
-  selecionadas estão nele.
+  selecionadas estão nele; e **dizer se a seleção resiste à comparação com
+  redes de INSE parecido** (o mesmo porte e a mesma metade do INSE), com as
+  redes que só entrariam nela.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

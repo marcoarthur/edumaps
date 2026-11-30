@@ -130,6 +130,11 @@ subtest '#677: o INSE das redes e o 1º quartil da UF' => sub {
   is ${ $r{ $MUN{A} }{inse}{baixo} }, 0, 'A: 5,6, fora do 1º quartil';
   is [ @{ $r{ $MUN{B} }{inse} }{qw(media escolas_com escolas)} ], [undef, 0, 1], 'B: sem INSE, com a cobertura';
   ok !exists $r{ $MUN{B} }{inse}{baixo}, 'B: sem a marca';
+  # #679: com INSE parecido, os grupos do porte (até a mediana 4,5: D, E e G; acima: A e F) têm menos de 5 redes
+  is $j->{criterio_inse_parecido}, { mediana => 4.5, min_redes => 5 }, 'o grupo: a metade do INSE da UF e o mínimo';
+  ok !defined $r{ $MUN{G} }{gasta_mais_entrega_menos_inse}{anos_iniciais}, 'G: grupo com 3 redes, sem a comparação';
+  ok !defined $r{ $MUN{B} }{gasta_mais_entrega_menos_inse}{anos_iniciais}, 'B: sem INSE, sem a comparação';
+
 };
 
 subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {

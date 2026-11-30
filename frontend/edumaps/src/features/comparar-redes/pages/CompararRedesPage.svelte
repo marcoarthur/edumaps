@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -39,6 +39,7 @@
   const temMarcadas = $derived((dados?.redes ?? []).some((r) => marcada(r, etapa) || excluidaPelaEstimativa(r, etapa)));
   // #668 (QG-14 da P5): as que a declarada marcaria e a estimativa das outras tirou
   const excluidas = $derived(excluidasPelaEstimativa(dados?.redes ?? [], etapa));
+  const soInse = $derived(soComInseParecido(dados?.redes ?? [], etapa));   // #679
   const cortes = $derived(linhasCortes(dados?.criterio_gasta, etapa));   // #671
   const alc = $derived(alcance(dados?.redes ?? [], dados?.criterio_gasta, etapa));   // #672
   const marcadas = $derived(ordenar((dados?.redes ?? []).filter((r) => marcada(r, etapa)), "vs_mediana_porte", "desc"));
@@ -228,7 +229,7 @@
         {#if fraseInseMarcadas(marcadas, dados.criterio_inse)}
           <p class="text-xs text-gray-700 mb-2" data-testid="inse-marcadas">{fraseInseMarcadas(marcadas, dados.criterio_inse)}</p>
         {/if}
-        {#if marcadas.length || excluidas.length}
+        {#if marcadas.length || excluidas.length || soInse.length}
           {#if marcadas.length}
           <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
             {#each marcadas as m (m.codigo_ibge)}
@@ -239,7 +240,7 @@
                 IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
                 <span class="block text-xs text-gray-600" data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</span>
                 <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
-                <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}</span>
+                <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}; {textoInseParecido(m, etapa)}</span>
               </li>
             {/each}
           </ul>
@@ -263,6 +264,25 @@
                 {/each}
               </ul>
             </div>
+          {/if}
+          <!-- #679 (QG-19 da P5): as que só entrariam entre as de INSE parecido -->
+          {#if soInse.length}
+            <div class="mt-3 border-t border-gray-100 pt-2" data-testid="so-inse">
+              <h3 class="text-sm font-semibold text-gray-800">Entrariam só na comparação com INSE parecido</h3>
+              <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-so-inse">
+                {#each soInse as x (x.codigo_ibge)}
+                  <li>
+                    <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${x.codigo_ibge}&ano=${dados.ano}`}>{x.municipio}</a>
+                    <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
+                    folha por aluno {brl(x.folha_por_aluno)}, IDEB {dec(idebDa(x, etapa))}
+                    <span class="block text-xs text-gray-600">{textoInseQuadro(x, dados.criterio_inse)}</span>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+          {#if textoRegraInseParecido(dados.criterio_inse_parecido)}
+            <p class="text-xs text-gray-500 mt-2" data-testid="regra-inse-parecido">{textoRegraInseParecido(dados.criterio_inse_parecido)}</p>
           {/if}
           <label class="inline-flex items-center gap-2 mt-3 text-sm text-gray-700">
             <input type="checkbox" bind:checked={soMarcadas} data-testid="so-marcadas" /> Mostrar só essas redes na tabela
