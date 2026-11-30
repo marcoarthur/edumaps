@@ -72,3 +72,7 @@ entrega menor.
 ## Encaminhamento
 
 Duas issues, abertas com a aprovação do developer: QG-21 → #683 e QG-22 → #684.
+
+## Andamento
+
+- QG-21 → #683, entregue (#685, 2026-11-30): "IDEB de N escolas" no quadro, o aviso da rede de uma escola só, a frase "3 das 5 redes marcadas têm o IDEB dos anos iniciais de uma escola só", o número na célula da tabela e as colunas no CSV.

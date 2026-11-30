@@ -4,6 +4,21 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fy) — 19ª rodada da P5; #683 (PR #685), de quantas escolas vem o IDEB
+
+- 19ª rodada da P5 (fora do modo autônomo; adotaria em piloto, mantido):
+  QG-21 → #683 e QG-22 → #684. MT só tem folha de 2025 (a persistência do
+  gasto depende da folha de 2024, carga do SIOPE com permissão). O IDEB das
+  3 redes do núcleo vem de 1 escola (50 de 133 redes nos anos iniciais);
+  nas edições 2017–2021, Poconé, Porto Alegre do Norte e Santa Terezinha
+  ficam abaixo do p25 do porte em todas; Santa Cruz do Xingu e General
+  Carneiro não.
+- PR #685 mergeado (merge `40df8aa`), fecha #683. Só frontend
+  (`idebEscolas`, `textoIdebEscolas`, `textoIdebCelula`,
+  `fraseIdebUmaEscola`); colunas `ideb_escolas_*` no CSV. Nota técnica 316.
+- Pendentes: #684 (QG-22, persistência da entrega nas edições do IDEB) e a
+  decisão de método do INSE parecido como regra principal.
+
 ## Sessão 2026-11-30 (fx) — 18ª rodada da P5; #681 (PR #682), o resultado antes do método
 
 - 18ª rodada da P5 (modo autônomo; adotaria em piloto, mantido): QG-20 →

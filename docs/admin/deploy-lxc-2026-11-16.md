@@ -419,6 +419,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       em `/municipio/comparar-redes?uf=MT&ano=2025`, Porto Alegre do Norte com "não entre as de INSE parecido" e a lista "Entrariam só na comparação com INSE parecido" com Diamantino, Juscimeira, São José do Xingu e Nova Mutum.
 - [ ] O resultado e o núcleo antes do método (#681, só frontend: `deploy_frontend_dev`, com os itens da comparação):
       em `/municipio/comparar-redes?uf=MT&ano=2025`, o quadro começa por "5 redes marcadas entre as 130 avaliadas nos anos iniciais; 3 resistem…" e o método fica em "Como a seleção foi feita".
+- [ ] De quantas escolas vem o IDEB (#683, só frontend: `deploy_frontend_dev`, com os itens da comparação):
+      em `/municipio/comparar-redes?uf=MT&ano=2025`, a frase "3 das 5 redes marcadas têm o IDEB dos anos iniciais de uma escola só" e, na tabela, "5,1 · 1 esc." em Santa Cruz do Xingu.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

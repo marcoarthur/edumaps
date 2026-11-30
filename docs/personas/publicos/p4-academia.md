@@ -151,6 +151,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — o INSE das redes na comparação](ciclos/2026-11-30-inse-redes.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-11-30 — a seleção contra redes de INSE parecido](ciclos/2026-11-30-inse-parecido.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-11-30 — o resultado e o núcleo antes do método](ciclos/2026-11-30-quadro-resumo.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
+- [2026-11-30 — de quantas escolas vem o IDEB](ciclos/2026-11-30-ideb-escolas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 
 ## Pendências
 
