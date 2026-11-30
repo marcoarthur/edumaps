@@ -215,7 +215,28 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A fiscalização na escola, em Poconé (2026-11-30, **adotaria em piloto**):
   QG-17 (as escolas municipais sem folha e a comparação entre escolas
   distorcida) → #675, entregue (#676).
+- A seleção e o nível socioeconômico das redes (2026-11-30, **adotaria em
+  piloto**): QG-18 (o INSE das redes na comparação) → #677.
 ## Entradas
+
+### 2026-11-30 — A seleção e o nível socioeconômico das redes (16ª rodada)
+
+**Material:** o quadro e a tabela da comparação de MT, com os cortes e o
+alcance (#671, #672), e o INSE das escolas.
+Consolidação em [`avaliacoes/2026-11-30-p5-inse-selecao-mt.md`](avaliacoes/2026-11-30-p5-inse-selecao-mt.md).
+
+**O que tentou:** responder a objeção "o IDEB é baixo porque atendemos os
+mais pobres" antes de levar a seleção ao colegiado.
+
+**O que funciona para ele:** o quadro já avisa que o nível socioeconômico
+pesa; o painel da rede mostra o INSE escola a escola.
+
+**Barreiras:**
+- QG-18 (atrapalha): a comparação não mostra o INSE da rede; 3 das 5
+  marcadas nos anos iniciais e as 3 dos anos finais estão no 1º quartil de
+  INSE de MT; correlação INSE × IDEB de 0,47 e 0,50.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — A fiscalização na escola, em Poconé (15ª rodada)
 
