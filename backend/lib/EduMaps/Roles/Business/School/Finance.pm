@@ -677,7 +677,8 @@ sub financial_summary($self, $params) {
         $uf ? EduMaps::Model::Redes->parcial(EduMaps::Model::Redes->razoes_uf($dbh, $uf, $ano), "$siope->{cod_municipio}") : undef;
       }
     : undef;
-  $fundeb->{nota} = EduMaps::Model::Redes->fundeb_nota($fundeb->{parte_70}) if $fundeb;
+  $fundeb->{nota} = $fundeb->{estimada_descartada} ? 'estimativa_acima_100'
+    : EduMaps::Model::Redes->fundeb_nota($fundeb->{parte_70}) if $fundeb;   # #650/#664
 
   # #659 (QG-10 da P5): a folha por aluno da rede inteira, a mesma conta da
   # comparação das redes (estimada e declarada), só no painel da rede
@@ -835,7 +836,13 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, 
       $pago_est = $pago + List::Util::sum0(map { my $m = $_; my ($x) = grep { ($_->{m} // 0) == $m } @$mes; $md > $x->{v} ? $md - $x->{v} : 0 } @inc);
     }
   }
+  # #664 (QG-12 da P5): a estimada acima de 100% com a declarada abaixo:
+  # vale a declarada; a estimada fica como descartada
+  my $parte_est = $pct->($pago_est);
+  my ($m, $desc) = EduMaps::Model::Redes->fundeb_parte($parte_est, $pct->($pago));
+  if ($desc) { $pago_est = undef; $parte_est = undef }
   return {
+    estimada_descartada => $desc,   # #664
     ano_receita    => $r->{ano},
     referencia     => $mesmo ? 0 : 1,
     receita        => 0 + sprintf('%.2f', $r->{receita}),
@@ -851,7 +858,7 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, 
     # #618: os meses pela metade e a parte estimada com eles num mês típico
     meses_incompletos => \@inc,
     pago_70_estimado  => (defined $pago_est ? 0 + sprintf('%.2f', $pago_est) : undef),
-    parte_70_estimada => $pct->($pago_est),
+    parte_70_estimada => $parte_est,
   };
 }
 

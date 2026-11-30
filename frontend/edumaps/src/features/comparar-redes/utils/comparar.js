@@ -41,7 +41,10 @@ export function textoParcial(p) {
 }
 
 /** #650: a nota neutra da parte do Fundeb. */
-export function textoFundebNota(nota) {
+export function textoFundebNota(nota, descartada = null) {
+  // #664 (QG-12 da P5): a estimativa passaria de 100% e a declarada não
+  if (nota === "estimativa_acima_100")
+    return `Fundeb: a estimativa passaria de 100%${descartada != null ? ` (${pct(descartada)})` : ""}; os meses estimados podem ter sido pagos por outra fonte, vale a declarada`;
   if (nota === "acima_100") return "Fundeb na folha acima de 100%: pode ser saldo do ano anterior ou erro de declaração";
   if (nota === "abaixo_50") return "Fundeb na folha abaixo de 50%: confira no painel da rede";
   return "";
@@ -62,7 +65,7 @@ export function avisos(rede) {
   if (est.length) a.push(`estimados no mês típico: ${est.map((m) => MESES[m - 1]).join(", ")}`);
   if (rede.comparavel_ano_anterior === false) a.push("declaração mudou no ano");
   if (rede.fundeb_parte_70 == null) a.push("sem DCA do Fundeb no ano");
-  const nf = textoFundebNota(rede.fundeb_nota);   // #650
+  const nf = textoFundebNota(rede.fundeb_nota, rede.fundeb_estimada_descartada);   // #650/#664
   if (nf) a.push(nf);
   return a;
 }

@@ -145,6 +145,11 @@ describe("comparar redes (#648)", () => {
       .toEqual([9058, 7661, "nov, dez", 89.2, 75.8, 33e6]);
   });
 
+  it("#664: a estimativa do Fundeb acima de 100% descartada, no aviso", () => {
+    expect(avisos(R({ fundeb_parte_70: 98, fundeb_parte_70_declarada: 98, fundeb_estimada_descartada: 122.4, fundeb_nota: "estimativa_acima_100" })))
+      .toEqual(["Fundeb: a estimativa passaria de 100% (122,4%); os meses estimados podem ter sido pagos por outra fonte, vale a declarada"]);
+  });
+
   it("o raio pela matrícula e o endereço", () => {
     expect(raio(100, 100)).toBe(14);
     expect(raio(25, 100)).toBe(9);

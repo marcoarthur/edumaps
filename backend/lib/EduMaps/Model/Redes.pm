@@ -82,6 +82,17 @@ sub parcial ($class, $razoes, $cod6) {
            map { ($_ => $razoes->{$_}) } qw(mediana limite base n) };
 }
 
+# #664 (QG-12 da P5): a parte do Fundeb a mostrar. A estimada (#618/#658)
+# supõe o mês típico da parcela de 70% nos meses estimados, que podem ter
+# sido pagos por outra fonte: quando ela passa de 100% e a declarada não,
+# volta à declarada e a estimada fica como descartada. Devolve
+# (parte, descartada ou undef).
+sub fundeb_parte ($class, $estimada, $declarada) {
+  return ($declarada, $estimada)
+    if defined $estimada && defined $declarada && $estimada > 100 && $declarada <= 100;
+  return ($estimada // $declarada, undef);
+}
+
 # A nota neutra da parte do Fundeb: 'acima_100', 'abaixo_50' ou undef.
 sub fundeb_nota ($class, $parte) {
   return undef unless defined $parte;
@@ -280,6 +291,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     $tot_est //= $decl;
     $f70_est //= $f70;
     my $parte_est = $rec && $rec > 0 ? _num(100 * $f70_est / $rec, 1) : undef;
+    my ($parte_mostra, $parte_desc) = $class->fundeb_parte($parte_est, $parte);   # #664
     push @linhas, {
       codigo_ibge    => $m->{codigo_ibge},
       municipio      => $m->{municipio},
@@ -297,9 +309,10 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       folha_por_aluno_declarada => ($r->{matriculas} ? _num($decl / $r->{matriculas}) : undef),
       meses_estimados => $est,
       fundeb_receita => _num($rec, 2),
-      fundeb_parte_70 => $parte_est,   # #658: a estimada
+      fundeb_parte_70 => $parte_mostra,   # #658: a estimada; #664: a declarada se a estimada passa de 100%
       fundeb_parte_70_declarada => $parte,
-      fundeb_nota    => $class->fundeb_nota($parte_est),   # #650
+      fundeb_estimada_descartada => $parte_desc,
+      fundeb_nota    => ($parte_desc ? 'estimativa_acima_100' : $class->fundeb_nota($parte_mostra)),   # #650/#664
       declaracao_parcial => $class->parcial($razoes, $cod6),   # #650
       magisterio     => $s->{pessoas},
       abaixo_piso    => $s->{abaixo_piso},

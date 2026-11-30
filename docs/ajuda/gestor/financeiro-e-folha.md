@@ -124,7 +124,9 @@ O módulo financeiro apresenta informações com base no **SIOPE** (Sistema de I
   Quando um mês do ano veio pela metade (ou falta, até o último mês
   declarado) na folha do SIOPE, o bloco diz qual e dá também a parte **estimada** com esse mês no valor de um mês típico
   (a mediana dos meses completos, sem dezembro): a parte da tela fica abaixo
-  da real. Também **não é a verificação legal**, que usa a despesa liquidada e uma
+  da real. Se essa estimativa passaria de 100% da receita e a parte
+  declarada não, ela não vale: esses meses podem ter sido pagos por outra
+  fonte, e o bloco diz isso e fica com a declarada. Também **não é a verificação legal**, que usa a despesa liquidada e uma
   base que não conta toda a complementação da União. A fonte e a data da
   carga aparecem no bloco. Uma parte acima de 100% da receita (pode ser
   saldo do ano anterior ou erro de declaração) ou abaixo de 50% ganha uma

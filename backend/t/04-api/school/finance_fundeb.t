@@ -106,6 +106,12 @@ subtest '#618: mês pela metade, a parte estimada com um mês típico' => sub {
   is [ @$aus{qw(meses_incompletos pago_70_estimado)} ], [[4, 6], 3150], 'abril pela metade e junho ausente, os dois no mês típico';
   my $so = $model->_folha_fundeb($dbh, $MUN, 2025, { fundeb_70 => 2400 }, undef, 5, []);
   is [ @$so{qw(meses_incompletos pago_70_estimado)} ], [[6], 2850], 'só o ausente também tem estimativa';
+  # #664 (QG-12 da P5): a estimada passaria de 100% (1.100 + 300 de abril e
+  # 450 de junho, ausente: 1.850 de 1.200) com a declarada abaixo: vale a
+  # declarada, a estimada fica descartada
+  my $ac = $model->_folha_fundeb($dbh, $MUN, 2025, { fundeb_70 => 1100 }, undef, 12, [4]);
+  is [ @$ac{qw(parte_70 parte_70_estimada pago_70_estimado estimada_descartada)} ], [91.7, undef, undef, 154.2],
+     'a estimada de 154,2% descartada; vale a declarada de 91,7%';
   my $ref = $model->_folha_fundeb($dbh, $MUN, 2026, undef, undef, 1, [1]);
   is $ref->{parte_70_estimada}, undef, 'ano sem receita: sem estimativa';
   $dbh->do(q{DELETE FROM clean.remuneracao_municipal WHERE cod_municipio::text = ? AND ano = 2025 AND mes IN ('Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro')}, {}, $MUN);
