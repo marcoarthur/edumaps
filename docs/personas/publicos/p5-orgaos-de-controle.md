@@ -151,6 +151,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — a folha por aluno da rede no painel](ciclos/2026-11-29-folha-aluno-painel.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-10 resolvido.
 - [2026-11-29 — o Fundeb estimado acima de 100%](ciclos/2026-11-29-fundeb-estimada-100.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-12 resolvido.
 - [2026-11-29 — a dependência e o grau da estimativa](ciclos/2026-11-29-grau-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-11 resolvido.
+- [2026-11-30 — a estimativa frágil pelo peso](ciclos/2026-11-30-peso-estimativa.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-13 resolvido.
 
 ## Pendências
 
@@ -202,7 +203,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   → #663, entregue (#666), e QG-12 (a parte estimada do Fundeb acima de 100%) → #664, entregue (#665).
 - O peso da estimativa na seleção de MT (2026-11-30, **adotaria em
   piloto**): QG-13 (a marca "estimativa frágil" conta meses, não o peso)
-  → #667 e QG-14 (as redes que a estimativa tira da seleção não aparecem)
+  → #667, entregue (#669), e QG-14 (as redes que a estimativa tira da seleção não aparecem)
   → #668.
 ## Entradas
 

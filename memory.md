@@ -4,6 +4,21 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (fq) — 13ª rodada da P5; #667 (PR #669), a estimativa frágil pelo peso
+
+- 13ª rodada da P5 (adotaria em piloto, mantido): QG-13 → #667 (a marca
+  contava meses: Tabaporã 6 meses +0,0% frágil, Poconé +18,2% não) e
+  QG-14 → #668 (São José do Xingu e Jaciara saem da seleção pela estimativa
+  das outras e não aparecem).
+- PR #669 mergeado (merge `f992d15`), fecha #667.
+  `EduMaps::Model::Redes->peso_estimativa`/`estimativa_fragil`
+  (`$FRAGIL_MIN_PESO = 10`, `criterio_gasta.fragil_min_peso`), na
+  comparação e no painel; CSV com `peso_estimativa_pct`. MT 2025: 10
+  frágeis.
+- Lição: `our` declarado depois do uso quebra a compilação; `prove` parcial
+  rodado antes da edição não pega. Rodar a suíte inteira por último.
+- Pendente da P5: #668 (QG-14). Nota técnica 308.
+
 ## Sessão 2026-11-30 (fp) — #663 (PR #666), a dependência e o grau da estimativa
 
 - PR #666 mergeado (merge `dc0eb4f`), fecha #663 (QG-11 da P5). Os dois

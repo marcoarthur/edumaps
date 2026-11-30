@@ -92,3 +92,7 @@ ficou de fora pode questionar o critério.
 Duas issues, com a aprovação do developer:
 - QG-13 → #667 (o peso da estimativa, com o detalhe do painel);
 - QG-14 → #668 (as redes que a estimativa tira da seleção).
+
+## Andamento
+
+- QG-13 → #667, entregue (#669, 2026-11-30): o peso da estimativa (o quanto a estimada soma à declarada) na tabela, no quadro, no CSV e no painel da rede; a marca "estimativa frágil" acima de 10%. Em MT, Poconé e Porto Alegre do Norte passam a frágeis; Tabaporã e Salto do Céu deixam de ser.
