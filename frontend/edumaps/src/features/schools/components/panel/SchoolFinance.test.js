@@ -380,6 +380,20 @@ describe("SchoolFinance — a folha e o Fundeb (#611)", () => {
     expect(screen.queryByTestId("folha-fundeb-nota")).toBeNull();
   });
 
+  it("#659: a folha por aluno da rede inteira, a mesma da comparação, com o link", () => {
+    const x = { uf: "MT", ano: 2025, matriculas: 856, folha_total: 9321935, folha_total_estimada: 9895000,
+      folha_por_aluno: 11560, folha_por_aluno_declarada: 10890, meses_estimados: [1, 3, 11] };
+    const { unmount } = render(SchoolFinance, { props: { inep: null, porMunicipio: true, municipioIbge: "5107776", series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, folhaPorAlunoRede: x } });
+    expect(screen.getByTestId("folha-aluno-rede")).toHaveTextContent("Folha por aluno da rede");
+    expect(screen.getByTestId("folha-aluno-rede-declarada")).toHaveTextContent("estimada; declarada R$");
+    expect(screen.getByTestId("folha-aluno-rede-texto")).toHaveTextContent(
+      "A folha inteira declarada ao SIOPE (escolas, Secretaria e apoio) sobre as 856 matrículas da rede municipal, com os 3 meses pela metade ou que faltam no valor de um mês típico. É a conta da comparação das redes.");
+    expect(screen.getByTestId("link-comparar-redes-painel")).toHaveAttribute("href", "/municipio/comparar-redes?uf=MT&ano=2025&destaque=5107776");
+    unmount();
+    render(SchoolFinance, { props: { inep: "1", series: SERIES, categorias: CATEGORIAS, ano: 2025, folhaPorAlunoRede: x } });
+    expect(screen.queryByTestId("folha-aluno-rede")).toBeNull();
+  });
+
   it("#650: o aviso da declaração parcial provável, só no painel da rede", () => {
     const p = { razao: 109.1, matriculas: 1637, magisterio: 15, mediana: 12.6, limite: 31.4, base: "uf", n: 141 };
     const { unmount } = render(SchoolFinance, { props: { inep: null, porMunicipio: true, series: SERIES, categorias: CATEGORIAS, origem: "rede", ano: 2025, declaracaoParcial: p } });

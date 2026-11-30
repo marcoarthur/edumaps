@@ -1,5 +1,5 @@
 <script>
-  import { textoDeclaracaoParcial } from "../../utils/redeFolha.js";   // #650
+  import { textoDeclaracaoParcial, textoFolhaPorAlunoRede, urlCompararRedes } from "../../utils/redeFolha.js";   // #650, #659
   // src/features/schools/components/panel/SchoolFinance.svelte
   import { centroRosca } from "@/shared/ui/components/charts/centroRosca.js";
   import LineChart from "@/shared/ui/components/charts/LineChart.svelte";
@@ -44,7 +44,7 @@
    */
 
   /** @type {Props} */
-  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porAlunoEscola = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null, declaracaoParcial = null } = $props();
+  let { inep, escola = null, totalProfissionais = 0, origem = "escola", rede = null, fundeb = null, porAluno = null, porAlunoEscola = null, porMunicipio = false, linkRede = null, series = [], categorias = [], ano = null, periodo = null, porFonte = null, mesesIncompletos = [], mesesSecretaria = [], docentes = null, salarioRede = null, municipioIbge = null, cargaFolha = null, salarioEscola = null, declaracaoParcial = null, folhaPorAlunoRede = null } = $props();
 
   // #491 (RJ-02): o rótulo diz o ano e os meses ("em 2025 (jan a dez)").
   const noAno = $derived(ano ? ` em ${ano}${periodo ? ` (${periodoTexto(periodo)})` : ""}` : " (período)");
@@ -172,7 +172,7 @@
   {/if}
 
   <!-- Totais -->
-  <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <section class={`grid grid-cols-1 gap-4 ${ehRede && folhaPorAlunoRede ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
     <div class="bg-white border border-gray-200 rounded-card shadow-card p-4">
       <p class="text-xs text-gray-500">
         Custo total{noAno}{#if ehRede} · {escopoTitulo}{/if}
@@ -199,7 +199,24 @@
       <p class="text-xs text-gray-500">Meses com folha</p>
       <p class="text-xl font-bold text-gray-900 mt-1">{stats.mesCount}</p>
     </div>
+    {#if ehRede && folhaPorAlunoRede}
+      <!-- #659 (QG-10 da P5): a folha por aluno da rede inteira, a mesma da comparação das redes -->
+      <div class="bg-white border border-gray-200 rounded-card shadow-card p-4" data-testid="folha-aluno-rede">
+        <p class="text-xs text-gray-500">Folha por aluno da rede{noAno}</p>
+        <p class="text-xl font-bold text-gray-900 mt-1">{formatBRL(folhaPorAlunoRede.folha_por_aluno)}</p>
+        {#if folhaPorAlunoRede.folha_por_aluno_declarada !== folhaPorAlunoRede.folha_por_aluno}
+          <p class="text-xs text-gray-500" data-testid="folha-aluno-rede-declarada">estimada; declarada {formatBRL(folhaPorAlunoRede.folha_por_aluno_declarada)}</p>
+        {/if}
+        {#if folhaPorAlunoRede.uf && municipioIbge}
+          <a class="block text-xs text-blue-700 underline mt-1" data-testid="link-comparar-redes-painel"
+            href={urlCompararRedes(folhaPorAlunoRede, municipioIbge)}>Ver ao lado das outras redes de {folhaPorAlunoRede.uf} →</a>
+        {/if}
+      </div>
+    {/if}
   </section>
+  {#if ehRede && folhaPorAlunoRede}
+    <p class="text-xs text-gray-600 -mt-3" data-testid="folha-aluno-rede-texto"><strong>Folha por aluno da rede:</strong> {textoFolhaPorAlunoRede(folhaPorAlunoRede)}</p>
+  {/if}
 
   {#if ehRede && partesRede}
     <!-- #610: de onde vem o total da rede -->

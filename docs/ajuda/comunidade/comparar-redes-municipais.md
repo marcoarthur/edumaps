@@ -63,6 +63,9 @@ redes parecidas.
   Secretaria e apoio) dividida pelas matrículas da rede municipal no Censo
   Escolar. É a conta do município, não o custo de uma vaga: rede com mais
   creche custa mais por aluno.
+  O painel de folha e Fundeb de cada rede mostra este mesmo número, e mais
+  abaixo a conta escola a escola (a mediana das escolas, só nos meses
+  completos).
 - **Fundeb na folha (70%):** a parte da receita do Fundeb do ano (DCA do
   SICONFI, com a complementação da União) paga na remuneração pela parcela de
   70%, como o município declara ao SIOPE. Não é a verificação legal do
