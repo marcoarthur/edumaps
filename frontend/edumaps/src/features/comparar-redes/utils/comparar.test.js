@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { fragil, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -148,6 +148,20 @@ describe("comparar redes (#648)", () => {
   it("#664: a estimativa do Fundeb acima de 100% descartada, no aviso", () => {
     expect(avisos(R({ fundeb_parte_70: 98, fundeb_parte_70_declarada: 98, fundeb_estimada_descartada: 122.4, fundeb_nota: "estimativa_acima_100" })))
       .toEqual(["Fundeb: a estimativa passaria de 100% (122,4%); os meses estimados podem ter sido pagos por outra fonte, vale a declarada"]);
+  });
+
+  it("#663: a dependência da estimada e a estimativa frágil", () => {
+    const pc = R({ meses_estimados: [11, 12], gasta_mais_entrega_menos: { anos_iniciais: true }, gasta_mais_entrega_menos_declarada: { anos_iniciais: false } });
+    const sx = R({ meses_estimados: [1, 2, 3, 4, 8], estimativa_fragil: true,
+      gasta_mais_entrega_menos: { anos_iniciais: true }, gasta_mais_entrega_menos_declarada: { anos_iniciais: true } });
+    expect(textoDependencia(pc, "anos_iniciais")).toBe("só com a estimada (2 meses estimados)");
+    expect(textoDependencia(sx, "anos_iniciais")).toBe("também com a folha declarada; estimativa frágil (5 meses estimados)");
+    expect(textoDependencia(R({}), "anos_iniciais")).toBe("");
+    expect([fragil(sx), fragil(pc)]).toEqual([true, false]);
+    expect(avisos(sx)).toEqual(["estimativa frágil, 5 meses no mês típico: jan, fev, mar, abr, ago"]);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [{ ...sx, sha256_planilha: "735af0c365" }], "anos_iniciais");
+    const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
+    expect([l.marcada_tambem_declarada_anos_iniciais, l.estimativa_fragil, l.sha256_planilha]).toEqual(["sim", "sim", "735af0c365"]);
   });
 
   it("o raio pela matrícula e o endereço", () => {

@@ -46,10 +46,13 @@ redes parecidas.
 4. **Gastam mais e entregam menos que as semelhantes:** um quadro acima da
    tabela lista as redes com a folha por aluno acima do 3º quartil das redes
    do mesmo porte na UF e o IDEB (da etapa escolhida) abaixo do 1º quartil
-   delas, só em porte com 5 redes ou mais. No gráfico elas têm um anel
-   laranja e o nome; "Mostrar só essas redes na tabela" filtra a tabela.
+   delas, só em porte com 5 redes ou mais. Cada rede do quadro diz se seria
+   marcada **também com a folha declarada** ou **só com a estimada** (e com
+   quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
+   têm um anel laranja e o nome; "Mostrar só essas redes na tabela" filtra a tabela.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
-   com os avisos, a marca e as fontes.
+   com os avisos, a marca, a dependência da estimada, a estimativa frágil, o
+   SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do
    município, a página abre com a rede **destacada**: anel escuro e nome no
    gráfico, a linha marcada na tabela e uma frase com a folha por aluno contra
@@ -87,6 +90,10 @@ redes parecidas.
   Se a parte estimada do Fundeb passaria de 100% e a declarada não, vale a
   declarada: os meses estimados podem ter sido pagos por outra fonte, e o
   aviso da linha diz o valor descartado.
+- **Estimativa frágil:** a rede com 4 meses estimados ou mais (um terço do
+  ano). Ela continua na comparação e no quadro, com a marca na tabela
+  ("estimativa frágil, N meses") e um contorno pontilhado no gráfico: confira
+  a declarada antes de tirar conclusões.
 - **Avisos:** "x de 12 meses por escola" diz em quantos meses a folha veio por
   escola; "estimados no mês típico" diz quais meses foram estimados; "declaração
   mudou no ano" diz que a folha não se compara à do ano anterior; "sem DCA do

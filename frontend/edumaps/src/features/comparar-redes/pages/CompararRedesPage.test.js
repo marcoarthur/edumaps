@@ -128,6 +128,8 @@ describe("CompararRedesPage (#648)", () => {
     render(CompararRedesPage);
     const lista = await screen.findByTestId("lista-gasta");
     expect(lista).toHaveTextContent("Sinop (100 a 500 mil hab.): folha por aluno R$ 8.204 (+12,5% da mediana do porte), IDEB 6,2 (−0,8 da mediana do porte)");
+    // #663: sem a marca da declarada nem meses estimados na fixture
+    expect(screen.getByTestId("dependencia")).toHaveTextContent("só com a estimada (0 meses estimados)");
     expect(screen.getByTestId("criterio-gasta")).toHaveTextContent("acima do 3º quartil das redes do mesmo porte na UF e IDEB dos anos iniciais abaixo do 1º quartil");
     expect(screen.getAllByTestId("ponto-marcado")).toHaveLength(1);
     await fireEvent.click(screen.getByTestId("so-marcadas"));

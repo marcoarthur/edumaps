@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -181,6 +181,8 @@
                 <span class="text-gray-500">({rotuloPorte(m.porte)})</span>:
                 folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)} da mediana do porte),
                 IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
+                <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
+                <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}</span>
               </li>
             {/each}
           </ul>
@@ -249,6 +251,8 @@
           </tbody>
         </table>
         <div class="text-xs text-gray-500 mt-3 space-y-1" data-testid="notas-tabela">
+          <p data-testid="nota-fragil"><strong>Estimativa frágil</strong>: a rede com {dados.criterio_gasta?.fragil_min_meses ?? 4} meses estimados ou mais (um terço do ano).
+            No quadro, cada rede diz se seria marcada também com a folha declarada ou só com a estimada.</p>
           <p data-testid="nota-estimada"><strong>Estimada e declarada</strong>: quando um mês veio pela metade ou falta na folha do SIOPE, a folha por aluno e a parte do Fundeb
             são estimadas com esse mês no valor de um mês típico da rede (a mediana dos meses completos, sem dezembro), como no painel da rede; a declarada fica embaixo.
             As medianas, os quartis, o gráfico e o quadro usam a estimada. Dezembro pela metade sobe só ao mês típico, sem o 13º: a estimativa é conservadora.

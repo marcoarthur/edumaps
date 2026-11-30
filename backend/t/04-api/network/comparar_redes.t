@@ -122,6 +122,11 @@ subtest '#654: gasta mais e entrega menos que as semelhantes' => sub {
   is \@marc, [ $MUN{G} ], 'só G: folha 60 (3º quartil 35) e IDEB 4,0 (1º quartil 5,4)';
   is $r{ $MUN{G} }{ideb_vs_mediana_porte}{anos_iniciais}, -1.6, 'G: 1,6 abaixo da mediana do porte (5,6)';
   is ${ $r{ $MUN{G} }{gasta_mais_entrega_menos}{anos_finais} }, 0, 'sem IDEB dos anos finais, sem a marca';
+  # #663: sem mês estimado, a declarada marca igual e a estimativa não é frágil
+  is ${ $r{ $MUN{G} }{gasta_mais_entrega_menos_declarada}{anos_iniciais} }, 1, 'G: marcada também pela declarada';
+  is ${ $r{ $MUN{G} }{estimativa_fragil} }, 0, 'G: sem mês estimado, não é frágil';
+  is $j->{criterio_gasta}{fragil_min_meses}, 4, 'o corte da estimativa frágil';
+  is [ @{ $j->{criterio_gasta}{portes}{ate_5mil}{folha_declarada} }{qw(n p75)} ], [5, 35], 'os quartis da declarada';
   my $q = $j->{criterio_gasta}{portes}{ate_5mil};
   is [ $j->{criterio_gasta}{min_redes}, @{ $q->{folha} }{qw(n p25 med p75)} ], [5, 5, 25, 30, 35], 'os quartis da folha do porte';
   is [ @{ $q->{ideb}{anos_iniciais} }{qw(n p25 med p75)} ], [5, 5.4, 5.6, 5.8], 'os quartis do IDEB';

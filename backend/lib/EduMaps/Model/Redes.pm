@@ -191,6 +191,9 @@ sub _quantil ($p, @v) {
 # IDEB da etapa abaixo do 1º quartil delas; só em porte com 5 redes ou mais
 # (sem as de declaração parcial).
 our $GASTA_MIN_REDES = 5;
+# #663 (QG-11 da P5): a estimativa da rede com 4 meses estimados ou mais
+# (um terço do ano) é frágil.
+our $FRAGIL_MIN_MESES = 4;
 
 sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef }
 
@@ -258,10 +261,11 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
 
   my ($manifesto) = eval { $dbh->selectrow_array(
     q{SELECT raw_manifest::text FROM clean.import_metadata WHERE table_name = 'clean.remuneracao_municipal'}) };
-  my %carga;
+  my (%carga, %sha);
   for my $e (@{ (eval { Mojo::JSON::decode_json($manifesto // '[]') }) // [] }) {
-    next unless ref $e eq 'HASH' && $e->{cod_municipio} && $e->{ano} && $e->{baixado_em};
-    $carga{"$e->{cod_municipio}|$e->{ano}"} = substr($e->{baixado_em}, 0, 10);
+    next unless ref $e eq 'HASH' && $e->{cod_municipio} && $e->{ano};
+    $carga{"$e->{cod_municipio}|$e->{ano}"} = substr($e->{baixado_em}, 0, 10) if $e->{baixado_em};
+    $sha{"$e->{cod_municipio}|$e->{ano}"} = $e->{sha256} if $e->{sha256};   # #663
   }
 
   # #658: a folha de cada mês por rede (a total e a da parcela de 70%)
@@ -321,6 +325,8 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       ideb           => { map { ($_ => $ideb{ $m->{codigo_ibge} }{$_}) } sort keys %ETAPA_IDEB },
       comparavel_ano_anterior => ($comp ? (${ $comp->{comparavel} } ? \1 : \0) : undef),
       data_carga     => $carga{"$cod6|$ano"},
+      sha256_planilha => $sha{"$cod6|$ano"},   # #663
+      estimativa_fragil => (@$est >= $FRAGIL_MIN_MESES ? \1 : \0),   # #663
     };
   }
   @linhas = sort { ($b->{folha_por_aluno} // -1) <=> ($a->{folha_por_aluno} // -1) } @linhas;
@@ -346,6 +352,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     my $q = sub (@v) { +{ n => scalar @v, p25 => _num(_quantil(0.25, @v), 2), med => _num(_quantil(0.5, @v), 2), p75 => _num(_quantil(0.75, @v), 2) } };
     $quartis{$porte} = {
       folha => $q->(map { $_->{folha_por_aluno} } @base),
+      folha_declarada => $q->(map { $_->{folha_por_aluno_declarada} // $_->{folha_por_aluno} } @base),   # #663
       ideb  => { map { my $e = $_; ($e => $q->(grep { defined } map { $_->{ideb}{$e} ? $_->{ideb}{$e}{ideb} : undef } @base)) } sort keys %ETAPA_IDEB },
     };
   }
@@ -359,6 +366,11 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       $l->{gasta_mais_entrega_menos}{$e} = (defined $i && $qi && !$l->{declaracao_parcial} && defined $l->{folha_por_aluno}
           && $qp->{folha}{n} >= $GASTA_MIN_REDES && $qi->{n} >= $GASTA_MIN_REDES
           && $l->{folha_por_aluno} > $qp->{folha}{p75} && $i < $qi->{p25}) ? \1 : \0;
+      # #663: a mesma marca com a folha declarada (a seleção depende da estimada?)
+      my $fd = $l->{folha_por_aluno_declarada} // $l->{folha_por_aluno};
+      $l->{gasta_mais_entrega_menos_declarada}{$e} = (defined $i && $qi && !$l->{declaracao_parcial} && defined $fd
+          && $qp->{folha_declarada}{n} >= $GASTA_MIN_REDES && $qi->{n} >= $GASTA_MIN_REDES
+          && $fd > $qp->{folha_declarada}{p75} && $i < $qi->{p25}) ? \1 : \0;
     }
   }
 
@@ -402,7 +414,7 @@ sub comparar ($class, $dbh, %o) {
     # #650: o critério da declaração parcial provável
     criterio_parcial => { map { ($_ => $razoes->{$_}) } qw(mediana limite base n) },
     # #654: o critério de "gasta mais e entrega menos" e os quartis dos portes mostrados
-    criterio_gasta => { min_redes => $GASTA_MIN_REDES,
+    criterio_gasta => { min_redes => $GASTA_MIN_REDES, fragil_min_meses => $FRAGIL_MIN_MESES,
       portes => { map { ($_ => $d->{quartis}{$_}) } grep { !defined $o{porte} || $_ eq $o{porte} } keys %{ $d->{quartis} } } },
     redes      => \@linhas,
     sem_folha  => \@sem,
