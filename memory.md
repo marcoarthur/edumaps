@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-29 (fo) — #664 (PR #665), o Fundeb estimado acima de 100%
+
+- PR #665 mergeado (merge `6424795`), fecha #664 (QG-12 da P5).
+- `EduMaps::Model::Redes->fundeb_parte($estimada, $declarada)`: estimada
+  acima de 100% com a declarada abaixo → vale a declarada; a estimada fica
+  em `fundeb_estimada_descartada` (comparação) e `estimada_descartada`
+  (painel), nota `estimativa_acima_100`. A `acima_100` só para a declarada.
+- MT 2025: Porto dos Gaúchos, Ribeirão Cascalheira, Porto Alegre do Norte e
+  Gaúcha do Norte voltam à declarada.
+- Pendente da P5: #663 (QG-11, o grau da estimativa, com o SHA-256 no CSV).
+  Nota técnica 306.
+
 ## Sessão 2026-11-29 (fn) — #659 (PR #662), a folha por aluno da rede no painel; 12ª rodada da P5
 
 - PR #662 mergeado (merge `b34ccea`), fecha #659 (QG-10 da P5).

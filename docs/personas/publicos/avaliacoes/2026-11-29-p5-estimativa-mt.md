@@ -81,3 +81,5 @@ o grau da estimativa) e QG-12 → #664 (a parte estimada do Fundeb acima de
 detalhe do SHA-256 entra junto do QG-11.
 
 ## Andamento
+
+- QG-12 → #664, entregue (#665, 2026-11-29): a parte estimada do Fundeb acima de 100%, com a declarada abaixo, volta à declarada; a estimada fica como descartada, com o motivo, na comparação e no painel.

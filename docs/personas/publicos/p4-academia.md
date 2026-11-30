@@ -141,6 +141,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-29 — quem gasta mais e entrega menos](ciclos/2026-11-29-gasta-mais-entrega-menos.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-11-29 — a seleção na folha estimada](ciclos/2026-11-29-folha-estimada.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-11-29 — a folha por aluno da rede no painel](ciclos/2026-11-29-folha-aluno-painel.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
+- [2026-11-29 — o Fundeb estimado acima de 100%](ciclos/2026-11-29-fundeb-estimada-100.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 
 ## Pendências
 
