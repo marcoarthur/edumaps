@@ -90,3 +90,5 @@ Duas issues, com a aprovação do developer:
 ## Andamento
 
 - QG-15 → #671, entregue (#673, 2026-11-30): a tabela dos cortes de cada porte no quadro (redes na conta, 3º quartil da folha estimada e declarada, 1º quartil do IDEB, "não avaliado" com menos de 5 redes), a regra do cálculo e os cortes no CSV.
+- QG-16 → #672, entregue (#674, 2026-11-30): a frase de alcance no quadro e as redes fora por motivo, com os nomes do porte não avaliado; o motivo no CSV.
+- **Correção (2026-11-30):** nos anos finais, as redes avaliadas são **45**, não 51. A conta de 51 incluía as redes com IDEB dos portes não avaliados. A frase de alcance da tela usa o número certo.

@@ -140,6 +140,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — a estimativa frágil pelo peso](ciclos/2026-11-30-peso-estimativa.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto baixo.
 - [2026-11-30 — as redes que a estimativa tira do quadro](ciclos/2026-11-30-excluidas-estimativa.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 - [2026-11-30 — os cortes de cada porte](ciclos/2026-11-30-cortes-porte.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
+- [2026-11-30 — o alcance da seleção](ciclos/2026-11-30-alcance-selecao.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

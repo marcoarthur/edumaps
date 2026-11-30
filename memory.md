@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-11-30 (ft) — #672 (PR #674), o alcance da seleção; modo autônomo
+
+- Modo autônomo autorizado pelo developer às 11:18 por 3 h: decisões
+  recomendadas registradas na issue, merge com o CI verde, novas rodadas da
+  P5.
+- PR #674 mergeado (merge `6cf7d8a`), fecha #672 (QG-16). Os dois achados
+  da 14ª rodada estão entregues.
+- Só frontend (`foraDaAvaliacao`, `alcance`, `textoAlcance`,
+  `textoMotivoFora`); um motivo por rede (porte < 5, parcial, sem IDEB);
+  CSV com `fora_da_avaliacao_<etapa>`.
+- MT 2025: anos finais, 45 de 141 avaliadas (21% das matrículas); 14 fora
+  pelo porte (55%). A 14ª avaliação dizia 51; corrigido na Andamento. Nota
+  técnica 311.
+
 ## Sessão 2026-11-30 (fs) — 14ª rodada da P5; #671 (PR #673), os cortes de cada porte
 
 - 14ª rodada da P5 (adotaria em piloto, mantido): QG-15 → #671 (os cortes

@@ -409,6 +409,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       em `/municipio/comparar-redes?uf=MT&ano=2025`, o quadro lista à parte São José do Xingu (anos iniciais, cortes R$ 9.406 e R$ 9.714) e Jaciara (anos finais).
 - [ ] Os cortes de cada porte (#671, só frontend: `deploy_frontend_dev`, com os itens da comparação):
       em `/municipio/comparar-redes?uf=MT&ano=2025`, a tabela "Os cortes de cada porte" mostra 5 a 10 mil com R$ 9.713,50 · R$ 9.406 e IDEB 5,2, e "Mais de 500 mil" como não avaliado.
+- [ ] O alcance da seleção (#672, só frontend: `deploy_frontend_dev`, com os itens da comparação):
+      em `/municipio/comparar-redes?uf=MT&ano=2025`, anos finais, o quadro diz "Avaliadas nos anos finais: 45 de 141 redes com folha" e "porte com menos de 5 redes: 14 redes (55% das matrículas)".
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC
