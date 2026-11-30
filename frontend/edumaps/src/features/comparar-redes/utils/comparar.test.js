@@ -185,6 +185,7 @@ describe("comparar redes (#648)", () => {
       "porte com menos de 5 redes: 1 rede (75% das matrículas): Cuiabá",
       "declaração parcial provável: 1 rede (5% das matrículas)",
       "sem IDEB da rede nos anos iniciais: 1 rede (10% das matrículas)"]);
+    expect(textoMotivoFora({ motivo: "parcial", n: 2, pct_matriculas: 0.49, redes: [] }, 5, "anos iniciais")).toBe("declaração parcial provável: 2 redes (menos de 1% das matrículas)");
     const t = tabelaComparacao({ uf: "MT", ano: 2025, criterio_gasta: crit }, redes, "anos_iniciais");
     const i = t.cabecalho.indexOf("fora_da_avaliacao_anos_iniciais");
     expect(t.linhas.map((l) => l[i])).toEqual(["", "sem IDEB da rede nos anos iniciais", "declaração parcial provável", "porte com menos de 5 redes"]);

@@ -371,7 +371,7 @@ export function alcance(redes, criterio, etapa) {
     fora: ["porte", "parcial", "sem_ideb"].filter((k) => grupos[k]).map((k) => ({ motivo: k, ...fmt(grupos[k]) })) };
 }
 
-const pct0 = (v) => `${Math.round(v).toLocaleString("pt-BR")}%`;
+const pct0 = (v) => (v > 0 && v < 0.5 ? "menos de 1%" : `${Math.round(v).toLocaleString("pt-BR")}%`);
 
 /** #672: a frase do alcance. */
 export function textoAlcance(a, rot) {
