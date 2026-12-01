@@ -1,0 +1,185 @@
+<script>
+  // src/features/contexto-ideb/pages/ContextoIdebPage.svelte
+  // #692 (épico #689): "O que pesa no IDEB da rede". A síntese de correlações
+  // da #691 para qualquer rede municipal: território, alunos e gestão e
+  // estrutura contra o IDEB das escolas da rede, com o intervalo de 95%, o
+  // tipo e a direção esperada. A ideia vem do TGI de Epifânio (2025, São José
+  // dos Campos). Rota: /municipio/contexto-ideb?codigo_ibge=…&etapa=…
+  import { onMount } from "svelte";
+  import { ApiError } from "@/shared/api/client.js";
+  import { UFS, UF_POR_CODIGO, ufDoMunicipio } from "@/features/ranking-recorte/constants.js";
+  import { getMunicipalities } from "@/features/cluster-geotag/api/clusterApi.js";
+  import { getContextoIdeb } from "../api/contextoIdebApi.js";
+  import IntervalosFatores from "../components/IntervalosFatores.svelte";
+  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios } from "../utils/contexto.js";
+
+  const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
+
+  let uf = $state("");
+  let codigoIbge = $state("");
+  let nomeMunicipio = $state("");
+  let etapa = $state("anos_iniciais");
+  let municipios = $state([]);
+  let termo = $state("");
+  let dados = $state(null);
+  let carregando = $state(false);
+  let erro = $state("");
+
+  const sugestoes = $derived(filtrarMunicipios(municipios, termo));
+  const grupos = $derived(gruposComFatores(dados));
+
+  async function carregarMunicipios() {
+    municipios = [];
+    if (!uf) return;
+    try { municipios = (await getMunicipalities(CODIGO_UF[uf])) ?? []; } catch { municipios = []; }
+    const m = municipios.find((x) => String(x.co_municipio) === String(codigoIbge));
+    if (m) nomeMunicipio = m.no_municipio;
+  }
+
+  async function carregar() {
+    if (!codigoIbge) return;
+    window.history.replaceState(window.history.state, "", endereco({ codigoIbge, etapa }));
+    carregando = true; erro = ""; dados = null;
+    try {
+      dados = await getContextoIdeb(codigoIbge, etapa);
+    } catch (e) {
+      erro = e instanceof ApiError && e.status === 404
+        ? "Esta rede não tem escolas municipais com IDEB nesta etapa."
+        : "Não foi possível carregar a síntese desta rede.";
+    } finally {
+      carregando = false;
+    }
+  }
+
+  function escolher(m) {
+    codigoIbge = String(m.co_municipio);
+    nomeMunicipio = m.no_municipio;
+    termo = "";
+    carregar();
+  }
+
+  onMount(async () => {
+    const p = new URLSearchParams(window.location.search);
+    const c = p.get("codigo_ibge");
+    const e = p.get("etapa");
+    if (e && ETAPAS.some((x) => x.id === e)) etapa = e;
+    if (c && /^\d{7}$/.test(c)) {
+      codigoIbge = c;
+      uf = ufDoMunicipio(c) ?? "";
+      await Promise.all([carregarMunicipios(), carregar()]);
+    }
+  });
+</script>
+
+<svelte:head><title>O contexto do IDEB · EduMaps</title></svelte:head>
+
+<div class="max-w-5xl mx-auto px-4 py-6 space-y-5">
+  <header>
+    <h1 class="text-2xl font-bold text-gray-900">O que pesa no IDEB da rede</h1>
+    <p class="text-sm text-gray-600 mt-1">
+      Quanto o IDEB das escolas de uma rede municipal acompanha o território em volta delas, o perfil dos alunos e a gestão e a
+      estrutura da escola. A conta é feita entre as escolas da própria rede.
+    </p>
+  </header>
+
+  <section class="bg-white border border-gray-200 rounded-card shadow-card p-4 flex flex-wrap items-end gap-3" data-testid="filtros">
+    <label class="text-sm text-gray-700">UF
+      <select bind:value={uf} onchange={() => { codigoIbge = ""; nomeMunicipio = ""; dados = null; carregarMunicipios(); }}
+        class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
+        <option value="">Escolha</option>
+        {#each UFS as u (u)}<option value={u}>{u}</option>{/each}
+      </select>
+    </label>
+    <div class="relative grow min-w-[14rem]">
+      <label class="text-sm text-gray-700" for="busca-municipio">Município</label>
+      <input id="busca-municipio" type="search" bind:value={termo} disabled={!uf} autocomplete="off"
+        placeholder={nomeMunicipio || (uf ? "Digite o nome" : "Escolha a UF primeiro")}
+        class="block w-full h-9 px-2 rounded-md border border-gray-300 text-sm" data-testid="busca-municipio" />
+      {#if sugestoes.length}
+        <ul class="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-card max-h-64 overflow-auto" data-testid="sugestoes">
+          {#each sugestoes as m (m.co_municipio)}
+            <li><button type="button" class="w-full text-left px-3 py-1.5 text-sm hover:bg-gray-50" onclick={() => escolher(m)}>{m.no_municipio}</button></li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
+    <label class="text-sm text-gray-700">Etapa
+      <select bind:value={etapa} onchange={carregar} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-etapa">
+        {#each ETAPAS as e (e.id)}<option value={e.id}>{e.label}</option>{/each}
+      </select>
+    </label>
+  </section>
+
+  {#if !codigoIbge}
+    <p class="text-sm text-gray-600" data-testid="sem-rede">Escolha a UF e o município para ver o que pesa no IDEB da rede municipal.</p>
+  {:else if carregando}
+    <p class="text-sm text-gray-500">Calculando a síntese da rede…</p>
+  {:else if erro}
+    <p class="text-sm text-gray-700" data-testid="erro">{erro}</p>
+  {:else if dados}
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" data-testid="sintese">
+      <h2 class="text-lg font-bold text-gray-900">
+        {nomeMunicipio || `Rede ${dados.codigo_ibge}`} · {ETAPAS.find((e) => e.id === dados.etapa)?.label.toLowerCase()}
+      </h2>
+      <p class="text-base text-gray-900" data-testid="leitura">{dados.leitura}</p>
+      <p class="text-xs text-gray-600" data-testid="contagem">
+        {dados.n_escolas} {dados.n_escolas === 1 ? "escola municipal" : "escolas municipais"} com IDEB nesta etapa · {textoAnos(dados.anos)} · versão {dados.versao}
+      </p>
+      <ul class="text-xs text-gray-600 list-disc pl-5" data-testid="avisos">
+        {#each dados.avisos ?? [] as a (a)}<li>{a}</li>{/each}
+      </ul>
+    </section>
+
+    {#if !dados.rede_pequena}
+      {#each grupos as g (g.id)}
+        <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="grupo-{g.id}">
+          <h3 class="text-base font-bold text-gray-900 mb-3">{g.rotulo}</h3>
+          <IntervalosFatores fatores={g.fatores} />
+          <div class="overflow-x-auto mt-4">
+            <table class="w-full text-xs text-gray-800" data-testid="tabela-{g.id}">
+              <caption class="sr-only">{g.rotulo}: os fatores, o coeficiente e o intervalo</caption>
+              <thead>
+                <tr class="text-gray-600 border-b border-gray-200 text-left">
+                  <th class="py-1 pr-3 font-medium">Fator</th>
+                  <th class="py-1 px-2 font-medium text-right">ρ</th>
+                  <th class="py-1 px-2 font-medium">Intervalo de 95%</th>
+                  <th class="py-1 px-2 font-medium text-right">Escolas</th>
+                  <th class="py-1 px-2 font-medium">Relação</th>
+                  <th class="py-1 px-2 font-medium">Literatura</th>
+                  <th class="py-1 pl-2 font-medium text-right">Ano</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each g.fatores as f (f.id)}
+                  <tr class="border-b border-gray-100 {f.tipo === 'a_carregar' ? 'text-gray-400' : ''}">
+                    <td class="py-1 pr-3">{f.rotulo}</td>
+                    <td class="py-1 px-2 text-right">{textoRho(f.rho)}</td>
+                    <td class="py-1 px-2 whitespace-nowrap">{textoIc(f.ic95)}</td>
+                    <td class="py-1 px-2 text-right">{f.n || "—"}</td>
+                    <td class="py-1 px-2">{f.tipo === "a_carregar" ? "dado a carregar (indicador do INEP ainda não carregado)" : rotuloTipo(f)}</td>
+                    <td class="py-1 px-2">{textoConfirma(f) || (textoEsperado(f) ? `esperado: ${textoEsperado(f)}` : "")}</td>
+                    <td class="py-1 pl-2 text-right">{f.ano ?? "—"}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {/each}
+    {/if}
+
+    <section class="text-xs text-gray-600 space-y-1" data-testid="metodo">
+      <p>
+        <strong>Como se lê:</strong> ρ é a correlação de Spearman entre o fator e o IDEB das escolas da rede (de −1 a +1). A barra é o
+        intervalo de 95% (1.000 reamostragens das escolas): quando ela cruza o zero, a relação é nula; o ponto vazado marca esses casos.
+        "Confirma a literatura" quer dizer que a direção é a esperada pelos estudos; "contraintuitiva", a oposta. Redes com menos de
+        {dados.min_escolas} escolas com IDEB não têm a leitura.
+      </p>
+      <p>
+        O território é o do setor censitário de cada escola (Censo 2022). A ideia vem do trabalho de Iago Epifânio, "Mapeamento
+        multidimensional das condições territoriais, institucionais e socioeconômicas das notas do IDEB da rede municipal de São José dos
+        Campos – SP" (TGI, Geografia, FFLCH-USP, 2025). Detalhes em <a href="/fontes" class="text-blue-700 hover:underline">Fontes e metodologia</a>.
+      </p>
+    </section>
+  {/if}
+</div>

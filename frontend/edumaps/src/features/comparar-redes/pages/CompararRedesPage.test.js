@@ -182,6 +182,8 @@ describe("CompararRedesPage (#648)", () => {
     render(CompararRedesPage);
     expect(await screen.findByTestId("inse-marcadas")).toHaveTextContent("1 das 1 redes marcadas está no 1º quartil do nível socioeconômico (INSE) das redes da UF (até 4,9; mediana 5,1)");
     expect(screen.getByTestId("inse-quadro")).toHaveTextContent("INSE 4,82, no 1º quartil da UF (até 4,9) (INSE de 6 de 15 escolas)");
+    // #692: o link para o contexto do IDEB da rede marcada
+    expect(screen.getByTestId("link-contexto-ideb").getAttribute("href")).toBe("/municipio/contexto-ideb?codigo_ibge=5107909");
     expect(screen.getAllByTestId("inse-rede").map((c) => c.textContent)).toContain("4,82 · 6 de 15▾");
   });
 

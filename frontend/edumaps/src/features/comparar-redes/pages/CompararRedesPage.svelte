@@ -231,6 +231,8 @@
                 <span class="block text-xs text-gray-600" data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</span>
                 <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
                 <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}; {textoInseParecido(m, etapa)}</span>
+                <!-- #692 (épico #689): o contexto do IDEB da rede -->
+                <a class="block text-xs text-blue-700 underline" href={`/municipio/contexto-ideb?codigo_ibge=${m.codigo_ibge}${etapa === "anos_finais" ? "&etapa=anos_finais" : ""}`} data-testid="link-contexto-ideb">O que pesa no IDEB desta rede →</a>
               </li>
             {/each}
           </ul>

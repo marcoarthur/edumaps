@@ -1,0 +1,75 @@
+---
+titulo: "O que pesa no IDEB da rede"
+publico: [comunidade]
+modulo: comunidade
+nivel: intermediario
+status: ativo
+relacionadas: [comparar-redes-municipais, comparar-redes, fontes-e-metodologia]
+funcionalidade: ../../funcionalidades/analise/contexto-do-ideb.md
+ultima_revisao: 2026-12-01
+---
+
+# O que pesa no IDEB da rede
+
+> **Para quem:** secretarias, conselhos, pesquisadores e jornalistas que
+> querem saber se o IDEB das escolas de uma rede reflete mais o território e
+> os alunos ou a gestão das escolas
+> **Tempo de leitura:** ~4 min
+
+## Em 30 segundos
+
+Escolha a UF, o município e a etapa. A tela mede, entre as escolas
+municipais da rede, o quanto o IDEB acompanha três grupos de forças:
+- **o território em volta da escola:** renda, % de pessoas pretas,
+  analfabetismo e esgoto do setor censitário;
+- **os alunos:** nível socioeconômico, % de brancos na matrícula e distorção
+  idade-série;
+- **a gestão e a estrutura:** % de docentes com licenciatura e
+  infraestrutura.
+
+## Passo a passo
+
+1. **Onde ir:**
+   - em `/municipio/contexto-ideb`;
+   - pelo cartão "O que pesa no IDEB desta rede" no perfil da rede
+     municipal;
+   - pelo link de cada rede marcada na
+     [comparação das redes municipais](comparar-redes-municipais.md).
+2. **O que escolher:** a UF, o município (digite o nome) e a etapa (anos
+   iniciais ou finais). O endereço guarda a escolha, então dá para
+   compartilhar o link.
+3. **O que ver:**
+   - **a frase de leitura:** o resumo da rede, por exemplo "o IDEB das
+     escolas desta rede acompanha o território e o perfil dos alunos mais do
+     que os fatores de gestão e estrutura medidos";
+   - **o gráfico de cada grupo:** cada fator tem um ponto no coeficiente (de
+     −1 a +1) e uma barra no intervalo de 95%. Quando a barra cruza o zero, a
+     relação é **nula**, e o ponto fica vazado;
+   - **a tabela:** o coeficiente, o intervalo, quantas escolas entraram, o
+     tipo (positiva, negativa ou nula, com a força), se a direção **confirma
+     a literatura** ou é **contraintuitiva**, e o ano do dado;
+   - **os indicadores do INEP ainda não carregados** (regularidade e esforço
+     docente, complexidade de gestão, alunos por turma, horas-aula) aparecem
+     em cinza.
+
+## Como ler sem errar
+
+- **Associação não é causa.** O IDEB e um fator podem andar juntos por
+  motivos que a base não mede.
+- **A conta é entre escolas, não entre alunos.** Ela não descreve cada
+  estudante.
+- **A raça é uma medida da desigualdade do território e da matrícula**, não
+  um atributo que explique a nota de alguém.
+- **Redes com menos de 15 escolas com IDEB na etapa não têm a leitura:** o
+  coeficiente seria instável demais.
+- **Os anos são diferentes** (IDEB 2023, Censo 2022, Censo Escolar mais
+  recente). Cada fator diz o seu.
+
+## De onde vem a ideia
+
+A tela generaliza o trabalho de Iago Epifânio, *Mapeamento multidimensional
+das condições territoriais, institucionais e socioeconômicas das notas do
+IDEB da rede municipal de São José dos Campos – SP* (TGI, Geografia,
+FFLCH-USP, 2025). Em São José dos Campos, a tela reproduz as direções que o
+trabalho encontrou. O método completo está em
+[Fontes e metodologia](fontes-e-metodologia.md).

@@ -1,0 +1,66 @@
+---
+titulo: O contexto do IDEB da rede
+modulo: analise
+status: parcial
+audiencia: [gestor, pesquisador, controle, comunidade]
+relacionadas: [rede-municipal, comparar-redes-municipais, base-de-analise]
+---
+
+# O contexto do IDEB da rede
+
+> Módulo: `analise` · Status: 🟡 parcial · Público: secretaria municipal, pesquisador, órgãos de controle, comunidade
+
+## O que é
+
+Uma tela pública que responde, para qualquer rede municipal, "o que pesa no
+IDEB das escolas desta rede?". A plataforma compara o IDEB das escolas com
+três grupos de forças:
+- **o território em volta de cada escola:** renda, perfil racial,
+  analfabetismo e saneamento do setor censitário;
+- **o perfil dos alunos:** nível socioeconômico, raça na matrícula e
+  distorção idade-série;
+- **a gestão e a estrutura:** formação docente e infraestrutura.
+
+Para cada força, a tela diz se ela acompanha o IDEB, com que força, com que
+incerteza e se a direção é a que os estudos esperam. Generaliza para
+qualquer rede o trabalho de Iago Epifânio sobre São José dos Campos (TGI,
+FFLCH-USP, 2025).
+
+## Capacidades
+
+- Sistema pode **ligar cada escola ao setor censitário onde ela está** e
+  trazer os indicadores do território. A escola sem coordenada, ou com a
+  coordenada fora do município, fica sem setor, com o motivo.
+- Sistema pode **medir, dentro de cada rede e etapa, quanto o IDEB acompanha
+  cada força**:
+  - com a incerteza;
+  - com a classificação em positiva, negativa ou nula;
+  - dizendo se a direção confirma a literatura;
+  - com o ano de cada dado.
+- Sistema pode **resumir a rede numa frase de leitura**, por exemplo "o IDEB
+  acompanha o território e o perfil dos alunos mais do que os fatores de
+  gestão e estrutura medidos". Sempre avisa que associação não é causa e que
+  a conta é entre escolas, não entre alunos.
+- Sistema pode **recusar a leitura de redes pequenas demais**, com menos de
+  15 escolas com IDEB na etapa.
+- Sistema pode **mostrar o resumo no perfil da rede** e levar das redes
+  marcadas na comparação de redes ao contexto do IDEB delas.
+- Sistema pode **entregar a mesma síntese por API e refazê-la no R**, para a
+  pesquisa reproduzir a conta.
+
+## Planejado (épico #689)
+
+- O mapa da rede no território e os extremos da rede: as escolas de maior e
+  de menor IDEB lado a lado.
+- A rede comparada com as outras redes da UF.
+- A base de análise por escola.
+- Os indicadores docentes e de gestão do INEP: regularidade, esforço,
+  complexidade, alunos por turma e horas-aula.
+
+## Limites
+
+- **Anos diferentes:** a tela usa IDEB 2023, Censo 2022 e Censo Escolar
+  mais recente, e cada fator diz o seu ano.
+- **Dados que o Censo 2022 não publica por setor:** escolaridade e renda per
+  capita.
+- **Não é efeito da escola:** a tela mostra associação, não causa.
