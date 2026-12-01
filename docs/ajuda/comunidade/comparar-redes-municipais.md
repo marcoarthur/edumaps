@@ -81,6 +81,14 @@ redes parecidas.
    quadro diz quantas das redes marcadas estão assim. Numa rede pequena, a
    nota de uma escola sobe ou desce bastante de uma edição para outra:
    confira as edições anteriores antes de concluir que a rede entrega menos.
+   **A entrega menor se repete?** Cada rede do quadro diz como ficou o IDEB
+   dela nas três edições anteriores à da seleção (hoje 2017, 2019 e 2021):
+   abaixo do 1º quartil das mesmas redes do porte, acima ou no corte, sem
+   nota, ou sem comparação (menos de 5 redes do porte com nota). A entrega
+   menor é **persistente** quando a rede fica abaixo em todas as edições
+   comparáveis, com 2 ou mais; o resumo do topo conta as marcadas
+   persistentes. 2021 foi o ano da pandemia, com participação e aprovação
+   atípicas. É uma leitura de persistência: a seleção não muda.
    Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas
@@ -94,7 +102,7 @@ redes parecidas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
    com os avisos (entre eles, o das escolas municipais sem folha, quando
    passam de 20% das matrículas da rede: a comparação entre as escolas no
-   painel fica distorcida), a marca, o número de escolas do IDEB em cada etapa, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   painel fica distorcida), a marca, o número de escolas do IDEB em cada etapa, as edições anteriores do IDEB e a persistência da entrega menor, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do

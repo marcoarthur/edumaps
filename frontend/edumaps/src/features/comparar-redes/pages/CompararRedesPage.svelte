@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -200,6 +200,8 @@
                 folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)} da mediana do porte),
                 IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
                 <span class="block text-xs text-gray-600" data-testid="ideb-escolas">{textoIdebEscolas(m, etapa)}</span>
+                <!-- #684 (QG-22 da P5): a entrega menor se repete? -->
+                {#if textoPersistencia(m, etapa)}<span class="block text-xs text-gray-600" data-testid="persistencia">{textoPersistencia(m, etapa)}</span>{/if}
                 <span class="block text-xs text-gray-600" data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</span>
                 <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
                 <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}; {textoInseParecido(m, etapa)}</span>
@@ -221,6 +223,7 @@
                     <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
                     IDEB {dec(idebDa(x, etapa))} ({vsIdeb(x.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
                     <span class="block text-xs text-gray-600">{textoIdebEscolas(x, etapa)}</span>
+                    {#if textoPersistencia(x, etapa)}<span class="block text-xs text-gray-600">{textoPersistencia(x, etapa)}</span>{/if}
                     <span class="block text-xs text-gray-600">{textoInseQuadro(x, dados.criterio_inse)}</span>
                     <span class="block text-xs text-gray-600" data-testid="excluida-texto">{textoExcluida(x, dados.criterio_gasta)}</span>
                   </li>
@@ -239,6 +242,7 @@
                     <span class="text-gray-500">({rotuloPorte(x.porte)})</span>:
                     folha por aluno {brl(x.folha_por_aluno)}, IDEB {dec(idebDa(x, etapa))}
                     <span class="block text-xs text-gray-600">{textoIdebEscolas(x, etapa)}</span>
+                    {#if textoPersistencia(x, etapa)}<span class="block text-xs text-gray-600">{textoPersistencia(x, etapa)}</span>{/if}
                     <span class="block text-xs text-gray-600">{textoInseQuadro(x, dados.criterio_inse)}</span>
                   </li>
                 {/each}
@@ -303,6 +307,10 @@
           {/if}
             {#if textoRegraInseParecido(dados.criterio_inse_parecido)}
               <p class="text-xs text-gray-500 mt-2" data-testid="regra-inse-parecido">{textoRegraInseParecido(dados.criterio_inse_parecido)}</p>
+            {/if}
+            <!-- #684 (QG-22 da P5): a regra da leitura de persistência -->
+            {#if textoRegraPersistencia(dados.criterio_persistencia, etapa)}
+              <p class="text-xs text-gray-500 mt-2" data-testid="regra-persistencia">{textoRegraPersistencia(dados.criterio_persistencia, etapa)}</p>
             {/if}
           </div>
         </details>
