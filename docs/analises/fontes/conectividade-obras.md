@@ -52,6 +52,17 @@ mês, com código IBGE. Isso permite construir o **bloco financeiro do IVET**,
 e **controlar a qualidade** de qualquer base FNDE de infraestrutura — o valor
 repassado é a verdade de referência contra a qual triangular.
 
+**Uso no EduMaps (#713, épico #712 — o dinheiro da escola):** a carga mensal
+(job `cgu`) grava duas tabelas. `clean.transferencia_educ` guarda o agregado por
+município × programa × mês. `clean.pdde_uex` guarda o **PDDE (ação 0515) por
+UEx**, uma linha por repasse, com o CNPJ e o nome da associação da escola. É aqui
+que o "não desagrega por escola" da tabela acima tem exceção: o PDDE é pago à
+UEx, que é da escola. O município sai do código SIAFI (de-para derivado das
+linhas de prefeitura) ou do CNPJ da própria UEx. Quando nenhum dos dois resolve,
+o município fica **nulo** (`origem_municipio = nao_resolvido`), nunca o de um
+vizinho. Os estornos entram negativos e recarregar um mês o substitui inteiro.
+O arquivo não traz o INEP da escola: a ligação UEx → escola é a #714.
+
 **Indicador derivado possível:**
 - `iv_recurso_federal_educ_pc` = transferências educacionais do ano ÷ matrícula da educação básica no município, por ação;
 - `iv_pct_educacao_orcamento` = (FUNDEB + transferências educacionais) ÷ receita total do município;
