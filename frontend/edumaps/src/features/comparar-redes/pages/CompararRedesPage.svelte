@@ -11,7 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -190,6 +190,32 @@
         {#if fraseIdebUmaEscola(marcadas, etapa, rotEtapa)}
           <p class="text-xs text-gray-700 mb-2" data-testid="ideb-uma-escola">{fraseIdebUmaEscola(marcadas, etapa, rotEtapa)}</p>
         {/if}
+        <!-- #687 (QG-23 da P5): as quatro leituras de sensibilidade lado a lado -->
+        {#if marcadas.length}
+          <div class="overflow-x-auto mb-3">
+            <table class="text-xs text-gray-800 border-collapse" data-testid="leituras">
+              <caption class="text-left text-sm font-semibold text-gray-800 mb-1">As leituras de cada rede marcada</caption>
+              <thead>
+                <tr class="text-gray-600 border-b border-gray-200">
+                  <th class="text-left font-medium py-1 pr-3">Rede</th>
+                  {#each leiturasRede(marcadas[0], etapa) as l (l.id)}<th class="text-center font-medium py-1 px-2">{l.rotulo}</th>{/each}
+                  <th class="text-center font-medium py-1 pl-2">Resiste a</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each ordenarPorLeituras(marcadas, etapa) as r (r.codigo_ibge)}
+                  <tr class="border-b border-gray-100" data-testid="leituras-linha">
+                    <td class="py-1 pr-3">{r.municipio}</td>
+                    {#each leiturasRede(r, etapa) as l (l.id)}
+                      <td class="text-center py-1 px-2 {l.valor === null ? 'text-gray-400' : ''}">{l.valor === null ? "sem leitura" : l.valor ? "sim" : "não"}</td>
+                    {/each}
+                    <td class="text-center py-1 pl-2 font-semibold">{textoContagem(contagemLeituras(r, etapa))}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/if}
         {#if marcadas.length || excluidas.length || soInse.length}
           {#if marcadas.length}
           <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
@@ -308,6 +334,8 @@
             {#if textoRegraInseParecido(dados.criterio_inse_parecido)}
               <p class="text-xs text-gray-500 mt-2" data-testid="regra-inse-parecido">{textoRegraInseParecido(dados.criterio_inse_parecido)}</p>
             {/if}
+            <!-- #687 (QG-23 da P5): a contagem das leituras -->
+            <p class="text-xs text-gray-500 mt-2" data-testid="regra-leituras">As leituras de cada rede marcada: "sim" quando a rede seria marcada também com a folha declarada e também entre as de INSE parecido, quando a entrega menor é persistente nas edições anteriores do IDEB e quando o IDEB vem de mais de uma escola. "Resiste a N de M" conta só as leituras com resultado ("sem leitura" fica fora de M); a tabela segue a parte N/M. Nenhuma leitura muda a seleção.</p>
             <!-- #684 (QG-22 da P5): a regra da leitura de persistência -->
             {#if textoRegraPersistencia(dados.criterio_persistencia, etapa)}
               <p class="text-xs text-gray-500 mt-2" data-testid="regra-persistencia">{textoRegraPersistencia(dados.criterio_persistencia, etapa)}</p>

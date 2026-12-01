@@ -209,7 +209,13 @@ describe("CompararRedesPage (#648)", () => {
         : r) });
     render(CompararRedesPage);
     expect(await screen.findByTestId("persistencia")).toHaveTextContent("Edições anteriores do IDEB: abaixo do 1º quartil do porte em 2017 e 2019; sem nota em 2021. Entrega menor persistente.");
-    expect(screen.getByTestId("resumo-quadro")).toHaveTextContent("1 de 1 fica abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB: Sinop.");
+    expect(screen.getByTestId("resumo-quadro")).toHaveTextContent("resiste a 1 de 1 leitura de sensibilidade.");
+    // #687: a tabela das leituras
+    const linha = screen.getByTestId("leituras-linha");
+    expect(linha).toHaveTextContent("Sinop");
+    expect(linha).toHaveTextContent("sem leitura");
+    expect(linha).toHaveTextContent("1 de 1");
+    expect(screen.getByTestId("regra-leituras")).toHaveTextContent("Nenhuma leitura muda a seleção");
     expect(screen.getByTestId("regra-persistencia")).toHaveTextContent("2021 foi o ano da pandemia");
   });
 
