@@ -230,7 +230,28 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   (o IDEB da rede sem o número de escolas) → #683, entregue (#685), e QG-22 (a entrega
   menor de uma edição só) → #684, entregue (#686). Registro: a folha de 2024 de MT não
   está na base.
+- As redes de MT a fiscalizar com as quatro leituras (2026-12-01,
+  **adotaria em piloto**): QG-23 (as leituras lado a lado; o núcleo do
+  resumo usa duas de quatro), aguardando aprovação.
 ## Entradas
+
+### 2026-12-01 — As redes de MT a fiscalizar com as quatro leituras (20ª rodada)
+
+**Material:** o quadro de MT nos anos iniciais depois do #684.
+Consolidação em [`avaliacoes/2026-12-01-p5-leituras-lado-a-lado-mt.md`](avaliacoes/2026-12-01-p5-leituras-lado-a-lado-mt.md).
+
+**O que tentou:** propor ao colegiado duas redes para a fiscalização em
+loco, pelas que resistem a mais leituras.
+
+**O que funciona para ele:** cada leitura tem a regra no método e o
+resultado em cada rede.
+
+**Barreiras:**
+- QG-23 (atrapalha): as quatro leituras estão em frases separadas; o
+  núcleo do resumo (2 leituras) e as persistentes só se cruzam em Santa
+  Terezinha. Pela contagem, Santa Terezinha e Poconé resistem a 3 de 4.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-11-30 — A entrega menor se repete? (19ª rodada)
 
