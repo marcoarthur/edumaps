@@ -43,6 +43,12 @@ FFLCH-USP, 2025).
   a conta é entre escolas, não entre alunos.
 - Sistema pode **recusar a leitura de redes pequenas demais**, com menos de
   15 escolas com IDEB na etapa.
+- Sistema pode **mostrar a rede no mapa do território**:
+  - os setores censitários do município coloridos por um indicador, em
+    quintis;
+  - as escolas da rede marcadas pela média do IDEB da rede;
+  - a área de influência de 1 km da escola escolhida.
+  - Nas capitais grandes, o mapa mostra só os setores com escola.
 - Sistema pode **mostrar o resumo no perfil da rede** e levar das redes
   marcadas na comparação de redes ao contexto do IDEB delas.
 - Sistema pode **entregar a mesma síntese por API e refazê-la no R**, para a
@@ -50,8 +56,7 @@ FFLCH-USP, 2025).
 
 ## Planejado (épico #689)
 
-- O mapa da rede no território e os extremos da rede: as escolas de maior e
-  de menor IDEB lado a lado.
+- Os extremos da rede: as escolas de maior e de menor IDEB lado a lado.
 - A rede comparada com as outras redes da UF.
 - A base de análise por escola.
 - Os indicadores docentes e de gestão do INEP: regularidade, esforço,

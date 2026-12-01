@@ -52,6 +52,27 @@ municipais da rede, o quanto o IDEB acompanha três grupos de forças:
      docente, complexidade de gestão, alunos por turma, horas-aula) aparecem
      em cinza.
 
+## O mapa da rede
+
+Embaixo da síntese, **O mapa da rede** mostra o território e as escolas:
+
+- **Os setores censitários** aparecem coloridos pelo indicador que você
+  escolher: renda, % de pessoas pretas, analfabetismo, esgoto ou água. Quanto
+  mais escuro, maior o valor. As cinco faixas são os quintis do município. O
+  setor em cinza não tem o dado, porque o IBGE suprime a informação quando
+  há poucas pessoas.
+- **As escolas da rede municipal** ficam por cima. O círculo é **cheio**
+  quando o IDEB está na média da rede ou acima, **vazado** quando está
+  abaixo, e **cinza** quando a escola não tem IDEB na etapa. A legenda conta
+  quantas escolas há em cada caso.
+- **Ao clicar numa escola**, abre um cartão com o IDEB e os indicadores do
+  setor dela. O mapa também desenha a **área de influência de 1 km**, um
+  círculo tracejado.
+- **Municípios com mais de 5.000 setores** (as capitais grandes): o mapa
+  mostra só os setores onde há escola da rede, e um aviso explica isso.
+- **Para guardar o mapa como imagem**, use a captura de tela do navegador
+  ou do sistema.
+
 ## Como ler sem errar
 
 - **Associação não é causa.** O IDEB e um fator podem andar juntos por

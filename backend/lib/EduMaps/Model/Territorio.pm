@@ -1,6 +1,8 @@
 package EduMaps::Model::Territorio;
 use Mojo::Base -strict, -signatures;
 use utf8;
+use Mojo::JSON qw(decode_json);
+use List::Util ();
 
 # #690 (épico #689, o contexto do IDEB): leitura da escola no território
 # (analytics.escola_territorio, versão `contexto-v1`). A materialização é da
@@ -80,6 +82,110 @@ sub rede ($class, $dbh, $codigo_ibge, $ano = undef) {
     ano_censo => 0 + $ano, versao => $VERSAO, escolas => \@esc,
     resumo => { escolas => scalar @esc, com_setor => scalar(grep { $_->{codigo_setor} } @esc), sem_setor => \%motivo },
   };
+}
+
+# #693 (épico #689): o mapa da rede no território. Os setores do município
+# (polígonos simplificados) coloridos por um indicador, em 5 classes pelos
+# quintis do município, e as escolas da rede municipal com a classe do IDEB
+# da etapa (abaixo da média da rede / na média ou acima / sem IDEB), como nos
+# mapas do TGI. Acima de $LIMITE_SETORES setores (as capitais grandes), só os
+# setores onde há escola da rede, com `recorte = setores_das_escolas`.
+our $LIMITE_SETORES = 5000;
+our %ETAPA_IDEB = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental_ii');
+my $COR_TOTAL = 'c.cor_branca + c.cor_preta + c.cor_amarela + c.cor_parda + c.cor_indigena';
+my $AGUA_TOTAL = 'c.dom_agua_rede + c.dom_agua_poco_profundo + c.dom_agua_poco_raso + c.dom_agua_nascente + c.dom_agua_carro_pipa + c.dom_agua_chuva + c.dom_agua_rio + c.dom_agua_outra';
+our %INDICADOR_SQL = (
+  renda_media           => 'c.rend_media::float',
+  pct_preta             => "c.cor_preta::float / NULLIF($COR_TOTAL, 0)",
+  pct_analfabeto_15mais => 'c.alf_nao_sabe_15mais::float / NULLIF(c.alf_sabe_15mais + c.alf_nao_sabe_15mais, 0)',
+  pct_esgoto_inadequado => '(c.dom_esgoto_fossa_rudimentar + c.dom_esgoto_vala + c.dom_esgoto_rio + c.dom_esgoto_inexistente)::float'
+                         . ' / NULLIF(c.dom_esgoto_rede + c.dom_esgoto_fossa_septica_rede + c.dom_esgoto_fossa_septica + c.dom_esgoto_fossa_rudimentar'
+                         . ' + c.dom_esgoto_vala + c.dom_esgoto_rio + c.dom_esgoto_outra + c.dom_esgoto_inexistente, 0)',
+  pct_agua_sem_rede     => "(($AGUA_TOTAL) - c.dom_agua_rede)::float / NULLIF($AGUA_TOTAL, 0)",
+);
+my %CACHE_MAPA;
+
+# O quantil p (interpolação linear) de uma lista ordenada.
+sub _quantil ($p, @v) {
+  return undef unless @v;
+  my $k = ($#v) * $p;
+  my ($f, $c) = (int $k, int($k) + ($k > int $k ? 1 : 0));
+  return $v[$f] + ($v[$c] - $v[$f]) * ($k - $f);
+}
+
+sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador) {
+  my $k = join '|', $codigo_ibge, $etapa, $indicador, $LIMITE_SETORES;
+  my $c = $CACHE_MAPA{$k};
+  return $c->[1] if $c && time - $c->[0] < 600;
+
+  my ($censo, $uf) = $dbh->selectrow_array(
+    'SELECT nu_ano_censo, sg_uf FROM clean.censo_escolas WHERE co_municipio = ? ORDER BY nu_ano_censo DESC LIMIT 1', undef, $codigo_ibge);
+  return undef unless $censo;
+  my ($edicao) = $dbh->selectrow_array(
+    'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND sg_uf = ? AND ideb_observado IS NOT NULL',
+    undef, $ETAPA_IDEB{$etapa}, $uf);
+
+  my $escolas = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ETAPA_IDEB{$etapa}, $edicao, $censo, $codigo_ibge);
+    SELECT e.co_entidade::text AS co_entidade, e.no_entidade AS escola, e.latitude::float AS lat, e.longitude::float AS lon,
+           i.ideb, t.codigo_setor, t.motivo_sem_setor, t.renda_media::float AS renda_media, t.pct_preta::float AS pct_preta,
+           t.pct_analfabeto_15mais::float AS pct_analfabeto_15mais, t.pct_esgoto_inadequado::float AS pct_esgoto_inadequado,
+           t.pct_agua_sem_rede::float AS pct_agua_sem_rede,
+           EXISTS (SELECT 1 FROM clean.escola_influencia b WHERE b.co_entidade = e.co_entidade AND b.raio_m = 1000) AS area_1km
+      FROM clean.censo_escolas e
+      LEFT JOIN LATERAL (SELECT avg(ideb_observado)::float AS ideb FROM clean.ideb_notas_escolas
+                          WHERE id_escola = e.co_entidade AND etapa = ? AND ano = ? AND ideb_observado IS NOT NULL) i ON true
+      LEFT JOIN analytics.escola_territorio t ON t.co_entidade = e.co_entidade AND t.nu_ano_censo = e.nu_ano_censo
+     WHERE e.nu_ano_censo = ? AND e.co_municipio = ? AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
+     ORDER BY e.co_entidade
+    SQL
+  my @com = grep { defined $_->{ideb} } @$escolas;
+  my $media = @com ? (List::Util::sum0(map { $_->{ideb} } @com) / @com) : undef;
+  for my $e (@$escolas) {
+    # a classe pela média sem arredondar (o arredondamento é só da exibição)
+    $e->{classe} = !defined $e->{ideb} ? 'sem_ideb' : $e->{ideb} < $media ? 'abaixo' : 'media_ou_acima';
+    $e->{ideb} = defined $e->{ideb} ? 0 + sprintf('%.1f', $e->{ideb}) : undef;
+    $e->{area_1km} = $e->{area_1km} ? \1 : \0;
+  }
+
+  my ($n_setores) = $dbh->selectrow_array(
+    'SELECT count(*) FROM clean.malha_setor_censitario WHERE codigo_ibge = ?', undef, "$codigo_ibge");
+  my $recorte = $n_setores > $LIMITE_SETORES ? 'setores_das_escolas' : 'municipio';
+  my @setores_esc = do { my %u; grep { defined && !$u{$_}++ } map { $_->{codigo_setor} } @$escolas };
+  my $expr = $INDICADOR_SQL{$indicador};
+  my $filtro = $recorte eq 'municipio' ? 'm.codigo_ibge = ?' : 'm.codigo_setor = ANY(?)';
+  my $setores = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $recorte eq 'municipio' ? "$codigo_ibge" : \@setores_esc);
+    SELECT m.codigo_setor, ($expr) AS valor,
+           ST_AsGeoJSON(ST_SimplifyPreserveTopology(m.geometry, 0.0001), 5) AS geom
+      FROM clean.malha_setor_censitario m
+      LEFT JOIN clean.censo2022_setor c ON c.codigo_setor = m.codigo_setor
+     WHERE $filtro
+    SQL
+  my @vals = sort { $a <=> $b } grep { defined } map { $_->{valor} } @$setores;
+  my @cortes = map { _quantil($_, @vals) } (0.2, 0.4, 0.6, 0.8);
+  my $classe = sub ($v) {
+    return undef unless defined $v && @vals;
+    my $i = 1; $i++ while $i <= 4 && $v > $cortes[$i - 1]; return $i;
+  };
+  my $r = {
+    codigo_ibge => "$codigo_ibge", etapa => $etapa, indicador => $indicador, versao => $VERSAO,
+    edicao_ideb => (defined $edicao ? 0 + $edicao : undef), media_ideb => (defined $media ? 0 + sprintf('%.2f', $media) : undef),
+    recorte => $recorte, n_setores_municipio => 0 + $n_setores, limite_setores => $LIMITE_SETORES,
+    cortes => [ map { defined $_ ? 0 + sprintf('%.4f', $_) : undef } @cortes ],
+    escolas => $escolas,
+    resumo => {
+      abaixo => scalar(grep { $_->{classe} eq 'abaixo' } @$escolas),
+      media_ou_acima => scalar(grep { $_->{classe} eq 'media_ou_acima' } @$escolas),
+      sem_ideb => scalar(grep { $_->{classe} eq 'sem_ideb' } @$escolas),
+      sem_setor => scalar(grep { !$_->{codigo_setor} } @$escolas),
+    },
+    setores => { type => 'FeatureCollection', features => [ map { {
+      type => 'Feature', geometry => decode_json($_->{geom}),
+      properties => { codigo_setor => $_->{codigo_setor}, valor => (defined $_->{valor} ? 0 + sprintf('%.4f', $_->{valor}) : undef),
+                      classe => $classe->($_->{valor}) },
+    } } @$setores ] },
+  };
+  $CACHE_MAPA{$k} = [time, $r];
+  return $r;
 }
 
 1;

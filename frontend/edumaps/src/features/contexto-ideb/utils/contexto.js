@@ -97,3 +97,61 @@ export function filtrarMunicipios(lista, termo, max = 12) {
   if (!t) return [];
   return (lista ?? []).filter((m) => norm(m.no_municipio).includes(t)).slice(0, max);
 }
+
+// --- #693: o mapa da rede no território -------------------------------------
+
+export const INDICADORES = [
+  { id: "renda_media", label: "Renda média do responsável", formato: "brl" },
+  { id: "pct_preta", label: "% de pessoas pretas", formato: "pct" },
+  { id: "pct_analfabeto_15mais", label: "% de analfabetos (15 anos ou mais)", formato: "pct" },
+  { id: "pct_esgoto_inadequado", label: "% de domicílios com esgoto inadequado", formato: "pct" },
+  { id: "pct_agua_sem_rede", label: "% de domicílios sem água da rede", formato: "pct" },
+];
+
+/** Um valor do indicador em texto ("R$ 2.155", "12,3%"); "sem dado" quando ausente. */
+export function formatarIndicador(id, v) {
+  if (v == null) return "sem dado";
+  const f = INDICADORES.find((i) => i.id === id)?.formato;
+  if (f === "brl") return `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
+  return `${(v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+}
+
+// Escala sequencial de um tom (claro → escuro), 5 classes.
+export const CORES_CLASSE = ["#dbeafe", "#93c5fd", "#60a5fa", "#2563eb", "#1e3a8a"];
+export const COR_SEM_DADO = "#e5e7eb";
+
+/** A cor do setor pela classe (1 a 5); cinza sem dado. */
+export function corClasse(classe) {
+  return classe >= 1 && classe <= 5 ? CORES_CLASSE[classe - 1] : COR_SEM_DADO;
+}
+
+/** As 5 faixas da legenda pelos quintis do município ("até R$ 2.134", …, "acima de R$ 5.910"). */
+export function legendaQuintis(cortes, id) {
+  if (!cortes?.length || cortes.some((c) => c == null)) return [];
+  const t = (v) => formatarIndicador(id, v);
+  return [
+    { classe: 1, texto: `até ${t(cortes[0])}` },
+    { classe: 2, texto: `${t(cortes[0])} a ${t(cortes[1])}` },
+    { classe: 3, texto: `${t(cortes[1])} a ${t(cortes[2])}` },
+    { classe: 4, texto: `${t(cortes[2])} a ${t(cortes[3])}` },
+    { classe: 5, texto: `acima de ${t(cortes[3])}` },
+  ];
+}
+
+const CLASSES_ESCOLA = {
+  media_ou_acima: "IDEB na média da rede ou acima",
+  abaixo: "IDEB abaixo da média da rede",
+  sem_ideb: "Sem IDEB nesta etapa",
+};
+
+/** A classe da escola em texto. */
+export function textoClasseEscola(classe) {
+  return CLASSES_ESCOLA[classe] ?? "";
+}
+
+/** O aviso do recorte das capitais grandes. */
+export function textoRecorte(m) {
+  if (m?.recorte !== "setores_das_escolas") return "";
+  return `O município tem ${Number(m.n_setores_municipio).toLocaleString("pt-BR")} setores censitários, mais do que o mapa`
+    + ` desenha (${Number(m.limite_setores).toLocaleString("pt-BR")}). Aparecem só os setores onde há escola da rede; os quintis são desses setores.`;
+}

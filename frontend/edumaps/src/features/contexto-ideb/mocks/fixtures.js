@@ -27,3 +27,21 @@ export const CONTEXTO_PEQUENA = {
   anos: { ideb: 2023 }, grupos: [], fatores: [], avisos: [],
   leitura: "Rede pequena demais para esta leitura: 5 escolas com IDEB nesta etapa (o mínimo é 15).",
 };
+
+// #693: GET /api/redes/:codigo_ibge/territorio
+export const TERRITORIO_SJC = {
+  codigo_ibge: "3549904", etapa: "anos_iniciais", indicador: "renda_media", versao: "contexto-v2",
+  edicao_ideb: 2023, media_ideb: 6.86, recorte: "municipio", n_setores_municipio: 2, limite_setores: 5000,
+  cortes: [2133.53, 2682.41, 3561.32, 5910.44],
+  resumo: { abaixo: 1, media_ou_acima: 1, sem_ideb: 0, sem_setor: 0 },
+  escolas: [
+    { co_entidade: "35000001", escola: "EMEF Alta", lat: -23.19, lon: -45.88, ideb: 7.2, classe: "media_ou_acima", codigo_setor: "A",
+      renda_media: 6000, pct_preta: 0.03, pct_analfabeto_15mais: 0.01, pct_esgoto_inadequado: 0, pct_agua_sem_rede: 0, area_1km: true },
+    { co_entidade: "35000002", escola: "EMEF Baixa", lat: -23.25, lon: -45.9, ideb: 6.1, classe: "abaixo", codigo_setor: "B",
+      renda_media: 1800, pct_preta: 0.12, pct_analfabeto_15mais: 0.05, pct_esgoto_inadequado: null, pct_agua_sem_rede: 0.02, area_1km: false },
+  ],
+  setores: { type: "FeatureCollection", features: [
+    { type: "Feature", properties: { codigo_setor: "A", valor: 6000, classe: 5 }, geometry: { type: "Polygon", coordinates: [[[-45.89, -23.2], [-45.87, -23.2], [-45.87, -23.18], [-45.89, -23.18], [-45.89, -23.2]]] } },
+    { type: "Feature", properties: { codigo_setor: "B", valor: 1800, classe: 1 }, geometry: { type: "Polygon", coordinates: [[[-45.91, -23.26], [-45.89, -23.26], [-45.89, -23.24], [-45.91, -23.24], [-45.91, -23.26]]] } },
+  ] },
+};

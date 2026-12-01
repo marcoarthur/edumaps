@@ -88,6 +88,11 @@ subtest 'rede pequena, etapa inválida e 404' => sub {
   $t->get_ok("/api/redes/$MUN/contexto-ideb?etapa=medio")->status_is(400)->json_is('/erro', 'etapa_invalida');
   $t->get_ok('/api/redes/6006999/contexto-ideb')->status_is(404);
   $t->get_ok('/api/redes/123/contexto-ideb')->status_is(404);
+  # #693: o mapa da rede, os parâmetros
+  $t->get_ok("/api/redes/$MUN/territorio?indicador=xx")->status_is(400)->json_is('/erro', 'indicador_invalido');
+  $t->get_ok("/api/redes/$MUN/territorio?etapa=medio")->status_is(400)->json_is('/erro', 'etapa_invalida');
+  $t->get_ok('/api/redes/6006999/territorio')->status_is(404);
+  $t->get_ok("/api/redes/$MUN/territorio")->status_is(200)->json_is('/resumo/media_ou_acima', 8)->json_is('/resumo/abaixo', 8);
 };
 
 done_testing;

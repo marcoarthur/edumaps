@@ -1,6 +1,6 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios } from "./contexto.js";
+import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte } from "./contexto.js";
 import { CONTEXTO_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
@@ -42,5 +42,17 @@ describe("contexto do IDEB (#692)", () => {
     const l = [{ co_municipio: 3549904, no_municipio: "São José dos Campos" }, { co_municipio: 3550308, no_municipio: "São Paulo" }];
     expect(filtrarMunicipios(l, "sao jose").map((m) => m.co_municipio)).toEqual([3549904]);
     expect(filtrarMunicipios(l, "  ")).toEqual([]);
+  });
+
+  it("#693: o indicador, as cores, a legenda e o recorte", () => {
+    expect(formatarIndicador("renda_media", 2155.4)).toBe("R$ 2.155");
+    expect(formatarIndicador("pct_preta", 0.123)).toBe("12,3%");
+    expect(formatarIndicador("pct_preta", null)).toBe("sem dado");
+    expect([corClasse(1), corClasse(5), corClasse(null)]).toEqual([CORES_CLASSE[0], CORES_CLASSE[4], COR_SEM_DADO]);
+    expect(legendaQuintis([0.1, 0.2, 0.3, 0.4], "pct_preta").map((l) => l.texto)).toEqual(["até 10%", "10% a 20%", "20% a 30%", "30% a 40%", "acima de 40%"]);
+    expect(legendaQuintis([null, null, null, null], "pct_preta")).toEqual([]);
+    expect(textoClasseEscola("abaixo")).toBe("IDEB abaixo da média da rede");
+    expect(textoRecorte({ recorte: "municipio" })).toBe("");
+    expect(textoRecorte({ recorte: "setores_das_escolas", n_setores_municipio: 27301, limite_setores: 5000 })).toMatch(/27\.301 setores censitários.*só os setores onde há escola da rede/);
   });
 });

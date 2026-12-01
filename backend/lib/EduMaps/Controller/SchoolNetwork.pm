@@ -5,6 +5,7 @@ use EduMaps::BaseAnalise;
 use EduMaps::Porte;
 use EduMaps::Model::Redes;
 use EduMaps::Model::ContextoIdeb;
+use EduMaps::Model::Territorio;
 
 has default_limit => 100;
 
@@ -68,6 +69,20 @@ sub contexto_ideb($self) {
     unless $EduMaps::Model::ContextoIdeb::ETAPA{$etapa};
   my $r = EduMaps::Model::ContextoIdeb->sintese($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa);
   return $self->render(status => 404, json => { erro => 'rede_sem_ideb', error => 'Sem escolas municipais com IDEB nesta rede' })
+    unless $r;
+  $self->render(json => $r);
+}
+
+# #693 (épico #689): o mapa da rede no território.
+sub territorio($self) {
+  my $etapa = $self->param('etapa') // 'anos_iniciais';
+  my $ind   = $self->param('indicador') // 'renda_media';
+  return $self->render(status => 400, json => { erro => 'etapa_invalida' })
+    unless $EduMaps::Model::Territorio::ETAPA_IDEB{$etapa};
+  return $self->render(status => 400, json => { erro => 'indicador_invalido' })
+    unless $EduMaps::Model::Territorio::INDICADOR_SQL{$ind};
+  my $r = EduMaps::Model::Territorio->mapa($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, $ind);
+  return $self->render(status => 404, json => { erro => 'rede_sem_escolas', error => 'Sem escolas municipais nesta rede' })
     unless $r;
   $self->render(json => $r);
 }
