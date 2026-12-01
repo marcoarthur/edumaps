@@ -20,6 +20,8 @@ sub register ($self, $app, @args) {
 
   # #648 (QG-04 da P5): comparar as redes municipais da UF
   $r->get('/api/redes/comparar')->to('school_network#comparar')->name('redes_comparar');
+  # #714: as UEx do município sem escola ligada (dado público da CGU).
+  $r->get('/api/redes/:codigo_ibge/pdde/uex-nao-ligadas' => $check)->to('school_network#pdde_uex_nao_ligadas')->name('redes_pdde_uex_nao_ligadas');
   # #691 (épico #689): o que pesa no IDEB da rede
   $r->get('/api/redes/:codigo_ibge/contexto-ideb' => $check)->to('school_network#contexto_ideb')->name('redes_contexto_ideb');
   # #695: a rede entre as redes da UF

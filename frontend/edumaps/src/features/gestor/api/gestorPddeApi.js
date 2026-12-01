@@ -1,0 +1,24 @@
+// src/features/gestor/api/gestorPddeApi.js
+//
+// #714 (épico #712, o dinheiro da escola): a UEx da escola.
+// Espelha EduMaps::Controller::GestorPdde — base /api/gestor/:cod_inep/pdde/uex,
+// todas as rotas exigem a sessão do gestor da própria escola.
+
+import { apiClient } from "@/shared/api/client.js";
+
+const BASE = (inep) => `/api/gestor/${inep}/pdde/uex`;
+
+/** A ligação que vale, a sugestão e o histórico. */
+export function getUex(inep) {
+  return apiClient.get(BASE(inep));
+}
+
+/** As UEx do município da escola, por nome ou CNPJ. */
+export function buscarUex(inep, q = "") {
+  return apiClient.get(`${BASE(inep)}/alternativas`, q ? { q } : undefined);
+}
+
+/** { cnpj_uex } confirma ou escolhe outra; { sem_uex: true } marca que a escola não tem UEx. */
+export function confirmarUex(inep, body) {
+  return apiClient.put(BASE(inep), body);
+}

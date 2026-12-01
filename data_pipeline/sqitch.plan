@@ -195,3 +195,4 @@ analytics_contexto_ideb_redes [analytics_escola_territorio] 2026-12-01T18:00:00Z
 analytics_contexto_ideb_redes_parcial [analytics_contexto_ideb_redes] 2026-12-01T21:00:00Z Marco Arthur <arthurpbs@gmail.com> # #707: a correlacao parcial controlando o INSE na sintese pre-calculada de cada rede
 analytics_contexto_ideb_redes_no_limite [analytics_contexto_ideb_redes_parcial] 2026-12-01T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #708: a marca no limite (o intervalo encosta no zero) na sintese pre-calculada de cada rede
 pdde_uex [transferencia_educ leitor_grants_explicitos] 2026-12-02T09:00:00Z Marco Arthur <arthurpbs@gmail.com> # #713: o PDDE as UEx por repasse, da carga mensal da CGU
+pdde_uex_escola [pdde_uex] 2026-12-02T12:00:00Z Marco Arthur <arthurpbs@gmail.com> # #714: a ligacao da UEx a escola, a confirmacao do gestor e o PDDE por escola

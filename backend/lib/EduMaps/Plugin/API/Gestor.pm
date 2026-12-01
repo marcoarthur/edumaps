@@ -300,6 +300,12 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/documentos/:id/download' => $doc_id_check)
     ->to('gestor#documentos_download')->name('gestor_documentos_download');
 
+  # --- o dinheiro da escola (#714): a UEx que recebe o PDDE -----------------
+  $auth->get('/:cod_inep/pdde/uex' => $check)->to('gestor_pdde#mostrar')->name('gestor_pdde_uex');
+  $auth->get('/:cod_inep/pdde/uex/alternativas' => $check)
+    ->to('gestor_pdde#alternativas')->name('gestor_pdde_uex_alternativas');
+  $auth->put('/:cod_inep/pdde/uex' => $check)->to('gestor_pdde#confirmar')->name('gestor_pdde_uex_confirmar');
+
   # --- planos de gestão (#369): plano -> objetivos -> metas e ações ----------
   my $pl_check  = [ @$check, id => qr/\d{1,18}/ ];
   my $pl_filho  = sub ($nome) { [ @$pl_check, $nome => qr/\d{1,18}/ ] };
