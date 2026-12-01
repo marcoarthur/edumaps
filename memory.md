@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (ge) — #693 (PR #702), o mapa da rede no território
+
+- PR #702 mergeado, fecha #693: `Territorio->mapa` + API
+  `/api/redes/:codigo_ibge/territorio` (setores simplificados 0,0001°, quintis
+  do município, escolas pela média do IDEB sem arredondar, recorte acima de
+  5.000 setores = só setores das escolas), `MapaRede.svelte` (Leaflet;
+  enquadra as escolas; círculo de 1 km desenhado no cliente quando há buffer
+  em clean.escola_influencia). SJC: renda mediana R$ 2.155 (abaixo) vs
+  R$ 2.806 (média ou acima).
+- Próximas: #694 (extremos), #695, #696; nota técnica do épico no fim.
+
 ## Sessão 2026-12-01 (gd) — #692 (PR #701), a página do contexto do IDEB
 
 - PR #701 mergeado (merge `0a07820`), fecha #692: feature `contexto-ideb`
