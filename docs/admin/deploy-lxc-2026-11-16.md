@@ -423,6 +423,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       em `/municipio/comparar-redes?uf=MT&ano=2025`, a frase "3 das 5 redes marcadas têm o IDEB dos anos iniciais de uma escola só" e, na tabela, "5,1 · 1 esc." em Santa Cruz do Xingu.
 - [ ] A entrega menor nas edições do IDEB (#684, sem change nova: `deploy_backend_dev` e `deploy_frontend_dev`, com os itens da comparação):
       `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq -c '[.criterio_persistencia.edicoes.anos_iniciais, [.redes[]|select(.gasta_mais_entrega_menos.anos_iniciais)|{(.municipio): .entrega_persistente.anos_iniciais}]]'` dá [2017,2019,2021] e true para Santa Terezinha, Porto Alegre do Norte e Poconé.
+- [ ] As leituras lado a lado (#687, só frontend: `deploy_frontend_dev`, com os itens da comparação):
+      em `/municipio/comparar-redes?uf=MT&ano=2025`, a tabela "As leituras de cada rede marcada" com Santa Terezinha e Poconé em 3 de 4 e o resumo "nenhuma às quatro".
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

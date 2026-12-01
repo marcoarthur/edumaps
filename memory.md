@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (ga) — 20ª rodada da P5; #687 (PR #688), as leituras lado a lado
+
+- 20ª rodada da P5 (adotaria em piloto, mantido): QG-23 → #687. O núcleo
+  do resumo (folha declarada + INSE) e as persistentes só se cruzavam em
+  Santa Terezinha.
+- PR #688 mergeado (merge `3b0a16d`), fecha #687. Só frontend
+  (`leiturasRede`, `contagemLeituras`, `ordenarPorLeituras`, resumo pela
+  contagem; tabela "As leituras de cada rede marcada"; CSV
+  `leituras_resiste_*`). MT anos iniciais: Santa Terezinha e Poconé 3 de
+  4; anos finais: Santa Terezinha 3 de 3. Nota técnica 318.
+- Observação: N/M põe "3 de 3" à frente de "3 de 4" (favorece quem tem
+  menos leituras; relevante nos anos finais).
+
 ## Sessão 2026-12-01 (fz) — #684 (PR #686), a entrega menor nas edições do IDEB
 
 - PR #686 mergeado (merge `5128b9a`), fecha #684. Backend

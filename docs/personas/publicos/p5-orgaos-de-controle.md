@@ -161,6 +161,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — o resultado e o núcleo antes do método](ciclos/2026-11-30-quadro-resumo.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-20 resolvido.
 - [2026-11-30 — de quantas escolas vem o IDEB](ciclos/2026-11-30-ideb-escolas.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-21 resolvido.
 - [2026-12-01 — a entrega menor se repete?](ciclos/2026-12-01-entrega-persistente.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-22 resolvido.
+- [2026-12-01 — as leituras lado a lado](ciclos/2026-12-01-leituras-lado-a-lado.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-23 resolvido.
 
 ## Pendências
 
@@ -232,7 +233,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   está na base.
 - As redes de MT a fiscalizar com as quatro leituras (2026-12-01,
   **adotaria em piloto**): QG-23 (as leituras lado a lado; o núcleo do
-  resumo usa duas de quatro) → #687.
+  resumo usa duas de quatro) → #687, entregue (#688).
 ## Entradas
 
 ### 2026-12-01 — As redes de MT a fiscalizar com as quatro leituras (20ª rodada)

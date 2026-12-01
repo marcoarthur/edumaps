@@ -71,3 +71,7 @@ decisão e ajuda a tomá-la.
 ## Encaminhamento
 
 Uma issue, aberta com a aprovação do developer: QG-23 → #687.
+
+## Andamento
+
+- QG-23 → #687, entregue (#688, 2026-12-01): a tabela "As leituras de cada rede marcada" com "resiste a N de M", o resumo "resistem a mais leituras: Santa Terezinha e Poconé (3 de 4); nenhuma às quatro" e a coluna da contagem no CSV.
