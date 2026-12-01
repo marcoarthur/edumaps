@@ -70,4 +70,4 @@ decisão e ajuda a tomá-la.
 
 ## Encaminhamento
 
-A issue depende da aprovação do developer: QG-23.
+Uma issue, aberta com a aprovação do developer: QG-23 → #687.

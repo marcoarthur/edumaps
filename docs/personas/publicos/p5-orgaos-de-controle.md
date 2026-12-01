@@ -232,7 +232,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   está na base.
 - As redes de MT a fiscalizar com as quatro leituras (2026-12-01,
   **adotaria em piloto**): QG-23 (as leituras lado a lado; o núcleo do
-  resumo usa duas de quatro), aguardando aprovação.
+  resumo usa duas de quatro) → #687.
 ## Entradas
 
 ### 2026-12-01 — As redes de MT a fiscalizar com as quatro leituras (20ª rodada)
