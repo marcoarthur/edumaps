@@ -139,6 +139,19 @@ sub folha_municipios_dicionario ($self) {
   $self->_enviar_csv('folha-municipios-dicionario.csv', $B->csv($cab, $linhas));
 }
 
+# #696 (épico #689): a síntese do contexto do IDEB de todas as redes da UF.
+sub contexto_redes ($self) {
+  my $ok = $self->_validar or return $self->bad_req;
+  my $uf = $ok->{v}->param('uf') // return $self->render(json => { error => 'Informe a UF' }, status => 400);
+  my ($cab, $linhas, $num) = $B->contexto_redes($self->app->schema->storage->dbh, $uf);
+  $self->_enviar_csv("contexto-ideb-redes-$uf.csv", $B->csv($cab, $linhas, $num));
+}
+
+sub contexto_redes_dicionario ($self) {
+  my ($cab, $linhas) = $B->contexto_redes_dicionario;
+  $self->_enviar_csv('contexto-ideb-redes-dicionario.csv', $B->csv($cab, $linhas));
+}
+
 sub dicionario ($self) {
   my $ok = $self->_validar or return $self->bad_req;
   my $v = $ok->{v};

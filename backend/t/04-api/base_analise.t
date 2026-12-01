@@ -30,6 +30,7 @@ my $limpa = sub {
   $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade IN (?, ?, ?)', {}, @INEPS);
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola IN (?, ?, ?)', {}, @INEPS);
   $dbh->do('DELETE FROM clean.inse WHERE id_escola IN (?, ?, ?)', {}, @INEPS);
+  $dbh->do('DELETE FROM analytics.escola_territorio WHERE co_entidade IN (?, ?, ?)', {}, @INEPS) if $dbh->selectrow_array(q{SELECT to_regclass('analytics.escola_territorio')});
   $dbh->do('DELETE FROM clean.populacao_municipal WHERE codigo_ibge = ?', {}, "$MUN");
   $dbh->do(q{DELETE FROM clean.ibge_agregados WHERE codigo_ibge = ? AND tabela_id = '9514'}, {}, "$MUN");
   $dbh->do('DELETE FROM clean.remuneracao_municipal WHERE cod_inep IN (?, ?, ?) OR (cod_municipio::text = ? AND ano IN (2001, 2002, 2003, 2004, 2005, 2026))', {}, @INEPS, '600039');
@@ -87,7 +88,7 @@ sub ler_csv ($tx) {
 
 subtest 'catálogo e total do recorte' => sub {
   my $r = $t->get_ok("/api/base-analise?uf=AC&codigo_ibge=$MUN")->status_is(200)->tx->res->json;
-  is [map { $_->{id} } @{ $r->{blocos} }], [qw(identificacao etapas matriculas parceria infraestrutura docencia desempenho indices inse remuneracao porte)], 'blocos (etapas depois da identificação, #461; matrículas depois das etapas, #516; parceria depois das matrículas, #518; índices depois do IDEB, #465; remuneração, #491)';
+  is [map { $_->{id} } @{ $r->{blocos} }], [qw(identificacao etapas matriculas parceria infraestrutura docencia desempenho indices inse remuneracao porte contexto)], 'blocos (contexto do IDEB depois do porte, #696; etapas depois da identificação, #461; matrículas depois das etapas, #516; parceria depois das matrículas, #518; índices depois do IDEB, #465; remuneração, #491)';
   is $r->{total}, 2, 'só as escolas em funcionamento';
   is $r->{anos}{censo}, $ANO, 'ano do Censo';
   ok( (grep { $_ == $IDEB } @{ $r->{anos}{ideb} }), 'edições do IDEB');
@@ -901,6 +902,42 @@ subtest 'folha por município, num arquivo (#580)' => sub {
   is scalar(@$d) - 1, scalar(@{ $c->[0] }), 'uma linha do dicionário por coluna';
   my ($fu) = grep { $_->[0] eq 'fundeb_70' } @$d;
   like $fu->[1], qr/Não é a verificação do mínimo legal/, 'o aviso do Fundeb';
+};
+
+subtest '#696: o contexto do IDEB (território do setor e alunos)' => sub {
+  plan skip_all => 'analytics.escola_territorio ausente' unless $dbh->selectrow_array(q{SELECT to_regclass('analytics.escola_territorio')});
+  my ($censo) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas');
+  $dbh->do(q{INSERT INTO analytics.escola_territorio (co_entidade, nu_ano_censo, codigo_ibge, codigo_setor, setor_suprimido, renda_media, pct_preta)
+             VALUES (?, ?, ?, 'TST696A', true, 1500.5, NULL)}, {}, $A, $censo, "$MUN");
+  $dbh->do(q{INSERT INTO analytics.escola_territorio (co_entidade, nu_ano_censo, codigo_ibge, motivo_sem_setor)
+             VALUES (?, ?, ?, 'sem_coordenada')}, {}, $B, $censo, "$MUN");
+  my $l = ler_csv($t->get_ok("/api/base-analise/csv?uf=AC&codigo_ibge=$MUN&blocos=contexto")->status_is(200)->tx);
+  my @cab = @{ $l->[0] };
+  my %i = map { $cab[$_] => $_ } 0 .. $#cab;
+  ok exists $i{$_}, "coluna $_" for qw(codigo_setor motivo_sem_setor renda_media_responsavel_setor pct_preta_setor pct_brancos_matricula distorcao_ai infraestrutura_contexto);
+  is [@cab[-3 .. -1]], [qw(ano_setores ano_distorcao versao_contexto)], 'o ano dos setores, da distorção e a versão do método';
+  my %r = map { $_->[0] => $_ } @$l[1 .. $#$l];
+  is [ @{ $r{$A} }[ @i{qw(codigo_setor setor_celula_suprimida renda_media_responsavel_setor pct_preta_setor)} ] ], ['TST696A', '1', '1500,5', ''],
+     'Alfa: o setor, a marca, a renda; a cor suprimida vazia (nunca zero)';
+  is [ @{ $r{$B} }[ @i{qw(codigo_setor motivo_sem_setor)} ] ], ['', 'sem_coordenada'], 'Beta: sem setor, com o motivo';
+  is $r{$A}[-1], 'contexto-v2', 'a versão do método em texto';
+  is $r{$A}[-3], '2022', 'o ano dos setores';
+  my $d = ler_csv($t->get_ok('/api/base-analise/dicionario?blocos=contexto')->status_is(200)->tx);
+  my %d = map { $_->[0] => $_ } @$d[1 .. $#$d];
+  like $d{pct_preta_setor}[3], qr/Censo Demográfico 2022 por setor censitário/, 'a fonte dos setores no dicionário';
+  like $d{pct_preta_setor}[1], qr/nunca é zero/, 'a ausência explicada';
+  like $d{versao_contexto}[3], qr/Contexto do IDEB do EduMaps/, 'a fonte da versão';
+};
+
+subtest '#696: a síntese do contexto do IDEB de todas as redes da UF' => sub {
+  plan skip_all => 'analytics.contexto_ideb_redes ausente' unless $dbh->selectrow_array(q{SELECT to_regclass('analytics.contexto_ideb_redes')});
+  my $tx = $t->get_ok('/api/base-analise/contexto-ideb-redes.csv?uf=AC')->status_is(200)
+    ->header_like('Content-Disposition' => qr/"contexto-ideb-redes-AC\.csv"/)->tx;
+  my $l = ler_csv($tx);
+  is [ @{ $l->[0] }[0 .. 2, 7] ], [qw(codigo_ibge municipio uf rho_spearman)], 'o cabeçalho';
+  $t->get_ok('/api/base-analise/contexto-ideb-redes.csv?uf=XX')->status_is(400);
+  my $d = ler_csv($t->get_ok('/api/base-analise/contexto-ideb-redes-dicionario.csv')->status_is(200)->tx);
+  is scalar(@$d) - 1, 16, 'o dicionário das 16 colunas';
 };
 
 done_testing;

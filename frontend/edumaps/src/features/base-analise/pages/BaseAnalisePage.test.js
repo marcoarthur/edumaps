@@ -85,6 +85,10 @@ describe("BaseAnalisePage (#439)", () => {
     const links = screen.getByTestId("folha-municipios").querySelectorAll("a");
     expect(links[0].getAttribute("href")).toBe("/api/base-analise/folha-municipios.csv?uf=SP");
     expect(links[1].getAttribute("href")).toBe("/api/base-analise/folha-municipios-dicionario.csv");
+    // #696: a síntese do contexto do IDEB das redes da UF
+    const ctx = screen.getByTestId("contexto-redes").querySelectorAll("a");
+    expect(ctx[0].getAttribute("href")).toBe("/api/base-analise/contexto-ideb-redes.csv?uf=SP");
+    expect(ctx[1].getAttribute("href")).toBe("/api/base-analise/contexto-ideb-redes-dicionario.csv");
     expect(screen.getByTestId("fechamento-folha")).toHaveTextContent("Taubaté: R$ 163,3 mi declarados em 2026. Da Secretaria");
     // #571: o salário do magistério da rede inteira, com a Secretaria
     expect(screen.getByTestId("salario-rede-base")).toHaveTextContent("Taubaté: salário total R$ 6.975 e base R$ 2.669");

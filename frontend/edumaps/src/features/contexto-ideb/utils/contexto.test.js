@@ -1,6 +1,6 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao } from "./contexto.js";
+import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto } from "./contexto.js";
 import { CONTEXTO_SJC, ENTRE_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
@@ -80,5 +80,16 @@ describe("contexto do IDEB (#692)", () => {
     expect(fraseFatorRedes(ENTRE_SJC.fatores[1], "SP")).toBe("Nenhuma rede do grupo tem este fator calculado.");
     expect(textoPosicao(f)).toBe("ρ +0,49: maior que o de 67% das redes");
     expect(textoPosicao({ rede: null })).toMatch(/não entra neste fator/);
+  });
+
+  it("#696: o CSV da síntese da rede e as fontes da tela", () => {
+    const d = { ...CONTEXTO_SJC, itens_infraestrutura: [{ id: "infra_quadra", n: 45, rho: 0.1 }] };
+    const t = tabelaSintese(d);
+    expect(t.cabecalho[6]).toBe("rho_spearman");
+    expect(t.linhas[0].slice(0, 8)).toEqual(["3549904", "anos_finais", "territorio", "renda_media", "Renda média do responsável no setor", 44, 0.63, 0.63]);
+    expect(t.linhas.at(-1)[3]).toBe("item:infra_quadra");
+    expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
+    expect(nomeCsvSintese(d)).toBe("contexto-ideb-3549904-anos_finais.csv");
+    expect(fontesContexto([{ id: "a", telas: ["contexto_ideb"] }, { id: "b", telas: ["mercado"] }]).map((f) => f.id)).toEqual(["a"]);
   });
 });

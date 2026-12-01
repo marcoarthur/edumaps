@@ -35,6 +35,7 @@ describe("ContextoIdebPage (#692)", () => {
     expect(within(screen.getByTestId("tabela-gestao")).getByText(/dado a carregar/)).toBeInTheDocument();
     expect(window.location.search).toBe("?codigo_ibge=3549904&etapa=anos_finais");
     expect(screen.getByTestId("metodo")).toHaveTextContent("Epifânio");
+    expect(screen.getByTestId("baixar-sintese")).toHaveTextContent("Baixar CSV da síntese");   // #696
   });
 
   it("rede pequena: a frase, sem gráfico", async () => {

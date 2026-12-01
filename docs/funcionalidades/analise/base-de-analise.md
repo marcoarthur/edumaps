@@ -31,6 +31,11 @@ que montam diagnósticos, sem precisar juntar as bases do INEP e do IBGE à mão
   edição escolhida), nível socioeconômico (INSE) e porte do município, com
   as crianças na idade da creche e da pré-escola (Censo Demográfico), para
   a taxa de atendimento.
+- Sistema pode **juntar o contexto do IDEB de cada escola**: o setor
+  censitário do Censo 2022 e o território (renda, cor, analfabetismo,
+  saneamento), a raça na matrícula, a distorção idade-série e o índice de
+  infraestrutura. Também entrega, num arquivo, a síntese do contexto do IDEB
+  de todas as redes municipais da UF.
 - Sistema pode **dizer a versão dos dados** em cada linha e no nome do
   arquivo (ano do Censo, edição do IDEB e do INSE, ano da população e do
   Censo Demográfico).

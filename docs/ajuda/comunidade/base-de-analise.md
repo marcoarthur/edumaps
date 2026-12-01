@@ -296,6 +296,23 @@ indicadores que você escolher. Cada arquivo diz de que ano são os dados, e o
     auxiliares e assistentes educacionais (veja `aux_educacional`); o Censo
     costuma dar 0 docentes a essas escolas também. Não é falta de dado: tire
     essas escolas antes de modelar o salário do magistério.
+- **Contexto do IDEB (território do setor e alunos):** o setor censitário
+  do Censo 2022 onde fica a escola (`codigo_setor`) e os indicadores dele:
+  renda média do responsável, cor da população, analfabetismo e saneamento.
+  Também traz a % de brancos na matrícula, a distorção idade-série dos anos
+  iniciais e finais e o índice de infraestrutura do
+  [contexto do IDEB](contexto-do-ideb.md).
+  - **Sem setor:** a escola sem coordenada, ou com a coordenada fora do
+    município, fica sem setor, e `motivo_sem_setor` diz por quê.
+  - **Vazio é ausência, nunca zero:** o IBGE suprime valores por sigilo, e
+    `setor_celula_suprimida` marca o setor com alguma célula suprimida.
+  - **O que o Censo 2022 não publica por setor:** escolaridade e renda per
+    capita.
+  - **Para refazer a síntese do contexto do IDEB,** junte este bloco com o
+    IDEB (Desempenho), o INSE e a licenciatura (Docência).
+  - **A síntese de todas as redes da UF:** um arquivo com uma linha por
+    rede, etapa e fator, no link "Baixar a síntese do contexto do IDEB das
+    redes", com o seu dicionário.
 - **Índices do EduMaps:** são calculados por nós a partir do Censo Escolar,
   não pelo INEP. Os seis se refazem com as partes que estão na base, pelo
   [bloco R abaixo](#refazer-os-seis-índices-no-r). Cite com a

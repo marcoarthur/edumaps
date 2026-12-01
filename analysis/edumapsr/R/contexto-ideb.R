@@ -62,3 +62,37 @@ contexto_ideb_esperado <- function() {
     inse = 1, pct_brancos_matricula = 1, distorcao = -1,
     pct_doc_licenciatura = 1, infraestrutura = 1)
 }
+
+#' Monta, a partir da base de análise do EduMaps, as colunas da síntese do contexto do IDEB (#696)
+#'
+#' A base de análise (`/base-analise`, uma UF por vez) traz o IDEB (bloco
+#' desempenho), o INSE (bloco inse), a licenciatura (bloco docencia) e o bloco
+#' "Contexto do IDEB" (território do setor, raça na matrícula, distorção e
+#' infraestrutura). Esta função filtra a rede municipal de um município e
+#' devolve um data.frame com as colunas que `contexto_ideb_sintese()` espera.
+#'
+#' @param base data.frame da base de análise (ex.: `read.csv2()` do CSV baixado).
+#' @param codigo_ibge código IBGE do município (7 dígitos).
+#' @param etapa "anos_iniciais" ou "anos_finais".
+#' @return data.frame com `ideb` e os fatores, só das escolas da rede com IDEB na etapa.
+#' @export
+contexto_ideb_de_base <- function(base, codigo_ibge, etapa = c("anos_iniciais", "anos_finais")) {
+  etapa <- match.arg(etapa)
+  suf <- if (etapa == "anos_iniciais") "ai" else "af"
+  col <- function(nome) if (nome %in% names(base)) base[[nome]] else rep(NA_real_, nrow(base))
+  rede <- base[as.character(base$codigo_ibge) == as.character(codigo_ibge) & base$rede == "Municipal", , drop = FALSE]
+  base <- rede
+  dados <- data.frame(
+    ideb = as.numeric(col(paste0("ideb_", suf))),
+    renda_media = as.numeric(col("renda_media_responsavel_setor")),
+    pct_preta = as.numeric(col("pct_preta_setor")),
+    pct_analfabeto_15mais = as.numeric(col("pct_analfabeto_15mais_setor")),
+    pct_esgoto_inadequado = as.numeric(col("pct_esgoto_inadequado_setor")),
+    inse = as.numeric(col("inse_media")),
+    pct_brancos_matricula = as.numeric(col("pct_brancos_matricula")),
+    distorcao = as.numeric(col(paste0("distorcao_", suf))),
+    pct_doc_licenciatura = as.numeric(col("prop_licenciatura")),
+    infraestrutura = as.numeric(col("infraestrutura_contexto"))
+  )
+  dados[!is.na(dados$ideb), , drop = FALSE]
+}

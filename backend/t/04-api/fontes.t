@@ -19,7 +19,7 @@ subtest 'GET /api/fontes: catálogo público' => sub {
   my $tx = $t->get_ok('/api/fontes')->status_is(200)
     ->header_like('Cache-Control' => qr/max-age=600/)->tx;
   my $r = $tx->res->json;
-  is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade ibge_setores indices_edumaps ivet_edumaps)], 'bases e ordem';
+  is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade ibge_setores indices_edumaps ivet_edumaps contexto_ideb_edumaps)], 'bases e ordem';
 
   my ($censo) = grep { $_->{id} eq 'censo' } @$r;
   my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo)::text FROM clean.censo_escolas');
@@ -116,6 +116,16 @@ subtest 'carga não registrada não é inventada' => sub {
     if ($tem) { like $f->{carga}{data}, qr/^\d{4}-\d{2}-\d{2}$/, "$f->{id}: data da carga" }
     else      { is $f->{carga}, undef, "$f->{id}: sem registro, carga nula" }
   }
+};
+
+subtest '#696: o contexto do IDEB do EduMaps' => sub {
+  my ($c) = grep { $_->{id} eq 'contexto_ideb_edumaps' } @{ $t->get_ok('/api/fontes')->tx->res->json };
+  ok $c, 'o cartão';
+  is [ @$c{qw(nome versao)} ], ['Contexto do IDEB do EduMaps', 'contexto-v2'], 'o nome e a versão citável';
+  is $c->{historico}[0]{versao}, 'contexto-v2', 'o histórico, o mais recente primeiro';
+  like $c->{descricao}, qr/Epifânio/, 'a referência ao TGI';
+  like $c->{metodologia}, qr/contexto-do-ideb\.md/, 'o método';
+  is $c->{telas}, [qw(contexto_ideb base_analise)], 'as telas';
 };
 
 done_testing;
