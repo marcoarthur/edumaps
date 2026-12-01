@@ -81,6 +81,23 @@ subtest 'a síntese da rede' => sub {
   ok scalar(@{ $j->{avisos} }) >= 2, 'os avisos (causa, falácia ecológica)';
 };
 
+subtest '#694: os extremos da rede' => sub {
+  my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb?etapa=anos_iniciais")->status_is(200)->tx->res->json;
+  my $x = $j->{extremos};
+  is $x->{n_por_lado}, 4, 'quatro de cada lado';
+  is [ map { $_->{co_entidade} } @{ $x->{maiores} } ], [ @GRANDE[15, 14, 13, 12] ], 'as quatro de maior IDEB, em ordem';
+  is [ map { $_->{co_entidade} } @{ $x->{menores} } ], [ @GRANDE[0 .. 3] ], 'as quatro de menor IDEB, em ordem';
+  my %c = map { ($_->{id} => $_) } @{ $x->{comparacao} };
+  # renda: maiores 2300..2600 (média 2450), menores 1100..1400 (média 1250) => 1,96 vez
+  is [ @{ $c{renda_media} }{qw(medida valor n_maiores)} ], ['razao', 1.96, 4], 'renda: a razão das médias';
+  # % pretos: maiores 0,18..0,24 (0,21), menores 0,42..0,48 (0,45) => −24 p.p.
+  is [ @{ $c{pct_preta} }{qw(medida unidade valor)} ], ['diferenca', 'p.p.', -24], '% pretos: a diferença em p.p.';
+  is $c{inse}{valor}, undef, 'sem INSE: sem comparação';
+  my $p = $t->get_ok("/api/redes/$PEQ/contexto-ideb")->tx->res->json;
+  is [ $p->{extremos}{n_por_lado}, scalar @{ $p->{extremos}{maiores} } ], [0, 0], 'três escolas: sem quadro';
+  like $p->{extremos}{motivo}, qr/São 3 escolas/, 'o motivo';
+};
+
 subtest 'rede pequena, etapa inválida e 404' => sub {
   my $p = $t->get_ok("/api/redes/$PEQ/contexto-ideb")->status_is(200)->tx->res->json;
   is [ ${ $p->{rede_pequena} }, scalar @{ $p->{fatores} } ], [1, 0], 'rede pequena: sem coeficiente';

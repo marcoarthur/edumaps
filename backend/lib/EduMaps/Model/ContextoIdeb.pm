@@ -193,6 +193,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa) {
       'Os anos dos dados são diferentes; cada fator diz o seu.',
     ],
   };
+  $base->{extremos} = extremos($rows);   # #694: descritivo, vale também para rede pequena
   if ($n < $MIN_ESCOLAS) {
     $base->{rede_pequena} = \1;
     $base->{fatores} = [];
@@ -274,6 +275,57 @@ sub leitura ($fatores) {
   my @contra = grep { $_->{confirma} && !${ $_->{confirma} } } @sig;
   return "$frase. As relações mais fortes: $mais."
     . (@contra ? ' Contrária ao que a literatura espera: ' . join(', ', map { lcfirst $_->{rotulo} } @contra) . '.' : '');
+}
+
+# --- #694: os extremos da rede ------------------------------------------------
+
+our $EXTREMOS_POR_LADO = 4;
+our $EXTREMOS_MIN = 4;
+# Como comparar os grupos em cada fator: a renda pela razão; os percentuais em
+# pontos percentuais (proporções 0–1 × 100; a distorção do INEP já vem em %);
+# o INSE em pontos de INSE.
+our %MEDIDA = (
+  renda_media => ['razao', 1, 'vezes'],
+  inse        => ['diferenca', 1, 'pontos'],
+  distorcao   => ['diferenca', 1, 'p.p.'],
+  map { ($_ => ['diferenca', 100, 'p.p.']) }
+    qw(pct_preta pct_analfabeto_15mais pct_esgoto_inadequado pct_brancos_matricula pct_doc_licenciatura infraestrutura),
+);
+
+sub _media (@v) { @v ? List::Util::sum0(@v) / @v : undef }
+
+# As N escolas de maior e de menor IDEB (desempate pelo INEP) e a comparação
+# dos grupos fator a fator. Sem quadro abaixo de $EXTREMOS_MIN escolas.
+sub extremos ($rows) {
+  my $n = @$rows;
+  return { n_por_lado => 0, maiores => [], menores => [], comparacao => [],
+           motivo => "São $n escolas com IDEB nesta etapa; o quadro precisa de $EXTREMOS_MIN ou mais." }
+    if $n < $EXTREMOS_MIN;
+  my $k = $n >= 2 * $EXTREMOS_POR_LADO ? $EXTREMOS_POR_LADO : int($n / 2);
+  my @ord = sort { $b->{ideb} <=> $a->{ideb} || $a->{co_entidade} <=> $b->{co_entidade} } @$rows;
+  my @menores_ord = sort { $a->{ideb} <=> $b->{ideb} || $a->{co_entidade} <=> $b->{co_entidade} } @$rows;
+  my @maiores = @ord[0 .. $k - 1];
+  my @menores = @menores_ord[0 .. $k - 1];
+  my $linha = sub ($r) {
+    return { co_entidade => "$r->{co_entidade}", escola => $r->{escola}, ideb => 0 + sprintf('%.1f', $r->{ideb}),
+             map { ($_->{id} => (defined $r->{ $_->{id} } ? 0 + sprintf('%.4f', $r->{ $_->{id} }) : undef)) } @FATORES };
+  };
+  my @comp;
+  for my $f (@FATORES) {
+    my @a = grep { defined } map { $_->{ $f->{id} } } @maiores;
+    my @b = grep { defined } map { $_->{ $f->{id} } } @menores;
+    my ($ma, $mb) = (_media(@a), _media(@b));
+    my ($medida, $escala, $unidade) = @{ $MEDIDA{ $f->{id} } };
+    my $valor = !defined $ma || !defined $mb ? undef
+      : $medida eq 'razao' ? ($mb > 0 ? $ma / $mb : undef)
+      : ($ma - $mb) * $escala;
+    push @comp, { id => $f->{id}, grupo => $f->{grupo}, rotulo => $f->{rotulo}, medida => $medida, unidade => $unidade,
+                  media_maiores => (defined $ma ? 0 + sprintf('%.4f', $ma) : undef), n_maiores => scalar @a,
+                  media_menores => (defined $mb ? 0 + sprintf('%.4f', $mb) : undef), n_menores => scalar @b,
+                  valor => (defined $valor ? 0 + sprintf('%.2f', $valor) : undef) };
+  }
+  return { n_por_lado => $k, maiores => [ map { $linha->($_) } @maiores ], menores => [ map { $linha->($_) } @menores ],
+           comparacao => \@comp };
 }
 
 1;

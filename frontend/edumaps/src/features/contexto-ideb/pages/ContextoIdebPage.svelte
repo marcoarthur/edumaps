@@ -12,8 +12,12 @@
   import { getContextoIdeb } from "../api/contextoIdebApi.js";
   import IntervalosFatores from "../components/IntervalosFatores.svelte";
   import MapaRede from "../components/MapaRede.svelte";
+  import QuadroExtremos from "../components/QuadroExtremos.svelte";
+  import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
+  import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
+  import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getTerritorioRede } from "../api/territorioApi.js";
-  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte } from "../utils/contexto.js";
+  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
 
@@ -30,6 +34,21 @@
   let indicador = $state("renda_media");
   let mapa = $state(null);
   let erroMapa = $state("");
+
+  // #694: o CSV dos extremos, com as fontes do IDEB, do Censo Escolar, do INSE e dos setores
+  async function baixarExtremos() {
+    let fontes = null;
+    try {
+      fontes = ((await getFontes()) ?? []).filter((f) => (f.telas ?? []).includes("base_analise") || /setor censitário/i.test(f.nome ?? ""));
+    } catch { fontes = null; }
+    const t = comFontes(tabelaExtremos(dados), fontes);
+    baixarCsv(nomeCsvExtremos(dados), csv(t.cabecalho, t.linhas));
+  }
+
+  function imprimirExtremos() {
+    document.body.classList.add("imprimindo-extremos");
+    window.print();
+  }
 
   async function carregarMapa() {
     if (!codigoIbge) return;
@@ -86,6 +105,9 @@
 </script>
 
 <svelte:head><title>O contexto do IDEB · EduMaps</title></svelte:head>
+
+<!-- #694: "Imprimir o quadro" imprime só o quadro dos extremos -->
+<svelte:window onafterprint={() => document.body.classList.remove("imprimindo-extremos")} />
 
 <div class="max-w-5xl mx-auto px-4 py-6 space-y-5">
   <header>
@@ -207,6 +229,33 @@
       <p class="text-xs text-gray-500">Para guardar o mapa como imagem, use a captura de tela do navegador.</p>
     </section>
 
+    <!-- #694 (épico #689): as escolas nas pontas da rede -->
+    {#if dados.extremos}
+      <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3 quadro-imprimir" data-testid="secao-extremos">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-gray-900">As escolas nas pontas da rede</h3>
+            <p class="text-xs text-gray-600">As escolas de maior e de menor IDEB da rede nesta etapa, lado a lado, com o território, os alunos e a
+              gestão de cada uma. É uma descrição, não uma causa: as escolas também diferem no que a base não mede.</p>
+          </div>
+          {#if dados.extremos.n_por_lado}
+            <div class="flex gap-2 nao-imprimir">
+              <button type="button" class="h-8 px-3 text-xs rounded-md border border-gray-300 bg-white hover:bg-gray-50" onclick={baixarExtremos} data-testid="baixar-extremos">Baixar CSV</button>
+              <button type="button" class="h-8 px-3 text-xs rounded-md border border-gray-300 bg-white hover:bg-gray-50" onclick={imprimirExtremos} data-testid="imprimir-extremos">Imprimir o quadro</button>
+            </div>
+          {/if}
+        </div>
+        {#if dados.extremos.n_por_lado}
+          <p class="text-sm text-gray-900" data-testid="frase-extremos">{fraseExtremos(dados.extremos)}</p>
+          <QuadroExtremos extremos={dados.extremos} grupos={dados.grupos} />
+          <p class="text-xs text-gray-500">"Maiores vs. menores": a renda pela razão entre as médias dos dois grupos; os percentuais pela diferença em
+            pontos percentuais; o INSE pela diferença em pontos. Escola sem o dado fica fora da média daquele fator.</p>
+        {:else}
+          <p class="text-sm text-gray-700" data-testid="sem-extremos">{dados.extremos.motivo}</p>
+        {/if}
+      </section>
+    {/if}
+
     <section class="text-xs text-gray-600 space-y-1" data-testid="metodo">
       <p>
         <strong>Como se lê:</strong> ρ é a correlação de Spearman entre o fator e o IDEB das escolas da rede (de −1 a +1). A barra é o
@@ -222,3 +271,13 @@
     </section>
   {/if}
 </div>
+
+<style>
+  @media print {
+    :global(body.imprimindo-extremos *) { visibility: hidden; }
+    :global(body.imprimindo-extremos .quadro-imprimir),
+    :global(body.imprimindo-extremos .quadro-imprimir *) { visibility: visible; }
+    :global(body.imprimindo-extremos .quadro-imprimir) { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: 0; }
+    :global(body.imprimindo-extremos .nao-imprimir) { display: none; }
+  }
+</style>

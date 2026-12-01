@@ -73,4 +73,25 @@ describe("ContextoIdebPage (#692)", () => {
     abrir("?codigo_ibge=3550308");
     expect(await screen.findByTestId("aviso-recorte")).toHaveTextContent("27.301 setores censitários");
   });
+
+  it("#694: o quadro dos extremos, a frase, o CSV e o imprimir", async () => {
+    abrir("?codigo_ibge=3549904&etapa=anos_finais");
+    expect(await screen.findByTestId("frase-extremos")).toHaveTextContent("2,5 vezes");
+    const q = screen.getByTestId("quadro-extremos");
+    expect(q).toHaveTextContent("As 2 de maior IDEB");
+    expect(q).toHaveTextContent("EMEF Sebastiana");
+    expect(screen.getByTestId("extremo-pct_preta")).toHaveTextContent("−11,0 p.p.");
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    await fireEvent.click(screen.getByTestId("imprimir-extremos"));
+    expect(print).toHaveBeenCalled();
+    expect(document.body.classList.contains("imprimindo-extremos")).toBe(true);
+    window.dispatchEvent(new Event("afterprint"));
+    expect(document.body.classList.contains("imprimindo-extremos")).toBe(false);
+    print.mockRestore();
+  });
+
+  it("#694: rede com poucas escolas, sem quadro", async () => {
+    abrir("?codigo_ibge=1100015");
+    expect(await screen.findByTestId("sem-extremos")).toHaveTextContent("São 3 escolas com IDEB");
+  });
 });

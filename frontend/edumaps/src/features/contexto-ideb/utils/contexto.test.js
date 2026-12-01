@@ -1,6 +1,6 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte } from "./contexto.js";
+import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos } from "./contexto.js";
 import { CONTEXTO_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
@@ -54,5 +54,23 @@ describe("contexto do IDEB (#692)", () => {
     expect(textoClasseEscola("abaixo")).toBe("IDEB abaixo da média da rede");
     expect(textoRecorte({ recorte: "municipio" })).toBe("");
     expect(textoRecorte({ recorte: "setores_das_escolas", n_setores_municipio: 27301, limite_setores: 5000 })).toMatch(/27\.301 setores censitários.*só os setores onde há escola da rede/);
+  });
+
+  it("#694: a comparação dos grupos, os valores, a frase e o CSV", () => {
+    expect(textoComparacao({ medida: "razao", valor: 2.48 })).toBe("2,5 vezes");
+    expect(textoComparacao({ medida: "diferenca", unidade: "p.p.", valor: -11 })).toBe("−11,0 p.p.");
+    expect(textoComparacao({ medida: "diferenca", unidade: "pontos", valor: 0.78 })).toBe("+0,8 pontos");
+    expect(textoComparacao({ valor: null })).toBe("—");
+    expect([valorFator("renda_media", 4106.3), valorFator("pct_preta", 0.035), valorFator("inse", 5.9), valorFator("distorcao", 3.875), valorFator("inse", null)])
+      .toEqual(["R$ 4.106", "3,5%", "5,90", "3,9%", "—"]);
+    expect(fraseExtremos(CONTEXTO_SJC.extremos))
+      .toBe("Entre as 2 escolas de maior e as 2 de menor IDEB da rede: renda média do responsável no setor das escolas de maior IDEB é 2,5 vezes a das de menor; nível socioeconômico (INSE) da escola é 0,8 pontos maior nas de maior IDEB.");
+    expect(fraseExtremos({ n_por_lado: 0, comparacao: [] })).toBe("");
+    const t = tabelaExtremos(CONTEXTO_SJC);
+    expect(t.cabecalho.slice(0, 6)).toEqual(["codigo_ibge", "etapa", "grupo", "co_entidade", "escola", "ideb"]);
+    expect(t.linhas.map((l) => l[2])).toEqual(["maiores", "maiores", "menores", "menores", "media_maiores", "media_menores", "comparacao"]);
+    expect(t.linhas.at(-1)).toContain("2,5 vezes");
+    expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
+    expect(nomeCsvExtremos(CONTEXTO_SJC)).toBe("extremos-ideb-3549904-anos_finais.csv");
   });
 });

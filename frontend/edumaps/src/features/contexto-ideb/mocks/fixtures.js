@@ -22,9 +22,24 @@ export const CONTEXTO_SJC = {
   ],
 };
 
+const ESC = (id, nome, ideb, renda, preta) => ({ co_entidade: id, escola: nome, ideb, renda_media: renda, pct_preta: preta,
+  pct_analfabeto_15mais: 0.02, pct_esgoto_inadequado: 0, inse: 5.5, pct_brancos_matricula: 0.6, distorcao: 2, pct_doc_licenciatura: 1, infraestrutura: 0.8 });
+CONTEXTO_SJC.extremos = {
+  n_por_lado: 2,
+  maiores: [ESC("35000011", "EMEF Sebastiana", 7, 4200, 0.03), ESC("35000012", "EMEF Waldemar", 6.8, 4000, 0.04)],
+  menores: [ESC("35000021", "EMEF Alvaro", 4.4, 1600, 0.15), ESC("35000022", "EMEF Maria", 4.8, 1700, 0.14)],
+  comparacao: [
+    { id: "renda_media", grupo: "territorio", rotulo: "Renda média do responsável no setor", medida: "razao", unidade: "vezes", media_maiores: 4100, media_menores: 1650, n_maiores: 2, n_menores: 2, valor: 2.48 },
+    { id: "pct_preta", grupo: "territorio", rotulo: "% de pessoas pretas no setor", medida: "diferenca", unidade: "p.p.", media_maiores: 0.035, media_menores: 0.145, n_maiores: 2, n_menores: 2, valor: -11 },
+    { id: "inse", grupo: "alunos", rotulo: "Nível socioeconômico (INSE) da escola", medida: "diferenca", unidade: "pontos", media_maiores: 5.9, media_menores: 5.12, n_maiores: 2, n_menores: 2, valor: 0.78 },
+    { id: "infraestrutura", grupo: "gestao", rotulo: "Infraestrutura (parte de 5 itens)", medida: "diferenca", unidade: "p.p.", media_maiores: null, media_menores: null, n_maiores: 0, n_menores: 0, valor: null },
+  ],
+};
+
 export const CONTEXTO_PEQUENA = {
   codigo_ibge: "1100015", etapa: "anos_iniciais", versao: "contexto-v2", n_escolas: 5, min_escolas: 15, rede_pequena: true,
   anos: { ideb: 2023 }, grupos: [], fatores: [], avisos: [],
+  extremos: { n_por_lado: 0, maiores: [], menores: [], comparacao: [], motivo: "São 3 escolas com IDEB nesta etapa; o quadro precisa de 4 ou mais." },
   leitura: "Rede pequena demais para esta leitura: 5 escolas com IDEB nesta etapa (o mínimo é 15).",
 };
 

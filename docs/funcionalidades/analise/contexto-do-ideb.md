@@ -49,6 +49,9 @@ FFLCH-USP, 2025).
   - as escolas da rede marcadas pela média do IDEB da rede;
   - a área de influência de 1 km da escola escolhida.
   - Nas capitais grandes, o mapa mostra só os setores com escola.
+- Sistema pode **pôr lado a lado as escolas nas pontas da rede**: as 4 de
+  maior e as 4 de menor IDEB, com os fatores de cada uma, a comparação dos
+  grupos e a exportação em CSV e para impressão.
 - Sistema pode **mostrar o resumo no perfil da rede** e levar das redes
   marcadas na comparação de redes ao contexto do IDEB delas.
 - Sistema pode **entregar a mesma síntese por API e refazê-la no R**, para a
@@ -56,7 +59,6 @@ FFLCH-USP, 2025).
 
 ## Planejado (épico #689)
 
-- Os extremos da rede: as escolas de maior e de menor IDEB lado a lado.
 - A rede comparada com as outras redes da UF.
 - A base de análise por escola.
 - Os indicadores docentes e de gestão do INEP: regularidade, esforço,
