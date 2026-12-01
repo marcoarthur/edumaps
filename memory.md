@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gh) — #696 (PR #705) e o fechamento do sprint do épico #689
+
+- PR #705 mergeado (merge `f8e87f2`), fecha #696: bloco `contexto` na base de
+  análise (território do setor + raça na matrícula + distorção + infra do
+  contexto; versões `ano_setores`, `ano_distorcao`, `versao_contexto` em
+  texto), CSV `/api/base-analise/contexto-ideb-redes.csv`, CSV da síntese na
+  página, cartão `contexto_ideb_edumaps` em Fontes (versão `contexto-v2` e
+  `@ContextoIdeb::HISTORICO`), `edumapsr::contexto_ideb_de_base` e
+  `inst/scripts/contexto_ideb_replicar.R` (os 9 ρ de SJC batem exatos).
+- Sprint do épico #689 concluído (#690–#696, PRs #699–#705). Nota técnica
+  319 e ciclo `2026-12-01-contexto-do-ideb`. Épico segue aberto pelo backlog
+  #697 e #698.
+- Próximo sugerido: rodada da P2 e da P4 na página do contexto do IDEB.
+
 ## Sessão 2026-12-01 (gg) — #695 (PR #704), a rede entre as redes da UF
 
 - PR #704 mergeado, fecha #695: change `analytics_contexto_ideb_redes`,

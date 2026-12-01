@@ -437,6 +437,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/redes/3549904/contexto-ideb?etapa=anos_finais" | jq -c '.extremos.comparacao[]|select(.id=="renda_media")|.valor'` dá 2.49.
 - [ ] A rede entre as redes da UF (#695, change nova: `deploy_db_dev`, `deploy_backend_dev`, `deploy_minion_dev`; depois a task `refresh_contexto_ideb_redes` sem argumento, para o país, com a #690 materializada):
       `curl -s "$API/api/redes/3549904/contexto-ideb/entre-redes" | jq -c '[.calculado, .n_redes]'` dá [true, ~79].
+- [ ] A base e a metodologia do contexto do IDEB (#696, sem change nova: `deploy_backend_dev`, `deploy_frontend_dev`, `deploy_analytics_dev`):
+      `curl -s "$API/api/fontes" | jq -c '.[]|select(.id=="contexto_ideb_edumaps")|.versao'` dá "contexto-v2"; o bloco "Contexto do IDEB" aparece em `/base-analise`.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC
