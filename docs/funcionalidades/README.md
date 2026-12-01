@@ -50,7 +50,7 @@
 | [Clusters de escolas](analise/clusters.md) | Agrupar escolas por características e geografia. | 🟢 |
 | [Comparação de redes](analise/rede-municipal.md) | Comparar as redes (federal, estadual, municipal, privada) de um município. | 🟢 |
 | [Comparar as redes municipais da UF](analise/comparar-redes-municipais.md) | Sem login: as redes municipais de uma UF lado a lado, com filtro de porte: folha por aluno, Fundeb na folha, magistério abaixo do piso e IDEB da rede, num gráfico e numa tabela, com os avisos e a cobertura da folha. | 🟢 |
-| [O contexto do IDEB da rede](analise/contexto-do-ideb.md) | Sem login: para qualquer rede municipal e etapa, quanto o IDEB das escolas acompanha o território (setor censitário), o perfil dos alunos e a gestão e estrutura, com intervalo, tipo, direção esperada e uma frase de leitura; resumo no perfil da rede. | 🟡 |
+| [O contexto do IDEB da rede](analise/contexto-do-ideb.md) | Sem login: para qualquer rede municipal e etapa, quanto o IDEB das escolas acompanha o território (setor censitário), o perfil dos alunos e a gestão e estrutura, com intervalo, tipo, direção esperada e uma frase de leitura; resumo no perfil da rede. | 🟢 |
 | [Painel financeiro](analise/financeiro.md) | Acompanhar recursos e gastos da educação. | 🟢 |
 | [Folha de pagamento](analise/folha-pagamento.md) | Ler a remuneração e o perfil dos profissionais. | 🟢 |
 | [Assistente do Censo](analise/assistente-censo.md) | Gestor logado pergunta em linguagem natural e recebe a resposta formatada, com números e gráfico, no escopo da sua escola. | 🟢 |

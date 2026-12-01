@@ -1,4 +1,4 @@
-# O contexto do IDEB: a escola no território (`contexto-v1`)
+# O contexto do IDEB: a escola no território e a síntese da rede (`contexto-v2`)
 
 Método da base do épico #689. A versão `contexto-v1` cobre a ligação de cada escola
 ao setor censitário (#690). A síntese de correlações (#691) e as telas
@@ -146,3 +146,39 @@ intervalo podem diferir na segunda casa.
 
 Todas as direções batem com o TGI. A infraestrutura sai nula no índice; o
 TGI olhou item a item, e os itens ficam no CSV (#696).
+
+## 7. A base, os CSVs e a reprodução fora da plataforma (#696)
+
+- **Bloco "Contexto do IDEB" na base de análise** (`/base-analise`, uma UF
+  por vez). Ele traz:
+  - o setor da escola e o motivo de ficar sem setor;
+  - a marca de célula suprimida;
+  - os indicadores do setor (§2);
+  - a % de brancos na matrícula;
+  - a distorção idade-série dos anos iniciais e finais (no ano mais próximo
+    da edição do IDEB);
+  - o índice de infraestrutura do contexto.
+
+  Com os blocos desempenho (IDEB), inse e docencia (`prop_licenciatura`), a
+  base tem todas as colunas da síntese. As versões vão no fim:
+  `ano_setores`, `ano_distorcao` e `versao_contexto`.
+- **A síntese de todas as redes da UF:**
+  `/api/base-analise/contexto-ideb-redes.csv?uf=`, com o dicionário em
+  `/api/base-analise/contexto-ideb-redes-dicionario.csv`. Tem uma linha por
+  rede, etapa e fator (a tabela da #695).
+- **A síntese de uma rede:** o botão "Baixar CSV da síntese" na página
+  traz os fatores e a correlação de cada item de infraestrutura.
+- **Reprodução em R:**
+
+  ```bash
+  cd analysis/edumapsr
+  Rscript inst/scripts/contexto_ideb_replicar.R http://localhost:8080 SP 3549904 anos_finais
+  ```
+
+  O script baixa a base, chama `contexto_ideb_de_base()` e
+  `contexto_ideb_sintese()`, e mostra a síntese. Em São José dos Campos, nos
+  anos finais, os nove ρ batem com os da plataforma. Os limites do intervalo
+  podem diferir na segunda casa, porque o gerador do bootstrap é outro.
+- **Cartão em Fontes e metodologia:** "Contexto do IDEB do EduMaps", com a
+  versão citável e o histórico (`contexto-v1`, `contexto-v2`).
+

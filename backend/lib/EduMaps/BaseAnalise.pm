@@ -6,6 +6,7 @@ use Mojo::JSON ();
 use EduMaps::Fontes;
 use EduMaps::Model::Rank::School ();
 use EduMaps::Porte;
+require EduMaps::Model::ContextoIdeb;
 use EduMaps::Regiao;
 
 # ============================================================================
@@ -202,6 +203,7 @@ my %SEM_REGISTRO = (
   capacidade_gestora     => 'sem gestores no Censo',
 );
 # #467 (RZ-02): na base não há a coluna "Infraestrutura básica" do ranking.
+my $SETOR_VAZIO = 'Vazio: a escola está sem setor (veja motivo_sem_setor) ou o IBGE suprimiu o valor (nunca é zero)';
 my $BASICA_NA_BASE = 'Para água, energia, esgoto e banheiro, use as colunas in_*_inexistente e in_banheiro do bloco Infraestrutura (a soma está na ajuda).';
 sub _indices_colunas {
   no warnings 'once';
@@ -561,6 +563,32 @@ sub _blocos {
         ['populacao_4_5', 'pi.populacao_4_5',
           "Crianças de 4 e 5 anos no município, a idade da pré-escola, contadas no Censo Demográfico (ano em ano_populacao_idade). $TAXA_ATENDIMENTO", 1, 'ibge_populacao_idade'],
       ] },
+    # #696 (épico #689): o contexto do IDEB. O setor censitário da escola e o
+    # território (Censo 2022, analytics.escola_territorio), mais os fatores dos
+    # alunos que a base não tinha: a raça na matrícula, a distorção idade-série
+    # por etapa e o índice de infraestrutura do contexto. Com o INSE (bloco
+    # inse), a licenciatura (docencia) e o IDEB (desempenho), a base refaz a
+    # síntese do contexto do IDEB (edumapsr::contexto_ideb_sintese).
+    { id => 'contexto', label => 'Contexto do IDEB (território do setor e alunos)', fonte => 'ibge_setores',
+      descricao => 'O setor censitário do Censo 2022 onde fica a escola e os indicadores dele (renda, cor, analfabetismo, saneamento), a raça na matrícula, a distorção idade-série e o índice de infraestrutura usados no contexto do IDEB.',
+      colunas => [
+        ['codigo_setor', 'ts.codigo_setor', "Setor censitário do Censo 2022 que contém a coordenada da escola. $SETOR_VAZIO", 0],
+        ['motivo_sem_setor', 'ts.motivo_sem_setor', 'Por que a escola ficou sem setor: sem_coordenada (o Censo Escolar não tem a coordenada) ou fora_do_municipio (a coordenada cai fora dos setores do município da escola). Vazio: a escola tem setor, ou não foi materializada', 0],
+        ['setor_celula_suprimida', "CASE WHEN ts.setor_suprimido THEN 1 WHEN ts.setor_suprimido IS NOT NULL THEN 0 END", 'O setor tem alguma célula suprimida pelo IBGE por sigilo (1 = sim). As variáveis afetadas ficam vazias, nunca zero', 1],
+        ['renda_media_responsavel_setor', 'ts.renda_media', "Rendimento nominal médio mensal do responsável pelo domicílio no setor (R\$). A renda per capita não é publicada por setor no Censo 2022. $SETOR_VAZIO", 1],
+        ['pct_branca_setor', 'ts.pct_branca', "Proporção (0 a 1) de pessoas brancas entre as de cor declarada no setor. $SETOR_VAZIO", 1],
+        ['pct_preta_setor', 'ts.pct_preta', "Proporção (0 a 1) de pessoas pretas entre as de cor declarada no setor. $SETOR_VAZIO", 1],
+        ['pct_parda_setor', 'ts.pct_parda', "Proporção (0 a 1) de pessoas pardas entre as de cor declarada no setor. $SETOR_VAZIO", 1],
+        ['pct_indigena_setor', 'ts.pct_indigena', "Proporção (0 a 1) de pessoas indígenas entre as de cor declarada no setor. $SETOR_VAZIO", 1],
+        ['pct_analfabeto_15mais_setor', 'ts.pct_analfabeto_15mais', "Proporção (0 a 1) de pessoas de 15 anos ou mais que não sabem ler e escrever no setor. $SETOR_VAZIO", 1],
+        ['pct_esgoto_inadequado_setor', 'ts.pct_esgoto_inadequado', "Proporção (0 a 1) de domicílios com esgoto inadequado (fossa rudimentar, vala, rio/lago ou sem esgoto) no setor. $SETOR_VAZIO", 1],
+        ['pct_agua_sem_rede_setor', 'ts.pct_agua_sem_rede', "Proporção (0 a 1) de domicílios sem água da rede geral no setor. $SETOR_VAZIO", 1],
+        ['pct_brancos_matricula', 'mc.qt_mat_bas_branca::float8 / NULLIF(mc.qt_mat_bas_branca + mc.qt_mat_bas_preta + mc.qt_mat_bas_parda + mc.qt_mat_bas_amarela + mc.qt_mat_bas_indigena, 0)',
+          'Proporção (0 a 1) de alunos brancos entre os de cor declarada na matrícula da escola (Censo Escolar). Vazio: nenhum aluno com cor declarada', 1, 'censo'],
+        ['distorcao_ai', 'dz.ai', 'Distorção idade-série dos anos iniciais na escola (%, INEP), no ano mais próximo da edição do IDEB (ano em ano_distorcao). Vazio: a escola não tem a etapa ou não tem o indicador', 1, 'censo'],
+        ['distorcao_af', 'dz.af', 'Distorção idade-série dos anos finais na escola (%, INEP), no ano mais próximo da edição do IDEB (ano em ano_distorcao). Vazio: a escola não tem a etapa ou não tem o indicador', 1, 'censo'],
+        ['infraestrutura_contexto', 'ic.infra', 'Índice de infraestrutura do contexto do IDEB: a parte (0 a 1) de 5 itens que a escola tem (quadra, biblioteca ou sala de leitura, laboratório de informática, laboratório de ciências, internet para os alunos). Vazio: algum item sem resposta', 1, 'censo'],
+      ] },
   ];
 }
 
@@ -585,6 +613,14 @@ sub anos ($class, $dbh) {
   my $ideb = $dbh->selectcol_arrayref('SELECT DISTINCT ano FROM clean.ideb_notas_escolas ORDER BY ano DESC');
   my $pop = eval { EduMaps::Fontes->versao($dbh, 'ibge_populacao')->{ibge_populacao}{periodo} };
   my $pop_idade = eval { EduMaps::Fontes->versao($dbh, 'ibge_populacao_idade')->{ibge_populacao_idade}{periodo} };
+  # #696: os anos da distorção idade-série e o mais próximo de cada edição do IDEB
+  my $dist = eval { $dbh->selectcol_arrayref('SELECT DISTINCT ano FROM clean.inep_distorcao_escola ORDER BY ano') } // [];
+  my %dist_para;
+  for my $ed (@$ideb) {
+    my $melhor;
+    for my $d (@$dist) { $melhor = $d if !defined $melhor || abs($d - $ed) < abs($melhor - $ed) || (abs($d - $ed) == abs($melhor - $ed) && $d > $melhor) }
+    $dist_para{$ed} = 0 + $melhor if defined $melhor;
+  }
   return {
     censo => defined $censo ? 0 + $censo : undef,
     inse  => defined $inse ? 0 + $inse : undef,
@@ -592,6 +628,8 @@ sub anos ($class, $dbh) {
     populacao => $pop,
     populacao_idade => $pop_idade,
     indices => $class->indices_versao,
+    distorcao => (@$dist ? 0 + $dist->[-1] : undef),
+    distorcao_para => \%dist_para,
     %{ $class->anos_siope($dbh) },
   };
 }
@@ -1163,6 +1201,43 @@ sub folha_municipios ($class, $dbh, $uf) {
   return (\@cab, \@linhas, \@num);
 }
 
+# #696 (épico #689): a síntese do contexto do IDEB de todas as redes da UF
+# (analytics.contexto_ideb_redes, #695): uma linha por rede, etapa e fator.
+our @CONTEXTO_REDES_COLUNAS = (
+  ['codigo_ibge', 'Código IBGE do município (a rede municipal)', 0],
+  ['municipio', 'Nome do município', 0],
+  ['uf', 'UF', 0],
+  ['porte_municipio', 'Classe de tamanho da população do IBGE', 0],
+  ['etapa', 'Etapa do IDEB: anos_iniciais ou anos_finais', 0],
+  ['fator', 'O fator comparado com o IDEB das escolas da rede (renda_media, pct_preta, pct_analfabeto_15mais, pct_esgoto_inadequado, inse, pct_brancos_matricula, distorcao, pct_doc_licenciatura, infraestrutura)', 0],
+  ['n_escolas', 'Escolas da rede com IDEB e com o fator', 1],
+  ['rho_spearman', 'Correlação de Spearman entre o fator e o IDEB das escolas da rede (−1 a +1)', 1],
+  ['pearson', 'Correlação de Pearson', 1],
+  ['ic95_inferior', 'Limite inferior do intervalo de 95% do ρ (bootstrap de 1.000 reamostragens das escolas)', 1],
+  ['ic95_superior', 'Limite superior do intervalo de 95% do ρ', 1],
+  ['tipo', 'positiva | negativa | nula (o intervalo cruza o zero) | sem_dado | sem_variacao', 0],
+  ['direcao_esperada', 'Direção que a literatura espera: 1 (sobe com o IDEB) ou -1 (desce)', 1],
+  ['edicao_ideb', 'Edição do IDEB', 1],
+  ['versao_contexto', 'Versão do método do contexto do IDEB', 0],
+  ['calculado_em', 'Quando a síntese da rede foi calculada', 0],
+);
+
+sub contexto_redes ($class, $dbh, $uf) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $uf, $EduMaps::Model::ContextoIdeb::VERSAO);
+    SELECT codigo_ibge, municipio, uf, porte, etapa, fator, n, rho::float8, pearson::float8, ic_inf::float8, ic_sup::float8,
+           tipo, esperado, edicao_ideb, versao, to_char(computado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI')
+      FROM analytics.contexto_ideb_redes
+     WHERE uf = ? AND versao = ?
+     ORDER BY municipio, codigo_ibge, etapa, fator
+    SQL
+  return ([ map { $_->[0] } @CONTEXTO_REDES_COLUNAS ], $rows, [ map { $_->[2] } @CONTEXTO_REDES_COLUNAS ]);
+}
+
+sub contexto_redes_dicionario ($class) {
+  return ([qw(coluna descricao fonte)],
+    [ map { [ $_->[0], $_->[1], 'Contexto do IDEB do EduMaps' ] } @CONTEXTO_REDES_COLUNAS ]);
+}
+
 sub folha_municipios_dicionario ($class) {
   return ([qw(coluna descricao fonte)],
     [ map { [ $_->[0], $_->[1], 'Folha de pagamento da educação (SIOPE) (FNDE)' ] } @FOLHA_MUNICIPIO_COLUNAS ]);
@@ -1269,6 +1344,11 @@ sub colunas ($class, $blocos, $anos, $ano_ideb, $ano_siope = undef) {
     'Ano do Censo Demográfico da população por idade (populacao_0_3 e populacao_4_5), anterior ao das matrículas', 'ibge_populacao_idade'] if $quer{porte};
   push @versao, ['versao_indice', $anos->{indices}, 'Versão da fórmula dos índices do EduMaps (o histórico está em Fontes e metodologia)', 'indices_edumaps'] if $quer{indices};
   push @versao, ['ano_siope', $ano_siope, 'Ano (exercício) da folha do SIOPE', 'siope'] if $quer{remuneracao};
+  if ($quer{contexto}) {   # #696
+    push @versao, ['ano_setores', 2022, 'Ano do Censo Demográfico dos setores censitários', 'ibge_setores'];
+    push @versao, ['ano_distorcao', $anos->{distorcao_para}{ $ano_ideb // '' } // $anos->{distorcao}, 'Ano da distorção idade-série (o mais próximo da edição do IDEB)', 'censo'];
+    push @versao, ['versao_contexto', $EduMaps::Model::ContextoIdeb::VERSAO, 'Versão do método do contexto do IDEB (o histórico está em Fontes e metodologia)', 'contexto_ideb_edumaps'];
+  }
   return (\@b, \@versao);
 }
 
@@ -1334,6 +1414,17 @@ sub linhas ($class, $dbh, $recorte, $blocos, $ano_ideb = undef, $ano_siope = und
             . ' ON mi.cod6 = left(e.co_municipio::text, 6)';
     push @jb, undef, undef, $ano_siope // -1;
   }
+  if ($tem{contexto}) {   # #696
+    my $ano_dist = $anos->{distorcao_para}{ $ano_ideb // '' } // $anos->{distorcao} // -1;
+    $joins .= ' LEFT JOIN analytics.escola_territorio ts ON ts.co_entidade = e.co_entidade AND ts.nu_ano_censo = e.nu_ano_censo'
+            . ' LEFT JOIN clean.censo_matriculas mc ON mc.co_entidade = e.co_entidade AND mc.nu_ano_censo = e.nu_ano_censo'
+            . " LEFT JOIN (SELECT cod_inep, max(distorcao) FILTER (WHERE etapa = 'ai')::float8 AS ai, max(distorcao) FILTER (WHERE etapa = 'af')::float8 AS af"
+            . ' FROM clean.inep_distorcao_escola WHERE ano = ? GROUP BY cod_inep) dz ON dz.cod_inep = e.co_entidade'
+            . ' LEFT JOIN LATERAL (SELECT avg(valor)::float8 AS infra FROM analytics.escola_indicadores_meta'
+            . " WHERE cod_inep = e.co_entidade AND codigo IN ('infra_quadra','infra_biblioteca','infra_lab_informatica','infra_lab_ciencias','infra_internet_alunos')"
+            . ' HAVING count(*) = 5) ic ON true';
+    push @jb, $ano_dist;
+  }
   if ($tem{porte}) {
     $joins .= ' LEFT JOIN clean.populacao_municipal pm ON pm.codigo_ibge = e.co_municipio::text'
             . ' LEFT JOIN clean.populacao_idade pi ON pi.codigo_ibge = e.co_municipio::text'
@@ -1350,7 +1441,7 @@ sub linhas ($class, $dbh, $recorte, $blocos, $ano_ideb = undef, $ano_siope = und
     my $r = $_;
     [ (map { $num[$_] && defined $r->[$_] ? 0 + $r->[$_] : $r->[$_] } 0 .. $#$r), @v ]
   } @$rows;
-  return (\@cab, \@out, [ @num, map { $_->[0] eq 'versao_indice' ? 0 : 1 } @$versao ]);
+  return (\@cab, \@out, [ @num, map { $_->[0] =~ /^versao_/ ? 0 : 1 } @$versao ]);   # #696: versao_contexto também é texto
 }
 
 # Nome da fonte no dicionário: "nome (órgão)"; base própria sem o órgão
@@ -1364,7 +1455,8 @@ sub dicionario ($class, $dbh, $blocos, $ano_ideb = undef, $ano_siope = undef) {
   my %fonte = map { $_->{id} => $_ } @EduMaps::Fontes::CATALOGO;
   my %ano = (censo => $anos->{censo}, ideb => $ano_ideb, inse => $anos->{inse}, ibge_populacao => $anos->{populacao},
              ibge_populacao_idade => $anos->{populacao_idade},
-             indices_edumaps => $anos->{censo}, siope => $ano_siope);
+             indices_edumaps => $anos->{censo}, siope => $ano_siope,
+             ibge_setores => 2022, contexto_ideb_edumaps => $EduMaps::Model::ContextoIdeb::VERSAO);   # #696
   my @linhas;
   for my $b (@$bl) {
     for my $c (@{ $b->{colunas} }) {

@@ -21,6 +21,11 @@ use EduMaps::Porte;
 # * Associação não é causa; a correlação é entre escolas, não entre alunos.
 
 our $VERSAO     = 'contexto-v2';
+# #696: o histórico da versão citável (o mais recente primeiro), em Fontes.
+our @HISTORICO = (
+  { versao => 'contexto-v2', data => '2026-12-01', mudou => 'A síntese de correlações por rede e etapa (Spearman, intervalo de 95% por bootstrap, tipo e direção esperada), os extremos e a comparação entre as redes da UF (#691, #694, #695).' },
+  { versao => 'contexto-v1', data => '2026-12-01', mudou => 'A escola no setor censitário do Censo 2022, com os indicadores do setor e a supressão por variável (#690).' },
+);
 our $MIN_ESCOLAS = 15;
 our $REPS       = 1000;
 our %ETAPA      = (anos_iniciais => ['fundamental_i', 'ai'], anos_finais => ['fundamental_ii', 'af']);

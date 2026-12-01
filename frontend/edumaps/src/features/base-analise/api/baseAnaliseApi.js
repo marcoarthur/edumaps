@@ -38,3 +38,10 @@ export function folhaMunicipiosUrl(uf) {
 }
 
 export const FOLHA_MUNICIPIOS_DICIONARIO_URL = "/api/base-analise/folha-municipios-dicionario.csv";
+
+// #696 (épico #689): a síntese do contexto do IDEB de todas as redes da UF.
+export function contextoRedesUrl(uf) {
+  return `/api/base-analise/contexto-ideb-redes.csv?uf=${encodeURIComponent(uf)}`;
+}
+
+export const CONTEXTO_REDES_DICIONARIO_URL = "/api/base-analise/contexto-ideb-redes-dicionario.csv";

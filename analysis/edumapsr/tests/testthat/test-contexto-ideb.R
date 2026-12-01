@@ -29,3 +29,15 @@ test_that("o bootstrap se repete com a mesma semente", {
   dados <- data.frame(ideb = stats::rnorm(30), renda_media = stats::rnorm(30))
   expect_equal(contexto_ideb_sintese(dados, seed = 7), contexto_ideb_sintese(dados, seed = 7))
 })
+
+test_that("#696: a base de análise vira as colunas da síntese (só a rede municipal com IDEB)", {
+  base <- utils::read.csv2(testthat::test_path("fixtures", "base-analise-contexto.csv"), stringsAsFactors = FALSE)
+  d <- contexto_ideb_de_base(base, "3549904", "anos_iniciais")
+  expect_equal(nrow(d), 3)
+  expect_equal(d$ideb, c(5.1, 5.2, 5.3))
+  expect_equal(d$renda_media, c(1100, 1200, 1300))
+  expect_equal(d$distorcao, c(3, 2, 1))
+  expect_equal(d$pct_doc_licenciatura, c(1, 1, 1))
+  expect_setequal(setdiff(names(d), "ideb"), names(contexto_ideb_esperado()))
+  expect_equal(nrow(contexto_ideb_de_base(base, "3549904", "anos_finais")), 0)
+})

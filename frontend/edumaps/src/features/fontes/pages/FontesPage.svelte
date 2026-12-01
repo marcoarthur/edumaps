@@ -24,6 +24,7 @@
     folha: "folha de pagamento",
     painel_escola: "painel da escola",
     base_analise: "base para análise",
+    contexto_ideb: "contexto do IDEB da rede",   // #696
   };
 
   const tamanho = (b) =>

@@ -1,0 +1,6 @@
+inep;codigo_ibge;rede;ideb_ai;ideb_af;inse_media;prop_licenciatura;renda_media_responsavel_setor;pct_preta_setor;pct_analfabeto_15mais_setor;pct_esgoto_inadequado_setor;pct_brancos_matricula;distorcao_ai;distorcao_af;infraestrutura_contexto
+60069601;3549904;Municipal;5,1;;5,1;1;1100;0,48;0,05;0;0,4;3;;0,8
+60069602;3549904;Municipal;5,2;;5,2;1;1200;0,46;0,05;0;0,45;2;;0,8
+60069603;3549904;Municipal;5,3;;5,3;1;1300;0,44;0,04;0;0,5;1;;0,8
+60069604;3549904;Privada;9,0;;;;9000;0,01;0;0;0,9;0;;1
+60069605;3549904;Municipal;;;;1;1500;0,4;0,03;0;0,6;;;0,8

@@ -19,7 +19,7 @@
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getTerritorioRede } from "../api/territorioApi.js";
-  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao } from "../utils/contexto.js";
+  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
 
@@ -38,13 +38,19 @@
   let erroMapa = $state("");
 
   // #694: o CSV dos extremos, com as fontes do IDEB, do Censo Escolar, do INSE e dos setores
+  async function fontesTela() {
+    try { return fontesContexto(await getFontes()); } catch { return null; }
+  }
+
   async function baixarExtremos() {
-    let fontes = null;
-    try {
-      fontes = ((await getFontes()) ?? []).filter((f) => (f.telas ?? []).includes("base_analise") || /setor censitário/i.test(f.nome ?? ""));
-    } catch { fontes = null; }
-    const t = comFontes(tabelaExtremos(dados), fontes);
+    const t = comFontes(tabelaExtremos(dados), await fontesTela());
     baixarCsv(nomeCsvExtremos(dados), csv(t.cabecalho, t.linhas));
+  }
+
+  // #696: o CSV da síntese da rede
+  async function baixarSintese() {
+    const t = comFontes(tabelaSintese(dados), await fontesTela());
+    baixarCsv(nomeCsvSintese(dados), csv(t.cabecalho, t.linhas));
   }
 
   // #695: a rede entre as redes da UF
@@ -177,6 +183,9 @@
       <ul class="text-xs text-gray-600 list-disc pl-5" data-testid="avisos">
         {#each dados.avisos ?? [] as a (a)}<li>{a}</li>{/each}
       </ul>
+      {#if !dados.rede_pequena}
+        <button type="button" class="h-8 px-3 text-xs rounded-md border border-gray-300 bg-white hover:bg-gray-50" onclick={baixarSintese} data-testid="baixar-sintese">Baixar CSV da síntese</button>
+      {/if}
     </section>
 
     {#if !dados.rede_pequena}

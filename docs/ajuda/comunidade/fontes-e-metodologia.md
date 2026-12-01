@@ -46,6 +46,12 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
 6. **Para citar o IVET** (vulnerabilidade de acesso, no painel da escola): o
    cartão **IVET do EduMaps** diz a versão da fórmula (ex.: `ivet-v1.8`) e o
    histórico. A mesma versão aparece no painel, ao lado da data da medição.
+7. **Para citar o contexto do IDEB:** o cartão **Contexto do IDEB do
+   EduMaps** diz a versão do método do
+   [contexto do IDEB](contexto-do-ideb.md) (ex.: `contexto-v2`) e o
+   histórico. Ele cita o trabalho de origem, o TGI de Iago Epifânio
+   (FFLCH-USP, 2025), e traz o link para o método, onde está o script que
+   refaz a conta no R.
 
 ## Entendendo os números
 - **"Carga não registrada"**: a base foi carregada antes de o registro de
@@ -63,7 +69,8 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
   versão da fórmula e a data do **último cálculo**. Notas de versões
   diferentes não são comparáveis; o histórico diz o que mudou em cada uma.
   O mesmo vale para o **IVET do EduMaps**: no lugar da carga, a data do
-  último cálculo do painel.
+  último cálculo do painel. E para o **Contexto do IDEB do EduMaps**: no lugar
+  da carga, a data do último cálculo da comparação entre as redes.
 
 ## Limitações conhecidas
 - A página lista as bases das análises públicas. As do painel do gestor

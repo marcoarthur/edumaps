@@ -1,14 +1,14 @@
 ---
 titulo: O contexto do IDEB da rede
 modulo: analise
-status: parcial
+status: ativo
 audiencia: [gestor, pesquisador, controle, comunidade]
 relacionadas: [rede-municipal, comparar-redes-municipais, base-de-analise]
 ---
 
 # O contexto do IDEB da rede
 
-> Módulo: `analise` · Status: 🟡 parcial · Público: secretaria municipal, pesquisador, órgãos de controle, comunidade
+> Módulo: `analise` · Status: 🟢 ativo · Público: secretaria municipal, pesquisador, órgãos de controle, comunidade
 
 ## O que é
 
@@ -60,14 +60,16 @@ FFLCH-USP, 2025).
   - as redes que fogem do padrão.
 - Sistema pode **mostrar o resumo no perfil da rede** e levar das redes
   marcadas na comparação de redes ao contexto do IDEB delas.
-- Sistema pode **entregar a mesma síntese por API e refazê-la no R**, para a
-  pesquisa reproduzir a conta.
+- Sistema pode **entregar a mesma síntese por API, em CSV (da rede e de
+  todas as redes da UF) e na base de análise por escola**, e refazê-la no R
+  com o script do pacote. É a conta que a pesquisa reproduz, com versão
+  citável em Fontes e metodologia.
 
-## Planejado (épico #689)
+## Planejado (épico #689, backlog)
 
-- A base de análise por escola.
 - Os indicadores docentes e de gestão do INEP: regularidade, esforço,
-  complexidade, alunos por turma e horas-aula.
+  complexidade, alunos por turma e horas-aula (#698).
+- Onde a escola foge do esperado pelo contexto (#697).
 
 ## Limites
 

@@ -226,3 +226,29 @@ export function textoPosicao(f) {
   if (!f?.rede) return "a rede não entra neste fator (menos de 15 escolas com o dado)";
   return `ρ ${textoRho(f.rede.rho)}: maior que o de ${pct0(f.rede.percentil)} das redes`;
 }
+
+// --- #696: o CSV da síntese da rede -----------------------------------------
+
+/** A síntese da rede para o CSV: uma linha por fator, mais uma por item de infraestrutura. */
+export function tabelaSintese(dados) {
+  const cabecalho = ["codigo_ibge", "etapa", "grupo", "fator", "rotulo", "n_escolas", "rho_spearman", "pearson", "ic95_inferior", "ic95_superior",
+    "tipo", "forca", "direcao_esperada", "confirma_literatura", "ano_dado", "versao_contexto"];
+  const linhas = (dados?.fatores ?? []).map((f) => [dados.codigo_ibge, dados.etapa, f.grupo, f.id, f.rotulo, f.n ?? null, f.rho ?? null,
+    f.pearson ?? null, f.ic95?.[0] ?? null, f.ic95?.[1] ?? null, f.tipo, f.forca ?? "", f.esperado ?? null,
+    f.confirma == null ? "" : f.confirma ? "sim" : "não", f.ano ?? null, dados.versao]);
+  for (const i of dados?.itens_infraestrutura ?? []) {
+    linhas.push([dados.codigo_ibge, dados.etapa, "gestao", `item:${i.id}`, `Item de infraestrutura: ${i.id}`, i.n ?? null, i.rho ?? null,
+      null, null, null, i.rho == null ? "sem_dado" : "", "", 1, "", dados.anos?.censo_escolar ?? null, dados.versao]);
+  }
+  return { cabecalho, linhas };
+}
+
+/** O nome do arquivo do CSV da síntese. */
+export function nomeCsvSintese(dados) {
+  return `contexto-ideb-${dados?.codigo_ibge ?? "rede"}-${dados?.etapa ?? ""}.csv`;
+}
+
+/** As fontes da tela do contexto do IDEB. */
+export function fontesContexto(fontes) {
+  return (fontes ?? []).filter((f) => (f.telas ?? []).includes("contexto_ideb") || (f.telas ?? []).includes("base_analise"));
+}

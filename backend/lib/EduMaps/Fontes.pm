@@ -131,7 +131,7 @@ our @CATALOGO = (
     metodologia => 'https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html',
     tabelas   => [qw(clean.censo2022_setor clean.malha_setor_censitario)],
     periodo   => ['2022', '2022'],
-    telas     => [qw(mercado)],
+    telas     => [qw(mercado contexto_ideb base_analise)],   # #696
   },
   # #462 (RX-01): os seis índices calculados pelo EduMaps a partir do Censo.
   # Não é base de terceiros: a versão e o histórico vêm do registro em
@@ -174,12 +174,42 @@ our @CATALOGO = (
     telas     => [qw(painel_escola)],
     versao_de => 'ivet',
   },
+  # #696 (épico #689): o contexto do IDEB, método próprio a partir do TGI de
+  # Iago Epifânio (FFLCH-USP, 2025). A versão e o histórico vêm de
+  # EduMaps::Model::ContextoIdeb; a "carga" é o último cálculo entre as redes.
+  {
+    id        => 'contexto_ideb_edumaps',
+    nome      => 'Contexto do IDEB do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'O quanto o IDEB das escolas de uma rede municipal acompanha o território (o setor censitário de cada escola), '
+      . 'o perfil dos alunos e a gestão e a estrutura, medido dentro da rede (Spearman, com intervalo de 95% por bootstrap). '
+      . 'Generaliza para qualquer rede o trabalho de Iago Epifânio, "Mapeamento multidimensional das condições territoriais, '
+      . 'institucionais e socioeconômicas das notas do IDEB da rede municipal de São José dos Campos – SP" (TGI, FFLCH-USP, 2025). '
+      . 'Associação não é causa. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/contexto-do-ideb.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/contexto-do-ideb.md',
+    tabelas   => [],
+    periodo_sql => 'SELECT min(edicao_ideb)::text, max(edicao_ideb)::text FROM analytics.contexto_ideb_redes',
+    carga_sql => q{SELECT to_char(max(computado_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM analytics.contexto_ideb_redes},
+    telas     => [qw(contexto_ideb base_analise)],
+    versao_de => 'contexto',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   return $class->ivet_versao if ($de // '') eq 'ivet';
+  return $class->contexto_versao if ($de // '') eq 'contexto';   # #696
   return $class->indices_versao;
+}
+
+# Versão e histórico do contexto do IDEB (#696).
+sub contexto_versao ($class) {
+  require EduMaps::Model::ContextoIdeb;
+  no warnings 'once';
+  my @hist = @EduMaps::Model::ContextoIdeb::HISTORICO;
+  return { versao => $EduMaps::Model::ContextoIdeb::VERSAO, data => $hist[0]{data}, historico => [ map { +{ %$_ } } @hist ] };
 }
 
 # Versão e histórico do IVET (#489).

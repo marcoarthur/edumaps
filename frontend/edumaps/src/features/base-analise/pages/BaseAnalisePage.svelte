@@ -13,7 +13,7 @@
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
   import { urlPisoPagina } from "@/features/schools/api/pisoApi.js";   // #601
   import { textoAnoFolha, textoSalarioRede, textoPisoRede, textoQuebraAno } from "@/features/fontes/utils.js";
-  import { getBaseAnalise, baseCsvUrl, dicionarioUrl, folhaMunicipiosUrl, FOLHA_MUNICIPIOS_DICIONARIO_URL } from "../api/baseAnaliseApi.js";
+  import { getBaseAnalise, baseCsvUrl, dicionarioUrl, folhaMunicipiosUrl, FOLHA_MUNICIPIOS_DICIONARIO_URL, contextoRedesUrl, CONTEXTO_REDES_DICIONARIO_URL } from "../api/baseAnaliseApi.js";
 
   const inicial = new URLSearchParams(window.location.search);
 
@@ -377,6 +377,15 @@
         <a href={dicionarioUrl(filtros)} download data-testid="baixar-dicionario"
           class="px-3 py-1.5 text-sm rounded-md border border-blue-700 text-blue-700 hover:bg-blue-50">Baixar dicionário das colunas</a>
       </div>
+      {#if uf}
+        <!-- #696 (épico #689): a síntese do contexto do IDEB de todas as redes da UF -->
+        <p class="text-xs text-gray-700" data-testid="contexto-redes">
+          <a href={contextoRedesUrl(uf)} class="text-blue-700 hover:underline">Baixar a síntese do contexto do IDEB das redes de {uf} (CSV)</a>:
+          uma linha por rede municipal, etapa e fator, com o quanto o IDEB das escolas acompanha o território, os alunos e a gestão
+          (ρ de Spearman, intervalo de 95% e tipo). Use com o bloco "Contexto do IDEB" para comparar cidades.
+          <a href={CONTEXTO_REDES_DICIONARIO_URL} class="text-blue-700 hover:underline">Dicionário</a>.
+        </p>
+      {/if}
       <p class="text-xs text-gray-500">
         <span data-testid="aviso-link">O link desta página traz sempre a carga mais recente. Para citar, guarde o arquivo: os anos estão no nome e nas últimas colunas.</span>
         Os indicadores são os publicados pelo INEP e pelo IBGE, sem correção. Veja <a href="/fontes" class="text-blue-700 hover:underline">Fontes e metodologia</a>.

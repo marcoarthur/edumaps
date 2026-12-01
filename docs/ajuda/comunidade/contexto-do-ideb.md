@@ -115,6 +115,19 @@ Também dá para comparar só com as do mesmo porte (classe de população).
 - **A comparação é calculada de tempos em tempos** para cada UF, e a data
   aparece na tela. A UF ainda não calculada tem um aviso.
 
+## Baixar os dados
+
+- **Baixar CSV da síntese** (no topo da página): os fatores da rede, com o
+  coeficiente, o intervalo, o tipo e o ano, mais cada item de
+  infraestrutura.
+- **Na [base de análise](base-de-analise.md):**
+  - o bloco **Contexto do IDEB** traz o setor de cada escola e o território,
+    a raça na matrícula, a distorção e o índice de infraestrutura;
+  - o arquivo **Síntese do contexto do IDEB das redes** traz uma linha por
+    rede, etapa e fator, para comparar cidades.
+- **Para refazer a conta em R:** use o script do pacote `edumapsr`, descrito
+  em Fontes e metodologia.
+
 ## Como ler sem errar
 
 - **Associação não é causa.** O IDEB e um fator podem andar juntos por
