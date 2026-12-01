@@ -63,6 +63,33 @@ o município fica **nulo** (`origem_municipio = nao_resolvido`), nunca o de um
 vizinho. Os estornos entram negativos e recarregar um mês o substitui inteiro.
 O arquivo não traz o INEP da escola: a ligação UEx → escola é a #714.
 
+### FNDE — PDDE Info: o PDDE por escola, com o INEP, e a prestação de contas (#724)
+
+| Campo | Valor |
+|---|---|
+| **URL** | https://www.fnde.gov.br/pddeinfo/ ("Consulta por Escola" e "Situação de Prestação de Contas") |
+| **Mantenedor** | FNDE |
+| **Licença** | **não declarada** (consulta pública, sem login; o rodapé não traz licença). Dado de repasse a pessoa jurídica, público pela LAI |
+| **Formato** | consulta em HTML por escola, mais **relatório Excel (.xlsx) por GET**: `escola/excelall` (por ano × rede × UF × município, ou `*` para todos os municípios da UF) e `situacaoprestacaoconta/excel` (por ano × programa × UF, `tpRelatorio=1` por escola) |
+| **Granularidade** | **escola (INEP)**, com a UEx (nome e **CNPJ**), a EEx, os valores por destinação e parcela (devido, ajuste, pago; custeio e capital; data do pagamento) e a **situação da prestação de contas** da UEx e da EEx (adimplente, inadimplente, pendência, suspensão) |
+| **Cobertura** | 1997 em diante (filtro de ano), nacional, redes estadual, municipal e particular |
+| **Acesso** | sem login e sem CAPTCHA nas páginas lidas; `robots.txt` não bloqueia `/pddeinfo`; relatórios grandes demoram (AC municipal ~50 s; SP municipal passou de 3 min) — baixar por UF e rede, e por município nas UFs grandes, com pausa entre pedidos |
+| **LGPD** | a página da escola mostra **contas bancárias e saldos da UEx** e as datas de mandato do dirigente: **não guardar** conta, agência nem saldo bancário; guardar só INEP, CNPJ da UEx, valores do repasse e a situação da prestação de contas |
+
+**Verificação (2026-12-01):**
+- `pddeinfo/index.php/pddeinfo/escola/consultar?ano=2024&co_escola=35000024&...` → **200**. A página traz o INEP, a UEx ("ASSOCIACAO DE PAIS E MESTRES DA EEPSG BRIG G PEIXOTO"), o CNPJ dela e "Há pendência de prestação de contas".
+- `escola/excelall?ano=2024&...&SG_UF=AC&CO_MUNICIPIO_FNDE=*` → **200 xlsx** (HEAD, 571 KB). Sem município → **400**.
+- `situacaoprestacaoconta/excel?...&sg_uf=AC&tpRelatorio=1` → **200 xlsx** (HEAD, 120 KB).
+- Fora: a API do dados.gov.br pede token (**401**); o PDDE Interativo exige login (**403**); o SiGPC não tem consulta pública utilizável; o Censo Escolar não tem o CNPJ da UEx (só `NU_CNPJ_ESCOLA_PRIVADA` e `NU_CNPJ_MANTENEDORA`).
+- As colunas do xlsx **não foram conferidas**: nenhum arquivo foi baixado, porque os downloads esperam a permissão do developer.
+
+**Relevância para o EduMaps:** é a **fonte oficial da ligação UEx → escola**. O exemplo acima mostra por que ela importa: a UEx "APM DA EEPSG BRIG G PEIXOTO" e a escola "GAVIAO PEIXOTO BRIGADEIRO" no Censo dificilmente casam pelo nome (`uex-escola-v1`). É também a fonte da **adimplência** (D3 do épico #712), que a #717 usa.
+
+**Recomendação de carga (#724):**
+1. **Ligação:** `escola/excelall` por ano × UF × rede (estadual e municipal), e por município nas UFs grandes. A tabela INEP ↔ CNPJ da UEx entra na ligação como `origem = fnde`, com confiança máxima, **acima** da ligação pelo nome e **abaixo** da confirmação do gestor. O nome fica só para as UEx que o FNDE não cobre.
+2. **Adimplência:** `situacaoprestacaoconta/excel` (`tpRelatorio=1`) por ano × programa (02 = PDDE básico; também 0A e 0B) × UF, mais o relatório de suspensão para o tipo da suspensão.
+3. **Antes de carregar:** a permissão do developer para os downloads (são algumas centenas de planilhas por ano), a conferência das colunas numa planilha pequena (AC) e um job com ritmo, cache e retomada, como o da CGU.
+
 **Indicador derivado possível:**
 - `iv_recurso_federal_educ_pc` = transferências educacionais do ano ÷ matrícula da educação básica no município, por ação;
 - `iv_pct_educacao_orcamento` = (FUNDEB + transferências educacionais) ÷ receita total do município;
