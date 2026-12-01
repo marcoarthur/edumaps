@@ -234,7 +234,29 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - As redes de MT a fiscalizar com as quatro leituras (2026-12-01,
   **adotaria em piloto**): QG-23 (as leituras lado a lado; o núcleo do
   resumo usa duas de quatro) → #687, entregue (#688).
+- O quadro de MT nos anos finais (2026-12-01, **adotaria em piloto**):
+  QG-24 (o IDEB sem separar aprendizado e aprovação) e QG-25 (as edições
+  anteriores com escolas diferentes, detalhe), aguardando aprovação.
 ## Entradas
+
+### 2026-12-01 — O quadro de MT nos anos finais (21ª rodada)
+
+**Material:** o quadro de MT nos anos finais depois do #687; as notas do
+SAEB e a aprovação das escolas, na base.
+Consolidação em [`avaliacoes/2026-12-01-p5-anos-finais-mt.md`](avaliacoes/2026-12-01-p5-anos-finais-mt.md).
+
+**O que tentou:** repetir nos anos finais o roteiro dos anos iniciais e
+entender o IDEB 2,2 de Canarana.
+
+**O que funciona para ele:** a tabela das leituras e o "sem leitura".
+
+**Barreiras:**
+- QG-24 (atrapalha): o IDEB não separa o aprendizado (SAEB) da aprovação
+  (fluxo); em Canarana, a aprovação é alta e a nota do SAEB é muito baixa.
+- QG-25 (detalhe): a edição de 2019 de Canarana vem de outra escola, e a
+  linha não diz.
+
+**Veredito:** **adotaria em piloto** (mantido; orientando produto).
 
 ### 2026-12-01 — As redes de MT a fiscalizar com as quatro leituras (20ª rodada)
 
