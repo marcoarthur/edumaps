@@ -21,8 +21,10 @@ import { chatHandlers } from "@/features/chat/mocks/chatHandlers.js";
 import { fontesHandlers } from "@/features/fontes/mocks/handlers.js";
 import { rankingRecorteHandlers } from "@/features/ranking-recorte/mocks/handlers.js";
 import { baseAnaliseHandlers } from "@/features/base-analise/mocks/handlers.js";
+import { contextoIdebHandlers } from "@/features/contexto-ideb/mocks/handlers.js";
 
 export const handlers = [
+  ...contextoIdebHandlers,
   ...schoolsHandlers,
   ...networkCompareHandlers,
   ...clusterGeotagHandlers,

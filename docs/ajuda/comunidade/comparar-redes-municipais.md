@@ -4,7 +4,7 @@ publico: [comunidade]
 modulo: comunidade
 nivel: intermediario
 status: ativo
-relacionadas: [comparar-redes, rankings, fontes-e-metodologia]
+relacionadas: [comparar-redes, rankings, fontes-e-metodologia, contexto-do-ideb]
 funcionalidade: ../../funcionalidades/analise/comparar-redes-municipais.md
 ultima_revisao: 2026-11-29
 ---
@@ -96,6 +96,9 @@ redes parecidas.
    comparáveis, com 2 ou mais; o resumo do topo conta as marcadas
    persistentes. 2021 foi o ano da pandemia, com participação e aprovação
    atípicas. É uma leitura de persistência: a seleção não muda.
+   Cada rede marcada tem o link **"O que pesa no IDEB desta rede"**, que
+   abre o [contexto do IDEB](contexto-do-ideb.md) dela: o quanto o IDEB das
+   escolas da rede acompanha o território, os alunos e a gestão.
    Cada rede do quadro diz se seria
    marcada **também com a folha declarada** ou **só com a estimada** (e com
    quantos meses estimados), e se a estimativa é **frágil**. No gráfico elas

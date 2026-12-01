@@ -27,6 +27,7 @@
   import { networkCompareUrl } from "../utils/transformNetworkData.js";
   import InfoHint from "@/shared/ui/components/InfoHint.svelte";
   import { ApiError } from "@/shared/api/client.js";
+  import { CartaoContextoIdeb } from "@/features/contexto-ideb";
   import { getCityFinanceAnos } from "@/features/schools/api/schoolApi.js";   // #614
   import { urlPainelRede } from "@/features/schools/utils/redeFolha.js";
 
@@ -93,6 +94,9 @@
       ← Voltar
     </button>
   </header>
+
+  <!-- #692 (épico #689): o que pesa no IDEB da rede -->
+  {#if ibge}<CartaoContextoIdeb codigoIbge={ibge} />{/if}
 
   {#if anosFolha.length > 0}
     <!-- #614: a porta do painel financeiro da rede municipal -->

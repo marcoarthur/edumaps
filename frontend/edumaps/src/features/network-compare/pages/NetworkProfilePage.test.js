@@ -24,6 +24,12 @@ describe("NetworkProfilePage", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("#692: o cartão do contexto do IDEB da rede", async () => {
+    renderWithQuery("?codigo_ibge=3551702");
+    const c = await screen.findByTestId("cartao-contexto-ideb");
+    expect(c.getAttribute("href")).toBe("/municipio/contexto-ideb?codigo_ibge=3551702");
+  });
+
   it("aceita o parâmetro antigo ?ibge= dos links já compartilhados (#431)", async () => {
     renderWithQuery("?ibge=3551702");
     await screen.findByText(/Sertãozinho/);
