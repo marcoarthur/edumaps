@@ -5,7 +5,7 @@
   // com a linha do zero. O intervalo que cruza o zero ("nula") tem o ponto
   // vazado; o tipo vem sempre escrito ao lado (nunca só pela cor). Os fatores
   // sem coeficiente ("dado a carregar", "sem dado") ficam em cinza, sem barra.
-  import { escalaIntervalo, temIntervalo, textoRho, textoIc, rotuloTipo, temParcial, textoParcial } from "../utils/contexto.js";
+  import { escalaIntervalo, temIntervalo, textoRho, textoIc, rotuloTipo, temParcial, textoParcial, TEXTO_NO_LIMITE } from "../utils/contexto.js";
 
   /** @type {{ fatores: Array<object> }} */
   let { fatores = [] } = $props();
@@ -23,7 +23,7 @@
       <div class="text-sm">
         <span class={temIntervalo(f) ? "text-gray-900" : ""}>{f.rotulo}</span>
         <span class="block text-xs {temIntervalo(f) ? 'text-gray-600' : ''}" data-testid="tipo-{f.id}">
-          {rotuloTipo(f)}{temIntervalo(f) ? ` · ρ ${textoRho(f.rho)}` : ""}
+          {rotuloTipo(f)}{temIntervalo(f) ? ` · ρ ${textoRho(f.rho)}` : ""}{#if f.no_limite}<span title={TEXTO_NO_LIMITE} class="underline decoration-dotted" data-testid="no-limite-{f.id}"> · no limite</span>{/if}
         </span>
         {#if f.parcial}<span class="block text-xs text-gray-500" data-testid="parcial-{f.id}">{textoParcial(f)}</span>{/if}
       </div>

@@ -130,4 +130,12 @@ describe("ContextoIdebPage (#692)", () => {
     await screen.findByTestId("leitura");
     expect(screen.queryByTestId("aviso-cor")).toBeNull();
   });
+
+  it("#708: a marca no limite no tipo do fator, com a explicação", async () => {
+    abrir("?codigo_ibge=3549904&etapa=anos_finais");
+    const m = await screen.findByTestId("no-limite-pct_analfabeto_15mais");
+    expect(m).toHaveTextContent("no limite");
+    expect(m.getAttribute("title")).toMatch(/encosta no zero/);
+    expect(screen.queryByTestId("no-limite-renda_media")).toBeNull();
+  });
 });

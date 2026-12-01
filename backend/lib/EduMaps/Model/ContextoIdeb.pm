@@ -163,7 +163,17 @@ sub _parcial_fator ($par, $id, $tipo_simples, $rho, $semente) {
   my $tipo = $tipo_simples eq 'nula' ? 'nula_antes'
            : $cruza ? 'some'
            : (($p > 0) == ($rho > 0)) ? 'resiste' : 'inverte';
-  return { tipo => $tipo, n => scalar @t, rho => _r2($p), ic95 => [ _r2($ic->[0]), _r2($ic->[1]) ] };
+  my $ic2 = [ _r2($ic->[0]), _r2($ic->[1]) ];
+  return { tipo => $tipo, n => scalar @t, rho => _r2($p), ic95 => $ic2, no_limite => no_limite($ic2) };   # #708
+}
+
+# #708 (CX-03 da P4): o intervalo encosta no zero (uma ponta a menos de
+# $NO_LIMITE): o tipo pode mudar com outra reamostragem (outro gerador).
+our $NO_LIMITE = 0.03;
+sub no_limite ($ic) {
+  return \0 unless $ic && defined $ic->[0] && defined $ic->[1];
+  my $m = abs($ic->[0]) < abs($ic->[1]) ? abs($ic->[0]) : abs($ic->[1]);
+  return $m < $NO_LIMITE ? \1 : \0;
 }
 
 sub forca ($rho) { my $a = abs $rho; $a < 0.3 ? 'fraca' : $a < 0.5 ? 'moderada' : 'forte' }
@@ -281,6 +291,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
       %o, tipo => $tipo, rho => _r2($rho), pearson => _r2(pearson(\@x, \@y)), ic95 => [ _r2($ic->[0]), _r2($ic->[1]) ],
       forca => ($tipo eq 'nula' ? undef : forca($rho)),
       confirma => ($tipo eq 'nula' ? undef : (($rho > 0 ? 1 : -1) == $f->{esperado} ? \1 : \0)),
+      no_limite => no_limite([ _r2($ic->[0]), _r2($ic->[1]) ]),   # #708
       # #707: além do INSE (o próprio INSE não tem)
       ($f->{id} eq 'inse' ? () : (parcial => _parcial_fator(\@par, $f->{id}, $tipo, $rho, _semente("$codigo_ibge|$etapa|$f->{id}|parcial")))),
     };
@@ -446,14 +457,15 @@ sub calcular_uf ($class, $dbh, $uf) {
   my $ins = $dbh->prepare(<<~'SQL');
     INSERT INTO analytics.contexto_ideb_redes
       (codigo_ibge, uf, porte, municipio, etapa, fator, n, rho, pearson, ic_inf, ic_sup, tipo, esperado, edicao_ideb, versao,
-       rho_parcial, ic_parcial_inf, ic_parcial_sup, n_parcial, tipo_parcial, computado_em)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+       rho_parcial, ic_parcial_inf, ic_parcial_sup, n_parcial, tipo_parcial, no_limite, no_limite_parcial, computado_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
     ON CONFLICT (codigo_ibge, etapa, fator, versao) DO UPDATE SET
       uf = EXCLUDED.uf, porte = EXCLUDED.porte, municipio = EXCLUDED.municipio, n = EXCLUDED.n, rho = EXCLUDED.rho,
       pearson = EXCLUDED.pearson, ic_inf = EXCLUDED.ic_inf, ic_sup = EXCLUDED.ic_sup, tipo = EXCLUDED.tipo,
       esperado = EXCLUDED.esperado, edicao_ideb = EXCLUDED.edicao_ideb, rho_parcial = EXCLUDED.rho_parcial,
       ic_parcial_inf = EXCLUDED.ic_parcial_inf, ic_parcial_sup = EXCLUDED.ic_parcial_sup, n_parcial = EXCLUDED.n_parcial,
-      tipo_parcial = EXCLUDED.tipo_parcial, computado_em = EXCLUDED.computado_em
+      tipo_parcial = EXCLUDED.tipo_parcial, no_limite = EXCLUDED.no_limite, no_limite_parcial = EXCLUDED.no_limite_parcial,
+      computado_em = EXCLUDED.computado_em
     SQL
   my $n = 0;
   for my $r (@$redes) {
@@ -467,7 +479,8 @@ sub calcular_uf ($class, $dbh, $uf) {
       for my $f (grep { $_->{tipo} ne 'a_carregar' } @{ $s->{fatores} }) {
         $ins->execute($r->{codigo_ibge}, $uf, $r->{porte}, $r->{municipio}, $etapa, $f->{id}, $f->{n},
           $f->{rho}, $f->{pearson}, $f->{ic95}[0], $f->{ic95}[1], $f->{tipo}, $f->{esperado}, $s->{anos}{ideb}, $VERSAO,
-          ($f->{parcial} ? (@{ $f->{parcial} }{qw(rho)}, @{ $f->{parcial}{ic95} }, @{ $f->{parcial} }{qw(n tipo)}) : (undef) x 5));
+          ($f->{parcial} ? (@{ $f->{parcial} }{qw(rho)}, @{ $f->{parcial}{ic95} }, @{ $f->{parcial} }{qw(n tipo)}) : (undef) x 5),
+          (${ $f->{no_limite} // \0 } ? 1 : 0), ($f->{parcial} && ${ $f->{parcial}{no_limite} // \0 } ? 1 : 0));
         $n++;
       }
     }

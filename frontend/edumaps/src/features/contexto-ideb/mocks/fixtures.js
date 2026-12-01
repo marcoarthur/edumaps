@@ -16,8 +16,11 @@ export const CONTEXTO_SJC = {
   aviso_cor: "A cor mede a desigualdade do território e da matrícula, não um atributo dos alunos. Nesta rede, com o nível socioeconômico (INSE) na conta, a relação com a % de pessoas pretas no setor some: ela acompanha a renda e o perfil socioeconômico das escolas.",
   fatores: [
     { ...fator("renda_media", "territorio", "Renda média do responsável no setor", 1, 0.63, [0.42, 0.78], "positiva", "forte", true, 44),
-      parcial: { rho: 0.19, ic95: [-0.12, 0.49], n: 44, tipo: "some" } },
-    fator("pct_preta", "territorio", "% de pessoas pretas no setor", -1, -0.5, [-0.72, -0.15], "negativa", "forte", true, 33),
+      parcial: { rho: 0.19, ic95: [-0.12, 0.49], n: 44, tipo: "some", no_limite: false }, no_limite: false },
+    { ...fator("pct_preta", "territorio", "% de pessoas pretas no setor", -1, -0.5, [-0.72, -0.15], "negativa", "forte", true, 33),
+      parcial: { rho: -0.21, ic95: [-0.52, 0.01], n: 33, tipo: "some", no_limite: true }, no_limite: false },
+    { ...fator("pct_analfabeto_15mais", "territorio", "% de analfabetos (15 anos ou mais) no setor", -1, -0.32, [-0.59, 0.01], "nula", null, null, 39),
+      no_limite: true },
     fator("inse", "alunos", "Nível socioeconômico (INSE) da escola", 1, 0.8, [0.67, 0.89], "positiva", "forte", true, 45, 2023),
     { ...fator("pct_doc_licenciatura", "gestao", "% de docentes com licenciatura", 1, 0.15, [-0.07, 0.36], "nula", null, null, 45, 2025),
       parcial: { rho: 0, ic95: [-0.24, 0.22], n: 45, tipo: "nula_antes" } },

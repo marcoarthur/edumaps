@@ -261,3 +261,27 @@ e como linha de nota nos CSVs da síntese e dos extremos.
 
 **Versão:** o aviso não muda a conta, e a versão continua `contexto-v3`.
 
+## 10. No limite (#708)
+
+**O problema:** o bootstrap do backend e o do R usam geradores diferentes.
+Quando uma ponta do intervalo encosta no zero, o tipo pode mudar de um para
+o outro. Em Taubaté, nos anos iniciais, o analfabetismo do setor sai "nula"
+na plataforma (−0,59 a +0,01) e "negativa" no R (−0,61 a −0,02).
+
+**A marca:** o fator fica **no limite** quando uma das pontas do intervalo
+de 95% está a menos de **0,03** do zero. A regra vale para o ρ e para a
+parcial (§8).
+
+**Onde aparece:**
+- **na tela:** " · no limite" no tipo do fator, na linha "além do INSE" e
+  na tabela, com uma explicação ao passar o mouse;
+- **nos CSVs:** as colunas `no_limite` e `no_limite_parcial`, com "sim" ou
+  "não";
+- **no R:** `contexto_ideb_no_limite()` aplica a mesma regra.
+
+**O que não muda:** a frase de leitura, a conta e a versão, que continua
+`contexto-v3`.
+
+**Para citar:** o tipo de um fator no limite deve ser citado com o
+intervalo, e não sozinho.
+

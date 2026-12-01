@@ -137,6 +137,19 @@ subtest '#706: o aviso sobre a variável racial' => sub {
     qr/some/, 'a cor na segunda frase (além do INSE): com aviso';
 };
 
+subtest '#708: no limite (o intervalo encosta no zero)' => sub {
+  my $nl = sub ($ic) { ${ $C->can('no_limite')->($ic) } };
+  is $nl->([-0.59, 0.01]), 1, '+0,01: no limite';
+  is $nl->([-0.61, -0.02]), 1, '−0,02: no limite';
+  is $nl->([-0.5, -0.15]), 0, '−0,15: fora';
+  is $nl->([0.03, 0.4]), 0, '+0,03: fora (a menos de 0,03 é o limite)';
+  is $nl->([undef, undef]), 0, 'sem intervalo: não';
+  my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb")->status_is(200)->tx->res->json;
+  my %g = map { ($_->{id} => $_) } @{ $j->{fatores} };
+  ok exists $g{renda_media}{no_limite}, 'o fator traz a marca';
+  is ${ $g{renda_media}{no_limite} }, 0, 'renda perfeita: fora do limite';
+};
+
 subtest '#694: os extremos da rede' => sub {
   my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb?etapa=anos_iniciais")->status_is(200)->tx->res->json;
   my $x = $j->{extremos};

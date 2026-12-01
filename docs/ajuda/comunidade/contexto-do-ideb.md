@@ -164,6 +164,8 @@ Quando um fator de cor aparece na frase de leitura, a tela mostra um aviso
 
 ## Como ler sem errar
 
+- **"No limite":** o intervalo encosta no zero, e o tipo da relação pode
+  mudar ao refazer a conta (por exemplo, no R). Cite o intervalo junto.
 - **Associação não é causa.** O IDEB e um fator podem andar juntos por
   motivos que a base não mede.
 - **A conta é entre escolas, não entre alunos.** Ela não descreve cada
