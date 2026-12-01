@@ -76,3 +76,4 @@ Duas issues, abertas com a aprovação do developer: QG-21 → #683 e QG-22 → 
 ## Andamento
 
 - QG-21 → #683, entregue (#685, 2026-11-30): "IDEB de N escolas" no quadro, o aviso da rede de uma escola só, a frase "3 das 5 redes marcadas têm o IDEB dos anos iniciais de uma escola só", o número na célula da tabela e as colunas no CSV.
+- QG-22 → #684, entregue (#686, 2026-12-01): a linha das edições anteriores em cada rede do quadro, o resumo "3 de 5 ficam abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB: Santa Terezinha, Porto Alegre do Norte e Poconé", a regra no método com o aviso de 2021 e as colunas no CSV.

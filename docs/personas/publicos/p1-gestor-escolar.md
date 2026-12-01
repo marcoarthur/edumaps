@@ -153,6 +153,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-11-30 — a seleção contra redes de INSE parecido](ciclos/2026-11-30-inse-parecido.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-30 — o resultado e o núcleo antes do método](ciclos/2026-11-30-quadro-resumo.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 - [2026-11-30 — de quantas escolas vem o IDEB](ciclos/2026-11-30-ideb-escolas.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
+- [2026-12-01 — a entrega menor se repete?](ciclos/2026-12-01-entrega-persistente.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto relevante.
 
 ## Pendências
 

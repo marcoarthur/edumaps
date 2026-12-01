@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (fz) — #684 (PR #686), a entrega menor nas edições do IDEB
+
+- PR #686 mergeado (merge `5128b9a`), fecha #684. Backend
+  (`Redes::_uf`: `ideb_anteriores`, `entrega_persistente`,
+  `criterio_persistencia`; `$PERSIST_EDICOES=3`, `$PERSIST_MIN_EDICOES=2`)
+  e frontend (`textoPersistencia`, resumo, regra com o aviso de 2021, CSV).
+  Nota técnica 317.
+- MT anos iniciais: persistentes Santa Terezinha, Porto Alegre do Norte e
+  Poconé; não persistentes Santa Cruz do Xingu (no corte em 2017/2019) e
+  General Carneiro. Só Santa Terezinha está no núcleo de #681 e persiste.
+- Pendente para o developer: a decisão de método (qual leitura de
+  sensibilidade vira regra, se alguma). A carga da folha de 2024 de MT
+  (persistência do gasto) depende de permissão para baixar do SIOPE.
+
 ## Sessão 2026-11-30 (fy) — 19ª rodada da P5; #683 (PR #685), de quantas escolas vem o IDEB
 
 - 19ª rodada da P5 (fora do modo autônomo; adotaria em piloto, mantido):
