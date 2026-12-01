@@ -3,7 +3,7 @@
 **Data:** 2026-12-01
 **Autor:** engenharia de requisitos (agente) com o developer
 **Versão:** 0.1, rascunho; as decisões da §7 aguardam o developer
-**Issue relacionado:** a abrir (épico), com aprovação do developer
+**Issue relacionado:** #689 (épico); sprint #690–#696; backlog #697 e #698
 **Base:**
 - EPIFÂNIO, Iago Miguel Ribeiro. *Mapeamento multidimensional das
   condições territoriais, institucionais e socioeconômicas das notas do
@@ -434,19 +434,21 @@ por escola e pô-los na síntese:
 
 ## 8. Proposta de sprint
 
-| Ordem | Issue (a abrir) | Cobre |
+| Ordem | Issue | Cobre |
 |---|---|---|
-| 1 | Escola no território: ligação ao setor e à área, indicadores, versão `contexto-v1` | RF-001 |
-| 2 | Síntese de correlações por rede e etapa (backend + `edumapsr`) | RF-002, RF-007 (parte) |
-| 3 | Página "O contexto do IDEB": síntese e leitura em texto | RF-002 (tela) |
-| 4 (paralelo) | Mapa da rede no território | RF-003 |
-| 4 (paralelo) | Os extremos da rede | RF-004 |
-| 5 | A rede entre as redes | RF-005 |
-| 6 | Base de análise, cartão de metodologia e script R | RF-007 |
+| 1 | #690: a escola no território (setor e área, indicadores, `contexto-v1`) | RF-001 |
+| 2 | #691: o que pesa no IDEB da rede (síntese; backend + `edumapsr`) | RF-002, RF-007 (parte) |
+| 3 | #692: a página "O contexto do IDEB" | RF-002 (tela) |
+| 4 (paralelo) | #693: o mapa da rede no território | RF-003 |
+| 4 (paralelo) | #694: os extremos da rede | RF-004 |
+| 5 | #695: a rede entre as redes | RF-005 |
+| 6 | #696: base de análise, cartão de metodologia e script R | RF-007 |
 
 **Backlog:**
-- RF-006, a fase 2, depois da D5;
-- RF-008, depois da permissão de download.
+- #697: onde a escola foge do esperado (RF-006, depois da D5);
+- #698: os Indicadores Educacionais do INEP (RF-008, depois da permissão de download).
+
+As decisões D1 a D7 (§7) são confirmadas no planejamento de cada issue.
 
 ---
 
