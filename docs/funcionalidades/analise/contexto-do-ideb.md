@@ -52,6 +52,12 @@ FFLCH-USP, 2025).
 - Sistema pode **pôr lado a lado as escolas nas pontas da rede**: as 4 de
   maior e as 4 de menor IDEB, com os fatores de cada uma, a comparação dos
   grupos e a exportação em CSV e para impressão.
+- Sistema pode **comparar a rede com as outras redes da UF** (todas ou só as
+  do mesmo porte), fator a fator. Mostra:
+  - a posição da rede;
+  - a mediana;
+  - em quantas redes o fator anda com o IDEB na direção esperada;
+  - as redes que fogem do padrão.
 - Sistema pode **mostrar o resumo no perfil da rede** e levar das redes
   marcadas na comparação de redes ao contexto do IDEB delas.
 - Sistema pode **entregar a mesma síntese por API e refazê-la no R**, para a
@@ -59,7 +65,6 @@ FFLCH-USP, 2025).
 
 ## Planejado (épico #689)
 
-- A rede comparada com as outras redes da UF.
 - A base de análise por escola.
 - Os indicadores docentes e de gestão do INEP: regularidade, esforço,
   complexidade, alunos por turma e horas-aula.

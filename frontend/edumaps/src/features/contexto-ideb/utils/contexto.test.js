@@ -1,7 +1,7 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos } from "./contexto.js";
-import { CONTEXTO_SJC } from "../mocks/fixtures.js";
+import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao } from "./contexto.js";
+import { CONTEXTO_SJC, ENTRE_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
   it("o coeficiente e o intervalo em texto", () => {
@@ -72,5 +72,13 @@ describe("contexto do IDEB (#692)", () => {
     expect(t.linhas.at(-1)).toContain("2,5 vezes");
     expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
     expect(nomeCsvExtremos(CONTEXTO_SJC)).toBe("extremos-ideb-3549904-anos_finais.csv");
+  });
+
+  it("#695: a frase de cada fator entre as redes e a posição da rede", () => {
+    const f = ENTRE_SJC.fatores[0];
+    expect(fraseFatorRedes(f, "SP")).toBe("Em 67% das 3 redes de SP, renda média do responsável no setor sobe com o IDEB, como esperado; em 33% a relação é clara (o intervalo não cruza o zero).");
+    expect(fraseFatorRedes(ENTRE_SJC.fatores[1], "SP")).toBe("Nenhuma rede do grupo tem este fator calculado.");
+    expect(textoPosicao(f)).toBe("ρ +0,49: maior que o de 67% das redes");
+    expect(textoPosicao({ rede: null })).toMatch(/não entra neste fator/);
   });
 });

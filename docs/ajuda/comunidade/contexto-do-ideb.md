@@ -96,6 +96,25 @@ cada lado.
 É uma descrição, não uma causa: as escolas também diferem no que a base não
 mede.
 
+## A rede entre as redes
+
+No fim da página, **A rede entre as redes** compara a rede escolhida com as
+outras redes municipais da UF que têm 15 escolas ou mais com IDEB na etapa.
+Também dá para comparar só com as do mesmo porte (classe de população).
+
+- **A faixa de cada fator:** cada rede é um ponto no seu coeficiente, de −1
+  a +1. A rede escolhida é o ponto grande e escuro, e a mediana é a linha
+  tracejada. O ponto vazado é uma relação nula.
+- **A frase de cada fator** diz em quantas redes o fator anda com o IDEB na
+  direção esperada e em quantas a relação é clara. Por exemplo, em SP a
+  renda do setor sobe com o IDEB em cerca de 90% das redes.
+- **"Esta rede"** diz a posição: maior que o coeficiente de quantas redes.
+- **"Fogem do padrão"** lista as redes com a direção oposta à esperada e o
+  intervalo longe do zero, cada uma com link para o contexto dela. É aí que
+  vale olhar com mais cuidado.
+- **A comparação é calculada de tempos em tempos** para cada UF, e a data
+  aparece na tela. A UF ainda não calculada tem um aviso.
+
 ## Como ler sem errar
 
 - **Associação não é causa.** O IDEB e um fator podem andar juntos por

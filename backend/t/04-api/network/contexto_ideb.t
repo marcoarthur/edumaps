@@ -24,9 +24,12 @@ my $ED = 2023;
 my ($CENSO) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my @GRANDE = map { sprintf '600691%02d', $_ } 1 .. 16;
 my @PEQUENA = map { sprintf '600692%02d', $_ } 1 .. 3;
+my $OPO = '6006940';           # #695: rede com a renda no sentido oposto
+my @OPOSTA = map { sprintf '600694%02d', $_ } 1 .. 16;
 
 sub limpar {
-  for my $i (@GRANDE, @PEQUENA) {
+  $dbh->do('DELETE FROM analytics.contexto_ideb_redes WHERE codigo_ibge = ANY(?)', {}, [$MUN, $PEQ, $OPO]);
+  for my $i (@GRANDE, @PEQUENA, @OPOSTA) {
     $dbh->do("DELETE FROM $_ WHERE co_entidade = ?", {}, $i) for qw(analytics.escola_territorio clean.censo_escolas);
     $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $i);
     $dbh->do('DELETE FROM clean.inse WHERE id_escola = ?', {}, $i);
@@ -50,6 +53,13 @@ for my $k (0 .. $#GRANDE) {
   $ideb->execute($inep, $UF, $MUN, $ED, 4 + $i / 10);
   $ter->execute($inep, $CENSO, $MUN, 1000 + 100 * $i, 0.5 - 0.02 * $i);
   $dis->execute($inep, $ED, $DIST[$k]);
+}
+# #695: a rede oposta: o IDEB sobe e a renda desce (sinal contrário ao esperado)
+for my $k (0 .. $#OPOSTA) {
+  my ($i, $inep) = ($k + 1, $OPOSTA[$k]);
+  $esc->execute($CENSO, $inep, "Escola O$i", $OPO, $UF);
+  $ideb->execute($inep, $UF, $OPO, $ED, 4 + $i / 10);
+  $ter->execute($inep, $CENSO, $OPO, 3000 - 100 * $i, 0.1 + 0.01 * $i);
 }
 for my $k (0 .. $#PEQUENA) {
   $esc->execute($CENSO, $PEQUENA[$k], "Escola P$k", $PEQ, $UF);
@@ -96,6 +106,25 @@ subtest '#694: os extremos da rede' => sub {
   my $p = $t->get_ok("/api/redes/$PEQ/contexto-ideb")->tx->res->json;
   is [ $p->{extremos}{n_por_lado}, scalar @{ $p->{extremos}{maiores} } ], [0, 0], 'três escolas: sem quadro';
   like $p->{extremos}{motivo}, qr/São 3 escolas/, 'o motivo';
+};
+
+subtest '#695: a rede entre as redes da UF' => sub {
+  my $j0 = $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes")->status_is(200)->tx->res->json;
+  is ${ $j0->{calculado} }, 0, 'antes do cálculo: não calculado, com o motivo';
+  my $n = $C->calcular_uf($dbh, $UF);
+  ok $n > 0, 'o cálculo da UF grava as linhas';
+  is $C->calcular_uf($dbh, $UF), $n, 'idempotente: as mesmas linhas';
+  is $dbh->selectrow_array('SELECT count(DISTINCT codigo_ibge) FROM analytics.contexto_ideb_redes WHERE uf = ?', {}, $UF), 2,
+     'as duas redes com 15 escolas ou mais (a pequena não entra)';
+  my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes?etapa=anos_iniciais")->status_is(200)->tx->res->json;
+  is [ ${ $j->{calculado} }, $j->{n_redes} ], [1, 2], 'calculado, duas redes';
+  my %f = map { ($_->{id} => $_) } @{ $j->{fatores} };
+  is [ @{ $f{renda_media} }{qw(n_redes mediana parte_sinal_esperado)} ], [2, 0, 0.5], 'renda: +1 e −1, mediana 0, metade com o sinal esperado';
+  is [ @{ $f{renda_media}{rede} }{qw(rho percentil)} ], [1, 0.5], 'a posição da rede';
+  is [ map { $_->{codigo_ibge} } @{ $f{renda_media}{fogem} } ], [$OPO], 'a rede oposta foge do padrão';
+  $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes?porte=mesmo")->status_is(200)->json_is('/filtro_porte', 1);
+  $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes?porte=xx")->status_is(400)->json_is('/erro', 'porte_invalido');
+  $t->get_ok('/api/redes/6006999/contexto-ideb/entre-redes')->status_is(404);
 };
 
 subtest 'rede pequena, etapa inválida e 404' => sub {
