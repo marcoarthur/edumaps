@@ -1,0 +1,86 @@
+# O contexto do IDEB: a escola no território (`contexto-v1`)
+
+Método da base do épico #689. Esta versão cobre a ligação de cada escola
+ao setor censitário (#690). A síntese de correlações (#691) e as telas
+entram nas versões seguintes deste documento.
+
+**Base de origem:** EPIFÂNIO, I. M. R. *Mapeamento multidimensional das
+condições territoriais, institucionais e socioeconômicas das notas do IDEB
+da rede municipal de São José dos Campos – SP*. TGI, Geografia, FFLCH-USP,
+2025.
+
+## 1. A unidade: o setor censitário que contém a escola
+
+Cada escola em funcionamento no Censo Escolar (o ano mais recente, ou o ano
+pedido) é ligada ao setor do Censo Demográfico 2022 que contém a coordenada
+dela. A ligação é por ponto-em-polígono, em SIRGAS 2000 (4674). O setor
+precisa ser do mesmo município da escola.
+
+| Situação | Resultado |
+|---|---|
+| A coordenada está num setor do município da escola | `codigo_setor` preenchido |
+| A escola não tem coordenada | sem setor, `motivo_sem_setor = sem_coordenada` |
+| A coordenada cai fora de qualquer setor do município da escola (inclusive no setor de um município vizinho) | sem setor, `motivo_sem_setor = fora_do_municipio` |
+
+A escola nunca recebe o setor vizinho em silêncio.
+
+**A alternativa:** a área de influência, isto é, a média dos setores
+ponderada pela área dentro de um raio, continua em
+`clean.escola_entorno_socioeconomico` (`influencia-v1`, raio de 1 km). Onde
+ela não foi calculada, a leitura diz "área não calculada".
+
+## 2. Os indicadores do setor
+
+| Coluna | Conta (Censo 2022 por setor) |
+|---|---|
+| `renda_media` | rendimento nominal médio mensal do responsável pelo domicílio (R$) |
+| `pct_branca`, `pct_preta`, `pct_parda`, `pct_indigena` | pessoas da cor ÷ pessoas de cor declarada (branca, preta, amarela, parda, indígena) |
+| `pct_analfabeto_15mais` | pessoas de 15 anos ou mais que não sabem ler e escrever ÷ pessoas de 15 anos ou mais |
+| `pct_esgoto_inadequado` | DPPO com fossa rudimentar, vala, rio/lago ou sem esgoto ÷ DPPO com destinação conhecida |
+| `pct_agua_sem_rede` | DPPO sem água da rede geral ÷ DPPO com abastecimento conhecido |
+
+**Formato:** as proporções vão de 0 a 1. O saneamento usa a mesma
+classificação do bloco B do IVET.
+
+**Não publicado por setor no Censo 2022 (#238):** escolaridade dos adultos
+e renda per capita. Essas colunas não existem nesta base. O TGI também não
+as usa: usa a renda e o analfabetismo.
+
+## 3. Ausência não é zero (#154)
+
+**A supressão é tratada por variável.** O IBGE escreve "X" na célula
+suprimida por sigilo, e a carga grava NULL. Uma proporção fica ausente
+quando alguma contagem de que ela depende é NULL.
+
+**A marca do setor é só proveniência.** O flag `supressao_celula_pequena`
+quer dizer "alguma célula suprimida", e vira a marca `setor_suprimido`.
+Hoje 409.864 dos 468.097 setores têm o flag, e a maioria tem renda, cor e
+alfabetização. Tirar o setor inteiro deixaria quase todas as escolas sem
+dado.
+
+## 4. Materialização e versão
+
+- **Tabela e refresh:** `analytics.escola_territorio`, preenchida por
+  `analytics.refresh_escola_territorio(ano, uf, escolas)`. O refresh é
+  idempotente e pode rodar por UF.
+- **Task do Minion:** `refresh_escola_territorio`, na fila `analytics`.
+- **Tempo:** no Docker local, SP inteiro levou cerca de 13 s e o país
+  inteiro, 39 s.
+- **Resultado no país (Censo Escolar 2025, 180.540 escolas em
+  funcionamento):**
+  - 145.208 com setor;
+  - 34.806 sem coordenada;
+  - 526 fora do município.
+- **Versão:** `contexto-v1`. Mudar uma conta desta página sobe a versão.
+
+## 5. Conferência com o TGI
+
+São José dos Campos, rede municipal, IDEB 2023, escolas com setor:
+
+| Etapa | Escolas | Renda | % pretos | % analfabetos |
+|---|---|---|---|---|
+| Anos iniciais | 65 de 66 | +0,29 | −0,35 | −0,46 |
+| Anos finais | 45 de 45 | +0,58 | −0,60 | −0,57 |
+
+O coeficiente é o de Pearson. As direções são as mesmas do TGI. A síntese
+com intervalo e classificação é a #691.
