@@ -4,6 +4,21 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gm) — #714 (PR #726): a UEx ligada à escola
+
+- PR #726 mergeado, fecha #714: `EduMaps::Model::UexEscola` (`uex-escola-v1`,
+  conjunto de palavras + IDF + tipo como desempate; confiança pela pontuação e
+  margem); change `pdde_uex_escola` (sugestão pública; confirmação e auditoria
+  internas, na lista de sensíveis; `analytics.pdde_escola_mes`); job
+  `ligar_uex_escola`; cartão "A UEx da sua escola" no painel do gestor.
+- O CI pegou o `Unicode::Normalize` fora do `cpanfile` (`check_dependencies`):
+  módulo novo, mesmo core, vai para o `cpanfile`.
+- Recriar o `backend` mata a carga que roda nele por `docker exec`, e os ZIPs
+  em `/srv/edumaps/raw` não persistem; o cache de CNPJ (no banco) persiste.
+- Pendente: calibrar os limiares numa amostra de 50 (após a carga) e a
+  conferência visual; rebuild local depois da carga (só o cpanfile difere).
+- Modo autônomo 17:55–21:55 de 2026-12-01: sem merge além do #726.
+
 ## Sessão 2026-12-01 (gl) — épico #712 (o dinheiro da escola) e #713 (PR #725)
 
 - Épico #712 aberto com as issues #713–#724; spec em

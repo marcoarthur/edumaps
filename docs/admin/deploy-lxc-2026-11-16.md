@@ -447,6 +447,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/redes/3554102/contexto-ideb" | jq -c '.fatores[]|select(.id=="pct_analfabeto_15mais")|.no_limite'` dá true.
 - [ ] PDDE por UEx (#713, change nova: `deploy_db_dev`, `deploy_backend_dev`, `deploy_minion_dev`; depois a carga `CGU` de 2023 a 2025, um ano por vez):
       `psql edumaps_dev -Atc "SELECT origem_municipio, count(*) FROM clean.pdde_uex GROUP BY 1"` lista siafi, cnpj e nao_resolvido.
+- [ ] A UEx ligada à escola (#714, change nova: `deploy_db_dev`, `deploy_backend_dev`, `deploy_minion_dev`, `deploy_analytics_worker_dev`, `deploy_frontend_dev`; depois da carga CGU, `ligar_uex_escola` para o país):
+      `psql edumaps_dev -Atc "SELECT confianca, count(*) FROM clean.uex_escola_sugestao GROUP BY 1"` lista alta, media, baixa e sem_candidato.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC
