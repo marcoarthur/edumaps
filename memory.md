@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gc) — #691 (PR #700), o que pesa no IDEB da rede
+
+- PR #700 mergeado (merge `7595137`), fecha #691: `EduMaps::Model::ContextoIdeb`
+  (contexto-v2; 9 fatores em 3 grupos; Spearman + Pearson; IC 95% por
+  bootstrap de postos com semente fixa (xorshift, sem srand global); nula se o
+  IC cruza zero; mínimo 15 escolas; frase por regra; cache 10 min), API
+  `/api/redes/:codigo_ibge/contexto-ideb`, `edumapsr::contexto_ideb_sintese`.
+- Pegadinha: arquivo R novo precisa entrar no `Collate` do DESCRIPTION, senão
+  o build da imagem `analytic` falha (test_local não acusa).
+- SJC replica o TGI nas duas etapas. Próximas: #692 (tela), #693, #694.
+
 ## Sessão 2026-12-01 (gb) — épico #689 (contexto do IDEB, TGI de Epifânio); #690 (PR #699)
 
 - 21ª rodada da P5 (anos finais de MT): QG-24 (IDEB sem separar SAEB e
