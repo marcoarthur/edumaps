@@ -23,7 +23,7 @@ para São José dos Campos. O produto liga cada escola ao setor censitário
 onde ela está e mede, dentro da rede, o quanto o IDEB acompanha dois
 grupos de forças:
 - **forças externas:** o território (renda, perfil racial, analfabetismo,
-  escolaridade);
+  saneamento);
 - **forças internas:** os alunos (INSE, raça, distorção idade-série) e a
   gestão (formação docente, regularidade, complexidade, infraestrutura,
   turmas).
@@ -160,10 +160,10 @@ a mediana entre as redes:
 | Média de horas-aula diárias (HAD) | — | ⚪ a ingerir |
 | Gestão escolar (forma de acesso ao cargo, formação do gestor) | `clean.censo_gestor` | ✅ tem (o TGI não usou; é um ganho) |
 | Setor censitário da escola | `clean.malha_setor_censitario` + coordenadas de `clean.censo_escolas` | ✅ tem (468.097 setores, 5.570 municípios) |
-| Renda média e per capita do setor | `clean.censo2022_setor` (`rend_media`, `rend_per_capita`) | ✅ tem |
+| Renda do setor | `clean.censo2022_setor` (`rend_media`, renda média do responsável) | ✅ tem; a renda **per capita** não é publicada por setor no Censo 2022 (#238) |
 | % população preta, parda e indígena | `clean.censo2022_setor` (`cor_*`) | ✅ tem |
 | Analfabetismo (15 anos ou mais) | `clean.censo2022_setor` (`alf_*`) | ✅ tem |
-| Escolaridade dos adultos | `clean.censo2022_setor` (`esc_*`) | ✅ tem (ganho) |
+| Escolaridade dos adultos | — | ❌ o Censo 2022 por setor não publica escolaridade (#238); as colunas `esc_*` ficam nulas por desenho |
 | Saneamento do setor | `clean.censo2022_setor` (`dom_agua_*`, `dom_esgoto_*`) | ✅ tem (ganho) |
 | Área de influência da escola | `clean.escola_influencia` + IVET bloco B | ✅ tem (alternativa ao setor único) |
 | Valor venal (Planta Genérica de Valores) | — | ❌ **não generaliza**: é municipal e sem padrão nacional. Fica de fora; a renda per capita e o IVET ocupam o lugar dele |
@@ -297,12 +297,11 @@ agregados da área de influência.
 - [ ] A ligação ponto-em-polígono usa a malha de setores (`clean.malha_setor_censitario`) e as coordenadas do Censo Escolar mais recente.
 - [ ] Uma escola sem coordenada, ou com coordenada fora do município, fica **sem setor**, com o motivo. Nunca recebe um setor vizinho em silêncio.
 - [ ] Os indicadores do setor saem prontos por escola:
-  - renda média e per capita;
+  - renda média do responsável (a per capita não é publicada por setor, #238);
   - % de pretos, pardos, indígenas e brancos;
   - % de analfabetos com 15 anos ou mais;
-  - % de adultos com fundamental incompleto ou sem instrução;
   - % de domicílios sem esgoto ou sem água da rede.
-- [ ] Um setor com supressão de célula pequena (`supressao_celula_pequena`) fica marcado, e os valores suprimidos ficam **ausentes**, não zero (#154).
+- [ ] A supressão é tratada **por variável**: o indicador fica ausente só quando o valor dele é nulo no setor, nunca zero (#154). O setor com `supressao_celula_pequena` fica marcado como "alguma célula suprimida" (409.864 dos 468.097 setores têm a marca, e a maioria tem renda, cor e alfabetização).
 - [ ] A base tem versão citável (`contexto-v1`), com o ano do Censo Escolar, do Censo Demográfico, do IDEB e do INSE.
 - [ ] Os anos diferentes ficam escritos na tela e no CSV, o limite que o TGI aponta.
 
@@ -316,7 +315,7 @@ força, se confirma a literatura, e o n.
 **Prioridade:** Essencial
 **Critérios de aceitação:**
 - [ ] Os fatores entram em três grupos:
-  - **território:** renda, % pretos, analfabetismo, escolaridade, saneamento;
+  - **território:** renda, % pretos, analfabetismo, saneamento;
   - **alunos:** INSE, % brancos na matrícula, distorção idade-série;
   - **gestão e estrutura:** formação docente, infraestrutura e, depois do
     RF-008, IRD, IED, ICG, ATU e HAD.
@@ -341,7 +340,7 @@ censitários do município, coloridos por um indicador do território à
 escolha. As escolas são marcadas pela classe do IDEB na rede.
 **Prioridade:** Essencial
 **Critérios de aceitação:**
-- [ ] Os indicadores do território à escolha são renda, % pretos, analfabetismo, escolaridade e saneamento. A legenda usa quantis da própria rede.
+- [ ] Os indicadores do território à escolha são renda, % pretos, analfabetismo e saneamento. A legenda usa quantis da própria rede.
 - [ ] As classes da escola seguem o TGI: abaixo da média da rede, ou na média ou acima, por etapa.
 - [ ] Clicar na escola abre um cartão com as forças internas e externas e o link para o painel da escola.
 - [ ] O mapa funciona com o setor da escola e com a área de influência (decisão D1).
