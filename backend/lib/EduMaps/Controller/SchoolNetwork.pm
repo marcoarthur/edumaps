@@ -73,6 +73,12 @@ sub contexto_ideb($self) {
   $self->render(json => $r);
 }
 
+# #714 (épico #712): as UEx do município sem escola ligada, e quantas estão ligadas.
+sub pdde_uex_nao_ligadas($self) {
+  require EduMaps::Model::UexEscola;
+  $self->render(json => EduMaps::Model::UexEscola->nao_ligadas($self->app->schema->storage->dbh, $self->param('codigo_ibge')));
+}
+
 # #693 (épico #689): o mapa da rede no território.
 sub territorio($self) {
   my $etapa = $self->param('etapa') // 'anos_iniciais';

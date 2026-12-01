@@ -8,6 +8,7 @@
   import SimilarSchoolsSearch from "./SimilarSchoolsSearch.svelte";
   import OsmPoisPanel from "./OsmPoisPanel.svelte";
   import InfluenciaPanel from "./InfluenciaPanel.svelte";
+  import UexEscolaCard from "./UexEscolaCard.svelte";
   import { resumoCards, formatInt } from "../utils/transformGestorData.js";
 
   /**
@@ -164,4 +165,6 @@
   <OsmPoisPanel {inep} />
 
   <InfluenciaPanel {inep} />
+
+  <UexEscolaCard {inep} />
 </div>
