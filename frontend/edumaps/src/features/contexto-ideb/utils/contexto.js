@@ -155,3 +155,55 @@ export function textoRecorte(m) {
   return `O município tem ${Number(m.n_setores_municipio).toLocaleString("pt-BR")} setores censitários, mais do que o mapa`
     + ` desenha (${Number(m.limite_setores).toLocaleString("pt-BR")}). Aparecem só os setores onde há escola da rede; os quintis são desses setores.`;
 }
+
+// --- #694: os extremos da rede ----------------------------------------------
+
+const num = (v, casas = 1) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
+/** A comparação dos grupos num fator ("2,5 vezes", "−8,4 p.p.", "+0,8 pontos"). */
+export function textoComparacao(c) {
+  if (c?.valor == null) return "—";
+  if (c.medida === "razao") return `${num(c.valor, 1)} ${c.valor === 1 ? "vez" : "vezes"}`;
+  const s = c.valor > 0 ? "+" : c.valor < 0 ? "−" : "";
+  return `${s}${num(Math.abs(c.valor), 1)} ${c.unidade}`;
+}
+
+/** O valor de um fator numa escola ("R$ 4.106", "3,5%", "5,90"). */
+export function valorFator(id, v) {
+  if (v == null) return "—";
+  if (id === "renda_media") return `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
+  if (id === "inse") return num(v, 2);
+  if (id === "distorcao") return `${num(v, 1)}%`;
+  return `${num(v * 100, 1)}%`;
+}
+
+/** A frase-resumo: as duas maiores diferenças entre as maiores e as menores notas. */
+export function fraseExtremos(x) {
+  const comp = (x?.comparacao ?? []).filter((c) => c.valor != null);
+  if (!x?.n_por_lado || !comp.length) return "";
+  const peso = (c) => (c.medida === "razao" ? Math.abs(Math.log(c.valor)) * 40 : Math.abs(c.valor) / (c.unidade === "pontos" ? 0.05 : 1));
+  const top = [...comp].sort((a, b) => peso(b) - peso(a)).slice(0, 2);
+  const parte = (c) => {
+    const r = c.rotulo.charAt(0).toLowerCase() + c.rotulo.slice(1);
+    if (c.medida === "razao") return `${r} das escolas de maior IDEB é ${num(c.valor, 1)} ${c.valor === 1 ? "vez" : "vezes"} a das de menor`;
+    const dir = c.valor > 0 ? "maior" : "menor";
+    return `${r} é ${num(Math.abs(c.valor), 1)} ${c.unidade} ${dir} nas de maior IDEB`;
+  };
+  return `Entre as ${x.n_por_lado} escolas de maior e as ${x.n_por_lado} de menor IDEB da rede: ${top.map(parte).join("; ")}.`;
+}
+
+/** O quadro dos extremos para o CSV: uma linha por escola, com o grupo, e as linhas da comparação. */
+export function tabelaExtremos(dados) {
+  const x = dados?.extremos;
+  const ids = (x?.comparacao ?? []).map((c) => c.id);
+  const cabecalho = ["codigo_ibge", "etapa", "grupo", "co_entidade", "escola", "ideb", ...ids, "versao"];
+  const esc = (g, lista) => (lista ?? []).map((e) => [dados.codigo_ibge, dados.etapa, g, e.co_entidade, e.escola, e.ideb, ...ids.map((i) => e[i]), dados.versao]);
+  const comp = ["media_maiores", "media_menores", "comparacao"].map((k) => [dados.codigo_ibge, dados.etapa, k, "", "", "",
+    ...(x?.comparacao ?? []).map((c) => (k === "comparacao" ? textoComparacao(c) : c[k])), dados.versao]);
+  return { cabecalho, linhas: [...esc("maiores", x?.maiores), ...esc("menores", x?.menores), ...comp] };
+}
+
+/** O nome do arquivo do CSV dos extremos. */
+export function nomeCsvExtremos(dados) {
+  return `extremos-ideb-${dados?.codigo_ibge ?? "rede"}-${dados?.etapa ?? ""}.csv`;
+}

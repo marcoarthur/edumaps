@@ -73,6 +73,29 @@ Embaixo da síntese, **O mapa da rede** mostra o território e as escolas:
 - **Para guardar o mapa como imagem**, use a captura de tela do navegador
   ou do sistema.
 
+## As escolas nas pontas da rede
+
+Depois do mapa, **As escolas nas pontas da rede** põe lado a lado as 4
+escolas de maior e as 4 de menor IDEB da rede na etapa, como no estudo de
+caso do TGI. Numa rede com menos de 8 escolas com IDEB, entra a metade de
+cada lado.
+
+- **O quadro:** as escolas ficam nas colunas e os fatores nas linhas
+  (território, alunos, gestão e estrutura).
+- **A última coluna** compara os dois grupos:
+  - a renda pela razão entre as médias (por exemplo, "2,5 vezes");
+  - os percentuais pela diferença em pontos percentuais;
+  - o INSE pela diferença em pontos.
+- **A frase do topo** resume as duas maiores diferenças.
+- **Para levar ao conselho:** **Baixar CSV** traz o quadro com as fontes, e
+  **Imprimir o quadro** imprime só o quadro, que o navegador pode salvar
+  como PDF.
+- **Rede com menos de 4 escolas com IDEB:** não tem quadro, e a tela diz
+  por quê.
+
+É uma descrição, não uma causa: as escolas também diferem no que a base não
+mede.
+
 ## Como ler sem errar
 
 - **Associação não é causa.** O IDEB e um fator podem andar juntos por
