@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gj) — #706 (PR #710), o aviso sobre a cor
+
+- PR #710 mergeado, fecha #706: `aviso_cor` na síntese quando um fator de
+  cor entra na frase de leitura (texto pela parcial da rede: some/resiste),
+  na tela junto da frase e no quadro das pontas, nota nos CSVs, seção "Como
+  ler a cor" na ajuda. Taubaté com aviso; Avaré sem.
+- Falta #708 (no limite, plano comentado); depois o fechamento do ciclo das
+  avaliações (nota técnica 320 cobrindo #706–#708).
+
 ## Sessão 2026-12-01 (gi) — avaliação P2/P4 do contexto do IDEB; #707 (PR #709), além do INSE
 
 - Avaliações: P2 11ª (Taubaté no conselho; CX-01 → #706, a variável racial
