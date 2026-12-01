@@ -69,3 +69,7 @@ pergunta "quem vai melhor que o bairro" continua no backlog (#697).
 ## Encaminhamento
 
 Uma issue, aberta com a aprovação do developer: CX-01 → #706.
+
+## Andamento
+
+- CX-01 → #706, entregue (#710, 2026-12-01): o aviso "Sobre a cor" junto da frase de leitura e no quadro das pontas, com o que a rede mostra além do INSE (em Taubaté, a relação com a cor some), e a nota nos CSVs.

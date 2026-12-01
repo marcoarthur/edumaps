@@ -155,6 +155,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-01 — a entrega menor se repete?](ciclos/2026-12-01-entrega-persistente.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-12-01 — as leituras lado a lado](ciclos/2026-12-01-leituras-lado-a-lado.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 - [2026-12-01 — o contexto do IDEB da rede (épico #689)](ciclos/2026-12-01-contexto-do-ideb.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
+- [2026-12-01 — o contexto do IDEB além do INSE](ciclos/2026-12-01-contexto-alem-do-inse.md#p4--academia-pesquisadora): adotaria (mantido). CX-02 e CX-03 resolvidos.
 
 ## Pendências
 
@@ -279,8 +280,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Voltar a checar quando houver mais de um Censo carregado (séries) ou base
   nacional (assinatura).
 - O contexto do IDEB, replicar o TGI em Taubaté (2026-12-01, quadragésima
-  primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) → #707 e
-  CX-03 (o tipo no limite do zero, detalhe) → #708.
+  primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) → #707, entregue (#709), e
+  CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
 
 ## Entradas
 

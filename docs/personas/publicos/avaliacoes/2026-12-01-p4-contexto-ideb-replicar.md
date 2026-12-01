@@ -74,3 +74,8 @@ fez à mão. Para o artigo, falta separar o território do perfil dos alunos
 ## Encaminhamento
 
 Duas issues, abertas com a aprovação do developer: CX-02 → #707 e CX-03 → #708.
+
+## Andamento
+
+- CX-02 → #707, entregue (#709, 2026-12-01): a correlação controlando o INSE em cada fator (contexto-v3), na tela, nos CSVs, no R e na comparação entre as redes; a segunda frase de leitura. Taubaté: renda +0,47 → −0,01, "some com o INSE".
+- CX-03 → #708, entregue (#711, 2026-12-01): a marca "no limite" (ponta a menos de 0,03 do zero) no ρ e na parcial; o analfabetismo de Taubaté marcado na tela e no R.

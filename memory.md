@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gk) — #708 (PR #711) e o fechamento do ciclo "além do INSE"
+
+- PR #711 mergeado, fecha #708: `no_limite` (ponta do IC a menos de 0,03 do
+  zero) no ρ e na parcial; change `analytics_contexto_ideb_redes_no_limite`;
+  colunas nos CSVs; `edumapsr::contexto_ideb_no_limite`.
+- Ciclo #706–#708 fechado: nota técnica 320, ciclo
+  `2026-12-01-contexto-alem-do-inse`. CX-01 a CX-03 resolvidos.
+- Pendente: deploy no LXC das 3 changes do contexto + job do país
+  (contexto-v3); backlog #697 (resíduo pelo INSE) e #698.
+
 ## Sessão 2026-12-01 (gj) — #706 (PR #710), o aviso sobre a cor
 
 - PR #710 mergeado, fecha #706: `aviso_cor` na síntese quando um fator de
