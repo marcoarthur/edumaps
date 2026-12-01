@@ -121,8 +121,10 @@ sub linha_do_tempo ($class, $dbh, $inep, $semelhantes = []) {
   # Os anos carregados a partir do primeiro com repasse da escola: com a UEx
   # ligada, um ano carregado sem repasse é R$ 0 de verdade.
   my ($primeiro_ano) = sort map { substr($_, 0, 4) } keys %v;
+  # Os anos da carga e, sempre, os da própria escola (não dependem um do outro).
+  my %anos_lista = map { $_ => 1 } (@{ $class->_anos_carregados($dbh) }, map { 0 + substr($_, 0, 4) } keys %v);
   my @anos;
-  for my $ano (grep { !defined $primeiro_ano || $_ >= $primeiro_ano } @{ $class->_anos_carregados($dbh) }) {
+  for my $ano (grep { !defined $primeiro_ano || $_ >= $primeiro_ano } sort { $a <=> $b } keys %anos_lista) {
     my @meses = map { my $k = sprintf('%04d%02d', $ano, $_); exists $v{$k} ? 0 + sprintf('%.2f', $v{$k}) : 0 } 1 .. 12;
     my ($primeira) = grep { $meses[ $_ - 1 ] > 0 } 1 .. 12;
     my $c = $cal->{$ano};

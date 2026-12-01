@@ -121,6 +121,15 @@ subtest 'por aluno frente às semelhantes' => sub {
 ok($j->{fonte}{nome} =~ /CGU/, 'a fonte');
 is($j->{versoes}{calendario}, 'pdde-calendario-v1', 'a versão do calendário');
 
+subtest 'os anos da escola entram mesmo fora da carga da CGU' => sub {
+  # Um repasse materializado num ano que não está em clean.pdde_uex.
+  $dbh->do(q{INSERT INTO analytics.pdde_escola_mes (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
+             VALUES (?, '209303', ?, 10, 'gestor', 'confirmada', 'uex-escola-v1', ?)}, {}, $ALVO, $CNPJ{$ALVO}, $IBGE);
+  my $r = EduMaps::Model::PddeEscola->linha_do_tempo($dbh, $ALVO, []);
+  is([ map { $_->{ano} } @{ $r->{anos} } ], [2091, 2092, 2093], 'o ano 2093 aparece');
+  $dbh->do(q{DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ? AND ano_mes = '209303'}, {}, $ALVO);
+};
+
 subtest 'escola sem UEx ligada: sem linha do tempo, nunca R$ 0' => sub {
   my $r = EduMaps::Model::PddeEscola->linha_do_tempo($dbh, $SEM, []);
   is(${ $r->{ligada} }, 0, 'não ligada');
