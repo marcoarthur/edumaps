@@ -68,4 +68,4 @@ pergunta "quem vai melhor que o bairro" continua no backlog (#697).
 
 ## Encaminhamento
 
-A issue depende da aprovação do developer: CX-01.
+Uma issue, aberta com a aprovação do developer: CX-01 → #706.

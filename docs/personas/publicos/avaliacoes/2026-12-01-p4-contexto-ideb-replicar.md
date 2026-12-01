@@ -73,4 +73,4 @@ fez à mão. Para o artigo, falta separar o território do perfil dos alunos
 
 ## Encaminhamento
 
-As issues dependem da aprovação do developer: CX-02 e CX-03.
+Duas issues, abertas com a aprovação do developer: CX-02 → #707 e CX-03 → #708.

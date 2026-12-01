@@ -279,8 +279,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Voltar a checar quando houver mais de um Censo carregado (séries) ou base
   nacional (assinatura).
 - O contexto do IDEB, replicar o TGI em Taubaté (2026-12-01, quadragésima
-  primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) e
-  CX-03 (o tipo no limite do zero, detalhe), aguardando aprovação.
+  primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) → #707 e
+  CX-03 (o tipo no limite do zero, detalhe) → #708.
 
 ## Entradas
 
