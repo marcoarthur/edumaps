@@ -241,3 +241,23 @@ peso do território no IDEB passa, em boa parte, pelo perfil
 socioeconômico dos alunos que a escola atende. Na Figura 34 do TGI, as
 duas aparecem como forças separadas.
 
+## 9. O aviso sobre a cor (#706)
+
+**Quando aparece:** quando um fator de cor (`pct_preta`,
+`pct_brancos_matricula`) entra na frase de leitura, seja entre as duas
+relações mais fortes, seja na frase do "além do INSE". Nesse caso, a síntese
+traz o campo `aviso_cor`.
+
+**O texto:**
+- **base fixa:** a cor mede a desigualdade do território e da matrícula,
+  não um atributo dos alunos;
+- **complemento, pela parcial da própria rede (§8):**
+  - **some:** a relação acompanha a renda e o perfil socioeconômico;
+  - **resiste ou inverte:** pode refletir desigualdades que o INSE não mede;
+  - **sem parcial:** a frase geral.
+
+**Onde aparece:** na tela, junto da frase de leitura e no quadro das pontas,
+e como linha de nota nos CSVs da síntese e dos extremos.
+
+**Versão:** o aviso não muda a conta, e a versão continua `contexto-v3`.
+

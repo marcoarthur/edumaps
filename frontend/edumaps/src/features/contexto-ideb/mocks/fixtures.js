@@ -13,6 +13,7 @@ export const CONTEXTO_SJC = {
     "A correlação é entre escolas, não entre alunos: ela não descreve cada estudante (falácia ecológica).",
   ],
   leitura: "O IDEB das escolas desta rede acompanha o território e o perfil dos alunos mais do que os fatores de gestão e estrutura medidos.",
+  aviso_cor: "A cor mede a desigualdade do território e da matrícula, não um atributo dos alunos. Nesta rede, com o nível socioeconômico (INSE) na conta, a relação com a % de pessoas pretas no setor some: ela acompanha a renda e o perfil socioeconômico das escolas.",
   fatores: [
     { ...fator("renda_media", "territorio", "Renda média do responsável no setor", 1, 0.63, [0.42, 0.78], "positiva", "forte", true, 44),
       parcial: { rho: 0.19, ic95: [-0.12, 0.49], n: 44, tipo: "some" } },

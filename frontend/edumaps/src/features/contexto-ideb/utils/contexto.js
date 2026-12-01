@@ -200,7 +200,9 @@ export function tabelaExtremos(dados) {
   const esc = (g, lista) => (lista ?? []).map((e) => [dados.codigo_ibge, dados.etapa, g, e.co_entidade, e.escola, e.ideb, ...ids.map((i) => e[i]), dados.versao]);
   const comp = ["media_maiores", "media_menores", "comparacao"].map((k) => [dados.codigo_ibge, dados.etapa, k, "", "", "",
     ...(x?.comparacao ?? []).map((c) => (k === "comparacao" ? textoComparacao(c) : c[k])), dados.versao]);
-  return { cabecalho, linhas: [...esc("maiores", x?.maiores), ...esc("menores", x?.menores), ...comp] };
+  // #706: a nota sobre a cor, quando há
+  const nota = dados?.aviso_cor ? [[dados.codigo_ibge, dados.etapa, "nota", "", dados.aviso_cor, "", ...ids.map(() => ""), dados.versao]] : [];
+  return { cabecalho, linhas: [...esc("maiores", x?.maiores), ...esc("menores", x?.menores), ...comp, ...nota] };
 }
 
 /** O nome do arquivo do CSV dos extremos. */
@@ -244,6 +246,10 @@ export function tabelaSintese(dados) {
   for (const i of dados?.itens_infraestrutura ?? []) {
     linhas.push([dados.codigo_ibge, dados.etapa, "gestao", `item:${i.id}`, `Item de infraestrutura: ${i.id}`, i.n ?? null, i.rho ?? null,
       null, null, null, i.rho == null ? "sem_dado" : "", "", 1, "", null, null, null, null, "", dados.anos?.censo_escolar ?? null, dados.versao]);
+  }
+  // #706: a nota sobre a cor, quando há
+  if (dados?.aviso_cor) {
+    linhas.push([dados.codigo_ibge, dados.etapa, "", "nota", dados.aviso_cor, ...Array(cabecalho.length - 6).fill(""), dados.versao]);
   }
   return { cabecalho, linhas };
 }

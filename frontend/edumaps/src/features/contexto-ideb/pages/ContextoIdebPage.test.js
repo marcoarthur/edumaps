@@ -117,4 +117,17 @@ describe("ContextoIdebPage (#692)", () => {
     abrir("?codigo_ibge=1100015");
     expect(await screen.findByTestId("entre-nao-calculado")).toHaveTextContent("ainda não foi calculada");
   });
+
+  it("#706: o aviso sobre a cor junto da frase e no quadro das pontas; sem aviso, nada", async () => {
+    abrir("?codigo_ibge=3549904&etapa=anos_finais");
+    expect(await screen.findByTestId("aviso-cor")).toHaveTextContent("Sobre a cor: A cor mede a desigualdade do território e da matrícula");
+    expect(screen.getByTestId("aviso-cor").querySelector("a").getAttribute("href")).toMatch(/#como-ler-a-cor$/);
+    expect(screen.getByTestId("aviso-cor-extremos")).toBeInTheDocument();
+  });
+
+  it("#706: rede sem a cor na frase, sem aviso", async () => {
+    abrir("?codigo_ibge=1100015");
+    await screen.findByTestId("leitura");
+    expect(screen.queryByTestId("aviso-cor")).toBeNull();
+  });
 });

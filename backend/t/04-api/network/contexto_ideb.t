@@ -122,6 +122,21 @@ subtest '#707: a correlação parcial controlando o INSE' => sub {
   ok !exists $g{inse}{parcial}, 'o próprio INSE não tem parcial';
 };
 
+subtest '#706: o aviso sobre a variável racial' => sub {
+  my $av = $C->can('aviso_cor');
+  my $F = sub (%o) { { id => $o{id}, grupo => 'territorio', rotulo => $o{id}, tipo => $o{tipo} // 'negativa', rho => $o{rho}, ($o{parcial} ? (parcial => { tipo => $o{parcial} }) : ()) } };
+  my $inse = { id => 'inse', grupo => 'alunos', rotulo => 'INSE', tipo => 'positiva', rho => 0.77 };
+  like $av->([ $inse, $F->(id => 'pct_preta', rho => -0.71, parcial => 'some') ]),
+    qr/^A cor mede a desigualdade do território e da matrícula, não um atributo dos alunos\. Nesta rede, com o nível socioeconômico \(INSE\) na conta, a relação com a % de pessoas pretas no setor some/,
+    'cor entre as mais fortes, some com o INSE';
+  like $av->([ $inse, $F->(id => 'pct_preta', rho => -0.71, parcial => 'resiste') ]), qr/continua com o INSE na conta; pode refletir desigualdades/, 'resiste';
+  like $av->([ $inse, $F->(id => 'pct_preta', rho => -0.71) ]), qr/acompanha, em geral, a renda/, 'sem parcial: só a base';
+  is $av->([ $inse, $F->(id => 'renda_media', rho => 0.5, tipo => 'positiva'), $F->(id => 'pct_preta', rho => -0.2) ]), undef,
+    'a cor fora da frase (nem entre as duas mais fortes, nem com parcial): sem aviso';
+  like $av->([ $inse, $F->(id => 'renda_media', rho => 0.5, tipo => 'positiva'), $F->(id => 'pct_preta', rho => -0.2, parcial => 'some') ]),
+    qr/some/, 'a cor na segunda frase (além do INSE): com aviso';
+};
+
 subtest '#694: os extremos da rede' => sub {
   my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb?etapa=anos_iniciais")->status_is(200)->tx->res->json;
   my $x = $j->{extremos};
