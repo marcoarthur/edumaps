@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gf) — #694 (PR #703), as escolas nas pontas da rede
+
+- PR #703 mergeado, fecha #694: `extremos` na resposta da síntese (4 e 4;
+  metade de cada lado abaixo de 8; sem quadro abaixo de 4; desempate por
+  INEP; renda pela razão, percentuais em p.p., INSE em pontos), seção com
+  `QuadroExtremos`, CSV com fontes e impressão só do quadro (classe no body +
+  `afterprint`). SJC anos finais: renda 2,5 vezes (igual ao TGI).
+- Faltam no sprint: #695 (a rede entre as redes), #696 (base, cartão de
+  metodologia, script R); nota técnica do épico no fim.
+
 ## Sessão 2026-12-01 (ge) — #693 (PR #702), o mapa da rede no território
 
 - PR #702 mergeado, fecha #693: `Territorio->mapa` + API

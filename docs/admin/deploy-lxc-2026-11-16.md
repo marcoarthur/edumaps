@@ -433,6 +433,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       em `/municipio/contexto-ideb?codigo_ibge=3549904&etapa=anos_finais`, a frase "acompanha o território e o perfil dos alunos…", os gráficos por grupo e, no perfil da rede de São José dos Campos, o cartão "O que pesa no IDEB desta rede".
 - [ ] O mapa da rede no território (#693, sem change nova: `deploy_backend_dev`, `deploy_frontend_dev`):
       `curl -s "$API/api/redes/3549904/territorio" | jq -c '[.recorte, .resumo]'` dá ["municipio", {abaixo 31, media_ou_acima 35, ...}] e a seção "O mapa da rede" desenha os setores.
+- [ ] As escolas nas pontas da rede (#694, sem change nova: `deploy_backend_dev`, `deploy_frontend_dev`):
+      `curl -s "$API/api/redes/3549904/contexto-ideb?etapa=anos_finais" | jq -c '.extremos.comparacao[]|select(.id=="renda_media")|.valor'` dá 2.49.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC
