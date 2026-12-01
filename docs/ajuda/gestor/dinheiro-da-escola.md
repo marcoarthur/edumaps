@@ -37,6 +37,25 @@ cartão "A UEx da sua escola".
    ver o valor do mês, ou abra **Ver os valores em tabela**.
 4. **Como saber que deu certo:** a fonte e a data da carga aparecem no rodapé.
 
+## Recebido, planejado e executado
+
+No fim da página, a tabela **Recebido, planejado e executado** mostra, para o
+ano escolhido e por fonte de recurso:
+
+- o **recebido**: só o PDDE tem o valor conhecido, porque é o único repasse que
+  chega à escola. As outras fontes do plano aparecem como "sem fonte", não como
+  zero;
+- o **planejado** e o **executado**: a soma das ações do plano de gestão com
+  aquela fonte. As ações canceladas ficam fora, e as ações sem valor são contadas
+  à parte, não como zero;
+- o **saldo estimado**: o recebido menos o executado registrado. Não é o saldo
+  da conta bancária.
+
+Se a escola recebeu PDDE há mais de 120 dias e não registrou nenhuma execução
+com a fonte PDDE depois disso, aparece o aviso **Saldo parado**. O mesmo aviso
+entra no resumo diário por e-mail dos alertas de prazo, para quem tem os alertas
+de algum plano ligados.
+
 ## Entendendo os números
 
 - **Calendário usual:** é o mês em que metade das UEx do país recebeu a primeira

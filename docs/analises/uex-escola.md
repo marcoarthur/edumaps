@@ -96,3 +96,21 @@ localização, INSE e etapas, por pgvector), primeiro no município e, se menos 
 - A escola fica **acima** ou **abaixo** da mediana quando passa de ±10% dela;
   dentro desse intervalo, fica **perto**.
 - Com menos de 3 semelhantes, não há comparação.
+
+## O saldo parado (#716)
+
+- **Recebido:** o PDDE da escola em `analytics.pdde_escola_mes`. É o único
+  recebido conhecido na escola. As outras fontes do plano (FUNDEB, próprio,
+  parceria) ficam "sem fonte".
+- **Planejado e executado:** os do plano de gestão, pelo mesmo `_pl_custos` do
+  relatório da escola e da rede. O previsto conta pelo ano do prazo e o
+  executado pelo ano da execução; as canceladas ficam fora.
+- **Saldo estimado:** o recebido menos o executado registrado com a fonte PDDE.
+  Não é o saldo bancário.
+- **Saldo parado:** são os repasses positivos do PDDE recebidos **depois** da
+  última execução PDDE registrada (uma ação não cancelada, com o executado e a
+  data da execução). Se o mais antigo deles passou de **N dias**, contados do fim
+  do mês do repasse, a escola tem saldo parado. O valor é a soma desses repasses.
+  - N vem de `dinheiro.pdde.saldo_parado_dias` (padrão 120, D4).
+  - Entra no resumo diário dos alertas (#373), com a assinatura do mês de início
+    e do valor: sem novidade, não reenvia.

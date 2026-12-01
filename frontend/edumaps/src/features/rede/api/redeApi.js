@@ -49,3 +49,8 @@ export function getRedeIndicadores() {
 export function getRedeCustos(exercicio = null) {
   return apiClient.get(`${BASE}/custos${exercicio ? `?exercicio=${exercicio}` : ""}`);
 }
+
+/** #716: as escolas da rede com o saldo do PDDE parado. */
+export function getRedeSaldoParado() {
+  return apiClient.get(`${BASE}/pdde/saldo-parado`);
+}

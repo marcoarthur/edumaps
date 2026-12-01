@@ -75,6 +75,21 @@ próprio, parceria, outro), no **total da rede**.
   são. O mesmo seletor existe no relatório de cada escola, com os mesmos
   números.
 
+## Escolas com saldo do PDDE parado
+
+Abaixo do custo por fonte, o bloco **Escolas com saldo do PDDE parado** lista as
+escolas da rede com repasse do PDDE recebido há mais de 120 dias sem nenhuma
+execução com a fonte PDDE registrada no plano da escola. Para cada escola
+aparecem o valor parado, o mês desde quando e os dias.
+
+- O prazo (120 dias por padrão) fica no Painel de Configuração, em "O dinheiro da
+  escola".
+- Os dias contam a partir do fim do mês do repasse mais antigo sem execução
+  depois dele.
+- Uma execução registrada no plano depois do repasse tira a escola da lista.
+- O repasse vem do Portal da Transparência e depende da UEx ligada à escola
+  (confirmada pelo gestor, ou ligada pelo nome com confiança alta ou média).
+
 ## Documento da rede para o conselho
 
 No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:

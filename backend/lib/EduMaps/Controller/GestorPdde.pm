@@ -13,6 +13,8 @@ use EduMaps::Model::PddeEscola;
 #   PUT .../pdde/uex                     { cnpj_uex } ou { sem_uex: true }
 #   GET .../pdde/linha-do-tempo          os repasses por mês e ano, o calendário
 #                                        usual e o repasse por aluno (#715)
+#   GET .../pdde/execucao?ano=           recebido × planejado × executado por
+#                                        fonte e o saldo parado (#716)
 
 my $M = 'EduMaps::Model::UexEscola';
 
@@ -60,6 +62,21 @@ sub linha_do_tempo($self) {
     $out->{por_aluno}{semelhantes}{escopo} = 'estado' if $out->{por_aluno};
   }
   elsif ($out->{por_aluno}) { $out->{por_aluno}{semelhantes}{escopo} = 'municipio' }
+  $self->render(json => $out);
+}
+
+# #716: recebido × planejado × executado e o saldo parado.
+sub execucao($self) {
+  return unless $self->_gestor_inep_ok;
+  my $ano = $self->param('ano');
+  return $self->render(json => { error => 'Ano inválido.' }, status => 400) if defined $ano && $ano !~ /^\d{4}$/;
+  my $inep = $self->param('cod_inep');
+  my $dbh  = $self->_dbh;
+  my $dias = eval { $self->instantiate_model(model => 'AppConfig')->dinheiro_config->{saldo_parado_dias} }
+    // $EduMaps::Model::PddeEscola::SALDO_PARADO_DIAS;
+  my $out = EduMaps::Model::PddeEscola->recebido_planejado($dbh, $inep, $ano);
+  $out->{saldo_parado}      = EduMaps::Model::PddeEscola->saldo_parado($dbh, [$inep], $dias)->{$inep};
+  $out->{saldo_parado_dias} = 0 + $dias;
   $self->render(json => $out);
 }
 

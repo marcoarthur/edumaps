@@ -2,7 +2,9 @@ package EduMaps::Model::PddeEscola;
 use Mojo::Base -strict, -signatures;
 use utf8;
 use List::Util qw(sum0 min max);
+use Digest::SHA ();
 use EduMaps::Model::UexEscola;
+use EduMaps::Roles::Business::Gestor::Planos ();
 
 # #715 (épico #712, o dinheiro da escola): a linha do tempo dos repasses do
 # PDDE da escola, o calendário usual e a comparação por aluno.
@@ -202,6 +204,134 @@ sub _por_aluno ($class, $dbh, $inep, $semelhantes, $anos) {
       posicao  => $posicao,
     },
   };
+}
+
+# --------------------------------------------------------------------------
+# #716: recebido × planejado × executado e o saldo parado
+# --------------------------------------------------------------------------
+
+our $SALDO_PARADO_DIAS = 120;    # D4; a configuração (dinheiro.pdde.saldo_parado_dias) sobrepõe
+
+# As ações dos planos não arquivados da escola, sem as canceladas.
+sub _acoes ($class, $dbh, $inep) {
+  return $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $inep);
+    SELECT a.custo_previsto::float8 AS custo_previsto, a.fonte_recurso,
+           a.custo_executado::float8 AS custo_executado,
+           a.prazo::text AS prazo, a.executado_em::text AS executado_em
+      FROM clean.planos_gestao p
+      JOIN clean.planos_objetivos o ON o.plano_id = p.id
+      JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+     WHERE p.cod_inep = ? AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada'
+    SQL
+}
+
+# Por fonte e ano: o recebido (só o PDDE tem fonte), o previsto e o executado
+# do plano (o mesmo _pl_custos do relatório e da rede) e o saldo estimado.
+sub recebido_planejado ($class, $dbh, $inep, $ano = undef) {
+  my $rec = $dbh->selectall_arrayref(<<~'SQL', undef, 0 + $inep);
+    SELECT left(ano_mes, 4)::int, sum(valor)::float8 FROM analytics.pdde_escola_mes WHERE codigo_inep = ? GROUP BY 1 ORDER BY 1
+    SQL
+  my %recebido = map { $_->[0] => $_->[1] } @$rec;
+  my $acoes = $class->_acoes($dbh, $inep);
+  my $todos = EduMaps::Roles::Business::Gestor::Planos::_pl_custos($acoes);
+  my %anos = map { $_ => 1 } (keys %recebido, @{ $todos->{exercicios} });
+  my @anos = sort { $a <=> $b } keys %anos;
+  $ano //= $anos[-1];
+  my $c = defined $ano ? EduMaps::Roles::Business::Gestor::Planos::_pl_custos($acoes, $ano) : undef;
+
+  my %por = map { $_->{fonte} => $_ } @{ $c ? $c->{por_fonte} : [] };
+  my @fontes;
+  for my $f (@EduMaps::Roles::Business::Gestor::Planos::FONTES_RECURSO, 'nao_informada') {
+    my $x = $por{$f};
+    my $tem_rec = $f eq 'pdde';
+    next unless $x || ($tem_rec && exists $recebido{$ano // 0});
+    my $recebido = $tem_rec ? (exists $recebido{$ano} ? 0 + sprintf('%.2f', $recebido{$ano}) : undef) : undef;
+    my $exec = $x ? $x->{executado} : undef;
+    push @fontes, {
+      fonte        => $f,
+      recebido     => $recebido,
+      recebido_fonte => $tem_rec ? \1 : \0,   # só o PDDE tem o recebido conhecido
+      previsto     => $x ? $x->{total} : undef,
+      n_acoes      => $x ? $x->{n_acoes} : 0,
+      executado    => $exec,
+      n_executadas => $x ? $x->{n_executadas} : 0,
+      saldo        => defined $recebido ? 0 + sprintf('%.2f', $recebido - ($exec // 0)) : undef,
+    };
+  }
+  return {
+    codigo_inep => 0 + $inep,
+    ano         => $ano,
+    anos        => \@anos,
+    fontes      => \@fontes,
+    n_acoes_sem_custo     => $c ? $c->{n_acoes_sem_custo} : 0,
+    n_acoes_sem_executado => $c ? $c->{n_acoes_sem_executado} : 0,
+    n_acoes_sem_prazo     => $c ? $c->{n_acoes_sem_prazo} : 0,
+    n_executado_sem_data  => $c ? $c->{n_executado_sem_data} : 0,
+  };
+}
+
+# O saldo parado das escolas: os repasses positivos do PDDE recebidos DEPOIS
+# da última execução PDDE registrada no plano; se o mais antigo deles tem mais
+# de $dias (contados do fim do mês do repasse), a escola tem saldo parado.
+# Devolve { inep => { valor, desde (AAAAMM), dias } } só das escolas paradas.
+sub saldo_parado ($class, $dbh, $ineps, $dias = $SALDO_PARADO_DIAS, $hoje = undef) {
+  return {} unless @$ineps;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $hoje, [ map { 0 + $_ } @$ineps ], [ map { 0 + $_ } @$ineps ], $dias + 0);
+    WITH hoje AS (SELECT COALESCE(?::date, (now() AT TIME ZONE 'America/Sao_Paulo')::date) AS d),
+    rep AS (
+      SELECT codigo_inep, ano_mes, sum(valor) AS v
+        FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?)
+       GROUP BY 1, 2 HAVING sum(valor) > 0
+    ),
+    ult AS (
+      SELECT p.cod_inep, max(a.executado_em) AS ult
+        FROM clean.planos_gestao p
+        JOIN clean.planos_objetivos o ON o.plano_id = p.id
+        JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+       WHERE p.cod_inep = ANY(?) AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada'
+         AND a.fonte_recurso = 'pdde' AND a.custo_executado IS NOT NULL AND a.executado_em IS NOT NULL
+       GROUP BY 1
+    ),
+    pend AS (
+      SELECT r.codigo_inep, r.ano_mes, r.v,
+             (to_date(r.ano_mes, 'YYYYMM') + interval '1 month' - interval '1 day')::date AS fim_mes
+        FROM rep r LEFT JOIN ult u ON u.cod_inep = r.codigo_inep
+       WHERE u.ult IS NULL OR u.ult < to_date(r.ano_mes, 'YYYYMM')
+    )
+    SELECT codigo_inep, sum(v)::float8 AS valor, min(ano_mes) AS desde,
+           ((SELECT d FROM hoje) - min(fim_mes))::int AS dias
+      FROM pend
+     GROUP BY codigo_inep
+    HAVING ((SELECT d FROM hoje) - min(fim_mes)) > ?
+    SQL
+  return { map { $_->{codigo_inep} => { valor => 0 + sprintf('%.2f', $_->{valor}), desde => $_->{desde}, dias => $_->{dias} } } @$rows };
+}
+
+# Anexa o saldo parado aos resumos diários dos alertas (#373): só para os
+# gestores de escola com algum plano vigente de alertas ligados. Quem não tem
+# ação a vencer mas tem saldo parado passa a receber o resumo.
+sub anexar_saldo_parado ($class, $dbh, $resumos, $dias, $hoje = undef) {
+  my $cand = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} });
+    SELECT DISTINCT g.id AS gestor_id, g.nome, g.email, p.cod_inep
+      FROM clean.planos_gestao p
+      JOIN clean.gestores g ON g.cod_inep::bigint = p.cod_inep
+     WHERE p.situacao = 'vigente' AND p.arquivado_em IS NULL AND p.alertas_ativos AND g.email IS NOT NULL
+    SQL
+  return $resumos unless @$cand;
+  my $sp = $class->saldo_parado($dbh, [ map { $_->{cod_inep} } @$cand ], $dias, $hoje);
+  my %por_gestor = map { $_->{gestor_id} => $_ } @$resumos;
+  for my $c (@$cand) {
+    my $s = $sp->{ $c->{cod_inep} } or next;
+    my $g = $por_gestor{ $c->{gestor_id} } //= do {
+      push @$resumos, { gestor_id => $c->{gestor_id} + 0, nome => $c->{nome}, email => $c->{email},
+                        cod_inep => $c->{cod_inep} + 0, planos => [], n_acoes => 0, assinatura => '' };
+      $resumos->[-1];
+    };
+    $g->{saldo_parado} = $s;
+    # Novidade = outro mês de início ou outro valor.
+    $g->{assinatura} = Digest::SHA::sha256_hex(join "\n", $g->{assinatura}, "saldo:$s->{desde}:$s->{valor}");
+  }
+  return $resumos;
 }
 
 1;

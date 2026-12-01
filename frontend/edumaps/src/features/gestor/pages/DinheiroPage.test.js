@@ -36,6 +36,7 @@ function logado(linha = dados) {
   server.use(
     http.get("/api/gestor/me", () => HttpResponse.json(ME)),
     http.get(LINHA, () => HttpResponse.json(linha)),
+    http.get(`/api/gestor/${INEP}/pdde/execucao`, () => HttpResponse.json({ codigo_inep: INEP, ano: 2092, anos: [2092], fontes: [], n_acoes_sem_custo: 0, n_acoes_sem_executado: 0, saldo_parado: null, saldo_parado_dias: 120 })),
     http.get(UEX, () => HttpResponse.json({ codigo_inep: INEP, ligacao: null, sem_uex: false, sugestao: null, auditoria: [], versao: "uex-escola-v1", tem_pdde: true })),
   );
 }
