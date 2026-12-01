@@ -1,6 +1,6 @@
 # O contexto do IDEB: a escola no território (`contexto-v1`)
 
-Método da base do épico #689. Esta versão cobre a ligação de cada escola
+Método da base do épico #689. A versão `contexto-v1` cobre a ligação de cada escola
 ao setor censitário (#690). A síntese de correlações (#691) e as telas
 entram nas versões seguintes deste documento.
 
@@ -84,3 +84,65 @@ São José dos Campos, rede municipal, IDEB 2023, escolas com setor:
 
 O coeficiente é o de Pearson. As direções são as mesmas do TGI. A síntese
 com intervalo e classificação é a #691.
+
+## 6. A síntese: o que pesa no IDEB da rede (`contexto-v2`, #691)
+
+Para uma rede municipal e uma etapa (anos iniciais ou finais), a síntese
+mede a associação do IDEB das escolas com cada fator, sempre **dentro da
+rede**. Juntar municípios dilui a relação: em SP, a renda cai de +0,34, a
+mediana dentro de cada rede, para +0,19 com todas as escolas juntas.
+
+**Escolas:** as da rede municipal (dependência 3) em funcionamento, com
+IDEB na edição mais recente da etapa na UF.
+
+| Grupo | Fator | Fonte | Esperado |
+|---|---|---|---|
+| Território | renda média do responsável no setor | §2 | + |
+| Território | % de pessoas pretas no setor | §2 | − |
+| Território | % de analfabetos (15 anos ou mais) no setor | §2 | − |
+| Território | % de domicílios com esgoto inadequado no setor | §2 | − |
+| Alunos | INSE da escola (SAEB mais recente) | `clean.inse` | + |
+| Alunos | % de alunos brancos entre os de cor declarada | Censo Escolar | + |
+| Alunos | distorção idade-série da etapa (ano da edição, ou o mais próximo) | INEP | − |
+| Gestão e estrutura | % de docentes com licenciatura (proxy da formação adequada) | Censo Escolar | + |
+| Gestão e estrutura | infraestrutura: parte de 5 itens (quadra, biblioteca ou sala de leitura, laboratório de informática, de ciências, internet para os alunos) | Censo Escolar | + |
+| Gestão e estrutura | IRD, IED, ICG, ATU, HAD | INEP (#698) | dado a carregar |
+
+**As contas:**
+- **Coeficiente:** Spearman, com postos médios nos empates. O Pearson vai
+  junto, para o CSV.
+- **Intervalo de 95%:** bootstrap com 1.000 reamostragens das escolas, que
+  reamostra os pares de postos da amostra original (uma aproximação usual).
+  A semente é fixa por rede, etapa e fator, então a resposta se repete.
+- **Tipo:** a relação é **nula** quando o intervalo cruza o zero. Senão, é
+  positiva ou negativa, com força fraca (|ρ| < 0,3), moderada (< 0,5) ou
+  forte. A direção **confirma** a literatura ou é **contraintuitiva**.
+- **Mínimo:** 15 escolas com IDEB e com o fator. Abaixo disso, não há
+  coeficiente:
+  - para a rede: "rede pequena demais para esta leitura";
+  - para o fator: "sem dado".
+- **Frase de leitura, gerada por regra:** compara a mediana de |ρ| dos
+  grupos de território e de alunos com a do grupo de gestão, e cita as duas
+  relações mais fortes e as contraintuitivas.
+- **Avisos fixos:** associação não é causa; a correlação é entre escolas,
+  não entre alunos (falácia ecológica); os anos dos dados são diferentes.
+
+**Reprodução:** `edumapsr::contexto_ideb_sintese(dados)` refaz a síntese a
+partir da base. O bootstrap do R usa o gerador do R, então os limites do
+intervalo podem diferir na segunda casa.
+
+**Replicação do TGI** (São José dos Campos, base local, 2026-12-01):
+
+| Fator | Anos iniciais (66 escolas) | Anos finais (45 escolas) | TGI |
+|---|---|---|---|
+| Renda do setor | positiva 0,49 | positiva 0,63 | positiva |
+| % pretos no setor | negativa −0,28 | negativa −0,50 | negativa |
+| % analfabetos no setor | negativa −0,43 | negativa −0,43 | negativa |
+| INSE | positiva 0,87 | positiva 0,80 | maiores notas com INSE mais alto |
+| % brancos na matrícula | positiva 0,67 | positiva 0,62 | positiva |
+| Distorção idade-série | negativa −0,54 | negativa −0,61 | negativa |
+| % docentes com licenciatura | nula | nula | nula ou negativa fraca |
+| Infraestrutura | nula | nula | positiva em geral (por item) |
+
+Todas as direções batem com o TGI. A infraestrutura sai nula no índice; o
+TGI olhou item a item, e os itens ficam no CSV (#696).

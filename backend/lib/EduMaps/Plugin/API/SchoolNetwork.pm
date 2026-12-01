@@ -20,6 +20,8 @@ sub register ($self, $app, @args) {
 
   # #648 (QG-04 da P5): comparar as redes municipais da UF
   $r->get('/api/redes/comparar')->to('school_network#comparar')->name('redes_comparar');
+  # #691 (épico #689): o que pesa no IDEB da rede
+  $r->get('/api/redes/:codigo_ibge/contexto-ideb' => $check)->to('school_network#contexto_ideb')->name('redes_contexto_ideb');
 }
 
 1;

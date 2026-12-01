@@ -4,6 +4,7 @@ use Mojo::Base 'EduMaps::Controller::Base', -signatures;
 use EduMaps::BaseAnalise;
 use EduMaps::Porte;
 use EduMaps::Model::Redes;
+use EduMaps::Model::ContextoIdeb;
 
 has default_limit => 100;
 
@@ -58,6 +59,17 @@ sub comparar($self) {
   my $dbh = $self->app->schema->storage->dbh;
   $self->render(json => EduMaps::Model::Redes->comparar($dbh, uf => $uf,
     ano => (defined $ano && $ano ne '' ? 0 + $ano : undef), porte => $porte));
+}
+
+# #691 (épico #689): a síntese de correlações da rede municipal na etapa.
+sub contexto_ideb($self) {
+  my $etapa = $self->param('etapa') // 'anos_iniciais';
+  return $self->render(status => 400, json => { erro => 'etapa_invalida' })
+    unless $EduMaps::Model::ContextoIdeb::ETAPA{$etapa};
+  my $r = EduMaps::Model::ContextoIdeb->sintese($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa);
+  return $self->render(status => 404, json => { erro => 'rede_sem_ideb', error => 'Sem escolas municipais com IDEB nesta rede' })
+    unless $r;
+  $self->render(json => $r);
 }
 
 sub summary($self) {

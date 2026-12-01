@@ -1,0 +1,64 @@
+#' O que pesa no IDEB da rede (#691, épico #689)
+#'
+#' Refaz, a partir da base com uma linha por escola, a síntese de correlações
+#' do contexto do IDEB (`contexto-v2`, `docs/analises/contexto-do-ideb.md`):
+#' para cada fator, o Spearman com o IDEB dentro da rede, o Pearson, o
+#' intervalo de 95% por bootstrap (reamostragem dos pares de postos), o tipo
+#' (positiva, negativa ou nula, quando o intervalo cruza o zero), a força e se
+#' a direção confirma a literatura. É a síntese do TGI de Epifânio (2025) para
+#' qualquer rede.
+#'
+#' Os números do bootstrap dependem do gerador; a semente fixa os torna
+#' repetíveis no R. O backend usa o seu próprio gerador determinístico, por
+#' isso os limites do intervalo podem diferir na segunda casa.
+#'
+#' @param dados data.frame com a coluna `ideb` e uma coluna por fator.
+#' @param esperado vetor nomeado com a direção esperada de cada fator (+1/-1).
+#' @param min_escolas mínimo de escolas com IDEB e fator (padrão 15).
+#' @param reps reamostragens do bootstrap (padrão 1000).
+#' @param seed semente do bootstrap.
+#' @return data.frame com fator, n, rho, pearson, ic_inf, ic_sup, tipo,
+#'   forca e confirma.
+#' @export
+contexto_ideb_sintese <- function(dados, esperado = contexto_ideb_esperado(),
+                                  min_escolas = 15, reps = 1000, seed = 691) {
+  stopifnot(is.data.frame(dados), "ideb" %in% names(dados))
+  fatores <- intersect(names(esperado), names(dados))
+  linhas <- lapply(fatores, function(f) {
+    ok <- !is.na(dados[[f]]) & !is.na(dados$ideb)
+    n <- sum(ok)
+    vazio <- data.frame(fator = f, n = n, rho = NA_real_, pearson = NA_real_,
+                        ic_inf = NA_real_, ic_sup = NA_real_, tipo = "sem_dado",
+                        forca = NA_character_, confirma = NA, stringsAsFactors = FALSE)
+    if (n < min_escolas) return(vazio)
+    x <- dados[[f]][ok]
+    y <- dados$ideb[ok]
+    rx <- rank(x)
+    ry <- rank(y)
+    rho <- suppressWarnings(stats::cor(rx, ry))
+    if (is.na(rho)) { vazio$tipo <- "sem_variacao"; return(vazio) }
+    set.seed(seed)
+    boot <- replicate(reps, {
+      k <- sample.int(n, n, replace = TRUE)
+      suppressWarnings(stats::cor(rx[k], ry[k]))
+    })
+    ic <- stats::quantile(boot, c(0.025, 0.975), na.rm = TRUE, names = FALSE)
+    tipo <- if (ic[1] <= 0 && ic[2] >= 0) "nula" else if (rho > 0) "positiva" else "negativa"
+    forca <- if (tipo == "nula") NA_character_ else
+      if (abs(rho) < 0.3) "fraca" else if (abs(rho) < 0.5) "moderada" else "forte"
+    data.frame(fator = f, n = n, rho = round(rho, 2), pearson = round(stats::cor(x, y), 2),
+               ic_inf = round(ic[1], 2), ic_sup = round(ic[2], 2), tipo = tipo, forca = forca,
+               confirma = if (tipo == "nula") NA else sign(rho) == esperado[[f]],
+               stringsAsFactors = FALSE)
+  })
+  do.call(rbind, linhas)
+}
+
+#' Direção esperada pela literatura de cada fator do contexto do IDEB
+#' @return vetor nomeado (+1 sobe com o IDEB, -1 desce).
+#' @export
+contexto_ideb_esperado <- function() {
+  c(renda_media = 1, pct_preta = -1, pct_analfabeto_15mais = -1, pct_esgoto_inadequado = -1,
+    inse = 1, pct_brancos_matricula = 1, distorcao = -1,
+    pct_doc_licenciatura = 1, infraestrutura = 1)
+}
