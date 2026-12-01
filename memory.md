@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gl) — épico #712 (o dinheiro da escola) e #713 (PR #725)
+
+- Épico #712 aberto com as issues #713–#724; spec em
+  `docs/specs/2026-12-01-dinheiro-da-escola.md`.
+- PR #725 mergeado, fecha #713: change `pdde_uex` (`clean.pdde_uex`, o PDDE
+  por UEx, uma linha por repasse; município nulo quando não resolvido, com
+  `origem_municipio` siafi/cnpj/nao_resolvido; GRANT ao leitor). O job `CGU`
+  grava as duas tabelas; recarregar um mês substitui só aquele mês.
+- O runner de ingestão é `backend/ingestion_runner.pl` (no contêiner:
+  `carton exec perl ingestion_runner.pl --job CGU --arg ano=AAAA`).
+- O cartão de Fontes do PDDE fica para a #715 (a primeira tela).
+- Pendente: relatório da carga real 2023–2025 (local); deploy LXC no roteiro.
+
 ## Sessão 2026-12-01 (gk) — #708 (PR #711) e o fechamento do ciclo "além do INSE"
 
 - PR #711 mergeado, fecha #708: `no_limite` (ponta do IC a menos de 0,03 do
