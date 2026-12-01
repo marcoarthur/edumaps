@@ -99,6 +99,7 @@ requires "Text::CSV" => "0";
 requires "Text::CSV_XS" => "0";
 requires "Time::HiRes" => "0";
 requires "Time::Piece" => "0";
+requires "Unicode::Normalize" => "0";
 requires "URI::Escape" => "0";
 # YAML::XS é outra distribuição (YAML::LibYAML) — tal como Text::CSV_XS
 # não fornece Text/CSV.pm, `requires "YAML"` não garante YAML/XS.pm
