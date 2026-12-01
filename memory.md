@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gg) — #695 (PR #704), a rede entre as redes da UF
+
+- PR #704 mergeado, fecha #695: change `analytics_contexto_ideb_redes`,
+  task `refresh_contexto_ideb_redes` (fila analytics; sem uf enfileira um
+  job por UF; SP ~2 min), `ContextoIdeb->calcular_uf`/`entre_redes`, API
+  `/api/redes/:codigo_ibge/contexto-ideb/entre-redes?porte=todos|mesmo`,
+  `FaixaRedes.svelte`. Local: SP e MT calculados (renda com sinal esperado em
+  90% das redes de SP). Rodar a task no container: `carton exec
+  ./script/edumaps.pl minion job -e ... -q analytics` (perl sem carton não
+  acha Mojo).
+- Falta no sprint: #696 (base, cartão de metodologia, script R); depois a
+  nota técnica consolidada do épico.
+
 ## Sessão 2026-12-01 (gf) — #694 (PR #703), as escolas nas pontas da rede
 
 - PR #703 mergeado, fecha #694: `extremos` na resposta da síntese (4 e 4;
