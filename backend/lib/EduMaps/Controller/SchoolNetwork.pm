@@ -87,6 +87,20 @@ sub territorio($self) {
   $self->render(json => $r);
 }
 
+# #695 (épico #689): a rede entre as redes da UF (ou do mesmo porte).
+sub contexto_ideb_entre_redes($self) {
+  my $etapa = $self->param('etapa') // 'anos_iniciais';
+  my $porte = $self->param('porte') // 'todos';
+  return $self->render(status => 400, json => { erro => 'etapa_invalida' })
+    unless $EduMaps::Model::ContextoIdeb::ETAPA{$etapa};
+  return $self->render(status => 400, json => { erro => 'porte_invalido' })
+    unless $porte eq 'todos' || $porte eq 'mesmo';
+  my $r = EduMaps::Model::ContextoIdeb->entre_redes($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa,
+    mesmo_porte => $porte eq 'mesmo');
+  return $self->render(status => 404, json => { erro => 'rede_inexistente', error => 'Rede municipal não encontrada' }) unless $r;
+  $self->render(json => $r);
+}
+
 sub summary($self) {
   my $result = $self->instantiate_model(model => 'SchoolNetwork')
   ->summary({ codigo_ibge => $self->param('codigo_ibge') });

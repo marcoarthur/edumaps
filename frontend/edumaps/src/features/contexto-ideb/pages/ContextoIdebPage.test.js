@@ -94,4 +94,22 @@ describe("ContextoIdebPage (#692)", () => {
     abrir("?codigo_ibge=1100015");
     expect(await screen.findByTestId("sem-extremos")).toHaveTextContent("São 3 escolas com IDEB");
   });
+
+  it("#695: a rede entre as redes da UF, as que fogem do padrão e o filtro de porte", async () => {
+    abrir("?codigo_ibge=3549904");
+    expect(await screen.findByTestId("entre-contagem")).toHaveTextContent("3 redes no grupo · calculado em 2026-12-01");
+    expect(screen.getByTestId("entre-renda_media")).toHaveTextContent("Esta rede: ρ +0,49: maior que o de 67% das redes");
+    expect(screen.getByTestId("fogem-renda_media")).toHaveTextContent("Rede A");
+    expect(screen.queryByTestId("entre-inse")).toBeNull();
+    // a rede escolhida em destaque; a outra rede nula, vazada
+    expect(screen.getByTestId("rede-renda_media").getAttribute("r")).toBe("6");
+    expect(screen.getByTestId("mediana-renda_media")).toBeInTheDocument();
+    await fireEvent.change(screen.getByTestId("filtro-porte"), { target: { value: "mesmo" } });
+    await waitFor(() => expect(screen.getByTestId("entre-contagem")).toHaveTextContent("2 redes no grupo"));
+  });
+
+  it("#695: UF ainda não calculada", async () => {
+    abrir("?codigo_ibge=1100015");
+    expect(await screen.findByTestId("entre-nao-calculado")).toHaveTextContent("ainda não foi calculada");
+  });
 });

@@ -1,8 +1,13 @@
 // src/features/contexto-ideb/mocks/handlers.js
 import { http, HttpResponse } from "msw";
-import { CONTEXTO_SJC, CONTEXTO_PEQUENA, TERRITORIO_SJC } from "./fixtures.js";
+import { CONTEXTO_SJC, CONTEXTO_PEQUENA, TERRITORIO_SJC, ENTRE_SJC } from "./fixtures.js";
 
 export const contextoIdebHandlers = [
+  http.get("/api/redes/:codigo_ibge/contexto-ideb/entre-redes", ({ params, request }) => {
+    const porte = new URL(request.url).searchParams.get("porte") ?? "todos";
+    if (params.codigo_ibge === "1100015") return HttpResponse.json({ codigo_ibge: "1100015", uf: "RO", calculado: false, motivo: "A comparação entre as redes de RO ainda não foi calculada." });
+    return HttpResponse.json({ ...ENTRE_SJC, codigo_ibge: params.codigo_ibge, filtro_porte: porte === "mesmo", n_redes: porte === "mesmo" ? 2 : 3 });
+  }),
   http.get("/api/redes/:codigo_ibge/territorio", ({ params, request }) => {
     if (params.codigo_ibge === "9999999") return HttpResponse.json({ erro: "rede_sem_escolas" }, { status: 404 });
     const u = new URL(request.url).searchParams;

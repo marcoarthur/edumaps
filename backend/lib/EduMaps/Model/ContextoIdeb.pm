@@ -2,6 +2,7 @@ package EduMaps::Model::ContextoIdeb;
 use Mojo::Base -strict, -signatures;
 use utf8;
 use List::Util qw(sum0 max);
+use EduMaps::Porte;
 
 # #691 (épico #689): o que pesa no IDEB da rede. Para uma rede municipal e uma
 # etapa, a associação do IDEB das escolas com fatores do território (#690),
@@ -176,9 +177,9 @@ sub escolas ($class, $dbh, $codigo_ibge, $etapa) {
 
 # --- síntese --------------------------------------------------------------------
 
-sub sintese ($class, $dbh, $codigo_ibge, $etapa) {
+sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
   my $k = "$codigo_ibge|$etapa";
-  my $c = $CACHE{$k};
+  my $c = $o{sem_cache} ? undef : $CACHE{$k};
   return $c->[1] if $c && time - $c->[0] < 600;
   my ($edicao, $anos, $rows) = $class->escolas($dbh, $codigo_ibge, $etapa);
   return undef unless defined $edicao;
@@ -198,7 +199,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa) {
     $base->{rede_pequena} = \1;
     $base->{fatores} = [];
     $base->{leitura} = "Rede pequena demais para esta leitura: $n escolas com IDEB nesta etapa (o mínimo é $MIN_ESCOLAS).";
-    $CACHE{$k} = [time, $base];
+    $CACHE{$k} = [time, $base] unless $o{sem_cache};
     return $base;
   }
   $base->{rede_pequena} = \0;
@@ -234,7 +235,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa) {
   $base->{fatores} = \@fatores;
   $base->{itens_infraestrutura} = _itens($rows, $dbh, $codigo_ibge, $etapa);
   $base->{leitura} = leitura(\@fatores);
-  $CACHE{$k} = [time, $base];
+  $CACHE{$k} = [time, $base] unless $o{sem_cache};
   return $base;
 }
 
@@ -326,6 +327,109 @@ sub extremos ($rows) {
   }
   return { n_por_lado => $k, maiores => [ map { $linha->($_) } @maiores ], menores => [ map { $linha->($_) } @menores ],
            comparacao => \@comp };
+}
+
+# --- #695: a rede entre as redes ----------------------------------------------
+
+# Calcula e grava (UPSERT) a síntese de todas as redes municipais da UF nas
+# duas etapas, em analytics.contexto_ideb_redes. Redes abaixo do mínimo não
+# entram (e as linhas antigas delas, nesta versão, saem). Devolve o número de
+# linhas gravadas.
+sub calcular_uf ($class, $dbh, $uf) {
+  my $porte_case = EduMaps::Porte->case_sql('pm.populacao_estimada');
+  my $redes = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $uf, $uf);
+    SELECT e.co_municipio::text AS codigo_ibge, max(e.no_municipio) AS municipio, max($porte_case) AS porte
+      FROM clean.censo_escolas e
+      LEFT JOIN clean.populacao_municipal pm ON pm.codigo_ibge::text = e.co_municipio::text
+     WHERE e.sg_uf = ? AND e.tp_dependencia = 3
+       AND e.nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE sg_uf = ?)
+     GROUP BY 1
+    SQL
+  my $ins = $dbh->prepare(<<~'SQL');
+    INSERT INTO analytics.contexto_ideb_redes
+      (codigo_ibge, uf, porte, municipio, etapa, fator, n, rho, pearson, ic_inf, ic_sup, tipo, esperado, edicao_ideb, versao, computado_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+    ON CONFLICT (codigo_ibge, etapa, fator, versao) DO UPDATE SET
+      uf = EXCLUDED.uf, porte = EXCLUDED.porte, municipio = EXCLUDED.municipio, n = EXCLUDED.n, rho = EXCLUDED.rho,
+      pearson = EXCLUDED.pearson, ic_inf = EXCLUDED.ic_inf, ic_sup = EXCLUDED.ic_sup, tipo = EXCLUDED.tipo,
+      esperado = EXCLUDED.esperado, edicao_ideb = EXCLUDED.edicao_ideb, computado_em = EXCLUDED.computado_em
+    SQL
+  my $n = 0;
+  for my $r (@$redes) {
+    for my $etapa (sort keys %ETAPA) {
+      my $s = $class->sintese($dbh, $r->{codigo_ibge}, $etapa, sem_cache => 1);
+      if (!$s || ${ $s->{rede_pequena} }) {
+        $dbh->do('DELETE FROM analytics.contexto_ideb_redes WHERE codigo_ibge = ? AND etapa = ? AND versao = ?',
+          undef, $r->{codigo_ibge}, $etapa, $VERSAO);
+        next;
+      }
+      for my $f (grep { $_->{tipo} ne 'a_carregar' } @{ $s->{fatores} }) {
+        $ins->execute($r->{codigo_ibge}, $uf, $r->{porte}, $r->{municipio}, $etapa, $f->{id}, $f->{n},
+          $f->{rho}, $f->{pearson}, $f->{ic95}[0], $f->{ic95}[1], $f->{tipo}, $f->{esperado}, $s->{anos}{ideb}, $VERSAO);
+        $n++;
+      }
+    }
+  }
+  return $n;
+}
+
+# A rede entre as redes da UF (ou do mesmo porte), fator a fator, lida da
+# tabela pré-calculada. undef: a rede não existe; { calculado => false } se a
+# UF ainda não foi calculada nesta versão.
+sub entre_redes ($class, $dbh, $codigo_ibge, $etapa, %o) {
+  my ($uf, $porte_rede, $municipio) = $dbh->selectrow_array(<<~"SQL", undef, $codigo_ibge);
+    SELECT e.sg_uf, ${\ EduMaps::Porte->case_sql('pm.populacao_estimada') }, e.no_municipio
+      FROM clean.censo_escolas e
+      LEFT JOIN clean.populacao_municipal pm ON pm.codigo_ibge::text = e.co_municipio::text
+     WHERE e.co_municipio = ? ORDER BY e.nu_ano_censo DESC LIMIT 1
+    SQL
+  return undef unless $uf;
+  my $base = { codigo_ibge => "$codigo_ibge", municipio => $municipio, uf => $uf, etapa => $etapa, versao => $VERSAO,
+               porte_rede => $porte_rede, filtro_porte => ($o{mesmo_porte} ? \1 : \0), min_escolas => $MIN_ESCOLAS };
+  my ($calc) = $dbh->selectrow_array(
+    'SELECT max(computado_em)::text FROM analytics.contexto_ideb_redes WHERE uf = ? AND etapa = ? AND versao = ?',
+    undef, $uf, $etapa, $VERSAO);
+  return { %$base, calculado => \0, motivo => "A comparação entre as redes de $uf ainda não foi calculada." } unless $calc;
+  my @filtro = ($uf, $etapa, $VERSAO);
+  my $sql_porte = '';
+  if ($o{mesmo_porte}) { $sql_porte = ' AND porte IS NOT DISTINCT FROM ?'; push @filtro, $porte_rede }
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, @filtro);
+    SELECT codigo_ibge, municipio, fator, rho::float AS rho, ic_inf::float AS ic_inf, ic_sup::float AS ic_sup, tipo, esperado
+      FROM analytics.contexto_ideb_redes
+     WHERE uf = ? AND etapa = ? AND versao = ?$sql_porte
+     ORDER BY fator, rho
+    SQL
+  my %por;
+  push @{ $por{ $_->{fator} } }, $_ for @$rows;
+  my @fatores;
+  for my $f (@FATORES) {
+    my @r = grep { defined $_->{rho} } @{ $por{ $f->{id} } // [] };
+    my @v = map { $_->{rho} } @r;   # já em ordem
+    my $eu = (grep { $_->{codigo_ibge} eq "$codigo_ibge" } @r)[0];
+    my @sig = grep { $_->{tipo} eq 'positiva' || $_->{tipo} eq 'negativa' } @r;
+    my $q = sub ($p) { @v ? _r2(_quantil_lista($p, @v)) : undef };
+    push @fatores, {
+      id => $f->{id}, grupo => $f->{grupo}, rotulo => $f->{rotulo}, esperado => $f->{esperado},
+      n_redes => scalar @r, mediana => $q->(0.5), p25 => $q->(0.25), p75 => $q->(0.75),
+      parte_sinal_esperado => (@r ? _r2(scalar(grep { ($_->{rho} <=> 0) == $f->{esperado} } @r) / @r) : undef),
+      parte_confirma => (@r ? _r2(scalar(grep { $_->{tipo} eq ($f->{esperado} > 0 ? 'positiva' : 'negativa') } @r) / @r) : undef),
+      n_nulas => scalar(grep { $_->{tipo} eq 'nula' } @r),
+      redes => [ map { { codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, rho => _r2($_->{rho}), tipo => $_->{tipo} } } @r ],
+      rede => ($eu ? { rho => _r2($eu->{rho}), tipo => $eu->{tipo},
+                       percentil => _r2(scalar(grep { $_ < $eu->{rho} } @v) / @v) } : undef),
+      fogem => [ map { { codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, rho => _r2($_->{rho}) } }
+                 grep { ($_->{rho} <=> 0) == -$f->{esperado} && $_->{tipo} ne 'nula' } @sig ],
+    };
+  }
+  return { %$base, calculado => \1, calculado_em => $calc, n_redes => scalar(keys %{ { map { ($_->{codigo_ibge} => 1) } @$rows } }),
+           fatores => \@fatores };
+}
+
+sub _quantil_lista ($p, @v) {
+  my $k = $#v * $p;
+  my $f = int $k;
+  my $c = $f + ($k > $f ? 1 : 0);
+  return $v[$f] + ($v[$c] - $v[$f]) * ($k - $f);
 }
 
 1;

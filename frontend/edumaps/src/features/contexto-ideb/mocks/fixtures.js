@@ -60,3 +60,18 @@ export const TERRITORIO_SJC = {
     { type: "Feature", properties: { codigo_setor: "B", valor: 1800, classe: 1 }, geometry: { type: "Polygon", coordinates: [[[-45.91, -23.26], [-45.89, -23.26], [-45.89, -23.24], [-45.91, -23.24], [-45.91, -23.26]]] } },
   ] },
 };
+
+// #695: GET /api/redes/:codigo_ibge/contexto-ideb/entre-redes
+export const ENTRE_SJC = {
+  codigo_ibge: "3549904", municipio: "São José dos Campos", uf: "SP", etapa: "anos_iniciais", versao: "contexto-v2",
+  porte_rede: "mais_500mil", filtro_porte: false, min_escolas: 15, calculado: true, calculado_em: "2026-12-01 15:40:00", n_redes: 3,
+  fatores: [
+    { id: "renda_media", grupo: "territorio", rotulo: "Renda média do responsável no setor", esperado: 1, n_redes: 3, mediana: 0.37, p25: 0.2, p75: 0.45,
+      parte_sinal_esperado: 0.67, parte_confirma: 0.33, n_nulas: 1,
+      redes: [{ codigo_ibge: "3500001", municipio: "Rede A", rho: -0.4, tipo: "negativa" }, { codigo_ibge: "3500002", municipio: "Rede B", rho: 0.37, tipo: "nula" },
+              { codigo_ibge: "3549904", municipio: "São José dos Campos", rho: 0.49, tipo: "positiva" }],
+      rede: { rho: 0.49, tipo: "positiva", percentil: 0.67 },
+      fogem: [{ codigo_ibge: "3500001", municipio: "Rede A", rho: -0.4 }] },
+    { id: "inse", grupo: "alunos", rotulo: "Nível socioeconômico (INSE) da escola", esperado: 1, n_redes: 0, redes: [], fogem: [] },
+  ],
+};

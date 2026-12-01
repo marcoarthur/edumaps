@@ -13,11 +13,13 @@
   import IntervalosFatores from "../components/IntervalosFatores.svelte";
   import MapaRede from "../components/MapaRede.svelte";
   import QuadroExtremos from "../components/QuadroExtremos.svelte";
+  import FaixaRedes from "../components/FaixaRedes.svelte";
+  import { getEntreRedes } from "../api/entreRedesApi.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getTerritorioRede } from "../api/territorioApi.js";
-  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos } from "../utils/contexto.js";
+  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
 
@@ -44,6 +46,16 @@
     const t = comFontes(tabelaExtremos(dados), fontes);
     baixarCsv(nomeCsvExtremos(dados), csv(t.cabecalho, t.linhas));
   }
+
+  // #695: a rede entre as redes da UF
+  let porteFiltro = $state("todos");
+  let entre = $state(null);
+  async function carregarEntre() {
+    if (!codigoIbge) return;
+    entre = null;
+    try { entre = await getEntreRedes(codigoIbge, etapa, porteFiltro); } catch { entre = { erro: true }; }
+  }
+  const fatoresEntre = $derived((entre?.fatores ?? []).filter((f) => f.n_redes > 0));
 
   function imprimirExtremos() {
     document.body.classList.add("imprimindo-extremos");
@@ -73,6 +85,7 @@
     window.history.replaceState(window.history.state, "", endereco({ codigoIbge, etapa }));
     carregando = true; erro = ""; dados = null;
     carregarMapa();
+    carregarEntre();
     try {
       dados = await getContextoIdeb(codigoIbge, etapa);
     } catch (e) {
@@ -255,6 +268,49 @@
         {/if}
       </section>
     {/if}
+
+    <!-- #695 (épico #689): a rede entre as redes da UF -->
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" data-testid="secao-entre-redes">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-gray-900">A rede entre as redes{entre?.uf ? ` de ${entre.uf}` : ""}</h3>
+          <p class="text-xs text-gray-600">Cada ponto é uma rede municipal com 15 escolas ou mais com IDEB nesta etapa, no seu ρ; o ponto
+            grande e escuro é esta rede; a linha tracejada é a mediana. Ponto vazado: relação nula (o intervalo cruza o zero).</p>
+        </div>
+        <label class="text-sm text-gray-700">Comparar com
+          <select bind:value={porteFiltro} onchange={carregarEntre} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-porte">
+            <option value="todos">todas as redes da UF</option>
+            <option value="mesmo">só as do mesmo porte</option>
+          </select>
+        </label>
+      </div>
+      {#if !entre}
+        <p class="text-sm text-gray-500">Carregando a comparação…</p>
+      {:else if entre.erro}
+        <p class="text-sm text-gray-700">Não foi possível carregar a comparação entre as redes.</p>
+      {:else if !entre.calculado}
+        <p class="text-sm text-gray-700" data-testid="entre-nao-calculado">{entre.motivo}</p>
+      {:else}
+        <p class="text-xs text-gray-600" data-testid="entre-contagem">{entre.n_redes} redes no grupo · calculado em {String(entre.calculado_em).slice(0, 10)}</p>
+        <ul class="space-y-4">
+          {#each fatoresEntre as f (f.id)}
+            <li class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_360px] gap-x-4 items-center" data-testid="entre-{f.id}">
+              <div class="text-sm">
+                <span class="text-gray-900">{f.rotulo}</span>
+                <span class="block text-xs text-gray-600">{fraseFatorRedes(f, entre.uf)}</span>
+                <span class="block text-xs text-gray-800">Esta rede: {textoPosicao(f)}</span>
+                {#if f.fogem?.length}
+                  <span class="block text-xs text-gray-600" data-testid="fogem-{f.id}">Fogem do padrão:
+                    {#each f.fogem as r, i (r.codigo_ibge)}{i ? ", " : ""}<a class="text-blue-700 underline" href={endereco({ codigoIbge: r.codigo_ibge, etapa })}>{r.municipio}</a> ({textoRho(r.rho)}){/each}
+                  </span>
+                {/if}
+              </div>
+              <FaixaRedes fator={f} codigoIbge={String(codigoIbge)} nome={nomeMunicipio} />
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
 
     <section class="text-xs text-gray-600 space-y-1" data-testid="metodo">
       <p>

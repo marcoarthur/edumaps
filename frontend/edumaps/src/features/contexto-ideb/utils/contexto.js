@@ -207,3 +207,22 @@ export function tabelaExtremos(dados) {
 export function nomeCsvExtremos(dados) {
   return `extremos-ideb-${dados?.codigo_ibge ?? "rede"}-${dados?.etapa ?? ""}.csv`;
 }
+
+// --- #695: a rede entre as redes --------------------------------------------
+
+const pct0 = (p) => `${Math.round(p * 100)}%`;
+
+/** A frase de um fator entre as redes ("Em 90% das 77 redes, a renda … acompanha o IDEB na direção esperada; …"). */
+export function fraseFatorRedes(f, uf) {
+  if (!f?.n_redes) return "Nenhuma rede do grupo tem este fator calculado.";
+  const r = f.rotulo.charAt(0).toLowerCase() + f.rotulo.slice(1);
+  const dir = f.esperado > 0 ? "sobe com o IDEB" : "desce com o IDEB";
+  return `Em ${pct0(f.parte_sinal_esperado)} das ${f.n_redes} redes${uf ? ` de ${uf}` : ""}, ${r} ${dir}, como esperado;`
+    + ` em ${pct0(f.parte_confirma)} a relação é clara (o intervalo não cruza o zero).`;
+}
+
+/** A posição da rede no grupo ("acima de 62% das redes"). */
+export function textoPosicao(f) {
+  if (!f?.rede) return "a rede não entra neste fator (menos de 15 escolas com o dado)";
+  return `ρ ${textoRho(f.rede.rho)}: maior que o de ${pct0(f.rede.percentil)} das redes`;
+}
