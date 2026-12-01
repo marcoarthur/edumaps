@@ -19,7 +19,7 @@
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getTerritorioRede } from "../api/territorioApi.js";
-  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto } from "../utils/contexto.js";
+  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, textoParcial, rotuloTipoParcial } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
 
@@ -204,6 +204,8 @@
                   <th class="py-1 px-2 font-medium text-right">Escolas</th>
                   <th class="py-1 px-2 font-medium">Relação</th>
                   <th class="py-1 px-2 font-medium">Literatura</th>
+                  <th class="py-1 px-2 font-medium text-right">ρ além do INSE</th>
+                  <th class="py-1 px-2 font-medium">Além do INSE</th>
                   <th class="py-1 pl-2 font-medium text-right">Ano</th>
                 </tr>
               </thead>
@@ -216,6 +218,8 @@
                     <td class="py-1 px-2 text-right">{f.n || "—"}</td>
                     <td class="py-1 px-2">{f.tipo === "a_carregar" ? "dado a carregar (indicador do INEP ainda não carregado)" : rotuloTipo(f)}</td>
                     <td class="py-1 px-2">{textoConfirma(f) || (textoEsperado(f) ? `esperado: ${textoEsperado(f)}` : "")}</td>
+                    <td class="py-1 px-2 text-right whitespace-nowrap">{f.parcial ? `${textoRho(f.parcial.rho)} (${textoIc(f.parcial.ic95)})` : ""}</td>
+                    <td class="py-1 px-2" data-testid="tabela-parcial-{f.id}">{rotuloTipoParcial(f)}</td>
                     <td class="py-1 pl-2 text-right">{f.ano ?? "—"}</td>
                   </tr>
                 {/each}
@@ -325,7 +329,9 @@
       <p>
         <strong>Como se lê:</strong> ρ é a correlação de Spearman entre o fator e o IDEB das escolas da rede (de −1 a +1). A barra é o
         intervalo de 95% (1.000 reamostragens das escolas): quando ela cruza o zero, a relação é nula; o ponto vazado marca esses casos.
-        "Confirma a literatura" quer dizer que a direção é a esperada pelos estudos; "contraintuitiva", a oposta. Redes com menos de
+        "Confirma a literatura" quer dizer que a direção é a esperada pelos estudos; "contraintuitiva", a oposta. A linha cinza mais fina embaixo é o mesmo fator <strong>além do INSE</strong>: a correlação parcial,
+        controlando o nível socioeconômico da escola. Se ela cruza o zero, a relação "some com o INSE": o fator acompanha o IDEB porque anda
+        junto com o nível socioeconômico. A parcial controla só o INSE, não os outros fatores. Redes com menos de
         {dados.min_escolas} escolas com IDEB não têm a leitura.
       </p>
       <p>

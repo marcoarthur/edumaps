@@ -1,6 +1,6 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto } from "./contexto.js";
+import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, temParcial, textoParcial, rotuloTipoParcial } from "./contexto.js";
 import { CONTEXTO_SJC, ENTRE_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
@@ -76,7 +76,7 @@ describe("contexto do IDEB (#692)", () => {
 
   it("#695: a frase de cada fator entre as redes e a posição da rede", () => {
     const f = ENTRE_SJC.fatores[0];
-    expect(fraseFatorRedes(f, "SP")).toBe("Em 67% das 3 redes de SP, renda média do responsável no setor sobe com o IDEB, como esperado; em 33% a relação é clara (o intervalo não cruza o zero).");
+    expect(fraseFatorRedes(f, "SP")).toBe("Em 67% das 3 redes de SP, renda média do responsável no setor sobe com o IDEB, como esperado; em 33% a relação é clara (o intervalo não cruza o zero). Das 2 redes com relação clara, em 50% ela resiste ao INSE.");
     expect(fraseFatorRedes(ENTRE_SJC.fatores[1], "SP")).toBe("Nenhuma rede do grupo tem este fator calculado.");
     expect(textoPosicao(f)).toBe("ρ +0,49: maior que o de 67% das redes");
     expect(textoPosicao({ rede: null })).toMatch(/não entra neste fator/);
@@ -91,5 +91,18 @@ describe("contexto do IDEB (#692)", () => {
     expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
     expect(nomeCsvSintese(d)).toBe("contexto-ideb-3549904-anos_finais.csv");
     expect(fontesContexto([{ id: "a", telas: ["contexto_ideb"] }, { id: "b", telas: ["mercado"] }]).map((f) => f.id)).toEqual(["a"]);
+  });
+
+  it("#707: além do INSE (a parcial)", () => {
+    const r = CONTEXTO_SJC.fatores[0];
+    expect(temParcial(r)).toBe(true);
+    expect(textoParcial(r)).toBe("além do INSE: ρ +0,19 (−0,12 a +0,49), some com o INSE");
+    expect(rotuloTipoParcial({ parcial: { tipo: "resiste" } })).toBe("resiste ao INSE");
+    expect(textoParcial({ parcial: { tipo: "sem_dado", rho: null } })).toBe("além do INSE: sem dado de INSE suficiente");
+    expect(textoParcial({})).toBe("");
+    const t = tabelaSintese(CONTEXTO_SJC);
+    const i = t.cabecalho.indexOf("rho_parcial_inse");
+    expect([t.linhas[0][i], t.linhas[0][t.cabecalho.indexOf("tipo_parcial")]]).toEqual([0.19, "some"]);
+    expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
   });
 });

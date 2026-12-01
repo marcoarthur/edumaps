@@ -76,7 +76,7 @@ subtest 'estatística' => sub {
 
 subtest 'a síntese da rede' => sub {
   my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb?etapa=anos_iniciais")->status_is(200)->tx->res->json;
-  is [ @$j{qw(n_escolas min_escolas versao)} ], [16, 15, 'contexto-v2'], 'as 16 escolas, o mínimo e a versão';
+  is [ @$j{qw(n_escolas min_escolas versao)} ], [16, 15, 'contexto-v3'], 'as 16 escolas, o mínimo e a versão';
   is ${ $j->{rede_pequena} }, 0, 'não é rede pequena';
   is $j->{anos}{ideb}, $ED, 'a edição do IDEB';
   my %f = map { ($_->{id} => $_) } @{ $j->{fatores} };
@@ -89,6 +89,37 @@ subtest 'a síntese da rede' => sub {
   is $f{ird}{tipo}, 'a_carregar', 'IRD: dado a carregar (#698)';
   like $j->{leitura}, qr/acompanha o território e o perfil dos alunos/, 'a frase de leitura';
   ok scalar(@{ $j->{avisos} }) >= 2, 'os avisos (causa, falácia ecológica)';
+};
+
+subtest '#707: a correlação parcial controlando o INSE' => sub {
+  # z = 1..30; y e x = z mais desvios independentes: ρ(x,y) alto só por z
+  my @z = (1 .. 30);
+  my @e1 = map { ((($_ * 7) % 11) - 5) } 1 .. 30;
+  my @e2 = map { ((($_ * 5) % 13) - 6) } 1 .. 30;
+  my @y = map { $z[$_] + $e1[$_] } 0 .. 29;
+  my @x = map { $z[$_] + $e2[$_] } 0 .. 29;
+  my ($rx, $ry, $rz) = map { [ $C->can('postos')->(@$_) ] } \@x, \@y, \@z;
+  my $rho = $C->can('pearson')->($rx, $ry);
+  my $p = $C->can('parcial')->($rx, $ry, $rz);
+  ok $rho > 0.6, "ρ simples alto por meio de z ($rho)";
+  ok abs($p) < 0.35, "a parcial perto de zero ($p)";
+  is $C->can('parcial')->($rx, $rx, $rz), 1, 'x igual a y: parcial 1';
+  is $C->can('intervalo_parcial')->($rx, $ry, $rz, 9, 100), $C->can('intervalo_parcial')->($rx, $ry, $rz, 9, 100), 'o bootstrap se repete';
+  # a frase: o território que some com o INSE e a distorção que resiste
+  my $f = [
+    { id => 'renda_media', grupo => 'territorio', rotulo => 'Renda média do responsável no setor', tipo => 'positiva', rho => 0.47, confirma => \1, parcial => { tipo => 'some' } },
+    { id => 'inse', grupo => 'alunos', rotulo => 'Nível socioeconômico (INSE) da escola', tipo => 'positiva', rho => 0.77, confirma => \1 },
+    { id => 'distorcao', grupo => 'alunos', rotulo => 'Distorção idade-série da etapa', tipo => 'negativa', rho => -0.55, confirma => \1, parcial => { tipo => 'resiste' } },
+    { id => 'infraestrutura', grupo => 'gestao', rotulo => 'Infraestrutura (parte de 5 itens)', tipo => 'nula', rho => 0.02, parcial => { tipo => 'nula_antes' } },
+  ];
+  my $l = $C->can("leitura")->($f);
+  like $l, qr/acompanha o perfil dos alunos e o território, que andam juntos com o nível socioeconômico/, 'a primeira frase não separa o território que some';
+  like $l, qr/Com o nível socioeconômico \(INSE\) na conta, renda média do responsável no setor deixa de acompanhar o IDEB; distorção idade-série da etapa continua\./, 'a segunda frase';
+  # na API: a rede de fixture sem INSE não tem a parcial (sem dado)
+  my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb")->status_is(200)->tx->res->json;
+  my %g = map { ($_->{id} => $_) } @{ $j->{fatores} };
+  is $g{renda_media}{parcial}{tipo}, 'sem_dado', 'sem INSE nas escolas: a parcial sem dado';
+  ok !exists $g{inse}{parcial}, 'o próprio INSE não tem parcial';
 };
 
 subtest '#694: os extremos da rede' => sub {

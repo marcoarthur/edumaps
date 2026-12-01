@@ -41,3 +41,17 @@ test_that("#696: a base de análise vira as colunas da síntese (só a rede muni
   expect_setequal(setdiff(names(d), "ideb"), names(contexto_ideb_esperado()))
   expect_equal(nrow(contexto_ideb_de_base(base, "3549904", "anos_finais")), 0)
 })
+
+test_that("#707: a parcial controlando o INSE some quando a relação passa pelo INSE", {
+  z <- 1:30
+  y <- z + (((1:30) * 7) %% 11) - 5
+  x <- z + (((1:30) * 5) %% 13) - 6
+  s <- contexto_ideb_sintese(data.frame(ideb = y, renda_media = x, inse = z))
+  r <- s[s$fator == "renda_media", ]
+  expect_gt(r$rho, 0.6)
+  expect_lt(abs(r$rho_parcial), 0.35)
+  expect_equal(r$tipo_parcial, "some")
+  expect_true(is.na(s[s$fator == "inse", "rho_parcial"]))
+  sem <- contexto_ideb_sintese(data.frame(ideb = y, renda_media = x))
+  expect_true(is.na(sem$tipo_parcial[sem$fator == "renda_media"]))
+})

@@ -52,6 +52,23 @@ municipais da rede, o quanto o IDEB acompanha três grupos de forças:
      docente, complexidade de gestão, alunos por turma, horas-aula) aparecem
      em cinza.
 
+## Além do INSE
+
+O território e o perfil dos alunos costumam andar juntos com o nível
+socioeconômico (INSE) da escola.
+
+- **No gráfico:** embaixo de cada fator há uma linha cinza mais fina, a
+  correlação **além do INSE**, que mostra o fator com o nível
+  socioeconômico controlado.
+- **Quando a linha cruza o zero,** a relação **some com o INSE**: o fator
+  acompanha o IDEB porque anda junto com o nível socioeconômico, não por
+  conta própria.
+- **Quando não cruza,** o fator **resiste ao INSE**.
+- **A frase de leitura** diz o que some e o que continua. Por exemplo, em
+  Taubaté a renda do setor some com o INSE, e a distorção idade-série
+  continua.
+- **A parcial controla só o INSE,** não os outros fatores.
+
 ## O mapa da rede
 
 Embaixo da síntese, **O mapa da rede** mostra o território e as escolas:

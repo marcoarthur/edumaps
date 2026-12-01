@@ -48,7 +48,7 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
    histórico. A mesma versão aparece no painel, ao lado da data da medição.
 7. **Para citar o contexto do IDEB:** o cartão **Contexto do IDEB do
    EduMaps** diz a versão do método do
-   [contexto do IDEB](contexto-do-ideb.md) (ex.: `contexto-v2`) e o
+   [contexto do IDEB](contexto-do-ideb.md) (ex.: `contexto-v3`) e o
    histórico. Ele cita o trabalho de origem, o TGI de Iago Epifânio
    (FFLCH-USP, 2025), e traz o link para o método, onde está o script que
    refaz a conta no R.

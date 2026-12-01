@@ -920,7 +920,7 @@ subtest '#696: o contexto do IDEB (território do setor e alunos)' => sub {
   is [ @{ $r{$A} }[ @i{qw(codigo_setor setor_celula_suprimida renda_media_responsavel_setor pct_preta_setor)} ] ], ['TST696A', '1', '1500,5', ''],
      'Alfa: o setor, a marca, a renda; a cor suprimida vazia (nunca zero)';
   is [ @{ $r{$B} }[ @i{qw(codigo_setor motivo_sem_setor)} ] ], ['', 'sem_coordenada'], 'Beta: sem setor, com o motivo';
-  is $r{$A}[-1], 'contexto-v2', 'a versão do método em texto';
+  is $r{$A}[-1], 'contexto-v3', 'a versão do método em texto';
   is $r{$A}[-3], '2022', 'o ano dos setores';
   my $d = ler_csv($t->get_ok('/api/base-analise/dicionario?blocos=contexto')->status_is(200)->tx);
   my %d = map { $_->[0] => $_ } @$d[1 .. $#$d];
@@ -937,7 +937,7 @@ subtest '#696: a síntese do contexto do IDEB de todas as redes da UF' => sub {
   is [ @{ $l->[0] }[0 .. 2, 7] ], [qw(codigo_ibge municipio uf rho_spearman)], 'o cabeçalho';
   $t->get_ok('/api/base-analise/contexto-ideb-redes.csv?uf=XX')->status_is(400);
   my $d = ler_csv($t->get_ok('/api/base-analise/contexto-ideb-redes-dicionario.csv')->status_is(200)->tx);
-  is scalar(@$d) - 1, 16, 'o dicionário das 16 colunas';
+  is scalar(@$d) - 1, 21, 'o dicionário das 21 colunas (com a parcial, #707)';
 };
 
 done_testing;

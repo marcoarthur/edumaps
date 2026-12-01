@@ -20,9 +20,10 @@ use EduMaps::Porte;
 # * Mínimo de 15 escolas com IDEB na etapa; abaixo, sem coeficiente.
 # * Associação não é causa; a correlação é entre escolas, não entre alunos.
 
-our $VERSAO     = 'contexto-v2';
+our $VERSAO     = 'contexto-v3';
 # #696: o histórico da versão citável (o mais recente primeiro), em Fontes.
 our @HISTORICO = (
+  { versao => 'contexto-v3', data => '2026-12-01', mudou => 'A correlação parcial de cada fator controlando o INSE da escola ("além do INSE"), com intervalo e o tipo resiste/some; a frase de leitura diz o que resiste ao INSE (#707).' },
   { versao => 'contexto-v2', data => '2026-12-01', mudou => 'A síntese de correlações por rede e etapa (Spearman, intervalo de 95% por bootstrap, tipo e direção esperada), os extremos e a comparação entre as redes da UF (#691, #694, #695).' },
   { versao => 'contexto-v1', data => '2026-12-01', mudou => 'A escola no setor censitário do Censo 2022, com os indicadores do setor e a supressão por variável (#690).' },
 );
@@ -117,6 +118,52 @@ sub intervalo ($rx, $ry, $semente, $reps = $REPS) {
   return [undef, undef] if @r < $reps / 2;
   @r = sort { $a <=> $b } @r;
   return [ $r[ int(0.025 * @r) ], $r[ int(0.975 * @r) - 1 ] ];
+}
+
+# #707 (CX-02 da P4): a correlação parcial de x e y dado z, sobre os postos
+# (Spearman parcial): (ρxy − ρxz·ρyz) / √((1−ρxz²)(1−ρyz²)).
+sub parcial ($rx, $ry, $rz) {
+  my ($xy, $xz, $yz) = (pearson($rx, $ry), pearson($rx, $rz), pearson($ry, $rz));
+  return undef unless defined $xy && defined $xz && defined $yz;
+  my $d = (1 - $xz**2) * (1 - $yz**2);
+  return undef unless $d > 1e-12;
+  return ($xy - $xz * $yz) / sqrt($d);
+}
+
+# O intervalo de 95% da parcial pelo bootstrap das triplas de postos.
+sub intervalo_parcial ($rx, $ry, $rz, $semente, $reps = $REPS) {
+  my $n = @$rx;
+  my $sorteia = _gerador($semente);
+  my @r;
+  for (1 .. $reps) {
+    my (@a, @b, @c);
+    for (1 .. $n) { my $k = $sorteia->($n); push @a, $rx->[$k]; push @b, $ry->[$k]; push @c, $rz->[$k] }
+    my $p = parcial(\@a, \@b, \@c);
+    push @r, $p if defined $p;
+  }
+  return [undef, undef] if @r < $reps / 2;
+  @r = sort { $a <=> $b } @r;
+  return [ $r[ int(0.025 * @r) ], $r[ int(0.975 * @r) - 1 ] ];
+}
+
+# A parcial de um fator (#707). Tipo: resiste (o intervalo não cruza o zero e
+# o sinal é o da relação), some (cruza o zero), inverte (não cruza, sinal
+# oposto), nula_antes (a relação simples já era nula: só informada),
+# sem_dado (menos escolas que o mínimo com o fator, o IDEB e o INSE).
+sub _parcial_fator ($par, $id, $tipo_simples, $rho, $semente) {
+  my @t = grep { defined $_->{inse} } @$par;
+  return { tipo => 'sem_dado', n => scalar @t, rho => undef, ic95 => [undef, undef] } if @t < $MIN_ESCOLAS;
+  my @rx = postos(map { $_->{$id} } @t);
+  my @ry = postos(map { $_->{ideb} } @t);
+  my @rz = postos(map { $_->{inse} } @t);
+  my $p = parcial(\@rx, \@ry, \@rz);
+  return { tipo => 'sem_dado', n => scalar @t, rho => undef, ic95 => [undef, undef] } unless defined $p;
+  my $ic = intervalo_parcial(\@rx, \@ry, \@rz, $semente);
+  my $cruza = !defined $ic->[0] || ($ic->[0] <= 0 && $ic->[1] >= 0);
+  my $tipo = $tipo_simples eq 'nula' ? 'nula_antes'
+           : $cruza ? 'some'
+           : (($p > 0) == ($rho > 0)) ? 'resiste' : 'inverte';
+  return { tipo => $tipo, n => scalar @t, rho => _r2($p), ic95 => [ _r2($ic->[0]), _r2($ic->[1]) ] };
 }
 
 sub forca ($rho) { my $a = abs $rho; $a < 0.3 ? 'fraca' : $a < 0.5 ? 'moderada' : 'forte' }
@@ -234,6 +281,8 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
       %o, tipo => $tipo, rho => _r2($rho), pearson => _r2(pearson(\@x, \@y)), ic95 => [ _r2($ic->[0]), _r2($ic->[1]) ],
       forca => ($tipo eq 'nula' ? undef : forca($rho)),
       confirma => ($tipo eq 'nula' ? undef : (($rho > 0 ? 1 : -1) == $f->{esperado} ? \1 : \0)),
+      # #707: além do INSE (o próprio INSE não tem)
+      ($f->{id} eq 'inse' ? () : (parcial => _parcial_fator(\@par, $f->{id}, $tipo, $rho, _semente("$codigo_ibge|$etapa|$f->{id}|parcial")))),
     };
   }
   push @fatores, map { { %$_, tipo => 'a_carregar', n => 0, rho => undef, pearson => undef, ic95 => [undef, undef] } } @A_CARREGAR;
@@ -273,14 +322,33 @@ sub leitura ($fatores) {
   my $fora = max($med->('territorio'), $med->('alunos'));
   my $dentro = $med->('gestao');
   my $mais = join ', ', map { lcfirst $_->{rotulo} } (sort { abs($b->{rho}) <=> abs($a->{rho}) } @sig)[0 .. (@sig > 2 ? 1 : $#sig)];
+  # #707: o território "resiste" ao INSE? Se nenhum fator do território com
+  # relação resiste, a frase não junta território e alunos como forças à parte.
+  my @terr_sig = grep { $_->{grupo} eq 'territorio' && ($_->{parcial}{tipo} // '') =~ /^(resiste|some|inverte)$/ } @sig;
+  my $terr_resiste = grep { ($_->{parcial}{tipo} // '') eq 'resiste' } @terr_sig;
+  my $sem_terr = @terr_sig && !$terr_resiste;
   my $frase = $fora > $dentro
-    ? 'O IDEB das escolas desta rede acompanha o território e o perfil dos alunos mais do que os fatores de gestão e estrutura medidos'
+    ? ($sem_terr
+        ? 'O IDEB das escolas desta rede acompanha o perfil dos alunos e o território, que andam juntos com o nível socioeconômico, mais do que os fatores de gestão e estrutura medidos'
+        : 'O IDEB das escolas desta rede acompanha o território e o perfil dos alunos mais do que os fatores de gestão e estrutura medidos')
     : $dentro > $fora
       ? 'O IDEB das escolas desta rede acompanha os fatores de gestão e estrutura medidos tanto ou mais do que o território e o perfil dos alunos'
       : 'O IDEB das escolas desta rede acompanha o território, os alunos e a gestão em medida parecida';
   my @contra = grep { $_->{confirma} && !${ $_->{confirma} } } @sig;
-  return "$frase. As relações mais fortes: $mais."
+  my $texto = "$frase. As relações mais fortes: $mais."
     . (@contra ? ' Contrária ao que a literatura espera: ' . join(', ', map { lcfirst $_->{rotulo} } @contra) . '.' : '');
+  # #707: a segunda frase, o que resiste ao nível socioeconômico
+  my @com = grep { $_->{parcial} && $_->{parcial}{tipo} =~ /^(resiste|some|inverte)$/ } @sig;
+  if (@com) {
+    my $lista = sub (@f) { my @n = map { lcfirst $_->{rotulo} } @f; @n <= 1 ? "@n" : join(', ', @n[0 .. $#n - 1]) . " e $n[-1]" };
+    my @some = grep { $_->{parcial}{tipo} eq 'some' } @com;
+    my @fica = grep { $_->{parcial}{tipo} ne 'some' } @com;
+    my @p;
+    push @p, $lista->(@some) . (@some == 1 ? ' deixa' : ' deixam') . ' de acompanhar o IDEB' if @some;
+    push @p, $lista->(@fica) . (@fica == 1 ? ' continua' : ' continuam') if @fica;
+    $texto .= ' Com o nível socioeconômico (INSE) na conta, ' . join('; ', @p) . '.';
+  }
+  return $texto;
 }
 
 # --- #694: os extremos da rede ------------------------------------------------
@@ -352,12 +420,15 @@ sub calcular_uf ($class, $dbh, $uf) {
     SQL
   my $ins = $dbh->prepare(<<~'SQL');
     INSERT INTO analytics.contexto_ideb_redes
-      (codigo_ibge, uf, porte, municipio, etapa, fator, n, rho, pearson, ic_inf, ic_sup, tipo, esperado, edicao_ideb, versao, computado_em)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
+      (codigo_ibge, uf, porte, municipio, etapa, fator, n, rho, pearson, ic_inf, ic_sup, tipo, esperado, edicao_ideb, versao,
+       rho_parcial, ic_parcial_inf, ic_parcial_sup, n_parcial, tipo_parcial, computado_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
     ON CONFLICT (codigo_ibge, etapa, fator, versao) DO UPDATE SET
       uf = EXCLUDED.uf, porte = EXCLUDED.porte, municipio = EXCLUDED.municipio, n = EXCLUDED.n, rho = EXCLUDED.rho,
       pearson = EXCLUDED.pearson, ic_inf = EXCLUDED.ic_inf, ic_sup = EXCLUDED.ic_sup, tipo = EXCLUDED.tipo,
-      esperado = EXCLUDED.esperado, edicao_ideb = EXCLUDED.edicao_ideb, computado_em = EXCLUDED.computado_em
+      esperado = EXCLUDED.esperado, edicao_ideb = EXCLUDED.edicao_ideb, rho_parcial = EXCLUDED.rho_parcial,
+      ic_parcial_inf = EXCLUDED.ic_parcial_inf, ic_parcial_sup = EXCLUDED.ic_parcial_sup, n_parcial = EXCLUDED.n_parcial,
+      tipo_parcial = EXCLUDED.tipo_parcial, computado_em = EXCLUDED.computado_em
     SQL
   my $n = 0;
   for my $r (@$redes) {
@@ -370,7 +441,8 @@ sub calcular_uf ($class, $dbh, $uf) {
       }
       for my $f (grep { $_->{tipo} ne 'a_carregar' } @{ $s->{fatores} }) {
         $ins->execute($r->{codigo_ibge}, $uf, $r->{porte}, $r->{municipio}, $etapa, $f->{id}, $f->{n},
-          $f->{rho}, $f->{pearson}, $f->{ic95}[0], $f->{ic95}[1], $f->{tipo}, $f->{esperado}, $s->{anos}{ideb}, $VERSAO);
+          $f->{rho}, $f->{pearson}, $f->{ic95}[0], $f->{ic95}[1], $f->{tipo}, $f->{esperado}, $s->{anos}{ideb}, $VERSAO,
+          ($f->{parcial} ? (@{ $f->{parcial} }{qw(rho)}, @{ $f->{parcial}{ic95} }, @{ $f->{parcial} }{qw(n tipo)}) : (undef) x 5));
         $n++;
       }
     }
@@ -399,7 +471,8 @@ sub entre_redes ($class, $dbh, $codigo_ibge, $etapa, %o) {
   my $sql_porte = '';
   if ($o{mesmo_porte}) { $sql_porte = ' AND porte IS NOT DISTINCT FROM ?'; push @filtro, $porte_rede }
   my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, @filtro);
-    SELECT codigo_ibge, municipio, fator, rho::float AS rho, ic_inf::float AS ic_inf, ic_sup::float AS ic_sup, tipo, esperado
+    SELECT codigo_ibge, municipio, fator, rho::float AS rho, ic_inf::float AS ic_inf, ic_sup::float AS ic_sup, tipo, esperado,
+           rho_parcial::float AS rho_parcial, tipo_parcial
       FROM analytics.contexto_ideb_redes
      WHERE uf = ? AND etapa = ? AND versao = ?$sql_porte
      ORDER BY fator, rho
@@ -419,8 +492,14 @@ sub entre_redes ($class, $dbh, $codigo_ibge, $etapa, %o) {
       parte_sinal_esperado => (@r ? _r2(scalar(grep { ($_->{rho} <=> 0) == $f->{esperado} } @r) / @r) : undef),
       parte_confirma => (@r ? _r2(scalar(grep { $_->{tipo} eq ($f->{esperado} > 0 ? 'positiva' : 'negativa') } @r) / @r) : undef),
       n_nulas => scalar(grep { $_->{tipo} eq 'nula' } @r),
+      # #707: entre as redes com relação clara, em quantas ela resiste ao INSE
+      n_com_parcial => scalar(grep { ($_->{tipo_parcial} // '') =~ /^(resiste|some|inverte)$/ } @r),
+      parte_resiste_inse => do {
+        my @c = grep { ($_->{tipo_parcial} // '') =~ /^(resiste|some|inverte)$/ } @r;
+        @c ? _r2(scalar(grep { $_->{tipo_parcial} eq 'resiste' } @c) / @c) : undef
+      },
       redes => [ map { { codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, rho => _r2($_->{rho}), tipo => $_->{tipo} } } @r ],
-      rede => ($eu ? { rho => _r2($eu->{rho}), tipo => $eu->{tipo},
+      rede => ($eu ? { rho => _r2($eu->{rho}), tipo => $eu->{tipo}, rho_parcial => _r2($eu->{rho_parcial}), tipo_parcial => $eu->{tipo_parcial},
                        percentil => _r2(scalar(grep { $_ < $eu->{rho} } @v) / @v) } : undef),
       fogem => [ map { { codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, rho => _r2($_->{rho}) } }
                  grep { ($_->{rho} <=> 0) == -$f->{esperado} && $_->{tipo} ne 'nula' } @sig ],

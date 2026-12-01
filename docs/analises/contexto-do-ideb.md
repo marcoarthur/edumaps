@@ -1,4 +1,4 @@
-# O contexto do IDEB: a escola no território e a síntese da rede (`contexto-v2`)
+# O contexto do IDEB: a escola no território e a síntese da rede (`contexto-v3`)
 
 Método da base do épico #689. A versão `contexto-v1` cobre a ligação de cada escola
 ao setor censitário (#690). A síntese de correlações (#691) e as telas
@@ -181,4 +181,63 @@ TGI olhou item a item, e os itens ficam no CSV (#696).
   podem diferir na segunda casa, porque o gerador do bootstrap é outro.
 - **Cartão em Fontes e metodologia:** "Contexto do IDEB do EduMaps", com a
   versão citável e o histórico (`contexto-v1`, `contexto-v2`).
+
+## 8. Além do INSE: a correlação parcial (`contexto-v3`, #707)
+
+Em quase toda rede, o território do setor e o perfil dos alunos andam
+juntos com o nível socioeconômico da escola. A frase "acompanha o território
+e o perfil dos alunos" podia ser lida como duas forças separadas. A
+avaliação da P4 (CX-02) mediu isso com a correlação parcial: com o INSE na
+conta, quase toda a relação do território some.
+
+**A conta:**
+- **Fatores:** para cada fator que não é o INSE, a correlação parcial de
+  Spearman do fator com o IDEB, dado o INSE da escola, calculada sobre os
+  postos com a fórmula `(ρxy − ρxz·ρyz) / √((1−ρxz²)(1−ρyz²))`.
+- **Escolas:** só as que têm o fator, o IDEB e o INSE, no mínimo 15.
+- **Intervalo de 95%:** o mesmo bootstrap de 1.000 reamostragens, agora das
+  triplas de postos, com semente fixa.
+- **Tipo da parcial:**
+  - **resiste ao INSE:** o intervalo não cruza o zero e o sinal é o da
+    relação simples;
+  - **some com o INSE:** o intervalo cruza o zero;
+  - **inverte:** o intervalo não cruza o zero, mas o sinal é o oposto;
+  - **já era nula:** a relação simples já era nula, e a parcial é só
+    informada.
+- **Limite:** a parcial controla só o INSE, não os outros fatores.
+
+**A frase de leitura:**
+- **Segunda frase:** diz o que deixa de acompanhar o IDEB com o INSE na
+  conta e o que continua.
+- **Primeira frase:** quando algum fator do território com relação clara
+  tem parcial calculada e nenhum deles resiste, ela deixa de separar
+  território e alunos ("acompanha o perfil dos alunos e o território, que
+  andam juntos com o nível socioeconômico").
+
+**Na tela:** o gráfico de intervalos ganha, embaixo de cada fator, uma
+linha cinza mais fina com a parcial; o ponto fica vazado quando a relação
+some com o INSE. A tabela ganha as colunas "ρ além do INSE" e "Além do
+INSE". A comparação entre as redes diz em quantas redes com relação clara o
+fator resiste ao INSE.
+
+**Nos CSVs e no R:**
+- **Colunas novas:** `rho_parcial_inse`, `ic95_parcial_inferior`,
+  `ic95_parcial_superior`, `n_escolas_parcial` e `tipo_parcial`, no CSV da
+  síntese e no das redes da UF.
+- **R:** `contexto_ideb_sintese()` calcula a mesma parcial quando os dados
+  têm a coluna `inse`.
+
+**Exemplos (base local, 2026-12-01):**
+
+| Rede, etapa | Fator | ρ | ρ além do INSE | Tipo |
+|---|---|---|---|---|
+| Taubaté, anos iniciais | renda do setor | +0,47 | −0,01 | some com o INSE |
+| Taubaté, anos iniciais | distorção idade-série | −0,55 | −0,26 | resiste ao INSE |
+| São José dos Campos, anos iniciais | renda do setor | +0,49 | +0,07 | some com o INSE |
+| São José dos Campos, anos finais | renda do setor | +0,63 | +0,19 | some com o INSE |
+
+**O que muda na leitura do TGI:** em Taubaté e em São José dos Campos, o
+peso do território no IDEB passa, em boa parte, pelo perfil
+socioeconômico dos alunos que a escola atende. Na Figura 34 do TGI, as
+duas aparecem como forças separadas.
 

@@ -1218,6 +1218,11 @@ our @CONTEXTO_REDES_COLUNAS = (
   ['tipo', 'positiva | negativa | nula (o intervalo cruza o zero) | sem_dado | sem_variacao', 0],
   ['direcao_esperada', 'Direção que a literatura espera: 1 (sobe com o IDEB) ou -1 (desce)', 1],
   ['edicao_ideb', 'Edição do IDEB', 1],
+  ['rho_parcial_inse', 'Correlação parcial de Spearman do fator com o IDEB, controlando o INSE da escola (o fator além do nível socioeconômico, #707). Vazio para o próprio INSE ou sem o mínimo de escolas', 1],
+  ['ic95_parcial_inferior', 'Limite inferior do intervalo de 95% da correlação parcial', 1],
+  ['ic95_parcial_superior', 'Limite superior do intervalo de 95% da correlação parcial', 1],
+  ['n_escolas_parcial', 'Escolas da rede com o fator, o IDEB e o INSE', 1],
+  ['tipo_parcial', 'resiste (o intervalo não cruza o zero, mesmo sinal) | some (cruza o zero) | inverte | nula_antes (a relação simples já era nula) | sem_dado', 0],
   ['versao_contexto', 'Versão do método do contexto do IDEB', 0],
   ['calculado_em', 'Quando a síntese da rede foi calculada', 0],
 );
@@ -1225,7 +1230,8 @@ our @CONTEXTO_REDES_COLUNAS = (
 sub contexto_redes ($class, $dbh, $uf) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $uf, $EduMaps::Model::ContextoIdeb::VERSAO);
     SELECT codigo_ibge, municipio, uf, porte, etapa, fator, n, rho::float8, pearson::float8, ic_inf::float8, ic_sup::float8,
-           tipo, esperado, edicao_ideb, versao, to_char(computado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI')
+           tipo, esperado, edicao_ideb, rho_parcial::float8, ic_parcial_inf::float8, ic_parcial_sup::float8, n_parcial, tipo_parcial,
+           versao, to_char(computado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI')
       FROM analytics.contexto_ideb_redes
      WHERE uf = ? AND versao = ?
      ORDER BY municipio, codigo_ibge, etapa, fator

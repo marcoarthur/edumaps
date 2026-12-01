@@ -29,7 +29,9 @@ contexto_ideb_sintese <- function(dados, esperado = contexto_ideb_esperado(),
     n <- sum(ok)
     vazio <- data.frame(fator = f, n = n, rho = NA_real_, pearson = NA_real_,
                         ic_inf = NA_real_, ic_sup = NA_real_, tipo = "sem_dado",
-                        forca = NA_character_, confirma = NA, stringsAsFactors = FALSE)
+                        forca = NA_character_, confirma = NA,
+                        rho_parcial = NA_real_, ic_parcial_inf = NA_real_, ic_parcial_sup = NA_real_,
+                        n_parcial = NA_integer_, tipo_parcial = NA_character_, stringsAsFactors = FALSE)
     if (n < min_escolas) return(vazio)
     x <- dados[[f]][ok]
     y <- dados$ideb[ok]
@@ -46,10 +48,12 @@ contexto_ideb_sintese <- function(dados, esperado = contexto_ideb_esperado(),
     tipo <- if (ic[1] <= 0 && ic[2] >= 0) "nula" else if (rho > 0) "positiva" else "negativa"
     forca <- if (tipo == "nula") NA_character_ else
       if (abs(rho) < 0.3) "fraca" else if (abs(rho) < 0.5) "moderada" else "forte"
+    par <- contexto_ideb_parcial(dados, f, tipo, rho, min_escolas, reps, seed)
     data.frame(fator = f, n = n, rho = round(rho, 2), pearson = round(stats::cor(x, y), 2),
                ic_inf = round(ic[1], 2), ic_sup = round(ic[2], 2), tipo = tipo, forca = forca,
                confirma = if (tipo == "nula") NA else sign(rho) == esperado[[f]],
-               stringsAsFactors = FALSE)
+               rho_parcial = par$rho, ic_parcial_inf = par$ic[1], ic_parcial_sup = par$ic[2],
+               n_parcial = par$n, tipo_parcial = par$tipo, stringsAsFactors = FALSE)
   })
   do.call(rbind, linhas)
 }
@@ -95,4 +99,30 @@ contexto_ideb_de_base <- function(base, codigo_ibge, etapa = c("anos_iniciais", 
     infraestrutura = as.numeric(col("infraestrutura_contexto"))
   )
   dados[!is.na(dados$ideb), , drop = FALSE]
+}
+
+# #707 (CX-02 da P4): a correlação parcial de Spearman do fator com o IDEB,
+# controlando o INSE da escola, e o tipo (resiste, some, inverte, nula_antes,
+# sem_dado), como no backend (contexto-v3).
+contexto_ideb_parcial <- function(dados, f, tipo_simples, rho, min_escolas = 15, reps = 1000, seed = 691) {
+  sem <- list(rho = NA_real_, ic = c(NA_real_, NA_real_), n = NA_integer_, tipo = NA_character_)
+  if (f == "inse" || !"inse" %in% names(dados)) return(sem)
+  ok <- !is.na(dados[[f]]) & !is.na(dados$ideb) & !is.na(dados$inse)
+  n <- sum(ok)
+  if (n < min_escolas) return(list(rho = NA_real_, ic = c(NA_real_, NA_real_), n = n, tipo = "sem_dado"))
+  rx <- rank(dados[[f]][ok]); ry <- rank(dados$ideb[ok]); rz <- rank(dados$inse[ok])
+  parc <- function(a, b, c) {
+    xy <- stats::cor(a, b); xz <- stats::cor(a, c); yz <- stats::cor(b, c)
+    d <- (1 - xz^2) * (1 - yz^2)
+    if (is.na(d) || d <= 1e-12) return(NA_real_)
+    (xy - xz * yz) / sqrt(d)
+  }
+  p <- suppressWarnings(parc(rx, ry, rz))
+  if (is.na(p)) return(list(rho = NA_real_, ic = c(NA_real_, NA_real_), n = n, tipo = "sem_dado"))
+  set.seed(seed + 1)
+  boot <- replicate(reps, { k <- sample.int(n, n, replace = TRUE); suppressWarnings(parc(rx[k], ry[k], rz[k])) })
+  ic <- stats::quantile(boot, c(0.025, 0.975), na.rm = TRUE, names = FALSE)
+  cruza <- ic[1] <= 0 && ic[2] >= 0
+  tipo <- if (tipo_simples == "nula") "nula_antes" else if (cruza) "some" else if (sign(p) == sign(rho)) "resiste" else "inverte"
+  list(rho = round(p, 2), ic = round(ic, 2), n = n, tipo = tipo)
 }
