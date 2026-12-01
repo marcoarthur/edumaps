@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gb) — épico #689 (contexto do IDEB, TGI de Epifânio); #690 (PR #699)
+
+- 21ª rodada da P5 (anos finais de MT): QG-24 (IDEB sem separar SAEB e
+  aprovação) e QG-25 (edições anteriores com escolas diferentes, detalhe)
+  aguardam aprovação; o developer passou ao épico #689.
+- Épico #689 a partir do TGI de Iago Epifânio (FFLCH-USP, 2025, São José dos
+  Campos): spec `docs/specs/2026-12-01-contexto-do-ideb.md`; sprint #690–#696,
+  backlog #697 (resíduo, fase 2) e #698 (indicadores INEP IRD/IED/ICG/AFD/
+  ATU/HAD; download com permissão). Correção: o Censo 2022 por setor não
+  publica escolaridade nem renda per capita (#238).
+- PR #699 mergeado (merge `3c0859f`), fecha #690: change
+  `analytics_escola_territorio` (contexto-v1; ponto-em-polígono só no
+  município da escola; supressão por variável), task
+  `refresh_escola_territorio` (fila analytics), `EduMaps::Model::Territorio`.
+  País local: 180.540 escolas em 39 s (145.208 com setor). A nota técnica
+  consolida o sprint no fim do épico.
+
 ## Sessão 2026-12-01 (ga) — 20ª rodada da P5; #687 (PR #688), as leituras lado a lado
 
 - 20ª rodada da P5 (adotaria em piloto, mantido): QG-23 → #687. O núcleo

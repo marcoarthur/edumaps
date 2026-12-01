@@ -425,6 +425,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `curl -s "$API/api/redes/comparar?uf=MT&ano=2025" | jq -c '[.criterio_persistencia.edicoes.anos_iniciais, [.redes[]|select(.gasta_mais_entrega_menos.anos_iniciais)|{(.municipio): .entrega_persistente.anos_iniciais}]]'` dá [2017,2019,2021] e true para Santa Terezinha, Porto Alegre do Norte e Poconé.
 - [ ] As leituras lado a lado (#687, só frontend: `deploy_frontend_dev`, com os itens da comparação):
       em `/municipio/comparar-redes?uf=MT&ano=2025`, a tabela "As leituras de cada rede marcada" com Santa Terezinha e Poconé em 3 de 4 e o resumo "nenhuma às quatro".
+- [ ] A escola no setor censitário (#690, change nova: `deploy_db_dev`, `deploy_backend_dev`, `deploy_minion_dev`; depois a task `refresh_escola_territorio`):
+      `psql edumaps_dev -Atc "SELECT coalesce(motivo_sem_setor,'com_setor'), count(*) FROM analytics.escola_territorio GROUP BY 1"` dá ~145 mil com setor (local: 145.208 / 34.806 sem coordenada / 526 fora do município).
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC
