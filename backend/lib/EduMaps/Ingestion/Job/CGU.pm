@@ -44,6 +44,7 @@ has schedule    => 'monthly';
 # =====================================================================
 
 use constant TABELA => 'clean.transferencia_educ';
+use constant TABELA_UEX => 'clean.pdde_uex';   # #713: o PDDE por UEx
 use constant FUNCAO_EDUCACAO => '12';
 use constant TIPO_MUNICIPAL  => 'Administração Pública Municipal';
 use constant ACAO_PDDE       => '0515';
@@ -111,7 +112,7 @@ has cnpj_provider => sub ($self) {
   );
 };
 
-sub tabelas ($self, $args = {}) { return (TABELA) }
+sub tabelas ($self, $args = {}) { return (TABELA, TABELA_UEX) }
 
 # ---------------------------------------------------------------------
 # Run
@@ -174,6 +175,48 @@ sub run ($self, $args = {}) {
       $e->{fora_do_escopo}, $e->{orfaos_linhas}, $e->{orfaos_valor}),
   );
   $self->log_info("CGU: $n linhas carregadas em " . TABELA . " (dt_snapshot $dt_snapshot)");
+
+  # #713: o PDDE por UEx, uma linha por repasse
+  my $nu = $self->carregar_uex($res->{uex}, \@ref);
+  # A tabela acumula anos (cada carga substitui só os seus meses): o total vem do banco.
+  my $total_uex = eval { ($self->app->schema->storage->dbh->selectrow_array('SELECT count(*) FROM clean.pdde_uex'))[0] } // $nu;
+  $self->upsert_metadata(
+    TABELA_UEX,
+    'CGU Portal da Transparência — Transferências (ZIP mensal {AAAAMM}_Transferencias.zip), PDDE (ação 0515) às UEx',
+    $self->fonte_url,
+    'CC-BY-4.0 (CGU)',
+    $total_uex,
+    sprintf('PDDE por UEx (associação da escola), uma linha por repasse. Última carga: %s, meses %s, %d linhas, %d UEx; %d linhas sem município resolvido '
+      . '(codigo_ibge nulo, origem_municipio = nao_resolvido). Município pelo SIAFI ou pelo CNPJ da UEx. Estornos negativos.',
+      $ano, join(',', @meses), $nu, $e->{uex_distintas}, $e->{uex_nao_resolvidas}),
+  );
+  $self->log_info("CGU: $nu linhas carregadas em " . TABELA_UEX);
+  return $n;
+}
+
+# #713: grava o PDDE por UEx. Os meses carregados são substituídos por inteiro
+# (idempotente: recarregar um mês não duplica).
+sub carregar_uex ($self, $rows, $meses) {
+  my $dbh = $self->app->schema->storage->dbh;
+  my $n = 0;
+  $dbh->begin_work;
+  eval {
+    $dbh->do('DELETE FROM clean.pdde_uex WHERE ano_mes = ANY(?)', undef, [ map { "$_" } @$meses ]);
+    my $sth = $dbh->prepare(<<~'SQL');
+      INSERT INTO clean.pdde_uex
+        (cnpj_uex, nome_uex, codigo_ibge, uf, codigo_siafi, acao, nome_acao, ano_mes, valor, origem_municipio)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      SQL
+    for my $r (@{ $rows // [] }) {
+      $sth->execute(@{$r}{qw(cnpj_uex nome_uex codigo_ibge uf codigo_siafi acao nome_acao ano_mes valor origem_municipio)});
+      $n++;
+    }
+    $dbh->commit;
+  };
+  if (my $err = $@) {
+    eval { $dbh->rollback };
+    die "CGU: carga do PDDE por UEx falhou, nada gravado: $err";
+  }
   return $n;
 }
 
@@ -267,7 +310,7 @@ sub ler_csv ($self, $arquivo) {
     $v{valor} = _valor($v{valor});
     push @educ, {
       ano_mes => $v{ano_mes}, tipo => $v{tipo_fav}, uf => $v{uf},
-      siafi => $v{siafi}, cnpj => $v{cnpj}, acao => $v{acao},
+      siafi => $v{siafi}, cnpj => $v{cnpj}, acao => $v{acao}, nome_acao => $v{nome_acao},
       nome_fav => $v{nome_fav}, valor => $v{valor},
     };
   }
@@ -393,7 +436,7 @@ sub resolver ($self, $leituras, $entes, $cnpj_uex = {}, $siafi_mapa = undef) {
   my $ibge_por_siafi = $mapa->{ibge_por_siafi};
   my $conflitos  = $mapa->{conflitos};
 
-  my (%agg, %orfaos);
+  my (%agg, %orfaos, @uex);
   my ($fora, $orf_linhas, $orf_valor) = (0, 0, 0);
   for my $l (@$leituras) {
     for my $r (@{ $l->{educ} }) {
@@ -405,8 +448,14 @@ sub resolver ($self, $leituras, $entes, $cnpj_uex = {}, $siafi_mapa = undef) {
       }
       elsif ($r->{acao} eq ACAO_PDDE && $r->{tipo} !~ /Estadual/) {
         my $info = $cnpj_uex->{ $r->{cnpj} };
-        $cod = $ibge_por_siafi->{ $r->{siafi} } if length $r->{siafi};
-        $cod //= $info->{codigo_ibge} if $info && !$info->{nao_encontrado};
+        my $origem;
+        if (length $r->{siafi} && $ibge_por_siafi->{ $r->{siafi} }) { $cod = $ibge_por_siafi->{ $r->{siafi} }; $origem = 'siafi' }
+        elsif ($info && !$info->{nao_encontrado}) { $cod = $info->{codigo_ibge}; $origem = 'cnpj' }
+        # #713: o repasse por UEx, inclusive o não resolvido (fica com o município nulo)
+        push @uex, { cnpj_uex => $r->{cnpj}, nome_uex => $r->{nome_fav}, codigo_ibge => $cod, uf => $r->{uf},
+                     codigo_siafi => (length $r->{siafi} ? $r->{siafi} : undef), acao => $r->{acao},
+                     nome_acao => $r->{nome_acao}, ano_mes => $r->{ano_mes}, valor => $r->{valor},
+                     origem_municipio => $origem // 'nao_resolvido' };
         unless ($cod) {
           if    (length $r->{siafi})                { $motivo = 'pdde_siafi_sem_correspondencia' }
           elsif ($info && $info->{nao_encontrado})  { $motivo = 'pdde_cnpj_nao_resolvido' }
@@ -450,6 +499,7 @@ sub resolver ($self, $leituras, $entes, $cnpj_uex = {}, $siafi_mapa = undef) {
 
   return {
     linhas => \@linhas,
+    uex    => \@uex,   # #713
     orfaos => [ sort { $b->{valor} <=> $a->{valor} || $a->{motivo} cmp $b->{motivo} } values %orfaos ],
     ibge_por_siafi => $ibge_por_siafi,
     estatisticas => {
@@ -461,6 +511,9 @@ sub resolver ($self, $leituras, $entes, $cnpj_uex = {}, $siafi_mapa = undef) {
       fora_do_escopo => $fora,
       orfaos_linhas  => $orf_linhas,
       orfaos_valor   => $orf_valor,
+      uex_linhas     => scalar @uex,
+      uex_distintas  => scalar(keys %{ { map { ($_->{cnpj_uex} => 1) } @uex } }),
+      uex_nao_resolvidas => scalar(grep { $_->{origem_municipio} eq 'nao_resolvido' } @uex),
     },
   };
 }

@@ -258,13 +258,14 @@ subtest 'obter_csv: ZIP truncado é rebaixado, não carregado' => sub {
   sub begin_work { 1 }
   sub commit { $_[0]{commits}++; 1 }
   sub rollback { $_[0]{rolled}++; 1 }
-  sub prepare { my ($s, $sql) = @_; $s->{sql} = $sql; bless { dbh => $s }, 'MockSTH' }
+  sub prepare { my ($s, $sql) = @_; $s->{sql} = $sql; bless { dbh => $s, sql => $sql }, 'MockSTH' }
   sub do { my ($s, $sql, undef, @p) = @_; push @{ $s->{dos} }, [$sql, @p]; 1 }
   package MockSTH;
   sub execute {
     my ($s, @p) = @_;
     die "boom: violação\n" if $s->{dbh}{falhar} && @{ $s->{dbh}{exec} } >= 1;
-    push @{ $s->{dbh}{exec} }, \@p; 1
+    # #713: o INSERT do PDDE por UEx vai para uma lista própria
+    push @{ $s->{dbh}{ $s->{sql} =~ /clean\.pdde_uex/ ? 'exec_uex' : 'exec' } }, \@p; 1
   }
   package MockStorage; sub new { bless { dbh => $_[1] }, $_[0] } sub dbh { $_[0]{dbh} }
   package MockSchema;  sub new { bless { st => $_[1] }, $_[0] } sub storage { $_[0]{st} }
@@ -307,7 +308,54 @@ subtest 'run: ponta a ponta com meses, metadata e órfãos' => sub {
   is($meta->[4], 'CC-BY-4.0 (CGU)', 'licença CGU');
   like($meta->[6], qr/3 municípios.*Órfãos: 3 linhas/s, 'nota com municípios e órfãos');
   ok(-f $jj->dir_trabalho . '/cgu_orfaos.csv', 'relatório de órfãos');
-  is_deeply([ $jj->tabelas ], ['clean.transferencia_educ'], 'tabelas()');
+  is_deeply([ $jj->tabelas ], ['clean.transferencia_educ', 'clean.pdde_uex'], 'tabelas()');
+
+  # #713: o PDDE por UEx, uma linha por repasse
+  my @u = @{ $dbh->{exec_uex} // [] };
+  is(scalar @u, 3, 'três repasses do PDDE às UEx, inclusive os não resolvidos');
+  my ($del) = grep { $_->[0] =~ /DELETE FROM clean\.pdde_uex/ } @{ $dbh->{dos} };
+  is_deeply($del->[1], ['202501', '202502'], 'substitui só os meses carregados (idempotente)');
+  my @metas = grep { $_->[0] =~ /import_metadata/ } @{ $dbh->{dos} };
+  is($metas[1][1], 'clean.pdde_uex', 'metadata da tabela por UEx');
+  like($metas[1][6], qr/3 linhas, 3 UEx; 2 linhas sem município resolvido/, 'nota com UEx e não resolvidos');
+};
+
+subtest 'resolver: PDDE por UEx com a origem do município' => sub {
+  my $jj = job();
+  my $r = $jj->resolver([ $jj->ler_csv($jan), $jj->ler_csv($fev) ], \@ENTES::LISTA,
+    { '22222222000122' => { codigo_ibge => '4314902', municipio => 'PORTO ALEGRE', uf => 'RS' } });
+  my %U = map { $_->{cnpj_uex} => $_ } @{ $r->{uex} };
+  is(scalar keys %U, 3, 'só as UEx do PDDE (a entidade fora do PDDE não entra)');
+  is_deeply($U{'11111111000111'}, {
+    cnpj_uex => '11111111000111', nome_uex => 'APM ESCOLA X', codigo_ibge => '5208707', uf => 'GO',
+    codigo_siafi => '9373', acao => '0515', nome_acao => 'AÇÃO 0515', ano_mes => '202501',
+    valor => 300.25, origem_municipio => 'siafi',
+  }, 'UEx resolvida pelo SIAFI, com nome, ação e valor');
+  is($U{'22222222000122'}{origem_municipio}, 'cnpj', 'sem SIAFI: resolvida pelo CNPJ');
+  is($U{'22222222000122'}{codigo_ibge}, '4314902', '... no município do CNPJ');
+  is($U{'22222222000122'}{codigo_siafi}, undef, 'SIAFI vazio vira nulo');
+  is($U{'33333333000133'}{origem_municipio}, 'nao_resolvido', 'SIAFI sem correspondência e CNPJ não consultado');
+  is($U{'33333333000133'}{codigo_ibge}, undef, 'município nulo, nunca um vizinho');
+  is($r->{estatisticas}{uex_nao_resolvidas}, 1, 'contagem dos não resolvidos');
+};
+
+subtest 'carregar_uex: estorno negativo e rollback' => sub {
+  my $dbh = MockDBH->new;
+  my $jj = job(app => mock_app($dbh));
+  my @rows = (
+    { cnpj_uex => '11111111000111', nome_uex => 'APM X', codigo_ibge => '5208707', uf => 'GO', codigo_siafi => '9373',
+      acao => '0515', nome_acao => 'PDDE', ano_mes => '202501', valor => 300, origem_municipio => 'siafi' },
+    { cnpj_uex => '11111111000111', nome_uex => 'APM X', codigo_ibge => '5208707', uf => 'GO', codigo_siafi => '9373',
+      acao => '0515', nome_acao => 'PDDE', ano_mes => '202501', valor => -20, origem_municipio => 'siafi' },
+  );
+  is($jj->carregar_uex(\@rows, ['202501']), 2, 'as duas linhas, o estorno não é somado nem descartado');
+  is($dbh->{exec_uex}[1][8], -20, 'valor negativo preservado');
+  is($dbh->{commits}, 1, 'um commit');
+
+  my $ruim = MockDBH->new(falhar => 1, exec => [ [] ]);
+  eval { job(app => mock_app($ruim))->carregar_uex(\@rows, ['202501']) };
+  like($@, qr/PDDE por UEx falhou, nada gravado/, 'erro com contexto');
+  is($ruim->{rolled}, 1, 'rollback');
 };
 
 subtest 'run: mês inválido e ano inválido abortam' => sub {
