@@ -89,6 +89,15 @@ $i->execute($INEP{A}, $UF, $MUN{A}, $ideb_ed, 'fundamental_i', 5.4);
 $i->execute($INEP{B}, $UF, $MUN{B}, $ideb_ed, 'fundamental_i', 6.1);
 my %IDEB = (D => 6.0, E => 5.8, F => 5.6, G => 4.0);
 $i->execute($INEP{$_}, $UF, $MUN{$_}, $ideb_ed, 'fundamental_i', $IDEB{$_}) for qw(D E F G);
+# #684 (QG-22 da P5): três edições anteriores. Na de -2 e na de -4, as 5
+# redes do porte (1º quartil 5,4 e 5,0): G abaixo; A no corte. Na de -6,
+# só 3 redes com nota: sem comparação.
+my %ANT = ($ideb_ed - 2 => { A => 5.4, D => 6.0, E => 5.8, F => 5.6, G => 4.0 },
+           $ideb_ed - 4 => { A => 5.0, D => 6.0, E => 5.8, F => 5.6, G => 4.5 },
+           $ideb_ed - 6 => { A => 5.0, D => 6.0, G => 3.9 });
+for my $ed (sort keys %ANT) {
+  $i->execute($INEP{$_}, $UF, $MUN{$_}, $ed, 'fundamental_i', $ANT{$ed}{$_}) for sort keys %{ $ANT{$ed} };
+}
 
 subtest 'as redes da UF lado a lado' => sub {
   my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->status_is(200)->tx->res->json;
@@ -254,6 +263,24 @@ subtest 'parâmetros inválidos' => sub {
   $t->get_ok('/api/redes/comparar')->status_is(400);
   $t->get_ok("/api/redes/comparar?uf=$UF&porte=gigante")->status_is(400)->json_is('/erro', 'porte_invalido');
   $t->get_ok("/api/redes/comparar?uf=$UF&ano=25")->status_is(400)->json_is('/erro', 'ano_invalido');
+};
+
+subtest '#684: a entrega menor nas edições anteriores do IDEB' => sub {
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->status_is(200)->tx->res->json;
+  my %r = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
+  is $j->{criterio_persistencia}{edicoes}{anos_iniciais}, [ $ideb_ed - 6, $ideb_ed - 4, $ideb_ed - 2 ], 'as três edições anteriores, da mais antiga';
+  is [ @{ $j->{criterio_persistencia} }{qw(min_edicoes min_redes)} ], [2, 5], 'o mínimo de edições e de redes';
+  my $g = $r{ $MUN{G} }{ideb_anteriores}{anos_iniciais};
+  is [ map { $_->{ano} } @$g ], [ $ideb_ed - 6, $ideb_ed - 4, $ideb_ed - 2 ], 'G: uma entrada por edição';
+  is [ map { [ $_->{ideb}, $_->{escolas}, $_->{p25}, $_->{n}, defined $_->{abaixo} ? 0 + ${ $_->{abaixo} } : undef ] } @$g ],
+     [ [3.9, 1, 4.45, 3, undef], [4.5, 1, 5, 5, 1], [4, 1, 5.4, 5, 1] ], 'G: o IDEB, o 1º quartil das redes do porte e a marca de cada edição';
+  is ${ $r{ $MUN{G} }{entrega_persistente}{anos_iniciais} }, 1, 'G: abaixo nas duas edições comparáveis, persistente';
+  my $a = $r{ $MUN{A} }{ideb_anteriores}{anos_iniciais};
+  is [ map { defined $_->{abaixo} ? 0 + ${ $_->{abaixo} } : undef } @$a ], [undef, 0, 0], 'A: no corte não é abaixo';
+  is ${ $r{ $MUN{A} }{entrega_persistente}{anos_iniciais} }, 0, 'A: não persistente';
+  ok !defined $r{ $MUN{B} }{entrega_persistente}{anos_iniciais}, 'B: porte com menos de 5 redes, sem a leitura';
+  is $r{ $MUN{B} }{ideb_anteriores}{anos_iniciais}[0]{ideb}, undef, 'B: sem nota nas edições anteriores';
+  ok !defined $r{ $MUN{G} }{entrega_persistente}{anos_finais}, 'G: sem edições dos anos finais, sem a leitura';
 };
 
 done_testing;

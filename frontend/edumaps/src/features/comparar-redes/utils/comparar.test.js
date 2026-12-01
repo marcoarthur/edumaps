@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { idebEscolas, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -329,6 +329,39 @@ describe("comparar redes (#648)", () => {
     const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [seis], "anos_iniciais");
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.ideb_anos_iniciais, l.ideb_escolas_anos_iniciais, l.ideb_anos_finais, l.ideb_escolas_anos_finais]).toEqual([4.1, 6, 3.8, 1]);
+    expect(t.cabecalho.length).toBe(t.linhas[0].length);
+  });
+
+  it("#684: a entrega menor nas edições anteriores do IDEB", () => {
+    const E = (ano, ideb, abaixo) => ({ ano, ideb, escolas: ideb == null ? null : 1, p25: 5.2, n: 30, abaixo });
+    const poc = R({ municipio: "Poconé", gasta_mais_entrega_menos: { anos_iniciais: true },
+      ideb_anteriores: { anos_iniciais: [E(2017, 4.4, true), E(2019, 4.2, true), E(2021, null, null)] }, entrega_persistente: { anos_iniciais: true } });
+    const gc = R({ municipio: "General Carneiro", gasta_mais_entrega_menos: { anos_iniciais: true },
+      ideb_anteriores: { anos_iniciais: [E(2017, 5.3, false), E(2019, 5.2, true), E(2021, 5.3, false)] }, entrega_persistente: { anos_iniciais: false } });
+    const pouca = R({ ideb_anteriores: { anos_iniciais: [E(2017, null, null), E(2019, 4.0, true), { ano: 2021, ideb: 4.1, escolas: 1, p25: null, n: 3, abaixo: null }] },
+      entrega_persistente: { anos_iniciais: null } });
+    expect(entregaPersistente(poc, "anos_iniciais")).toBe(true);
+    expect(entregaPersistente(gc, "anos_iniciais")).toBe(false);
+    expect(entregaPersistente(R({}), "anos_iniciais")).toBeNull();
+    expect(textoPersistencia(poc, "anos_iniciais"))
+      .toBe("Edições anteriores do IDEB: abaixo do 1º quartil do porte em 2017 e 2019; sem nota em 2021. Entrega menor persistente.");
+    expect(textoPersistencia(gc, "anos_iniciais"))
+      .toBe("Edições anteriores do IDEB: abaixo do 1º quartil do porte em 2019; acima ou no corte em 2017 e 2021. Entrega menor não persistente.");
+    expect(textoPersistencia(pouca, "anos_iniciais"))
+      .toBe("Edições anteriores do IDEB: abaixo do 1º quartil do porte em 2019; sem nota em 2017; sem comparação em 2021 (menos de 5 redes do porte com nota). Poucas edições comparáveis para dizer se persiste.");
+    expect(textoPersistencia(R({}), "anos_iniciais")).toBe("");
+    expect(colunaPersistencia(gc, "anos_iniciais")).toBe("2017 não; 2019 sim; 2021 não");
+    expect(colunaPersistencia(pouca, "anos_iniciais")).toBe("2017 sem nota; 2019 sim; 2021 sem comparação");
+    const crit = { edicoes: { anos_iniciais: [2017, 2019, 2021] }, min_edicoes: 2, min_redes: 5 };
+    expect(textoRegraPersistencia(crit, "anos_iniciais")).toMatch(/^Edições anteriores do IDEB \(2017, 2019 e 2021\): .* com 2 ou mais\. 2021 foi o ano da pandemia/);
+    expect(textoRegraPersistencia({ edicoes: { anos_iniciais: [2015, 2017, 2019] } }, "anos_iniciais")).not.toMatch(/pandemia/);
+    expect(textoRegraPersistencia(crit, "anos_finais")).toBe("");
+    expect(textoResumoQuadro([poc, gc], "anos_iniciais", null, "anos iniciais"))
+      .toMatch(/ 1 de 2 fica abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB: Poconé\.$/);
+    expect(textoResumoQuadro([R({ municipio: "X", gasta_mais_entrega_menos: { anos_iniciais: true } })], "anos_iniciais", null, "anos iniciais")).not.toMatch(/edições anteriores/);
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [poc], "anos_iniciais");
+    const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
+    expect([l.ideb_anteriores_anos_iniciais, l.entrega_persistente_anos_iniciais]).toEqual(["2017 sim; 2019 sim; 2021 sem nota", "sim"]);
     expect(t.cabecalho.length).toBe(t.linhas[0].length);
   });
 });

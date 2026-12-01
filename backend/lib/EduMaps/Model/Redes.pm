@@ -35,6 +35,10 @@ our $FRAGIL_MIN_PESO = 10;
 # #675 (QG-17 da P5): o aviso das escolas municipais sem folha a partir desta
 # parte das matrículas da rede.
 our $SEM_FOLHA_AVISO_PCT = 20;
+# #684 (QG-22 da P5): a persistência da entrega menor. As edições anteriores
+# do IDEB lidas e o mínimo de edições com nota para dizer "persistente".
+our $PERSIST_EDICOES = 3;
+our $PERSIST_MIN_EDICOES = 2;
 our $PARCIAL_MIN_REDES = 10;
 our $PARCIAL_FIXO = 30;
 my %CACHE_RAZOES;   # "uf|ano" => [epoch, dados]
@@ -485,7 +489,58 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
     }
   }
 
+  # #684 (QG-22 da P5): a entrega menor se repete? Para cada etapa, as
+  # edições anteriores do IDEB na UF (até 3). Em cada uma, o IDEB da rede
+  # (a mesma conta da atual) contra o 1º quartil das mesmas redes do porte
+  # que entram nos quartis de hoje (com folha, sem declaração parcial),
+  # com o mínimo de 5 redes com nota. Leitura de persistência: a seleção
+  # não muda. Persistente: abaixo em todas as edições comparáveis, com 2
+  # ou mais; undef com menos de 2.
+  my %anteriores;
+  for my $e (sort keys %ETAPA_IDEB) {
+    next unless $edicao{$e};
+    my $eds = $dbh->selectcol_arrayref(<<~'SQL', undef, $ETAPA_IDEB{$e}, $uf, $edicao{$e}, $PERSIST_EDICOES);
+      SELECT DISTINCT ano FROM clean.ideb_notas_escolas
+       WHERE etapa = ? AND sg_uf = ? AND ano < ? AND ideb_observado IS NOT NULL
+       ORDER BY ano DESC LIMIT ?
+      SQL
+    for my $ed (sort { $a <=> $b } @$eds) {
+      push @{ $anteriores{$e} }, 0 + $ed;
+      my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ETAPA_IDEB{$e}, $ed, $uf);
+        SELECT co_municipio::text, avg(ideb_observado)::float, count(*)::int
+          FROM clean.ideb_notas_escolas
+         WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE 'municipal%' AND ideb_observado IS NOT NULL
+         GROUP BY 1
+        SQL
+      my %v = map { ($_->[0] => { ideb => _num($_->[1], 1), escolas => $_->[2] }) } @$rows;
+      my %p25;
+      for my $porte (keys %por_porte) {
+        my @vals = grep { defined } map { $v{ $_->{codigo_ibge} } ? $v{ $_->{codigo_ibge} }{ideb} : undef }
+                   grep { ($_->{porte} // '') eq $porte && defined $_->{folha_por_aluno} && !$_->{declaracao_parcial} } @linhas;
+        $p25{$porte} = { n => scalar @vals, p25 => _num(_quantil(0.25, @vals), 2) };
+      }
+      for my $l (@linhas) {
+        my $x = $v{ $l->{codigo_ibge} };
+        my $q = defined $l->{porte} ? $p25{ $l->{porte} } : undef;
+        my $ok = $x && $q && $q->{n} >= $GASTA_MIN_REDES && defined $q->{p25} && !$l->{declaracao_parcial};
+        push @{ $l->{ideb_anteriores}{$e} }, {
+          ano => 0 + $ed, ideb => ($x ? $x->{ideb} : undef), escolas => ($x ? $x->{escolas} : undef),
+          p25 => ($q ? $q->{p25} : undef), n => ($q ? $q->{n} : 0),
+          abaixo => ($ok ? ($x->{ideb} < $q->{p25} ? \1 : \0) : undef),
+        };
+      }
+    }
+  }
+  for my $l (@linhas) {
+    for my $e (sort keys %ETAPA_IDEB) {
+      my @c = grep { defined $_->{abaixo} } @{ $l->{ideb_anteriores}{$e} // [] };
+      $l->{ideb_anteriores}{$e} //= [];
+      $l->{entrega_persistente}{$e} = @c >= $PERSIST_MIN_EDICOES ? ((List::Util::all { ${ $_->{abaixo} } } @c) ? \1 : \0) : undef;
+    }
+  }
+
   my $dados = {
+    anteriores => \%anteriores,
     inse => $inse_q,
     quartis => \%quartis,
     ano => (defined $ano ? 0 + $ano : undef), anos => \@anos, censo => $censo, edicao => \%edicao,
@@ -532,6 +587,8 @@ sub comparar ($class, $dbh, %o) {
     criterio_inse => $d->{inse},
     # #679 (QG-19 da P5): a comparação com INSE parecido (o grupo)
     criterio_inse_parecido => { mediana => $d->{inse}{med}, min_redes => $GASTA_MIN_REDES },
+    # #684 (QG-22 da P5): a persistência da entrega menor (as edições anteriores por etapa)
+    criterio_persistencia => { edicoes => $d->{anteriores}, min_edicoes => $PERSIST_MIN_EDICOES, min_redes => $GASTA_MIN_REDES },
     redes      => \@linhas,
     sem_folha  => \@sem,
   };

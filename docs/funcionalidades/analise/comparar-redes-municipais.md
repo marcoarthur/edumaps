@@ -56,6 +56,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   quadro, na tabela e no CSV, e avisar quando ele vem de uma escola só (varia
   muito de uma edição para outra), contando as redes selecionadas nessa
   situação.
+- Sistema pode **dizer se a entrega menor de cada rede se repete** nas
+  edições anteriores do IDEB, contra as mesmas redes do porte, e contar no
+  resumo as redes selecionadas em que ela é persistente.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

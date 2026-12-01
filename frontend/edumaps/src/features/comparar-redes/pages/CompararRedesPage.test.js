@@ -199,6 +199,20 @@ describe("CompararRedesPage (#648)", () => {
     expect(celulas).toContain("5,8 · 4 esc.");
   });
 
+  it("#684: a persistência da entrega menor no quadro e no método", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_gasta: { min_redes: 5, portes: {} },
+      criterio_persistencia: { edicoes: { anos_iniciais: [2017, 2019, 2021] }, min_edicoes: 2, min_redes: 5 },
+      redes: DADOS.redes.map((r) => r.codigo_ibge === "5107909"
+        ? { ...r, vs_mediana_porte: 10, gasta_mais_entrega_menos: { anos_iniciais: true }, entrega_persistente: { anos_iniciais: true },
+            ideb_anteriores: { anos_iniciais: [{ ano: 2017, ideb: 5.0, p25: 5.5, n: 6, abaixo: true }, { ano: 2019, ideb: 5.1, p25: 5.6, n: 6, abaixo: true }, { ano: 2021, ideb: null, p25: 5.2, n: 6, abaixo: null }] } }
+        : r) });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("persistencia")).toHaveTextContent("Edições anteriores do IDEB: abaixo do 1º quartil do porte em 2017 e 2019; sem nota em 2021. Entrega menor persistente.");
+    expect(screen.getByTestId("resumo-quadro")).toHaveTextContent("1 de 1 fica abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB: Sinop.");
+    expect(screen.getByTestId("regra-persistencia")).toHaveTextContent("2021 foi o ano da pandemia");
+  });
+
   it("#679: a dependência com INSE parecido e as que só entrariam nela", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, criterio_inse: { n: 3, p25: 4.9, med: 5.1 }, criterio_inse_parecido: { mediana: 5.1, min_redes: 5 },

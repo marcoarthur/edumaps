@@ -451,7 +451,60 @@ export function textoResumoQuadro(marcadas, etapa, alc, rot) {
   const k = nuc.length
     ? `${nuc.length} ${nuc.length === 1 ? "resiste" : "resistem"} à folha declarada e ao INSE parecido: ${lista(nuc)}`
     : "nenhuma resiste à folha declarada e ao INSE parecido";
-  return `${base}; ${k}${sem ? ` (${sem} sem a comparação com INSE parecido)` : ""}.`;
+  // #684 (QG-22 da P5): quantas das marcadas repetem a entrega menor
+  const comP = marcadas.filter((r) => entregaPersistente(r, etapa) !== null);
+  const kp = marcadas.filter((r) => entregaPersistente(r, etapa) === true).map((r) => r.municipio);
+  const per = comP.length
+    ? ` ${kp.length} de ${n} ${kp.length === 1 ? "fica" : "ficam"} abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB${kp.length ? `: ${lista(kp)}` : ""}.`
+    : "";
+  return `${base}; ${k}${sem ? ` (${sem} sem a comparação com INSE parecido)` : ""}.${per}`;
+}
+
+/** #684: "a, b e c". */
+const juntar = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
+
+/** #684 (QG-22 da P5): a entrega menor é persistente nas edições anteriores do IDEB (null sem 2 edições comparáveis). */
+export function entregaPersistente(rede, etapa) {
+  const v = rede?.entrega_persistente?.[etapa];
+  return v == null ? null : !!v;
+}
+
+/** #684: a situação de cada edição anterior ("sim", "não", "sem nota", "sem comparação"). */
+function situacaoEdicao(x) {
+  if (x.ideb == null) return "sem nota";
+  if (x.abaixo == null) return "sem comparação";
+  return x.abaixo ? "sim" : "não";
+}
+
+/** #684: as edições anteriores da rede no quadro. */
+export function textoPersistencia(rede, etapa) {
+  const eds = rede?.ideb_anteriores?.[etapa] ?? [];
+  if (!eds.length) return "";
+  const de = (sit) => eds.filter((x) => situacaoEdicao(x) === sit).map((x) => x.ano);
+  const partes = [];
+  if (de("sim").length) partes.push(`abaixo do 1º quartil do porte em ${juntar(de("sim"))}`);
+  if (de("não").length) partes.push(`acima ou no corte em ${juntar(de("não"))}`);
+  if (de("sem nota").length) partes.push(`sem nota em ${juntar(de("sem nota"))}`);
+  if (de("sem comparação").length) partes.push(`sem comparação em ${juntar(de("sem comparação"))} (menos de 5 redes do porte com nota)`);
+  const p = entregaPersistente(rede, etapa);
+  const fim = p == null ? "Poucas edições comparáveis para dizer se persiste." : p ? "Entrega menor persistente." : "Entrega menor não persistente.";
+  return `Edições anteriores do IDEB: ${partes.join("; ")}. ${fim}`;
+}
+
+/** #684: as edições anteriores na coluna do CSV ("2017 sim; 2019 sim; 2021 sem nota"). */
+export function colunaPersistencia(rede, etapa) {
+  return (rede?.ideb_anteriores?.[etapa] ?? []).map((x) => `${x.ano} ${situacaoEdicao(x)}`).join("; ");
+}
+
+/** #684: a regra da leitura de persistência, no método. */
+export function textoRegraPersistencia(c, etapa) {
+  const eds = c?.edicoes?.[etapa] ?? [];
+  if (!eds.length) return "";
+  return `Edições anteriores do IDEB (${juntar(eds)}): o IDEB da rede em cada edição contra o 1º quartil das mesmas redes do porte`
+    + ` (com folha no ano, sem as de declaração parcial provável), com o mínimo de ${c.min_redes ?? 5} redes com nota; no corte não conta como abaixo.`
+    + ` A entrega menor é persistente quando a rede fica abaixo em todas as edições comparáveis, com ${c.min_edicoes ?? 2} ou mais.`
+    + (eds.includes(2021) ? " 2021 foi o ano da pandemia: a participação e a aprovação foram atípicas." : "")
+    + " É uma leitura de persistência: a seleção acima não muda.";
 }
 
 /** #677: quantas das redes marcadas estão no 1º quartil do INSE da UF. */
@@ -519,7 +572,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
-    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
+    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, `ideb_anteriores_${etapa}`, `entrega_persistente_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -536,6 +589,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.inse?.media ?? null, r.inse?.escolas_com ?? null, r.inse?.escolas ?? null, r.inse?.media == null ? "" : (r.inse.baixo ? "sim" : "não"),   // #677
     r.gasta_mais_entrega_menos_inse?.[etapa] == null ? "" : (r.gasta_mais_entrega_menos_inse[etapa] ? "sim" : "não"),   // #679
     ((v) => (v == null ? "" : v ? "sim" : "não"))(resisteDuas(r, etapa)),   // #681
+    colunaPersistencia(r, etapa), ((v) => (v == null ? "" : v ? "sim" : "não"))(entregaPersistente(r, etapa)),   // #684
     // #671 (QG-15 da P5): os cortes do porte da rede na etapa
     ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",
