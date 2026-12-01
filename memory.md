@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gi) — avaliação P2/P4 do contexto do IDEB; #707 (PR #709), além do INSE
+
+- Avaliações: P2 11ª (Taubaté no conselho; CX-01 → #706, a variável racial
+  sem explicação na tela) e P4 41ª (replicar o TGI; CX-02 → #707, o
+  território sem separar do INSE; CX-03 → #708, tipo no limite do zero).
+- PR #709 mergeado, fecha #707: `contexto-v3`, correlação parcial de Spearman
+  controlando o INSE (bootstrap das triplas; resiste/some/inverte/nula_antes),
+  segunda frase de leitura, linha "além do INSE" no gráfico, change
+  `analytics_contexto_ideb_redes_parcial`, colunas nos CSVs, parcial no R.
+  Taubaté: renda +0,47 → −0,01 (some); SP: a renda resiste ao INSE em só 15%
+  das 41 redes com relação clara.
+- Próximas: #706 (aviso da variável racial, agora sobre a frase nova), #708.
+  Deploy no LXC exige rodar refresh_contexto_ideb_redes de novo (versão nova).
+
 ## Sessão 2026-12-01 (gh) — #696 (PR #705) e o fechamento do sprint do épico #689
 
 - PR #705 mergeado (merge `f8e87f2`), fecha #696: bloco `contexto` na base de
