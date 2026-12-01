@@ -11,7 +11,9 @@
   import { getMunicipalities } from "@/features/cluster-geotag/api/clusterApi.js";
   import { getContextoIdeb } from "../api/contextoIdebApi.js";
   import IntervalosFatores from "../components/IntervalosFatores.svelte";
-  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios } from "../utils/contexto.js";
+  import MapaRede from "../components/MapaRede.svelte";
+  import { getTerritorioRede } from "../api/territorioApi.js";
+  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
 
@@ -24,6 +26,17 @@
   let dados = $state(null);
   let carregando = $state(false);
   let erro = $state("");
+  // #693: o mapa da rede no território
+  let indicador = $state("renda_media");
+  let mapa = $state(null);
+  let erroMapa = $state("");
+
+  async function carregarMapa() {
+    if (!codigoIbge) return;
+    erroMapa = ""; mapa = null;
+    try { mapa = await getTerritorioRede(codigoIbge, etapa, indicador); }
+    catch { erroMapa = "Não foi possível carregar o mapa desta rede."; }
+  }
 
   const sugestoes = $derived(filtrarMunicipios(municipios, termo));
   const grupos = $derived(gruposComFatores(dados));
@@ -40,6 +53,7 @@
     if (!codigoIbge) return;
     window.history.replaceState(window.history.state, "", endereco({ codigoIbge, etapa }));
     carregando = true; erro = ""; dados = null;
+    carregarMapa();
     try {
       dados = await getContextoIdeb(codigoIbge, etapa);
     } catch (e) {
@@ -167,6 +181,31 @@
         </section>
       {/each}
     {/if}
+
+    <!-- #693 (épico #689): o mapa da rede no território -->
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" data-testid="secao-mapa">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-gray-900">O mapa da rede</h3>
+          <p class="text-xs text-gray-600">Os setores censitários coloridos pelo indicador escolhido (mais escuro, valor maior) e as escolas da rede
+            por cima, pela média do IDEB da rede nesta etapa. Clique numa escola para ver o cartão e a área de influência de 1 km.</p>
+        </div>
+        <label class="text-sm text-gray-700">Colorir os setores por
+          <select bind:value={indicador} onchange={carregarMapa} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-indicador">
+            {#each INDICADORES as i (i.id)}<option value={i.id}>{i.label}</option>{/each}
+          </select>
+        </label>
+      </div>
+      {#if textoRecorte(mapa)}<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-2" data-testid="aviso-recorte">{textoRecorte(mapa)}</p>{/if}
+      {#if erroMapa}
+        <p class="text-sm text-gray-700">{erroMapa}</p>
+      {:else if mapa}
+        <MapaRede {mapa} />
+      {:else}
+        <p class="text-sm text-gray-500">Carregando o mapa…</p>
+      {/if}
+      <p class="text-xs text-gray-500">Para guardar o mapa como imagem, use a captura de tela do navegador.</p>
+    </section>
 
     <section class="text-xs text-gray-600 space-y-1" data-testid="metodo">
       <p>

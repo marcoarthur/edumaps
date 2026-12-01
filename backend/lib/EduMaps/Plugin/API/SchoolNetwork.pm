@@ -22,6 +22,8 @@ sub register ($self, $app, @args) {
   $r->get('/api/redes/comparar')->to('school_network#comparar')->name('redes_comparar');
   # #691 (épico #689): o que pesa no IDEB da rede
   $r->get('/api/redes/:codigo_ibge/contexto-ideb' => $check)->to('school_network#contexto_ideb')->name('redes_contexto_ideb');
+  # #693: o mapa da rede no território
+  $r->get('/api/redes/:codigo_ibge/territorio' => $check)->to('school_network#territorio')->name('redes_territorio');
 }
 
 1;
