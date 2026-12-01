@@ -278,8 +278,31 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   folha por aluno e o IDEB sem tela que os cruze) → #627, entregue (#630).
 - Voltar a checar quando houver mais de um Censo carregado (séries) ou base
   nacional (assinatura).
+- O contexto do IDEB, replicar o TGI em Taubaté (2026-12-01, quadragésima
+  primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) e
+  CX-03 (o tipo no limite do zero, detalhe), aguardando aprovação.
 
 ## Entradas
+
+### 2026-12-01 — Replicar o TGI de São José dos Campos em Taubaté (quadragésima primeira rodada)
+
+**Material:** a página do contexto do IDEB, Fontes, a base de análise com o
+bloco do contexto, o CSV das redes de SP e o script R (épico #689).
+Consolidação em [`avaliacoes/2026-12-01-p4-contexto-ideb-replicar.md`](avaliacoes/2026-12-01-p4-contexto-ideb-replicar.md).
+
+**O que tentou:** replicar o TGI em outra rede e separar o território do
+nível socioeconômico dos alunos.
+
+**O que funciona para ela:** a base do TGI para qualquer rede, o script que
+reproduz os ρ e a versão citável.
+
+**Barreiras:**
+- CX-02 (atrapalha): com o INSE na conta, a renda do setor cai de +0,47
+  para −0,01 em Taubaté, e a tela não mostra a parcial.
+- CX-03 (detalhe): o analfabetismo sai "nula" na tela e "negativa" no R,
+  porque o intervalo encosta no zero.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-11-28 — A folha por aluno e o IDEB (quadragésima rodada, modo autônomo)
 

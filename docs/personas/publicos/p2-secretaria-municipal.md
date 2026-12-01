@@ -193,8 +193,28 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   link não guarda o ano) → #615, entregue (#617).
 - O reforço das escolas mais vulneráveis (2026-11-28, **adotaria, em
   piloto**, modo autônomo): QN-01 (o custo de levar à mediana da rede) → #628, entregue (#629).
+- O contexto do IDEB de Taubaté no conselho (2026-12-01, **adotaria, em
+  piloto**): CX-01 (a tela não diz o que a variável racial mede), aguardando
+  aprovação. Reforça o backlog #697 (quem vai melhor que o bairro).
 
 ## Entradas
+
+### 2026-12-01 — O contexto do IDEB de Taubaté no conselho (décima primeira rodada)
+
+**Material:** a página "O que pesa no IDEB da rede" de Taubaté (épico #689).
+Consolidação em [`avaliacoes/2026-12-01-p2-contexto-ideb-conselho.md`](avaliacoes/2026-12-01-p2-contexto-ideb-conselho.md).
+
+**O que tentou:** levar ao conselho por que algumas escolas têm IDEB menor
+e pedir ação intersetorial, sem culpar as escolas.
+
+**O que funciona para ele:** a frase de leitura, o quadro das pontas (renda
+2,5 vezes), o mapa e a rede entre as redes de SP.
+
+**Barreiras:**
+- CX-01 (atrapalha): a frase cita "% de pessoas pretas no setor" entre as
+  relações mais fortes, e a tela não diz o que a variável racial mede.
+
+**Veredito:** **adotaria, em piloto numa rede** (mantido).
 
 ### 2026-11-28 — O reforço das escolas mais vulneráveis (décima rodada, modo autônomo)
 
