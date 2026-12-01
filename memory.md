@@ -4,6 +4,27 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gn) — modo autônomo: #715 (PR #727), #716 (PR #728), #724
+
+- #715: a página "O dinheiro da escola" (`/gestor/dinheiro`): a linha do
+  tempo por ano e mês, o calendário usual (`analytics.pdde_calendario`,
+  `pdde-calendario-v1`), a inconstância e o repasse por aluno frente às
+  semelhantes do painel. PR #727, CI verde, **sem merge** (o modo autônomo
+  não autoriza merge). Correção 0a53b169: os anos da escola entram mesmo fora
+  da carga da CGU.
+- #716: recebido × planejado × executado por fonte e o saldo parado
+  (`dinheiro.pdde.saldo_parado_dias`, padrão 120) na escola, no resumo diário
+  dos alertas e na rede. PR #728 **empilhado sobre o #727**: mudar a base
+  para `main` antes de mergear o #727 com `--delete-branch`.
+- #724: o **PDDE Info do FNDE** (consulta pública, xlsx por GET, sem login)
+  tem o PDDE por escola com o INEP e o CNPJ da UEx e a situação da prestação
+  de contas. Registrado em `docs/analises/fontes/conectividade-obras.md`.
+  Downloads esperam a permissão do developer. Não guardar conta bancária nem
+  saldo.
+- A carga CGU 2023–2025 roda num contêiner próprio (`edumaps-cgu-carga`).
+  A 1ª tentativa assim falhou (entrypoint pulado) e o aviso "terminou" saiu
+  errado; corrigido e avisado.
+
 ## Sessão 2026-12-01 (gm) — #714 (PR #726): a UEx ligada à escola
 
 - PR #726 mergeado, fecha #714: `EduMaps::Model::UexEscola` (`uex-escola-v1`,
