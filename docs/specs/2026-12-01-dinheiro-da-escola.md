@@ -3,7 +3,7 @@
 **Data:** 2026-12-01
 **Autor:** engenharia de requisitos (agente) com o developer
 **Versão:** 0.1, rascunho. As decisões da §7 aguardam o developer
-**Issue relacionado:** a abrir (épico), com aprovação do developer
+**Issue relacionado:** #712 (épico); sprint #713–#719; segunda leva #720–#723; pesquisa #724
 **Base:**
 - o diagnóstico de dores orçamentárias das escolas públicas trazido pelo
   developer em 2026-12-01 (§1);
@@ -342,22 +342,26 @@ Legal.
 
 ## 8. Proposta de sprint
 
-| Ordem | Issue (a abrir) | Cobre |
+| Ordem | Issue | Cobre |
 |---|---|---|
-| 1 | Carga da CGU e repasses por município e por UEx (com permissão) | RF-001 (parte) |
-| 2 | Ligação UEx → escola, com a confirmação do gestor | RF-001 |
-| 3 | "O dinheiro da minha escola": a linha do tempo dos repasses | RF-002 |
-| 4 | Recebido × planejado × executado e o saldo parado | RF-003 |
-| 5 | Prestação de contas assistida (calendário, checklist, relatório) | RF-004 |
-| 6 | Plano de manutenção da escola e a priorização na rede | RF-005 |
-| 7 | "O dinheiro da rede": a visão da secretaria | RF-002, RF-003, RF-005 (rede) |
+| 1 | #713: carga da CGU e repasses por município e por UEx (com permissão) | RF-001 (parte) |
+| 2 | #714: ligação UEx → escola, com a confirmação do gestor | RF-001 |
+| 3 | #715: "O dinheiro da minha escola", a linha do tempo dos repasses | RF-002 |
+| 4 | #716: recebido × planejado × executado e o saldo parado | RF-003 |
+| 5 | #717: prestação de contas assistida (calendário, checklist, relatório) | RF-004 |
+| 6 | #718: plano de manutenção da escola e a priorização na rede | RF-005 |
+| 7 | #719: "O dinheiro da rede", a visão da secretaria | RF-002, RF-003, RF-005 (rede) |
 
 **Segunda leva (rede e público):**
-- a execução orçamentária por subfunção (RF-006);
-- os mínimos legais do RREO Anexo 08 (RF-007);
-- a página pública (RF-008);
-- o custo por aluno e a Amazônia Legal (RF-009);
-- a pesquisa da fonte do FNDE (PDDE por escola e adimplência) para a D3.
+- #720: a execução orçamentária por subfunção (RF-006);
+- #721: os mínimos legais do RREO Anexo 08 (RF-007);
+- #722: a página pública (RF-008);
+- #723: o custo por aluno e a Amazônia Legal (RF-009).
+
+**Pesquisa:** #724, a fonte do FNDE para o PDDE por escola e a adimplência
+(D3).
+
+As decisões D1 a D8 (§7) são confirmadas no planejamento de cada issue.
 
 ---
 
