@@ -217,8 +217,10 @@ export function fraseFatorRedes(f, uf) {
   if (!f?.n_redes) return "Nenhuma rede do grupo tem este fator calculado.";
   const r = f.rotulo.charAt(0).toLowerCase() + f.rotulo.slice(1);
   const dir = f.esperado > 0 ? "sobe com o IDEB" : "desce com o IDEB";
+  const alem = f.parte_resiste_inse != null && f.n_com_parcial
+    ? ` Das ${f.n_com_parcial} redes com relação clara, em ${pct0(f.parte_resiste_inse)} ela resiste ao INSE.` : "";
   return `Em ${pct0(f.parte_sinal_esperado)} das ${f.n_redes} redes${uf ? ` de ${uf}` : ""}, ${r} ${dir}, como esperado;`
-    + ` em ${pct0(f.parte_confirma)} a relação é clara (o intervalo não cruza o zero).`;
+    + ` em ${pct0(f.parte_confirma)} a relação é clara (o intervalo não cruza o zero).${alem}`;
 }
 
 /** A posição da rede no grupo ("acima de 62% das redes"). */
@@ -232,13 +234,16 @@ export function textoPosicao(f) {
 /** A síntese da rede para o CSV: uma linha por fator, mais uma por item de infraestrutura. */
 export function tabelaSintese(dados) {
   const cabecalho = ["codigo_ibge", "etapa", "grupo", "fator", "rotulo", "n_escolas", "rho_spearman", "pearson", "ic95_inferior", "ic95_superior",
-    "tipo", "forca", "direcao_esperada", "confirma_literatura", "ano_dado", "versao_contexto"];
+    "tipo", "forca", "direcao_esperada", "confirma_literatura", "rho_parcial_inse", "ic95_parcial_inferior", "ic95_parcial_superior",
+    "n_escolas_parcial", "tipo_parcial", "ano_dado", "versao_contexto"];
   const linhas = (dados?.fatores ?? []).map((f) => [dados.codigo_ibge, dados.etapa, f.grupo, f.id, f.rotulo, f.n ?? null, f.rho ?? null,
     f.pearson ?? null, f.ic95?.[0] ?? null, f.ic95?.[1] ?? null, f.tipo, f.forca ?? "", f.esperado ?? null,
-    f.confirma == null ? "" : f.confirma ? "sim" : "não", f.ano ?? null, dados.versao]);
+    f.confirma == null ? "" : f.confirma ? "sim" : "não",
+    f.parcial?.rho ?? null, f.parcial?.ic95?.[0] ?? null, f.parcial?.ic95?.[1] ?? null, f.parcial?.n ?? null, f.parcial?.tipo ?? "",
+    f.ano ?? null, dados.versao]);
   for (const i of dados?.itens_infraestrutura ?? []) {
     linhas.push([dados.codigo_ibge, dados.etapa, "gestao", `item:${i.id}`, `Item de infraestrutura: ${i.id}`, i.n ?? null, i.rho ?? null,
-      null, null, null, i.rho == null ? "sem_dado" : "", "", 1, "", dados.anos?.censo_escolar ?? null, dados.versao]);
+      null, null, null, i.rho == null ? "sem_dado" : "", "", 1, "", null, null, null, null, "", dados.anos?.censo_escolar ?? null, dados.versao]);
   }
   return { cabecalho, linhas };
 }
@@ -251,4 +256,32 @@ export function nomeCsvSintese(dados) {
 /** As fontes da tela do contexto do IDEB. */
 export function fontesContexto(fontes) {
   return (fontes ?? []).filter((f) => (f.telas ?? []).includes("contexto_ideb") || (f.telas ?? []).includes("base_analise"));
+}
+
+// --- #707: além do INSE (a correlação parcial) ------------------------------
+
+const TIPOS_PARCIAL = {
+  resiste: "resiste ao INSE",
+  some: "some com o INSE",
+  inverte: "inverte com o INSE",
+  nula_antes: "já era nula",
+  sem_dado: "sem dado de INSE suficiente",
+};
+
+/** O fator tem a parcial com coeficiente e intervalo. */
+export function temParcial(f) {
+  return f?.parcial?.rho != null && f?.parcial?.ic95?.[0] != null && f?.parcial?.ic95?.[1] != null;
+}
+
+/** A parcial em texto ("além do INSE: ρ −0,01 (−0,21 a +0,23), some com o INSE"). */
+export function textoParcial(f) {
+  const p = f?.parcial;
+  if (!p) return "";
+  if (p.rho == null) return `além do INSE: ${TIPOS_PARCIAL[p.tipo] ?? "—"}`;
+  return `além do INSE: ρ ${textoRho(p.rho)} (${textoIc(p.ic95)}), ${TIPOS_PARCIAL[p.tipo] ?? p.tipo}`;
+}
+
+/** O tipo da parcial em texto curto, para a tabela. */
+export function rotuloTipoParcial(f) {
+  return f?.parcial ? (TIPOS_PARCIAL[f.parcial.tipo] ?? f.parcial.tipo ?? "") : "";
 }

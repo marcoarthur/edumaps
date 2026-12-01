@@ -5,7 +5,7 @@ const fator = (id, grupo, rotulo, esperado, rho, ic, tipo, forca, confirma, n = 
   ({ id, grupo, rotulo, esperado, rho, pearson: rho, ic95: ic, tipo, forca, confirma, n, ano });
 
 export const CONTEXTO_SJC = {
-  codigo_ibge: "3549904", etapa: "anos_finais", versao: "contexto-v2", n_escolas: 45, min_escolas: 15, rede_pequena: false,
+  codigo_ibge: "3549904", etapa: "anos_finais", versao: "contexto-v3", n_escolas: 45, min_escolas: 15, rede_pequena: false,
   anos: { ideb: 2023, inse: 2023, distorcao: 2023, censo_escolar: 2025, censo_demografico: 2022, territorio: 2025 },
   grupos: [{ id: "territorio", rotulo: "O território" }, { id: "alunos", rotulo: "Os alunos" }, { id: "gestao", rotulo: "A gestão e a estrutura" }],
   avisos: [
@@ -14,10 +14,12 @@ export const CONTEXTO_SJC = {
   ],
   leitura: "O IDEB das escolas desta rede acompanha o território e o perfil dos alunos mais do que os fatores de gestão e estrutura medidos.",
   fatores: [
-    fator("renda_media", "territorio", "Renda média do responsável no setor", 1, 0.63, [0.42, 0.78], "positiva", "forte", true, 44),
+    { ...fator("renda_media", "territorio", "Renda média do responsável no setor", 1, 0.63, [0.42, 0.78], "positiva", "forte", true, 44),
+      parcial: { rho: 0.19, ic95: [-0.12, 0.49], n: 44, tipo: "some" } },
     fator("pct_preta", "territorio", "% de pessoas pretas no setor", -1, -0.5, [-0.72, -0.15], "negativa", "forte", true, 33),
     fator("inse", "alunos", "Nível socioeconômico (INSE) da escola", 1, 0.8, [0.67, 0.89], "positiva", "forte", true, 45, 2023),
-    fator("pct_doc_licenciatura", "gestao", "% de docentes com licenciatura", 1, 0.15, [-0.07, 0.36], "nula", null, null, 45, 2025),
+    { ...fator("pct_doc_licenciatura", "gestao", "% de docentes com licenciatura", 1, 0.15, [-0.07, 0.36], "nula", null, null, 45, 2025),
+      parcial: { rho: 0, ic95: [-0.24, 0.22], n: 45, tipo: "nula_antes" } },
     { id: "ird", grupo: "gestao", rotulo: "Regularidade docente (IRD)", tipo: "a_carregar", n: 0, rho: null, pearson: null, ic95: [null, null] },
   ],
 };
@@ -37,7 +39,7 @@ CONTEXTO_SJC.extremos = {
 };
 
 export const CONTEXTO_PEQUENA = {
-  codigo_ibge: "1100015", etapa: "anos_iniciais", versao: "contexto-v2", n_escolas: 5, min_escolas: 15, rede_pequena: true,
+  codigo_ibge: "1100015", etapa: "anos_iniciais", versao: "contexto-v3", n_escolas: 5, min_escolas: 15, rede_pequena: true,
   anos: { ideb: 2023 }, grupos: [], fatores: [], avisos: [],
   extremos: { n_por_lado: 0, maiores: [], menores: [], comparacao: [], motivo: "São 3 escolas com IDEB nesta etapa; o quadro precisa de 4 ou mais." },
   leitura: "Rede pequena demais para esta leitura: 5 escolas com IDEB nesta etapa (o mínimo é 15).",
@@ -45,7 +47,7 @@ export const CONTEXTO_PEQUENA = {
 
 // #693: GET /api/redes/:codigo_ibge/territorio
 export const TERRITORIO_SJC = {
-  codigo_ibge: "3549904", etapa: "anos_iniciais", indicador: "renda_media", versao: "contexto-v2",
+  codigo_ibge: "3549904", etapa: "anos_iniciais", indicador: "renda_media", versao: "contexto-v3",
   edicao_ideb: 2023, media_ideb: 6.86, recorte: "municipio", n_setores_municipio: 2, limite_setores: 5000,
   cortes: [2133.53, 2682.41, 3561.32, 5910.44],
   resumo: { abaixo: 1, media_ou_acima: 1, sem_ideb: 0, sem_setor: 0 },
@@ -63,11 +65,11 @@ export const TERRITORIO_SJC = {
 
 // #695: GET /api/redes/:codigo_ibge/contexto-ideb/entre-redes
 export const ENTRE_SJC = {
-  codigo_ibge: "3549904", municipio: "São José dos Campos", uf: "SP", etapa: "anos_iniciais", versao: "contexto-v2",
+  codigo_ibge: "3549904", municipio: "São José dos Campos", uf: "SP", etapa: "anos_iniciais", versao: "contexto-v3",
   porte_rede: "mais_500mil", filtro_porte: false, min_escolas: 15, calculado: true, calculado_em: "2026-12-01 15:40:00", n_redes: 3,
   fatores: [
     { id: "renda_media", grupo: "territorio", rotulo: "Renda média do responsável no setor", esperado: 1, n_redes: 3, mediana: 0.37, p25: 0.2, p75: 0.45,
-      parte_sinal_esperado: 0.67, parte_confirma: 0.33, n_nulas: 1,
+      parte_sinal_esperado: 0.67, parte_confirma: 0.33, n_nulas: 1, n_com_parcial: 2, parte_resiste_inse: 0.5,
       redes: [{ codigo_ibge: "3500001", municipio: "Rede A", rho: -0.4, tipo: "negativa" }, { codigo_ibge: "3500002", municipio: "Rede B", rho: 0.37, tipo: "nula" },
               { codigo_ibge: "3549904", municipio: "São José dos Campos", rho: 0.49, tipo: "positiva" }],
       rede: { rho: 0.49, tipo: "positiva", percentil: 0.67 },

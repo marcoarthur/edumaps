@@ -37,6 +37,9 @@ FFLCH-USP, 2025).
   - com a classificação em positiva, negativa ou nula;
   - dizendo se a direção confirma a literatura;
   - com o ano de cada dado.
+- Sistema pode **separar o que pesa além do nível socioeconômico dos
+  alunos**: cada fator traz a correlação controlando o INSE da escola, e a
+  frase diz o que resiste ao INSE e o que some com ele.
 - Sistema pode **resumir a rede numa frase de leitura**, por exemplo "o IDEB
   acompanha o território e o perfil dos alunos mais do que os fatores de
   gestão e estrutura medidos". Sempre avisa que associação não é causa e que

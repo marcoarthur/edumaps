@@ -30,6 +30,10 @@ describe("ContextoIdebPage (#692)", () => {
     expect(screen.getByTestId("ponto-pct_doc_licenciatura").getAttribute("fill")).toBe("#ffffff");
     expect(screen.getByTestId("ponto-renda_media").getAttribute("fill")).not.toBe("#ffffff");
     expect(screen.getByTestId("tipo-renda_media")).toHaveTextContent("Positiva, forte · ρ +0,63");
+    // #707: além do INSE, a linha fina vazada quando some com o INSE, e a coluna da tabela
+    expect(screen.getByTestId("parcial-renda_media")).toHaveTextContent("além do INSE: ρ +0,19 (−0,12 a +0,49), some com o INSE");
+    expect(screen.getByTestId("ponto-parcial-renda_media").getAttribute("fill")).toBe("#ffffff");
+    expect(screen.getByTestId("tabela-parcial-renda_media")).toHaveTextContent("some com o INSE");
     // o indicador a carregar: sem gráfico, em cinza, na tabela
     expect(screen.queryByTestId("ponto-ird")).toBeNull();
     expect(within(screen.getByTestId("tabela-gestao")).getByText(/dado a carregar/)).toBeInTheDocument();
