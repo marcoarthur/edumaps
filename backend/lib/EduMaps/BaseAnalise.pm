@@ -1223,6 +1223,8 @@ our @CONTEXTO_REDES_COLUNAS = (
   ['ic95_parcial_superior', 'Limite superior do intervalo de 95% da correlação parcial', 1],
   ['n_escolas_parcial', 'Escolas da rede com o fator, o IDEB e o INSE', 1],
   ['tipo_parcial', 'resiste (o intervalo não cruza o zero, mesmo sinal) | some (cruza o zero) | inverte | nula_antes (a relação simples já era nula) | sem_dado', 0],
+  ['no_limite', 'O intervalo de 95% do ρ encosta no zero (uma ponta a menos de 0,03): o tipo pode mudar com outra reamostragem. sim ou não (#708)', 0],
+  ['no_limite_parcial', 'O intervalo de 95% da parcial encosta no zero. sim ou não (#708)', 0],
   ['versao_contexto', 'Versão do método do contexto do IDEB', 0],
   ['calculado_em', 'Quando a síntese da rede foi calculada', 0],
 );
@@ -1231,6 +1233,8 @@ sub contexto_redes ($class, $dbh, $uf) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $uf, $EduMaps::Model::ContextoIdeb::VERSAO);
     SELECT codigo_ibge, municipio, uf, porte, etapa, fator, n, rho::float8, pearson::float8, ic_inf::float8, ic_sup::float8,
            tipo, esperado, edicao_ideb, rho_parcial::float8, ic_parcial_inf::float8, ic_parcial_sup::float8, n_parcial, tipo_parcial,
+           CASE WHEN no_limite THEN 'sim' WHEN no_limite IS NOT NULL THEN 'não' END,
+           CASE WHEN no_limite_parcial THEN 'sim' WHEN no_limite_parcial IS NOT NULL THEN 'não' END,
            versao, to_char(computado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD HH24:MI')
       FROM analytics.contexto_ideb_redes
      WHERE uf = ? AND versao = ?

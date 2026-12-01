@@ -32,7 +32,7 @@ describe("contexto do IDEB (#692)", () => {
 
   it("os grupos com os fatores, os anos e o endereço", () => {
     const g = gruposComFatores(CONTEXTO_SJC);
-    expect(g.map((x) => [x.id, x.fatores.length])).toEqual([["territorio", 2], ["alunos", 1], ["gestao", 2]]);
+    expect(g.map((x) => [x.id, x.fatores.length])).toEqual([["territorio", 3], ["alunos", 1], ["gestao", 2]]);
     expect(textoAnos(CONTEXTO_SJC.anos)).toBe("IDEB 2023 · INSE 2023 · distorção idade-série 2023 · Censo Escolar 2025 · Censo Demográfico (setores) 2022");
     expect(endereco({ codigoIbge: "3549904", etapa: "anos_finais" })).toBe("/municipio/contexto-ideb?codigo_ibge=3549904&etapa=anos_finais");
     expect(endereco({ codigoIbge: "3549904", etapa: "anos_iniciais" })).toBe("/municipio/contexto-ideb?codigo_ibge=3549904");
@@ -117,5 +117,16 @@ describe("contexto do IDEB (#692)", () => {
     const sem = { ...CONTEXTO_SJC, aviso_cor: null };
     expect(tabelaSintese(sem).linhas.some((l) => l[3] === "nota")).toBe(false);
     expect(tabelaExtremos(sem).linhas.some((l) => l[2] === "nota")).toBe(false);
+  });
+
+  it("#708: no limite na parcial e nas colunas do CSV", () => {
+    const preta = CONTEXTO_SJC.fatores.find((f) => f.id === "pct_preta");
+    expect(textoParcial(preta)).toMatch(/some com o INSE · no limite$/);
+    expect(rotuloTipoParcial(preta)).toBe("some com o INSE · no limite");
+    const t = tabelaSintese(CONTEXTO_SJC);
+    const i = t.cabecalho.indexOf("no_limite");
+    const analf = t.linhas.find((l) => l[3] === "pct_analfabeto_15mais");
+    expect([analf[i], t.linhas[0][i]]).toEqual(["sim", "não"]);
+    expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
   });
 });

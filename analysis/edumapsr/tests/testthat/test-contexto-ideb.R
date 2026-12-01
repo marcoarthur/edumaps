@@ -55,3 +55,13 @@ test_that("#707: a parcial controlando o INSE some quando a relação passa pelo
   sem <- contexto_ideb_sintese(data.frame(ideb = y, renda_media = x))
   expect_true(is.na(sem$tipo_parcial[sem$fator == "renda_media"]))
 })
+
+test_that("#708: no limite quando uma ponta do intervalo encosta no zero", {
+  expect_true(contexto_ideb_no_limite(c(-0.59, 0.01)))
+  expect_true(contexto_ideb_no_limite(c(-0.61, -0.02)))
+  expect_false(contexto_ideb_no_limite(c(-0.5, -0.15)))
+  expect_false(contexto_ideb_no_limite(c(0.03, 0.4)))
+  expect_true(is.na(contexto_ideb_no_limite(c(NA, NA))))
+  s <- contexto_ideb_sintese(data.frame(ideb = 1:20, renda_media = 1:20))
+  expect_false(s$no_limite[s$fator == "renda_media"])
+})

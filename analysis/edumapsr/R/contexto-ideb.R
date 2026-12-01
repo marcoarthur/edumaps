@@ -31,7 +31,8 @@ contexto_ideb_sintese <- function(dados, esperado = contexto_ideb_esperado(),
                         ic_inf = NA_real_, ic_sup = NA_real_, tipo = "sem_dado",
                         forca = NA_character_, confirma = NA,
                         rho_parcial = NA_real_, ic_parcial_inf = NA_real_, ic_parcial_sup = NA_real_,
-                        n_parcial = NA_integer_, tipo_parcial = NA_character_, stringsAsFactors = FALSE)
+                        n_parcial = NA_integer_, tipo_parcial = NA_character_,
+                        no_limite = NA, no_limite_parcial = NA, stringsAsFactors = FALSE)
     if (n < min_escolas) return(vazio)
     x <- dados[[f]][ok]
     y <- dados$ideb[ok]
@@ -53,7 +54,9 @@ contexto_ideb_sintese <- function(dados, esperado = contexto_ideb_esperado(),
                ic_inf = round(ic[1], 2), ic_sup = round(ic[2], 2), tipo = tipo, forca = forca,
                confirma = if (tipo == "nula") NA else sign(rho) == esperado[[f]],
                rho_parcial = par$rho, ic_parcial_inf = par$ic[1], ic_parcial_sup = par$ic[2],
-               n_parcial = par$n, tipo_parcial = par$tipo, stringsAsFactors = FALSE)
+               n_parcial = par$n, tipo_parcial = par$tipo,
+               no_limite = contexto_ideb_no_limite(round(ic, 2)), no_limite_parcial = contexto_ideb_no_limite(par$ic),
+               stringsAsFactors = FALSE)
   })
   do.call(rbind, linhas)
 }
@@ -125,4 +128,14 @@ contexto_ideb_parcial <- function(dados, f, tipo_simples, rho, min_escolas = 15,
   cruza <- ic[1] <= 0 && ic[2] >= 0
   tipo <- if (tipo_simples == "nula") "nula_antes" else if (cruza) "some" else if (sign(p) == sign(rho)) "resiste" else "inverte"
   list(rho = round(p, 2), ic = round(ic, 2), n = n, tipo = tipo)
+}
+
+#' O intervalo encosta no zero (#708): uma ponta a menos de 0,03 do zero; o
+#' tipo pode mudar com outra reamostragem.
+#' @param ic vetor c(inferior, superior).
+#' @return TRUE, FALSE, ou NA sem intervalo.
+#' @export
+contexto_ideb_no_limite <- function(ic) {
+  if (length(ic) < 2 || any(is.na(ic))) return(NA)
+  min(abs(ic)) < 0.03
 }

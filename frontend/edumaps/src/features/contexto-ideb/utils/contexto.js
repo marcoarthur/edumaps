@@ -237,15 +237,16 @@ export function textoPosicao(f) {
 export function tabelaSintese(dados) {
   const cabecalho = ["codigo_ibge", "etapa", "grupo", "fator", "rotulo", "n_escolas", "rho_spearman", "pearson", "ic95_inferior", "ic95_superior",
     "tipo", "forca", "direcao_esperada", "confirma_literatura", "rho_parcial_inse", "ic95_parcial_inferior", "ic95_parcial_superior",
-    "n_escolas_parcial", "tipo_parcial", "ano_dado", "versao_contexto"];
+    "n_escolas_parcial", "tipo_parcial", "no_limite", "no_limite_parcial", "ano_dado", "versao_contexto"];
   const linhas = (dados?.fatores ?? []).map((f) => [dados.codigo_ibge, dados.etapa, f.grupo, f.id, f.rotulo, f.n ?? null, f.rho ?? null,
     f.pearson ?? null, f.ic95?.[0] ?? null, f.ic95?.[1] ?? null, f.tipo, f.forca ?? "", f.esperado ?? null,
     f.confirma == null ? "" : f.confirma ? "sim" : "não",
     f.parcial?.rho ?? null, f.parcial?.ic95?.[0] ?? null, f.parcial?.ic95?.[1] ?? null, f.parcial?.n ?? null, f.parcial?.tipo ?? "",
+    f.no_limite == null ? "" : f.no_limite ? "sim" : "não", f.parcial?.no_limite == null ? "" : f.parcial.no_limite ? "sim" : "não",
     f.ano ?? null, dados.versao]);
   for (const i of dados?.itens_infraestrutura ?? []) {
     linhas.push([dados.codigo_ibge, dados.etapa, "gestao", `item:${i.id}`, `Item de infraestrutura: ${i.id}`, i.n ?? null, i.rho ?? null,
-      null, null, null, i.rho == null ? "sem_dado" : "", "", 1, "", null, null, null, null, "", dados.anos?.censo_escolar ?? null, dados.versao]);
+      null, null, null, i.rho == null ? "sem_dado" : "", "", 1, "", null, null, null, null, "", "", "", dados.anos?.censo_escolar ?? null, dados.versao]);
   }
   // #706: a nota sobre a cor, quando há
   if (dados?.aviso_cor) {
@@ -284,10 +285,14 @@ export function textoParcial(f) {
   const p = f?.parcial;
   if (!p) return "";
   if (p.rho == null) return `além do INSE: ${TIPOS_PARCIAL[p.tipo] ?? "—"}`;
-  return `além do INSE: ρ ${textoRho(p.rho)} (${textoIc(p.ic95)}), ${TIPOS_PARCIAL[p.tipo] ?? p.tipo}`;
+  return `além do INSE: ρ ${textoRho(p.rho)} (${textoIc(p.ic95)}), ${TIPOS_PARCIAL[p.tipo] ?? p.tipo}${p.no_limite ? " · no limite" : ""}`;
 }
 
 /** O tipo da parcial em texto curto, para a tabela. */
 export function rotuloTipoParcial(f) {
-  return f?.parcial ? (TIPOS_PARCIAL[f.parcial.tipo] ?? f.parcial.tipo ?? "") : "";
+  return f?.parcial ? `${TIPOS_PARCIAL[f.parcial.tipo] ?? f.parcial.tipo ?? ""}${f.parcial.no_limite ? " · no limite" : ""}` : "";
 }
+
+// --- #708: no limite --------------------------------------------------------
+
+export const TEXTO_NO_LIMITE = "o intervalo encosta no zero: o tipo pode mudar com outra reamostragem";

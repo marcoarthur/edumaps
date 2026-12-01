@@ -937,7 +937,7 @@ subtest '#696: a síntese do contexto do IDEB de todas as redes da UF' => sub {
   is [ @{ $l->[0] }[0 .. 2, 7] ], [qw(codigo_ibge municipio uf rho_spearman)], 'o cabeçalho';
   $t->get_ok('/api/base-analise/contexto-ideb-redes.csv?uf=XX')->status_is(400);
   my $d = ler_csv($t->get_ok('/api/base-analise/contexto-ideb-redes-dicionario.csv')->status_is(200)->tx);
-  is scalar(@$d) - 1, 21, 'o dicionário das 21 colunas (com a parcial, #707)';
+  is scalar(@$d) - 1, 23, 'o dicionário das 23 colunas (com a parcial, #707, e o no limite, #708)';
 };
 
 done_testing;

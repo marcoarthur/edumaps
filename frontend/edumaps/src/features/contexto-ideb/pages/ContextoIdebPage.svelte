@@ -224,7 +224,7 @@
                     <td class="py-1 px-2 text-right">{textoRho(f.rho)}</td>
                     <td class="py-1 px-2 whitespace-nowrap">{textoIc(f.ic95)}</td>
                     <td class="py-1 px-2 text-right">{f.n || "—"}</td>
-                    <td class="py-1 px-2">{f.tipo === "a_carregar" ? "dado a carregar (indicador do INEP ainda não carregado)" : rotuloTipo(f)}</td>
+                    <td class="py-1 px-2">{f.tipo === "a_carregar" ? "dado a carregar (indicador do INEP ainda não carregado)" : rotuloTipo(f)}{f.no_limite ? " · no limite" : ""}</td>
                     <td class="py-1 px-2">{textoConfirma(f) || (textoEsperado(f) ? `esperado: ${textoEsperado(f)}` : "")}</td>
                     <td class="py-1 px-2 text-right whitespace-nowrap">{f.parcial ? `${textoRho(f.parcial.rho)} (${textoIc(f.parcial.ic95)})` : ""}</td>
                     <td class="py-1 px-2" data-testid="tabela-parcial-{f.id}">{rotuloTipoParcial(f)}</td>
@@ -340,7 +340,8 @@
         intervalo de 95% (1.000 reamostragens das escolas): quando ela cruza o zero, a relação é nula; o ponto vazado marca esses casos.
         "Confirma a literatura" quer dizer que a direção é a esperada pelos estudos; "contraintuitiva", a oposta. A linha cinza mais fina embaixo é o mesmo fator <strong>além do INSE</strong>: a correlação parcial,
         controlando o nível socioeconômico da escola. Se ela cruza o zero, a relação "some com o INSE": o fator acompanha o IDEB porque anda
-        junto com o nível socioeconômico. A parcial controla só o INSE, não os outros fatores. Redes com menos de
+        junto com o nível socioeconômico. A parcial controla só o INSE, não os outros fatores. <strong>No limite</strong>: uma ponta do intervalo fica a menos de 0,03 do zero, e o
+        tipo pode mudar com outra reamostragem (por exemplo, ao refazer a conta no R). Redes com menos de
         {dados.min_escolas} escolas com IDEB não têm a leitura.
       </p>
       <p>
