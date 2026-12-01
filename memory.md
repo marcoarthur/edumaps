@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-01 (gd) — #692 (PR #701), a página do contexto do IDEB
+
+- PR #701 mergeado (merge `0a07820`), fecha #692: feature `contexto-ideb`
+  (`/municipio/contexto-ideb?codigo_ibge=&etapa=`; gráfico de intervalos em
+  SVG + tabela por grupo; nula vazada; INEP a carregar em cinza; busca de
+  município sobre `/api/cluster/municipalities`), cartão no perfil da rede,
+  link nas redes marcadas da comparação; ajuda e funcionalidade novas.
+- Pendência de validação: largura de celular não conferida (o
+  `resize_window` do navegador automatizado não teve efeito).
+- Próximas do sprint: #693 (mapa), #694 (extremos), #695, #696.
+
 ## Sessão 2026-12-01 (gc) — #691 (PR #700), o que pesa no IDEB da rede
 
 - PR #700 mergeado (merge `7595137`), fecha #691: `EduMaps::Model::ContextoIdeb`
