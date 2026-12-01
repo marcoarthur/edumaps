@@ -196,3 +196,4 @@ analytics_contexto_ideb_redes_parcial [analytics_contexto_ideb_redes] 2026-12-01
 analytics_contexto_ideb_redes_no_limite [analytics_contexto_ideb_redes_parcial] 2026-12-01T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #708: a marca no limite (o intervalo encosta no zero) na sintese pre-calculada de cada rede
 pdde_uex [transferencia_educ leitor_grants_explicitos] 2026-12-02T09:00:00Z Marco Arthur <arthurpbs@gmail.com> # #713: o PDDE as UEx por repasse, da carga mensal da CGU
 pdde_uex_escola [pdde_uex] 2026-12-02T12:00:00Z Marco Arthur <arthurpbs@gmail.com> # #714: a ligacao da UEx a escola, a confirmacao do gestor e o PDDE por escola
+pdde_calendario [pdde_uex_escola] 2026-12-02T15:00:00Z Marco Arthur <arthurpbs@gmail.com> # #715: o calendario usual do PDDE por ano (mediana e p75 da primeira parcela)

@@ -1,0 +1,75 @@
+---
+titulo: "O dinheiro da escola: os repasses do PDDE"
+publico: [gestor]
+modulo: gestor
+nivel: basico
+status: parcial
+relacionadas: [uex-da-escola, painel-do-gestor, financeiro-e-folha]
+funcionalidade: ../../funcionalidades/gestor/dinheiro-da-escola.md
+ultima_revisao: 2026-12-02
+---
+
+# O dinheiro da escola: os repasses do PDDE
+
+> **Para quem:** gestor escolar com login
+> **Tempo de leitura:** ~4 min
+
+## Em 30 segundos
+
+A página **O dinheiro da escola** mostra quanto a escola recebeu do PDDE e
+quando: mês a mês, ano a ano. Ela diz se a primeira parcela do ano veio depois
+do calendário usual e compara o repasse por aluno com o das escolas
+semelhantes. O PDDE é pago à UEx da escola, por isso a página começa pelo
+cartão "A UEx da sua escola".
+
+## Passo a passo
+
+1. **Onde ir:** no **Painel do Gestor**, clique em **💰 Dinheiro da escola**.
+2. **O que ver:**
+   - o **cartão da UEx**. Se nenhuma UEx estiver ligada, confirme ou escolha a
+     UEx primeiro; sem ela, a página não mostra repasses;
+   - um gráfico por **ano**, com uma barra por mês. A barra mais escura é a
+     primeira parcela do ano, a linha tracejada é o mês usual no país e as
+     barras abaixo da linha são **estornos**;
+   - o **total** de cada ano e uma frase sobre a **diferença entre os anos**;
+   - o repasse **por aluno** e a comparação com as escolas semelhantes.
+3. **O que fazer:** passe o mouse (ou o foco do teclado) sobre uma barra para
+   ver o valor do mês, ou abra **Ver os valores em tabela**.
+4. **Como saber que deu certo:** a fonte e a data da carga aparecem no rodapé.
+
+## Entendendo os números
+
+- **Calendário usual:** é o mês em que metade das UEx do país recebeu a primeira
+  parcela daquele ano. A escola aparece "depois do calendário usual" quando a
+  primeira parcela dela veio depois do mês em que três quartos das UEx já
+  tinham recebido. O calendário é o observado, não uma data oficial.
+- **Por aluno:** o total do último ano carregado dividido pelas matrículas do
+  Censo. As escolas semelhantes são as mesmas do painel (porte, localização,
+  INSE e etapas), primeiro no município e, se forem poucas, no estado.
+  - Só entram as que têm a UEx ligada.
+  - "Acima" e "abaixo" valem a partir de 10% de diferença da mediana.
+- **Mês sem barra:** não houve repasse naquele mês. Como a UEx está ligada, isso
+  é zero de verdade.
+
+## Limitações conhecidas
+
+- Só o **PDDE** chega à escola. PNAE, PNATE e FUNDEB vão ao município e ficam na
+  visão da rede.
+- O repasse depende da ligação da UEx: se a UEx estiver errada, o dinheiro
+  também estará. Confira o cartão.
+
+## Privacidade
+
+A página só abre para o gestor da própria escola. Os repasses são dados
+públicos do Portal da Transparência.
+
+## Perguntas frequentes
+
+- **Por que um ano aparece com R$ 0?** A UEx ligada não recebeu PDDE naquele
+  ano carregado. Confira se a UEx é a certa.
+- **O que é o valor negativo?** Um estorno: o dinheiro voltou ao FNDE.
+
+## Veja também
+
+- [A UEx da sua escola](uex-da-escola.md)
+- Ficha da funcionalidade: [O dinheiro da escola](../../funcionalidades/gestor/dinheiro-da-escola.md)

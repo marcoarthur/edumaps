@@ -66,3 +66,33 @@ do município, e o gestor confirma.
 - O PDDE pago à prefeitura (EEx) não tem escola e fica no total da rede.
 - Os limiares são os do plano. A calibração na carga real de 2023 a 2025, com
   uma amostra conferida à mão, pode mudá-los, e qualquer mudança sobe a versão.
+
+## O calendário usual (`pdde-calendario-v1`, #715)
+
+O FNDE paga o PDDE em parcelas por semestre, sem um dia fixo. Por isso o
+"calendário esperado" é medido nos próprios dados (`analytics.pdde_calendario`).
+O job `ligar_uex_escola` o refaz assim:
+
+1. Para cada UEx e ano, toma o **primeiro mês com soma positiva**. Um mês só de
+   estorno não conta.
+2. Para cada ano, guarda o mês da **mediana** e o do **p75** dessas primeiras
+   parcelas, entre as UEx do país, e o número de UEx.
+3. A primeira parcela da escola **depois do p75** aparece como "depois do
+   calendário usual", com o mês da mediana ao lado. O texto não fala em
+   "atraso", porque o calendário é o observado, não uma data normativa.
+
+O ano precisa estar carregado por inteiro (os 12 ZIPs): um ano parcial puxa o
+calendário para os primeiros meses.
+
+## O repasse por aluno (#715)
+
+O repasse por aluno é o total da escola no último ano carregado dividido pelas
+matrículas da educação básica (Censo mais recente). A comparação usa as **escolas
+semelhantes** do painel: o mesmo método do "Escolas semelhantes" (porte,
+localização, INSE e etapas, por pgvector), primeiro no município e, se menos de
+3 delas tiverem repasse ligado, no estado.
+
+- Só entram as semelhantes com UEx ligada (confirmada, alta ou média).
+- A escola fica **acima** ou **abaixo** da mediana quando passa de ±10% dela;
+  dentro desse intervalo, fica **perto**.
+- Com menos de 3 semelhantes, não há comparação.

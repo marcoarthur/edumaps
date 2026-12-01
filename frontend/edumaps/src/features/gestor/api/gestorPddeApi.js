@@ -22,3 +22,8 @@ export function buscarUex(inep, q = "") {
 export function confirmarUex(inep, body) {
   return apiClient.put(BASE(inep), body);
 }
+
+/** #715: a linha do tempo dos repasses do PDDE da escola. */
+export function getLinhaDoTempo(inep) {
+  return apiClient.get(`/api/gestor/${inep}/pdde/linha-do-tempo`);
+}

@@ -211,6 +211,7 @@ sub _target_inse ($self, $cod_inep) {
 }
 
 sub _porte_ordinal ($self, $porte) {
+  return 0.5 unless defined $porte;    # escola sem porte no cadastro: dimensão neutra
   for my $i (0 .. $#PORTE) {
     return $i / 5 if $porte eq $PORTE[$i];
   }

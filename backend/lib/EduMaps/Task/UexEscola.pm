@@ -3,6 +3,7 @@ use Mojo::Base 'Mojolicious::Plugin', -signatures;
 use Syntax::Keyword::Try;
 use utf8;
 use EduMaps::Model::UexEscola;
+use EduMaps::Model::PddeEscola;
 use EduMaps::BaseAnalise;
 
 # #714 (épico #712): liga as UEx do PDDE às escolas pelo nome e refaz o
@@ -27,6 +28,8 @@ sub _ligar ($job, $args = undef) {
   $args ||= {};
   my $uf = $args->{uf};
   unless (defined $uf && length $uf) {
+    # #715: o calendário usual é do país inteiro; refeito antes das UFs.
+    EduMaps::Model::PddeEscola->calcular_calendario($job->app->schema->storage->dbh);
     my @ids = map { $job->app->minion->enqueue(ligar_uex_escola => [{ uf => $_ }] => { queue => 'analytics', attempts => 2 }) }
       @EduMaps::BaseAnalise::UFS;
     return $job->finish({ enfileirados => scalar @ids });
