@@ -145,6 +145,23 @@ Também dá para comparar só com as do mesmo porte (classe de população).
 - **Para refazer a conta em R:** use o script do pacote `edumapsr`, descrito
   em Fontes e metodologia.
 
+## Como ler a cor
+
+Quando um fator de cor aparece na frase de leitura, a tela mostra um aviso
+**"Sobre a cor"**. Os fatores de cor são a % de pessoas pretas no setor e a
+% de alunos brancos na matrícula.
+
+- **A cor mede a desigualdade do território e da matrícula,** não um
+  atributo dos alunos. Ela não explica a nota de ninguém.
+- **O aviso diz o que a rede mostra além do INSE:**
+  - **some:** com o nível socioeconômico na conta, a relação com a cor
+    desaparece, porque ela acompanha a renda e o perfil socioeconômico das
+    escolas. É o caso de Taubaté e de São José dos Campos;
+  - **resiste:** se continua, a relação pode refletir desigualdades que o
+    INSE não mede, como segregação e acesso, e não algo dos alunos.
+- **Na apresentação a um conselho,** leve o aviso junto da frase. Ele também
+  vai no quadro das escolas nas pontas e nos CSVs.
+
 ## Como ler sem errar
 
 - **Associação não é causa.** O IDEB e um fator podem andar juntos por

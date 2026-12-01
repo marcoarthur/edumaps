@@ -289,6 +289,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
   $base->{fatores} = \@fatores;
   $base->{itens_infraestrutura} = _itens($rows, $dbh, $codigo_ibge, $etapa);
   $base->{leitura} = leitura(\@fatores);
+  $base->{aviso_cor} = aviso_cor(\@fatores);   # #706
   $CACHE{$k} = [time, $base] unless $o{sem_cache};
   return $base;
 }
@@ -349,6 +350,30 @@ sub leitura ($fatores) {
     $texto .= ' Com o nível socioeconômico (INSE) na conta, ' . join('; ', @p) . '.';
   }
   return $texto;
+}
+
+# #706 (CX-01 da P2): o aviso sobre a variável racial, quando um fator de cor
+# entra na frase de leitura (entre as relações mais fortes ou na frase do
+# "além do INSE"). O texto usa a parcial da própria rede (#707). undef quando
+# a cor não entra na frase.
+our %FATOR_COR = (pct_preta => 'a % de pessoas pretas no setor', pct_brancos_matricula => 'a % de alunos brancos na matrícula');
+sub aviso_cor ($fatores) {
+  my @sig = grep { $_->{tipo} eq 'positiva' || $_->{tipo} eq 'negativa' } @$fatores;
+  my %na_frase;
+  $na_frase{ $_->{id} } = 1 for (sort { abs($b->{rho}) <=> abs($a->{rho}) } @sig)[0 .. (@sig > 2 ? 1 : $#sig)];
+  $na_frase{ $_->{id} } = 1 for grep { $_->{parcial} && ($_->{parcial}{tipo} // '') =~ /^(resiste|some|inverte)$/ } @sig;
+  my @cor = grep { $FATOR_COR{ $_->{id} } && $na_frase{ $_->{id} } } @sig;
+  return undef unless @cor;
+  my $txt = 'A cor mede a desigualdade do território e da matrícula, não um atributo dos alunos.';
+  my @some = grep { ($_->{parcial}{tipo} // '') eq 'some' } @cor;
+  my @fica = grep { ($_->{parcial}{tipo} // '') =~ /^(resiste|inverte)$/ } @cor;
+  my $lista = sub (@f) { my @n = map { $FATOR_COR{ $_->{id} } } @f; @n <= 1 ? "@n" : "$n[0] e $n[1]" };
+  $txt .= ' Nesta rede, com o nível socioeconômico (INSE) na conta, a relação com ' . $lista->(@some)
+        . ' some: ela acompanha a renda e o perfil socioeconômico das escolas.' if @some;
+  $txt .= ' Nesta rede, a relação com ' . $lista->(@fica) . ' continua com o INSE na conta; pode refletir desigualdades'
+        . ' que o INSE não mede (segregação, acesso), e não algo dos alunos.' if @fica;
+  $txt .= ' A relação acompanha, em geral, a renda e o nível socioeconômico.' unless @some || @fica;
+  return $txt;
 }
 
 # --- #694: os extremos da rede ------------------------------------------------

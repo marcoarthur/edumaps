@@ -66,7 +66,7 @@ describe("contexto do IDEB (#692)", () => {
     expect(fraseExtremos(CONTEXTO_SJC.extremos))
       .toBe("Entre as 2 escolas de maior e as 2 de menor IDEB da rede: renda média do responsável no setor das escolas de maior IDEB é 2,5 vezes a das de menor; nível socioeconômico (INSE) da escola é 0,8 pontos maior nas de maior IDEB.");
     expect(fraseExtremos({ n_por_lado: 0, comparacao: [] })).toBe("");
-    const t = tabelaExtremos(CONTEXTO_SJC);
+    const t = tabelaExtremos({ ...CONTEXTO_SJC, aviso_cor: null });
     expect(t.cabecalho.slice(0, 6)).toEqual(["codigo_ibge", "etapa", "grupo", "co_entidade", "escola", "ideb"]);
     expect(t.linhas.map((l) => l[2])).toEqual(["maiores", "maiores", "menores", "menores", "media_maiores", "media_menores", "comparacao"]);
     expect(t.linhas.at(-1)).toContain("2,5 vezes");
@@ -83,7 +83,7 @@ describe("contexto do IDEB (#692)", () => {
   });
 
   it("#696: o CSV da síntese da rede e as fontes da tela", () => {
-    const d = { ...CONTEXTO_SJC, itens_infraestrutura: [{ id: "infra_quadra", n: 45, rho: 0.1 }] };
+    const d = { ...CONTEXTO_SJC, aviso_cor: null, itens_infraestrutura: [{ id: "infra_quadra", n: 45, rho: 0.1 }] };
     const t = tabelaSintese(d);
     expect(t.cabecalho[6]).toBe("rho_spearman");
     expect(t.linhas[0].slice(0, 8)).toEqual(["3549904", "anos_finais", "territorio", "renda_media", "Renda média do responsável no setor", 44, 0.63, 0.63]);
@@ -104,5 +104,18 @@ describe("contexto do IDEB (#692)", () => {
     const i = t.cabecalho.indexOf("rho_parcial_inse");
     expect([t.linhas[0][i], t.linhas[0][t.cabecalho.indexOf("tipo_parcial")]]).toEqual([0.19, "some"]);
     expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
+  });
+
+  it("#706: a nota sobre a cor nos CSVs, só quando há", () => {
+    const t = tabelaSintese(CONTEXTO_SJC);
+    expect(t.linhas.at(-1)[3]).toBe("nota");
+    expect(t.linhas.at(-1)[4]).toMatch(/^A cor mede a desigualdade/);
+    expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
+    const e = tabelaExtremos(CONTEXTO_SJC);
+    expect(e.linhas.at(-1)[2]).toBe("nota");
+    expect(e.linhas.every((l) => l.length === e.cabecalho.length)).toBe(true);
+    const sem = { ...CONTEXTO_SJC, aviso_cor: null };
+    expect(tabelaSintese(sem).linhas.some((l) => l[3] === "nota")).toBe(false);
+    expect(tabelaExtremos(sem).linhas.some((l) => l[2] === "nota")).toBe(false);
   });
 });

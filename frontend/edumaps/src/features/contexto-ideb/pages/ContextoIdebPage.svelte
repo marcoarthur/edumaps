@@ -177,6 +177,14 @@
         {nomeMunicipio || `Rede ${dados.codigo_ibge}`} · {ETAPAS.find((e) => e.id === dados.etapa)?.label.toLowerCase()}
       </h2>
       <p class="text-base text-gray-900" data-testid="leitura">{dados.leitura}</p>
+      <!-- #706 (CX-01 da P2): o que a variável racial mede, quando a cor entra na frase -->
+      {#if dados.aviso_cor}
+        <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-3 flex gap-2" role="note" data-testid="aviso-cor">
+          <span aria-hidden="true">⚠</span>
+          <span><strong>Sobre a cor:</strong> {dados.aviso_cor}
+            <a href="https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/contexto-do-ideb.md#como-ler-a-cor" target="_blank" rel="noopener noreferrer" class="underline">Como ler a cor</a></span>
+        </p>
+      {/if}
       <p class="text-xs text-gray-600" data-testid="contagem">
         {dados.n_escolas} {dados.n_escolas === 1 ? "escola municipal" : "escolas municipais"} com IDEB nesta etapa · {textoAnos(dados.anos)} · versão {dados.versao}
       </p>
@@ -274,6 +282,7 @@
         {#if dados.extremos.n_por_lado}
           <p class="text-sm text-gray-900" data-testid="frase-extremos">{fraseExtremos(dados.extremos)}</p>
           <QuadroExtremos extremos={dados.extremos} grupos={dados.grupos} />
+          {#if dados.aviso_cor}<p class="text-xs text-amber-900" data-testid="aviso-cor-extremos"><strong>Sobre a cor:</strong> {dados.aviso_cor}</p>{/if}
           <p class="text-xs text-gray-500">"Maiores vs. menores": a renda pela razão entre as médias dos dois grupos; os percentuais pela diferença em
             pontos percentuais; o INSE pela diferença em pontos. Escola sem o dado fica fora da média daquele fator.</p>
         {:else}
