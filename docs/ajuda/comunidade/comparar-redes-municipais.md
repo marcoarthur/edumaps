@@ -45,9 +45,16 @@ redes parecidas.
    - a lista das redes **sem a folha na base**.
 4. **Gastam mais e entregam menos que as semelhantes:** um quadro acima da
    tabela começa pelo resultado: quantas redes foram marcadas entre as
-   avaliadas e **quais resistem às duas leituras de sensibilidade** (a folha
-   declarada e o INSE parecido), por nome. Logo abaixo vêm as redes, e o
-   método fica em **Como a seleção foi feita** (aberto, e dá para recolher).
+   avaliadas e **quais resistem a mais leituras de sensibilidade**, por nome
+   (por exemplo, "Santa Terezinha e Poconé (3 de 4); nenhuma às quatro").
+   Logo abaixo, **As leituras de cada rede marcada** põe as quatro leituras
+   lado a lado, uma coluna por leitura: marcada também com a folha
+   declarada, também entre as de INSE parecido, entrega menor persistente
+   nas edições anteriores e IDEB de mais de uma escola. Cada célula diz
+   "sim", "não" ou "sem leitura", e a última coluna conta "resiste a N de M"
+   (M são só as leituras com resultado); a tabela segue essa conta. Nenhuma
+   leitura muda a seleção. Depois vêm as redes, e o método fica em **Como a
+   seleção foi feita** (aberto, e dá para recolher).
    O quadro lista as redes com a folha por aluno acima do 3º quartil das redes
    do mesmo porte na UF e o IDEB (da etapa escolhida) abaixo do 1º quartil
    delas, só em porte com 5 redes ou mais. **Os cortes de cada porte** ficam
@@ -102,7 +109,7 @@ redes parecidas.
    **Baixar CSV** leva a tabela como está na tela (filtros, busca e ordem),
    com os avisos (entre eles, o das escolas municipais sem folha, quando
    passam de 20% das matrículas da rede: a comparação entre as escolas no
-   painel fica distorcida), a marca, o número de escolas do IDEB em cada etapa, as edições anteriores do IDEB e a persistência da entrega menor, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
+   painel fica distorcida), a marca, o número de escolas do IDEB em cada etapa, as edições anteriores do IDEB e a persistência da entrega menor, a quantas leituras a rede marcada resiste, o INSE da rede com a cobertura, se a rede resiste às duas leituras, o motivo de ficar fora da avaliação, os cortes do porte da rede, a dependência da estimada, as excluídas pela
    estimativa, a estimativa frágil, o
    SHA-256 da planilha do SIOPE de cada rede e as fontes.
 5. **Destacar uma rede:** pelo perfil da rede ou pela comparação de redes do

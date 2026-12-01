@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -172,10 +172,11 @@ describe("comparar redes (#648)", () => {
     const pa = m("Porto Alegre do Norte", false, false), pc = m("Poconé", false, true), x = m("X", true, null);
     expect([resisteDuas(sx, "anos_iniciais"), resisteDuas(pc, "anos_iniciais"), resisteDuas(x, "anos_iniciais"), resisteDuas(R({}), "anos_iniciais")]).toEqual([true, false, null, null]);
     const alc = { avaliadas: { n: 130 } };
+    // #687: o resumo passou a contar as leituras (aqui, só a declarada e o INSE parecido têm resultado)
     expect(textoResumoQuadro([sx, st, gc, pa, pc], "anos_iniciais", alc, "anos iniciais"))
-      .toBe("5 redes marcadas entre as 130 avaliadas nos anos iniciais; 3 resistem à folha declarada e ao INSE parecido: Santa Cruz do Xingu, Santa Terezinha e General Carneiro.");
-    expect(textoResumoQuadro([pa, x], "anos_iniciais", null, "anos iniciais"))
-      .toBe("2 redes marcadas; nenhuma resiste à folha declarada e ao INSE parecido (1 sem a comparação com INSE parecido).");
+      .toBe("5 redes marcadas entre as 130 avaliadas nos anos iniciais; resistem a mais leituras: Santa Cruz do Xingu, Santa Terezinha e General Carneiro (2 de 2); nenhuma às quatro.");
+    expect(textoResumoQuadro([pa, R({ municipio: "Y", gasta_mais_entrega_menos: { anos_iniciais: true } })], "anos_iniciais", null, "anos iniciais"))
+      .toBe("2 redes marcadas; nenhuma resiste às leituras de sensibilidade.");
     expect(textoResumoQuadro([], "anos_iniciais", alc, "anos iniciais")).toBe("");
     const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [sx, pc, R({})], "anos_iniciais");
     const i = t.cabecalho.indexOf("resiste_declarada_e_inse_anos_iniciais");
@@ -356,12 +357,35 @@ describe("comparar redes (#648)", () => {
     expect(textoRegraPersistencia(crit, "anos_iniciais")).toMatch(/^Edições anteriores do IDEB \(2017, 2019 e 2021\): .* com 2 ou mais\. 2021 foi o ano da pandemia/);
     expect(textoRegraPersistencia({ edicoes: { anos_iniciais: [2015, 2017, 2019] } }, "anos_iniciais")).not.toMatch(/pandemia/);
     expect(textoRegraPersistencia(crit, "anos_finais")).toBe("");
-    expect(textoResumoQuadro([poc, gc], "anos_iniciais", null, "anos iniciais"))
-      .toMatch(/ 1 de 2 fica abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB: Poconé\.$/);
-    expect(textoResumoQuadro([R({ municipio: "X", gasta_mais_entrega_menos: { anos_iniciais: true } })], "anos_iniciais", null, "anos iniciais")).not.toMatch(/edições anteriores/);
     const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [poc], "anos_iniciais");
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.ideb_anteriores_anos_iniciais, l.entrega_persistente_anos_iniciais]).toEqual(["2017 sim; 2019 sim; 2021 sem nota", "sim"]);
+    expect(t.cabecalho.length).toBe(t.linhas[0].length);
+  });
+
+  it("#687: as quatro leituras lado a lado e o resumo pela contagem", () => {
+    const m = (nome, folha, decl, inse, pers, esc) => R({ municipio: nome, folha_por_aluno: folha, gasta_mais_entrega_menos: { anos_iniciais: true },
+      gasta_mais_entrega_menos_declarada: { anos_iniciais: decl }, gasta_mais_entrega_menos_inse: { anos_iniciais: inse },
+      entrega_persistente: { anos_iniciais: pers }, ideb: { anos_iniciais: { ideb: 5, escolas: esc } } });
+    const sx = m("Santa Cruz do Xingu", 13438, true, true, false, 1), st = m("Santa Terezinha", 11560, true, true, true, 1);
+    const gc = m("General Carneiro", 11234, true, true, false, 1), pa = m("Porto Alegre do Norte", 9905, false, false, true, 4);
+    const pc = m("Poconé", 9058, false, true, true, 6);
+    expect(leiturasRede(pc, "anos_iniciais").map((l) => [l.id, l.valor])).toEqual([["declarada", false], ["inse", true], ["anteriores", true], ["escolas", true]]);
+    expect(contagemLeituras(st, "anos_iniciais")).toEqual({ n: 3, m: 4 });
+    const semInse = m("Z", 9000, true, null, null, 3);
+    expect(contagemLeituras(semInse, "anos_iniciais")).toEqual({ n: 2, m: 2 });
+    expect(textoContagem({ n: 0, m: 0 })).toBe("sem leitura");
+    expect(ordenarPorLeituras([sx, st, gc, pa, pc], "anos_iniciais").map((r) => r.municipio))
+      .toEqual(["Santa Terezinha", "Poconé", "Santa Cruz do Xingu", "General Carneiro", "Porto Alegre do Norte"]);
+    expect(textoResumoQuadro([sx, st, gc, pa, pc], "anos_iniciais", { avaliadas: { n: 130 } }, "anos iniciais"))
+      .toBe("5 redes marcadas entre as 130 avaliadas nos anos iniciais; resistem a mais leituras: Santa Terezinha e Poconé (3 de 4); nenhuma às quatro.");
+    const todas = m("W", 12000, true, true, true, 2);
+    expect(textoResumoQuadro([todas, st], "anos_iniciais", null, "anos iniciais")).toBe("2 redes marcadas; resiste a mais leituras: W (4 de 4); 1 resiste às quatro.");
+    expect(textoResumoQuadro([st, semInse], "anos_iniciais", null, "anos iniciais")).toBe("2 redes marcadas; resiste a mais leituras: Z (2 de 2); nenhuma às quatro.");
+    expect(textoResumoQuadro([st], "anos_iniciais", null, "anos iniciais")).toBe("1 rede marcada; resiste a 3 de 4 leituras de sensibilidade.");
+    const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [st, R({})], "anos_iniciais");
+    const i = t.cabecalho.indexOf("leituras_resiste_anos_iniciais");
+    expect([t.linhas[0][i], t.linhas[1][i]]).toEqual(["3 de 4", ""]);
     expect(t.cabecalho.length).toBe(t.linhas[0].length);
   });
 });

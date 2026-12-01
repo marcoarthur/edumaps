@@ -59,6 +59,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
 - Sistema pode **dizer se a entrega menor de cada rede se repete** nas
   edições anteriores do IDEB, contra as mesmas redes do porte, e contar no
   resumo as redes selecionadas em que ela é persistente.
+- Sistema pode **pôr lado a lado as leituras de sensibilidade** de cada rede
+  selecionada (folha declarada, INSE parecido, edições anteriores e IDEB de
+  mais de uma escola), contar a quantas ela resiste e resumir quais resistem
+  a mais leituras.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

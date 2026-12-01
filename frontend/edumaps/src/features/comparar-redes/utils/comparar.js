@@ -440,24 +440,54 @@ export function resisteDuas(rede, etapa) {
   return !!rede.gasta_mais_entrega_menos_declarada?.[etapa] && !!inse;
 }
 
-/** #681: o resumo do quadro, antes do método. */
+/** #687 (QG-23 da P5): as quatro leituras de sensibilidade da rede marcada (valor null: sem leitura). */
+export function leiturasRede(rede, etapa) {
+  const b = (v) => (v == null ? null : !!v);
+  const esc = idebEscolas(rede, etapa);
+  return [
+    { id: "declarada", rotulo: "Folha declarada", valor: b(rede?.gasta_mais_entrega_menos_declarada?.[etapa]) },
+    { id: "inse", rotulo: "INSE parecido", valor: b(rede?.gasta_mais_entrega_menos_inse?.[etapa]) },
+    { id: "anteriores", rotulo: "Edições anteriores", valor: entregaPersistente(rede, etapa) },
+    { id: "escolas", rotulo: "IDEB de mais de uma escola", valor: esc == null ? null : esc >= 2 },
+  ];
+}
+
+/** #687: a quantas leituras a rede resiste (n) entre as que têm resultado (m). */
+export function contagemLeituras(rede, etapa) {
+  const ls = leiturasRede(rede, etapa).filter((l) => l.valor !== null);
+  return { n: ls.filter((l) => l.valor).length, m: ls.length };
+}
+
+/** #687: "resiste a 3 de 4" (ou "sem leitura"). */
+export function textoContagem(c) {
+  return c.m ? `${c.n} de ${c.m}` : "sem leitura";
+}
+
+/** #687: as marcadas pela parte das leituras a que resistem; no empate, por N e pela folha por aluno. */
+export function ordenarPorLeituras(redes, etapa) {
+  const parte = (c) => (c.m ? c.n / c.m : -1);
+  return [...(redes ?? [])].map((r) => ({ r, c: contagemLeituras(r, etapa) }))
+    .sort((a, b) => parte(b.c) - parte(a.c) || b.c.n - a.c.n || (b.r.folha_por_aluno ?? 0) - (a.r.folha_por_aluno ?? 0))
+    .map((x) => x.r);
+}
+
+/** #681/#687: o resumo do quadro, antes do método: quem resiste a mais leituras. */
 export function textoResumoQuadro(marcadas, etapa, alc, rot) {
   if (!marcadas?.length) return "";
   const n = marcadas.length;
   const base = `${n} ${n === 1 ? "rede marcada" : "redes marcadas"}${alc?.avaliadas ? ` entre as ${int(alc.avaliadas.n)} avaliadas nos ${rot}` : ""}`;
-  const nuc = marcadas.filter((r) => resisteDuas(r, etapa) === true).map((r) => r.municipio);
-  const sem = marcadas.filter((r) => resisteDuas(r, etapa) === null).length;
-  const lista = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
-  const k = nuc.length
-    ? `${nuc.length} ${nuc.length === 1 ? "resiste" : "resistem"} à folha declarada e ao INSE parecido: ${lista(nuc)}`
-    : "nenhuma resiste à folha declarada e ao INSE parecido";
-  // #684 (QG-22 da P5): quantas das marcadas repetem a entrega menor
-  const comP = marcadas.filter((r) => entregaPersistente(r, etapa) !== null);
-  const kp = marcadas.filter((r) => entregaPersistente(r, etapa) === true).map((r) => r.municipio);
-  const per = comP.length
-    ? ` ${kp.length} de ${n} ${kp.length === 1 ? "fica" : "ficam"} abaixo do 1º quartil do porte também em todas as edições anteriores comparáveis do IDEB${kp.length ? `: ${lista(kp)}` : ""}.`
-    : "";
-  return `${base}; ${k}${sem ? ` (${sem} sem a comparação com INSE parecido)` : ""}.${per}`;
+  const cont = ordenarPorLeituras(marcadas, etapa).map((r) => ({ r, c: contagemLeituras(r, etapa) })).filter((x) => x.c.m > 0);
+  if (!cont.length) return `${base}.`;
+  if (n === 1) return `${base}; resiste a ${textoContagem(cont[0].c)} ${cont[0].c.m === 1 ? "leitura" : "leituras"} de sensibilidade.`;
+  const top = cont.filter((x) => x.c.n * cont[0].c.m === cont[0].c.n * x.c.m && x.c.n === cont[0].c.n);
+  if (!cont[0].c.n) return `${base}; nenhuma resiste às leituras de sensibilidade.`;
+  const mesma = top.every((x) => x.c.m === top[0].c.m);
+  const nomes = mesma
+    ? `${juntar(top.map((x) => x.r.municipio))} (${textoContagem(top[0].c)})`
+    : juntar(top.map((x) => `${x.r.municipio} (${textoContagem(x.c)})`));
+  const quatro = cont.filter((x) => x.c.n === 4).length;
+  const tail = quatro ? `${quatro} ${quatro === 1 ? "resiste" : "resistem"} às quatro` : "nenhuma às quatro";
+  return `${base}; ${top.length === 1 ? "resiste" : "resistem"} a mais leituras: ${nomes}; ${tail}.`;
 }
 
 /** #684: "a, b e c". */
@@ -572,7 +602,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
-    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, `ideb_anteriores_${etapa}`, `entrega_persistente_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
+    `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, `ideb_anteriores_${etapa}`, `entrega_persistente_${etapa}`, `leituras_resiste_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
   const out = (linhas ?? []).map((r) => [
     dados?.uf, dados?.ano, r.codigo_ibge, r.municipio, r.porte, r.matriculas, r.folha_total, r.folha_total_estimada ?? r.folha_total,
@@ -590,6 +620,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.gasta_mais_entrega_menos_inse?.[etapa] == null ? "" : (r.gasta_mais_entrega_menos_inse[etapa] ? "sim" : "não"),   // #679
     ((v) => (v == null ? "" : v ? "sim" : "não"))(resisteDuas(r, etapa)),   // #681
     colunaPersistencia(r, etapa), ((v) => (v == null ? "" : v ? "sim" : "não"))(entregaPersistente(r, etapa)),   // #684
+    marcada(r, etapa) ? textoContagem(contagemLeituras(r, etapa)) : "",   // #687
     // #671 (QG-15 da P5): os cortes do porte da rede na etapa
     ...((c) => c ? [c.n_folha, c.n_ideb, c.folha_p75, c.folha_p75_declarada, c.ideb_p25] : [null, null, null, null, null])(cortesPorte(dados?.criterio_gasta, r.porte, etapa)),
     parcial(r) ? "sim" : "não", r.meses, avisos(r, etapa).join("; "), r.data_carga, r.sha256_planilha ?? "",
