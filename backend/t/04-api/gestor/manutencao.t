@@ -72,7 +72,7 @@ subtest 'a sincronização: Censo e inventário' => sub {
   is($N{"inventario:item:$item"}{descricao}, 'Reparar ou substituir: Bebedouro (ruim)', 'o bem ruim do inventário');
   is($l->{totais}{abertas_essenciais}, 4, 'quatro essenciais (água, esgoto, rampas, bebedouro)');
   is($l->{totais}{sem_custo}, 4, 'nenhuma com custo: contadas, não somadas como zero');
-  is($l->{totais}{custo_informado}, 0, 'custo informado zero só porque não há nenhum informado');
+  is($l->{totais}{custo_informado}, undef, 'nenhum custo informado: nulo, nunca R$ 0');
   my $l2 = $t->get_ok($base, $auth)->tx->res->json;
   is(scalar @{ $l2->{necessidades} }, scalar @{ $l->{necessidades} }, 'sincronizar de novo não duplica');
 };

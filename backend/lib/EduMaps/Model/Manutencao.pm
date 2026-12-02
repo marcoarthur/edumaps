@@ -172,7 +172,9 @@ sub listar ($class, $dbh, $inep) {
     totais => {
       abertas_essenciais => scalar(grep { $_->{categoria} eq 'essencial' } @abertas),
       abertas_desejaveis => scalar(grep { $_->{categoria} eq 'desejavel' } @abertas),
-      custo_informado    => 0 + sprintf('%.2f', sum0(map { $_->{custo_estimado} // 0 } @abertas)),
+      # nenhum custo informado: nulo ("—"), nunca R$ 0
+      custo_informado    => (grep { defined $_->{custo_estimado} } @abertas)
+                              ? 0 + sprintf('%.2f', sum0(map { $_->{custo_estimado} // 0 } @abertas)) : undef,
       sem_custo          => scalar(grep { !defined $_->{custo_estimado} } @abertas),
     },
   };
