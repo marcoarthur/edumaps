@@ -5,8 +5,12 @@
 // são áreas internas, não ponto de partida.
 //
 // Alvos: `data-tour` na HomePage e nos itens do menu (NAV_LINKS em App.svelte).
+// No celular (< 1024 px, #734) os itens do menu ficam no ☰: os passos marcados
+// com `noMenu` destacam o botão ☰ e ganham a frase do menu no texto.
 
-export default {
+const NO_MENU = " No celular, fica no menu ☰, no topo da página.";
+
+const tour = {
   id: "primeiro-acesso",
   versao: 1,
   titulo: "Conhecer o EduMaps",
@@ -30,6 +34,8 @@ export default {
     },
     {
       alvo: "menu-busca",
+      alvoCelular: "menu-celular",   // #734: no celular, o link fica no menu ☰
+      noMenu: true,
       titulo: "Busca de escolas",
       texto:
         "Encontre qualquer escola pública pelo nome ou pelo município, e abra o painel e o ranking dela.",
@@ -37,6 +43,8 @@ export default {
     },
     {
       alvo: "menu-analises",
+      alvoCelular: "menu-celular",   // #734: no celular, o link fica no menu ☰
+      noMenu: true,
       titulo: "Análises",
       texto:
         "Mapas e agrupamentos de escolas parecidas, com a explicação de cada grupo em linguagem simples.",
@@ -44,6 +52,8 @@ export default {
     },
     {
       alvo: "menu-assistente",
+      alvoCelular: "menu-celular",   // #734: no celular, o link fica no menu ☰
+      noMenu: true,
       titulo: "Assistente do Censo",
       texto:
         "Gestores com conta perguntam em português sobre o Censo Escolar da sua escola e do seu município, " +
@@ -52,6 +62,8 @@ export default {
     },
     {
       alvo: "menu-gestor",
+      alvoCelular: "menu-celular",   // #734: no celular, o link fica no menu ☰
+      noMenu: true,
       titulo: "Área do gestor",
       texto:
         "Para quem dirige uma escola: pesquisas com a comunidade, reuniões e atas, contatos e relatórios. Exige acesso.",
@@ -67,3 +79,7 @@ export default {
     },
   ],
 };
+
+tour.passos = tour.passos.map(({ noMenu, ...p }) => (noMenu ? { ...p, textoCelular: p.texto + NO_MENU } : p));
+
+export default tour;

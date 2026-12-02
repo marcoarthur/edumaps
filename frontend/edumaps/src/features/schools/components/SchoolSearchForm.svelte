@@ -116,7 +116,7 @@
     </div>
   </div>
   <p class="text-xs text-gray-500 mt-2">Mínimo de 3 caracteres em pelo menos um dos campos.</p>
-  <div class="flex gap-3 mt-4">
+  <div class="flex flex-wrap gap-3 mt-4">
     <button
       type="submit"
       data-tour="busca-enviar"
