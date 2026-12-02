@@ -42,7 +42,11 @@ quando foi carregado. Não precisa de login.
 ## Entendendo os números
 
 - **Repasses:** o que a União transferiu ao município na função Educação
-  (Portal da Transparência, CGU).
+  (Portal da Transparência, CGU). Logo abaixo, o **repasse federal por
+  aluno** da rede municipal, com a complementação do Fundeb, contra a mediana
+  das redes do mesmo porte na UF, e o link para comparar com elas.
+- **🌳 Amazônia Legal:** o selo no topo marca os municípios da Amazônia Legal
+  pela lista oficial do IBGE.
 - **PDDE:** é pago às unidades executoras (APM, caixa escolar) das escolas. A
   divisão por rede depende da ligação de cada unidade à sua escola (pelo
   cadastro do FNDE, pelo gestor ou pelo nome). O que não foi ligado com
