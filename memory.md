@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gu) — #722 (PR #738): o dinheiro da educação no município
+
+- PR #738 mergeado, fecha #722. Decisões do developer: página NOVA pública
+  `/municipio/dinheiro?codigo_ibge=` (não dentro da `/municipio/financeiro`);
+  seção dos mínimos já criada com "não carregado" (a #721 só preenche); PDDE
+  agregado por rede, sem lista por escola; D7 = só dado público.
+- `EduMaps::Model::DinheiroMunicipio`, rotas públicas
+  `/api/city/:codigo_ibge/dinheiro` (+ `.csv`); componente comum
+  `ExecucaoEducacaoTabela` (rede e página pública). Links a partir dos
+  painéis financeiros (escola e município) e do dinheiro da rede; a `/fontes`
+  ficou sem link (não tem lista de páginas).
+- Bug achado e corrigido: `apiClient.download` devolve `{blob, filename}` e não
+  salva; os "Baixar CSV" da #717, #719 e #720 descartavam o arquivo. Agora
+  `shared/api/salvarDownload.js` (todo CSV novo passa por ele).
+- Taubaté 2025: PDDE municipal 1,62 mi + estadual 343 mil + UEx sem escola
+  35,5 mil = total das UEx = linha PDDE da CGU.
+
 ## Sessão 2026-12-02 (gt) — #720 (PR #737): a execução da educação por subfunção
 
 - Ciclo da 1ª leva do épico #712 fechado antes (nota técnica 321, ciclo
