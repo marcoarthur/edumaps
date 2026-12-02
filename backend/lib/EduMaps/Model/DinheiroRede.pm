@@ -108,6 +108,10 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
       FROM clean.manutencao_necessidades WHERE cod_inep = ANY(?) AND situacao IN ('aberta', 'no_plano') GROUP BY 1
     SQL
   my $parado = EduMaps::Model::PddeEscola->saldo_parado($dbh, $ineps, $dias);
+  # Quem não tem plano de gestão não registra execução no EduMaps: o saldo
+  # "parado" seria só falta de registro. Na rede, o alerta vale para quem
+  # acompanha a execução; as demais aparecem como "execução não acompanhada".
+  my $com_plano = $h->(q{SELECT DISTINCT cod_inep FROM clean.planos_gestao WHERE cod_inep = ANY(?) AND arquivado_em IS NULL}, 'cod_inep', $ineps);
 
   my @l;
   for my $e (@$escolas) {
@@ -120,7 +124,7 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
     my $depois = ($r && $r->{primeira} && $p75) ? ($r->{primeira} > $p75 ? 1 : 0) : undef;
     my %a = (
       depois_do_calendario => $depois ? 1 : 0,
-      saldo_parado         => $parado->{$i} ? 1 : 0,
+      saldo_parado         => ($parado->{$i} && $com_plano->{$i}) ? 1 : 0,
       inadimplente         => ($s && $s->{inadimplente}) ? 1 : 0,
       suspensao            => ($s && $s->{suspensao}) ? 1 : 0,
       pendencia            => ($pend->{$i} && $pend->{$i}{pendente}) ? 1 : 0,
@@ -135,8 +139,9 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
       primeira_parcela => $r ? $r->{primeira} : undef,
       depois_do_calendario => defined $depois ? ($depois ? \1 : \0) : undef,
       saldo_estimado => defined $recebido ? 0 + sprintf('%.2f', $recebido - ($exe->{$i} ? $exe->{$i}{executado} // 0 : 0)) : undef,
-      saldo_parado_dias => $parado->{$i} ? $parado->{$i}{dias} : undef,
-      saldo_parado_valor => $parado->{$i} ? $parado->{$i}{valor} : undef,
+      acompanha_execucao => $com_plano->{$i} ? \1 : \0,
+      saldo_parado_dias => ($parado->{$i} && $com_plano->{$i}) ? $parado->{$i}{dias} : undef,
+      saldo_parado_valor => ($parado->{$i} && $com_plano->{$i}) ? $parado->{$i}{valor} : undef,
       situacao_fnde => $s ? $s->{situacoes} : undef,
       pendencia_atual => $a{pendencia} ? \1 : \0,
       essenciais_abertas => $nec->{$i} ? 0 + $nec->{$i}{essenciais} : 0,
@@ -172,14 +177,14 @@ sub csv ($class, $linhas, $ano) {
   my $br = sub ($v) { return '' unless defined $v; (my $s = sprintf('%.2f', $v)) =~ tr/./,/; $s };
   my $out = '';
   $csv->combine('INEP', 'Escola', 'Município', 'Rede', 'Ligação da UEx', "PDDE recebido $ano (R\$)", 'PDDE por aluno (R$)',
-    'Mês da 1ª parcela', 'Depois do calendário usual', 'Saldo estimado (R$)', 'Saldo parado (dias)',
+    'Mês da 1ª parcela', 'Depois do calendário usual', 'Saldo estimado (R$)', 'Acompanha a execução no EduMaps', 'Saldo parado (dias)',
     'Situação no FNDE', 'Pendência atual', 'Necessidades essenciais abertas', 'Alertas');
   $out .= $csv->string;
   for my $l (@$linhas) {
     $csv->combine($l->{cod_inep}, $l->{nome}, $l->{municipio}, $l->{dependencia}, $l->{ligacao_rotulo},
       $br->($l->{recebido}), $br->($l->{por_aluno}), $l->{primeira_parcela} // '',
       defined $l->{depois_do_calendario} ? (${ $l->{depois_do_calendario} } ? 'sim' : 'não') : '',
-      $br->($l->{saldo_estimado}), $l->{saldo_parado_dias} // '', $l->{situacao_fnde} // '',
+      $br->($l->{saldo_estimado}), (${ $l->{acompanha_execucao} } ? 'sim' : 'não'), $l->{saldo_parado_dias} // '', $l->{situacao_fnde} // '',
       ${ $l->{pendencia_atual} } ? 'sim' : 'não', $l->{essenciais_abertas},
       join(', ', map { $ALERTA{$_} // $_ } @{ $l->{alertas} }));
     $out .= $csv->string;

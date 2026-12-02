@@ -25,6 +25,8 @@ describe("RedeDinheiroPage (#719)", () => {
     expect(screen.getByRole("heading", { name: "Prestação de contas do PDDE" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Manutenção das escolas" })).toBeInTheDocument();
     expect(screen.getByText(/1 UEx sem escola/)).toBeInTheDocument();
+    expect(within(esc).getByText(/execução não acompanhada/)).toBeInTheDocument();
+    expect(screen.getByText(/1 escola\(s\) sem plano de gestão/)).toBeInTheDocument();
   });
 
   it("o filtro 'só com alerta' e a busca refazem a lista", async () => {

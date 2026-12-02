@@ -162,6 +162,7 @@ sub _dinheiro($self) {
   return {
     ano => $ano, saldo_parado_dias => 0 + $dias, n_escolas => scalar @$escolas,
     n_com_alerta => scalar(grep { @{ $_->{alertas} } } @$todas),
+    n_sem_acompanhamento => scalar(grep { !${ $_->{acompanha_execucao} } } @$todas),
     vinculos => $vinculos, filtros => \%f,
     escolas => $M->filtrar($todas, \%f),
     _todas => $todas,

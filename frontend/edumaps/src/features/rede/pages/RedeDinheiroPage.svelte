@@ -197,7 +197,7 @@
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.recebido)}</td>
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.por_aluno)}</td>
                   <td class="px-3 py-2 text-right">{e.primeira_parcela ? MESES[e.primeira_parcela - 1] : "—"}</td>
-                  <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.saldo_estimado)}{e.saldo_parado_dias ? ` · parado há ${e.saldo_parado_dias} d` : ""}</td>
+                  <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.saldo_estimado)}{e.saldo_parado_dias ? ` · parado há ${e.saldo_parado_dias} d` : ""}{e.acompanha_execucao ? "" : " · execução não acompanhada"}</td>
                   <td class="px-3 py-2">{e.situacao_fnde ?? "—"}{e.pendencia_atual ? " · pendência" : ""}</td>
                   <td class="px-3 py-2 text-right">{e.essenciais_abertas}</td>
                   <td class="px-3 py-2 text-xs">{e.alertas.length ? e.alertas.map((a) => ALERTA[a] ?? a).join(", ") : "—"}</td>
@@ -207,7 +207,11 @@
           </table>
         </div>
       {/if}
-      <p class="text-xs text-gray-500">"—" é sem dado, não zero. Saldo parado: repasse há mais de {dados.saldo_parado_dias} dias sem execução registrada no plano da escola.</p>
+      <p class="text-xs text-gray-500">
+        "—" é sem dado, não zero. Saldo parado: repasse há mais de {dados.saldo_parado_dias} dias sem execução registrada no
+        plano da escola — só para as escolas que acompanham a execução no EduMaps (com plano de gestão).
+        {dados.n_sem_acompanhamento} escola(s) sem plano de gestão: o saldo delas é estimado, mas a execução não é acompanhada.
+      </p>
     </section>
 
     <RedePddePrestacao />

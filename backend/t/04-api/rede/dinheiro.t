@@ -108,6 +108,25 @@ subtest 'as escolas, os indicadores e os alertas' => sub {
   is($L{ $E{B} }{alertas}, [], 'B sem alerta');
   is($L{ $E{C} }{alertas}, ['sem_uex'], 'C sem UEx');
   is($r->{n_com_alerta}, 2, 'duas escolas com alerta');
+  is($r->{n_sem_acompanhamento}, 4, 'nenhuma tem plano de gestão: execução não acompanhada');
+  is(${ $a->{acompanha_execucao} }, 0, 'A não acompanha a execução no EduMaps');
+};
+
+subtest 'o saldo parado só alerta quem acompanha a execução' => sub {
+  # repasse antigo sem execução registrada: parado; mas só alerta com plano
+  $dbh->do(q{INSERT INTO analytics.pdde_escola_mes (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
+             VALUES (?, '202401', '60719000000102', 100, 'fnde', 'fnde', 'uex-escola-v2', ?)}, {}, $E{B}, "$MUN");
+  my $sem = $t->get_ok('/api/rede/dinheiro', $H)->tx->res->json;
+  my ($b) = grep { $_->{cod_inep} == $E{B} } @{ $sem->{escolas} };
+  is($b->{alertas}, [], 'sem plano: o saldo "parado" não vira alerta');
+  is($b->{saldo_parado_dias}, undef, 'nem dias');
+  $dbh->do(q{INSERT INTO clean.planos_gestao (cod_inep, tipo, titulo, situacao) VALUES (?, 'acao', 'Plano B', 'vigente')}, {}, $E{B});
+  my $com = $t->get_ok('/api/rede/dinheiro', $H)->tx->res->json;
+  ($b) = grep { $_->{cod_inep} == $E{B} } @{ $com->{escolas} };
+  is($b->{alertas}, ['saldo_parado'], 'com plano e sem execução registrada: alerta');
+  ok($b->{saldo_parado_dias} > 120, 'com os dias');
+  $dbh->do(q{DELETE FROM clean.planos_gestao WHERE cod_inep = ?}, {}, $E{B});
+  $dbh->do(q{DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ? AND ano_mes = '202401'}, {}, $E{B});
 };
 
 subtest 'os filtros' => sub {
@@ -133,7 +152,7 @@ subtest 'o CSV' => sub {
     ->header_like('Content-Disposition' => qr/dinheiro-da-rede-2089\.csv/);
   my $csv = decode('UTF-8', $t->tx->res->body);
   like($csv, qr/^\x{FEFF}INEP;Escola;/, 'BOM e cabeçalho');
-  like($csv, qr/60719001;"A Escola";"Vila Dinheiro";Municipal;FNDE;300,00;3,00;11;sim/, 'a linha de A');
+  like($csv, qr/60719001;"A Escola";"Vila Dinheiro";Municipal;FNDE;300,00;3,00;11;sim;300,00;não/, 'a linha de A');
   like($csv, qr/inadimplente/, 'os alertas por extenso');
   unlike($csv, qr/B Escola/, 'o filtro vale no CSV');
 };
