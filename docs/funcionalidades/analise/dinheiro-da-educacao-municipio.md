@@ -1,0 +1,53 @@
+---
+titulo: O dinheiro da educação no município
+modulo: analise
+status: ativo
+audiencia: [controle, comunidade, pesquisador, gestor]
+relacionadas: [financeiro, folha-pagamento, comparar-redes-municipais, dinheiro-da-escola, visao-da-rede]
+---
+
+# O dinheiro da educação no município
+
+> Módulo: `analise` · Status: 🟢 ativo · Público: conselhos e órgãos de controle, imprensa e terceiro setor, comunidade, secretaria
+
+## O que é
+
+Uma página pública e padronizada, igual para todo município, que reúne numa
+só leitura o dinheiro da educação: quanto a União repassou, quanto do PDDE
+chegou às escolas de cada rede, quanto do orçamento da educação o município
+empenhou, liquidou e pagou, os mínimos legais e a folha da rede. Cada número
+tem a fonte e a data da carga; o que não tem dado aparece como ausente, nunca
+como zero. Serve ao conselho (CACS-Fundeb, conselho municipal de educação),
+ao controle social e a quem quer conferir o município sem montar planilha.
+
+## Capacidades
+
+- Sistema pode **mostrar os repasses federais da educação ao município** por
+  programa e ano (Fundeb, PNAE, PNATE, PDDE…), com a carga mais recente.
+- Sistema pode **mostrar o PDDE das escolas do município por rede**
+  (municipal, estadual e outras): o total pago às unidades executoras, quanto
+  chegou às escolas de cada rede, o que ficou em unidades executoras sem
+  escola ligada e o mês usual da primeira parcela, frente ao do país.
+- Sistema pode **mostrar a execução do orçamento da educação** do município
+  por subfunção (dotação, empenhado, liquidado e pago), com os alertas de
+  execução baixa ou nula do exercício fechado e o ano em curso até o último
+  bimestre.
+- Sistema pode **reservar a leitura dos mínimos legais** (MDE, Fundeb na
+  remuneração, VAAT) e, enquanto não carregados, mostrar o Fundeb na
+  remuneração calculado pela folha.
+- Sistema pode **resumir a folha da rede municipal** do ano e levar ao painel
+  da folha.
+- Sistema pode **exportar a página** em CSV (com a fonte e a data de cada
+  linha) e em PDF (impressão).
+
+## Regras
+
+- Só dados públicos e agregados. Nada dos planos de gestão das escolas (D7).
+- A mesma estrutura para todo município; seção sem dado diz que não há.
+- A execução é a declarada pelo município ao Tesouro, não a auditoria.
+
+## Valor
+
+O conselho e o cidadão leem num só lugar o que hoje está espalhado em quatro
+portais (Portal da Transparência, FNDE, SICONFI e SIOPE), com os mesmos
+números para todos.

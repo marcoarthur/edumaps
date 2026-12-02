@@ -23,6 +23,7 @@ comunidade escolar.
 | ver os dados de uma escola | [Painel público da escola](painel-publico-da-escola.md) |
 | comparar a rede do meu município com outras | [Comparar redes](comparar-redes.md) |
 | comparar a folha por aluno, o Fundeb e o IDEB das redes municipais da UF | [Comparar as redes municipais da UF](comparar-redes-municipais.md) |
+| ver os repasses, o PDDE, a execução do orçamento e a folha da educação de um município | [O dinheiro da educação no município](dinheiro-da-educacao.md) |
 | saber o que pesa no IDEB das escolas de uma rede: o território, os alunos ou a gestão | [O que pesa no IDEB da rede](contexto-do-ideb.md) |
 | ver as redes de um estado ou as escolas de um município em ordem | [Rankings de redes e de escolas](rankings.md) |
 | saber em que posição uma escola está no município e no estado | [Posição da escola](posicao-da-escola.md) |
