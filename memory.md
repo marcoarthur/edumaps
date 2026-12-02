@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gx) — #739 (PR #742): as fontes dos mínimos e o vigia do OData
+
+- PR #742 mergeado (refs #739; a issue fica aberta). Pesquisa em
+  `docs/analises/minimos-fontes.md`: o relatório de indicadores do SIOPE tem
+  reCAPTCHA (fora: não contornar); o OData `DADOS_ABERTOS_SIOPE` do FNDE
+  existe mas responde 500 (NullPointerException) em tudo; a MSC do SICONFI tem
+  a despesa mas `educacao_saude` vazio → MSC "não agora" (decisão do developer).
+- `tools/siope/vigia_odata.sh` (1 checagem/execução, avisa quando voltar,
+  encerra em 14 dias; estado em `~/.local/state/edumaps/vigia_siope/`). O
+  crontab NÃO foi instalado (sem OK do developer); a linha está na nota.
+
 ## Sessão 2026-12-02 (gw) — #723 (PR #741) e o fechamento da 2ª leva do #712
 
 - PR #741 mergeado, fecha #723. Decisões do developer: lista do IBGE baixada
