@@ -83,6 +83,11 @@ my %CAMPOS = (
     custo_executado => [ 'numero_nao_negativo' ],
     executado_em   => [ 'data' ],
     fonte_recurso  => [ enum => \@EduMaps::Roles::Business::Gestor::Planos::FONTES_RECURSO ],
+    # #717: a relação de pagamentos da prestação de contas do PDDE
+    documento_fiscal => [ texto => 60 ],
+    fornecedor_cnpj  => [ 'cnpj' ],
+    fornecedor_nome  => [ texto => 200 ],
+    natureza         => [ enum => \@EduMaps::Roles::Business::Gestor::Planos::NATUREZAS ],
   },
 );
 
@@ -297,6 +302,12 @@ sub _valor($self, $tipo, $limite, $v) {
     return (0, 'número') unless looks_like_number($n) && $n !~ /(?:inf|nan)/i;
     return (0, 'não pode ser negativo') if $tipo eq 'numero_nao_negativo' && $n < 0;
     return (1, 0 + $n);
+  }
+  if ($tipo eq 'cnpj') {   # #717: só pessoa jurídica; CPF é recusado
+    (my $d = $v) =~ s/\D//g;
+    return (0, 'CPF não é aceito: informe o CNPJ do fornecedor (pessoa jurídica)') if length $d == 11;
+    return (0, 'CNPJ com 14 dígitos') unless length $d == 14;
+    return (1, $d);
   }
   if ($tipo eq 'data') {
     return (0, 'data AAAA-MM-DD') unless $v =~ /^\d{4}-\d{2}-\d{2}$/;

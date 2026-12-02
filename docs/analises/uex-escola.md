@@ -140,3 +140,27 @@ multiplicado.
 A ligação pelo nome (`uex-escola-v1`) continua para as UEx que o FNDE não cobre.
 A conferência dela contra o FNDE, por confiança, é a calibração dos limiares:
 fica em `docs/analises/pdde-info-conferencia.md`, depois da carga.
+
+## A prestação de contas assistida (#717)
+
+- **Calendário:** o prazo da prestação de contas da UEx é definido pela EEx
+  (Comunicado Eletrônico FNDE 72/2021, sobre a Resolução CD/FNDE 15/2021). A
+  rede informa os prazos em `clean.rede_pdde_prazos`, por rede e ano. Sem prazo,
+  não há alerta. "Vence em breve" vale para 30 dias ou menos.
+- **Checklist do exercício**, com as ações PDDE dos planos não arquivados, sem
+  as canceladas, cujo prazo ou cuja execução caem no ano:
+  1. a execução registrada (o valor e a data);
+  2. o comprovante (uma evidência do tipo nota ou documento) nas executadas;
+  3. os dados do pagamento (documento fiscal, CNPJ do fornecedor e natureza)
+     nas executadas;
+  4. a ata (uma evidência do tipo ata em qualquer ação PDDE do ano);
+  5. o saldo estimado (o recebido do ano menos o executado no ano).
+- **Situação no FNDE:** a situação do exercício por programa
+  (`clean.pdde_fnde_prestacao`) e o texto da pendência atual do relatório por
+  escola (`clean.pdde_fnde_repasse.pc_texto`). São retratos diferentes e podem
+  divergir: a escola 35000024 aparecia "Adimplente" em 2024 e com pendência na
+  consulta do dia.
+- **Relatório:** o demonstrativo (saldo anterior e rendimentos "a preencher",
+  recebido, despesa de custeio e de capital, saldo estimado) e a relação de
+  pagamentos, em PDF (impressão) e CSV. Não é o documento oficial, e o EduMaps
+  não envia nada ao FNDE.

@@ -16,6 +16,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeSaldoParado from "../components/RedeSaldoParado.svelte";
+  import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
 
   let carregando = $state(true);
   let precisaLogin = $state(false);
@@ -251,6 +252,8 @@
       {/if}
 
       <RedeSaldoParado />
+
+      <RedePddePrestacao />
     {/if}
   {/if}
 </div>

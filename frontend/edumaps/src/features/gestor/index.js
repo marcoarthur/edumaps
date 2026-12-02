@@ -16,6 +16,7 @@ export { default as GestorRelacoesPage } from "./pages/RelacoesPage.svelte";
 export { default as GestorRelacaoDetailPage } from "./pages/RelacaoDetailPage.svelte";
 export { default as GestorPlanosPage } from "./pages/PlanosPage.svelte";
 export { default as GestorDinheiroPage } from "./pages/DinheiroPage.svelte";   // #715
+export { default as GestorPrestacaoRelatorioPage } from "./pages/PrestacaoRelatorioPage.svelte";   // #717
 export { default as GestorPlanoDetailPage } from "./pages/PlanoDetailPage.svelte";
 export { default as GestorPlanoRelatorioPage } from "./pages/PlanoRelatorioPage.svelte";
 export { default as GestorDocumentosPage } from "./pages/DocumentosPage.svelte";

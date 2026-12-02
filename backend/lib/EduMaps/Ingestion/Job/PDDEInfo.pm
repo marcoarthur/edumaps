@@ -128,6 +128,9 @@ sub ler_escola ($self, $arquivo, $ano) {
         cnpj_uex    => _cnpj($g->($r, 'CNPJ UEx')),
         nome_uex    => _txt($g->($r, 'Unidade Executora')),
         cnpj_eex    => _cnpj($g->($r, 'CNPJ EEx/EM')),
+        # #717: a pendência atual e os dados cadastrais (texto do FNDE, público)
+        pc_texto       => _txt($g->($r, 'Prestação de Contas')),
+        cadastro_texto => _txt($g->($r, 'Dados Cadastrais - PDDEWeb')),
       };
     }
     next unless $escola;
@@ -298,7 +301,7 @@ sub carregar ($self, $ano, $uf, $rep, $pc) {
     $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE ano = ? AND uf = ?', undef, $ano, $uf);
     my @cr = qw(ano codigo_inep nome_escola uf municipio rede cnpj_uex nome_uex cnpj_eex destinacao programa
                 devido_custeio devido_capital ajuste_custeio ajuste_capital final_devido pago_custeio pago_capital
-                pago_total data_pagamento);
+                pago_total data_pagamento pc_texto cadastro_texto);
     my $sr = $dbh->prepare('INSERT INTO clean.pdde_fnde_repasse (' . join(',', @cr) . ') VALUES (' . join(',', ('?') x @cr) . ')');
     $sr->execute(@{$_}{@cr}) for @$rep;
 

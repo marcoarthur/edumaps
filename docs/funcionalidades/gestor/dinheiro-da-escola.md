@@ -51,6 +51,20 @@ assistida e a visão completa da rede chegam nas próximas entregas.
   gestor vale sobre a ligação automática e fica num **histórico** de quem
   alterou, quando e de qual para qual.
 - O sistema pode **contar, por rede, as UEx sem escola ligada** e o valor delas.
+- O sistema pode **assistir a prestação de contas do PDDE**, por exercício:
+  - **calendário:** os prazos que a rede informa, porque o FNDE delegou à
+    EEx o prazo da UEx;
+  - **situação no FNDE:** a situação do exercício e a pendência atual, com a
+    data da carga;
+  - **checklist:** a execução registrada, os comprovantes, os dados do
+    pagamento (documento fiscal e CNPJ do fornecedor, nunca CPF), a ata do
+    conselho e o saldo estimado;
+  - **relatório:** em PDF e CSV, no formato mais próximo do demonstrativo do
+    FNDE, sem ser o documento oficial;
+  - **alerta:** entra no resumo diário quando o prazo se aproxima e falta algo.
+  O EduMaps não envia nada ao FNDE.
+- O sistema pode **deixar a rede informar os prazos do PDDE** e ver a situação
+  das escolas no FNDE.
 - O sistema pode **mostrar a linha do tempo dos repasses** da escola, na página
   "O dinheiro da escola", com login de gestor:
   - os repasses do PDDE por ano e mês, na mesma escala, com os estornos;
@@ -82,4 +96,5 @@ assistida e a visão completa da rede chegam nas próximas entregas.
 
 🟡 parcial: a base por UEx, a ligação à escola, a confirmação do gestor, a
 linha do tempo e o recebido × planejado × executado com o saldo parado estão
-prontos (#713 a #716). A prestação de contas assistida é a #717.
+prontos (#713 a #716), mais o PDDE Info (#729) e a prestação de contas
+assistida (#717). O plano de manutenção é a #718.

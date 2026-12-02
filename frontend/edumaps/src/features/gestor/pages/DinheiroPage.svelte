@@ -15,6 +15,7 @@
   import UexEscolaCard from "../components/UexEscolaCard.svelte";
   import RepassesAno from "../components/dinheiro/RepassesAno.svelte";
   import ExecucaoPdde from "../components/dinheiro/ExecucaoPdde.svelte";
+  import PrestacaoPdde from "../components/dinheiro/PrestacaoPdde.svelte";
 
   let inep = $state(null);
   let gestor = $state(null);
@@ -179,6 +180,8 @@
     {/if}
 
     <ExecucaoPdde {inep} />
+
+    <PrestacaoPdde {inep} />
 
     <p class="text-xs text-gray-500">
       Fonte: <a class="underline" href={dados.fonte.url} target="_blank" rel="noopener">{dados.fonte.nome}</a>{dados.fonte.data_carga ? `, carregada em ${dados.fonte.data_carga}` : ""}.
