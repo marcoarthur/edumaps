@@ -78,14 +78,31 @@ próprio, parceria, outro), no **total da rede**.
 ## O dinheiro da rede
 
 No painel da rede, o cartão **💰 O dinheiro da rede** resume o PDDE recebido
-pelas escolas no ano, quantas escolas têm algum alerta e quantas UEx estão sem
-escola ligada. **Ver o dinheiro da rede** abre a página com tudo:
+pelas escolas no ano, quantas escolas têm algum alerta, quantas UEx estão sem
+escola ligada e os alertas da execução orçamentária. **Ver o dinheiro da
+rede** abre a página com tudo:
 
 - **Repasses por programa e ano:** para a rede **municipal**, todos os programas
   federais de educação do município (FUNDEB, PNAE, PNATE, PDDE…, do Portal da
   Transparência); para a rede **estadual**, só o PDDE das escolas estaduais do
   município. Os outros repasses ao estado não estão carregados, e a página
   avisa isso.
+- **A execução orçamentária da educação:** para o município (na rede
+  municipal) ou o estado (na rede estadual), uma tabela por subfunção (ensino
+  fundamental, infantil, EJA, administração geral…) com a **dotação
+  atualizada**, o **empenhado**, o **liquidado** e o **pago**, e o percentual
+  de cada um sobre a dotação. A última linha é o total da Educação. Os
+  **alertas** valem só para o exercício fechado:
+  - **⚠️ Execução baixa:** o pago ficou abaixo de 70% da dotação atualizada (o
+    limite fica no Painel de Configuração);
+  - **⛔ Execução nula:** havia dotação e nada foi empenhado.
+
+  O padrão é o último exercício fechado. Em **Exercício**, o ano em curso
+  aparece "até o Nº bimestre", sem alerta, e o pago fica "sem fonte", porque
+  só sai no balanço anual. O liquidado e não pago no fim do ano vira restos a
+  pagar e pode ser pago no ano seguinte. **Baixar CSV** leva a tabela. É a
+  execução que o ente **declarou** ao Tesouro (SICONFI), não a auditoria: vale
+  o julgamento do tribunal de contas.
 - **As escolas**, com os indicadores do último ano com repasse:
   - a ligação da UEx (FNDE, nome ou gestor);
   - o PDDE recebido e o valor por aluno;
