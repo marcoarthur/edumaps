@@ -4,6 +4,24 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gv) — #721 (PR #740): os mínimos legais da educação
+
+- PR #740 mergeado (vigia com merge condicionado ao CI verde, OK do
+  developer), fecha #721. Achado de fonte: o RREO Anexo 08 (MDE) NÃO está na
+  API DataLake do SICONFI (gerado pelo SIOPE); os mínimos saem do Anexo 14
+  (cod_conta `MinimoAnualDasReceitasDeImpostosNaManutencao…`,
+  `MinimoAnualDoFUNDEBNaRemuneracao…`, `ComplementacaoDaUniaoAoFUNDEB…`;
+  coluna `% Aplicado Até o Bimestre`). Cobertura 17/30 na amostra de 2024
+  (falta no RREO Simplificado) → issue #739 (pesquisar o SIOPE).
+- O "% mínimo a aplicar" declarado vem errado (Taubaté: 0,15) → o alerta usa o
+  mínimo legal fixo 25/70/50/15 (`minimos-v1`), só no exercício fechado.
+- `clean.siconfi_minimos_educacao` (pct nulo = não declarado; sem linha = não
+  carregado), job `SICONFI --arg minimos=1` (e o modo `execucao` já lê o
+  Anexo 14), `EduMaps::Model::MinimosEducacao`, componente `MinimosLegais`.
+- Carga local: 2023/2024/2026 da execução sobem com a imagem nova (trazem o
+  Anexo 14); a passada só de mínimos de 2025 fica agendada para depois da
+  execução (script `carga_minimos.sh` no scratchpad).
+
 ## Sessão 2026-12-02 (gu) — #722 (PR #738): o dinheiro da educação no município
 
 - PR #738 mergeado, fecha #722. Decisões do developer: página NOVA pública
