@@ -85,7 +85,17 @@ O arquivo não traz o INEP da escola: a ligação UEx → escola é a #714.
 
 **Relevância para o EduMaps:** é a **fonte oficial da ligação UEx → escola**. O exemplo acima mostra por que ela importa: a UEx "APM DA EEPSG BRIG G PEIXOTO" e a escola "GAVIAO PEIXOTO BRIGADEIRO" no Censo dificilmente casam pelo nome (`uex-escola-v1`). É também a fonte da **adimplência** (D3 do épico #712), que a #717 usa.
 
-**Recomendação de carga (#724):**
+**Uso no EduMaps (#729):** o job `PDDEInfo` carrega:
+- o relatório por escola em `clean.pdde_fnde_repasse`;
+- a prestação de contas em `clean.pdde_fnde_prestacao`.
+
+Sem conta bancária, saldo nem telefone: o leitor nem abre a aba 2. O relatório
+da UF inteira passa de 5 minutos nas UFs grandes, então o job (e o script de
+download) cai para lotes de 40 municípios, porque `CO_MUNICIPIO_FNDE` aceita
+uma lista. A lista de municípios vem de `pddeinfo/corp/get-municipio`. O par
+INEP ↔ CNPJ da UEx entra na ligação como `origem = fnde` (`uex-escola-v2`).
+
+**Recomendação de carga (#724, já aplicada na #729):**
 1. **Ligação:** `escola/excelall` por ano × UF × rede (estadual e municipal), e por município nas UFs grandes. A tabela INEP ↔ CNPJ da UEx entra na ligação como `origem = fnde`, com confiança máxima, **acima** da ligação pelo nome e **abaixo** da confirmação do gestor. O nome fica só para as UEx que o FNDE não cobre.
 2. **Adimplência:** `situacaoprestacaoconta/excel` (`tpRelatorio=1`) por ano × programa (02 = PDDE básico; também 0A e 0B) × UF, mais o relatório de suspensão para o tipo da suspensão.
 3. **Antes de carregar:** a permissão do developer para os downloads (são algumas centenas de planilhas por ano), a conferência das colunas numa planilha pequena (AC) e um job com ritmo, cache e retomada, como o da CGU.

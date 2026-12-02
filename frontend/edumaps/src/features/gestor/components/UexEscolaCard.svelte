@@ -27,6 +27,7 @@
 
   const CONFIANCA = {
     confirmada: { rotulo: "confirmada por você", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+    fnde: { rotulo: "ligação pelo FNDE (PDDE Info)", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
     alta: { rotulo: "ligação pelo nome: confiança alta", cls: "bg-sky-50 text-sky-800 border-sky-200" },
     media: { rotulo: "ligação pelo nome: confiança média", cls: "bg-sky-50 text-sky-800 border-sky-200" },
     baixa: { rotulo: "sugestão pelo nome: confiança baixa", cls: "bg-gray-50 text-gray-700 border-gray-200" },
@@ -110,9 +111,9 @@
     <div>
       <h2 class="text-lg font-bold text-gray-900">A UEx da sua escola</h2>
       <p class="text-sm text-gray-600 mt-1">
-        O PDDE é pago à Unidade Executora (UEx), a associação da escola. O arquivo da CGU
-        traz o CNPJ da UEx, mas não a escola: o EduMaps liga as duas pelo nome, até você
-        confirmar. O que você confirmar vale.
+        O PDDE é pago à Unidade Executora (UEx), a associação da escola. O EduMaps liga a UEx
+        à escola pelo cadastro do FNDE (PDDE Info) e, quando o FNDE não traz a escola, pelo nome.
+        O que você confirmar vale sobre os dois.
       </p>
     </div>
 
@@ -212,7 +213,7 @@
                     <p class="text-sm font-medium text-gray-900 truncate">{a.nome_uex}</p>
                     <p class="text-xs text-gray-600">
                       CNPJ {fmtCnpj(a.cnpj_uex)} · {fmtValor(a.total)}
-                      {#if a.sugerida_para && String(a.sugerida_para) !== String(inep)} · ligada pelo nome a outra escola{/if}
+                      {#if a.fnde_para && String(a.fnde_para) !== String(inep)} · ligada pelo FNDE a outra escola{:else if a.sugerida_para && String(a.sugerida_para) !== String(inep)} · ligada pelo nome a outra escola{/if}
                     </p>
                   </div>
                   <button

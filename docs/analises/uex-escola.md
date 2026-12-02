@@ -1,4 +1,4 @@
-# A ligação da UEx à escola (`uex-escola-v1`)
+# A ligação da UEx à escola (`uex-escola-v2`)
 
 Issue #714, épico #712 (o dinheiro da escola). Código: `EduMaps::Model::UexEscola`.
 
@@ -114,3 +114,29 @@ localização, INSE e etapas, por pgvector), primeiro no município e, se menos 
   - N vem de `dinheiro.pdde.saldo_parado_dias` (padrão 120, D4).
   - Entra no resumo diário dos alertas (#373), com a assinatura do mês de início
     e do valor: sem novidade, não reenvia.
+
+## A ligação oficial do FNDE (`uex-escola-v2`, #729)
+
+O PDDE Info do FNDE traz o par **INEP ↔ CNPJ da UEx** de cada escola (o
+relatório por escola, em `clean.pdde_fnde_repasse`). A ordem do que vale passa a
+ser:
+
+1. **A confirmação do gestor** (`clean.uex_escola_confirmacao`).
+2. **O FNDE:** todos os pares INEP ↔ CNPJ do PDDE Info, se a escola não tem
+   confirmação.
+3. **O nome**, com confiança alta ou média, se a escola não tem confirmação nem
+   par do FNDE, e a UEx também não tem par do FNDE nem confirmação.
+
+**UEx de várias escolas.** Um CNPJ de UEx pode representar mais de uma escola.
+O repasse da CGU chega por CNPJ, então é dividido entre as escolas do grupo:
+
+- pela proporção do **pago do FNDE** de cada escola no ano, se todas as escolas
+  do grupo têm pago positivo naquele ano;
+- em **partes iguais**, caso contrário.
+
+A fração usada fica em `analytics.pdde_escola_mes.fracao`, e o valor já vem
+multiplicado.
+
+A ligação pelo nome (`uex-escola-v1`) continua para as UEx que o FNDE não cobre.
+A conferência dela contra o FNDE, por confiança, é a calibração dos limiares:
+fica em `docs/analises/pdde-info-conferencia.md`, depois da carga.
