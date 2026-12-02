@@ -22,7 +22,7 @@ destaca o que está atrasado e manda um resumo dos prazos por e-mail.
 
 ## Passo a passo
 
-1. **Onde ir:** Painel do gestor → **🎯 Planos de gestão** → **+ Novo plano**.
+1. **Onde ir:** Painel do gestor → **🎯 Gestão** → **🎯 Planos de gestão** → **+ Novo plano**.
    Escolha o tipo (plano de gestão, plano de ação, PPP ou outro), dê um título
    e o período. Se o arquivo do plano (o PDF do PPP, por exemplo) já está em
    Documentos e planos, escolha-o em **Arquivo do plano**. O plano nasce como

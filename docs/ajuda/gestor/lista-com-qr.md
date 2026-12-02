@@ -25,7 +25,7 @@ lista.
 ## Passo a passo
 
 1. **Onde ir:** a página **Listas e QR** abre pela agenda de contatos: no
-   **Painel do Gestor**, **📅 Reuniões da escola** → **Agenda** → **Listas e
+   **Painel do Gestor**, **👥 Comunidade** > **📅 Reuniões da escola** → **Agenda** → **Listas e
    QR →**. Se pedir, entre com a sua conta de gestor.
 2. **Criar a lista:** **+ Nova lista**. Dê um nome (ex.: “Responsáveis 6ºA”),
    uma descrição opcional, escolha **Coletar** (**Telefone**, **E-mail**,

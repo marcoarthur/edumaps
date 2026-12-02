@@ -18,7 +18,7 @@ ultima_revisao: 2026-10-25
 O módulo de reuniões e atas ajuda a organizar pautas, participantes, deliberações e o histórico de reuniões da escola.
 
 ## Passo a passo
-1. **Onde ir:** painel do gestor → **Reuniões da escola**
+1. **Onde ir:** painel do gestor → **👥 Comunidade** → **Reuniões da escola**
 2. **Criar reunião** em quatro passos (Quando, Quem, Aviso, Pauta). Nada é
    salvo até o botão final **Agendar reunião**.
 3. **Avisar:** o convite fica pronto para você **copiar** e mandar por WhatsApp

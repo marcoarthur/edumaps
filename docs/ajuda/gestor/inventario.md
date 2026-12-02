@@ -23,7 +23,7 @@ fornecedores, fotos e notas fiscais. A importação não altera os dados do Cens
 
 ## Passo a passo
 
-1. **Onde ir:** menu **Gestor** → **Ir para o painel** → **Inventário**. Se a
+1. **Onde ir:** menu **Gestor** → **Ir para o painel** → **🎯 Gestão** → **Inventário**. Se a
    sessão tiver expirado, a página pede que você entre de novo.
 2. **O que ver:** quatro abas.
    - **Do Censo**: o que o Censo Escolar registra (dispositivos, equipamentos,

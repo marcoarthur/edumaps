@@ -24,7 +24,7 @@ histórico.
 
 ## Passo a passo
 
-1. **Onde ir:** no **Painel do Gestor**, **🤝 Relações**. A página **Relações
+1. **Onde ir:** no **Painel do Gestor**, **👥 Comunidade** > **🤝 Relações institucionais**. A página **Relações
    da escola** tem quatro seções: **Relações**, **Agenda**, **Indicadores** e
    **Entidades externas**.
 2. **Cadastrar a entidade:** em **Entidades externas**, **+ Nova entidade**.
