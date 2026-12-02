@@ -4,6 +4,32 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gt) — #720 (PR #737): a execução da educação por subfunção
+
+- Ciclo da 1ª leva do épico #712 fechado antes (nota técnica 321, ciclo
+  `2026-12-02-dinheiro-da-escola.md`, comentário no #712).
+- PR #737 mergeado, fecha #720. Decisões do developer: D6 = pago < 70% da
+  dotação atualizada no exercício fechado (config
+  `dinheiro.execucao.limite_pago`); nula = dotação sem empenho; todas as
+  subfunções da função 12; ano em curso até o último bimestre, sem alerta;
+  carga do Brasil 2023–2026 autorizada.
+- Fonte medida: RREO Anexo 02 tem dotação/empenhado/liquidado por subfunção
+  só pelo NOME (cod_conta `RREO2TotalDespesas`; o `...Intra` fica fora;
+  "FU12 - Demais Subfunções" fecha o total); o pago só no DCA I-E (o da
+  "Demais" = resíduo do total, bate com o DCA). Município pequeno publica o
+  RREO Simplificado (mesmo Anexo 02). Estado = `id_ente` de 2 dígitos.
+- Tabela `clean.siconfi_execucao_educacao` (change `siconfi_execucao_educacao`),
+  job `SICONFI --arg execucao=1`, modelo `ExecucaoEducacao` (`execucao-v1`),
+  rotas `/api/rede/dinheiro/execucao` (+ `.csv`), seção na página da rede.
+- Achado: EJA de Taubaté 2024 liquidou 98% e pagou 2% (restos a pagar
+  processados) — com o critério do pago, vira "execução baixa"; a tela mostra
+  o liquidado ao lado e explica os restos a pagar.
+- Carga do país no Docker local em contêiner próprio (`edumaps-siconfi-exec-<ano>`,
+  2025→2024→2023→2026), ~15 entes/min (~6 h por ano). Taubaté, SJC e SP
+  (estado) já carregados à parte.
+- Mock de teste: `hasMore => \0` é referência (verdadeira!) — usar
+  `Mojo::JSON::false`.
+
 ## Sessão 2026-12-03 (gs) — #719 (PR #736): o dinheiro da rede
 
 - PR #736 mergeado, fecha #719: `EduMaps::Model::DinheiroRede`, página
