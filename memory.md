@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-03 (gr) — #734 (PR #735): a barra do topo no celular
+
+- PR #735 mergeado, fecha #734: `app/NavPrincipal.svelte` (abaixo de 1024 px o
+  menu ☰; Esc, clique fora e navegar fecham); o tour aceita `alvoCelular` e
+  `textoCelular` (`telaEstreita()`); a busca de escolas quebra os botões.
+  Conferido: sem rolagem horizontal em 360/390/768/1280 (home, busca, painel
+  do gestor, rede).
+- O GitHub não disparou os workflows do #735 no push nem ao reabrir (Actions
+  paradas ~40 min); um vigia esperou os checks e mergeou quando ficaram verdes.
+
 ## Sessão 2026-12-02/03 (gq) — #718 (PR #732) e o menu do painel (PR #733)
 
 - PR #732 mergeado, fecha #718: `EduMaps::Model::Manutencao` (`manutencao-v1`,
