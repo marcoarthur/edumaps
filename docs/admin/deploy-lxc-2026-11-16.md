@@ -458,6 +458,7 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
 - [ ] O plano de manutenção (#718, change nova `manutencao_escola`) e o menu do painel do gestor (PR #733): `deploy_db_dev`, `deploy_backend_dev`, `deploy_frontend_dev`:
       `/gestor/manutencao` abre com login de gestor; o painel do gestor mostra os grupos Comunidade, Gestão, Dinheiro da escola e Documentos.
 - [ ] A barra do topo no celular (#734, PR #735): `deploy_frontend_dev`. Num celular (ou janela < 1024 px), o topo mostra **☰ Menu** e a página não rola na horizontal.
+- [ ] O dinheiro da rede (#719, change nova `pdde_fnde_indice_inep`): `deploy_db_dev`, `deploy_backend_dev`, `deploy_minion_dev`, `deploy_analytics_worker_dev`, `deploy_frontend_dev`. Com a conta de rede, `/rede/dinheiro` abre em poucos segundos (as UEx não ligadas não podem passar de ~2 s).
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

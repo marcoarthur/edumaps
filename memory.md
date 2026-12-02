@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-03 (gs) — #719 (PR #736): o dinheiro da rede
+
+- PR #736 mergeado, fecha #719: `EduMaps::Model::DinheiroRede`, página
+  `/rede/dinheiro` (totais por programa e ano: municipal com a CGU pelo
+  snapshot mais recente, estadual só o PDDE; escolas com indicadores e alertas
+  em lote, filtros e CSV; prazos e manutenção migrados do painel; UEx sem
+  escola); cartão no painel da rede.
+- Achados com Taubaté: a ligação v2 tinha `OR` em `NOT EXISTS` sobre um
+  `DISTINCT` (>30 s) → duas condições + índice por INEP (change
+  `pdde_fnde_indice_inep`, ~1,5 s); o "saldo parado" disparava em 152/152
+  escolas sem plano → na rede só alerta quem tem plano ("execução não
+  acompanhada" para as demais).
+- Pendente (registro): PNAE 2024 de Taubaté sem dado na CGU (outro código de
+  ação?) — conferir o mapa de ações do job CGU.
+- O GitHub atrasou os workflows dos #735 e #736; fechar e reabrir o PR e um
+  vigia com merge condicionado ao CI verde resolveram.
+
 ## Sessão 2026-12-03 (gr) — #734 (PR #735): a barra do topo no celular
 
 - PR #735 mergeado, fecha #734: `app/NavPrincipal.svelte` (abaixo de 1024 px o
