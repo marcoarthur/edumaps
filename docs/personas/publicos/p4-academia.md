@@ -156,6 +156,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-01 — as leituras lado a lado](ciclos/2026-12-01-leituras-lado-a-lado.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 - [2026-12-01 — o contexto do IDEB da rede (épico #689)](ciclos/2026-12-01-contexto-do-ideb.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-12-01 — o contexto do IDEB além do INSE](ciclos/2026-12-01-contexto-alem-do-inse.md#p4--academia-pesquisadora): adotaria (mantido). CX-02 e CX-03 resolvidos.
+- [2026-12-02 — o dinheiro da escola (1ª leva)](ciclos/2026-12-02-dinheiro-da-escola.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

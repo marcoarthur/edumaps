@@ -164,6 +164,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-01 — as leituras lado a lado](ciclos/2026-12-01-leituras-lado-a-lado.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). QG-23 resolvido.
 - [2026-12-01 — o contexto do IDEB da rede (épico #689)](ciclos/2026-12-01-contexto-do-ideb.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto médio.
 - [2026-12-01 — o contexto do IDEB além do INSE](ciclos/2026-12-01-contexto-alem-do-inse.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto médio.
+- [2026-12-02 — o dinheiro da escola (1ª leva)](ciclos/2026-12-02-dinheiro-da-escola.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 
 ## Pendências
 
