@@ -28,8 +28,8 @@ reabri-lo quando quiser pelo botão **?** no menu do topo.
    destacada, com o contador (“3 de 8”). O roteiro passa por:
    - o cabeçalho da escola e os atalhos para o perfil analítico, o painel
      público e o financeiro;
-   - os módulos de gestão (pesquisas, reuniões e atas, inventário, relações,
-     planos de gestão, documentos e planos, relatórios);
+   - os módulos de gestão, agrupados em Comunidade, Gestão, Dinheiro da escola
+     e Documentos;
    - o resumo em números, os atalhos para cada seção, matrículas e
      infraestrutura;
    - escolas similares e a área de influência.
