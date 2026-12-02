@@ -18,9 +18,8 @@ Executora (UEx)**, a associação da escola. A fonte é o Portal da Transparênc
 (CGU), mês a mês. O arquivo traz o CNPJ da UEx, mas não a escola. Por isso o
 sistema liga a UEx à escola pelo nome e o gestor confirma.
 
-Faz parte do épico "O dinheiro da escola" (#712). A linha do tempo dos repasses,
-o recebido × planejado × executado e a visão da rede chegam nas próximas
-entregas.
+Faz parte do épico "O dinheiro da escola" (#712). O recebido × planejado ×
+executado e a visão da rede chegam nas próximas entregas.
 
 ## Para quem
 
@@ -45,6 +44,16 @@ entregas.
   gestor vale sobre a ligação automática e fica num **histórico** de quem
   alterou, quando e de qual para qual.
 - O sistema pode **contar, por rede, as UEx sem escola ligada** e o valor delas.
+- O sistema pode **mostrar a linha do tempo dos repasses** da escola, na página
+  "O dinheiro da escola", com login de gestor:
+  - os repasses do PDDE por ano e mês, na mesma escala, com os estornos;
+  - o total de cada ano e a **inconstância** entre os anos;
+  - se a primeira parcela do ano veio **depois do calendário usual**. O
+    calendário usual é medido nos próprios dados: o mês em que metade e o mês em
+    que três quartos das UEx do país receberam a primeira parcela;
+  - o **repasse por aluno** comparado com a mediana das **escolas semelhantes**;
+  - a fonte, a data da carga e as versões dos métodos.
+- Sem UEx ligada, o sistema **não mostra R$ 0**: pede a confirmação da UEx.
 
 ## Limitações conhecidas
 
@@ -56,5 +65,6 @@ entregas.
 
 ## Status
 
-🟡 parcial: a base por UEx, a ligação à escola e a confirmação do gestor estão
-prontas (#713, #714). A tela do dinheiro da escola é a #715.
+🟡 parcial: a base por UEx, a ligação à escola, a confirmação do gestor e a
+linha do tempo estão prontas (#713, #714, #715). O recebido × planejado ×
+executado é a #716.

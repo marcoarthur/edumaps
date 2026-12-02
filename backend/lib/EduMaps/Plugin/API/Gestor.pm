@@ -305,6 +305,8 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/pdde/uex/alternativas' => $check)
     ->to('gestor_pdde#alternativas')->name('gestor_pdde_uex_alternativas');
   $auth->put('/:cod_inep/pdde/uex' => $check)->to('gestor_pdde#confirmar')->name('gestor_pdde_uex_confirmar');
+  $auth->get('/:cod_inep/pdde/linha-do-tempo' => $check)
+    ->to('gestor_pdde#linha_do_tempo')->name('gestor_pdde_linha_do_tempo');   # #715
 
   # --- planos de gestão (#369): plano -> objetivos -> metas e ações ----------
   my $pl_check  = [ @$check, id => qr/\d{1,18}/ ];
