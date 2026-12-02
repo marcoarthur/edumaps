@@ -256,21 +256,12 @@ sub _num ($v, $casas = 0) { defined $v ? 0 + sprintf("%.${casas}f", $v) : undef 
 # cache de 10 min no processo: MT inteira leva ~4 s.
 my %CACHE_UF;   # "uf|ano pedido" => [epoch, dados]
 
-sub _uf ($class, $dbh, $uf, $ano_pedido) {
-  my $k = join '|', $uf, $ano_pedido // '';
-  my $c = $CACHE_UF{$k};
-  return $c->[1] if $c && time - $c->[0] < 600;
-  my $cob = EduMaps::BaseAnalise->cobertura_siope($dbh, $uf);
-  my %anos;
-  for my $m (@$cob) { $anos{ $_->{ano} } = 1 for grep { $_->{escolas} > 0 || $_->{meses} } @{ $m->{anos} } }
-  my @anos = sort { $b <=> $a } map { 0 + $_ } keys %anos;
-  my $ano = $ano_pedido // EduMaps::BaseAnalise->siope_padrao_uf($cob) // $anos[0];
-
+# As redes municipais da UF (escolas municipais em funcionamento no Censo
+# mais recente da UF), com as matrículas, a população e o porte.
+# (censo, [ {codigo_ibge, municipio, escolas, matriculas, populacao, porte} ])
+sub redes_municipais_uf ($class, $dbh, $uf) {
   my ($censo) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE sg_uf = ?', undef, $uf);
   my $porte_case = EduMaps::Porte->case_sql('pm.populacao_estimada');
-
-  # As redes municipais da UF (escolas municipais em funcionamento), com as
-  # matrículas, a população e o porte.
   my $redes = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $censo, $censo, $uf);
     SELECT e.co_municipio::text AS codigo_ibge, max(e.no_municipio) AS municipio,
            count(*)::int AS escolas, coalesce(sum(m.qt_mat_bas), 0)::int AS matriculas,
@@ -281,6 +272,90 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
      WHERE e.nu_ano_censo = ? AND e.sg_uf = ? AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
      GROUP BY 1
     SQL
+  return ($censo, $redes);
+}
+
+# #723 (épico #712): o repasse federal por aluno das redes municipais da UF.
+# A CGU (clean.transferencia_educ) só tem dinheiro da União; o programa
+# 'FUNDEB' é a complementação da União (ação 00SB). Por aluno: o total do ano
+# (o snapshot mais recente de cada período) dividido pelas matrículas da rede
+# municipal no Censo. A mediana por porte é da UF inteira (redes com repasse
+# e matrícula). Ano: o pedido, se houver dado; senão o último ano completo
+# (anterior ao corrente) com dado; senão o mais recente.
+# A marca da Amazônia Legal vem de clean.amazonia_legal (lista do IBGE).
+my %CACHE_REPASSE;
+our $REPASSE_MIN_REDES = 3;   # a comparação com a mediana do porte só com 3 redes ou mais (com 1, a rede se compara consigo)
+sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
+  my $k = join '|', $uf, $ano_pedido // '';
+  my $c = $CACHE_REPASSE{$k};
+  return $c->[1] if $c && time - $c->[0] < 600;
+  my ($censo, $redes) = $class->redes_municipais_uf($dbh, $uf);
+  my @cods = map { $_->{codigo_ibge} } @$redes;
+  my $anos = @cods ? $dbh->selectcol_arrayref(<<~'SQL', undef, \@cods) : [];
+    SELECT DISTINCT extract(year FROM data_inicio)::int FROM clean.transferencia_educ
+     WHERE codigo_ibge = ANY(?) ORDER BY 1 DESC
+    SQL
+  my $corrente = (localtime)[5] + 1900;
+  my ($pedido) = defined $ano_pedido ? grep { $_ == $ano_pedido } @$anos : ();
+  my ($completo) = grep { $_ < $corrente } @$anos;
+  my $ano = $pedido // $completo // $anos->[0];
+  my %v = defined $ano ? map { ($_->{codigo_ibge} => $_) } @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@cods, $ano) } : ();
+    WITH ult AS (
+      SELECT DISTINCT ON (codigo_ibge, programa, data_inicio, data_fim) codigo_ibge, programa, valor_transferido
+        FROM clean.transferencia_educ
+       WHERE codigo_ibge = ANY(?) AND extract(year FROM data_inicio) = ?
+       ORDER BY codigo_ibge, programa, data_inicio, data_fim, dt_snapshot DESC
+    )
+    SELECT codigo_ibge, sum(valor_transferido)::float8 AS total,
+           sum(valor_transferido) FILTER (WHERE programa = 'FUNDEB')::float8 AS complementacao
+      FROM ult GROUP BY 1
+    SQL
+  my %amz = map { ($_ => 1) } @{ $dbh->selectcol_arrayref('SELECT codigo_ibge FROM clean.amazonia_legal') // [] };
+  my ($edicao) = eval { $dbh->selectrow_array('SELECT max(edicao) FROM clean.amazonia_legal') };
+  my @linhas;
+  for my $r (@$redes) {
+    my $x = $v{ $r->{codigo_ibge} };
+    my $mat = $r->{matriculas};
+    push @linhas, {
+      codigo_ibge => $r->{codigo_ibge}, municipio => $r->{municipio}, porte => $r->{porte}, matriculas => $mat,
+      amazonia_legal => ($amz{ $r->{codigo_ibge} } ? \1 : \0),
+      repasse_total => ($x ? _num($x->{total}, 2) : undef),
+      repasse_por_aluno => ($x && $mat ? _num($x->{total} / $mat) : undef),
+      complementacao_fundeb_por_aluno => ($x && $mat ? _num(($x->{complementacao} // 0) / $mat) : undef),
+    };
+  }
+  my (%tot, %comp);
+  for my $l (grep { defined $_->{porte} && defined $_->{repasse_por_aluno} } @linhas) {
+    push @{ $tot{ $l->{porte} } }, $l->{repasse_por_aluno};
+    push @{ $comp{ $l->{porte} } }, $l->{complementacao_fundeb_por_aluno};
+  }
+  my %med = map { ($_ => { n => scalar @{ $tot{$_} }, repasse_por_aluno => _num(_mediana(@{ $tot{$_} })),
+                           complementacao_fundeb_por_aluno => _num(_mediana(@{ $comp{$_} })) }) } keys %tot;
+  for my $l (@linhas) {
+    my $m = defined $l->{porte} ? $med{ $l->{porte} } : undef;
+    $l->{repasse_vs_mediana_porte} = ($m && $m->{n} >= $REPASSE_MIN_REDES && $m->{repasse_por_aluno} && defined $l->{repasse_por_aluno})
+      ? _num(100 * ($l->{repasse_por_aluno} / $m->{repasse_por_aluno} - 1), 1) : undef;
+  }
+  my $dados = {
+    ano => (defined $ano ? 0 + $ano : undef), anos => [ map { 0 + $_ } @$anos ], ano_censo => (defined $censo ? 0 + $censo : undef),
+    redes => \@linhas, medianas_porte => \%med, min_redes_mediana => $REPASSE_MIN_REDES, amazonia_legal_edicao => (defined $edicao ? 0 + $edicao : undef),
+    fonte => 'CGU, Portal da Transparência: transferências da União ao município (função Educação); matrículas da rede municipal no Censo Escolar; Amazônia Legal: lista do IBGE',
+  };
+  $CACHE_REPASSE{$k} = [ time, $dados ];
+  return $dados;
+}
+
+sub _uf ($class, $dbh, $uf, $ano_pedido) {
+  my $k = join '|', $uf, $ano_pedido // '';
+  my $c = $CACHE_UF{$k};
+  return $c->[1] if $c && time - $c->[0] < 600;
+  my $cob = EduMaps::BaseAnalise->cobertura_siope($dbh, $uf);
+  my %anos;
+  for my $m (@$cob) { $anos{ $_->{ano} } = 1 for grep { $_->{escolas} > 0 || $_->{meses} } @{ $m->{anos} } }
+  my @anos = sort { $b <=> $a } map { 0 + $_ } keys %anos;
+  my $ano = $ano_pedido // EduMaps::BaseAnalise->siope_padrao_uf($cob) // $anos[0];
+
+  my ($censo, $redes) = $class->redes_municipais_uf($dbh, $uf);
   my %rede = map { ($_->{codigo_ibge} => $_) } @$redes;
 
   # #677 (QG-18 da P5): o INSE da rede, a média do INSE das escolas
@@ -554,6 +629,11 @@ sub comparar ($class, $dbh, %o) {
   my $uf = $o{uf};
   my $d = $class->_uf($dbh, $uf, $o{ano});
   my $no = sub ($x) { !defined $o{porte} || ($x->{porte} // '') eq $o{porte} };
+  # #723: o repasse federal por aluno de TODAS as redes da UF (no ano da
+  # folha, se houver dado) e a marca da Amazônia Legal também nas da folha
+  my $rep = $class->repasse_federal($dbh, $uf, $o{ano_repasse} // $d->{ano});
+  my %amz = map { ($_->{codigo_ibge} => $_->{amazonia_legal}) } @{ $rep->{redes} };
+  my %folha = map { ($_->{codigo_ibge} => $_->{folha_por_aluno}) } @{ $d->{linhas} };
   my @linhas = grep { $no->($_) } @{ $d->{linhas} };
   my @no_porte = grep { $no->($_) } @{ $d->{redes_mun} };
   my @sem = sort { $b->{matriculas} <=> $a->{matriculas} || $a->{municipio} cmp $b->{municipio} }
@@ -589,8 +669,9 @@ sub comparar ($class, $dbh, %o) {
     criterio_inse_parecido => { mediana => $d->{inse}{med}, min_redes => $GASTA_MIN_REDES },
     # #684 (QG-22 da P5): a persistência da entrega menor (as edições anteriores por etapa)
     criterio_persistencia => { edicoes => $d->{anteriores}, min_edicoes => $PERSIST_MIN_EDICOES, min_redes => $GASTA_MIN_REDES },
-    redes      => \@linhas,
+    redes      => [ map { +{ %$_, amazonia_legal => ($amz{ $_->{codigo_ibge} } // \0) } } @linhas ],
     sem_folha  => \@sem,
+    repasse    => { %$rep, redes => [ map { +{ %$_, folha_por_aluno => $folha{ $_->{codigo_ibge} } } } grep { $no->($_) } @{ $rep->{redes} } ] },
   };
 }
 

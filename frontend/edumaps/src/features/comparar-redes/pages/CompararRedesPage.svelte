@@ -11,6 +11,7 @@
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
+  import RepasseFederalRedes from "../components/RepasseFederalRedes.svelte";   // #723
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
@@ -30,6 +31,7 @@
   let busca = $state("");          // #651: filtra a tabela pelo nome
   let destaque = $state(null);     // #651: a rede destacada (código IBGE), no endereço
   let soMarcadas = $state(false);  // #654: só as que gastam mais e entregam menos
+  let anoRepasse = $state(null);   // #723: o ano do repasse federal (padrão: o da folha)
 
   const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido, etapa)
     .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim())))
@@ -83,7 +85,7 @@
     loading = true;
     error = null;
     try {
-      dados = await getCompararRedes({ uf, ano, porte: porte || null });
+      dados = await getCompararRedes({ uf, ano, porte: porte || null, ...(anoRepasse ? { anoRepasse } : {}) });
       ano = dados.ano;
       atualizaEndereco();
       // #651: a rede destacada à vista
@@ -121,13 +123,14 @@
     <h1 class="text-2xl font-bold text-gray-900">Comparar as redes municipais</h1>
     <p class="text-sm text-gray-600 mt-1">
       Quanto cada rede municipal da UF gasta com a folha por aluno, quanto do Fundeb vai para a folha e qual o IDEB da rede,
-      lado a lado. A folha é a declarada pelo município ao SIOPE; só entram as redes com folha carregada no ano.
+      lado a lado. A folha é a declarada pelo município ao SIOPE; só entram as redes com folha carregada no ano. Mais abaixo, o repasse
+      federal por aluno de todas as redes da UF, com a marca da Amazônia Legal.
     </p>
   </header>
 
   <div class="flex flex-wrap items-end gap-3" data-testid="filtros">
     <label class="text-sm text-gray-600 flex flex-col gap-1">UF
-      <select bind:value={uf} onchange={() => { ano = null; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
+      <select bind:value={uf} onchange={() => { ano = null; anoRepasse = null; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
         <option value="">Escolha a UF</option>
         {#each UFS as u (u)}<option value={u}>{u}</option>{/each}
       </select>
@@ -165,7 +168,7 @@
   {:else if dados}
     {#if cob}
       <p class="text-sm text-gray-800" data-testid="cobertura">
-        {cob.com_folha} de {cob.redes_municipais} redes municipais{porte ? ` (${rotuloPorte(porte)})` : ""} de {dados.uf} têm a folha de {dados.ano} na base
+        {cob.com_folha} de {cob.redes_municipais} redes municipais{porte ? ` (${rotuloPorte(porte)})` : ""} de {dados.uf} têm a folha {dados.ano ? `de ${dados.ano}` : "de algum ano"} na base
         ({int(cob.matriculas_com_folha)} de {int(cob.matriculas)} matrículas municipais).
         {#if cob.com_folha < cob.redes_municipais}As demais não estão na base: não foram carregadas ou não têm a planilha no SIOPE.{/if}
       </p>
@@ -384,6 +387,7 @@
               <tr class={`border-t border-gray-100 align-top ${r.codigo_ibge === destaque ? "bg-amber-50 font-medium" : ""}`} data-testid="linha-rede" data-ibge={r.codigo_ibge}>
                 <td class="py-1.5">
                   <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${r.codigo_ibge}&ano=${dados.ano}`}>{r.municipio}</a>
+                  {#if r.amazonia_legal}<span class="ml-1" title="Na Amazônia Legal (lista do IBGE)" aria-label="Amazônia Legal">🌳</span>{/if}
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
                 </td>
                 <td class="text-right">{int(r.matriculas)}</td>
@@ -437,6 +441,10 @@
       </section>
     {:else}
       <p class="text-sm text-gray-600" data-testid="sem-redes">Nenhuma rede municipal{porte ? " desse porte" : ""} de {dados.uf} tem folha de {dados.ano ?? "algum ano"} na base.</p>
+    {/if}
+
+    {#if dados.repasse}
+      <RepasseFederalRedes repasse={dados.repasse} uf={dados.uf} onAno={(a) => { anoRepasse = a; carregar(); }} />
     {/if}
 
     {#if (dados.sem_folha ?? []).length}

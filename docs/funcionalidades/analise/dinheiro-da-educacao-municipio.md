@@ -24,6 +24,9 @@ ao controle social e a quem quer conferir o município sem montar planilha.
 
 - Sistema pode **mostrar os repasses federais da educação ao município** por
   programa e ano (Fundeb, PNAE, PNATE, PDDE…), com a carga mais recente.
+- Sistema pode **mostrar o repasse federal por aluno** da rede municipal
+  (e a complementação do Fundeb) contra a mediana das redes do mesmo porte na
+  UF, e **marcar o município da Amazônia Legal** (lista do IBGE).
 - Sistema pode **mostrar o PDDE das escolas do município por rede**
   (municipal, estadual e outras): o total pago às unidades executoras, quanto
   chegou às escolas de cada rede, o que ficou em unidades executoras sem

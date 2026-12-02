@@ -84,6 +84,13 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   do 1º quartil, na etapa escolhida), num quadro com o critério, no gráfico
   e num filtro da tabela, com o IDEB de cada rede contra a mediana do porte;
   e **baixar a tabela** como está na tela (CSV, com os avisos e as fontes).
+- Sistema pode **comparar o repasse federal por aluno de todas as redes
+  municipais da UF** (com ou sem folha): o total que a União repassou na
+  função Educação e, dentro dele, a complementação da União ao Fundeb, contra
+  a mediana das redes do mesmo porte, com a folha por aluno ao lado quando
+  houver (#723).
+- Sistema pode **marcar os municípios da Amazônia Legal** pela lista oficial
+  do IBGE e filtrar as redes de dentro ou de fora dela.
 - A UF, o ano, o porte, a etapa e a rede destacada ficam no endereço: o link compartilhado abre
   o mesmo recorte. Há atalhos no ranking de redes, no perfil da rede e na
   comparação de redes do município.

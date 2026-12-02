@@ -34,7 +34,10 @@ sub limpar {
     $dbh->do('DELETE FROM clean.inse WHERE id_escola = ?', {}, $INEP{$k});
     $dbh->do('DELETE FROM clean.siconfi_receita WHERE codigo_ibge = ?', {}, $MUN{$k});
     $dbh->do('DELETE FROM clean.populacao_municipal WHERE codigo_ibge = ?', {}, $MUN{$k});
+    $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, $MUN{$k});   # #723
     $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $MUN{$k});
+    $dbh->do('DELETE FROM clean.amazonia_legal WHERE codigo_ibge = ?', {}, $MUN{$k})
+      if $dbh->selectrow_array("SELECT to_regclass('clean.amazonia_legal')");
   }
 }
 limpar();
@@ -281,6 +284,49 @@ subtest '#684: a entrega menor nas edições anteriores do IDEB' => sub {
   ok !defined $r{ $MUN{B} }{entrega_persistente}{anos_iniciais}, 'B: porte com menos de 5 redes, sem a leitura';
   is $r{ $MUN{B} }{ideb_anteriores}{anos_iniciais}[0]{ideb}, undef, 'B: sem nota nas edições anteriores';
   ok !defined $r{ $MUN{G} }{entrega_persistente}{anos_finais}, 'G: sem edições dos anos finais, sem a leitura';
+};
+
+# #723: o repasse federal por aluno de TODAS as redes da UF (com e sem folha)
+# e a marca da Amazônia Legal. Ano 2096: nenhum outro teste usa, e o cache é
+# por UF e ano.
+subtest '#723: o repasse federal por aluno e a Amazônia Legal' => sub {
+  plan skip_all => 'clean.amazonia_legal ausente' unless $dbh->selectrow_array("SELECT to_regclass('clean.amazonia_legal')");
+  my $te = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
+                           VALUES (?, 'x', ?, ?, ?, ?, ?)});
+  # A (50 alunos): 1.000 de PNAE e 500 de complementação do Fundeb; um snapshot antigo não conta
+  $te->execute($MUN{A}, 'PNAE',   900, '2096-01-01', '2096-01-31', '2096-06-01');
+  $te->execute($MUN{A}, 'PNAE',  1000, '2096-01-01', '2096-01-31', '2096-12-01');
+  $te->execute($MUN{A}, 'FUNDEB', 500, '2096-02-01', '2096-02-28', '2096-12-01');
+  # C (sem folha, 50 alunos): 250 de PNAE
+  $te->execute($MUN{C}, 'PNAE',   250, '2096-03-01', '2096-03-31', '2096-12-01');
+  # D e E (porte de A, 20 alunos): 600 de PNAE → 30 por aluno; três redes no porte
+  $te->execute($MUN{$_}, 'PNAE',  600, '2096-03-01', '2096-03-31', '2096-12-01') for qw(D E);
+  $dbh->do(q{INSERT INTO clean.amazonia_legal (codigo_ibge, sigla_uf, edicao) VALUES (?, 'AC', 2024), (?, 'AC', 2024)}, {}, $MUN{A}, $MUN{C});
+
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&ano_repasse=2096")->status_is(200)->tx->res->json;
+  my $rep = $j->{repasse};
+  is $rep->{ano}, 2096, 'o ano do repasse';
+  my %r = map { ($_->{codigo_ibge} => $_) } grep { exists $MUN{ substr($_->{municipio}, -1) } } @{ $rep->{redes} };
+  is scalar(keys %r), 7, 'todas as redes de teste, com e sem folha';
+  is $r{ $MUN{A} }{repasse_total}, 1500, 'A: o snapshot mais recente (1.000 + 500)';
+  is $r{ $MUN{A} }{repasse_por_aluno}, 30, 'A: 1.500 / 50 alunos';
+  is $r{ $MUN{A} }{complementacao_fundeb_por_aluno}, 10, 'A: a complementação, 500 / 50';
+  ok defined $r{ $MUN{A} }{folha_por_aluno}, 'A: a folha por aluno ao lado';
+  is $r{ $MUN{C} }{repasse_por_aluno}, 5, 'C: sem folha, mas com repasse';
+  is $r{ $MUN{C} }{folha_por_aluno}, undef, 'C: a folha nula, não zero';
+  is $r{ $MUN{C} }{complementacao_fundeb_por_aluno}, 0, 'C: com repasse e sem complementação: 0';
+  is $r{ $MUN{B} }{repasse_por_aluno}, undef, 'B: sem repasse no ano: nulo';
+  ok ${ $r{ $MUN{A} }{amazonia_legal} }, 'A na Amazônia Legal';
+  ok !${ $r{ $MUN{B} }{amazonia_legal} }, 'B fora';
+  is $r{ $MUN{A} }{repasse_vs_mediana_porte}, 0, 'A na mediana do porte (A, D e E com 30 por aluno)';
+  is $r{ $MUN{C} }{repasse_vs_mediana_porte}, undef, 'C: sozinha no porte, sem comparação consigo mesma';
+  my ($porte_a) = map { $_->{porte} } grep { $_->{codigo_ibge} eq $MUN{A} } @{ $rep->{redes} };
+  is $rep->{medianas_porte}{$porte_a}{n}, 3, 'a mediana do porte com as três redes com repasse';
+  is $rep->{min_redes_mediana}, 3, 'o mínimo de redes para comparar';
+  my %f = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
+  ok ${ $f{ $MUN{A} }{amazonia_legal} }, 'a marca também na tabela da folha';
+  is $rep->{amazonia_legal_edicao}, 2024, 'a edição da lista do IBGE';
+  $t->get_ok("/api/redes/comparar?uf=$UF&ano_repasse=96")->status_is(400)->json_is('/erro', 'ano_invalido');
 };
 
 done_testing;

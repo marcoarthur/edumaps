@@ -95,6 +95,11 @@
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">O dinheiro da educação em {titulo}</h1>
+        {#if d.amazonia_legal?.dentro}
+          <!-- #723: a marca da Amazônia Legal (lista do IBGE) -->
+          <p class="mt-1"><span class="inline-flex items-center gap-1 text-xs font-medium rounded-full border border-emerald-300 bg-emerald-50 text-emerald-900 px-2 py-0.5"
+            title="Município da Amazônia Legal pela lista oficial do IBGE">🌳 Amazônia Legal{d.amazonia_legal.edicao ? ` (IBGE ${d.amazonia_legal.edicao})` : ""}</span></p>
+        {/if}
         <p class="text-sm text-gray-600 mt-1">
           Os repasses federais, o PDDE das escolas, a execução do orçamento da educação, os mínimos legais e a folha da rede
           municipal — só com dados públicos, com a fonte e a data de cada número.
@@ -131,7 +136,18 @@
           </table>
         </div>
       {/if}
-      <p class="text-xs text-gray-500">Fonte: {d.repasses.fonte.nome}. Carga de {dataBr(d.repasses.fonte.data_carga)}.</p>
+      {#if d.repasse_por_aluno}
+        {@const p = d.repasse_por_aluno}
+        <!-- #723: o repasse por aluno contra a mediana das redes do mesmo porte na UF -->
+        <p class="text-sm text-gray-800" data-testid="repasse-por-aluno">
+          Em {p.ano}, a União repassou <strong>{fmtMoeda(p.repasse_por_aluno)}</strong> por aluno da rede municipal
+          ({fmtMoeda(p.complementacao_fundeb_por_aluno)} de complementação do Fundeb){#if p.mediana_porte != null};
+            a mediana das {p.redes_porte} redes do mesmo porte em {d.municipio.uf} é {fmtMoeda(p.mediana_porte)}
+            ({p.vs_mediana_porte > 0 ? "+" : ""}{pctBr(p.vs_mediana_porte)}){/if}.
+          <a class="text-blue-700 hover:underline print:hidden" href={`/municipio/comparar-redes?uf=${d.municipio.uf}`}>Comparar com as redes de {d.municipio.uf} →</a>
+        </p>
+      {/if}
+      <p class="text-xs text-gray-500">Fonte: {d.repasses.fonte.nome}. Carga de {dataBr(d.repasses.fonte.data_carga)}.{#if d.repasse_por_aluno} Por aluno: matrículas da rede municipal no Censo {d.repasse_por_aluno.ano_censo}.{/if}</p>
     </section>
 
     <!-- 2. PDDE -->

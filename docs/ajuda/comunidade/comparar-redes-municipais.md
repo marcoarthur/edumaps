@@ -188,9 +188,35 @@ redes parecidas.
   uma nota: a rede continua na comparação, porque a parte baixa pode ser
   justamente o que se procura.
 
+### O repasse federal por aluno e a Amazônia Legal
+
+Abaixo do quadro da folha, a seção **O repasse federal por aluno** lista
+**todas** as redes municipais da UF, com ou sem a folha na base:
+
+- **Repasse federal por aluno:** o que a União transferiu ao município no ano
+  na função Educação (PNAE, PNATE, PDDE, a complementação da União ao Fundeb
+  e os demais programas, pelo Portal da Transparência), dividido pelas
+  matrículas da rede municipal no Censo. Não inclui a parte do Fundeb formada
+  pelos impostos do estado e dos municípios, nem o salário-educação.
+- **vs. mediana do porte:** acima (+) ou abaixo (−) da mediana das redes do
+  mesmo porte na UF, só quando o porte tem 3 redes ou mais com repasse (com
+  menos, a rede se compararia quase consigo mesma).
+- **Complementação do Fundeb por aluno:** o dinheiro da União que completa o
+  Fundeb das redes com menos recursos (VAAF, VAAT e VAAR). É o que mais muda
+  entre as regiões.
+- **Folha por aluno:** a mesma do quadro de cima; "—" onde a rede não tem a
+  folha do SIOPE na base.
+- **🌳 Amazônia Legal:** a marca vem da lista oficial do IBGE (edição 2024).
+  Aparece também na tabela da folha. O filtro **Amazônia Legal** mostra só as
+  redes de dentro ou só as de fora; no Maranhão, por exemplo, há das duas.
+
+**Ano do repasse** escolhe o ano (o padrão é o da folha, ou o último ano
+completo); **Baixar CSV** leva esta tabela. O nome de cada rede abre a página
+pública do dinheiro da educação no município.
+
 ## Limitações conhecidas
 
-- Só entram as redes com a folha do SIOPE carregada no ano; as demais não
+- O quadro da folha só tem as redes com a folha do SIOPE carregada no ano; as demais não
   foram carregadas ou não têm a planilha no SIOPE (um município novo, por
   exemplo). A primeira consulta de uma UF inteira pode levar alguns segundos.
 - Associação não é causa: o porte, a educação infantil e o nível

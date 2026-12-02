@@ -141,6 +141,30 @@ sub resumo_folha ($class, $r) {
   };
 }
 
+# #723: a marca da Amazônia Legal (lista do IBGE) e o repasse federal por
+# aluno do município contra a mediana das redes do mesmo porte na UF (o
+# mesmo cálculo da comparação de redes).
+sub amazonia_legal ($class, $dbh, $ibge) {
+  my ($e) = eval { $dbh->selectrow_array('SELECT edicao FROM clean.amazonia_legal WHERE codigo_ibge = ?', undef, "$ibge") };
+  return { dentro => ($e ? \1 : \0), edicao => $e,
+           fonte => 'IBGE: Municípios da Amazônia Legal' };
+}
+
+sub repasse_por_aluno ($class, $dbh, $ibge, $uf) {
+  require EduMaps::Model::Redes;
+  my $rep = eval { EduMaps::Model::Redes->repasse_federal($dbh, $uf) } or return undef;
+  my ($l) = grep { $_->{codigo_ibge} eq "$ibge" } @{ $rep->{redes} } or return undef;
+  return undef unless defined $l->{repasse_por_aluno};
+  my $m = defined $l->{porte} ? $rep->{medianas_porte}{ $l->{porte} } : undef;
+  $m = undef if $m && $m->{n} < $EduMaps::Model::Redes::REPASSE_MIN_REDES;   # com 1 ou 2 redes, sem comparação
+  return {
+    ano => $rep->{ano}, ano_censo => $rep->{ano_censo}, porte => $l->{porte}, matriculas => $l->{matriculas},
+    repasse_por_aluno => $l->{repasse_por_aluno}, complementacao_fundeb_por_aluno => $l->{complementacao_fundeb_por_aluno},
+    mediana_porte => ($m ? $m->{repasse_por_aluno} : undef), redes_porte => ($m ? $m->{n} : undef),
+    vs_mediana_porte => $l->{repasse_vs_mediana_porte},
+  };
+}
+
 sub csv ($class, $d) {
   my $csv = Text::CSV->new({ binary => 1, sep_char => ';', eol => "\r\n" });
   my $br = sub ($v) { return '' unless defined $v; (my $s = sprintf('%.2f', $v)) =~ tr/./,/; $s };
@@ -148,6 +172,13 @@ sub csv ($class, $d) {
   my $linha = sub (@c) { $csv->combine(@c); $out .= $csv->string };
   $linha->('Seção', 'Ano', 'Item', 'Indicador', 'Valor', 'Fonte', 'Data da carga');
   my $rf = $d->{repasses}{fonte};
+  if (my $p = $d->{repasse_por_aluno}) {
+    $linha->('Repasse federal por aluno', $p->{ano}, 'rede municipal', 'repasse federal por aluno (R$)', $br->($p->{repasse_por_aluno}), $rf->{nome}, $rf->{data_carga} // '');
+    $linha->('Repasse federal por aluno', $p->{ano}, 'rede municipal', 'complementação da União ao Fundeb por aluno (R$)', $br->($p->{complementacao_fundeb_por_aluno}), $rf->{nome}, $rf->{data_carga} // '');
+    $linha->('Repasse federal por aluno', $p->{ano}, "mediana das redes do porte na UF ($p->{redes_porte})", 'repasse federal por aluno (R$)', $br->($p->{mediana_porte}), $rf->{nome}, $rf->{data_carga} // '')
+      if defined $p->{mediana_porte};
+  }
+  $linha->('Amazônia Legal', $d->{amazonia_legal}{edicao} // '', '', 'município na Amazônia Legal', (${ $d->{amazonia_legal}{dentro} } ? 'sim' : 'não'), $d->{amazonia_legal}{fonte}, '');
   $linha->('Repasses federais', $_->{ano}, $_->{programa}, 'valor transferido (R$)', $br->($_->{valor}), $rf->{nome}, $rf->{data_carga} // '')
     for @{ $d->{repasses}{linhas} };
   my $pf = $d->{pdde}{fonte};

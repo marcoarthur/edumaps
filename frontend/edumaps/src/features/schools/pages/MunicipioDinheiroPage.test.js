@@ -15,6 +15,8 @@ const linha = (subfuncao, nome, dot, emp, liq, pago, alerta = null) => ({
 
 const COMPLETO = {
   municipio: { codigo_ibge: "3554102", nome: "Taubaté", uf: "SP" },
+  amazonia_legal: { dentro: true, edicao: 2024 },
+  repasse_por_aluno: { ano: 2025, ano_censo: 2025, repasse_por_aluno: 450, complementacao_fundeb_por_aluno: 120, mediana_porte: 500, redes_porte: 30, vs_mediana_porte: -10 },
   aviso: 'Só dados públicos e agregados. "—" ou "sem dado" é ausência de dado, nunca zero.',
   repasses: { linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }],
     fonte: { nome: "CGU, Portal da Transparência", data_carga: "2026-12-02" } },
@@ -70,6 +72,10 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(screen.getByText(/84,2%/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /folha da rede em detalhe/ })).toHaveAttribute("href", "/municipio/financeiro?codigo_ibge=3554102");
     expect(screen.queryByText(/plano de gestão/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Amazônia Legal \(IBGE 2024\)/)).toBeInTheDocument();
+    const rp = screen.getByTestId("repasse-por-aluno");
+    expect(rp).toHaveTextContent(/R\$\s*450,00/);
+    expect(rp).toHaveTextContent(/mediana das 30 redes do mesmo porte em SP/);
   });
 
   it("o município sem dado abre com a mesma estrutura e diz o que falta", async () => {
@@ -84,6 +90,8 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(screen.getByText(/Sem a folha da rede municipal carregada/)).toBeInTheDocument();
     expect(screen.getByText(/não estão carregados no EduMaps para este município/)).toBeInTheDocument();
     expect(screen.queryByText(/R\$\s*0,00/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Amazônia Legal/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("repasse-por-aluno")).not.toBeInTheDocument();
   });
 
   it("o exercício vai ao endereço e o CSV usa o mesmo", async () => {
