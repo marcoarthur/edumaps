@@ -156,6 +156,51 @@ sub finance ($self) {
   $self->render(json => $r);
 }
 
+# #722 (épico #712): o dinheiro da educação no município — página pública,
+# só dado público e agregado. ?ano_execucao=AAAA escolhe o exercício da
+# execução orçamentária (senão, o último fechado).
+sub _dinheiro ($self) {
+  require EduMaps::Model::DinheiroMunicipio;
+  my $M = 'EduMaps::Model::DinheiroMunicipio';
+  my $ibge = $self->param('codigo_ibge');
+  my $dbh = $self->app->schema->storage->dbh;
+  my $mun = $M->municipio($dbh, $ibge);
+  unless ($mun) {
+    $self->render(json => { error => 'Município não encontrado' }, status => 404);
+    return;
+  }
+  my $ano = $self->param('ano_execucao');
+  $ano = undef unless defined $ano && $ano =~ /^\d{4}$/;
+  my $limite = eval { $self->instantiate_model(model => 'AppConfig')->execucao_limite_pago }
+    // $EduMaps::Model::ExecucaoEducacao::LIMITE_PAGO;
+  my $folha = eval {
+    my $school = $self->instantiate_model(model => 'School');
+    @{ $school->rede_anos($ibge) } ? $M->resumo_folha($school->financial_summary({ codigo_ibge => $ibge })) : undef;
+  };
+  $self->app->log->warn("dinheiro do município $ibge: folha: $@") if $@;
+  return {
+    municipio => $mun,
+    repasses  => $M->repasses($dbh, $ibge),
+    pdde      => $M->pdde($dbh, $ibge),
+    execucao  => $M->execucao($dbh, $ibge, $ano, $limite),
+    minimos   => $M->minimos($folha ? $folha->{fundeb} : undef),
+    folha     => $folha,
+    aviso     => 'Só dados públicos e agregados. "—" ou "sem dado" é ausência de dado, nunca zero.',
+  }, $M;
+}
+
+sub dinheiro ($self) {
+  my ($d) = $self->_dinheiro or return;
+  $self->render(json => $d);
+}
+
+sub dinheiro_csv ($self) {
+  my ($d, $M) = $self->_dinheiro or return;
+  require Encode;
+  $self->res->headers->content_disposition(sprintf 'attachment; filename="dinheiro-da-educacao-%s.csv"', $d->{municipio}{codigo_ibge});
+  $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . $M->csv($d)), format => 'csv');
+}
+
 sub finance_anos ($self) {
   my $model = $self->instantiate_model(model => 'School');
   $self->render(json => { codigo_ibge => $self->param('codigo_ibge'), anos => $model->rede_anos($self->param('codigo_ibge')) });
