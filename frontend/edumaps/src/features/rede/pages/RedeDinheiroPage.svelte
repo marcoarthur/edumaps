@@ -140,6 +140,9 @@
             </div>
           {/if}
           <p class="text-xs text-gray-500">{t.nota}</p>
+          {#if t.tp_dependencia === 3}
+            <p class="text-xs"><a class="text-blue-700 hover:underline" href={`/municipio/dinheiro?codigo_ibge=${t.co_municipio}`}>A página pública do dinheiro da educação no município →</a></p>
+          {/if}
         </div>
       {/each}
     </section>

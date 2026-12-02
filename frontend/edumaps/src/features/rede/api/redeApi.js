@@ -3,6 +3,7 @@
 // Espelha EduMaps::Plugin::API::Rede (#394). Convite: anônimo. Demais: sessão
 // com papel `rede`; as escolas vêm dos vínculos ativos da conta.
 import { apiClient } from "@/shared/api/client.js";
+import { salvarDownload } from "@/shared/api/salvarDownload.js";   // os CSV salvam o arquivo
 
 const BASE = "/api/rede";
 
@@ -76,7 +77,7 @@ export function getRedeDinheiro(filtros = {}) {
 
 /** #719: o CSV da lista de escolas, com os mesmos filtros. */
 export function baixarRedeDinheiroCsv(filtros = {}) {
-  return apiClient.download(`${BASE}/dinheiro.csv`, filtros);
+  return apiClient.download(`${BASE}/dinheiro.csv`, filtros).then(salvarDownload);
 }
 
 /** #720: a execução orçamentária da educação por subfunção, de cada ente da rede. */
@@ -86,5 +87,5 @@ export function getRedeExecucao(ano) {
 
 /** #720: o CSV da execução, do exercício mostrado. */
 export function baixarRedeExecucaoCsv(ano) {
-  return apiClient.download(`${BASE}/dinheiro/execucao.csv`, ano ? { ano_execucao: ano } : {});
+  return apiClient.download(`${BASE}/dinheiro/execucao.csv`, ano ? { ano_execucao: ano } : {}).then(salvarDownload);
 }

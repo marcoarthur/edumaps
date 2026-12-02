@@ -5,6 +5,7 @@
 // tudo passa por aqui, o que torna trivial mockar em testes e trocar
 // de endpoint sem tocar em componentes.
 import { apiClient } from "@/shared/api/client.js";
+import { salvarDownload } from "@/shared/api/salvarDownload.js";   // os CSV salvam o arquivo
 
 const BASE = "/api/school";
 
@@ -159,4 +160,14 @@ export function getMercadoEscolas(bbox, camada) {
 /** #645 (QV-03 da P6): as crianças do município longe de uma escola com a etapa da camada. */
 export function getMercadoLonge(codigoIbge, camada) {
   return apiClient.get(`/api/mercado/longe/${codigoIbge}`, { camada });
+}
+
+/** #722: o dinheiro da educação no município (página pública, só dado público). */
+export function getCityDinheiro(codigoIbge, anoExecucao = null) {
+  return apiClient.get(`/api/city/${codigoIbge}/dinheiro`, anoExecucao ? { ano_execucao: anoExecucao } : {});
+}
+
+/** #722: o CSV da página, com o mesmo exercício da execução. */
+export function baixarCityDinheiroCsv(codigoIbge, anoExecucao = null) {
+  return apiClient.download(`/api/city/${codigoIbge}/dinheiro.csv`, anoExecucao ? { ano_execucao: anoExecucao } : {}).then(salvarDownload);
 }
