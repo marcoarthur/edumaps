@@ -174,20 +174,24 @@ sub dinheiro($self) {
   delete $out->{_todas};
   $out->{totais}      = $M->totais($dbh, $vinculos, $escolas);
   $out->{nao_ligadas} = $M->nao_ligadas($dbh, $vinculos);
-  $out->{n_alertas_execucao} = EduMaps::Model::ExecucaoEducacao->n_alertas($self->_execucao($dbh, $vinculos));
+  my $exec = $self->_execucao($dbh, $vinculos);
+  $out->{n_alertas_execucao} = EduMaps::Model::ExecucaoEducacao->n_alertas($exec);
+  $out->{n_alertas_minimos}  = EduMaps::Model::MinimosEducacao->n_alertas($exec);   # #721
   $self->render(json => $out);
 }
 
 sub dinheiro_execucao($self) {
   my $vinculos = $self->instantiate_model(model => 'Pesquisa')->rede_vinculos_ativos($self->stash('gestor')->{id});
   my $exec = $self->_execucao($self->app->schema->storage->dbh, $vinculos);
-  $self->render(json => { execucao => $exec, n_alertas => EduMaps::Model::ExecucaoEducacao->n_alertas($exec) });
+  $self->render(json => { execucao => $exec, n_alertas => EduMaps::Model::ExecucaoEducacao->n_alertas($exec),
+    n_alertas_minimos => EduMaps::Model::MinimosEducacao->n_alertas($exec) });
 }
 
 # #720: a execução orçamentária da educação de cada ente da rede.
 # ?ano_execucao=AAAA escolhe o exercício (senão, o último fechado).
 sub _execucao($self, $dbh, $vinculos) {
   require EduMaps::Model::ExecucaoEducacao;
+  require EduMaps::Model::MinimosEducacao;
   my $ano = $self->param('ano_execucao');
   $ano = undef unless defined $ano && $ano =~ /^\d{4}$/;
   my $limite = eval { $self->instantiate_model(model => 'AppConfig')->execucao_limite_pago }

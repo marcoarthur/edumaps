@@ -26,6 +26,8 @@ my $REDE = "execucao.rede.$P\@edumaps.test";
 
 my $limpar = sub {
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente IN (?, ?) AND exercicio IN (2093, 2094)', {}, "$MUN", $UF);
+  $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente IN (?, ?) AND exercicio IN (2093, 2094)', {}, "$MUN", $UF)
+    if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = 2025', {}, $INEP);
   $dbh->do('DELETE FROM clean.gestores WHERE email = ?', {}, $REDE);
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, "$MUN");
@@ -51,6 +53,15 @@ $ins->execute("$MUN", 'M', 2094, 4, 0,   'Educação',                    1100, 
 $ins->execute("$MUN", 'M', 2094, 4, 366, 'Educação de Jovens e Adultos', 100,  100,   0,   0, undef);
 # o estado, 2093 fechado SEM o DCA
 $ins->execute($UF, 'E', 2093, 6, 0, 'Educação', 5000, 5000, 1000, 900, undef);
+
+# #721: os mínimos do município em 2093 (MDE abaixo de 25%; sem VAAT) e em 2094 (até o 4º bimestre)
+my $mi = $dbh->prepare(q{INSERT INTO clean.siconfi_minimos_educacao
+  (ente, esfera, exercicio, bimestre, indicador, pct_aplicado, valor_apurado, minimo_declarado, dt_snapshot)
+  VALUES (?, 'M', ?, ?, ?, ?, ?, ?, '2026-12-02')});
+$mi->execute("$MUN", 2093, 6, 'mde', 24.1, 1000, 0.15);
+$mi->execute("$MUN", 2093, 6, 'fundeb_70', 80.73, 900, 70);
+$mi->execute("$MUN", 2093, 6, $_, undef, undef, undef) for qw(vaat_infantil vaat_capital);
+$mi->execute("$MUN", 2094, 4, 'mde', 10, 100, 25);
 
 my $pm = $t->app->model('Pesquisa');
 my $c = $pm->rede_conta_criar(undef, { nome => 'Rede Execução', email => $REDE, cargo => 'Técnica' });
@@ -115,6 +126,27 @@ subtest 'o limite muda o alerta' => sub {
   my $x = EduMaps::Model::ExecucaoEducacao->por_ente($dbh, "$MUN", 2093, 60);
   is([ map { $_->{tipo} } @{ $x->{alertas} } ], ['nula'], 'com 60%, a infantil (66,7%) sai');
   is(EduMaps::Model::ExecucaoEducacao->por_ente($dbh, "$MUN", 2001), undef, 'sem dado: undef');
+};
+
+subtest '#721: os mínimos do mesmo exercício' => sub {
+  my $m = $E{"$MUN"}{minimos};
+  is($m->{exercicio}, 2093, 'o mesmo exercício da execução');
+  is($m->{metodo}, 'minimos-v1', 'método');
+  like($m->{aviso}, qr/Não é a verificação legal/, 'o aviso');
+  my %i = map { $_->{indicador} => $_ } @{ $m->{indicadores} };
+  is($i{mde}{minimo_legal}, 25, 'o mínimo legal, não o declarado (0,15)');
+  is($i{mde}{alerta}, 'abaixo', 'MDE abaixo de 25%');
+  is($i{fundeb_70}{alerta}, undef, 'Fundeb acima de 70%');
+  ok(!$i{vaat_infantil}{declarado}, 'VAAT não declarado');
+  is($i{vaat_infantil}{pct_aplicado}, undef, 'nulo, nunca zero');
+  is([ map { $_->{texto} } @{ $m->{alertas} } ], ['declarou 24,1% das receitas de impostos, abaixo do mínimo legal de 25%'], 'o alerta');
+  is($r->{n_alertas_minimos}, 1, 'contado');
+  is($E{$UF}{minimos}, undef, 'o estado sem mínimos carregados: nulo');
+  my $r2 = $t->get_ok('/api/rede/dinheiro/execucao?ano_execucao=2094', $H)->status_is(200)->tx->res->json;
+  my ($m2) = map { $_->{minimos} } grep { $_->{ente} eq "$MUN" } @{ $r2->{execucao} };
+  is($m2->{bimestre}, 4, 'o ano em curso até o 4º bimestre');
+  is($m2->{alertas}, [], 'sem alerta no ano em curso (MDE 10%)');
+  is($t->get_ok('/api/rede/dinheiro', $H)->tx->res->json->{n_alertas_minimos}, 1, 'o cartão conta');
 };
 
 subtest 'o CSV' => sub {

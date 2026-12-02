@@ -120,9 +120,20 @@ sub da_rede ($class, $dbh, $vinculos, $ano = undef, $limite = $LIMITE_PAGO) {
     my $a = $pedido ? $ano : $class->ano_padrao($anos);
     push @out, { %$e,
       anos => [ map { { exercicio => 0 + $_->{exercicio}, bimestre => 0 + $_->{bimestre} } } @$anos ],
-      execucao => (defined $a ? $class->por_ente($dbh, $e->{ente}, $a, $limite) : undef) };
+      execucao => (defined $a ? $class->por_ente($dbh, $e->{ente}, $a, $limite) : undef),
+      minimos => $class->minimos_do_ano($dbh, $e->{ente}, $a) };
   }
   return \@out;
+}
+
+# #721: os mínimos do mesmo exercício da execução, se carregados; senão o
+# padrão dos mínimos (o último fechado).
+sub minimos_do_ano ($class, $dbh, $ente, $ano) {
+  require EduMaps::Model::MinimosEducacao;
+  my $M = 'EduMaps::Model::MinimosEducacao';
+  my $anos = $M->anos($dbh, $ente);
+  my ($tem) = defined $ano ? grep { $_->{exercicio} == $ano } @$anos : ();
+  return $M->por_ente($dbh, $ente, $tem ? $ano : undef);
 }
 
 sub n_alertas ($class, $da_rede) {

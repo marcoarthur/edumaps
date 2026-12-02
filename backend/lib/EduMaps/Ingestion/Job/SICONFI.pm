@@ -175,10 +175,12 @@ use constant {
   TAB_DESPESA => 'clean.siconfi_despesa',
   TAB_FUNDEB  => 'clean.siconfi_receita#fundeb',
   TAB_EXECUCAO => 'clean.siconfi_execucao_educacao',
+  TAB_MINIMOS  => 'clean.siconfi_minimos_educacao',
 };
 
 sub tabelas ($self, $args = {}) {
-  return (TAB_EXECUCAO) if $args->{execucao};
+  return (TAB_MINIMOS) if $args->{minimos};                  # #721
+  return (TAB_EXECUCAO, TAB_MINIMOS) if $args->{execucao};
   return $args->{dca} ? (TAB_DESPESA, TAB_FUNDEB) : (TAB_RECEITA);
 }
 
@@ -194,7 +196,7 @@ sub tabelas ($self, $args = {}) {
 # um "teste".
 # ---------------------------------------------------------------------
 sub run ($self, $args = {}) {
-  return $self->run_execucao($args) if $args->{execucao};
+  return $self->run_execucao($args) if $args->{execucao} || $args->{minimos};
   $self->{_carga} = {};
   $self->{_rreo_simplificado} = 0;
   $self->{_populacao} = {};
@@ -907,6 +909,7 @@ sub _throttle ($self) {
 # publicado (tenta o esperado pela data e o anterior).
 # =====================================================================
 use constant ANEXO_EXECUCAO => 'RREO-Anexo 02';
+use constant ANEXO_MINIMOS  => 'RREO-Anexo 14';   # #721
 
 my %SUBFUNCAO_EDU = (
   'Educação'                     => 0,
@@ -959,9 +962,10 @@ sub run_execucao ($self, $args) {
   for my $ano (@anos) {
     for my $ente (@entes) {
       $self->_throttle if $n++;
+      my %p = (ente => $ente, exercicio => $ano, nr_periodo => $args->{nr_periodo},
+        dt_snapshot => $args->{dt_snapshot}, strict_zero => ($malha ? 0 : 1));
       my $linhas = eval {
-        $self->ingest_ente_execucao(ente => $ente, exercicio => $ano, nr_periodo => $args->{nr_periodo},
-          dt_snapshot => $args->{dt_snapshot}, strict_zero => ($malha ? 0 : 1));
+        $args->{minimos} ? $self->ingest_ente_minimos(%p) : $self->ingest_ente_execucao(%p);
       };
       if (my $err = $@) {
         die $err unless $malha;
@@ -982,6 +986,12 @@ sub run_execucao ($self, $args) {
       $self->base_url . '/rreo', 'Domínio público (Tesouro Nacional)', $l->{linhas},
       sprintf('Ingestão #720. Execução da educação por subfunção; pago do DCA só no 6º bimestre. Exercício %s. %d linhas de %d ente(s) com dado, de %d alvo(s).',
         join(',', @anos), $l->{linhas}, $l->{municipios} // 0, scalar @entes));
+  }
+  if (my $l = $self->{_carga}{ TAB_MINIMOS() }) {
+    $self->upsert_metadata(TAB_MINIMOS, 'API Tesouro Nacional SICONFI: RREO Anexo 14 (demonstrativo simplificado)',
+      $self->base_url . '/rreo', 'Domínio público (Tesouro Nacional)', $l->{linhas},
+      sprintf('Ingestão #721. Mínimos legais da educação (MDE, Fundeb 70%%, VAAT) declarados no Anexo 14; pct nulo = não declarado. Exercício %s. %d linhas de %d ente(s).',
+        join(',', @anos), $l->{linhas}, $l->{municipios} // 0));
   }
   $self->log_info(($self->dry_run ? '[DRY-RUN] ' : '') . "SICONFI execucao: $total linhas");
   return $total;
@@ -1046,21 +1056,114 @@ sub ingest_ente_execucao ($self, %a) {
     my $dca = $self->_fetch_dca(id_ente => $ente, exercicio => $ex, strict_zero => 0, no_anexo => 'DCA-Anexo I-E');
     $self->_aplicar_pago($rows, $dca) if $dca;
   }
-  return $self->_load_execucao($rows);
+  my $n = $self->_load_execucao($rows);
+  # #721: os mínimos do mesmo bimestre e do mesmo demonstrativo (Anexo 14)
+  $self->_throttle;
+  my @m = $self->_paginas_rreo({
+    an_exercicio => $ex, nr_periodo => $bim, co_tipo_demonstrativo => ($simpl ? 'RREO Simplificado' : 'RREO'),
+    no_anexo => ANEXO_MINIMOS, id_ente => $ente, limit => LIMITE_PAGINA, offset => 0,
+  });
+  $n += $self->_load_minimos($self->_map_minimos($ente, $ex, $bim, \@m, $simpl, $dt)) if @m;
+  return $n;
 }
 
-sub _rreo_anexo02 ($self, $ente, $ex, $bim) {
+# Modo `minimos` (#721): só o Anexo 14, no último bimestre publicado — para
+# completar os entes já carregados sem refazer a execução.
+sub ingest_ente_minimos ($self, %a) {
+  my $ente = $a{ente} or die "ente e obrigatorio\n";
+  my $ex = $a{exercicio} or die "exercicio e obrigatorio\n";
+  my $dt = $a{dt_snapshot} // strftime('%Y-%m-%d', localtime);
+  my $i = 0;
+  for my $b ($self->_bimestres_execucao($ex, $a{nr_periodo})) {
+    $self->_throttle if $i++;
+    my ($items, $simpl) = $self->_rreo_anexo($ente, $ex, $b, ANEXO_MINIMOS);
+    return $self->_load_minimos($self->_map_minimos($ente, $ex, $b, $items, $simpl, $dt)) if $items;
+  }
+  my $msg = "SICONFI minimos: sem RREO Anexo 14 para $ente/$ex (RREO e RREO Simplificado)";
+  die "$msg\n" if $a{strict_zero};
+  $self->log->warn('[' . $self->job_name . "] $msg (pulado)");
+  return 0;
+}
+
+sub _rreo_anexo02 ($self, $ente, $ex, $bim) { return $self->_rreo_anexo($ente, $ex, $bim, ANEXO_EXECUCAO) }
+
+# Um anexo do RREO: o completo e, vazio, o Simplificado. (itens, simplificado)
+sub _rreo_anexo ($self, $ente, $ex, $bim, $anexo) {
   $self->exigir_allowlist($self->base_url . '/rreo');
   my @dem = DEMONSTRATIVOS_RREO;
   for my $i (0 .. $#dem) {
     $self->_throttle if $i > 0;
     my @items = $self->_paginas_rreo({
       an_exercicio => $ex, nr_periodo => $bim, co_tipo_demonstrativo => $dem[$i],
-      no_anexo => ANEXO_EXECUCAO, id_ente => $ente, limit => LIMITE_PAGINA, offset => 0,
+      no_anexo => $anexo, id_ente => $ente, limit => LIMITE_PAGINA, offset => 0,
     });
     return (\@items, $i > 0 ? 1 : 0) if @items;
   }
   return;
+}
+
+# ---------------------------------------------------------------------
+# #721: os mínimos legais da educação — RREO Anexo 14 (demonstrativo
+# simplificado). O Anexo 08 (MDE) não está na API (é gerado pelo SIOPE).
+# Os indicadores vêm pelo cod_conta (prefixo); de cada um, o '% Aplicado
+# Até o Bimestre', o 'Valor Apurado Até o Bimestre' e o '% Mínimo a
+# Aplicar no Exercício' (só registro: há ente que declara 0,15). Os quatro
+# indicadores sempre viram linha: pct nulo = consultado e não declarado.
+# ---------------------------------------------------------------------
+my @CONTA_MINIMOS = (
+  [ qr/^MinimoAnualDasReceitasDeImpostosNaManutencaoEDesenvolvimentoDoEnsino/ => 'mde' ],
+  [ qr/^MinimoAnualDoFUNDEBNaRemuneracao/                                    => 'fundeb_70' ],
+  [ qr/^ComplementacaoDaUniaoAoFUNDEBEducacaoInfantil/                       => 'vaat_infantil' ],
+  [ qr/^ComplementacaoDaUniaoAoFUNDEBEmDespesasDeCapital/                    => 'vaat_capital' ],
+);
+my %COLUNA_MINIMOS = (
+  '% Aplicado Até o Bimestre'        => 'pct_aplicado',
+  'Valor Apurado Até o Bimestre'     => 'valor_apurado',
+  '% Mínimo a Aplicar no Exercício'  => 'minimo_declarado',
+);
+
+sub _map_minimos ($self, $ente, $ex, $bim, $items, $simpl, $dt) {
+  my %by = map {
+    $_->[1] => { ente => $ente, esfera => (length $ente == 2 ? 'E' : 'M'), exercicio => $ex, bimestre => $bim,
+                 indicador => $_->[1], simplificado => $simpl, dt_snapshot => $dt }
+  } @CONTA_MINIMOS;
+  for my $it (@$items) {
+    next unless ($it->{anexo} // '') eq ANEXO_MINIMOS && defined $it->{valor};
+    my ($ind) = map { $_->[1] } grep { ($it->{cod_conta} // '') =~ $_->[0] } @CONTA_MINIMOS;
+    my $col = $COLUNA_MINIMOS{ $it->{coluna} // '' };
+    next unless $ind && $col;
+    $by{$ind}{$col} //= 0 + $it->{valor};
+  }
+  return [ map { $by{ $_->[1] } } @CONTA_MINIMOS ];
+}
+
+sub _load_minimos ($self, $rows) {
+  return 0 unless $rows && @$rows;
+  if ($self->dry_run) {
+    $self->log_info('[DRY-RUN] Carregaria ' . scalar(@$rows) . ' linhas em ' . TAB_MINIMOS);
+    return scalar @$rows;
+  }
+  my $dbh = $self->app->schema->storage->dbh;
+  my @cols = qw(ente esfera exercicio bimestre indicador pct_aplicado valor_apurado minimo_declarado simplificado dt_snapshot);
+  my $sql = sprintf('INSERT INTO clean.siconfi_minimos_educacao (%s) VALUES (%s)
+ON CONFLICT (ente, exercicio, bimestre, indicador) DO UPDATE SET %s',
+    join(', ', @cols), join(', ', ('?') x @cols),
+    join(', ', map { "$_ = EXCLUDED.$_" } grep { !/^(ente|exercicio|bimestre|indicador)$/ } @cols));
+  my $n = 0;
+  $dbh->begin_work;
+  eval {
+    my $sth = $dbh->prepare($sql);
+    for my $r (@$rows) {
+      $sth->execute(map { $_ eq 'simplificado' ? ($r->{$_} ? 1 : 0) : $r->{$_} } @cols);
+      $n++;
+    }
+    $dbh->commit;
+  };
+  if (my $err = $@) {
+    eval { $dbh->rollback };
+    die "SICONFI _load_minimos falhou: $err";
+  }
+  return $self->_contar(TAB_MINIMOS, $n);
 }
 
 sub _subfuncao_execucao ($conta) {

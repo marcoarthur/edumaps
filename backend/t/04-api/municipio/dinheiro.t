@@ -29,6 +29,8 @@ my $limpar = sub {
   $dbh->do('DELETE FROM analytics.pdde_calendario WHERE ano = 2095');
   $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, "$MUN");
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente = ?', {}, "$MUN")
+    if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge IN (?, ?)', {}, "$MUN", "$VAZIO");
 };
@@ -66,6 +68,13 @@ my $ex = $dbh->prepare(q{INSERT INTO clean.siconfi_execucao_educacao
 $ex->execute("$MUN", 0,   'Educação',                     1000, 1000, 900, 850, 800);
 $ex->execute("$MUN", 366, 'Educação de Jovens e Adultos',  100,  100,   0,   0,   0);
 
+my $mi = $dbh->prepare(q{INSERT INTO clean.siconfi_minimos_educacao
+  (ente, esfera, exercicio, bimestre, indicador, pct_aplicado, valor_apurado, minimo_declarado, dt_snapshot)
+  VALUES (?, 'M', 2095, 6, ?, ?, ?, ?, '2026-12-02')});
+$mi->execute("$MUN", 'mde', 27.4, 1000, 25);
+$mi->execute("$MUN", 'fundeb_70', 65, 900, 70);   # abaixo de 70%
+$mi->execute("$MUN", $_, undef, undef, undef) for qw(vaat_infantil vaat_capital);
+
 my $r = $t->get_ok("/api/city/$MUN/dinheiro")->status_is(200, 'sem login')->tx->res->json;
 
 subtest 'o município e os repasses' => sub {
@@ -92,7 +101,9 @@ subtest 'a execução, os mínimos e D7' => sub {
   my $x = $r->{execucao}{execucao};
   is($x->{exercicio}, 2095, 'execução do município');
   is([ map { $_->{tipo} } @{ $x->{alertas} } ], ['nula'], 'a EJA sem empenho');
-  is($r->{minimos}{estado}, 'nao_carregado', 'mínimos: não carregado (#721)');
+  is($r->{minimos}{estado}, 'carregado', 'mínimos carregados (#721)');
+  is($r->{minimos}{minimos}{exercicio}, 2095, 'do mesmo exercício da execução');
+  is([ map { $_->{indicador} } @{ $r->{minimos}{minimos}{alertas} } ], ['fundeb_70'], 'o Fundeb abaixo de 70%');
   is($r->{folha}, undef, 'sem folha carregada: nulo, não zero');
   my $json = $t->tx->res->body;
   unlike($json, qr/plano|custo_previsto|custo_executado/i, 'nada dos planos de gestão (D7)');
@@ -121,7 +132,11 @@ subtest 'o CSV' => sub {
   like($csv, qr/Repasses federais;2095;FUNDEB;valor transferido \(R\$\);1100,00;CGU/, 'o repasse');
   like($csv, qr/PDDE;2095;UEx sem escola ligada;valor \(R\$\);50,00/, 'o PDDE sem escola');
   like($csv, qr/Execução orçamentária da educação;2095;Educação de Jovens e Adultos;empenhado \(R\$\);0,00/, 'a execução');
-  like($csv, qr/Mínimos legais;;;situação;não carregado/, 'os mínimos');
+  like($csv, qr/Mínimos legais;2095;Fundeb na remuneração dos profissionais da educação;% aplicado \(mínimo legal 70%\);65,00/, 'os mínimos');
+  like($csv, qr/Mínimos legais;2095;Complementação VAAT na educação infantil;[^;]+;não declarado/, 'o VAAT não declarado');
+  $t->get_ok("/api/city/$VAZIO/dinheiro.csv")->status_is(200);
+  (my $v = decode('UTF-8', $t->tx->res->body)) =~ tr/"//d;
+  like($v, qr/Mínimos legais;;;situação;não carregado/, 'sem carga: não carregado');
 };
 
 done_testing;
