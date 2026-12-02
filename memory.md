@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gw) — #723 (PR #741) e o fechamento da 2ª leva do #712
+
+- PR #741 mergeado, fecha #723. Decisões do developer: lista do IBGE baixada
+  (edição **2024**, 773 municípios; MA 181/217) → change `amazonia_legal` com o
+  CSV em `data_pipeline/data/` e o conversor `tools/amazonia-legal/`; a
+  comparação de redes passa a ter o repasse de TODAS as redes da UF (seção
+  própria; a tabela da folha intocada); total + complementação do Fundeb;
+  marca na comparação e na página pública.
+- O "FUNDEB" da CGU (00SB) = complementação da União (conferido contra o DCA
+  1.7.1.5 em MT). Mediana do porte só com ≥3 redes (`$REPASSE_MIN_REDES`).
+- 2ª leva do épico #712 fechada (#720–#723): nota técnica 322 e ciclo
+  `2026-12-02-dinheiro-da-educacao-municipio.md`. Abertas: #724 (PDDE Info do
+  país), #739 (mínimos pelo SIOPE).
+
 ## Sessão 2026-12-02 (gv) — #721 (PR #740): os mínimos legais da educação
 
 - PR #740 mergeado (vigia com merge condicionado ao CI verde, OK do
