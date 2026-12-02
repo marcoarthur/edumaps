@@ -75,6 +75,7 @@
 | [Equipamentos no entorno](gestor/equipamentos-entorno.md) | Ver no mapa (e atualizar) os equipamentos públicos ao redor da escola. A completude da malha viária é calculada, mas ainda não aparece na tela. | 🟡 |
 | [Área de influência](gestor/area-de-influencia.md) | Ver no mapa o entorno considerado nas leituras territoriais da escola, em três raios documentados (500 m, 1 km, 2 km), e a isócrona (15 min a pé, 45 min de carro), com a leitura do entorno (população e densidade, Censo 2022), cartelas, legenda, área, proveniência e aviso de "ainda não calculada". | 🟢 |
 | [O dinheiro da escola](gestor/dinheiro-da-escola.md) | O PDDE que a escola recebe, pago à UEx: cada repasse mês a mês (CGU), a UEx ligada à escola pelo nome com a confiança, a confirmação do gestor (que vale, com o histórico), a linha do tempo por ano e mês com o calendário usual, a inconstância e o repasse por aluno frente às semelhantes, o recebido × planejado × executado por fonte com o alerta de saldo parado (na escola, no resumo diário e na rede), a prestação de contas assistida (prazos da rede, situação no FNDE, checklist, relatório em PDF e CSV) e a contagem das UEx sem escola na rede. | 🟡 |
+| [Plano de manutenção da escola](gestor/plano-de-manutencao.md) | As necessidades da escola pelo Censo (lista curada), pelo inventário (conservação ruim) e pelo gestor, com custo e fonte informados por ele, viram ação do plano de gestão com um clique; a rede vê as escolas por necessidade e recurso, sem nota composta. | 🟢 |
 
 ### comunidade
 | Capacidade | Resumo | Status |

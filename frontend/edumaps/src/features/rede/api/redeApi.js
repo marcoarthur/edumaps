@@ -68,3 +68,8 @@ export function putRedePddePrazos(body) {
 export function getRedePddeAdimplencia(ano) {
   return apiClient.get(`${BASE}/pdde/adimplencia`, { ano });
 }
+
+/** #718: por escola, as necessidades abertas e o recurso (sem nota composta). */
+export function getRedeManutencao(ano) {
+  return apiClient.get(`${BASE}/manutencao`, { ano });
+}

@@ -68,6 +68,14 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_INDICADORES));
   }),
+  // #718: a manutenção das escolas da rede
+  http.get("/api/rede/manutencao", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ ano: 2026, versao: "manutencao-v1", escolas: [
+      { cod_inep: 11000023, nome: "EMEF Rede Um", essenciais: 3, desejaveis: 1, custo_informado: 8000, sem_custo: 2, repasse_por_aluno: 10, saldo_estimado: 500 },
+      { cod_inep: 11000031, nome: "EMEF Rede Dois", essenciais: 0, desejaveis: 2, custo_informado: null, sem_custo: 2, repasse_por_aluno: 25, saldo_estimado: null },
+    ] });
+  }),
   // #717: a prestação de contas do PDDE na rede
   http.get("/api/rede/pdde/prazos", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

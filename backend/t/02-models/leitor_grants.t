@@ -38,7 +38,7 @@ my %SENSIVEIS = map { $_ => 1 } qw(
   planos_gestao planos_objetivos planos_metas planos_acoes planos_auditoria
   planos_metas_medicoes planos_alertas_envio planos_evidencias
   rede_vinculos rede_convites rede_auditoria idempotencia
-  uex_escola_confirmacao uex_escola_auditoria rede_pdde_prazos
+  uex_escola_confirmacao uex_escola_auditoria rede_pdde_prazos manutencao_necessidades
   event_store session_tracking
   minion_jobs minion_locks minion_schedules minion_workers mojo_migrations
 );

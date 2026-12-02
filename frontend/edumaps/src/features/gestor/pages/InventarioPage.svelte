@@ -86,6 +86,7 @@
       quantidade: tipo === "servico" ? 1 : "",
       unidade: tipo === "servico" ? "conta" : "un",
       estado: "",
+      conservacao: "",
       identificador: "",
       periodicidade: tipo === "servico" ? "mensal" : "",
       valor: "",
@@ -177,6 +178,7 @@
         quantidade: item.quantidade ?? "",
         unidade: item.unidade ?? "",
         estado: item.estado ?? "",
+        conservacao: item.conservacao ?? "",
         identificador: item.identificador ?? "",
         periodicidade: item.periodicidade ?? "",
         valor: item.valor ?? "",
@@ -229,6 +231,7 @@
       quantidade: itemForm.quantidade === "" ? 1 : Number(String(itemForm.quantidade).replace(",", ".")),
       unidade: itemForm.unidade.trim() || null,
       estado: itemForm.estado.trim() || null,
+      conservacao: itemForm.conservacao || null,
       identificador: itemForm.identificador.trim() || null,
       periodicidade: itemForm.periodicidade.trim() || null,
       valor: itemForm.valor === "" ? null : Number(String(itemForm.valor).replace(",", ".")),
@@ -533,6 +536,7 @@
                   {#if item.quantidade}· {item.quantidade} {item.unidade ?? ""}{/if}
                   {#if item.valor !== null && item.valor !== undefined}· R$ {item.valor}{/if}
                   {#if item.estado}· {item.estado}{/if}
+                  {#if item.conservacao === "ruim" || item.conservacao === "inservivel"}· conservação {item.conservacao === "ruim" ? "ruim" : "inservível"} (no plano de manutenção){/if}
                   {#if item.fornecedor_nome}· {item.fornecedor_nome}{/if}
                   {#if item.n_anexos}· {item.n_anexos} anexo(s){/if}
                 </p>
@@ -638,11 +642,23 @@
         </label>
 
         <label class="block">
-          <span class="block text-xs font-medium text-gray-600">Estado</span>
+          <span class="block text-xs font-medium text-gray-600">Estado (observação)</span>
           <input bind:value={itemForm.estado} list="estados-inv" placeholder="bom" class="mt-1 w-full h-10 px-3 rounded-md border border-gray-300 text-sm" />
           <datalist id="estados-inv">
             {#each ESTADOS as e (e)}<option value={e}></option>{/each}
           </datalist>
+        </label>
+
+        <!-- #718: ruim e inservível viram necessidade no plano de manutenção -->
+        <label class="block">
+          <span class="block text-xs font-medium text-gray-600">Conservação</span>
+          <select bind:value={itemForm.conservacao} class="mt-1 w-full h-10 px-3 rounded-md border border-gray-300 text-sm bg-white">
+            <option value="">Não informada</option>
+            <option value="bom">Bom</option>
+            <option value="regular">Regular</option>
+            <option value="ruim">Ruim</option>
+            <option value="inservivel">Inservível</option>
+          </select>
         </label>
 
         <label class="block">

@@ -104,7 +104,19 @@ contas das UEx. No bloco **Prestação de contas do PDDE**:
 
 O EduMaps não envia nada ao FNDE.
 
+## Manutenção das escolas
 
+O bloco **Manutenção das escolas** mostra, para cada escola da rede:
+
+- as necessidades **essenciais** e **desejáveis** abertas do plano de manutenção;
+- o **custo informado** pela escola e quantas necessidades estão **sem custo**;
+- o **repasse do PDDE por aluno** e o **saldo estimado** do ano escolhido.
+
+A ordem padrão põe primeiro as escolas com mais necessidades essenciais e menos
+repasse por aluno. Clique no nome de uma coluna para ordenar por ela. Não há
+nota composta: a rede decide o peso de cada coluna. "—" é sem dado, não zero.
+
+## Documento da rede para o conselho
 
 No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:
 
