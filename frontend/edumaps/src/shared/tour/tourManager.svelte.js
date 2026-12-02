@@ -63,6 +63,19 @@ function prefereMenosMovimento() {
   }
 }
 
+/**
+ * Tela abaixo do breakpoint `lg` (1024 px), onde a barra do topo vira o menu
+ * ☰ (#734). Os passos podem trazer `alvoCelular` e `textoCelular` para essa
+ * largura: o link escondido no menu não tem tamanho e não serve de destaque.
+ */
+export function telaEstreita() {
+  try {
+    return window.matchMedia("(max-width: 1023.98px)").matches;
+  } catch {
+    return false;
+  }
+}
+
 export function seletorDoAlvo(alvo) {
   return `[data-tour="${alvo}"]`;
 }
@@ -328,17 +341,21 @@ export class TourManager {
   // --- interno -------------------------------------------------------------
 
   #configuracao(tour) {
+    const estreita = telaEstreita();
     return {
-      steps: tour.passos.map((p) => ({
+      steps: tour.passos.map((p) => {
+        const alvo = estreita && p.alvoCelular ? p.alvoCelular : p.alvo;
+        return {
         // Sem alvo: popover centralizado (boas-vindas, encerramento).
-        element: p.alvo ? seletorDoAlvo(p.alvo) : undefined,
+        element: alvo ? seletorDoAlvo(alvo) : undefined,
         popover: {
           title: p.titulo,
-          description: p.texto,
+          description: estreita && p.textoCelular ? p.textoCelular : p.texto,
           side: p.lado,
           align: p.alinhamento,
         },
-      })),
+        };
+      }),
       animate: !prefereMenosMovimento(),
       showProgress: true,
       progressText: TEXTOS.progresso,

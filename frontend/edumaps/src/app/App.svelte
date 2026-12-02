@@ -4,7 +4,7 @@
   import { matchRoute, redirecionamento } from "./routes.js";
   import { eventBus, EVENTS } from "@/shared/events";
   import Toast from '@/shared/ui/components/Toast.svelte';
-  import Logo from '@/shared/ui/components/Logo.svelte';
+  import NavPrincipal from './NavPrincipal.svelte';
   import NovaVersaoAviso from '@/shared/ui/components/NovaVersaoAviso.svelte';
   import { untrack } from "svelte";
   import { tourManager, BotaoAjuda } from "@/shared/tour";
@@ -75,10 +75,6 @@
     });
   });
 
-  function navLinkClass(path) {
-    const state = router.path === path ? "bg-white/20" : "hover:bg-white/10";
-    return `px-3 py-1.5 rounded-md transition-colors ${state}`;
-  }
 </script>
 
 <div class="min-h-screen flex flex-col">
@@ -87,24 +83,9 @@
       <match.component token={match.params.token} />
     {/if}
   {:else}
-  <nav class="bg-brand-700 text-white shadow-sm print:hidden">
-    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center gap-6">
-      <a href="/" use:link class="flex items-center gap-2" aria-label="EduMaps — início">
-        <Logo size={28} variant="light" />
-        <span class="font-bold text-lg">EduMaps</span>
-      </a>
-      <div class="flex gap-4 text-sm">
-        {#each navLinks as item}
-          <a href={item.to} use:link class={navLinkClass(item.to)} data-tour={item.tour}>
-            {item.label}
-          </a>
-        {/each}
-      </div>
-      <div class="ml-auto">
-        <BotaoAjuda path={router.path.split("?")[0]} manager={tourManager} />
-      </div>
-    </div>
-  </nav>
+  <NavPrincipal links={navLinks}>
+    {#snippet ajuda()}<BotaoAjuda path={router.path.split("?")[0]} manager={tourManager} />{/snippet}
+  </NavPrincipal>
   <div class="print:hidden"><Toast /></div>
   <main class="flex-1 max-w-5xl mx-auto w-full px-6 py-8 print:max-w-none print:p-0">
     {#if match}

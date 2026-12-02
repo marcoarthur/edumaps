@@ -26,6 +26,8 @@ Nas próximas vezes, basta entrar com o e-mail e a senha.
 
 1. **Onde ir:** há três caminhos, todos levam à **Área do gestor**:
    - no menu do topo, **Gestor**;
+     no celular e em telas menores, os itens do menu do topo ficam no botão
+     **☰ Menu**, à direita da barra azul;
    - na página inicial, o botão **Sou gestor**;
    - na **Busca Escola**, o link **Você é o gestor?** no cartão da sua escola.
      Por esse caminho o formulário já abre em **Criar conta** com o código
