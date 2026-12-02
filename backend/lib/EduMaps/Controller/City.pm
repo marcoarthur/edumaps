@@ -182,6 +182,8 @@ sub _dinheiro ($self) {
   return {
     municipio => $mun,
     repasses  => $M->repasses($dbh, $ibge),
+    amazonia_legal    => $M->amazonia_legal($dbh, $ibge),                  # #723
+    repasse_por_aluno => $M->repasse_por_aluno($dbh, $ibge, $mun->{uf}),   # #723
     pdde      => $M->pdde($dbh, $ibge),
     execucao  => $execucao,
     minimos   => $M->minimos($dbh, $ibge, $execucao->{execucao} ? $execucao->{execucao}{exercicio} : $ano, $folha ? $folha->{fundeb} : undef),

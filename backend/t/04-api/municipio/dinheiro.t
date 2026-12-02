@@ -32,6 +32,9 @@ my $limpar = sub {
   $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente = ?', {}, "$MUN")
     if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
+  $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
+  $dbh->do('DELETE FROM clean.amazonia_legal WHERE codigo_ibge = ?', {}, "$MUN")
+    if $dbh->selectrow_array("SELECT to_regclass('clean.amazonia_legal')");
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge IN (?, ?)', {}, "$MUN", "$VAZIO");
 };
 $limpar->();
@@ -44,6 +47,9 @@ my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas
   VALUES (2025, ?, ?, ?, ?, 'Vila Pública', 'ZZ', 1)});
 $censo->execute($E{M}, 'Municipal Pública', 3, $MUN);
 $censo->execute($E{S}, 'Estadual Pública', 2, $MUN);
+$dbh->do('INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (2025, ?, 100)', {}, $E{M});   # #723
+$dbh->do(q{INSERT INTO clean.amazonia_legal (codigo_ibge, sigla_uf, edicao) VALUES (?, 'ZZ', 2024)}, {}, "$MUN")
+  if $dbh->selectrow_array("SELECT to_regclass('clean.amazonia_legal')");
 
 my $te = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
                          VALUES (?, 'Vila Pública', ?, ?, ?, ?, ?)});
@@ -109,6 +115,15 @@ subtest 'a execução, os mínimos e D7' => sub {
   unlike($json, qr/plano|custo_previsto|custo_executado/i, 'nada dos planos de gestão (D7)');
 };
 
+subtest '#723: a Amazônia Legal e o repasse federal por aluno' => sub {
+  ok ${ $r->{amazonia_legal}{dentro} }, 'na Amazônia Legal';
+  is $r->{amazonia_legal}{edicao}, 2024, 'a edição da lista do IBGE';
+  my $p = $r->{repasse_por_aluno};
+  is $p->{ano}, 2095, 'o ano do repasse';
+  is $p->{repasse_por_aluno}, 15, '1.500 (FUNDEB 1.100 + PNAE 400) / 100 alunos municipais';
+  is $p->{complementacao_fundeb_por_aluno}, 11, 'a complementação do Fundeb, 1.100 / 100';
+};
+
 subtest 'o município sem nenhum dado abre e diz o que falta' => sub {
   my $v = $t->get_ok("/api/city/$VAZIO/dinheiro")->status_is(200)->tx->res->json;
   is($v->{repasses}{linhas}, [], 'sem repasses');
@@ -117,6 +132,8 @@ subtest 'o município sem nenhum dado abre e diz o que falta' => sub {
   is($v->{execucao}{anos}, [], 'nem anos');
   is($v->{minimos}{estado}, 'nao_carregado', 'mínimos');
   is($v->{folha}, undef, 'sem folha');
+  ok(!${ $v->{amazonia_legal}{dentro} }, 'fora da Amazônia Legal');
+  is($v->{repasse_por_aluno}, undef, 'sem repasse por aluno');
 };
 
 subtest 'códigos inválidos' => sub {
@@ -131,6 +148,8 @@ subtest 'o CSV' => sub {
   like($csv, qr/^\x{FEFF}Seção;Ano;Item;Indicador;Valor;Fonte;Data da carga/, 'cabeçalho');
   like($csv, qr/Repasses federais;2095;FUNDEB;valor transferido \(R\$\);1100,00;CGU/, 'o repasse');
   like($csv, qr/PDDE;2095;UEx sem escola ligada;valor \(R\$\);50,00/, 'o PDDE sem escola');
+  like($csv, qr/Repasse federal por aluno;2095;rede municipal;repasse federal por aluno \(R\$\);15,00/, 'o repasse por aluno');
+  like($csv, qr/Amazônia Legal;2024;;município na Amazônia Legal;sim/, 'a Amazônia Legal');
   like($csv, qr/Execução orçamentária da educação;2095;Educação de Jovens e Adultos;empenhado \(R\$\);0,00/, 'a execução');
   like($csv, qr/Mínimos legais;2095;Fundeb na remuneração dos profissionais da educação;% aplicado \(mínimo legal 70%\);65,00/, 'os mínimos');
   like($csv, qr/Mínimos legais;2095;Complementação VAAT na educação infantil;[^;]+;não declarado/, 'o VAAT não declarado');

@@ -203,3 +203,4 @@ manutencao_escola [inventario_escolar planos_gestao pdde_prestacao_contas] 2026-
 pdde_fnde_indice_inep [pdde_fnde] 2026-12-03T15:00:00Z Marco Arthur <arthurpbs@gmail.com> # #719: indice por INEP no pdde_fnde_repasse (a ligacao v2 e as UEx nao ligadas)
 siconfi_execucao_educacao [siconfi_despesa_dca] 2026-12-03T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #720: execucao orcamentaria da educacao por subfuncao (RREO Anexo 02 + DCA I-E)
 siconfi_minimos_educacao [siconfi_execucao_educacao] 2026-12-03T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #721: minimos legais da educacao do RREO Anexo 14 (MDE, Fundeb 70%, VAAT)
+amazonia_legal [malha_municipio] 2026-12-03T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #723: municipios da Amazonia Legal (lista oficial do IBGE, edicao 2024)

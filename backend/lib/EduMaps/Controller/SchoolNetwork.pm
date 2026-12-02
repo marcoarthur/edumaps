@@ -57,9 +57,13 @@ sub comparar($self) {
     if defined $ano && $ano ne '' && $ano !~ /^\d{4}$/;
   return $self->render(status => 400, json => { erro => 'porte_invalido' })
     if defined $porte && !EduMaps::Porte->valido($porte);
+  my $ano_rep = $self->param('ano_repasse');   # #723
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano_rep && $ano_rep ne '' && $ano_rep !~ /^\d{4}$/;
   my $dbh = $self->app->schema->storage->dbh;
   $self->render(json => EduMaps::Model::Redes->comparar($dbh, uf => $uf,
-    ano => (defined $ano && $ano ne '' ? 0 + $ano : undef), porte => $porte));
+    ano => (defined $ano && $ano ne '' ? 0 + $ano : undef), porte => $porte,
+    ano_repasse => (defined $ano_rep && $ano_rep ne '' ? 0 + $ano_rep : undef)));
 }
 
 # #691 (épico #689): a síntese de correlações da rede municipal na etapa.
