@@ -455,6 +455,8 @@ O agrupamento passa a guardar cada execução (#427): o motor grava em
       `psql edumaps_dev -Atc "SELECT origem, count(DISTINCT codigo_inep) FROM analytics.pdde_escola_mes GROUP BY 1"` lista fnde, automatica e gestor.
 - [ ] A prestação de contas do PDDE (#717, change nova `pdde_prestacao_contas`: `deploy_db_dev`, `deploy_backend_dev`, `deploy_minion_dev`, `deploy_analytics_worker_dev`, `deploy_frontend_dev`; recarregar o `PDDEInfo` dos anos já carregados para preencher `pc_texto`):
       a página `/gestor/dinheiro` mostra a seção "Prestação de contas do PDDE"; `/api/rede/pdde/prazos?ano=2025` responde 200 com a conta de rede.
+- [ ] O plano de manutenção (#718, change nova `manutencao_escola`) e o menu do painel do gestor (PR #733): `deploy_db_dev`, `deploy_backend_dev`, `deploy_frontend_dev`:
+      `/gestor/manutencao` abre com login de gestor; o painel do gestor mostra os grupos Comunidade, Gestão, Dinheiro da escola e Documentos.
 - [ ] Nomes da folha (#536): `psql edumaps_dev -Atc "SELECT ano, count(*) FILTER (WHERE nome_profissional LIKE '%?%') FROM clean.remuneracao_municipal WHERE cod_municipio = '510340' GROUP BY 1"`
       dá 93 em 2025 e 0 em 2026, se a folha do LXC for a mesma do local (senão, conferir só que o verify passa).
 - [ ] O backend alcança o motor pelo `analytics_url` do LXC

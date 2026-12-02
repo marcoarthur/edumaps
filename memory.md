@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02/03 (gq) — #718 (PR #732) e o menu do painel (PR #733)
+
+- PR #732 mergeado, fecha #718: `EduMaps::Model::Manutencao` (`manutencao-v1`,
+  lista curada do Censo: 8 essenciais e 6 desejáveis; sem dado não é falta);
+  change `manutencao_escola` (`clean.manutencao_necessidades` interna;
+  `inventario_itens.conservacao`); página `/gestor/manutencao`; virar ação no
+  objetivo "Manutenção e infraestrutura"; a rede vê a tabela sem nota.
+  Achado na conferência: o total de custo mostrava R$ 0,00 sem custo informado.
+- O #717 tinha apagado o título "Documento da rede para o conselho" na ajuda da
+  rede (um replace que trocou o título em vez de inserir antes); devolvido no #732.
+  Lição: ao inserir uma seção antes de um título, o novo texto termina com o
+  título original.
+- PR #733 mergeado: o cabeçalho do painel do gestor em grupos (Comunidade,
+  Gestão, Dinheiro, Documentos; `<details>` nativos), sem rolagem horizontal.
+  Em celular ainda sobra a rolagem da barra global do topo (fora do escopo).
+
 ## Sessão 2026-12-02 (gp) — #717 (PR #731): a prestação de contas assistida do PDDE
 
 - PR #731 mergeado, fecha #717: `EduMaps::Model::PddePrestacao`; change
