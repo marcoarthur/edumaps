@@ -32,6 +32,7 @@ our @SITUACOES      = qw(rascunho vigente encerrado);
 our @SENTIDOS       = qw(aumentar reduzir manter);
 our @SITUACOES_ACAO = qw(nao_iniciada em_andamento concluida cancelada);
 our @FONTES_RECURSO = qw(pdde fundeb proprio parceria outro);
+our @NATUREZAS = qw(custeio capital);   # #717
 our @TIPOS_EVIDENCIA = qw(ata documento nota);
 
 use constant HOJE_SQL => q{(NOW() AT TIME ZONE 'America/Sao_Paulo')::date};
@@ -100,6 +101,7 @@ sub plano_detalhe ($self, $cod_inep, $id, $opt = {}) {
     qq{SELECT a.id, a.objetivo_id, a.meta_id, a.descricao, a.responsavel, a.inicio, a.prazo,
               a.situacao, a.concluida_em, a.custo_previsto, a.fonte_recurso,
               a.custo_executado, a.executado_em,
+              a.documento_fiscal, a.fornecedor_cnpj, a.fornecedor_nome, a.natureza,
               (a.situacao IN ('nao_iniciada', 'em_andamento') AND a.prazo < $hoje) AS atrasada
        FROM   clean.planos_acoes a JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
        WHERE  o.plano_id = ? ORDER BY a.prazo NULLS LAST, a.id}, $id + 0);
@@ -597,12 +599,14 @@ sub acao_criar ($self, $cod_inep, $gestor_id, $plano_id, $p) {
     $row = $self->_pl_row(
       'INSERT INTO clean.planos_acoes
          (objetivo_id, meta_id, descricao, responsavel, inicio, prazo, situacao, concluida_em,
-          custo_previsto, fonte_recurso, custo_executado, executado_em)
-       VALUES (?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = \'concluida\' THEN NOW() END, ?, ?, ?, ?)
+          custo_previsto, fonte_recurso, custo_executado, executado_em,
+          documento_fiscal, fornecedor_cnpj, fornecedor_nome, natureza)
+       VALUES (?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = \'concluida\' THEN NOW() END, ?, ?, ?, ?, ?, ?, ?, ?)
        RETURNING id',
       $p->{objetivo_id} + 0, $p->{meta_id}, $p->{descricao}, $p->{responsavel}, $p->{inicio},
       $p->{prazo}, $situacao, $situacao, $p->{custo_previsto}, $p->{fonte_recurso},
-      $p->{custo_executado}, $p->{executado_em});
+      $p->{custo_executado}, $p->{executado_em},
+      @{$p}{qw(documento_fiscal fornecedor_cnpj fornecedor_nome natureza)});
     $self->_pl_tocar($plano_id);
     $self->_pl_auditar($plano_id, $cod_inep, $gestor_id, 'acao', $row->{id}, 'criado',
       { descricao => $p->{descricao} });
@@ -627,10 +631,12 @@ sub acao_atualizar ($self, $cod_inep, $gestor_id, $plano_id, $aid, $p) {
               situacao = ?,
               concluida_em = CASE WHEN ? = \'concluida\' THEN COALESCE(concluida_em, NOW()) END,
               custo_previsto = ?, fonte_recurso = ?, custo_executado = ?, executado_em = ?,
+              documento_fiscal = ?, fornecedor_cnpj = ?, fornecedor_nome = ?, natureza = ?,
               updated_at = NOW()
         WHERE id = ?',
       @novo{qw(objetivo_id meta_id descricao responsavel inicio prazo situacao situacao
-               custo_previsto fonte_recurso custo_executado executado_em)}, $aid + 0);
+               custo_previsto fonte_recurso custo_executado executado_em
+               documento_fiscal fornecedor_cnpj fornecedor_nome natureza)}, $aid + 0);
     $self->_pl_tocar($plano_id);
     $self->_pl_auditar($plano_id, $cod_inep, $gestor_id, 'acao', $aid, 'alterado', _pl_mudancas($atual, $p));
   });
@@ -1056,7 +1062,8 @@ sub _meta_ou_404 ($self, $plano_id, $mid) {
 sub _acao_ou_404 ($self, $plano_id, $aid) {
   my $a = $self->_pl_row(
     'SELECT a.id, a.objetivo_id, a.meta_id, a.descricao, a.responsavel, a.inicio, a.prazo,
-            a.situacao, a.custo_previsto, a.fonte_recurso, a.custo_executado, a.executado_em
+            a.situacao, a.custo_previsto, a.fonte_recurso, a.custo_executado, a.executado_em,
+              a.documento_fiscal, a.fornecedor_cnpj, a.fornecedor_nome, a.natureza
        FROM clean.planos_acoes a JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
       WHERE a.id = ? AND o.plano_id = ?', $aid + 0, $plano_id + 0);
   $self->_falha(404, 'Ação não encontrada neste plano.') unless $a;
@@ -1069,6 +1076,7 @@ sub _acao_por_id ($self, $plano_id, $aid) {
     qq{SELECT a.id, a.objetivo_id, a.meta_id, a.descricao, a.responsavel, a.inicio, a.prazo,
               a.situacao, a.concluida_em, a.custo_previsto, a.fonte_recurso,
               a.custo_executado, a.executado_em,
+              a.documento_fiscal, a.fornecedor_cnpj, a.fornecedor_nome, a.natureza,
               (a.situacao IN ('nao_iniciada', 'em_andamento') AND a.prazo < $hoje) AS atrasada
        FROM   clean.planos_acoes a JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
        WHERE  a.id = ? AND o.plano_id = ?}, $aid + 0, $plano_id + 0);
@@ -1173,6 +1181,11 @@ sub _acao_out ($self, $r) {
     custo_previsto => _pl_num($r->{custo_previsto}),
     custo_executado => _pl_num($r->{custo_executado}),
     executado_em   => $r->{executado_em},
+    # #717: a relação de pagamentos da prestação de contas do PDDE (opcional)
+    documento_fiscal => $r->{documento_fiscal},
+    fornecedor_cnpj  => $r->{fornecedor_cnpj},
+    fornecedor_nome  => $r->{fornecedor_nome},
+    natureza         => $r->{natureza},
     fonte_recurso  => $r->{fonte_recurso},
     atrasada       => $r->{atrasada} ? Mojo::JSON::true : Mojo::JSON::false,
   };

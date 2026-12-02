@@ -15,6 +15,8 @@ use Scalar::Util qw(blessed);
 #   GET /api/rede/indicadores        metas comparáveis por indicador oficial (#397)
 #   GET /api/rede/custos             custo por fonte, previsto × executado (#398; ?exercicio, #404)
 #   GET /api/rede/pdde/saldo-parado  escolas da rede com o saldo do PDDE parado (#716)
+#   GET/PUT /api/rede/pdde/prazos    os prazos do PDDE que a rede define (#717; ?ano)
+#   GET /api/rede/pdde/adimplencia   a situação da prestação de contas das escolas (#717)
 #   GET /api/rede/escolas/:cod_inep/planos                 planos não arquivados
 #   GET /api/rede/escolas/:cod_inep/planos/:id/relatorio   relatório (só leitura)
 
@@ -74,6 +76,55 @@ sub pdde_saldo_parado($self) {
     map { +{ cod_inep => $_->{cod_inep}, nome => $_->{nome}, %{ $sp->{ $_->{cod_inep} } } } }
     grep { $sp->{ $_->{cod_inep} } } @$escolas;
   $self->render(json => { dias => 0 + $dias, n_escolas => scalar @$escolas, escolas => \@lista });
+}
+
+# #717: os prazos do PDDE (execução e prestação de contas da UEx) por rede
+# vinculada e ano. O FNDE delegou à EEx o prazo da UEx (Comunicado 72/2021).
+sub _ano_param($self) {
+  my $ano = $self->param('ano') // ((localtime)[5] + 1900);
+  return $ano =~ /^\d{4}$/ ? $ano : undef;
+}
+
+sub pdde_prazos($self) {
+  require EduMaps::Model::PddePrestacao;
+  my $ano = $self->_ano_param // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
+  my $v = $self->instantiate_model(model => 'Pesquisa')->rede_vinculos_ativos($self->stash('gestor')->{id});
+  $self->render(json => { ano => 0 + $ano,
+    redes => EduMaps::Model::PddePrestacao->rede_prazos($self->app->schema->storage->dbh, $v, $ano) });
+}
+
+sub pdde_prazos_definir($self) {
+  require EduMaps::Model::PddePrestacao;
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400) unless ref $in eq 'HASH';
+  my ($dep, $mun, $ano) = @{$in}{qw(tp_dependencia co_municipio ano)};
+  return $self->render(json => { error => 'Informe a rede (tp_dependencia, co_municipio) e o ano.' }, status => 400)
+    unless ($dep // '') =~ /^[123]$/ && ($mun // '') =~ /^\d{7}$/ && ($ano // '') =~ /^\d{4}$/;
+  my %d;
+  for my $k (qw(prazo_execucao prazo_prestacao)) {
+    my $v = $in->{$k};
+    $v = undef if defined $v && $v eq '';
+    return $self->render(json => { error => "Data inválida em $k (AAAA-MM-DD)." }, status => 400)
+      if defined $v && $v !~ /^\d{4}-\d{2}-\d{2}$/;
+    $d{$k} = $v;
+  }
+  return $self->render(json => { error => 'O prazo da prestação de contas não pode ser antes do prazo de execução.' }, status => 400)
+    if $d{prazo_execucao} && $d{prazo_prestacao} && $d{prazo_prestacao} lt $d{prazo_execucao};
+  my $gid = $self->stash('gestor')->{id};
+  my $v = $self->instantiate_model(model => 'Pesquisa')->rede_vinculos_ativos($gid);
+  return $self->render(json => { error => 'Esta rede não é de um vínculo ativo da sua conta.' }, status => 403)
+    unless grep { $_->{tp_dependencia} == $dep && $_->{co_municipio} == $mun } @$v;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ok = eval { EduMaps::Model::PddePrestacao->definir_prazos($dbh, $gid, $dep, $mun, $ano, @d{qw(prazo_execucao prazo_prestacao)}) };
+  return $self->render(json => { error => 'Data inexistente.' }, status => 400) unless $ok;
+  $self->render(json => { ano => 0 + $ano, redes => EduMaps::Model::PddePrestacao->rede_prazos($dbh, $v, $ano) });
+}
+
+sub pdde_adimplencia($self) {
+  require EduMaps::Model::PddePrestacao;
+  my $ano = $self->_ano_param // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => EduMaps::Model::PddePrestacao->rede_adimplencia($self->app->schema->storage->dbh, $escolas, $ano));
 }
 
 sub escola_planos($self) {

@@ -54,3 +54,17 @@ export function getRedeCustos(exercicio = null) {
 export function getRedeSaldoParado() {
   return apiClient.get(`${BASE}/pdde/saldo-parado`);
 }
+
+/** #717: os prazos do PDDE (execução e prestação de contas da UEx) por rede vinculada. */
+export function getRedePddePrazos(ano) {
+  return apiClient.get(`${BASE}/pdde/prazos`, { ano });
+}
+
+export function putRedePddePrazos(body) {
+  return apiClient.put(`${BASE}/pdde/prazos`, body);
+}
+
+/** #717: a situação da prestação de contas das escolas da rede. */
+export function getRedePddeAdimplencia(ano) {
+  return apiClient.get(`${BASE}/pdde/adimplencia`, { ano });
+}

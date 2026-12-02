@@ -95,6 +95,7 @@ subtest 'ler_escola: continuação, Subtotal fora, sem telefone nem contas' => s
   is($k{'60729002|PDDE / PDDE Basico - 1 Parcela'}{cnpj_uex}, undef, 'escola sem UEx: CNPJ nulo');
   is($k{'60729002|PDDE / PDDE Basico - 1 Parcela'}{data_pagamento}, undef, "data '-' vira nula");
   ok(!exists $p2->{telefone}, 'o telefone não é lido');
+  is($p2->{pc_texto}, 'UEx: sem pendência', '#717: o texto da prestação de contas, herdado na continuação');
   ok(!grep({ grep { defined && /0000099430|1761/ } values %$_ } @$r), 'nada da aba 2 (contas)');
 };
 

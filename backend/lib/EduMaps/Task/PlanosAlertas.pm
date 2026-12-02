@@ -4,6 +4,7 @@ use utf8;
 use DateTime;
 use EduMaps::Channel::Email;
 use EduMaps::Model::PddeEscola;
+use EduMaps::Model::PddePrestacao;
 use EduMaps::Util::MinionFila qw(minion_fila);
 
 # ============================================================================
@@ -130,6 +131,8 @@ sub enviar_resumos ($app, %o) {
   my $resumos = $model->planos_alertas_resumos(hoje => $hoje, janela => $o{janela});
   my $dias = eval { $app->model('AppConfig')->dinheiro_config->{saldo_parado_dias} } // $EduMaps::Model::PddeEscola::SALDO_PARADO_DIAS;
   $resumos = eval { EduMaps::Model::PddeEscola->anexar_saldo_parado($model->schema->storage->dbh, $resumos, $dias, $o{hoje}) } // $resumos;
+  # #717: o prazo da prestação de contas do PDDE, quando a rede informou e falta algo.
+  $resumos = eval { EduMaps::Model::PddePrestacao->anexar_prazos($model->schema->storage->dbh, $resumos, $o{hoje}) } // $resumos;
   for my $g (@$resumos) {
     if (my $motivo = $model->planos_alerta_pular($g->{gestor_id}, $hoje, $g->{assinatura})) {
       $n{$motivo}++;
@@ -156,6 +159,7 @@ sub assunto ($g) {
   push @partes, $atr == 1 ? '1 ação atrasada' : "$atr ações atrasadas" if $atr;
   push @partes, $ven == 1 ? '1 ação vence em 7 dias' : "$ven ações vencem em 7 dias" if $ven;
   push @partes, 'saldo do PDDE sem execução registrada' if $g->{saldo_parado};   # #716
+  push @partes, 'prazo da prestação de contas do PDDE' if $g->{prestacao_pdde};   # #717
   return 'Planos da escola: ' . join(' e ', @partes);
 }
 
@@ -184,6 +188,13 @@ sub corpo ($g, $base, $hoje) {
     1 while $valor =~ s/^(\d+)(\d{3})/$1.$2/;
     push @l, '', "O dinheiro da escola: R\$ $valor do PDDE recebidos sem execução registrada no plano há $s->{dias} dias.",
       "Registre a execução nas ações com a fonte PDDE ou confira: $base/gestor/dinheiro";
+  }
+  if (my $p = $g->{prestacao_pdde}) {   # #717
+    my $quando = $p->{dias} < 0 ? sprintf('venceu há %d dias', -$p->{dias})
+               : $p->{dias} == 0 ? 'vence hoje' : sprintf('vence em %d dias', $p->{dias});
+    push @l, '', "Prestação de contas do PDDE ($p->{ano}): o prazo informado pela rede (" . _data_br($p->{prazo}) . ") $quando,"
+      . " e faltam $p->{faltam} " . ($p->{faltam} == 1 ? 'item' : 'itens') . ' do checklist.',
+      "Confira: $base/gestor/dinheiro";
   }
   push @l, '',
     'Você só recebe este resumo quando há novidade, no máximo uma vez por dia.',

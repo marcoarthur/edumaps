@@ -68,6 +68,24 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_INDICADORES));
   }),
+  // #717: a prestação de contas do PDDE na rede
+  http.get("/api/rede/pdde/prazos", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const ano = Number(new URL(request.url).searchParams.get("ano"));
+    return HttpResponse.json({ ano, redes: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal",
+      ano, prazo_execucao: null, prazo_prestacao: null, definido_em: null }] });
+  }),
+  http.put("/api/rede/pdde/prazos", async ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const b = await request.json();
+    return HttpResponse.json({ ano: b.ano, redes: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal",
+      ano: b.ano, prazo_execucao: b.prazo_execucao, prazo_prestacao: b.prazo_prestacao, definido_em: "2026-12-02" }] });
+  }),
+  http.get("/api/rede/pdde/adimplencia", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ ano: 2026, n_escolas: 3, inadimplentes: 1, suspensas: 1, com_pendencia: 1, sem_dado: 1,
+      escolas: [{ cod_inep: 11000023, nome: "EMEF Rede Um", situacoes: "PDDE: Inadimplente", inadimplente: true, suspensao: true, pendencia_atual: true }] });
+  }),
   // #716: o saldo do PDDE parado nas escolas da rede
   http.get("/api/rede/pdde/saldo-parado", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

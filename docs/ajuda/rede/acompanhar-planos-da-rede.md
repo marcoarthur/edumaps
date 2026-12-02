@@ -90,7 +90,21 @@ aparecem o valor parado, o mês desde quando e os dias.
 - O repasse vem do Portal da Transparência e depende da UEx ligada à escola
   (confirmada pelo gestor, ou ligada pelo nome com confiança alta ou média).
 
-## Documento da rede para o conselho
+## Prestação de contas do PDDE
+
+O FNDE deixa com a rede (a prefeitura ou a secretaria) o prazo da prestação de
+contas das UEx. No bloco **Prestação de contas do PDDE**:
+
+- escolha o exercício e, para cada rede da sua conta, informe **Execução até** e
+  **Prestação de contas da UEx até**, depois clique em **Salvar prazos**;
+- os prazos aparecem para as escolas na página "O dinheiro da escola" e entram no
+  resumo diário dos gestores quando a data se aproxima e ainda falta algo;
+- abaixo, a **situação das escolas no FNDE**: quantas estão inadimplentes, com o
+  pagamento suspenso ou com pendência, e a lista delas (PDDE Info).
+
+O EduMaps não envia nada ao FNDE.
+
+
 
 No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:
 

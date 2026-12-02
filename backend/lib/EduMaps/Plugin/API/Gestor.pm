@@ -309,6 +309,10 @@ sub register($self, $app, @args) {
     ->to('gestor_pdde#linha_do_tempo')->name('gestor_pdde_linha_do_tempo');   # #715
   $auth->get('/:cod_inep/pdde/execucao' => $check)
     ->to('gestor_pdde#execucao')->name('gestor_pdde_execucao');   # #716
+  $auth->get('/:cod_inep/pdde/prestacao' => $check)
+    ->to('gestor_pdde#prestacao')->name('gestor_pdde_prestacao');   # #717
+  $auth->get('/:cod_inep/pdde/prestacao/relatorio' => $check)
+    ->to('gestor_pdde#prestacao_relatorio')->name('gestor_pdde_prestacao_relatorio');
 
   # --- planos de gestão (#369): plano -> objetivos -> metas e ações ----------
   my $pl_check  = [ @$check, id => qr/\d{1,18}/ ];

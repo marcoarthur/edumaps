@@ -60,6 +60,19 @@ describe("Edição do plano", () => {
     expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeInTheDocument();
   });
 
+  it("#717: com a fonte PDDE, os dados do pagamento aparecem e o CPF é recusado", async () => {
+    await abrir();
+    await fireEvent.click(screen.getByRole("button", { name: "Editar ação Reforço de leitura" }));
+    await fireEvent.change(screen.getByLabelText("Fonte do recurso"), { target: { value: "fundeb" } });
+    expect(screen.queryByPlaceholderText("Só CNPJ (não CPF)")).not.toBeInTheDocument();
+    await fireEvent.change(screen.getByLabelText("Fonte do recurso"), { target: { value: "pdde" } });
+    const cnpj = await screen.findByPlaceholderText("Só CNPJ (não CPF)");
+    await fireEvent.input(cnpj, { target: { value: "123.456.789-09" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    expect(addToast).toHaveBeenCalledWith("CPF não é aceito: informe o CNPJ do fornecedor (pessoa jurídica).", "warning");
+    expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeInTheDocument();
+  });
+
   it("edita a meta manual e o andamento acompanha", async () => {
     await abrir();
     await fireEvent.click(screen.getByRole("button", { name: "Editar meta Reduzir faltas" }));

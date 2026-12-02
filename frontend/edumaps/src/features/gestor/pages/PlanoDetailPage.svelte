@@ -303,7 +303,8 @@
   // --- ações ---------------------------------------------------------------------
   function novaAcao(o) {
     acaoForm = { objetivo_id: o.id, meta_id: "", descricao: "", responsavel: "", inicio: "", prazo: "",
-                 custo_previsto: "", fonte_recurso: "", custo_executado: "", executado_em: "" };
+                 custo_previsto: "", fonte_recurso: "", custo_executado: "", executado_em: "",
+                 documento_fiscal: "", fornecedor_cnpj: "", fornecedor_nome: "", natureza: "" };
   }
 
   function editarAcao(a) {
@@ -311,7 +312,9 @@
     acaoForm = { id: a.id, objetivo_id: a.objetivo_id, meta_id: a.meta_id ? String(a.meta_id) : "", descricao: a.descricao,
                  responsavel: txt(a.responsavel), inicio: a.inicio ?? "", prazo: a.prazo ?? "",
                  custo_previsto: txt(a.custo_previsto), fonte_recurso: a.fonte_recurso ?? "",
-                 custo_executado: txt(a.custo_executado), executado_em: a.executado_em ?? "" };
+                 custo_executado: txt(a.custo_executado), executado_em: a.executado_em ?? "",
+                 documento_fiscal: txt(a.documento_fiscal), fornecedor_cnpj: txt(a.fornecedor_cnpj),
+                 fornecedor_nome: txt(a.fornecedor_nome), natureza: a.natureza ?? "" };
   }
 
   async function salvarAcao() {
@@ -323,6 +326,17 @@
       addToast("O prazo da ação não pode ser antes do início.", "warning");
       return;
     }
+    // #717: a relação de pagamentos do PDDE guarda só pessoa jurídica.
+    const cnpjDigitos = (acaoForm.fornecedor_cnpj ?? "").replace(/\D/g, "");
+    if (acaoForm.fonte_recurso === "pdde" && cnpjDigitos.length === 11) {
+      addToast("CPF não é aceito: informe o CNPJ do fornecedor (pessoa jurídica).", "warning");
+      return;
+    }
+    if (acaoForm.fonte_recurso === "pdde" && cnpjDigitos && cnpjDigitos.length !== 14) {
+      addToast("O CNPJ do fornecedor tem 14 dígitos.", "warning");
+      return;
+    }
+    const pdde = acaoForm.fonte_recurso === "pdde";
     const campos = {
       meta_id: acaoForm.meta_id === "" ? null : Number(acaoForm.meta_id),
       descricao: acaoForm.descricao.trim(),
@@ -333,6 +347,14 @@
       custo_executado: acaoForm.custo_executado === "" ? null : acaoForm.custo_executado,
       executado_em: acaoForm.executado_em || null,
       fonte_recurso: acaoForm.fonte_recurso || null,
+      ...(pdde || acaoForm.id
+        ? {
+            documento_fiscal: pdde ? acaoForm.documento_fiscal.trim() || null : null,
+            fornecedor_cnpj: pdde ? cnpjDigitos || null : null,
+            fornecedor_nome: pdde ? acaoForm.fornecedor_nome.trim() || null : null,
+            natureza: pdde ? acaoForm.natureza || null : null,
+          }
+        : {}),
     };
     const ok = acaoForm.id
       ? await mudar(() => acaoApi.update(inep, planoId, acaoForm.id, campos), "Ação atualizada.",
@@ -572,6 +594,21 @@
         <input type="date" bind:value={acaoForm.executado_em} class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm" /></label>
       <p class="text-xs text-gray-500 self-end">Deixe em branco o que ainda não foi gasto: vazio não conta como R$ 0.</p>
     </div>
+    {#if acaoForm.fonte_recurso === "pdde"}
+      <fieldset class="grid gap-2 sm:grid-cols-4 border border-gray-200 rounded-md p-2">
+        <legend class="text-xs text-gray-600 px-1">Pagamento (para a prestação de contas do PDDE; opcional)</legend>
+        <label class="text-xs text-gray-600"><span class="block">Documento fiscal</span>
+          <input bind:value={acaoForm.documento_fiscal} maxlength="60" placeholder="Ex.: NF 1234" class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm" /></label>
+        <label class="text-xs text-gray-600"><span class="block">CNPJ do fornecedor</span>
+          <input bind:value={acaoForm.fornecedor_cnpj} inputmode="numeric" placeholder="Só CNPJ (não CPF)" class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm" /></label>
+        <label class="text-xs text-gray-600"><span class="block">Fornecedor</span>
+          <input bind:value={acaoForm.fornecedor_nome} maxlength="200" class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm" /></label>
+        <label class="text-xs text-gray-600"><span class="block">Natureza</span>
+          <select bind:value={acaoForm.natureza} class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm bg-white">
+            <option value="">—</option><option value="custeio">Custeio</option><option value="capital">Capital</option>
+          </select></label>
+      </fieldset>
+    {/if}
     <div class="flex justify-end gap-2">
       <button type="button" onclick={() => (acaoForm = null)} class="px-3 py-1.5 rounded-md bg-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-300">Cancelar</button>
       <button type="button" disabled={envio.ocupado} onclick={salvarAcao} class="disabled:opacity-50 disabled:cursor-not-allowed px-4 py-1.5 rounded-md bg-green-600 text-white text-xs font-semibold hover:bg-green-700">{envio.ocupado ? "Salvando…" : acaoForm.id ? "Salvar alterações" : "Salvar ação"}</button>

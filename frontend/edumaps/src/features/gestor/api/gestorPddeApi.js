@@ -32,3 +32,18 @@ export function getLinhaDoTempo(inep) {
 export function getExecucao(inep, ano = null) {
   return apiClient.get(`/api/gestor/${inep}/pdde/execucao`, ano ? { ano } : undefined);
 }
+
+/** #717: a prestação de contas assistida (ano opcional). */
+export function getPrestacao(inep, ano = null) {
+  return apiClient.get(`/api/gestor/${inep}/pdde/prestacao`, ano ? { ano } : undefined);
+}
+
+/** #717: o relatório (JSON) do exercício. */
+export function getPrestacaoRelatorio(inep, ano) {
+  return apiClient.get(`/api/gestor/${inep}/pdde/prestacao/relatorio`, { ano });
+}
+
+/** #717: baixa o CSV do relatório. */
+export function baixarPrestacaoCsv(inep, ano) {
+  return apiClient.download(`/api/gestor/${inep}/pdde/prestacao/relatorio`, { ano, formato: "csv" });
+}

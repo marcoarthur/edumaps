@@ -1,8 +1,10 @@
 package EduMaps::Controller::GestorPdde;
 use Mojo::Base 'EduMaps::Controller::Gestor', -signatures;
 use utf8;
+use Encode ();
 use EduMaps::Model::UexEscola;
 use EduMaps::Model::PddeEscola;
+use EduMaps::Model::PddePrestacao;
 
 # #714 (épico #712): a UEx da escola no painel do gestor.
 # Sessão do gestor (gestor#_require_gestor) + posse do cod_inep: outra
@@ -15,6 +17,8 @@ use EduMaps::Model::PddeEscola;
 #                                        usual e o repasse por aluno (#715)
 #   GET .../pdde/execucao?ano=           recebido × planejado × executado por
 #                                        fonte e o saldo parado (#716)
+#   GET .../pdde/prestacao?ano=          a prestação de contas assistida (#717)
+#   GET .../pdde/prestacao/relatorio?ano=&formato=csv   o relatório (JSON ou CSV)
 
 my $M = 'EduMaps::Model::UexEscola';
 
@@ -78,6 +82,31 @@ sub execucao($self) {
   $out->{saldo_parado}      = EduMaps::Model::PddeEscola->saldo_parado($dbh, [$inep], $dias)->{$inep};
   $out->{saldo_parado_dias} = 0 + $dias;
   $self->render(json => $out);
+}
+
+# #717: a prestação de contas assistida do PDDE.
+sub prestacao($self) {
+  return unless $self->_gestor_inep_ok;
+  my $ano = $self->param('ano');
+  return $self->render(json => { error => 'Ano inválido.' }, status => 400) if defined $ano && $ano !~ /^\d{4}$/;
+  my $out = EduMaps::Model::PddePrestacao->prestacao($self->_dbh, $self->param('cod_inep'), $ano)
+    // return $self->render(json => { error => 'Escola não encontrada no Censo.' }, status => 404);
+  $self->render(json => $out);
+}
+
+sub prestacao_relatorio($self) {
+  return unless $self->_gestor_inep_ok;
+  my $ano = $self->param('ano') // '';
+  return $self->render(json => { error => 'Informe o ano (AAAA).' }, status => 400) unless $ano =~ /^\d{4}$/;
+  my $rel = EduMaps::Model::PddePrestacao->relatorio($self->_dbh, $self->param('cod_inep'), $ano)
+    // return $self->render(json => { error => 'Escola não encontrada no Censo.' }, status => 404);
+  if (($self->param('formato') // '') eq 'csv') {
+    my $nome = sprintf 'prestacao-pdde-%s-%s.csv', $self->param('cod_inep'), $ano;
+    $self->res->headers->content_disposition(qq{attachment; filename="$nome"});
+    return $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . EduMaps::Model::PddePrestacao->relatorio_csv($rel)),
+      format => 'csv');
+  }
+  $self->render(json => $rel);
 }
 
 1;
