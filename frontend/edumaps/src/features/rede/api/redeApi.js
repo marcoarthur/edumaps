@@ -50,11 +50,6 @@ export function getRedeCustos(exercicio = null) {
   return apiClient.get(`${BASE}/custos${exercicio ? `?exercicio=${exercicio}` : ""}`);
 }
 
-/** #716: as escolas da rede com o saldo do PDDE parado. */
-export function getRedeSaldoParado() {
-  return apiClient.get(`${BASE}/pdde/saldo-parado`);
-}
-
 /** #717: os prazos do PDDE (execução e prestação de contas da UEx) por rede vinculada. */
 export function getRedePddePrazos(ano) {
   return apiClient.get(`${BASE}/pdde/prazos`, { ano });
@@ -72,4 +67,14 @@ export function getRedePddeAdimplencia(ano) {
 /** #718: por escola, as necessidades abertas e o recurso (sem nota composta). */
 export function getRedeManutencao(ano) {
   return apiClient.get(`${BASE}/manutencao`, { ano });
+}
+
+/** #719: o dinheiro da rede (totais, escolas com indicadores e alertas, UEx não ligadas). */
+export function getRedeDinheiro(filtros = {}) {
+  return apiClient.get(`${BASE}/dinheiro`, filtros);
+}
+
+/** #719: o CSV da lista de escolas, com os mesmos filtros. */
+export function baixarRedeDinheiroCsv(filtros = {}) {
+  return apiClient.download(`${BASE}/dinheiro.csv`, filtros);
 }

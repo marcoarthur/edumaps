@@ -75,46 +75,48 @@ próprio, parceria, outro), no **total da rede**.
   são. O mesmo seletor existe no relatório de cada escola, com os mesmos
   números.
 
-## Escolas com saldo do PDDE parado
+## O dinheiro da rede
 
-Abaixo do custo por fonte, o bloco **Escolas com saldo do PDDE parado** lista as
-escolas da rede com repasse do PDDE recebido há mais de 120 dias sem nenhuma
-execução com a fonte PDDE registrada no plano da escola. Para cada escola
-aparecem o valor parado, o mês desde quando e os dias.
+No painel da rede, o cartão **💰 O dinheiro da rede** resume o PDDE recebido
+pelas escolas no ano, quantas escolas têm algum alerta e quantas UEx estão sem
+escola ligada. **Ver o dinheiro da rede** abre a página com tudo:
 
-- O prazo (120 dias por padrão) fica no Painel de Configuração, em "O dinheiro da
-  escola".
-- Os dias contam a partir do fim do mês do repasse mais antigo sem execução
-  depois dele.
-- Uma execução registrada no plano depois do repasse tira a escola da lista.
-- O repasse vem do Portal da Transparência e depende da UEx ligada à escola
-  (confirmada pelo gestor, ou ligada pelo nome com confiança alta ou média).
+- **Repasses por programa e ano:** para a rede **municipal**, todos os programas
+  federais de educação do município (FUNDEB, PNAE, PNATE, PDDE…, do Portal da
+  Transparência); para a rede **estadual**, só o PDDE das escolas estaduais do
+  município. Os outros repasses ao estado não estão carregados, e a página
+  avisa isso.
+- **As escolas**, com os indicadores do último ano com repasse:
+  - a ligação da UEx (FNDE, nome ou gestor);
+  - o PDDE recebido e o valor por aluno;
+  - o mês da primeira parcela;
+  - o saldo estimado e o saldo parado;
+  - a situação no FNDE e as necessidades essenciais abertas.
 
-## Prestação de contas do PDDE
+  Os **filtros** são **Só com alerta**, a **Rede** (quando a conta tem mais de
+  uma) e a busca por **escola ou INEP**. **Baixar CSV** leva a lista filtrada.
+  Os **alertas** são:
+  - a parcela depois do calendário usual;
+  - o saldo parado (repasse há mais de 120 dias sem execução registrada; o
+    prazo fica no Painel de Configuração). Só vale para as escolas que têm
+    plano de gestão no EduMaps. As outras aparecem com "execução não
+    acompanhada", porque nelas a falta de registro não quer dizer dinheiro
+    parado;
+  - a escola inadimplente ou com o pagamento suspenso;
+  - a pendência no FNDE;
+  - a escola sem UEx ligada.
+- **Prestação de contas do PDDE:** o FNDE deixa com a rede o prazo da prestação
+  de contas das UEx. Informe **Execução até** e **Prestação de contas da UEx
+  até**, por rede e ano, e clique em **Salvar prazos**. Os prazos aparecem para
+  as escolas e entram no resumo diário dos gestores. Abaixo, a situação das
+  escolas no FNDE.
+- **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
+  custo informado, o PDDE por aluno e o saldo estimado. A tabela ordena por
+  qualquer coluna, sem nota composta.
+- **UEx sem escola ligada:** as UEx que receberam PDDE no município e não estão
+  ligadas a nenhuma escola, com o valor.
 
-O FNDE deixa com a rede (a prefeitura ou a secretaria) o prazo da prestação de
-contas das UEx. No bloco **Prestação de contas do PDDE**:
-
-- escolha o exercício e, para cada rede da sua conta, informe **Execução até** e
-  **Prestação de contas da UEx até**, depois clique em **Salvar prazos**;
-- os prazos aparecem para as escolas na página "O dinheiro da escola" e entram no
-  resumo diário dos gestores quando a data se aproxima e ainda falta algo;
-- abaixo, a **situação das escolas no FNDE**: quantas estão inadimplentes, com o
-  pagamento suspenso ou com pendência, e a lista delas (PDDE Info).
-
-O EduMaps não envia nada ao FNDE.
-
-## Manutenção das escolas
-
-O bloco **Manutenção das escolas** mostra, para cada escola da rede:
-
-- as necessidades **essenciais** e **desejáveis** abertas do plano de manutenção;
-- o **custo informado** pela escola e quantas necessidades estão **sem custo**;
-- o **repasse do PDDE por aluno** e o **saldo estimado** do ano escolhido.
-
-A ordem padrão põe primeiro as escolas com mais necessidades essenciais e menos
-repasse por aluno. Clique no nome de uma coluna para ordenar por ela. Não há
-nota composta: a rede decide o peso de cada coluna. "—" é sem dado, não zero.
+"—" é sem dado, não zero. O EduMaps não envia nada ao FNDE.
 
 ## Documento da rede para o conselho
 

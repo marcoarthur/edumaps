@@ -68,6 +68,26 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_INDICADORES));
   }),
+  // #719: o dinheiro da rede
+  http.get("/api/rede/dinheiro", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const u = new URL(request.url);
+    const escolas = [
+      { cod_inep: 11000023, nome: "EMEF Rede Um", dependencia: "Municipal", co_municipio: 1100015, ligacao_rotulo: "FNDE", recebido: 300, por_aluno: 3,
+        primeira_parcela: 11, saldo_estimado: 300, saldo_parado_dias: null, situacao_fnde: "PDDE: Inadimplente", pendencia_atual: true,
+        essenciais_abertas: 1, acompanha_execucao: true, alertas: ["depois_do_calendario", "inadimplente", "pendencia"] },
+      { cod_inep: 11000031, nome: "EMEF Rede Dois", dependencia: "Municipal", co_municipio: 1100015, ligacao_rotulo: "pelo nome", recebido: 500, por_aluno: 10,
+        primeira_parcela: 4, saldo_estimado: 500, saldo_parado_dias: null, situacao_fnde: null, pendencia_atual: false, essenciais_abertas: 0, acompanha_execucao: false, alertas: [] },
+    ];
+    const q = (u.searchParams.get("q") ?? "").toLowerCase();
+    const lista = escolas.filter((e) => (!u.searchParams.get("alerta") || e.alertas.length) && (!q || e.nome.toLowerCase().includes(q)));
+    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_sem_acompanhamento: 1,
+      vinculos: [{ id: 1, tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }],
+      escolas: lista,
+      totais: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio",
+        nota: "Repasses federais ao município (CGU).", linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }] }],
+      nao_ligadas: [{ codigo_ibge: "1100015", ligadas: 2, nao_ligadas: 1, valor_nao_ligado: 70, uex: [{ cnpj_uex: "60719000000199", nome_uex: "APM SEM ESCOLA", total: 70 }] }] });
+  }),
   // #718: a manutenção das escolas da rede
   http.get("/api/rede/manutencao", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

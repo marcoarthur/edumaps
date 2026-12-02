@@ -54,6 +54,17 @@ só lê: não altera nada do que a escola cadastra.
   ser filtrado por **exercício** (ano): o previsto entra pelo ano do prazo da
   ação e o executado pelo ano da execução; ação sem prazo e executado sem data
   ficam à parte, contados.
+- **O dinheiro da rede (#719):** uma página com:
+  - os repasses federais por programa e ano (a rede municipal com todos os
+    programas do município; a estadual, só com o PDDE das suas escolas);
+  - as escolas com os indicadores do PDDE e os alertas (parcela depois do
+    calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx),
+    com filtros e CSV;
+  - os prazos da prestação de contas que a rede informa;
+  - a manutenção das escolas;
+  - as UEx sem escola ligada.
+
+  No painel, um cartão resume e leva à página.
 
 - **Documento da rede:** uma folha para imprimir ou salvar em PDF, para o
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte

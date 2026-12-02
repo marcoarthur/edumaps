@@ -290,7 +290,10 @@ my $EFETIVA = <<~"SQL";
    WHERE s.confianca IN ('alta', 'media')
      AND NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.codigo_inep = s.codigo_inep)
      AND NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.cnpj_uex = s.cnpj_uex)
-     AND NOT EXISTS (SELECT 1 FROM ($FNDE) f WHERE f.cnpj_uex = s.cnpj_uex OR f.codigo_inep = s.codigo_inep)
+     -- duas condições separadas (não um OR sobre o DISTINCT), para usar os
+     -- índices por CNPJ e por INEP (#719: o OR levava >30 s)
+     AND NOT EXISTS (SELECT 1 FROM clean.pdde_fnde_repasse f WHERE f.cnpj_uex = s.cnpj_uex)
+     AND NOT EXISTS (SELECT 1 FROM clean.pdde_fnde_repasse f WHERE f.codigo_inep = s.codigo_inep AND f.cnpj_uex IS NOT NULL)
   SQL
 
 # Refaz analytics.pdde_escola_mes do município (dentro da transação de quem chama).
