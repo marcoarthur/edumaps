@@ -27,3 +27,8 @@ export function confirmarUex(inep, body) {
 export function getLinhaDoTempo(inep) {
   return apiClient.get(`/api/gestor/${inep}/pdde/linha-do-tempo`);
 }
+
+/** #716: recebido × planejado × executado por fonte e o saldo parado (ano opcional). */
+export function getExecucao(inep, ano = null) {
+  return apiClient.get(`/api/gestor/${inep}/pdde/execucao`, ano ? { ano } : undefined);
+}

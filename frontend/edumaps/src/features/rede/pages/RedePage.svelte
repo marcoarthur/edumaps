@@ -15,6 +15,7 @@
   import { pct, fmtData } from "@/features/gestor/constants/planos.js";
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
+  import RedeSaldoParado from "../components/RedeSaldoParado.svelte";
 
   let carregando = $state(true);
   let precisaLogin = $state(false);
@@ -248,6 +249,8 @@
       {:else if erroCustos}
         <p class="text-sm text-red-700">Não foi possível carregar os custos da rede.</p>
       {/if}
+
+      <RedeSaldoParado />
     {/if}
   {/if}
 </div>

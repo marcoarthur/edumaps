@@ -18,8 +18,8 @@ Executora (UEx)**, a associação da escola. A fonte é o Portal da Transparênc
 (CGU), mês a mês. O arquivo traz o CNPJ da UEx, mas não a escola. Por isso o
 sistema liga a UEx à escola pelo nome e o gestor confirma.
 
-Faz parte do épico "O dinheiro da escola" (#712). O recebido × planejado ×
-executado e a visão da rede chegam nas próximas entregas.
+Faz parte do épico "O dinheiro da escola" (#712). A prestação de contas
+assistida e a visão completa da rede chegam nas próximas entregas.
 
 ## Para quem
 
@@ -54,6 +54,14 @@ executado e a visão da rede chegam nas próximas entregas.
   - o **repasse por aluno** comparado com a mediana das **escolas semelhantes**;
   - a fonte, a data da carga e as versões dos métodos.
 - Sem UEx ligada, o sistema **não mostra R$ 0**: pede a confirmação da UEx.
+- O sistema pode **cruzar o recebido com o plano de gestão**, por fonte e ano:
+  - o recebido (só o PDDE tem fonte), o planejado e o executado das ações e o
+    saldo estimado;
+  - as ações sem valor são contadas, nunca tratadas como zero.
+- O sistema pode **alertar o saldo parado**: repasse do PDDE recebido há mais de
+  120 dias (parâmetro na configuração) sem execução registrada depois dele. O
+  alerta aparece na página da escola, no resumo diário dos alertas de prazo e,
+  para a secretaria, na lista das escolas da rede com saldo parado.
 
 ## Limitações conhecidas
 
@@ -65,6 +73,6 @@ executado e a visão da rede chegam nas próximas entregas.
 
 ## Status
 
-🟡 parcial: a base por UEx, a ligação à escola, a confirmação do gestor e a
-linha do tempo estão prontas (#713, #714, #715). O recebido × planejado ×
-executado é a #716.
+🟡 parcial: a base por UEx, a ligação à escola, a confirmação do gestor, a
+linha do tempo e o recebido × planejado × executado com o saldo parado estão
+prontos (#713 a #716). A prestação de contas assistida é a #717.

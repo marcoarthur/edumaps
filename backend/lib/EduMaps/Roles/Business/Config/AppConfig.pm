@@ -496,6 +496,22 @@ my %TREE = (
         sensitive   => 0,
         enabled     => 0,
       },
+      {
+        # O dinheiro da escola (#716, D4). Lida por dinheiro_config.
+        key      => 'dinheiro',
+        label    => 'O dinheiro da escola',
+        children => [
+          {
+            key         => 'dinheiro.pdde.saldo_parado_dias',
+            label       => 'Saldo do PDDE parado (dias)',
+            description => 'Repasse do PDDE recebido há mais que este prazo (contado do fim do mês do repasse) sem nenhuma execução PDDE registrada no plano depois dele aparece como saldo parado na escola e na rede, e entra no resumo diário dos alertas. Padrão: 120.',
+            example     => '120',
+            type        => 'number',
+            sensitive   => 0,
+            enabled     => 1,
+          },
+        ],
+      },
     ],
   },
   outros => {
@@ -904,6 +920,14 @@ sub retencao_config ($self) {
   }
   $cfg->{enabled} = defined $cfg->{enabled} ? ($cfg->{enabled} ? 1 : 0) : 1;
   return $cfg;
+}
+
+# Config efetiva do dinheiro da escola (#716). Default: saldo parado em 120
+# dias; ausente, não inteiro ou menor que 1 vale o default.
+sub dinheiro_config ($self) {
+  my $cfg = $self->_canais_group_config('dinheiro.pdde', [qw/saldo_parado_dias/], []);
+  my $v = $cfg->{saldo_parado_dias};
+  return { saldo_parado_dias => (defined $v && !ref $v && $v =~ /^\d+\z/ && $v >= 1) ? $v + 0 : 120 };
 }
 
 # Config efetiva do envio para listas (canais.envio.*, #216 RF-304). Defaults:

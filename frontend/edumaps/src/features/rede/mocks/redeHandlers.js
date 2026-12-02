@@ -68,6 +68,11 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_INDICADORES));
   }),
+  // #716: o saldo do PDDE parado nas escolas da rede
+  http.get("/api/rede/pdde/saldo-parado", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ dias: 120, n_escolas: 3, escolas: [{ cod_inep: 11000023, nome: "EMEF Rede Um", valor: 500, desde: "202409", dias: 400 }] });
+  }),
   http.get("/api/rede/custos", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     const ex = Number(new URL(request.url).searchParams.get("exercicio")) || null;

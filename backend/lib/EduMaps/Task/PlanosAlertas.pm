@@ -3,6 +3,7 @@ use Mojo::Base 'Mojolicious::Plugin', -signatures;
 use utf8;
 use DateTime;
 use EduMaps::Channel::Email;
+use EduMaps::Model::PddeEscola;
 use EduMaps::Util::MinionFila qw(minion_fila);
 
 # ============================================================================
@@ -125,7 +126,11 @@ sub enviar_resumos ($app, %o) {
   );
 
   my %n = (enviados => 0, sem_novidade => 0, ja_enviado_hoje => 0, falhas => 0);
-  for my $g (@{ $model->planos_alertas_resumos(hoje => $hoje, janela => $o{janela}) }) {
+  # #716: o saldo do PDDE parado entra no mesmo resumo.
+  my $resumos = $model->planos_alertas_resumos(hoje => $hoje, janela => $o{janela});
+  my $dias = eval { $app->model('AppConfig')->dinheiro_config->{saldo_parado_dias} } // $EduMaps::Model::PddeEscola::SALDO_PARADO_DIAS;
+  $resumos = eval { EduMaps::Model::PddeEscola->anexar_saldo_parado($model->schema->storage->dbh, $resumos, $dias, $o{hoje}) } // $resumos;
+  for my $g (@$resumos) {
     if (my $motivo = $model->planos_alerta_pular($g->{gestor_id}, $hoje, $g->{assinatura})) {
       $n{$motivo}++;
       next;
@@ -150,6 +155,7 @@ sub assunto ($g) {
   my @partes;
   push @partes, $atr == 1 ? '1 ação atrasada' : "$atr ações atrasadas" if $atr;
   push @partes, $ven == 1 ? '1 ação vence em 7 dias' : "$ven ações vencem em 7 dias" if $ven;
+  push @partes, 'saldo do PDDE sem execução registrada' if $g->{saldo_parado};   # #716
   return 'Planos da escola: ' . join(' e ', @partes);
 }
 
@@ -172,6 +178,12 @@ sub corpo ($g, $base, $hoje) {
       push @l, 'Vencem nos próximos 7 dias:', map { _linha($_) } @{ $p->{vencendo} };
     }
     push @l, "Abrir o plano: $base/gestor/planos/$p->{id}";
+  }
+  if (my $s = $g->{saldo_parado}) {   # #716
+    my $valor = sprintf('%.2f', $s->{valor}) =~ tr/./,/r;
+    1 while $valor =~ s/^(\d+)(\d{3})/$1.$2/;
+    push @l, '', "O dinheiro da escola: R\$ $valor do PDDE recebidos sem execução registrada no plano há $s->{dias} dias.",
+      "Registre a execução nas ações com a fonte PDDE ou confira: $base/gestor/dinheiro";
   }
   push @l, '',
     'Você só recebe este resumo quando há novidade, no máximo uma vez por dia.',
