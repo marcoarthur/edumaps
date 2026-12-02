@@ -510,6 +510,15 @@ my %TREE = (
             sensitive   => 0,
             enabled     => 1,
           },
+          {
+            key         => 'dinheiro.execucao.limite_pago',
+            label       => 'Execução orçamentária baixa (% pago)',
+            description => 'Na execução da educação por subfunção (SICONFI), o exercício fechado com o pago abaixo deste percentual da dotação atualizada aparece como execução baixa na visão da rede. Padrão: 70.',
+            example     => '70',
+            type        => 'number',
+            sensitive   => 0,
+            enabled     => 1,
+          },
         ],
       },
     ],
@@ -928,6 +937,13 @@ sub dinheiro_config ($self) {
   my $cfg = $self->_canais_group_config('dinheiro.pdde', [qw/saldo_parado_dias/], []);
   my $v = $cfg->{saldo_parado_dias};
   return { saldo_parado_dias => (defined $v && !ref $v && $v =~ /^\d+\z/ && $v >= 1) ? $v + 0 : 120 };
+}
+
+# #720 (D6): o limite da execução baixa, em % da dotação atualizada.
+# Ausente, não inteiro ou fora de 1..100 vale o default (70).
+sub execucao_limite_pago ($self) {
+  my $v = $self->_canais_group_config('dinheiro.execucao', [qw/limite_pago/], [])->{limite_pago};
+  return (defined $v && !ref $v && $v =~ /^\d+\z/ && $v >= 1 && $v <= 100) ? $v + 0 : 70;
 }
 
 # Config efetiva do envio para listas (canais.envio.*, #216 RF-304). Defaults:
