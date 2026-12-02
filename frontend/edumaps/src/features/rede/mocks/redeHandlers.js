@@ -81,7 +81,7 @@ export const redeHandlers = [
     ];
     const q = (u.searchParams.get("q") ?? "").toLowerCase();
     const lista = escolas.filter((e) => (!u.searchParams.get("alerta") || e.alertas.length) && (!q || e.nome.toLowerCase().includes(q)));
-    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_sem_acompanhamento: 1, n_alertas_execucao: 2,
+    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_sem_acompanhamento: 1, n_alertas_execucao: 2, n_alertas_minimos: 1,
       vinculos: [{ id: 1, tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }],
       escolas: lista,
       totais: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio",
@@ -108,9 +108,19 @@ export const redeHandlers = [
       : { exercicio: 2026, bimestre: 4, fechado: false, simplificado: false, dt_snapshot: "2026-12-02", tem_pago: false,
           total: linha(0, "Educação", 1100, 500, 300, null), subfuncoes: [linha(366, "Educação de Jovens e Adultos", 100, 0, 0, null)],
           alertas: [], metodo: "execucao-v1", limite_pago: 70, aviso: "É a execução declarada pelo ente ao Tesouro Nacional (SICONFI), não a auditoria; vale o julgamento do tribunal de contas." };
-    return HttpResponse.json({ n_alertas: execucao.alertas.length, execucao: [
-      { ente: "1100015", esfera: "M", nome: "ALTA FLORESTA D'OESTE", anos: [{ exercicio: 2026, bimestre: 4 }, { exercicio: 2025, bimestre: 6 }], execucao },
-      { ente: "11", esfera: "E", nome: "Estado (RO)", anos: [], execucao: null },
+    const minimos = { exercicio: ano, bimestre: fechado ? 6 : 4, fechado, simplificado: false, dt_snapshot: "2026-12-02", algum_declarado: true,
+        indicadores: [
+          { indicador: "mde", nome: "Manutenção e desenvolvimento do ensino (MDE)", minimo_legal: 25, base: "das receitas de impostos", pct_aplicado: 24.1, declarado: true, alerta: fechado ? "abaixo" : null },
+          { indicador: "fundeb_70", nome: "Fundeb na remuneração dos profissionais da educação", minimo_legal: 70, base: "do Fundeb", pct_aplicado: 80.73, declarado: true, alerta: null },
+          { indicador: "vaat_infantil", nome: "Complementação VAAT na educação infantil", minimo_legal: 50, base: "da complementação VAAT", pct_aplicado: null, declarado: false, alerta: null },
+          { indicador: "vaat_capital", nome: "Complementação VAAT em despesas de capital", minimo_legal: 15, base: "da complementação VAAT", pct_aplicado: null, declarado: false, alerta: null },
+        ],
+        alertas: fechado ? [{ indicador: "mde", nome: "Manutenção e desenvolvimento do ensino (MDE)", texto: "declarou 24,1% das receitas de impostos, abaixo do mínimo legal de 25%" }] : [],
+        metodo: "minimos-v1", aviso: "É o que o ente declarou ao Tesouro (SICONFI, RREO Anexo 14). Não é a verificação legal; vale o julgamento do tribunal de contas.",
+        fonte: { nome: "SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado" } };
+    return HttpResponse.json({ n_alertas: execucao.alertas.length, n_alertas_minimos: minimos.alertas.length, execucao: [
+      { ente: "1100015", esfera: "M", nome: "ALTA FLORESTA D'OESTE", anos: [{ exercicio: 2026, bimestre: 4 }, { exercicio: 2025, bimestre: 6 }], execucao, minimos },
+      { ente: "11", esfera: "E", nome: "Estado (RO)", anos: [], execucao: null, minimos: null },
     ] });
   }),
   // #718: a manutenção das escolas da rede

@@ -202,3 +202,4 @@ pdde_prestacao_contas [pdde_fnde planos_custo_executado rede_acesso] 2026-12-02T
 manutencao_escola [inventario_escolar planos_gestao pdde_prestacao_contas] 2026-12-03T10:00:00Z Marco Arthur <arthurpbs@gmail.com> # #718: o plano de manutencao da escola (necessidades do Censo, do inventario e do gestor)
 pdde_fnde_indice_inep [pdde_fnde] 2026-12-03T15:00:00Z Marco Arthur <arthurpbs@gmail.com> # #719: indice por INEP no pdde_fnde_repasse (a ligacao v2 e as UEx nao ligadas)
 siconfi_execucao_educacao [siconfi_despesa_dca] 2026-12-03T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #720: execucao orcamentaria da educacao por subfuncao (RREO Anexo 02 + DCA I-E)
+siconfi_minimos_educacao [siconfi_execucao_educacao] 2026-12-03T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #721: minimos legais da educacao do RREO Anexo 14 (MDE, Fundeb 70%, VAAT)

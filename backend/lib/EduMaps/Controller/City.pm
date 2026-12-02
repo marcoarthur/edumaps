@@ -178,12 +178,13 @@ sub _dinheiro ($self) {
     @{ $school->rede_anos($ibge) } ? $M->resumo_folha($school->financial_summary({ codigo_ibge => $ibge })) : undef;
   };
   $self->app->log->warn("dinheiro do município $ibge: folha: $@") if $@;
+  my $execucao = $M->execucao($dbh, $ibge, $ano, $limite);
   return {
     municipio => $mun,
     repasses  => $M->repasses($dbh, $ibge),
     pdde      => $M->pdde($dbh, $ibge),
-    execucao  => $M->execucao($dbh, $ibge, $ano, $limite),
-    minimos   => $M->minimos($folha ? $folha->{fundeb} : undef),
+    execucao  => $execucao,
+    minimos   => $M->minimos($dbh, $ibge, $execucao->{execucao} ? $execucao->{execucao}{exercicio} : $ano, $folha ? $folha->{fundeb} : undef),
     folha     => $folha,
     aviso     => 'Só dados públicos e agregados. "—" ou "sem dado" é ausência de dado, nunca zero.',
   }, $M;

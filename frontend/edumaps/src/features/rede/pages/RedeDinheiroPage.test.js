@@ -46,6 +46,7 @@ describe("RedeDinheiroPage (#719)", () => {
     expect(c).toHaveTextContent(/R\$\s*800,00/);
     expect(c).toHaveTextContent(/1 de 2 escolas com alerta · 1 UEx sem escola ligada/);
     expect(c).toHaveTextContent(/2 alerta\(s\) na execução orçamentária da educação/);
+    expect(c).toHaveTextContent(/1 mínimo\(s\) legal\(is\) declarado\(s\) abaixo do legal/);
     expect(within(c).getByRole("link", { name: "Ver o dinheiro da rede" })).toHaveAttribute("href", "/rede/dinheiro");
   });
 });

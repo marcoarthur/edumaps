@@ -61,6 +61,6 @@
         : "O pago só sai no balanço anual (DCA), depois do fim do exercício."}
     {/if}
     Percentuais sobre a dotação atualizada. O liquidado e não pago no fim do ano vira restos a pagar e pode ser pago no ano seguinte.
-    Fonte: SICONFI ({x.simplificado ? "RREO Simplificado" : "RREO"} Anexo 02 e DCA Anexo I-E), carga de {x.dt_snapshot}.
+    Fonte: SICONFI ({x.simplificado ? "RREO Simplificado" : "RREO"} Anexo 02 e DCA Anexo I-E), carga de {x.dt_snapshot ? x.dt_snapshot.split("-").reverse().join("/") : "data não registrada"}.
     Método {x.metodo}: execução baixa é o pago abaixo de {x.limite_pago}% da dotação atualizada; nula, a dotação sem nenhum empenho.
   </p>

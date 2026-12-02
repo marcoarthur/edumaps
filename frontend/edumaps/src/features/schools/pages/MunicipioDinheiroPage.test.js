@@ -26,15 +26,24 @@ const COMPLETO = {
       total: linha(0, "Educação", 1000, 900, 850, 800), subfuncoes: [linha(366, "Educação de Jovens e Adultos", 100, 0, 0, 0, "nula")],
       alertas: [{ subfuncao: 366, nome: "Educação de Jovens e Adultos", tipo: "nula", texto: "dotação sem nenhum empenho no exercício" }],
       metodo: "execucao-v1", limite_pago: 70, aviso: "É a execução declarada pelo ente ao Tesouro Nacional (SICONFI), não a auditoria." } },
-  minimos: { estado: "nao_carregado", texto: "Os mínimos legais declarados no RREO ainda não estão carregados no EduMaps.",
-    fundeb_folha: { parte_70: 84.2, estimada: false, ano_receita: 2025 } },
+  minimos: { estado: "carregado", texto: null, fundeb_folha: { parte_70: 84.2, estimada: false, ano_receita: 2025 },
+    minimos: { exercicio: 2025, bimestre: 6, fechado: true, simplificado: false, dt_snapshot: "2026-12-02", algum_declarado: true,
+      indicadores: [
+        { indicador: "mde", nome: "Manutenção e desenvolvimento do ensino (MDE)", minimo_legal: 25, base: "das receitas de impostos", pct_aplicado: 27.4, declarado: true, alerta: null },
+        { indicador: "fundeb_70", nome: "Fundeb na remuneração dos profissionais da educação", minimo_legal: 70, base: "do Fundeb", pct_aplicado: 65, declarado: true, alerta: "abaixo" },
+        { indicador: "vaat_infantil", nome: "Complementação VAAT na educação infantil", minimo_legal: 50, base: "da complementação VAAT", pct_aplicado: null, declarado: false, alerta: null },
+        { indicador: "vaat_capital", nome: "Complementação VAAT em despesas de capital", minimo_legal: 15, base: "da complementação VAAT", pct_aplicado: null, declarado: false, alerta: null },
+      ],
+      alertas: [{ indicador: "fundeb_70", nome: "Fundeb na remuneração dos profissionais da educação", texto: "declarou 65% do Fundeb, abaixo do mínimo legal de 70%" }],
+      metodo: "minimos-v1", aviso: "É o que o ente declarou ao Tesouro (SICONFI, RREO Anexo 14). Não é a verificação legal; vale o julgamento do tribunal de contas.",
+      fonte: { nome: "SICONFI: RREO Anexo 14" } } },
   folha: { ano: 2026, meses: 8, total: 163254335, fundeb_70: 137506277, profissionais: 6880, data_carga: "2026-11-24", fonte: { nome: "SIOPE (FNDE)" } },
 };
 const VAZIO = {
   municipio: { codigo_ibge: "1100015", nome: "Vila Sem Dado", uf: "RO" }, aviso: "Só dados públicos.",
   repasses: { linhas: [], fonte: { nome: "CGU", data_carga: null } }, pdde: { anos: [], fonte: { nome: "CGU" }, metodo: "x" },
   execucao: { anos: [], execucao: null, fonte: { nome: "SICONFI" } },
-  minimos: { estado: "nao_carregado", texto: "Os mínimos legais ainda não estão carregados.", fundeb_folha: null }, folha: null,
+  minimos: { estado: "nao_carregado", texto: "Os mínimos legais declarados pelo município não estão carregados no EduMaps para este município.", minimos: null, fundeb_folha: null }, folha: null,
 };
 
 describe("MunicipioDinheiroPage (#722)", () => {
@@ -54,7 +63,10 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(pdde).toHaveTextContent("junho");
     expect(pdde).toHaveTextContent("no país: abril");
     expect(screen.getByRole("list", { name: /Alertas da execução/ })).toHaveTextContent("Execução nula");
-    expect(screen.getByText(/ainda não estão carregados/)).toBeInTheDocument();
+    const min = screen.getByRole("table", { name: "Mínimos legais da educação de Taubaté (SP)" });
+    expect(min).toHaveTextContent("27,4%");
+    expect(min).toHaveTextContent("não declarado");
+    expect(screen.getByRole("list", { name: /Alertas dos mínimos/ })).toHaveTextContent("abaixo do mínimo legal de 70%");
     expect(screen.getByText(/84,2%/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /folha da rede em detalhe/ })).toHaveAttribute("href", "/municipio/financeiro?codigo_ibge=3554102");
     expect(screen.queryByText(/plano de gestão/i)).not.toBeInTheDocument();
@@ -70,6 +82,7 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(screen.getByText(/Sem repasse do PDDE carregado/)).toBeInTheDocument();
     expect(screen.getByText(/Sem a execução do orçamento da educação carregada/)).toBeInTheDocument();
     expect(screen.getByText(/Sem a folha da rede municipal carregada/)).toBeInTheDocument();
+    expect(screen.getByText(/não estão carregados no EduMaps para este município/)).toBeInTheDocument();
     expect(screen.queryByText(/R\$\s*0,00/)).not.toBeInTheDocument();
   });
 

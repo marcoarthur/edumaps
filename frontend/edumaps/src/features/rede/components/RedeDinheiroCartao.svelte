@@ -23,6 +23,7 @@
         PDDE recebido pelas escolas em {d.ano ?? "—"}: <strong>{fmtMoeda(pdde)}</strong> ·
         {d.n_com_alerta} de {d.n_escolas} escolas com alerta · {semEscola} UEx sem escola ligada
         {#if d.n_alertas_execucao}· {d.n_alertas_execucao} alerta(s) na execução orçamentária da educação{/if}
+        {#if d.n_alertas_minimos}· {d.n_alertas_minimos} mínimo(s) legal(is) declarado(s) abaixo do legal{/if}
       </p>
     </div>
     <a href="/rede/dinheiro" class="px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">Ver o dinheiro da rede</a>

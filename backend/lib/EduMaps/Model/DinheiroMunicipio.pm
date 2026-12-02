@@ -113,12 +113,15 @@ sub execucao ($class, $dbh, $ibge, $ano = undef, $limite = $EduMaps::Model::Exec
   };
 }
 
-# Os mínimos legais (#721). Até a carga do RREO Anexo 08, "não carregado";
-# ao lado, o Fundeb na remuneração que a folha já calcula, se houver.
-sub minimos ($class, $folha_fundeb = undef) {
+# Os mínimos legais (#721), do mesmo exercício da execução mostrada, quando
+# carregados (RREO Anexo 14); ao lado, o Fundeb na remuneração que a folha
+# já calcula, se houver. Sem carga: "não carregado" (nunca zero).
+sub minimos ($class, $dbh, $ibge, $ano = undef, $folha_fundeb = undef) {
+  my $m = EduMaps::Model::ExecucaoEducacao->minimos_do_ano($dbh, sprintf('%07d', $ibge), $ano);
   return {
-    estado => 'nao_carregado',
-    texto  => 'Os mínimos legais declarados no RREO (Anexo 08: 25% em MDE, 70% do Fundeb na remuneração e as partes do VAAT) ainda não estão carregados no EduMaps.',
+    estado => ($m ? 'carregado' : 'nao_carregado'),
+    texto  => ($m ? undef : 'Os mínimos legais declarados pelo município (25% em MDE, 70% do Fundeb na remuneração e as partes do VAAT) não estão carregados no EduMaps para este município.'),
+    minimos => $m,
     fundeb_folha => $folha_fundeb,
   };
 }
@@ -165,7 +168,16 @@ sub csv ($class, $d) {
         $br->($l->{$_}), $d->{execucao}{fonte}{nome}, $x->{dt_snapshot} // '') for qw(dotacao_atualizada empenhado liquidado pago);
     }
   }
-  $linha->('Mínimos legais', '', '', 'situação', 'não carregado', 'SICONFI: RREO Anexo 08', '');
+  if (my $mm = $d->{minimos}{minimos}) {
+    my $per = $mm->{fechado} ? $mm->{exercicio} : "$mm->{exercicio} (até o $mm->{bimestre}º bimestre)";
+    for my $i (@{ $mm->{indicadores} }) {
+      $linha->('Mínimos legais', $per, $i->{nome}, "% aplicado (mínimo legal $i->{minimo_legal}%)",
+        (defined $i->{pct_aplicado} ? $br->($i->{pct_aplicado}) : 'não declarado'), $mm->{fonte}{nome}, $mm->{dt_snapshot} // '');
+    }
+  }
+  else {
+    $linha->('Mínimos legais', '', '', 'situação', 'não carregado', 'SICONFI: RREO Anexo 14', '');
+  }
   if (my $f = $d->{folha}) {
     $linha->('Folha da rede municipal', $f->{ano}, 'total do ano', 'valor (R$)', $br->($f->{total}), $f->{fonte}{nome}, $f->{data_carga} // '');
     $linha->('Folha da rede municipal', $f->{ano}, 'paga com o Fundeb 70%', 'valor (R$)', $br->($f->{fundeb_70}), $f->{fonte}{nome}, $f->{data_carga} // '');

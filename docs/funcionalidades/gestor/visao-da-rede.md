@@ -63,6 +63,9 @@ só lê: não altera nada do que a escola cadastra.
     abaixo de 70% da dotação no exercício fechado; o limite é configurável)
     ou nula (dotação sem empenho). O ano em curso aparece até o último
     bimestre publicado, sem alerta. É a execução declarada, não a auditoria;
+  - os mínimos legais da educação declarados (#721): MDE, Fundeb 70% e VAAT
+    contra o mínimo legal, com o alerta de abaixo do mínimo no exercício
+    fechado;
   - as escolas com os indicadores do PDDE e os alertas (parcela depois do
     calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx),
     com filtros e CSV;
