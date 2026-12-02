@@ -1,0 +1,101 @@
+// src/features/schools/pages/MunicipioDinheiroPage.test.js
+// #722: a página pública "o dinheiro da educação no município".
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, within } from "@testing-library/svelte";
+import { ApiError } from "@/shared/api/client.js";
+
+const mocks = vi.hoisted(() => ({ getCityDinheiro: vi.fn(), baixarCityDinheiroCsv: vi.fn() }));
+vi.mock("../api/schoolApi.js", () => mocks);
+
+import MunicipioDinheiroPage from "./MunicipioDinheiroPage.svelte";
+
+const linha = (subfuncao, nome, dot, emp, liq, pago, alerta = null) => ({
+  subfuncao, nome, dotacao_atualizada: dot, empenhado: emp, liquidado: liq, pago,
+  pct_empenhado: (100 * emp) / dot, pct_liquidado: (100 * liq) / dot, pct_pago: pago == null ? null : (100 * pago) / dot, alerta });
+
+const COMPLETO = {
+  municipio: { codigo_ibge: "3554102", nome: "Taubaté", uf: "SP" },
+  aviso: 'Só dados públicos e agregados. "—" ou "sem dado" é ausência de dado, nunca zero.',
+  repasses: { linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }],
+    fonte: { nome: "CGU, Portal da Transparência", data_carga: "2026-12-02" } },
+  pdde: { anos: [{ ano: 2025, total_uex: 550, n_uex: 3, sem_escola_ligada: 50, mes_usual_municipio: 6, mes_usual_municipio_nome: "junho",
+    mes_usual_pais: 4, mes_p75_pais: 5, redes: [{ rede: "estadual", n_escolas: 1, valor: 200 }, { rede: "municipal", n_escolas: 1, valor: 300 }] }],
+    fonte: { nome: "CGU (PDDE)", data_carga: "2026-12-01" }, metodo: "uex-escola-v2" },
+  execucao: { anos: [{ exercicio: 2026, bimestre: 4 }, { exercicio: 2025, bimestre: 6 }], fonte: { nome: "SICONFI" },
+    execucao: { exercicio: 2025, bimestre: 6, fechado: true, tem_pago: true, simplificado: false, dt_snapshot: "2026-12-02",
+      total: linha(0, "Educação", 1000, 900, 850, 800), subfuncoes: [linha(366, "Educação de Jovens e Adultos", 100, 0, 0, 0, "nula")],
+      alertas: [{ subfuncao: 366, nome: "Educação de Jovens e Adultos", tipo: "nula", texto: "dotação sem nenhum empenho no exercício" }],
+      metodo: "execucao-v1", limite_pago: 70, aviso: "É a execução declarada pelo ente ao Tesouro Nacional (SICONFI), não a auditoria." } },
+  minimos: { estado: "nao_carregado", texto: "Os mínimos legais declarados no RREO ainda não estão carregados no EduMaps.",
+    fundeb_folha: { parte_70: 84.2, estimada: false, ano_receita: 2025 } },
+  folha: { ano: 2026, meses: 8, total: 163254335, fundeb_70: 137506277, profissionais: 6880, data_carga: "2026-11-24", fonte: { nome: "SIOPE (FNDE)" } },
+};
+const VAZIO = {
+  municipio: { codigo_ibge: "1100015", nome: "Vila Sem Dado", uf: "RO" }, aviso: "Só dados públicos.",
+  repasses: { linhas: [], fonte: { nome: "CGU", data_carga: null } }, pdde: { anos: [], fonte: { nome: "CGU" }, metodo: "x" },
+  execucao: { anos: [], execucao: null, fonte: { nome: "SICONFI" } },
+  minimos: { estado: "nao_carregado", texto: "Os mínimos legais ainda não estão carregados.", fundeb_folha: null }, folha: null,
+};
+
+describe("MunicipioDinheiroPage (#722)", () => {
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("as cinco seções, com fonte e data, e os alertas da execução", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
+    mocks.getCityDinheiro.mockResolvedValue(COMPLETO);
+    render(MunicipioDinheiroPage);
+    expect(await screen.findByRole("heading", { name: "O dinheiro da educação em Taubaté (SP)" })).toBeInTheDocument();
+    expect(mocks.getCityDinheiro).toHaveBeenCalledWith("3554102", null);
+    const rep = screen.getByRole("table", { name: "Repasses federais por programa e ano" });
+    expect(rep).toHaveTextContent("FUNDEB");
+    expect(screen.getByText(/Carga de 02\/12\/2026/)).toBeInTheDocument();
+    const pdde = screen.getByRole("table", { name: "PDDE por rede e ano" });
+    expect(pdde).toHaveTextContent("junho");
+    expect(pdde).toHaveTextContent("no país: abril");
+    expect(screen.getByRole("list", { name: /Alertas da execução/ })).toHaveTextContent("Execução nula");
+    expect(screen.getByText(/ainda não estão carregados/)).toBeInTheDocument();
+    expect(screen.getByText(/84,2%/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /folha da rede em detalhe/ })).toHaveAttribute("href", "/municipio/financeiro?codigo_ibge=3554102");
+    expect(screen.queryByText(/plano de gestão/i)).not.toBeInTheDocument();
+  });
+
+  it("o município sem dado abre com a mesma estrutura e diz o que falta", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=1100015");
+    mocks.getCityDinheiro.mockResolvedValue(VAZIO);
+    render(MunicipioDinheiroPage);
+    await screen.findByRole("heading", { name: /Vila Sem Dado/ });
+    for (const n of [1, 2, 3, 4, 5]) expect(screen.getByRole("heading", { name: new RegExp(`^${n}\\. `) })).toBeInTheDocument();
+    expect(screen.getByText(/Sem repasse federal da educação carregado/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem repasse do PDDE carregado/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem a execução do orçamento da educação carregada/)).toBeInTheDocument();
+    expect(screen.getByText(/Sem a folha da rede municipal carregada/)).toBeInTheDocument();
+    expect(screen.queryByText(/R\$\s*0,00/)).not.toBeInTheDocument();
+  });
+
+  it("o exercício vai ao endereço e o CSV usa o mesmo", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
+    mocks.getCityDinheiro.mockResolvedValue(COMPLETO);
+    mocks.baixarCityDinheiroCsv.mockResolvedValue("x.csv");
+    render(MunicipioDinheiroPage);
+    const sel = await screen.findByLabelText("Exercício");
+    await fireEvent.change(sel, { target: { value: "2026" } });
+    expect(mocks.getCityDinheiro).toHaveBeenLastCalledWith("3554102", "2026");
+    expect(window.location.search).toContain("ano_execucao=2026");
+    await fireEvent.click(screen.getByRole("button", { name: "Baixar CSV" }));
+    expect(mocks.baixarCityDinheiroCsv).toHaveBeenCalledWith("3554102", "2026");
+  });
+
+  it("sem código ou município inexistente: a mensagem", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro");
+    render(MunicipioDinheiroPage);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Código IBGE do município não informado/);
+  });
+
+  it("404: município não encontrado", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=9999999");
+    mocks.getCityDinheiro.mockRejectedValue(new ApiError("Município não encontrado", { status: 404 }));
+    render(MunicipioDinheiroPage);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Município não encontrado.");
+  });
+});

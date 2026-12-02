@@ -21,6 +21,9 @@ sub register ($self, $app, @args) {
   # #614 (QF-01 da P2): o painel financeiro da rede municipal pelo município
   $api->get('/:codigo_ibge/finance' => $check)->to('city#finance')->name('city_finance');
   $api->get('/:codigo_ibge/finance/anos' => $check)->to('city#finance_anos')->name('city_finance_anos');
+  # #722: o dinheiro da educação no município (página pública, só dado público)
+  $api->get('/:codigo_ibge/dinheiro' => $check)->to('city#dinheiro')->name('city_dinheiro');
+  $api->get('/:codigo_ibge/dinheiro.csv' => $check)->to('city#dinheiro_csv')->name('city_dinheiro_csv');
   $api->get('/:codigo_ibge/payroll/rede' => $check)->to('city#payroll_rede')->name('city_payroll_rede');
   $api->get('/search/:name')->to('city#search_by_name')->name('city_search_by_name');
   $api->get('/detail/:name')->to('city#detail_by_name')->name('city_detail_by_name');

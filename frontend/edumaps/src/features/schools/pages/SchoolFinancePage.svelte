@@ -322,6 +322,9 @@
           <span class="text-xs text-gray-500">Os totais, as categorias e os gráficos são deste ano.</span>
         </div>
       {/if}
+      {#if municipioIbge}
+        <p class="text-sm"><a class="text-blue-700 hover:underline" href={`/municipio/dinheiro?codigo_ibge=${municipioIbge}`}>💰 O dinheiro da educação no município: repasses, PDDE, execução do orçamento →</a></p>
+      {/if}
       <SchoolFinance {inep} {escola} {series} {categorias} {porFonte} {mesesIncompletos} {mesesSecretaria} {docentes} {salarioRede} {municipioIbge} {cargaFolha} {salarioEscola} {totalProfissionais} {origem} {rede} {fundeb} {porAluno} {declaracaoParcial} {folhaPorAlunoRede} {porAlunoEscola} {linkRede} {ano} {periodo} />
     {/if}
   {/if}

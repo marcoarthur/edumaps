@@ -5,6 +5,7 @@
 // todas as rotas exigem a sessão do gestor da própria escola.
 
 import { apiClient } from "@/shared/api/client.js";
+import { salvarDownload } from "@/shared/api/salvarDownload.js";   // os CSV salvam o arquivo
 
 const BASE = (inep) => `/api/gestor/${inep}/pdde/uex`;
 
@@ -45,5 +46,5 @@ export function getPrestacaoRelatorio(inep, ano) {
 
 /** #717: baixa o CSV do relatório. */
 export function baixarPrestacaoCsv(inep, ano) {
-  return apiClient.download(`/api/gestor/${inep}/pdde/prestacao/relatorio`, { ano, formato: "csv" });
+  return apiClient.download(`/api/gestor/${inep}/pdde/prestacao/relatorio`, { ano, formato: "csv" }).then(salvarDownload);
 }

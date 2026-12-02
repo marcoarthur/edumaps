@@ -50,6 +50,7 @@ import {
   PisoListaPage,
   SchoolFinancePage,
   MunicipioFinanceiroPage,
+  MunicipioDinheiroPage,
   MercadoPage,
   MercadoPontoPage,
   SchoolPanelPage,
@@ -73,6 +74,7 @@ export const routes = [
   { path: "/municipio/piso", component: PisoListaPage },   // #601
   { path: "/escola/financeiro", component: SchoolFinancePage },
   { path: "/municipio/financeiro", component: MunicipioFinanceiroPage },   // #614
+  { path: "/municipio/dinheiro", component: MunicipioDinheiroPage },   // #722
   { path: "/municipio/comparar-redes", component: CompararRedesPage },   // #648
   { path: "/municipio/contexto-ideb", component: ContextoIdebPage },   // #692
   { path: "/escola/mercado", component: MercadoPage },   // #429

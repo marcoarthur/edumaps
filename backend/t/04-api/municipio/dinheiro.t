@@ -1,0 +1,127 @@
+# t/04-api/municipio/dinheiro.t
+# #722 (épico #712): a página pública "o dinheiro da educação no município".
+# Sem login; a mesma estrutura para todo município (o município sem nenhum
+# dado abre e diz o que falta, nunca zero); os repasses da CGU pelo snapshot
+# mais recente; o PDDE por rede, com o que ficou em UEx sem escola ligada e o
+# mês usual; a execução (#720); os mínimos "não carregado" (#721); nada dos
+# planos de gestão (D7); o CSV. Ano 2095 e municípios 9972093/9972094: nenhum
+# outro teste usa.
+use lib qw(t/lib lib);
+use Imports;
+use Test::Mojo;
+use utf8;
+use open ':std', ':encoding(UTF-8)';
+use Encode qw(decode);
+
+my $t = Test::Mojo->new('EduMaps');
+$t->app->log->level('fatal');
+my $dbh = $t->app->schema->storage->dbh;
+my $has = $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_execucao_educacao')")
+  && $dbh->selectrow_array("SELECT to_regclass('analytics.pdde_escola_mes')");
+skip_all('migrations do dinheiro da escola ausentes') unless $has;
+
+my ($MUN, $VAZIO) = (9972093, 9972094);
+my %E = (M => 60722001, S => 60722002);   # municipal e estadual
+
+my $limpar = sub {
+  $dbh->do('DELETE FROM analytics.pdde_escola_mes WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.pdde_uex WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM analytics.pdde_calendario WHERE ano = 2095');
+  $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
+  $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge IN (?, ?)', {}, "$MUN", "$VAZIO");
+};
+$limpar->();
+END { $limpar->() if $has }
+
+$dbh->do('INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, ?, ?), (?, ?, ?)', {},
+  "$MUN", 'Vila Pública', 'ZZ', "$VAZIO", 'Vila Sem Dado', 'ZZ');
+my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas
+  (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
+  VALUES (2025, ?, ?, ?, ?, 'Vila Pública', 'ZZ', 1)});
+$censo->execute($E{M}, 'Municipal Pública', 3, $MUN);
+$censo->execute($E{S}, 'Estadual Pública', 2, $MUN);
+
+my $te = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
+                         VALUES (?, 'Vila Pública', ?, ?, ?, ?, ?)});
+$te->execute("$MUN", 'FUNDEB', 1000, '2095-01-01', '2095-01-31', '2095-12-01');
+$te->execute("$MUN", 'FUNDEB', 1100, '2095-01-01', '2095-01-31', '2095-12-15');   # o snapshot mais recente vale
+$te->execute("$MUN", 'PNAE',    400, '2095-02-01', '2095-02-28', '2095-12-15');
+
+my $uex = $dbh->prepare(q{INSERT INTO clean.pdde_uex (cnpj_uex, nome_uex, codigo_ibge, uf, acao, ano_mes, valor, origem_municipio)
+                          VALUES (?, ?, ?, 'ZZ', '0515', ?, ?, 'cnpj')});
+$uex->execute('60722000000101', 'APM MUNICIPAL', "$MUN", '209504', 300);
+$uex->execute('60722000000102', 'APM ESTADUAL',  "$MUN", '209506', 200);
+$uex->execute('60722000000103', 'APM SEM ESCOLA', "$MUN", '209506', 50);
+my $pem = $dbh->prepare(q{INSERT INTO analytics.pdde_escola_mes (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
+                          VALUES (?, ?, ?, ?, 'fnde', 'fnde', 'uex-escola-v2', ?)});
+$pem->execute($E{M}, '209504', '60722000000101', 300, "$MUN");
+$pem->execute($E{S}, '209506', '60722000000102', 200, "$MUN");
+$dbh->do("INSERT INTO analytics.pdde_calendario (ano, mes_mediano, mes_p75, n_uex, versao) VALUES (2095, 4, 5, 10, 'pdde-calendario-v1')");
+
+my $ex = $dbh->prepare(q{INSERT INTO clean.siconfi_execucao_educacao
+  (ente, esfera, exercicio, bimestre, subfuncao, nome, dotacao_inicial, dotacao_atualizada, empenhado, liquidado, pago, dt_snapshot)
+  VALUES (?, 'M', 2095, 6, ?, ?, ?, ?, ?, ?, ?, '2026-12-02')});
+$ex->execute("$MUN", 0,   'Educação',                     1000, 1000, 900, 850, 800);
+$ex->execute("$MUN", 366, 'Educação de Jovens e Adultos',  100,  100,   0,   0,   0);
+
+my $r = $t->get_ok("/api/city/$MUN/dinheiro")->status_is(200, 'sem login')->tx->res->json;
+
+subtest 'o município e os repasses' => sub {
+  is($r->{municipio}{nome}, 'Vila Pública', 'nome');
+  is([ map { "$_->{ano}:$_->{programa}=$_->{valor}" } @{ $r->{repasses}{linhas} } ], [ '2095:FUNDEB=1100', '2095:PNAE=400' ],
+    'por programa e ano, com o snapshot mais recente');
+  is($r->{repasses}{fonte}{data_carga}, '2095-12-15', 'a data da carga');
+  like($r->{repasses}{fonte}{nome}, qr/CGU/, 'a fonte');
+};
+
+subtest 'o PDDE por rede' => sub {
+  my ($a) = @{ $r->{pdde}{anos} };
+  is($a->{ano}, 2095, 'ano');
+  is($a->{total_uex}, 550, 'o total das UEx');
+  is($a->{n_uex}, 3, 'três UEx');
+  is([ map { "$_->{rede}:$_->{n_escolas}:$_->{valor}" } @{ $a->{redes} } ], [ 'estadual:1:200', 'municipal:1:300' ], 'por rede');
+  is($a->{sem_escola_ligada}, 50, 'o que ficou em UEx sem escola ligada');
+  is($a->{mes_usual_municipio}, 6, 'a mediana da 1ª parcela no município (abril e junho e junho)');
+  is($a->{mes_usual_pais}, 4, 'e a do país');
+  like($r->{pdde}{metodo}, qr/uex-escola-v2/, 'o método');
+};
+
+subtest 'a execução, os mínimos e D7' => sub {
+  my $x = $r->{execucao}{execucao};
+  is($x->{exercicio}, 2095, 'execução do município');
+  is([ map { $_->{tipo} } @{ $x->{alertas} } ], ['nula'], 'a EJA sem empenho');
+  is($r->{minimos}{estado}, 'nao_carregado', 'mínimos: não carregado (#721)');
+  is($r->{folha}, undef, 'sem folha carregada: nulo, não zero');
+  my $json = $t->tx->res->body;
+  unlike($json, qr/plano|custo_previsto|custo_executado/i, 'nada dos planos de gestão (D7)');
+};
+
+subtest 'o município sem nenhum dado abre e diz o que falta' => sub {
+  my $v = $t->get_ok("/api/city/$VAZIO/dinheiro")->status_is(200)->tx->res->json;
+  is($v->{repasses}{linhas}, [], 'sem repasses');
+  is($v->{pdde}{anos}, [], 'sem PDDE');
+  is($v->{execucao}{execucao}, undef, 'sem execução');
+  is($v->{execucao}{anos}, [], 'nem anos');
+  is($v->{minimos}{estado}, 'nao_carregado', 'mínimos');
+  is($v->{folha}, undef, 'sem folha');
+};
+
+subtest 'códigos inválidos' => sub {
+  $t->get_ok('/api/city/123/dinheiro')->status_is(404);
+  $t->get_ok('/api/city/9972099/dinheiro')->status_is(404)->json_like('/error' => qr/não encontrado/);
+};
+
+subtest 'o CSV' => sub {
+  $t->get_ok("/api/city/$MUN/dinheiro.csv")->status_is(200)
+    ->header_like('Content-Disposition' => qr/dinheiro-da-educacao-9972093\.csv/);
+  (my $csv = decode('UTF-8', $t->tx->res->body)) =~ tr/"//d;
+  like($csv, qr/^\x{FEFF}Seção;Ano;Item;Indicador;Valor;Fonte;Data da carga/, 'cabeçalho');
+  like($csv, qr/Repasses federais;2095;FUNDEB;valor transferido \(R\$\);1100,00;CGU/, 'o repasse');
+  like($csv, qr/PDDE;2095;UEx sem escola ligada;valor \(R\$\);50,00/, 'o PDDE sem escola');
+  like($csv, qr/Execução orçamentária da educação;2095;Educação de Jovens e Adultos;empenhado \(R\$\);0,00/, 'a execução');
+  like($csv, qr/Mínimos legais;;;situação;não carregado/, 'os mínimos');
+};
+
+done_testing;
