@@ -6,6 +6,7 @@ use Mojo::JSON qw(encode_json decode_json);
 use Mojo::UserAgent;
 use File::Path qw(make_path);
 use POSIX qw(strftime);
+use Time::HiRes ();
 
 use utf8;
 
@@ -173,9 +174,11 @@ use constant {
   TAB_RECEITA => 'clean.siconfi_receita',
   TAB_DESPESA => 'clean.siconfi_despesa',
   TAB_FUNDEB  => 'clean.siconfi_receita#fundeb',
+  TAB_EXECUCAO => 'clean.siconfi_execucao_educacao',
 };
 
 sub tabelas ($self, $args = {}) {
+  return (TAB_EXECUCAO) if $args->{execucao};
   return $args->{dca} ? (TAB_DESPESA, TAB_FUNDEB) : (TAB_RECEITA);
 }
 
@@ -191,6 +194,7 @@ sub tabelas ($self, $args = {}) {
 # um "teste".
 # ---------------------------------------------------------------------
 sub run ($self, $args = {}) {
+  return $self->run_execucao($args) if $args->{execucao};
   $self->{_carga} = {};
   $self->{_rreo_simplificado} = 0;
   $self->{_populacao} = {};
@@ -869,8 +873,273 @@ sub _fetch_entes ($self) {
   return \@todos;
 }
 
+# No máximo uma requisição a cada `throttle` segundos (o limite do spec).
+# Conta o tempo desde a última chamada: a própria latência da API (1 a 2 s)
+# já cumpre o intervalo, e a carga do país não dorme à toa (#720).
 sub _throttle ($self) {
-  select(undef, undef, undef, $self->throttle) if $self->throttle > 0;
+  my $t = $self->throttle;
+  return unless $t > 0;
+  my $agora = Time::HiRes::time();
+  my $falta = $t - ($agora - ($self->{_ultimo_throttle} // 0));
+  Time::HiRes::sleep($falta) if $falta > 0;
+  $self->{_ultimo_throttle} = Time::HiRes::time();
+}
+
+# =====================================================================
+# #720: a execução orçamentária da educação por subfunção
+#         -> clean.siconfi_execucao_educacao
+#
+# RREO Anexo 02 (bimestral; o "RREO Simplificado" no município pequeno):
+# dotação, empenhado e liquidado até o bimestre. As linhas vêm só pelo
+# NOME (cod_conta 'RREO2TotalDespesas'; 'RREO2TotalDespesasIntra' é o
+# bloco intraorçamentário e fica de fora). As subfunções típicas da
+# educação têm nome próprio; as outras vêm como 'FU12 - <nome>', e a
+# 'FU12 - Demais Subfunções' fecha a soma com o total (medido: Taubaté
+# 2024, R$ 884,9 mi nos dois).
+#
+# DCA Anexo I-E (anual): o pago, só no 6º bimestre. A 'Demais' do RREO
+# pode juntar subfunções que o DCA lista à parte, então o pago dela é o
+# resíduo: o total da Educação menos as subfunções que o RREO separa.
+#
+# Args: cod_ibge (7 dígitos, ou 2 para a UF; lista) | uf=SP,MT (os
+# municípios E o estado) | todos; exercicio (lista); nr_periodo.
+# Exercício fechado: o 6º bimestre. Ano em curso: o último bimestre
+# publicado (tenta o esperado pela data e o anterior).
+# =====================================================================
+use constant ANEXO_EXECUCAO => 'RREO-Anexo 02';
+
+my %SUBFUNCAO_EDU = (
+  'Educação'                     => 0,
+  'Ensino Fundamental'           => 361,
+  'Ensino Médio'                 => 362,
+  'Ensino Profissional'          => 363,
+  'Ensino Superior'              => 364,
+  'Educação Infantil'            => 365,
+  'Educação de Jovens e Adultos' => 366,
+  'Educação Especial'            => 367,
+  'Educação Básica'              => 368,
+);
+# 'FU12 - <nome>': as subfunções de outras funções usadas na educação
+my %SUBFUNCAO_FU12 = (
+  'Administração Geral'          => 122,
+  'Formação de Recursos Humanos' => 128,
+  'Alimentação e Nutrição'       => 306,
+  'Demais Subfunções'            => 999,
+);
+my %NOME_SUBFUNCAO = (
+  (reverse %SUBFUNCAO_EDU), 122 => 'Administração Geral', 128 => 'Formação de Recursos Humanos',
+  306 => 'Alimentação e Nutrição', 999 => 'Demais subfunções',
+);
+my @COLUNA_EXECUCAO = (
+  [ qr/^DOTAÇÃO INICIAL/                               => 'dotacao_inicial' ],
+  [ qr/^DOTAÇÃO ATUALIZADA/                            => 'dotacao_atualizada' ],
+  [ qr/^DESPESAS EMPENHADAS ATÉ O BIMESTRE/            => 'empenhado' ],
+  [ qr/^DESPESAS LIQUIDADAS ATÉ O BIMESTRE/            => 'liquidado' ],
+  [ qr/^INSCRITAS EM RESTOS A PAGAR NÃO PROCESSADOS/   => 'rp_nao_processados' ],
+);
+my @CAMPOS_EXECUCAO = qw(dotacao_inicial dotacao_atualizada empenhado liquidado rp_nao_processados);
+
+my %UF_IBGE = (
+  RO => 11, AC => 12, AM => 13, RR => 14, PA => 15, AP => 16, TO => 17, MA => 21, PI => 22,
+  CE => 23, RN => 24, PB => 25, PE => 26, AL => 27, SE => 28, BA => 29, MG => 31, ES => 32,
+  RJ => 33, SP => 35, PR => 41, SC => 42, RS => 43, MS => 50, MT => 51, GO => 52, DF => 53,
+);
+
+sub run_execucao ($self, $args) {
+  $self->{_carga} = {};
+  my @entes = $self->_entes_execucao($args);
+  my $ano_corrente = (localtime)[5] + 1900;
+  my @anos = $self->arg_lista($args, 'exercicio');
+  @anos = ($ano_corrente - 1) unless @anos;
+  die "SICONFI execucao: exercicio invalido (@anos)\n" if grep { !/^\d{4}$/ } @anos;
+  my $malha = @entes > 1;
+  @entes = ($entes[0]) if $self->dry_run && $malha;
+
+  my ($total, $n) = (0, 0);
+  for my $ano (@anos) {
+    for my $ente (@entes) {
+      $self->_throttle if $n++;
+      my $linhas = eval {
+        $self->ingest_ente_execucao(ente => $ente, exercicio => $ano, nr_periodo => $args->{nr_periodo},
+          dt_snapshot => $args->{dt_snapshot}, strict_zero => ($malha ? 0 : 1));
+      };
+      if (my $err = $@) {
+        die $err unless $malha;
+        # Na malha, um ente com erro (HTTP 5xx persistente) é avisado e
+        # pulado: não derruba a carga do país.
+        $self->log->warn('[' . $self->job_name . "] execucao $ente/$ano falhou (pulado): $err");
+        next;
+      }
+      $total += $linhas;
+    }
+  }
+  die sprintf("SICONFI execucao: nenhum dos %d ente(s) devolveu dado (exercício %s) — malha vazia NÃO é sucesso\n",
+      scalar @entes, join(',', @anos))
+    if @entes && !$total;
+
+  if (my $l = $self->{_carga}{ TAB_EXECUCAO() }) {
+    $self->upsert_metadata(TAB_EXECUCAO, 'API Tesouro Nacional SICONFI: RREO Anexo 02 e DCA Anexo I-E',
+      $self->base_url . '/rreo', 'Domínio público (Tesouro Nacional)', $l->{linhas},
+      sprintf('Ingestão #720. Execução da educação por subfunção; pago do DCA só no 6º bimestre. Exercício %s. %d linhas de %d ente(s) com dado, de %d alvo(s).',
+        join(',', @anos), $l->{linhas}, $l->{municipios} // 0, scalar @entes));
+  }
+  $self->log_info(($self->dry_run ? '[DRY-RUN] ' : '') . "SICONFI execucao: $total linhas");
+  return $total;
+}
+
+# Os 27 estados primeiro (poucos e grandes), depois os municípios.
+sub _entes_execucao ($self, $args) {
+  my @cod = $self->arg_lista($args, 'cod_ibge');
+  if (@cod) {
+    die "SICONFI execucao: cod_ibge tem 2 (UF) ou 7 dígitos (@cod)\n" if grep { !/^(\d{2}|\d{7})$/ } @cod;
+    return @cod;
+  }
+  my @ufs = map { uc } $self->arg_lista($args, 'uf');
+  die "SICONFI execucao: informe cod_ibge, uf ou todos\n" unless @ufs || $args->{todos};
+  die 'SICONFI execucao: UF desconhecida: ' . join(',', grep { !$UF_IBGE{$_} } @ufs) . "\n"
+    if grep { !$UF_IBGE{$_} } @ufs;
+  my %uf = map { $_ => 1 } @ufs;
+  my @estados = map { $UF_IBGE{$_} } (@ufs ? @ufs : sort keys %UF_IBGE);
+  my @mun = map { sprintf('%07d', $_->{cod_ibge}) }
+    grep { !@ufs || $uf{ uc($_->{uf} // '') } } @{ $self->_fetch_entes };
+  my $max = $args->{max_municipios};
+  @mun = @mun[0 .. $max - 1] if defined $max && $max < @mun;
+  $self->log_info(sprintf('SICONFI execucao: %d estado(s) e %d município(s)', scalar @estados, scalar @mun));
+  return (@estados, @mun);
+}
+
+# Os bimestres a tentar: o 6º no exercício fechado; no ano em curso, o
+# esperado pela data (o RREO sai até 30 dias depois do bimestre) e o
+# anterior.
+sub _bimestres_execucao ($self, $exercicio, $periodo = undef, $hoje = undef) {
+  return ($periodo) if $periodo;
+  my @t = $hoje ? @$hoje : (localtime)[5, 4];
+  my ($ano, $mes) = ($t[0] + 1900, $t[1] + 1);
+  return (6) if $exercicio < $ano;
+  return () if $exercicio > $ano;
+  my $b = int(($mes - 1) / 2);   # o último bimestre já encerrado
+  return () if $b < 1;
+  return grep { $_ >= 1 } ($b, $b - 1);
+}
+
+sub ingest_ente_execucao ($self, %a) {
+  my $ente = $a{ente} or die "ente e obrigatorio\n";
+  my $ex = $a{exercicio} or die "exercicio e obrigatorio\n";
+  my $dt = $a{dt_snapshot} // strftime('%Y-%m-%d', localtime);
+  my ($bim, $items, $simpl);
+  my $i = 0;
+  for my $b ($self->_bimestres_execucao($ex, $a{nr_periodo})) {
+    $self->_throttle if $i++;
+    ($items, $simpl) = $self->_rreo_anexo02($ente, $ex, $b);
+    if ($items) { $bim = $b; last }
+  }
+  unless ($bim) {
+    my $msg = "SICONFI execucao: sem RREO Anexo 02 para $ente/$ex (RREO e RREO Simplificado)";
+    die "$msg\n" if $a{strict_zero};
+    $self->log->warn('[' . $self->job_name . "] $msg (pulado)");
+    return 0;
+  }
+  my $rows = $self->_map_execucao($ente, $ex, $bim, $items, $simpl, $dt);
+  return 0 unless @$rows;
+  if ($bim == 6) {
+    $self->_throttle;
+    my $dca = $self->_fetch_dca(id_ente => $ente, exercicio => $ex, strict_zero => 0, no_anexo => 'DCA-Anexo I-E');
+    $self->_aplicar_pago($rows, $dca) if $dca;
+  }
+  return $self->_load_execucao($rows);
+}
+
+sub _rreo_anexo02 ($self, $ente, $ex, $bim) {
+  $self->exigir_allowlist($self->base_url . '/rreo');
+  my @dem = DEMONSTRATIVOS_RREO;
+  for my $i (0 .. $#dem) {
+    $self->_throttle if $i > 0;
+    my @items = $self->_paginas_rreo({
+      an_exercicio => $ex, nr_periodo => $bim, co_tipo_demonstrativo => $dem[$i],
+      no_anexo => ANEXO_EXECUCAO, id_ente => $ente, limit => LIMITE_PAGINA, offset => 0,
+    });
+    return (\@items, $i > 0 ? 1 : 0) if @items;
+  }
+  return;
+}
+
+sub _subfuncao_execucao ($conta) {
+  return $SUBFUNCAO_EDU{$conta} if exists $SUBFUNCAO_EDU{$conta};
+  my ($nome) = $conta =~ /^FU12 - (.+)$/ or return;
+  return $SUBFUNCAO_FU12{$nome} // 999;
+}
+
+sub _map_execucao ($self, $ente, $ex, $bim, $items, $simpl, $dt) {
+  my (%by, %desconhecidas);
+  for my $it (@$items) {
+    next unless ($it->{cod_conta} // '') eq 'RREO2TotalDespesas';
+    my $conta = $it->{conta} // '';
+    my $cod = _subfuncao_execucao($conta);
+    next unless defined $cod;
+    my ($slot) = map { $_->[1] } grep { ($it->{coluna} // '') =~ $_->[0] } @COLUNA_EXECUCAO;
+    next unless $slot && defined $it->{valor};
+    $desconhecidas{$conta}++ if $cod == 999 && $conta ne 'FU12 - Demais Subfunções';
+    my $r = $by{$cod} //= {
+      ente => $ente, esfera => (length $ente == 2 ? 'E' : 'M'), exercicio => $ex, bimestre => $bim,
+      subfuncao => $cod, nome => $NOME_SUBFUNCAO{$cod}, simplificado => $simpl, dt_snapshot => $dt,
+    };
+    # A 999 junta 'Demais' e as 'FU12 - ...' sem código conhecido: soma.
+    # As outras aparecem uma vez; se repetir, fica a primeira.
+    if ($cod == 999) { $r->{$slot} = ($r->{$slot} // 0) + $it->{valor} }
+    else             { $r->{$slot} //= 0 + $it->{valor} }
+  }
+  $self->log->warn('[' . $self->job_name . "] execucao $ente/$ex: subfunções FU12 sem código somadas em 'Demais': "
+    . join(', ', sort keys %desconhecidas)) if %desconhecidas;
+  return [ map { $by{$_} } sort { $a <=> $b } keys %by ];
+}
+
+sub _aplicar_pago ($self, $rows, $items) {
+  my %pago;
+  for my $it (@$items) {
+    next unless ($it->{anexo} // '') eq 'DCA-Anexo I-E' && ($it->{coluna} // '') eq 'Despesas Pagas';
+    my $conta = $it->{conta} // '';
+    if    ($conta =~ /^12 - /)          { $pago{0} = 0 + $it->{valor} }
+    elsif ($conta =~ /^12\.(\d{3}) - /) { $pago{0 + $1} = 0 + $it->{valor} }
+  }
+  return unless exists $pago{0};
+  my $separadas = 0;
+  for my $r (@$rows) {
+    next if $r->{subfuncao} == 999;
+    $r->{pago} = $pago{ $r->{subfuncao} };
+    $separadas += $r->{pago} // 0 if $r->{subfuncao};
+  }
+  for my $r (grep { $_->{subfuncao} == 999 } @$rows) {
+    $r->{pago} = $pago{0} - $separadas;
+  }
+}
+
+sub _load_execucao ($self, $rows) {
+  return 0 unless $rows && @$rows;
+  if ($self->dry_run) {
+    $self->log_info('[DRY-RUN] Carregaria ' . scalar(@$rows) . ' linhas em ' . TAB_EXECUCAO);
+    return scalar @$rows;
+  }
+  my $dbh = $self->app->schema->storage->dbh;
+  my @cols = (qw(ente esfera exercicio bimestre subfuncao nome), @CAMPOS_EXECUCAO, qw(pago simplificado dt_snapshot));
+  my $sql = sprintf('INSERT INTO clean.siconfi_execucao_educacao (%s) VALUES (%s)
+ON CONFLICT (ente, exercicio, bimestre, subfuncao) DO UPDATE SET %s',
+    join(', ', @cols), join(', ', ('?') x @cols),
+    join(', ', map { "$_ = EXCLUDED.$_" } grep { !/^(ente|exercicio|bimestre|subfuncao)$/ } @cols));
+  my $n = 0;
+  $dbh->begin_work;
+  eval {
+    my $sth = $dbh->prepare($sql);
+    for my $r (@$rows) {
+      $sth->execute(map { $_ eq 'simplificado' ? ($r->{$_} ? 1 : 0) : $r->{$_} } @cols);
+      $n++;
+    }
+    $dbh->commit;
+  };
+  if (my $err = $@) {
+    eval { $dbh->rollback };
+    die "SICONFI _load_execucao falhou: $err";
+  }
+  return $self->_contar(TAB_EXECUCAO, $n);
 }
 
 1;

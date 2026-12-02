@@ -81,12 +81,37 @@ export const redeHandlers = [
     ];
     const q = (u.searchParams.get("q") ?? "").toLowerCase();
     const lista = escolas.filter((e) => (!u.searchParams.get("alerta") || e.alertas.length) && (!q || e.nome.toLowerCase().includes(q)));
-    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_sem_acompanhamento: 1,
+    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_sem_acompanhamento: 1, n_alertas_execucao: 2,
       vinculos: [{ id: 1, tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }],
       escolas: lista,
       totais: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio",
         nota: "Repasses federais ao município (CGU).", linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }] }],
       nao_ligadas: [{ codigo_ibge: "1100015", ligadas: 2, nao_ligadas: 1, valor_nao_ligado: 70, uex: [{ cnpj_uex: "60719000000199", nome_uex: "APM SEM ESCOLA", total: 70 }] }] });
+  }),
+  // #720: a execução orçamentária da educação
+  http.get("/api/rede/dinheiro/execucao", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const ano = Number(new URL(request.url).searchParams.get("ano_execucao")) || 2025;
+    const linha = (subfuncao, nome, dot, emp, liq, pago, alerta = null) => ({
+      subfuncao, nome, dotacao_inicial: dot, dotacao_atualizada: dot, empenhado: emp, liquidado: liq, pago, rp_nao_processados: null,
+      pct_empenhado: Math.round((1000 * emp) / dot) / 10, pct_liquidado: Math.round((1000 * liq) / dot) / 10,
+      pct_pago: pago == null ? null : Math.round((1000 * pago) / dot) / 10, alerta });
+    const fechado = ano !== 2026;
+    const execucao = fechado
+      ? { exercicio: ano, bimestre: 6, fechado: true, simplificado: false, dt_snapshot: "2026-12-02", tem_pago: true,
+          total: linha(0, "Educação", 1000, 900, 850, 800),
+          subfuncoes: [linha(361, "Ensino Fundamental", 600, 600, 590, 600), linha(365, "Educação Infantil", 300, 300, 260, 200, "baixa"),
+                       linha(366, "Educação de Jovens e Adultos", 100, 0, 0, 0, "nula")],
+          alertas: [{ subfuncao: 365, nome: "Educação Infantil", tipo: "baixa", texto: "pagou 66,7% da dotação atualizada (abaixo de 70%)" },
+                    { subfuncao: 366, nome: "Educação de Jovens e Adultos", tipo: "nula", texto: "dotação sem nenhum empenho no exercício" }],
+          metodo: "execucao-v1", limite_pago: 70, aviso: "É a execução declarada pelo ente ao Tesouro Nacional (SICONFI), não a auditoria; vale o julgamento do tribunal de contas." }
+      : { exercicio: 2026, bimestre: 4, fechado: false, simplificado: false, dt_snapshot: "2026-12-02", tem_pago: false,
+          total: linha(0, "Educação", 1100, 500, 300, null), subfuncoes: [linha(366, "Educação de Jovens e Adultos", 100, 0, 0, null)],
+          alertas: [], metodo: "execucao-v1", limite_pago: 70, aviso: "É a execução declarada pelo ente ao Tesouro Nacional (SICONFI), não a auditoria; vale o julgamento do tribunal de contas." };
+    return HttpResponse.json({ n_alertas: execucao.alertas.length, execucao: [
+      { ente: "1100015", esfera: "M", nome: "ALTA FLORESTA D'OESTE", anos: [{ exercicio: 2026, bimestre: 4 }, { exercicio: 2025, bimestre: 6 }], execucao },
+      { ente: "11", esfera: "E", nome: "Estado (RO)", anos: [], execucao: null },
+    ] });
   }),
   // #718: a manutenção das escolas da rede
   http.get("/api/rede/manutencao", ({ request }) => {

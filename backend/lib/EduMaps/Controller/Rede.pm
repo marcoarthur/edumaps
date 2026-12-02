@@ -174,7 +174,35 @@ sub dinheiro($self) {
   delete $out->{_todas};
   $out->{totais}      = $M->totais($dbh, $vinculos, $escolas);
   $out->{nao_ligadas} = $M->nao_ligadas($dbh, $vinculos);
+  $out->{n_alertas_execucao} = EduMaps::Model::ExecucaoEducacao->n_alertas($self->_execucao($dbh, $vinculos));
   $self->render(json => $out);
+}
+
+sub dinheiro_execucao($self) {
+  my $vinculos = $self->instantiate_model(model => 'Pesquisa')->rede_vinculos_ativos($self->stash('gestor')->{id});
+  my $exec = $self->_execucao($self->app->schema->storage->dbh, $vinculos);
+  $self->render(json => { execucao => $exec, n_alertas => EduMaps::Model::ExecucaoEducacao->n_alertas($exec) });
+}
+
+# #720: a execução orçamentária da educação de cada ente da rede.
+# ?ano_execucao=AAAA escolhe o exercício (senão, o último fechado).
+sub _execucao($self, $dbh, $vinculos) {
+  require EduMaps::Model::ExecucaoEducacao;
+  my $ano = $self->param('ano_execucao');
+  $ano = undef unless defined $ano && $ano =~ /^\d{4}$/;
+  my $limite = eval { $self->instantiate_model(model => 'AppConfig')->execucao_limite_pago }
+    // $EduMaps::Model::ExecucaoEducacao::LIMITE_PAGO;
+  return EduMaps::Model::ExecucaoEducacao->da_rede($dbh, $vinculos, $ano, $limite);
+}
+
+sub dinheiro_execucao_csv($self) {
+  require Encode;
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  my $vinculos = $pm->rede_vinculos_ativos($self->stash('gestor')->{id});
+  my $exec = $self->_execucao($self->app->schema->storage->dbh, $vinculos);
+  my ($ano) = map { $_->{execucao}{exercicio} } grep { $_->{execucao} } @$exec;
+  $self->res->headers->content_disposition(sprintf 'attachment; filename="execucao-da-educacao-%s.csv"', $ano // 'sem-dado');
+  $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . EduMaps::Model::ExecucaoEducacao->csv($exec)), format => 'csv');
 }
 
 sub dinheiro_csv($self) {

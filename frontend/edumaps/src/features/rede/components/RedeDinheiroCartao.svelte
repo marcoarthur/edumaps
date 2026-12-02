@@ -1,6 +1,7 @@
 <!-- src/features/rede/components/RedeDinheiroCartao.svelte -->
 <script>
   // #719: o resumo do dinheiro da rede no painel, com o link para a página.
+  // #720: e os alertas da execução orçamentária da educação.
   import { onMount } from "svelte";
   import { getRedeDinheiro } from "../api/redeApi.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
@@ -21,6 +22,7 @@
       <p class="text-sm text-gray-700">
         PDDE recebido pelas escolas em {d.ano ?? "—"}: <strong>{fmtMoeda(pdde)}</strong> ·
         {d.n_com_alerta} de {d.n_escolas} escolas com alerta · {semEscola} UEx sem escola ligada
+        {#if d.n_alertas_execucao}· {d.n_alertas_execucao} alerta(s) na execução orçamentária da educação{/if}
       </p>
     </div>
     <a href="/rede/dinheiro" class="px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700">Ver o dinheiro da rede</a>

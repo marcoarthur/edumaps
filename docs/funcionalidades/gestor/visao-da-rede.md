@@ -57,6 +57,12 @@ só lê: não altera nada do que a escola cadastra.
 - **O dinheiro da rede (#719):** uma página com:
   - os repasses federais por programa e ano (a rede municipal com todos os
     programas do município; a estadual, só com o PDDE das suas escolas);
+  - a execução orçamentária da educação por subfunção (#720): a dotação, o
+    empenhado, o liquidado e o pago que o município (ou o estado, na rede
+    estadual) declarou ao Tesouro, com o alerta de execução baixa (pago
+    abaixo de 70% da dotação no exercício fechado; o limite é configurável)
+    ou nula (dotação sem empenho). O ano em curso aparece até o último
+    bimestre publicado, sem alerta. É a execução declarada, não a auditoria;
   - as escolas com os indicadores do PDDE e os alertas (parcela depois do
     calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx),
     com filtros e CSV;
@@ -64,7 +70,8 @@ só lê: não altera nada do que a escola cadastra.
   - a manutenção das escolas;
   - as UEx sem escola ligada.
 
-  No painel, um cartão resume e leva à página.
+  No painel, um cartão resume (inclusive os alertas da execução) e leva à
+  página.
 
 - **Documento da rede:** uma folha para imprimir ou salvar em PDF, para o
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
