@@ -98,7 +98,10 @@ escola ligada. **Ver o dinheiro da rede** abre a página com tudo:
   Os **alertas** são:
   - a parcela depois do calendário usual;
   - o saldo parado (repasse há mais de 120 dias sem execução registrada; o
-    prazo fica no Painel de Configuração);
+    prazo fica no Painel de Configuração). Só vale para as escolas que têm
+    plano de gestão no EduMaps. As outras aparecem com "execução não
+    acompanhada", porque nelas a falta de registro não quer dizer dinheiro
+    parado;
   - a escola inadimplente ou com o pagamento suspenso;
   - a pendência no FNDE;
   - a escola sem UEx ligada.
