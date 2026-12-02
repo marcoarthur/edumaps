@@ -9,19 +9,26 @@
 - #715: a página "O dinheiro da escola" (`/gestor/dinheiro`): a linha do
   tempo por ano e mês, o calendário usual (`analytics.pdde_calendario`,
   `pdde-calendario-v1`), a inconstância e o repasse por aluno frente às
-  semelhantes do painel. PR #727, CI verde, **sem merge** (o modo autônomo
-  não autoriza merge). Correção 0a53b169: os anos da escola entram mesmo fora
+  semelhantes do painel. PR #727 mergeado em 2026-12-02 com o OK
+  do developer. Correção 0a53b169: os anos da escola entram mesmo fora
   da carga da CGU.
 - #716: recebido × planejado × executado por fonte e o saldo parado
   (`dinheiro.pdde.saldo_parado_dias`, padrão 120) na escola, no resumo diário
-  dos alertas e na rede. PR #728 **empilhado sobre o #727**: mudar a base
-  para `main` antes de mergear o #727 com `--delete-branch`.
+  dos alertas e na rede. PR #728 (empilhado) mergeado depois do #727: a
+  base foi mudada para `main` antes; mudar a base NÃO redispara o CI (o check
+  de R nem tinha rodado) — fechar e reabrir o PR redispara os workflows.
 - #724: o **PDDE Info do FNDE** (consulta pública, xlsx por GET, sem login)
   tem o PDDE por escola com o INEP e o CNPJ da UEx e a situação da prestação
   de contas. Registrado em `docs/analises/fontes/conectividade-obras.md`.
   Downloads esperam a permissão do developer. Não guardar conta bancária nem
   saldo.
-- A carga CGU 2023–2025 roda num contêiner próprio (`edumaps-cgu-carga`).
+- Carga CGU 2023–2025 concluída no Docker local (rc=0 nos 3 anos): 1,11 mi
+  repasses, ~110 mil UEx/ano, R$ 1,9–2,1 bi/ano; município por SIAFI 888 mil
+  linhas, por CNPJ 225 mil, sem município 30. Calendário usual: mediana abril
+  (2023, 2024) e maio (2025), p75 maio. Ligação parcial (rodando): alta 12.326,
+  média 3.152, baixa 2.767, sem candidato 1.413. Pendente: calibração (amostra
+  de 50) e conferência de São José dos Campos com o Portal.
+- A carga CGU 2023–2025 rodou num contêiner próprio (`edumaps-cgu-carga`).
   A 1ª tentativa assim falhou (entrypoint pulado) e o aviso "terminou" saiu
   errado; corrigido e avisado.
 
