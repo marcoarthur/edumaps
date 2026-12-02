@@ -11,6 +11,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
   import ExecucaoEducacaoTabela from "@/features/rede/components/ExecucaoEducacaoTabela.svelte";
+  import MinimosLegais from "@/features/rede/components/MinimosLegais.svelte";   // #721
 
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
@@ -35,6 +36,7 @@
   const redeValor = (a, rede) => a.redes.find((r) => r.rede === rede);
   const outrasRedes = (a) => a.redes.filter((r) => r.rede !== "municipal" && r.rede !== "estadual");
   const pctBr = (v) => `${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+  const escolas = (n) => `${n} ${n === 1 ? "escola" : "escolas"}`;
   const dataBr = (s) => (s ? s.slice(0, 10).split("-").reverse().join("/") : "data não registrada");
 
   function poeNoEndereco() {
@@ -160,8 +162,8 @@
                 <tr class="border-t border-gray-100 align-top">
                   <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900">{a.ano}</th>
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(a.total_uex)}<span class="block text-xs text-gray-500">{a.n_uex} UEx</span></td>
-                  <td class="px-3 py-2 text-right tabular-nums">{mun ? fmtMoeda(mun.valor) : "—"}<span class="block text-xs text-gray-500">{mun ? `${mun.n_escolas} escolas` : ""}</span></td>
-                  <td class="px-3 py-2 text-right tabular-nums">{est ? fmtMoeda(est.valor) : "—"}<span class="block text-xs text-gray-500">{est ? `${est.n_escolas} escolas` : ""}</span></td>
+                  <td class="px-3 py-2 text-right tabular-nums">{mun ? fmtMoeda(mun.valor) : "—"}<span class="block text-xs text-gray-500">{mun ? escolas(mun.n_escolas) : ""}</span></td>
+                  <td class="px-3 py-2 text-right tabular-nums">{est ? fmtMoeda(est.valor) : "—"}<span class="block text-xs text-gray-500">{est ? escolas(est.n_escolas) : ""}</span></td>
                   <td class="px-3 py-2 text-right tabular-nums">{outras.length ? fmtMoeda(outras.reduce((s, r) => s + r.valor, 0)) : "—"}</td>
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(a.sem_escola_ligada)}</td>
                   <td class="px-3 py-2">
@@ -188,7 +190,7 @@
         </h2>
         {#if d.execucao.anos.length > 1}
           <label class="text-xs text-gray-600 print:hidden"><span class="block">Exercício</span>
-            <select class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={anoExec} onchange={carregar}>
+            <select class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={anoExec} onchange={carregar} title="O exercício da execução e dos mínimos legais">
               <option value="">O último fechado</option>
               {#each d.execucao.anos as a (a.exercicio)}<option value={String(a.exercicio)}>{a.exercicio}</option>{/each}
             </select></label>
@@ -205,6 +207,9 @@
     <!-- 4. mínimos legais -->
     <section class="space-y-2 print:break-inside-avoid" aria-labelledby="mun-minimos">
       <h2 id="mun-minimos" class="text-lg font-semibold text-gray-900">4. Os mínimos legais da educação</h2>
+      {#if d.minimos.minimos}
+        <MinimosLegais m={d.minimos.minimos} nome={titulo} fundebFolha={d.minimos.fundeb_folha} />
+      {:else}
       <p class="text-sm text-gray-700">{d.minimos.texto}</p>
       {#if d.minimos.fundeb_folha}
         {@const f = d.minimos.fundeb_folha}
@@ -213,6 +218,7 @@
           da receita do Fundeb de {f.ano_receita}{f.estimada ? " (estimativa)" : ""} — o mínimo legal é 70%. É um cálculo do EduMaps,
           não a verificação legal; vale o julgamento do tribunal de contas.
         </p>
+      {/if}
       {/if}
     </section>
 

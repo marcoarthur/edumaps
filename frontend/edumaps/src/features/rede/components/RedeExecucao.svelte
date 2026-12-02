@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { getRedeExecucao, baixarRedeExecucaoCsv } from "../api/redeApi.js";
   import ExecucaoEducacaoTabela from "./ExecucaoEducacaoTabela.svelte";
+  import MinimosLegais from "./MinimosLegais.svelte";   // #721
 
   let ano = $state("");
   let dados = $state(null);
@@ -44,7 +45,7 @@
 <section class="space-y-3" aria-labelledby="rede-execucao">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-      <h2 id="rede-execucao" class="text-lg font-semibold text-gray-900">A execução orçamentária da educação</h2>
+      <h2 id="rede-execucao" class="text-lg font-semibold text-gray-900">A execução orçamentária e os mínimos legais da educação</h2>
       <p class="text-sm text-gray-600">
         Quanto do orçamento da educação foi empenhado, liquidado e pago, por subfunção, segundo o que o ente declarou ao Tesouro Nacional.
       </p>
@@ -73,6 +74,12 @@
           <p class="text-sm text-gray-600">Sem a execução deste ente carregada (o RREO ainda não foi publicado ou não foi carregado).</p>
         {:else}
           <ExecucaoEducacaoTabela {x} nome={e.nome} />
+        {/if}
+        <h4 class="text-sm font-semibold text-gray-800 pt-2">Os mínimos legais da educação</h4>
+        {#if e.minimos}
+          <MinimosLegais m={e.minimos} nome={e.nome} />
+        {:else}
+          <p class="text-sm text-gray-600">Os mínimos legais (MDE, Fundeb 70%, VAAT) deste ente não estão carregados.</p>
         {/if}
       </div>
     {/each}

@@ -12,13 +12,27 @@ describe("RedeExecucao (#720)", () => {
     const t = await screen.findByRole("table", { name: "Execução da educação de ALTA FLORESTA D'OESTE" });
     const linhas = within(t).getAllByRole("rowheader").map((r) => r.textContent.trim());
     expect(linhas).toEqual(["Ensino Fundamental", "Educação Infantil", "Educação de Jovens e Adultos", "Educação (total)"]);
-    expect(screen.getByText(/exercício 2025, fechado/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /exercício 2025, fechado/ })).toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: /Alertas da execução/ });
     expect(alertas).toHaveTextContent("Execução baixa");
     expect(alertas).toHaveTextContent("pagou 66,7% da dotação atualizada (abaixo de 70%)");
     expect(alertas).toHaveTextContent("Execução nula");
     expect(t).toHaveTextContent("80,0%");
     expect(screen.getByText(/não a auditoria/)).toBeInTheDocument();
+  });
+
+  it("#721: os mínimos legais contra o mínimo legal, com o não declarado", async () => {
+    render(RedeExecucao);
+    const t = await screen.findByRole("table", { name: "Mínimos legais da educação de ALTA FLORESTA D'OESTE" });
+    expect(within(t).getAllByRole("rowheader").map((r) => r.textContent.trim())).toEqual([
+      "Manutenção e desenvolvimento do ensino (MDE)", "Fundeb na remuneração dos profissionais da educação",
+      "Complementação VAAT na educação infantil", "Complementação VAAT em despesas de capital"]);
+    expect(t).toHaveTextContent("24,1%");
+    expect(t).toHaveTextContent("não declarado");
+    expect(t).toHaveTextContent("✓ Cumpre");
+    expect(screen.getByRole("list", { name: /Alertas dos mínimos/ })).toHaveTextContent("abaixo do mínimo legal de 25%");
+    expect(screen.getByText(/Não é a verificação legal/)).toBeInTheDocument();
+    expect(screen.getByText(/Os mínimos legais \(MDE, Fundeb 70%, VAAT\) deste ente não estão carregados/)).toBeInTheDocument();
   });
 
   it("o ente sem dado diz que não há, sem zero", async () => {
@@ -31,10 +45,12 @@ describe("RedeExecucao (#720)", () => {
     render(RedeExecucao);
     const sel = await screen.findByLabelText("Exercício");
     await fireEvent.change(sel, { target: { value: "2026" } });
-    expect(await screen.findByText(/2026, até o 4º bimestre/)).toBeInTheDocument();
-    const t = screen.getByRole("table", { name: /ALTA FLORESTA/ });
+    expect(await screen.findByRole("heading", { name: /2026, até o 4º bimestre/ })).toBeInTheDocument();
+    const t = screen.getByRole("table", { name: /Execução da educação de ALTA FLORESTA/ });
     expect(t).toHaveTextContent("sem fonte");
     expect(screen.queryByRole("list", { name: /Alertas da execução/ })).not.toBeInTheDocument();
     expect(screen.getByText(/os alertas só valem para o exercício fechado/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: /Alertas dos mínimos/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/o percentual é parcial e não gera alerta/)).toBeInTheDocument();
   });
 });
