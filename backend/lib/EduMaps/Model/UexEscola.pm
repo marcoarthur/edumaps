@@ -18,8 +18,9 @@ use List::Util qw(sum0 max min);
 # gestor (vale sobre tudo) e a ligação automática alta ou média. A baixa é só
 # sugestão: a UEx conta como "não ligada" até o gestor confirmar.
 
-our $VERSAO = 'uex-escola-v1';
+our $VERSAO = 'uex-escola-v2';
 our @HISTORICO = (
+  { versao => 'uex-escola-v2', data => '2026-12-02', mudou => 'A ligação oficial do FNDE (PDDE Info: o par INEP ↔ CNPJ da UEx) entra entre a confirmação do gestor e a ligação pelo nome (gestor > FNDE > nome alta ou média); a UEx que representa várias escolas tem o repasse dividido na proporção do pago do FNDE de cada uma no ano (partes iguais sem o pago de todas) (#729).' },
   { versao => 'uex-escola-v1', data => '2026-12-02', mudou => 'A ligação da UEx à escola pelo nome, no município: conjunto de palavras com o peso das raras, o tipo (municipal/estadual, infantil/fundamental/médio) como desempate, e a confiança pela pontuação e pela margem para o segundo candidato; a confirmação do gestor vale sobre a automática (#714).' },
 );
 
@@ -269,31 +270,66 @@ sub calcular_municipio ($class, $dbh, $ibge) {
   return { uex => scalar @$lig, escolas => scalar @$escolas, %n };
 }
 
-# A ligação que vale: a confirmação do gestor; senão a automática alta ou
-# média, desde que nem a escola nem a UEx tenham confirmação.
-my $EFETIVA = <<~'SQL';
+# A ligação oficial do FNDE (#729): os pares INEP ↔ CNPJ da UEx do PDDE Info.
+my $FNDE = q{SELECT DISTINCT codigo_inep, cnpj_uex FROM clean.pdde_fnde_repasse WHERE cnpj_uex IS NOT NULL};
+
+# A ligação que vale (uex-escola-v2): a confirmação do gestor; senão o FNDE
+# (se a escola não tem confirmação); senão a automática alta ou média, desde
+# que nem a escola nem a UEx tenham confirmação nem par do FNDE.
+my $EFETIVA = <<~"SQL";
   SELECT c.codigo_inep, c.cnpj_uex, 'gestor'::text AS origem, 'confirmada'::text AS confianca
     FROM clean.uex_escola_confirmacao c
    WHERE c.cnpj_uex IS NOT NULL
+  UNION ALL
+  SELECT f.codigo_inep, f.cnpj_uex, 'fnde', 'fnde'
+    FROM ($FNDE) f
+   WHERE NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.codigo_inep = f.codigo_inep)
   UNION ALL
   SELECT s.codigo_inep, s.cnpj_uex, 'automatica', s.confianca
     FROM clean.uex_escola_sugestao s
    WHERE s.confianca IN ('alta', 'media')
      AND NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.codigo_inep = s.codigo_inep)
      AND NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.cnpj_uex = s.cnpj_uex)
+     AND NOT EXISTS (SELECT 1 FROM ($FNDE) f WHERE f.cnpj_uex = s.cnpj_uex OR f.codigo_inep = s.codigo_inep)
   SQL
 
 # Refaz analytics.pdde_escola_mes do município (dentro da transação de quem chama).
 sub _materializar ($class, $dbh, $ibge) {
   $dbh->do('DELETE FROM analytics.pdde_escola_mes WHERE codigo_ibge = ?', undef, "$ibge");
-  $dbh->do(<<~"SQL", undef, $VERSAO, "$ibge");
+  # A UEx de várias escolas (#729): a fração de cada escola no ano é a
+  # proporção do pago do FNDE, se todas as escolas do grupo tiverem pago
+  # positivo no ano; senão, partes iguais.
+  $dbh->do(<<~"SQL", undef, "$ibge", $VERSAO, "$ibge");
+    WITH ef AS ($EFETIVA),
+    n AS (SELECT cnpj_uex, count(DISTINCT codigo_inep) AS n FROM ef GROUP BY 1),
+    anos AS (SELECT DISTINCT left(ano_mes, 4)::int AS ano FROM clean.pdde_uex WHERE codigo_ibge = ?),
+    peso AS (
+      SELECT ano, cnpj_uex, codigo_inep, sum(pago_total) AS p
+        FROM clean.pdde_fnde_repasse WHERE cnpj_uex IS NOT NULL GROUP BY 1, 2, 3
+    ),
+    fr AS (
+      SELECT ef.codigo_inep, ef.cnpj_uex, ef.origem, ef.confianca, a.ano, n.n,
+             pw.p,
+             sum(pw.p) OVER (PARTITION BY ef.cnpj_uex, a.ano) AS soma,
+             count(*) FILTER (WHERE pw.p > 0) OVER (PARTITION BY ef.cnpj_uex, a.ano) AS com_pago
+        FROM ef JOIN n USING (cnpj_uex) CROSS JOIN anos a
+        LEFT JOIN peso pw ON pw.cnpj_uex = ef.cnpj_uex AND pw.codigo_inep = ef.codigo_inep AND pw.ano = a.ano
+    ),
+    fr2 AS (
+      SELECT codigo_inep, cnpj_uex, origem, confianca, ano,
+             CASE WHEN n = 1 THEN 1
+                  WHEN com_pago = n AND soma > 0 THEN p / soma
+                  ELSE 1.0 / n END AS fracao
+        FROM fr
+    )
     INSERT INTO analytics.pdde_escola_mes
-      (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
-    SELECT l.codigo_inep, p.ano_mes, p.cnpj_uex, sum(p.valor), min(l.origem), min(l.confianca), ?, p.codigo_ibge
+      (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge, fracao)
+    SELECT f.codigo_inep, p.ano_mes, p.cnpj_uex, sum(p.valor) * min(f.fracao), min(f.origem), min(f.confianca), ?,
+           p.codigo_ibge, min(f.fracao)
       FROM clean.pdde_uex p
-      JOIN ($EFETIVA) l ON l.cnpj_uex = p.cnpj_uex
+      JOIN fr2 f ON f.cnpj_uex = p.cnpj_uex AND f.ano = left(p.ano_mes, 4)::int
      WHERE p.codigo_ibge = ?
-     GROUP BY l.codigo_inep, p.ano_mes, p.cnpj_uex, p.codigo_ibge
+     GROUP BY f.codigo_inep, p.ano_mes, p.cnpj_uex, p.codigo_ibge
     SQL
   return;
 }
@@ -351,9 +387,16 @@ sub da_escola ($class, $dbh, $inep) {
     $ligacao = { %{ $class->_uex_info($dbh, $conf->{cnpj_uex}, $ibge) // { cnpj_uex => $conf->{cnpj_uex} } },
                  origem => 'gestor', confianca => 'confirmada', confirmado_em => $conf->{confirmado_em} };
   }
+  elsif (!$conf and my ($fcnpj) = $dbh->selectrow_array(
+      'SELECT cnpj_uex FROM clean.pdde_fnde_repasse WHERE codigo_inep = ? AND cnpj_uex IS NOT NULL ORDER BY ano DESC LIMIT 1',
+      undef, 0 + $inep)) {
+    # #729: a ligação oficial do FNDE
+    $ligacao = { %{ $class->_uex_info($dbh, $fcnpj, $ibge) // { cnpj_uex => $fcnpj } }, origem => 'fnde', confianca => 'fnde' };
+  }
   elsif (!$conf) {
     my ($auto) = grep { $_->{confianca} =~ /^(alta|media)$/ } @$sugs;
-    if ($auto) {
+    my ($fnde_tem) = $auto ? $dbh->selectrow_array("SELECT 1 FROM ($FNDE) f WHERE f.cnpj_uex = ? LIMIT 1", undef, $auto->{cnpj_uex}) : ();
+    if ($auto && !$fnde_tem) {
       my ($tomada) = $dbh->selectrow_array('SELECT 1 FROM clean.uex_escola_confirmacao WHERE cnpj_uex = ?', undef, $auto->{cnpj_uex});
       $ligacao = { %{ $class->_uex_info($dbh, $auto->{cnpj_uex}, $ibge) // {} }, %$auto, origem => 'automatica' }
         unless $tomada;
@@ -397,7 +440,8 @@ sub alternativas ($class, $dbh, $inep, $q) {
   return $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $ibge, @bind);
     SELECT p.cnpj_uex, (array_agg(p.nome_uex ORDER BY p.ano_mes DESC))[1] AS nome_uex,
            sum(p.valor)::float8 AS total, max(p.ano_mes) AS ate,
-           max(s.codigo_inep) AS sugerida_para, max(s.confianca) AS confianca_sugestao
+           max(s.codigo_inep) AS sugerida_para, max(s.confianca) AS confianca_sugestao,
+           (SELECT min(f.codigo_inep) FROM clean.pdde_fnde_repasse f WHERE f.cnpj_uex = p.cnpj_uex) AS fnde_para
       FROM clean.pdde_uex p
       LEFT JOIN clean.uex_escola_sugestao s ON s.cnpj_uex = p.cnpj_uex
      WHERE p.codigo_ibge = ? $where

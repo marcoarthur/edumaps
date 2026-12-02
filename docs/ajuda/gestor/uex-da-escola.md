@@ -18,9 +18,9 @@ ultima_revisao: 2026-12-02
 
 O PDDE (Programa Dinheiro Direto na Escola) é pago à **Unidade Executora (UEx)**,
 a associação da escola: Caixa Escolar, APM, Conselho Escolar ou Círculo de Pais
-e Mestres. O Portal da Transparência traz o CNPJ da UEx, mas não diz de qual
-escola ela é. O EduMaps liga as duas pelo nome. Você confirma ou corrige, e o
-que você confirmar vale.
+e Mestres. O EduMaps liga a UEx à escola pelo cadastro do FNDE (PDDE Info) e,
+quando o FNDE não traz a escola, pelo nome. Você confirma ou corrige, e o que
+você confirmar vale.
 
 ## Passo a passo
 
@@ -28,6 +28,8 @@ que você confirmar vale.
    **"A UEx da sua escola"** fica no fim da página.
 2. **O que ver:** a UEx ligada à escola (nome, CNPJ e quanto recebeu do PDDE),
    com um selo:
+   - **ligação pelo FNDE (PDDE Info):** o cadastro oficial do FNDE diz que
+     esta UEx é da escola;
    - **confiança alta ou média:** o EduMaps ligou pelo nome e o repasse já
      conta para a escola;
    - **confiança baixa:** é só uma sugestão; o repasse ainda não conta para a

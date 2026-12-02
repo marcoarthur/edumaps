@@ -33,7 +33,14 @@ assistida e a visão completa da rede chegam nas próximas entregas.
 - O sistema pode **guardar cada repasse do PDDE à UEx**, mês a mês, com os
   estornos. Também mostra quando o município da UEx não foi identificado, em vez
   de atribuí-la a um vizinho.
-- O sistema pode **ligar cada UEx à escola pelo nome**, dentro do município, com
+- O sistema pode **ligar cada UEx à escola pelo cadastro oficial do FNDE**
+  (PDDE Info: o par escola ↔ CNPJ da UEx). Quando a UEx representa várias
+  escolas, o repasse é dividido entre elas pelo que o FNDE pagou a cada uma.
+- O sistema pode **guardar o detalhe do FNDE**: o devido, o ajuste e o pago de
+  cada destinação (Básico, Qualidade, Equidade…), custeio e capital, e a situação
+  da prestação de contas da UEx e da prefeitura ou secretaria. A tela da
+  adimplência é a #717.
+- Quando o FNDE não traz a escola, o sistema pode **ligar a UEx pelo nome**, dentro do município, com
   uma **confiança**:
   - **alta ou média:** a UEx entra no repasse da escola, com o selo;
   - **baixa:** fica só como sugestão.

@@ -46,6 +46,28 @@ sources:
         license: "Não verificada"
     # NOTA: O recurso de viagens/detalhado NÃO está listado → negado por omissão
 
+  - id: fnde_pddeinfo
+    name: "FNDE PDDE Info - Relatórios por escola e da prestação de contas (#729)"
+    host: www.fnde.gov.br
+    base_url: "https://www.fnde.gov.br/pddeinfo/index.php"
+    resources:
+      - path: "/pddeinfo/index.php/pddeinfo/escola/excelall"
+        method: GET
+        params: [ano, CO_ESCOLA, cnpj, CO_ESFERA_ADM, SG_UF, CO_MUNICIPIO_FNDE]
+        description: "xlsx por ano × rede × UF: INEP, CNPJ da UEx e da EEx, devido/ajuste/pago por destinação. A aba 2 (contas bancárias e saldos) e o telefone NÃO são carregados"
+        license: "Não declarada (consulta pública do FNDE, LAI)"
+      - path: "/pddeinfo/index.php/situacaoprestacaoconta/situacaoprestacaoconta/excel"
+        method: GET
+        params: [an_exercicio, cnpj, co_escola, programas, sg_uf, esferaAdm, co_municipio_fnde, stEntidade, tpRelatorio]
+        description: "xlsx da situação da prestação de contas por escola (UEx e EEx, suspensão)"
+        license: "Não declarada (consulta pública do FNDE, LAI)"
+      - path: "/pddeinfo/index.php/pddeinfo/corp/get-municipio"
+        method: GET
+        params: [sg_uf]
+        description: "JSON com os códigos FNDE dos municípios da UF (para baixar o relatório por escola em lotes nas UFs grandes)"
+        license: "Não declarada (consulta pública do FNDE, LAI)"
+    # Verificado 2026-12-01/02 (#724): sem login e sem CAPTCHA; amostras do AC baixadas e conferidas.
+
   - id: siconfi_apidatalake
     name: "Tesouro Nacional / SICONFI - API de dados abertos (datalake)"
     host: apidatalake.tesouro.gov.br

@@ -123,6 +123,26 @@ describe("UexEscolaCard", () => {
     expect(screen.queryByRole("button", { name: "Minha escola não tem UEx" })).not.toBeInTheDocument();
   });
 
+  it("ligação pelo FNDE: o selo e a busca dizem quando a UEx é de outra escola pelo FNDE", async () => {
+    logar();
+    server.use(
+      http.get(URL, () =>
+        HttpResponse.json({
+          ...base,
+          sugestao: null,
+          ligacao: { cnpj_uex: "60714000000101", nome_uex: "APM DA EMEF", origem: "fnde", confianca: "fnde", total: 900, desde: "202301", ate: "202302" },
+        }),
+      ),
+      http.get(`${URL}/alternativas`, () =>
+        HttpResponse.json({ uex: [{ cnpj_uex: "60714000000103", nome_uex: "CAIXA ESCOLAR SANTA RITA", total: 300, sugerida_para: null, fnde_para: 60714004 }] }),
+      ),
+    );
+    render(UexEscolaCard, { inep: INEP });
+    expect(await screen.findByText(/ligação pelo FNDE \(PDDE Info\)/)).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "Não é esta" }));
+    expect(await screen.findByText(/ligada pelo FNDE a outra escola/)).toBeInTheDocument();
+  });
+
   it("município sem PDDE carregado", async () => {
     logar();
     server.use(http.get(URL, () => HttpResponse.json({ ...base, sugestao: null, tem_pdde: false })));
