@@ -16,9 +16,9 @@ ultima_revisao: 2026-11-02
 
 ## Em 30 segundos
 
-O **Painel do Gestor** é a sua “casa” no EduMaps. Em cima ficam os botões dos
-módulos de gestão (pesquisas, reuniões, inventário, relações, documentos e
-relatórios); abaixo, o raio-x da escola segundo o Censo Escolar. De qualquer
+O **Painel do Gestor** é a sua “casa” no EduMaps. Em cima fica o menu dos
+módulos de gestão, agrupados por tema (Comunidade, Gestão, Dinheiro da escola e
+Documentos); abaixo, o raio-x da escola segundo o Censo Escolar. De qualquer
 módulo, o botão **← Painel** traz você de volta.
 
 ## Passo a passo
@@ -26,10 +26,16 @@ módulo, o botão **← Painel** traz você de volta.
 1. **Onde ir:** menu **Gestor** e **Ir para o painel** (ou entre com a sua
    conta: o painel abre sozinho). Veja [Primeiros passos](primeiros-passos.md).
 2. **O que ver, de cima para baixo:**
-   - **Módulos de gestão**, no topo, à direita do título **Painel do Gestor**:
-     **Pesquisas da comunidade**, **Reuniões da escola**, **Inventário**,
-     **Relações**, **Planos de gestão**, **Documentos e planos**,
-     **Relatórios** e **Meus relatórios**. O botão **← Voltar** leva ao painel público da escola.
+   - **Módulos de gestão**, no topo, à direita do título **Painel do Gestor**,
+     em grupos que abrem um submenu (clique ou toque; **Esc** fecha):
+     - **👥 Comunidade:** Pesquisas da comunidade, Reuniões da escola e
+       Relações institucionais;
+     - **🎯 Gestão:** Planos de gestão, Manutenção e Inventário;
+     - **💰 Dinheiro da escola** (link direto);
+     - **📁 Documentos:** Documentos e planos, Relatórios e Meus relatórios.
+
+     O botão **← Voltar** leva ao painel público da escola. Em tela estreita os
+     grupos quebram em mais de uma linha.
    - **Cabeçalho da escola:** nome, município, UF, rede, ano do Censo usado e
      código INEP, com os botões **Perfil analítico**, **Painel da escola** e
      **Painel financeiro**.

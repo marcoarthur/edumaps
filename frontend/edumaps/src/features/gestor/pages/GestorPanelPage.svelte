@@ -2,6 +2,7 @@
   // src/features/gestor/pages/GestorPanelPage.svelte
   import { onMount } from "svelte";
   import GestorPanel from "../components/GestorPanel.svelte";
+  import GestorModulosMenu from "../components/GestorModulosMenu.svelte";
   import { getGestorPanel } from "../api/gestorApi.js";
   import { ApiError } from "@/shared/api/client.js";
 
@@ -50,77 +51,7 @@
         Raio-x da escola em poucos minutos.
       </p>
     </div>
-    <div class="flex items-center gap-2" data-tour="gestor-modulos">
-      {#if inep}
-        <a
-          href={`/gestor/pesquisas?inep=${inep}`}
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          📋 Pesquisas da comunidade
-        </a>
-        <a
-          href="/gestor/reunioes"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          📅 Reuniões da escola
-        </a>
-        <a
-          href="/gestor/inventario"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          📦 Inventário
-        </a>
-        <a
-          href="/gestor/relacoes"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          🤝 Relações
-        </a>
-        <a
-          href="/gestor/manutencao"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          🛠️ Manutenção
-        </a>
-        <a
-          href="/gestor/dinheiro"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          💰 Dinheiro da escola
-        </a>
-        <a
-          href="/gestor/planos"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          🎯 Planos de gestão
-        </a>
-        <a
-          href="/gestor/documentos"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          📁 Documentos e planos
-        </a>
-        <a
-          href="/gestor/relatorios"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          📊 Relatórios
-        </a>
-        <a
-          href="/gestor/relatorios/salvos"
-          class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-        >
-          🗂️ Meus relatórios
-        </a>
-      {/if}
-      <button
-        type="button"
-        onclick={goBack}
-        class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-      >
-        ← Voltar
-      </button>
-    </div>
+    <GestorModulosMenu {inep} onVoltar={goBack} />
   </header>
 
   {#if loading}

@@ -27,7 +27,7 @@ a necessidade em **ação do plano de gestão** com um clique.
 
 ## Passo a passo
 
-1. **Onde ir:** Painel do Gestor > **🛠️ Manutenção**.
+1. **Onde ir:** Painel do Gestor > **🎯 Gestão** > **🛠️ Manutenção**.
 2. **O que ver:**
    - os totais: as necessidades essenciais e desejáveis abertas, o custo
      informado e quantas estão sem custo;

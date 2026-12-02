@@ -23,7 +23,7 @@ ver tudo o que mudou, com autor e data.
 
 ## Passo a passo
 
-1. **Onde ir:** menu **Gestor** → **Ir para o painel** → **Documentos e
+1. **Onde ir:** menu **Gestor** → **Ir para o painel** → **📁 Documentos** → **Documentos e
    planos**. Se a sessão tiver expirado, a página pede que você entre de novo.
 2. **O que ver:** à esquerda, **Arquivos em …** mostra as pastas e os
    documentos (a pasta escolhida aparece no título; no início é a **Raiz**).

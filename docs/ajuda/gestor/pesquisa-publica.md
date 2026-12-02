@@ -23,7 +23,7 @@ uma.
 
 ## Passo a passo
 
-1. **Onde ir:** no **Painel do Gestor**, **📋 Pesquisas da comunidade**. É
+1. **Onde ir:** no **Painel do Gestor**, **👥 Comunidade** > **📋 Pesquisas da comunidade**. É
    preciso estar logado como gestor: sem login, a tela pede **E-mail** e
    **Senha**. A lista mostra as pesquisas da **sua** escola com o estado
    (**Rascunho**, **Publicada**, **Arquivada**).

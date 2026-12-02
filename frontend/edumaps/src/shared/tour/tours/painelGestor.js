@@ -30,8 +30,8 @@ export default {
       alvo: "gestor-modulos",
       titulo: "Módulos de gestão",
       texto:
-        "As ferramentas do dia a dia: pesquisas com a comunidade, reuniões e atas, inventário, " +
-        "relações institucionais, documentos e planos, e relatórios.",
+        "As ferramentas do dia a dia, agrupadas: Comunidade (pesquisas, reuniões, relações), " +
+        "Gestão (planos, manutenção, inventário), o Dinheiro da escola e Documentos (documentos e relatórios).",
       lado: "bottom",
       alinhamento: "end",
     },
