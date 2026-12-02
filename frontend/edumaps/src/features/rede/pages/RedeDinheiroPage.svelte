@@ -4,7 +4,8 @@
   // #719 (épico #712): "O dinheiro da rede", na visão da secretaria. Reúne o
   // que antes ficava solto no painel da rede: os totais por programa e ano, as
   // escolas com os indicadores e alertas (filtros e CSV), os prazos e a
-  // situação do PDDE, a manutenção e as UEx não ligadas.
+  // situação do PDDE, a manutenção e as UEx não ligadas. #720: a execução
+  // orçamentária da educação por subfunção (SICONFI).
   import { onMount } from "svelte";
   import { getRedeDinheiro, baixarRedeDinheiroCsv } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
@@ -14,6 +15,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
   import RedeManutencao from "../components/RedeManutencao.svelte";
+  import RedeExecucao from "../components/RedeExecucao.svelte";
 
   let dados = $state(null);
   let carregando = $state(true);
@@ -99,7 +101,7 @@
   <header class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-bold text-gray-900">O dinheiro da rede</h1>
-      <p class="text-sm text-gray-600 mt-1">Repasses, alertas do PDDE e manutenção das escolas das redes da sua conta.</p>
+      <p class="text-sm text-gray-600 mt-1">Repasses, execução orçamentária da educação, alertas do PDDE e manutenção das escolas das redes da sua conta.</p>
     </div>
     <a href="/rede" class="px-4 py-2 rounded-md bg-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-300">← Painel da rede</a>
   </header>
@@ -141,6 +143,8 @@
         </div>
       {/each}
     </section>
+
+    <RedeExecucao />
 
     <section class="space-y-3" aria-labelledby="escolas-rede">
       <div class="flex flex-wrap items-end justify-between gap-3">

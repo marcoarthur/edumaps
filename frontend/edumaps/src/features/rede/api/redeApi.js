@@ -78,3 +78,13 @@ export function getRedeDinheiro(filtros = {}) {
 export function baixarRedeDinheiroCsv(filtros = {}) {
   return apiClient.download(`${BASE}/dinheiro.csv`, filtros);
 }
+
+/** #720: a execução orçamentária da educação por subfunção, de cada ente da rede. */
+export function getRedeExecucao(ano) {
+  return apiClient.get(`${BASE}/dinheiro/execucao`, ano ? { ano_execucao: ano } : {});
+}
+
+/** #720: o CSV da execução, do exercício mostrado. */
+export function baixarRedeExecucaoCsv(ano) {
+  return apiClient.download(`${BASE}/dinheiro/execucao.csv`, ano ? { ano_execucao: ano } : {});
+}

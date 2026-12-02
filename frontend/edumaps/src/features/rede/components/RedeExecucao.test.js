@@ -1,0 +1,40 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { render, screen, fireEvent, within } from "@testing-library/svelte";
+import { setApiToken } from "@/shared/api/client.js";
+import { REDE_TOKEN } from "../mocks/redeFixtures.js";
+import RedeExecucao from "./RedeExecucao.svelte";
+
+describe("RedeExecucao (#720)", () => {
+  beforeEach(() => setApiToken(REDE_TOKEN));
+
+  it("o exercício fechado: a tabela por subfunção, o total e os alertas com ícone e rótulo", async () => {
+    render(RedeExecucao);
+    const t = await screen.findByRole("table", { name: "Execução da educação de ALTA FLORESTA D'OESTE" });
+    const linhas = within(t).getAllByRole("rowheader").map((r) => r.textContent.trim());
+    expect(linhas).toEqual(["Ensino Fundamental", "Educação Infantil", "Educação de Jovens e Adultos", "Educação (total)"]);
+    expect(screen.getByText(/exercício 2025, fechado/)).toBeInTheDocument();
+    const alertas = screen.getByRole("list", { name: /Alertas da execução/ });
+    expect(alertas).toHaveTextContent("Execução baixa");
+    expect(alertas).toHaveTextContent("pagou 66,7% da dotação atualizada (abaixo de 70%)");
+    expect(alertas).toHaveTextContent("Execução nula");
+    expect(t).toHaveTextContent("80,0%");
+    expect(screen.getByText(/não a auditoria/)).toBeInTheDocument();
+  });
+
+  it("o ente sem dado diz que não há, sem zero", async () => {
+    render(RedeExecucao);
+    expect(await screen.findByText(/Sem a execução deste ente carregada/)).toBeInTheDocument();
+    expect(screen.getByText(/Estado \(RO\)/)).toBeInTheDocument();
+  });
+
+  it("o ano em curso: até o bimestre, pago sem fonte e sem alerta", async () => {
+    render(RedeExecucao);
+    const sel = await screen.findByLabelText("Exercício");
+    await fireEvent.change(sel, { target: { value: "2026" } });
+    expect(await screen.findByText(/2026, até o 4º bimestre/)).toBeInTheDocument();
+    const t = screen.getByRole("table", { name: /ALTA FLORESTA/ });
+    expect(t).toHaveTextContent("sem fonte");
+    expect(screen.queryByRole("list", { name: /Alertas da execução/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/os alertas só valem para o exercício fechado/)).toBeInTheDocument();
+  });
+});
