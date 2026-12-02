@@ -65,6 +65,13 @@ assistida e a visão completa da rede chegam nas próximas entregas.
   O EduMaps não envia nada ao FNDE.
 - O sistema pode **deixar a rede informar os prazos do PDDE** e ver a situação
   das escolas no FNDE.
+- O sistema pode **reunir o dinheiro da rede numa página**, para a secretaria:
+  - os repasses por programa e ano (a rede municipal com todos os programas
+    federais do município; a estadual, só com o PDDE das suas escolas);
+  - as escolas com os indicadores e os alertas, com filtros e CSV;
+  - os prazos e a situação do PDDE;
+  - a manutenção;
+  - as UEx sem escola ligada.
 - O sistema pode **mostrar a linha do tempo dos repasses** da escola, na página
   "O dinheiro da escola", com login de gestor:
   - os repasses do PDDE por ano e mês, na mesma escala, com os estornos;
@@ -97,4 +104,4 @@ assistida e a visão completa da rede chegam nas próximas entregas.
 🟡 parcial: a base por UEx, a ligação à escola, a confirmação do gestor, a
 linha do tempo e o recebido × planejado × executado com o saldo parado estão
 prontos (#713 a #716), mais o PDDE Info (#729) e a prestação de contas
-assistida (#717). O plano de manutenção é a #718.
+assistida (#717), o plano de manutenção (#718) e o dinheiro da rede (#719).

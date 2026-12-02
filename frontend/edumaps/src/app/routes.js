@@ -10,7 +10,7 @@ import { RankingRecortePage } from "@/features/ranking-recorte";
 import { BaseAnalisePage } from "@/features/base-analise";
 import { ChatPage, ChatHistoricoPage } from "@/features/chat";
 import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage } from "@/features/config";
-import { RedePage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage } from "@/features/rede";
+import { RedePage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
 import { InscricaoPublicaPage } from "@/features/inscricao";
@@ -95,6 +95,7 @@ export const routes = [
   { path: "/rede", component: RedePage },
   { path: "/rede/convite/:token", component: RedeConvitePage },
   { path: "/rede/indicadores", component: RedeIndicadoresPage },
+  { path: "/rede/dinheiro", component: RedeDinheiroPage },   // #719
   { path: "/rede/documento", component: RedeDocumentoPage },
   { path: "/rede/escolas/:inep/planos/:id/relatorio", component: RedeRelatorioPage },
   { path: "/admin", component: AdminTelemetryPage },

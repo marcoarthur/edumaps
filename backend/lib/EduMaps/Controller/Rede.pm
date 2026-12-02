@@ -18,6 +18,9 @@ use Scalar::Util qw(blessed);
 #   GET/PUT /api/rede/pdde/prazos    os prazos do PDDE que a rede define (#717; ?ano)
 #   GET /api/rede/pdde/adimplencia   a situação da prestação de contas das escolas (#717)
 #   GET /api/rede/manutencao         necessidades e recurso por escola, sem nota composta (#718; ?ano)
+#   GET /api/rede/dinheiro           o dinheiro da rede: totais, escolas com indicadores e alertas,
+#                                    UEx não ligadas (#719; ?alerta=1&dep=&mun=&q=)
+#   GET /api/rede/dinheiro.csv       a lista de escolas filtrada, em CSV (#719)
 #   GET /api/rede/escolas/:cod_inep/planos                 planos não arquivados
 #   GET /api/rede/escolas/:cod_inep/planos/:id/relatorio   relatório (só leitura)
 
@@ -135,6 +138,49 @@ sub manutencao($self) {
   my $ano = $self->_ano_param // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
   my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
   $self->render(json => EduMaps::Model::Manutencao->rede($self->app->schema->storage->dbh, $escolas, $ano));
+}
+
+# #719: o dinheiro da rede.
+sub _dinheiro($self) {
+  require EduMaps::Model::DinheiroRede;
+  require EduMaps::Model::PddeEscola;
+  my $gid = $self->stash('gestor')->{id};
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  my $vinculos = $pm->rede_vinculos_ativos($gid);
+  my $escolas  = $pm->rede_escolas($gid);
+  my $dbh = $self->app->schema->storage->dbh;
+  my $dias = eval { $self->instantiate_model(model => 'AppConfig')->dinheiro_config->{saldo_parado_dias} }
+    // $EduMaps::Model::PddeEscola::SALDO_PARADO_DIAS;
+  my $M = 'EduMaps::Model::DinheiroRede';
+  my $ano = $M->ano_padrao($dbh, $escolas);
+  my %f = (alerta => scalar $self->param('alerta'), q => scalar $self->param('q'));
+  for my $k (qw(dep mun)) {
+    my $v = $self->param($k);
+    $f{$k} = $v if defined $v && $v =~ /^\d{1,7}$/;
+  }
+  my $todas = $M->escolas($dbh, $escolas, $ano, $dias);
+  return {
+    ano => $ano, saldo_parado_dias => 0 + $dias, n_escolas => scalar @$escolas,
+    n_com_alerta => scalar(grep { @{ $_->{alertas} } } @$todas),
+    vinculos => $vinculos, filtros => \%f,
+    escolas => $M->filtrar($todas, \%f),
+    _todas => $todas,
+  }, $M, $dbh, $vinculos, $escolas;
+}
+
+sub dinheiro($self) {
+  my ($out, $M, $dbh, $vinculos, $escolas) = $self->_dinheiro;
+  delete $out->{_todas};
+  $out->{totais}      = $M->totais($dbh, $vinculos, $escolas);
+  $out->{nao_ligadas} = $M->nao_ligadas($dbh, $vinculos);
+  $self->render(json => $out);
+}
+
+sub dinheiro_csv($self) {
+  require Encode;
+  my ($out, $M) = $self->_dinheiro;
+  $self->res->headers->content_disposition(sprintf 'attachment; filename="dinheiro-da-rede-%s.csv"', $out->{ano} // 'sem-ano');
+  $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . $M->csv($out->{escolas}, $out->{ano} // '')), format => 'csv');
 }
 
 sub escola_planos($self) {

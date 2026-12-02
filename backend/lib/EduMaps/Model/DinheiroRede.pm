@@ -1,0 +1,190 @@
+package EduMaps::Model::DinheiroRede;
+use Mojo::Base -strict, -signatures;
+use utf8;
+use List::Util qw(sum0 uniq);
+use Text::CSV;
+use EduMaps::Model::PddeEscola;
+use EduMaps::Model::UexEscola;
+
+# #719 (épico #712): "O dinheiro da rede", na visão da secretaria.
+#
+#   * os totais por programa e ano: a rede MUNICIPAL vê todos os programas da
+#     CGU do município (clean.transferencia_educ); a ESTADUAL, só o PDDE das
+#     suas escolas no município (os outros repasses ao estado não estão
+#     carregados — dito na tela, nunca R$ 0);
+#   * a lista de escolas com os indicadores das issues #714 a #718, montada em
+#     consultas em LOTE (a rede pode ter centenas de escolas);
+#   * as UEx não ligadas dos municípios da conta.
+
+my %ROTULO_LIGACAO = (fnde => 'FNDE', gestor => 'confirmada pelo gestor', automatica => 'pelo nome');
+
+sub _ineps ($escolas) { [ map { 0 + $_->{cod_inep} } @$escolas ] }
+
+# O último ano com repasse nas escolas da rede.
+sub ano_padrao ($class, $dbh, $escolas) {
+  return undef unless @$escolas;
+  my ($a) = $dbh->selectrow_array(
+    'SELECT max(left(ano_mes, 4))::int FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?)', undef, _ineps($escolas));
+  return $a;
+}
+
+# Totais por vínculo, ano e programa.
+sub totais ($class, $dbh, $vinculos, $escolas) {
+  my @out;
+  for my $v (@$vinculos) {
+    my %t = (tp_dependencia => $v->{tp_dependencia} + 0, co_municipio => $v->{co_municipio} + 0,
+             municipio => $v->{municipio}, dependencia => $v->{dependencia});
+    if ($v->{tp_dependencia} == 3) {
+      $t{fonte} = 'cgu_municipio';
+      $t{linhas} = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$v->{co_municipio}");
+        WITH ult AS (
+          SELECT DISTINCT ON (programa, data_inicio, data_fim) programa, data_inicio, valor_transferido
+            FROM clean.transferencia_educ WHERE codigo_ibge = ?
+           ORDER BY programa, data_inicio, data_fim, dt_snapshot DESC
+        )
+        SELECT extract(year FROM data_inicio)::int AS ano, programa, sum(valor_transferido)::float8 AS valor
+          FROM ult GROUP BY 1, 2 ORDER BY 1, 3 DESC
+        SQL
+      $t{nota} = 'Repasses federais ao município (CGU, Portal da Transparência): todos os programas da função Educação.';
+    }
+    else {
+      my @ineps = map { 0 + $_->{cod_inep} }
+        grep { ($_->{co_municipio} // 0) == $v->{co_municipio} && ($_->{dependencia} // '') eq ($v->{dependencia} // '') } @$escolas;
+      $t{fonte} = 'pdde_escolas';
+      $t{linhas} = @ineps ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ineps) : [];
+        SELECT left(ano_mes, 4)::int AS ano, 'PDDE' AS programa, sum(valor)::float8 AS valor
+          FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?) GROUP BY 1 ORDER BY 1
+        SQL
+      $t{nota} = 'Só o PDDE das escolas desta rede no município. Os outros repasses ao estado (FUNDEB, PNAE, PNATE…) não estão carregados no EduMaps.';
+    }
+    $_->{valor} = 0 + sprintf('%.2f', $_->{valor}) for @{ $t{linhas} };
+    push @out, \%t;
+  }
+  return \@out;
+}
+
+# Uma linha por escola, com os indicadores e os alertas. $dias: o saldo parado.
+sub escolas ($class, $dbh, $escolas, $ano, $dias) {
+  return [] unless @$escolas && $ano;
+  my $ineps = _ineps($escolas);
+  my $h = sub ($sql, $key, @b) { $dbh->selectall_hashref($sql, $key, undef, @b) };
+
+  my $lig = $h->(<<~'SQL', 'codigo_inep', $ineps);
+    SELECT DISTINCT ON (codigo_inep) codigo_inep, origem FROM analytics.pdde_escola_mes
+     WHERE codigo_inep = ANY(?) ORDER BY codigo_inep, ano_mes DESC
+    SQL
+  my $sem_uex = $h->(q{SELECT codigo_inep FROM clean.uex_escola_confirmacao WHERE codigo_inep = ANY(?) AND cnpj_uex IS NULL}, 'codigo_inep', $ineps);
+  my $rec = $h->(<<~'SQL', 'codigo_inep', "$ano", $ineps);
+    SELECT codigo_inep, sum(valor)::float8 AS recebido,
+           min(right(ano_mes, 2)::int) FILTER (WHERE valor > 0) AS primeira
+      FROM (SELECT codigo_inep, ano_mes, sum(valor) AS valor FROM analytics.pdde_escola_mes
+             WHERE left(ano_mes, 4) = ? AND codigo_inep = ANY(?) GROUP BY 1, 2) m
+     GROUP BY 1
+    SQL
+  my ($p75) = $dbh->selectrow_array('SELECT mes_p75 FROM analytics.pdde_calendario WHERE ano = ?', undef, $ano);
+  my $exe = $h->(<<~'SQL', 'cod_inep', $ineps, "$ano");
+    SELECT p.cod_inep, sum(a.custo_executado)::float8 AS executado
+      FROM clean.planos_gestao p JOIN clean.planos_objetivos o ON o.plano_id = p.id JOIN clean.planos_acoes a ON a.objetivo_id = o.id
+     WHERE p.cod_inep = ANY(?) AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada' AND a.fonte_recurso = 'pdde'
+       AND to_char(a.executado_em, 'YYYY') = ?
+     GROUP BY 1
+    SQL
+  my $mat = $h->(<<~'SQL', 'co_entidade', $ineps);
+    SELECT DISTINCT ON (co_entidade) co_entidade, qt_mat_bas FROM clean.censo_matriculas
+     WHERE co_entidade = ANY(?) AND qt_mat_bas > 0 ORDER BY co_entidade, nu_ano_censo DESC
+    SQL
+  my $sit = $h->(<<~'SQL', 'codigo_inep', $ano, $ineps);
+    SELECT codigo_inep, bool_or(situacao_uex ~* 'inadimpl') AS inadimplente, bool_or(suspensao_uex) AS suspensao,
+           string_agg(DISTINCT programa || ': ' || coalesce(situacao_uex, '?'), '; ') AS situacoes
+      FROM clean.pdde_fnde_prestacao WHERE ano = ? AND codigo_inep = ANY(?) GROUP BY 1
+    SQL
+  my $pend = $h->(<<~'SQL', 'codigo_inep', $ineps);
+    SELECT DISTINCT ON (codigo_inep) codigo_inep, (pc_texto ~* 'h[áa] pend') AS pendente
+      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) AND pc_texto IS NOT NULL
+     ORDER BY codigo_inep, ano DESC
+    SQL
+  my $nec = $h->(<<~'SQL', 'cod_inep', $ineps);
+    SELECT cod_inep, count(*) FILTER (WHERE categoria = 'essencial') AS essenciais
+      FROM clean.manutencao_necessidades WHERE cod_inep = ANY(?) AND situacao IN ('aberta', 'no_plano') GROUP BY 1
+    SQL
+  my $parado = EduMaps::Model::PddeEscola->saldo_parado($dbh, $ineps, $dias);
+
+  my @l;
+  for my $e (@$escolas) {
+    my $i = 0 + $e->{cod_inep};
+    my $r = $rec->{$i};
+    my $recebido = $r ? 0 + sprintf('%.2f', $r->{recebido}) : undef;
+    my $m = $mat->{$i} ? $mat->{$i}{qt_mat_bas} : undef;
+    my $origem = $sem_uex->{$i} ? 'sem_uex' : $lig->{$i} ? $lig->{$i}{origem} : undef;
+    my $s = $sit->{$i};
+    my $depois = ($r && $r->{primeira} && $p75) ? ($r->{primeira} > $p75 ? 1 : 0) : undef;
+    my %a = (
+      depois_do_calendario => $depois ? 1 : 0,
+      saldo_parado         => $parado->{$i} ? 1 : 0,
+      inadimplente         => ($s && $s->{inadimplente}) ? 1 : 0,
+      suspensao            => ($s && $s->{suspensao}) ? 1 : 0,
+      pendencia            => ($pend->{$i} && $pend->{$i}{pendente}) ? 1 : 0,
+      sem_uex              => (!$origem || $origem eq 'sem_uex') ? 1 : 0,
+    );
+    push @l, {
+      cod_inep => $i, nome => $e->{nome}, municipio => $e->{municipio}, dependencia => $e->{dependencia},
+      co_municipio => $e->{co_municipio},
+      ligacao => $origem, ligacao_rotulo => $origem ? ($ROTULO_LIGACAO{$origem} // 'sem UEx') : 'sem UEx ligada',
+      recebido => $recebido,
+      por_aluno => (defined $recebido && $m) ? 0 + sprintf('%.2f', $recebido / $m) : undef,
+      primeira_parcela => $r ? $r->{primeira} : undef,
+      depois_do_calendario => defined $depois ? ($depois ? \1 : \0) : undef,
+      saldo_estimado => defined $recebido ? 0 + sprintf('%.2f', $recebido - ($exe->{$i} ? $exe->{$i}{executado} // 0 : 0)) : undef,
+      saldo_parado_dias => $parado->{$i} ? $parado->{$i}{dias} : undef,
+      saldo_parado_valor => $parado->{$i} ? $parado->{$i}{valor} : undef,
+      situacao_fnde => $s ? $s->{situacoes} : undef,
+      pendencia_atual => $a{pendencia} ? \1 : \0,
+      essenciais_abertas => $nec->{$i} ? 0 + $nec->{$i}{essenciais} : 0,
+      alertas => [ grep { $a{$_} } sort keys %a ],
+    };
+  }
+  return \@l;
+}
+
+# Filtros: alerta (só com alerta), dep (tp_dependencia), mun (co_municipio), q (nome ou INEP).
+sub filtrar ($class, $linhas, $f) {
+  my $q = lc($f->{q} // '');
+  $q =~ s/^\s+|\s+$//g;
+  my %dep = (1 => 'Federal', 2 => 'Estadual', 3 => 'Municipal');
+  return [ grep {
+    (!$f->{alerta} || @{ $_->{alertas} })
+      && (!$f->{mun} || ($_->{co_municipio} // 0) == $f->{mun})
+      && (!$f->{dep} || ($_->{dependencia} // '') eq ($dep{ $f->{dep} } // ''))
+      && (!length $q || index(lc($_->{nome} // ''), $q) >= 0 || index("$_->{cod_inep}", $q) == 0)
+  } @$linhas ];
+}
+
+sub nao_ligadas ($class, $dbh, $vinculos) {
+  return [ map { EduMaps::Model::UexEscola->nao_ligadas($dbh, $_) } uniq map { $_->{co_municipio} } @$vinculos ];
+}
+
+my %ALERTA = (depois_do_calendario => 'parcela depois do calendário', saldo_parado => 'saldo parado',
+              inadimplente => 'inadimplente', suspensao => 'pagamento suspenso', pendencia => 'pendência no FNDE',
+              sem_uex => 'sem UEx ligada');
+
+sub csv ($class, $linhas, $ano) {
+  my $csv = Text::CSV->new({ binary => 1, sep_char => ';', eol => "\r\n" });
+  my $br = sub ($v) { return '' unless defined $v; (my $s = sprintf('%.2f', $v)) =~ tr/./,/; $s };
+  my $out = '';
+  $csv->combine('INEP', 'Escola', 'Município', 'Rede', 'Ligação da UEx', "PDDE recebido $ano (R\$)", 'PDDE por aluno (R$)',
+    'Mês da 1ª parcela', 'Depois do calendário usual', 'Saldo estimado (R$)', 'Saldo parado (dias)',
+    'Situação no FNDE', 'Pendência atual', 'Necessidades essenciais abertas', 'Alertas');
+  $out .= $csv->string;
+  for my $l (@$linhas) {
+    $csv->combine($l->{cod_inep}, $l->{nome}, $l->{municipio}, $l->{dependencia}, $l->{ligacao_rotulo},
+      $br->($l->{recebido}), $br->($l->{por_aluno}), $l->{primeira_parcela} // '',
+      defined $l->{depois_do_calendario} ? (${ $l->{depois_do_calendario} } ? 'sim' : 'não') : '',
+      $br->($l->{saldo_estimado}), $l->{saldo_parado_dias} // '', $l->{situacao_fnde} // '',
+      ${ $l->{pendencia_atual} } ? 'sim' : 'não', $l->{essenciais_abertas},
+      join(', ', map { $ALERTA{$_} // $_ } @{ $l->{alertas} }));
+    $out .= $csv->string;
+  }
+  return $out;
+}
+
+1;

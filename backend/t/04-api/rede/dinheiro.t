@@ -1,0 +1,141 @@
+# t/04-api/rede/dinheiro.t
+# #719 (épico #712): o dinheiro da rede — os totais (municipal: todos os
+# programas da CGU, com o snapshot mais recente; estadual: só o PDDE das
+# escolas), a lista de escolas com indicadores e alertas, os filtros, o CSV e
+# as UEx não ligadas. Ano 2089: nenhum outro teste usa.
+use lib qw(t/lib lib);
+use Imports;
+use Test::Mojo;
+use utf8;
+use open ':std', ':encoding(UTF-8)';
+use Encode qw(decode);
+
+my $t = Test::Mojo->new('EduMaps');
+$t->app->log->level('fatal');
+my $dbh = $t->app->schema->storage->dbh;
+my $has = $dbh->selectrow_array("SELECT to_regclass('clean.manutencao_necessidades')");
+skip_all('migrations do dinheiro da escola ausentes') unless $has;
+
+my $MUN = 9971901;
+my %E = (A => 60719001, B => 60719002, C => 60719003, E => 60719004);
+my $P    = sprintf '%04d', $$ % 10000;
+my $REDE = "dinheiro.rede.$P\@edumaps.test";
+my $GEST = "dinheiro.gest.$P\@edumaps.test";
+
+my $limpar = sub {
+  my @i = values %E;
+  $dbh->do('DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?)', {}, \@i);
+  $dbh->do('DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ANY(?)', {}, \@i);
+  $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?)', {}, \@i);
+  $dbh->do('DELETE FROM clean.manutencao_necessidades WHERE cod_inep = ANY(?)', {}, \@i);
+  $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.pdde_uex WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM analytics.pdde_calendario WHERE ano = 2089');
+  $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, \@i);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, \@i);
+  $dbh->do('DELETE FROM clean.gestores WHERE email IN (?, ?)', {}, $REDE, $GEST);
+  $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, "$MUN");
+};
+$limpar->();
+END { $limpar->() if $has }
+
+my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas
+  (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
+  VALUES (2025, ?, ?, ?, ?, 'Vila Dinheiro', 'ZZ', 1)});
+$censo->execute($E{A}, 'A Escola', 3, $MUN);
+$censo->execute($E{B}, 'B Escola', 3, $MUN);
+$censo->execute($E{C}, 'C Escola', 3, $MUN);
+$censo->execute($E{E}, 'E Estadual', 2, $MUN);
+$dbh->do('INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (2025, ?, 100), (2025, ?, 50)', {}, $E{A}, $E{B});
+
+my $pdde = sub ($inep, $am, $v) {
+  $dbh->do(q{INSERT INTO analytics.pdde_escola_mes (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
+             VALUES (?, ?, ?, ?, 'fnde', 'fnde', 'uex-escola-v2', ?)}, {}, $inep, $am, "607190000001" . substr($inep, -2), $v, "$MUN");
+};
+$pdde->($E{A}, '208911', 300);   # depois do calendário (p75 = maio)
+$pdde->($E{B}, '208904', 500);
+$pdde->($E{E}, '208904', 200);
+$dbh->do("INSERT INTO analytics.pdde_calendario (ano, mes_mediano, mes_p75, n_uex, versao) VALUES (2089, 4, 5, 10, 'pdde-calendario-v1')");
+$dbh->do(q{INSERT INTO clean.pdde_fnde_prestacao (ano, programa, codigo_inep, uf, situacao_uex, suspensao_uex) VALUES (2089, 'PDDE', ?, 'ZZ', 'Inadimplente', false)}, {}, $E{A});
+$dbh->do(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao, pago_total, pc_texto) VALUES (2089, ?, 'ZZ', 'PDDE / X', 300, 'UEx: Há pendência de prestação de contas.')}, {}, $E{A});
+$dbh->do(q{INSERT INTO clean.manutencao_necessidades (cod_inep, origem, chave, descricao, categoria) VALUES (?, 'gestor', 'g:1', 'Telhado', 'essencial')}, {}, $E{A});
+
+$dbh->do('INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, ?, ?)', {}, "$MUN", 'Vila Dinheiro', 'ZZ');
+my $te = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
+                         VALUES (?, 'Vila Dinheiro', ?, ?, ?, ?, ?)});
+$te->execute("$MUN", 'FUNDEB', 1000, '2089-01-01', '2089-01-31', '2089-12-01');   # snapshot antigo
+$te->execute("$MUN", 'FUNDEB', 1100, '2089-01-01', '2089-01-31', '2089-12-15');   # o mais recente vale
+$te->execute("$MUN", 'PNAE',    400, '2089-02-01', '2089-02-28', '2089-12-15');
+$dbh->do(q{INSERT INTO clean.pdde_uex (cnpj_uex, nome_uex, codigo_ibge, uf, acao, ano_mes, valor, origem_municipio)
+           VALUES ('60719000000199', 'APM SEM ESCOLA', ?, 'ZZ', '0515', '208904', 70, 'cnpj')}, {}, "$MUN");
+
+my $pm = $t->app->model('Pesquisa');
+my $c = $pm->rede_conta_criar(undef, { nome => 'Rede Dinheiro', email => $REDE, cargo => 'Técnica' });
+$pm->rede_convite_aceitar($c->{convite}{token}, 'senha123');
+$pm->rede_vinculo_conceder(undef, $c->{conta}{id}, 3, $MUN);
+$pm->rede_vinculo_conceder(undef, $c->{conta}{id}, 2, $MUN);
+my $tok = $t->post_ok('/api/gestor/login', json => { email => $REDE, senha => 'senha123' })->status_is(200)->tx->res->json->{token};
+my $H = { Authorization => "Bearer $tok" };
+
+$t->get_ok('/api/rede/dinheiro')->status_is(401);
+$t->post_ok('/api/gestor/pesquisas/perfil', json => { cod_inep => $E{A}, nome => 'Gestor Teste', email => $GEST, senha => 'senha123' })->status_is(200);
+my $gtok = $t->post_ok('/api/gestor/login', json => { email => $GEST, senha => 'senha123' })->status_is(200)->tx->res->json->{token};
+$t->get_ok('/api/rede/dinheiro', { Authorization => "Bearer $gtok" })->status_is(403);
+
+my $r = $t->get_ok('/api/rede/dinheiro', $H)->status_is(200)->tx->res->json;
+
+subtest 'os totais' => sub {
+  is($r->{ano}, 2089, 'o último ano com repasse');
+  my ($mun) = grep { $_->{tp_dependencia} == 3 } @{ $r->{totais} };
+  my ($est) = grep { $_->{tp_dependencia} == 2 } @{ $r->{totais} };
+  is([ map { "$_->{programa}=$_->{valor}" } @{ $mun->{linhas} } ], ['FUNDEB=1100', 'PNAE=400'], 'municipal: os programas da CGU, com o snapshot mais recente');
+  is($est->{fonte}, 'pdde_escolas', 'estadual: só o PDDE');
+  is([ map { "$_->{programa}=$_->{valor}" } @{ $est->{linhas} } ], ['PDDE=200'], 'o PDDE das escolas estaduais');
+  like($est->{nota}, qr/não estão carregados/, 'e o aviso');
+};
+
+subtest 'as escolas, os indicadores e os alertas' => sub {
+  is($r->{n_escolas}, 4, 'as quatro escolas da conta');
+  my %L = map { $_->{cod_inep} => $_ } @{ $r->{escolas} };
+  my $a = $L{ $E{A} };
+  is($a->{recebido}, 300, 'recebido');
+  is($a->{por_aluno}, 3, 'por aluno');
+  is($a->{primeira_parcela}, 11, 'primeira parcela em novembro');
+  is(${ $a->{depois_do_calendario} }, 1, 'depois do calendário (p75 = maio)');
+  is($a->{ligacao_rotulo}, 'FNDE', 'a ligação');
+  is($a->{essenciais_abertas}, 1, 'uma necessidade essencial');
+  is([ sort @{ $a->{alertas} } ], [qw(depois_do_calendario inadimplente pendencia)], 'os alertas de A');
+  is($L{ $E{B} }{alertas}, [], 'B sem alerta');
+  is($L{ $E{C} }{alertas}, ['sem_uex'], 'C sem UEx');
+  is($r->{n_com_alerta}, 2, 'duas escolas com alerta');
+};
+
+subtest 'os filtros' => sub {
+  my $f = $t->get_ok('/api/rede/dinheiro?alerta=1', $H)->status_is(200)->tx->res->json;
+  is([ sort map { $_->{cod_inep} } @{ $f->{escolas} } ], [ $E{A}, $E{C} ], 'só com alerta');
+  $f = $t->get_ok('/api/rede/dinheiro?dep=2', $H)->tx->res->json;
+  is([ map { $_->{cod_inep} } @{ $f->{escolas} } ], [ $E{E} ], 'só a estadual');
+  $f = $t->get_ok('/api/rede/dinheiro?q=b%20esc', $H)->tx->res->json;
+  is([ map { $_->{cod_inep} } @{ $f->{escolas} } ], [ $E{B} ], 'busca pelo nome');
+  $f = $t->get_ok("/api/rede/dinheiro?q=$E{C}", $H)->tx->res->json;
+  is([ map { $_->{cod_inep} } @{ $f->{escolas} } ], [ $E{C} ], 'busca pelo INEP');
+};
+
+subtest 'as UEx não ligadas' => sub {
+  my ($m) = @{ $r->{nao_ligadas} };
+  is($m->{codigo_ibge}, "$MUN", 'o município (uma vez, mesmo com dois vínculos)');
+  is(scalar @{ $r->{nao_ligadas} }, 1, 'sem repetir o município');
+  ok((grep { $_->{cnpj_uex} eq '60719000000199' } @{ $m->{uex} }), 'a UEx sem escola');
+};
+
+subtest 'o CSV' => sub {
+  $t->get_ok('/api/rede/dinheiro.csv?alerta=1', $H)->status_is(200)
+    ->header_like('Content-Disposition' => qr/dinheiro-da-rede-2089\.csv/);
+  my $csv = decode('UTF-8', $t->tx->res->body);
+  like($csv, qr/^\x{FEFF}INEP;Escola;/, 'BOM e cabeçalho');
+  like($csv, qr/60719001;"A Escola";"Vila Dinheiro";Municipal;FNDE;300,00;3,00;11;sim/, 'a linha de A');
+  like($csv, qr/inadimplente/, 'os alertas por extenso');
+  unlike($csv, qr/B Escola/, 'o filtro vale no CSV');
+};
+
+done_testing;
