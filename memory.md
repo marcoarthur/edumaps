@@ -4,6 +4,25 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (go) — #729 (PR #730): o PDDE Info e a ligação pelo FNDE
+
+- PR #730 mergeado, fecha #729: job `PDDEInfo` (`clean.pdde_fnde_repasse`,
+  `clean.pdde_fnde_prestacao`), leitor `EduMaps::Util::Xlsx` (só a aba 1: contas
+  bancárias, saldos e telefone nunca entram), allowlist `fnde_pddeinfo`, change
+  `pdde_fnde` (origem/confiança `fnde` e `fracao` em `pdde_escola_mes`), ligação
+  `uex-escola-v2` (gestor > FNDE > nome; UEx de várias escolas pela proporção do
+  pago do FNDE). Selo "ligação pelo FNDE" no cartão.
+- PDDE Info: a UF inteira demora (BA municipal > 10 min); `CO_MUNICIPIO_FNDE`
+  aceita lista (lote de 2 municípios em 1 s). Script e job caem para lotes de
+  40. Lista de municípios: `pddeinfo/corp/get-municipio?sg_uf=XX` (JSON com BOM).
+- Downloads (permitidos pelo developer em 2026-12-02) em `raw/pddeinfo/` (fora
+  do git). Carga real de 2023 AC/AL/AM/AP ok (10 s).
+- Calibração da `uex-escola-v1` contra o FNDE (2023, AC/AL/AM/AP): alta 99,6%
+  (4.012), média 97,1% (749), baixa 59,6% (676). Os limiares ficam.
+- Pendente: download completo 2023–2025, carga do país, `ligar_uex_escola`,
+  conferência em `docs/analises/pdde-info-conferencia.md` (país, CGU × FNDE,
+  São José dos Campos).
+
 ## Sessão 2026-12-01 (gn) — modo autônomo: #715 (PR #727), #716 (PR #728), #724
 
 - #715: a página "O dinheiro da escola" (`/gestor/dinheiro`): a linha do
