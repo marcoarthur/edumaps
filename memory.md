@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gp) — #717 (PR #731): a prestação de contas assistida do PDDE
+
+- PR #731 mergeado, fecha #717: `EduMaps::Model::PddePrestacao`; change
+  `pdde_prestacao_contas` (`clean.rede_pdde_prazos` interna; `pc_texto` e
+  `cadastro_texto` no `pdde_fnde_repasse`; documento fiscal, CNPJ do fornecedor
+  — CPF recusado —, nome e natureza em `planos_acoes`); seção na página do
+  dinheiro, página imprimível `/gestor/dinheiro/prestacao`, CSV; a rede informa
+  os prazos e vê a adimplência; o prazo entra no resumo diário.
+- O prazo da UEx não é nacional: o FNDE delegou à EEx (Comunicado 72/2021).
+- A situação do exercício e a pendência de hoje divergem (35000024 SP 2024:
+  "Adimplente" × "Há pendência"): a tela mostra as duas com rótulo.
+- Os relatórios do PDDE Info podem ter o cabeçalho na linha 12 ou 13: o job
+  acha pelo nome da coluna.
+- Pendente: o job precisa recarregar os anos baixados para preencher
+  `pc_texto`; o download completo segue; a conferência do país.
+
 ## Sessão 2026-12-02 (go) — #729 (PR #730): o PDDE Info e a ligação pelo FNDE
 
 - PR #730 mergeado, fecha #729: job `PDDEInfo` (`clean.pdde_fnde_repasse`,
