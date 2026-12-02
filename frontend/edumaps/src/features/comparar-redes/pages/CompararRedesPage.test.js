@@ -25,6 +25,14 @@ const DADOS = {
   ],
   sem_folha: [{ codigo_ibge: "5105259", municipio: "Lucas do Rio Verde", matriculas: 14249 }],
 };
+// #723: o repasse federal (todas as redes) e a marca na tabela da folha
+const DADOS_REPASSE = {
+  ...DADOS,
+  redes: DADOS.redes.map((r) => ({ ...r, amazonia_legal: true })),
+  repasse: { ano: 2025, anos: [2025], ano_censo: 2025, amazonia_legal_edicao: 2024, fonte: "CGU", medianas_porte: {},
+    redes: [{ codigo_ibge: "5105259", municipio: "Lucas do Rio Verde", porte: "50_100mil", matriculas: 14249, amazonia_legal: true,
+      repasse_total: 1e7, repasse_por_aluno: 702, repasse_vs_mediana_porte: 3.5, complementacao_fundeb_por_aluno: 0, folha_por_aluno: null }] },
+};
 
 describe("CompararRedesPage (#648)", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -263,5 +271,17 @@ describe("CompararRedesPage (#648)", () => {
     mocks.getCompararRedes.mockResolvedValue({ ...DADOS, uf: "AC", redes: [], sem_folha: [], cobertura: { ...DADOS.cobertura, com_folha: 0 } });
     render(CompararRedesPage);
     expect(await screen.findByTestId("sem-redes")).toHaveTextContent("Nenhuma rede municipal de AC tem folha de 2025 na base.");
+  });
+
+  it("#723: a marca da Amazônia Legal na tabela da folha e o repasse de todas as redes, inclusive sem folha", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT");
+    mocks.getCompararRedes.mockResolvedValue(DADOS_REPASSE);
+    render(CompararRedesPage);
+    const tab = await screen.findByTestId("tabela-redes");
+    expect(within(tab).getAllByLabelText("Amazônia Legal")).toHaveLength(3);
+    const rep = screen.getByRole("table", { name: /Repasse federal por aluno/ });
+    expect(rep).toHaveTextContent("Lucas do Rio Verde");
+    expect(rep).toHaveTextContent("R$ 702");
+    expect(mocks.getCompararRedes.mock.calls[0][0]).not.toHaveProperty("anoRepasse");
   });
 });
