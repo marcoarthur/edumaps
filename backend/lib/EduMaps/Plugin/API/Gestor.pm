@@ -300,6 +300,13 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/documentos/:id/download' => $doc_id_check)
     ->to('gestor#documentos_download')->name('gestor_documentos_download');
 
+  # --- o plano de manutenção (#718) ------------------------------------------
+  my $mn_check = [ @$check, id => qr/\d{1,18}/ ];
+  $auth->get('/:cod_inep/manutencao' => $check)->to('gestor_manutencao#listar')->name('gestor_manutencao');
+  $auth->post('/:cod_inep/manutencao' => $check)->to('gestor_manutencao#criar')->name('gestor_manutencao_criar');
+  $auth->put('/:cod_inep/manutencao/:id' => $mn_check)->to('gestor_manutencao#atualizar')->name('gestor_manutencao_atualizar');
+  $auth->post('/:cod_inep/manutencao/:id/acao' => $mn_check)->to('gestor_manutencao#virar_acao')->name('gestor_manutencao_acao');
+
   # --- o dinheiro da escola (#714): a UEx que recebe o PDDE -----------------
   $auth->get('/:cod_inep/pdde/uex' => $check)->to('gestor_pdde#mostrar')->name('gestor_pdde_uex');
   $auth->get('/:cod_inep/pdde/uex/alternativas' => $check)

@@ -17,6 +17,7 @@ use Scalar::Util qw(blessed);
 #   GET /api/rede/pdde/saldo-parado  escolas da rede com o saldo do PDDE parado (#716)
 #   GET/PUT /api/rede/pdde/prazos    os prazos do PDDE que a rede define (#717; ?ano)
 #   GET /api/rede/pdde/adimplencia   a situação da prestação de contas das escolas (#717)
+#   GET /api/rede/manutencao         necessidades e recurso por escola, sem nota composta (#718; ?ano)
 #   GET /api/rede/escolas/:cod_inep/planos                 planos não arquivados
 #   GET /api/rede/escolas/:cod_inep/planos/:id/relatorio   relatório (só leitura)
 
@@ -125,6 +126,15 @@ sub pdde_adimplencia($self) {
   my $ano = $self->_ano_param // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
   my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
   $self->render(json => EduMaps::Model::PddePrestacao->rede_adimplencia($self->app->schema->storage->dbh, $escolas, $ano));
+}
+
+# #718: por escola, as necessidades abertas, o custo informado, o repasse por
+# aluno e o saldo estimado do PDDE no ano.
+sub manutencao($self) {
+  require EduMaps::Model::Manutencao;
+  my $ano = $self->_ano_param // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => EduMaps::Model::Manutencao->rede($self->app->schema->storage->dbh, $escolas, $ano));
 }
 
 sub escola_planos($self) {

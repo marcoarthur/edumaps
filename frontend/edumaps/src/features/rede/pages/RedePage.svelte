@@ -17,6 +17,7 @@
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeSaldoParado from "../components/RedeSaldoParado.svelte";
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
+  import RedeManutencao from "../components/RedeManutencao.svelte";
 
   let carregando = $state(true);
   let precisaLogin = $state(false);
@@ -254,6 +255,8 @@
       <RedeSaldoParado />
 
       <RedePddePrestacao />
+
+      <RedeManutencao />
     {/if}
   {/if}
 </div>

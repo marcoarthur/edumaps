@@ -358,7 +358,7 @@ sub _fornecedor_out ($self, $r) {
 # ---------------------------------------------------------------------------
 
 sub _item_select {
-  return 'SELECT i.id, i.nome, i.descricao, i.quantidade, i.unidade, i.estado,
+  return 'SELECT i.id, i.nome, i.descricao, i.quantidade, i.unidade, i.estado, i.conservacao,
                  i.identificador, i.periodicidade, i.valor, i.data_aquisicao,
                  i.censo_ref, i.atributos, i.created_at, i.updated_at,
                  i.categoria_id, c.nome AS categoria_nome, c.tipo AS categoria_tipo,
@@ -406,8 +406,8 @@ sub create_item ($self, $cod_inep, $gestor_id, $params = {}) {
     'INSERT INTO clean.inventario_itens
        (cod_inep, gestor_id, categoria_id, fornecedor_id, nome, descricao,
         quantidade, unidade, estado, identificador, periodicidade, valor,
-        data_aquisicao, atributos)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)
+        data_aquisicao, atributos, conservacao)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?)
      RETURNING id',
     $cod_inep + 0, $self->_gestor_bind($gestor_id), $params->{categoria_id} + 0,
     $params->{fornecedor_id} ? $params->{fornecedor_id} + 0 : undef,
@@ -415,6 +415,7 @@ sub create_item ($self, $cod_inep, $gestor_id, $params = {}) {
     $params->{quantidade} // 1, $params->{unidade}, $params->{estado},
     $params->{identificador}, $params->{periodicidade}, $params->{valor},
     $params->{data_aquisicao}, $self->_encode_atributos($params->{atributos}),
+    $params->{conservacao},
   ) or return;
   return $self->item_detail($row->{id}, $cod_inep);
 }
@@ -425,7 +426,7 @@ sub update_item ($self, $id, $cod_inep, $params = {}) {
      SET    categoria_id = ?, fornecedor_id = ?, nome = ?, descricao = ?,
             quantidade = ?, unidade = ?, estado = ?, identificador = ?,
             periodicidade = ?, valor = ?, data_aquisicao = ?,
-            atributos = ?::jsonb, updated_at = NOW()
+            atributos = ?::jsonb, conservacao = ?, updated_at = NOW()
      WHERE  id = ? AND cod_inep = ?
      RETURNING id',
     $params->{categoria_id} + 0,
@@ -434,6 +435,7 @@ sub update_item ($self, $id, $cod_inep, $params = {}) {
     $params->{quantidade} // 1, $params->{unidade}, $params->{estado},
     $params->{identificador}, $params->{periodicidade}, $params->{valor},
     $params->{data_aquisicao}, $self->_encode_atributos($params->{atributos}),
+    $params->{conservacao},
     $id + 0, $cod_inep + 0,
   ) or return;
   return $self->item_detail($id + 0, $cod_inep);
@@ -461,6 +463,7 @@ sub _item_out ($self, $r) {
     quantidade      => $r->{quantidade} + 0,
     unidade         => $r->{unidade},
     estado          => $r->{estado},
+    conservacao     => $r->{conservacao},    # #718: bom | regular | ruim | inservivel
     identificador   => $r->{identificador},
     periodicidade   => $r->{periodicidade},
     valor           => defined $r->{valor} ? $r->{valor} + 0 : undef,

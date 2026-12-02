@@ -1363,6 +1363,7 @@ sub _item_validation($self, $input) {
   $v->optional('quantidade', 'trim')->like(qr/^\d+(?:[.,]\d{1,3})?$/);
   $v->optional('unidade', 'trim')->size(1, 30);
   $v->optional('estado', 'trim')->size(1, 40);
+  $v->optional('conservacao', 'trim')->in(qw(bom regular ruim inservivel));   # #718
   $v->optional('identificador', 'trim')->size(1, 120);
   $v->optional('periodicidade', 'trim')->size(1, 40);
   $v->optional('valor', 'trim')->like(qr/^\d+(?:[.,]\d{1,2})?$/);
@@ -1406,6 +1407,7 @@ sub _item_params($self, $v, $input) {
     quantidade     => $self->_dec($v->param('quantidade')),
     unidade        => $self->_blank($v->param('unidade')),
     estado         => $self->_blank($v->param('estado')),
+    conservacao    => $self->_blank($v->param('conservacao')),
     identificador  => $self->_blank($v->param('identificador')),
     periodicidade  => $self->_blank($v->param('periodicidade')),
     valor          => $self->_dec($v->param('valor')),

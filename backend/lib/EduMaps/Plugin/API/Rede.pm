@@ -25,6 +25,7 @@ sub register ($self, $app, @args) {
   $auth->get('/pdde/prazos')->to('rede#pdde_prazos')->name('rede_pdde_prazos');                    # #717
   $auth->put('/pdde/prazos')->to('rede#pdde_prazos_definir')->name('rede_pdde_prazos_definir');
   $auth->get('/pdde/adimplencia')->to('rede#pdde_adimplencia')->name('rede_pdde_adimplencia');
+  $auth->get('/manutencao')->to('rede#manutencao')->name('rede_manutencao');                        # #718
   $auth->get('/escolas/:cod_inep/planos' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_planos')->name('rede_escola_planos');
   $auth->get('/escolas/:cod_inep/planos/:id/relatorio' => [ cod_inep => qr/\d{8}/, id => qr/\d{1,18}/ ])
     ->to('rede#relatorio')->name('rede_relatorio');
