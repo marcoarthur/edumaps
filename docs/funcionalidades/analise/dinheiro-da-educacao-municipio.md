@@ -32,9 +32,10 @@ ao controle social e a quem quer conferir o município sem montar planilha.
   por subfunção (dotação, empenhado, liquidado e pago), com os alertas de
   execução baixa ou nula do exercício fechado e o ano em curso até o último
   bimestre.
-- Sistema pode **reservar a leitura dos mínimos legais** (MDE, Fundeb na
-  remuneração, VAAT) e, enquanto não carregados, mostrar o Fundeb na
-  remuneração calculado pela folha.
+- Sistema pode **mostrar os mínimos legais declarados** pelo município (MDE
+  25%, Fundeb 70% na remuneração, VAAT 50% na educação infantil e 15% em
+  capital) contra o mínimo legal, com o alerta de abaixo do mínimo no
+  exercício fechado e, ao lado, o Fundeb na remuneração calculado pela folha.
 - Sistema pode **resumir a folha da rede municipal** do ano e levar ao painel
   da folha.
 - Sistema pode **exportar a página** em CSV (com a fonte e a data de cada

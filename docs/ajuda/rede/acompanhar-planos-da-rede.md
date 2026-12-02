@@ -103,6 +103,12 @@ rede** abre a página com tudo:
   pagar e pode ser pago no ano seguinte. **Baixar CSV** leva a tabela. É a
   execução que o ente **declarou** ao Tesouro (SICONFI), não a auditoria: vale
   o julgamento do tribunal de contas.
+- **Os mínimos legais da educação**, logo abaixo da execução de cada ente: o
+  percentual declarado no RREO (Anexo 14) em MDE (mínimo 25%), do Fundeb na
+  remuneração (70%) e, para quem recebe a complementação VAAT, na educação
+  infantil (50%) e em capital (15%). **⛔ Abaixo do mínimo legal** vale só
+  para o exercício fechado e entra no cartão do painel. "Não declarado" é o
+  indicador que o ente não informou.
 - **As escolas**, com os indicadores do último ano com repasse:
   - a ligação da UEx (FNDE, nome ou gestor);
   - o PDDE recebido e o valor por aluno;

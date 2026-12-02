@@ -52,9 +52,16 @@ quando foi carregado. Não precisa de login.
   dotação no exercício fechado; **⛔ execução nula**, a dotação sem nenhum
   empenho. O ano em curso aparece até o último bimestre publicado, sem alerta.
   O liquidado e não pago no fim do ano vira restos a pagar.
-- **Mínimos legais:** os percentuais declarados no RREO ainda não estão
-  carregados. Enquanto isso, quando há folha, a página mostra quanto da
-  receita do Fundeb a folha paga com os 70% (cálculo do EduMaps).
+- **Mínimos legais:** o percentual que o município **declarou** no RREO
+  (Anexo 14) contra o **mínimo legal**: 25% das receitas de impostos em
+  manutenção e desenvolvimento do ensino (MDE), 70% do Fundeb na remuneração
+  dos profissionais e, para quem recebe a complementação VAAT, 50% dela na
+  educação infantil e 15% em despesas de capital. **⛔ Abaixo do mínimo
+  legal** só aparece no exercício fechado; o ano em curso mostra o percentual
+  parcial, sem alerta. "Não declarado" quer dizer que o município não
+  informou o indicador. Ao lado, quando há folha, o Fundeb na remuneração
+  calculado pelo EduMaps, para conferir. O exercício é o mesmo escolhido para
+  a execução.
 - **"—" ou "sem dado"** é ausência de dado, nunca zero.
 
 ## Limitações conhecidas
@@ -64,6 +71,10 @@ quando foi carregado. Não precisa de login.
 - Os repasses ao **estado** (Fundeb, PNAE estadual…) não estão na página; o
   PDDE das escolas estaduais do município está.
 - A folha só existe para os municípios com o SIOPE carregado.
+- Os mínimos vêm do Anexo 14 do RREO no SICONFI. Muitos municípios pequenos
+  (RREO Simplificado) não declaram ali os indicadores da educação; para eles a
+  página diz "não declarado". A comparação usa o mínimo legal, não o que o
+  município informou como mínimo (há quem informe 0,15).
 
 ## Privacidade
 
