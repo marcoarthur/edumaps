@@ -17,6 +17,38 @@ use Digest::SHA ();
 #   * o relatório no formato mais próximo do demonstrativo do FNDE, sem
 #     prometer que é o oficial. O EduMaps não envia nada ao FNDE.
 
+# #762 (DE-05): o texto da prestação de contas do PDDE Info diz de quem é a
+# pendência: "UEx: Há pendência… | EEx/EM: Não foi identificada pendência…".
+# A da UEx é da associação da escola; a da EEx/EM, da própria prefeitura ou
+# secretaria. Devolve { uex, eex, alguma } com 1, 0 ou undef ("informação
+# indisponível" ou trecho ausente). Texto sem o dono: só "alguma".
+sub pendencia_partes ($class, $texto) {
+  my %p = (uex => undef, eex => undef, alguma => 0);
+  return \%p unless defined $texto;
+  my $achou;
+  for my $parte (split /\s*\|\s*|\n/, $texto) {
+    my ($quem, $txt) = $parte =~ m{^\s*(UEx|EEx(?:/EM)?)\s*:\s*(.*?)\s*$}i or next;
+    $achou = 1;
+    $p{ lc($quem) eq 'uex' ? 'uex' : 'eex' } =
+      $txt =~ /h[áa] pend/i ? 1 : $txt =~ /n[ãa]o foi identificada pend/i ? 0 : undef;
+  }
+  $p{alguma} = $achou ? (($p{uex} || $p{eex}) ? 1 : 0) : ($texto =~ /h[áa] pend/i ? 1 : 0);
+  return \%p;
+}
+
+# Os textos das pendências, com o exercício consultado (o ano do registro).
+sub _pendencias ($class, $dbh, $ineps) {
+  return {} unless @$ineps;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps);
+    SELECT DISTINCT ON (codigo_inep) codigo_inep, pc_texto, ano
+      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) AND pc_texto IS NOT NULL
+     ORDER BY codigo_inep, ano DESC, carregado_em DESC
+    SQL
+  return { map { ($_->{codigo_inep} => { %{ $class->pendencia_partes($_->{pc_texto}) }, exercicio => 0 + $_->{ano} }) } @$rows };
+}
+
+sub _b ($v) { defined $v ? ($v ? \1 : \0) : undef }
+
 our $AVISO = 'O EduMaps não envia nada ao FNDE: o relatório é um apoio para a UEx preencher a prestação de contas no sistema oficial.';
 our $VENCE_EM_BREVE = 30;    # dias
 
@@ -99,6 +131,7 @@ sub adimplencia ($class, $dbh, $inep, $ano) {
     SELECT to_char(max(import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata
      WHERE table_name IN ('clean.pdde_fnde_prestacao', 'clean.pdde_fnde_repasse')
     SQL
+  my $pp = $class->pendencia_partes($pc);   # #762
   my @pend = defined $pc ? grep { length } map { s/^\s+|\s+$//gr } split /\n/, $pc : ();
   return {
     fonte       => (@$sit || defined $pc) ? \1 : \0,
@@ -107,6 +140,10 @@ sub adimplencia ($class, $dbh, $inep, $ano) {
     suspensao   => (grep { $_->{suspensao_uex} && ${ $_->{suspensao_uex} } } @$sit) ? \1 : \0,
     pendencia_atual => \@pend,
     tem_pendencia   => (grep { /h[áa] pend/i } @pend) ? \1 : \0,
+    # #762: de quem é a pendência e de que exercício
+    pendencia_uex   => _b($pp->{uex}),
+    pendencia_eex   => _b($pp->{eex}),
+    pendencia_exercicio => defined $ano_pc ? 0 + $ano_pc : undef,
     cadastro    => $cad,
     pendencia_ano_relatorio => $ano_pc,
     data_carga  => $carga,
@@ -274,28 +311,31 @@ sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
            string_agg(DISTINCT programa || ': ' || coalesce(situacao_uex, '?'), '; ') AS situacoes
       FROM clean.pdde_fnde_prestacao WHERE ano = ? AND codigo_inep = ANY(?) GROUP BY 1
     SQL
-  my $pend = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ineps);
-    SELECT DISTINCT ON (codigo_inep) codigo_inep, pc_texto ~* 'h[áa] pend' AS pendente
-      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) AND pc_texto IS NOT NULL
-     ORDER BY codigo_inep, ano DESC
-    SQL
+  my $p = $class->_pendencias($dbh, \@ineps);
   my %s = map { $_->{codigo_inep} => $_ } @$rows;
-  my %p = map { $_->{codigo_inep} => $_->{pendente} } @$pend;
   my @lista;
-  my %n = (inadimplentes => 0, suspensas => 0, com_pendencia => 0, sem_dado => 0);
+  my %n = (inadimplentes => 0, suspensas => 0, com_pendencia => 0, com_pendencia_uex => 0, com_pendencia_eex => 0, sem_dado => 0);
+  my %exercicios_eex;
   for my $e (@$escolas) {
     my $x = $s{ $e->{cod_inep} };
-    my $pd = $p{ $e->{cod_inep} };
-    $n{sem_dado}++ unless $x || defined $pd;
+    my $pp = $p->{ $e->{cod_inep} };
+    my $pd = $pp && $pp->{alguma};
+    $n{sem_dado}++ unless $x || $pp;
     $n{inadimplentes}++ if $x && $x->{inadimplente};
     $n{suspensas}++ if $x && $x->{suspensao};
     $n{com_pendencia}++ if $pd;
+    $n{com_pendencia_uex}++ if $pp && $pp->{uex};
+    if ($pp && $pp->{eex}) { $n{com_pendencia_eex}++; $exercicios_eex{ $pp->{exercicio} } = 1 }
     next unless ($x && ($x->{inadimplente} || $x->{suspensao})) || $pd;
     push @lista, { cod_inep => $e->{cod_inep}, nome => $e->{nome}, situacoes => $x && $x->{situacoes},
                    inadimplente => ($x && $x->{inadimplente}) ? \1 : \0, suspensao => ($x && $x->{suspensao}) ? \1 : \0,
-                   pendencia_atual => $pd ? \1 : \0 };
+                   pendencia_atual => $pd ? \1 : \0,
+                   pendencia_uex => _b($pp && $pp->{uex}), pendencia_eex => _b($pp && $pp->{eex}),
+                   pendencia_exercicio => $pp ? $pp->{exercicio} : undef };
   }
   return { ano => 0 + $ano, n_escolas => scalar @$escolas, %n, escolas => [ sort { $a->{nome} cmp $b->{nome} } @lista ],
+           # #762: o exercício consultado nas pendências da EEx (a da rede)
+           exercicios_pendencia_eex => [ sort { $b <=> $a } map { 0 + $_ } keys %exercicios_eex ],
            anos => $class->rede_anos_fnde($dbh, $escolas) };
 }
 

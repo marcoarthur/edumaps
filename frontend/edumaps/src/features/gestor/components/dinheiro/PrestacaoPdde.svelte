@@ -90,7 +90,14 @@
             <p>{s.programa_rotulo} em {dados.ano}: <strong>{s.situacao_uex ?? "—"}</strong>{s.suspensao_uex ? ", com o pagamento suspenso" : ""}</p>
           {/each}
           {#if dados.adimplencia.pendencia_atual.length}
-            <p class="text-xs text-gray-600 pt-1">Pendência no relatório por escola do FNDE:</p>
+            <p class="text-xs text-gray-600 pt-1">Pendência no relatório por escola do FNDE{#if dados.adimplencia.pendencia_exercicio}{" "}(exercício {dados.adimplencia.pendencia_exercicio}){/if}:</p>
+            {#if dados.adimplencia.pendencia_uex || dados.adimplencia.pendencia_eex}
+              <!-- #762: de quem é -->
+              <p class="text-sm" data-testid="pendencia-dono">
+                {#if dados.adimplencia.pendencia_uex}<strong>Da escola (UEx):</strong> a associação precisa prestar contas.{/if}
+                {#if dados.adimplencia.pendencia_eex}{" "}<strong>Da rede (EEx/EM):</strong> a pendência é da prefeitura ou secretaria, não da escola.{/if}
+              </p>
+            {/if}
             <ul class="text-xs text-gray-700 list-disc pl-5">
               {#each dados.adimplencia.pendencia_atual as l, i (i)}<li>{l}</li>{/each}
             </ul>

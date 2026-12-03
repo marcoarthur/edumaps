@@ -17,7 +17,7 @@ const base = {
   ],
   completo: false, acoes: [], aviso: "O EduMaps não envia nada ao FNDE: o relatório é um apoio.",
   adimplencia: { fonte: true, situacao: [{ programa: "PDDE", programa_rotulo: "PDDE Básico", situacao_uex: "Inadimplente", suspensao_uex: true }],
-    pendencia_atual: ["UEx: Há pendência de prestação de contas."], data_carga: "2026-12-02", nota: "Retratos diferentes." },
+    pendencia_atual: ["UEx: Há pendência de prestação de contas."], pendencia_uex: true, pendencia_eex: false, pendencia_exercicio: 2024, data_carga: "2026-12-02", nota: "Retratos diferentes." },
 };
 
 describe("PrestacaoPdde", () => {
@@ -29,6 +29,9 @@ describe("PrestacaoPdde", () => {
     expect(screen.getByText("O prazo informado pela rede já passou.")).toBeInTheDocument();
     expect(screen.getByText(/PDDE Básico em 2024/)).toHaveTextContent(/Inadimplente, com o pagamento suspenso/);
     expect(screen.getByText("UEx: Há pendência de prestação de contas.")).toBeInTheDocument();
+    // #762: de quem é a pendência e de que exercício
+    expect(screen.getByTestId("pendencia-dono")).toHaveTextContent("Da escola (UEx): a associação precisa prestar contas.");
+    expect(screen.getByText(/Pendência no relatório por escola do FNDE \(exercício 2024\)/)).toBeInTheDocument();
     expect(screen.getByText(/Execução registrada nas ações PDDE — falta/)).toBeInTheDocument();
     expect(screen.getByText(/Saldo estimado a reprogramar ou devolver: R\$\s*1\.000,00/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Relatório (imprimir ou PDF)" })).toHaveAttribute("href", "/gestor/dinheiro/prestacao?ano=2024");

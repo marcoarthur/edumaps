@@ -23,6 +23,7 @@ describe("RedeDinheiroPage (#719)", () => {
     const esc = screen.getByRole("table", { name: "Escolas da rede" });
     expect(within(esc).getByText("EMEF Rede Um")).toBeInTheDocument();
     expect(esc).toHaveTextContent(/parcela depois do calendário, inadimplente, pendência no FNDE/);
+    expect(esc).toHaveTextContent("PDDE: Inadimplente · há pendência da escola (UEx), exercício 2025");   // #762
     expect(screen.getByText(/1 de 2 escolas com algum alerta/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Prestação de contas do PDDE" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Manutenção das escolas" })).toBeInTheDocument();

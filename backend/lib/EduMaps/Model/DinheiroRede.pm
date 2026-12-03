@@ -4,6 +4,7 @@ use utf8;
 use List::Util qw(sum0 uniq);
 use Text::CSV;
 use EduMaps::Model::PddeEscola;
+use EduMaps::Model::PddePrestacao;
 use EduMaps::Model::UexEscola;
 use EduMaps::Model::ProgramasEducacao;
 
@@ -108,11 +109,7 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
            string_agg(DISTINCT programa || ': ' || coalesce(situacao_uex, '?'), '; ') AS situacoes
       FROM clean.pdde_fnde_prestacao WHERE ano = ? AND codigo_inep = ANY(?) GROUP BY 1
     SQL
-  my $pend = $h->(<<~'SQL', 'codigo_inep', $ineps);
-    SELECT DISTINCT ON (codigo_inep) codigo_inep, (pc_texto ~* 'h[áa] pend') AS pendente
-      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) AND pc_texto IS NOT NULL
-     ORDER BY codigo_inep, ano DESC
-    SQL
+  my $pend = EduMaps::Model::PddePrestacao->_pendencias($dbh, $ineps);   # #762: UEx × EEx
   my $nec = $h->(<<~'SQL', 'cod_inep', $ineps);
     SELECT cod_inep, count(*) FILTER (WHERE categoria = 'essencial') AS essenciais
       FROM clean.manutencao_necessidades WHERE cod_inep = ANY(?) AND situacao IN ('aberta', 'no_plano') GROUP BY 1
@@ -138,7 +135,7 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
       saldo_parado         => ($parado->{$i} && $com_plano->{$i}) ? 1 : 0,
       inadimplente         => ($s && $s->{inadimplente}) ? 1 : 0,
       suspensao            => ($s && $s->{suspensao}) ? 1 : 0,
-      pendencia            => ($pend->{$i} && $pend->{$i}{pendente}) ? 1 : 0,
+      pendencia            => ($pend->{$i} && $pend->{$i}{alguma}) ? 1 : 0,
       sem_uex              => (!$origem || $origem eq 'sem_uex') ? 1 : 0,
     );
     push @l, {
@@ -156,6 +153,9 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
       saldo_parado_valor => ($parado->{$i} && $com_plano->{$i}) ? $parado->{$i}{valor} : undef,
       situacao_fnde => $s ? $s->{situacoes} : undef,
       pendencia_atual => $a{pendencia} ? \1 : \0,
+      pendencia_uex => $pend->{$i} ? EduMaps::Model::PddePrestacao::_b($pend->{$i}{uex}) : undef,
+      pendencia_eex => $pend->{$i} ? EduMaps::Model::PddePrestacao::_b($pend->{$i}{eex}) : undef,
+      pendencia_exercicio => $pend->{$i} ? $pend->{$i}{exercicio} : undef,
       essenciais_abertas => $nec->{$i} ? 0 + $nec->{$i}{essenciais} : 0,
       alertas => [ grep { $a{$_} } sort keys %a ],
     };
@@ -197,14 +197,16 @@ sub csv ($class, $linhas, $ano) {
   my $out = '';
   $csv->combine('INEP', 'Escola', 'Município', 'Rede', 'Ligação da UEx', "PDDE recebido $ano (R\$)", 'PDDE por aluno (R$)',
     'Mês da 1ª parcela', 'Depois do calendário usual', 'Saldo estimado (R$; vazio se não acompanha)', 'Acompanha o PDDE no plano', 'Saldo parado (dias)',
-    'Situação no FNDE', 'Pendência atual', 'Necessidades essenciais abertas', 'Alertas');
+    'Situação no FNDE', 'Pendência atual', 'Pendência da UEx (escola)', 'Pendência da EEx/EM (rede)', 'Exercício da pendência', 'Necessidades essenciais abertas', 'Alertas');
   $out .= $csv->string;
   for my $l (@$linhas) {
     $csv->combine($l->{cod_inep}, $l->{nome}, $l->{municipio}, $l->{dependencia}, $l->{ligacao_rotulo},
       $br->($l->{recebido}), $br->($l->{por_aluno}), $l->{primeira_parcela} // '',
       defined $l->{depois_do_calendario} ? (${ $l->{depois_do_calendario} } ? 'sim' : 'não') : '',
       $br->($l->{saldo_estimado}), (${ $l->{acompanha_execucao} } ? 'sim' : 'não'), $l->{saldo_parado_dias} // '', $l->{situacao_fnde} // '',
-      ${ $l->{pendencia_atual} } ? 'sim' : 'não', $l->{essenciais_abertas},
+      ${ $l->{pendencia_atual} } ? 'sim' : 'não',
+      (map { defined $_ ? ($$_ ? 'sim' : 'não') : '' } @{$l}{qw(pendencia_uex pendencia_eex)}), $l->{pendencia_exercicio} // '',
+      $l->{essenciais_abertas},
       join(', ', map { $ALERTA{$_} // $_ } @{ $l->{alertas} }));
     $out .= $csv->string;
   }

@@ -169,6 +169,8 @@ subtest 'o CSV' => sub {
   like($csv, qr/^\x{FEFF}INEP;Escola;/, 'BOM e cabeçalho');
   like($csv, qr/60719001;"A Escola";"Vila Dinheiro";Municipal;FNDE;300,00;3,00;11;sim;;não/, 'a linha de A: sem ação PDDE, o saldo vazio (#761)');
   like($csv, qr/inadimplente/, 'os alertas por extenso');
+  like($csv, qr/"?Pendência da UEx \(escola\)"?;"?Pendência da EEx\/EM \(rede\)"?;"?Exercício da pendência"?/, '#762: as colunas da pendência');
+  like($csv, qr/;sim;sim;;2089;/, '#762: A com pendência da UEx, sem a parte da EEx no texto, exercício 2089');
   unlike($csv, qr/B Escola/, 'o filtro vale no CSV');
 };
 
