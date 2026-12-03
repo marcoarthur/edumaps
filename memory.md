@@ -10,8 +10,9 @@
   (`docs/personas/publicos/avaliacoes/2026-12-02-dinheiro-da-educacao.md`):
   DM-01 a DM-07 → issues #743 a #749; vereditos mantidos. Mais o achado
   técnico #755 (a ligação de SP em 1h10).
-- PRs abertos, **sem merge** (o modo autônomo não autorizou merges), cada um
-  direto do main, CI verde:
+- PRs (CI verde) **mergeados em 2026-12-03 de manhã** com o OK do developer, na
+  ordem #750, #751, #752, #753, #756, #754 (este depois de resolver o conflito
+  com o main); #749 segue aberta (a causa do PNAE 2024):
   - #750 (#743) o saldo parado respeita o FNDE em dia e só conta quem tem ação
     PDDE no plano;
   - #751 (#744, #748) os rótulos dos programas (ProgramasEducacao + tabela

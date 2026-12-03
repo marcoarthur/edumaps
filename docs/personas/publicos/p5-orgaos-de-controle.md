@@ -166,6 +166,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-01 — o contexto do IDEB além do INSE](ciclos/2026-12-01-contexto-alem-do-inse.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto médio.
 - [2026-12-02 — o dinheiro da escola (1ª leva)](ciclos/2026-12-02-dinheiro-da-escola.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 - [2026-12-02 — o dinheiro da educação do município (2ª leva)](ciclos/2026-12-02-dinheiro-da-educacao-municipio.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
+- [2026-12-03 — o dinheiro da educação com os dados do país](ciclos/2026-12-03-dinheiro-dados-do-pais.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 
 ## Pendências
 
