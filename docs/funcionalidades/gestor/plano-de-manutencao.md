@@ -51,7 +51,8 @@ Faz parte do épico "O dinheiro da escola" (#712).
 - O sistema pode **mostrar à secretaria uma tabela das escolas da rede**:
   - as necessidades essenciais e desejáveis abertas;
   - o custo informado e quantas estão sem custo;
-  - o repasse do PDDE por aluno e o saldo estimado.
+  - o repasse do PDDE por aluno e o saldo estimado, este só para as escolas que
+    acompanham o PDDE no plano de gestão.
 
   A tabela ordena por qualquer coluna. Não há nota composta: a rede decide o
   peso de cada coluna.

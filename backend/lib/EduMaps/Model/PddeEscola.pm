@@ -334,6 +334,20 @@ sub saldo_parado ($class, $dbh, $ineps, $dias = $SALDO_PARADO_DIAS, $hoje = unde
   return { map { $_->{codigo_inep} => { valor => 0 + sprintf('%.2f', $_->{valor}), desde => $_->{desde}, dias => $_->{dias} } } @$rows };
 }
 
+# #761: as escolas (de uma lista de INEPs) que acompanham o PDDE no plano, isto
+# é, com ação PDDE não cancelada num plano não arquivado (a regra da #743).
+# Só delas o saldo estimado tem sentido; das demais seria o recebido inteiro.
+sub acompanham_pdde ($class, $dbh, $ineps) {
+  return {} unless @$ineps;
+  my $c = $dbh->selectcol_arrayref(<<~'SQL', undef, [ map { 0 + $_ } @$ineps ]);
+    SELECT DISTINCT p.cod_inep FROM clean.planos_gestao p
+      JOIN clean.planos_objetivos o ON o.plano_id = p.id
+      JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+     WHERE p.cod_inep = ANY(?) AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada' AND a.fonte_recurso = 'pdde'
+    SQL
+  return { map { (0 + $_) => 1 } @$c };
+}
+
 # #743: o contexto do saldo da escola para a tela: se ela acompanha o PDDE
 # no plano e os exercícios em que o FNDE a marca em dia (adimplente, sem
 # suspensão, em todos os programas).

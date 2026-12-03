@@ -27,8 +27,11 @@ describe("RedeDinheiroPage (#719)", () => {
     expect(screen.getByRole("heading", { name: "Prestação de contas do PDDE" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Manutenção das escolas" })).toBeInTheDocument();
     expect(screen.getByText(/1 UEx sem escola/)).toBeInTheDocument();
-    expect(within(esc).getByText(/execução não acompanhada/)).toBeInTheDocument();
-    expect(screen.getByText(/1 escola\(s\) sem plano de gestão/)).toBeInTheDocument();
+    // #761: quem não acompanha o PDDE no plano não tem saldo (não é o recebido inteiro)
+    const dois = within(esc).getByText("EMEF Rede Dois").closest("tr");
+    expect(within(dois).getByText("não acompanhado")).toBeInTheDocument();
+    expect(screen.getByTestId("resumo-saldo")).toHaveTextContent(/Saldo estimado das 1 escola\(s\) que acompanham o PDDE no plano: R\$\s*300,00\s*· 1 escola\(s\) sem acompanhamento/);
+    expect(screen.getByText(/1 escola\(s\) não registram ações do PDDE no plano/)).toBeInTheDocument();
   });
 
   it("o filtro 'só com alerta' e a busca refazem a lista", async () => {

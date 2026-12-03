@@ -159,6 +159,16 @@
           <p class="text-sm text-gray-600">
             {dados.n_com_alerta} de {dados.n_escolas} escolas com algum alerta. Indicadores do último ano com repasse ({dados.ano ?? "—"}).
           </p>
+          <!-- #761: o saldo só soma quem acompanha o PDDE no plano -->
+          <p class="text-sm text-gray-600" data-testid="resumo-saldo">
+            {#if dados.n_acompanham}
+              Saldo estimado das {dados.n_acompanham} escola(s) que acompanham o PDDE no plano: <strong>{fmtMoeda(dados.saldo_estimado_acompanhadas ?? 0)}</strong>
+              · {dados.n_sem_acompanhamento} escola(s) sem acompanhamento.
+            {:else}
+              Nenhuma escola acompanha o PDDE no plano: não há saldo estimado da rede.
+              {dados.n_sem_acompanhamento} escola(s) sem acompanhamento.
+            {/if}
+          </p>
         </div>
         <button type="button" disabled={baixando} onclick={csv} class="px-3 py-1.5 bg-gray-200 text-gray-800 text-sm rounded-md hover:bg-gray-300 disabled:opacity-50">Baixar CSV</button>
       </div>
@@ -207,7 +217,7 @@
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.recebido)}</td>
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.por_aluno)}</td>
                   <td class="px-3 py-2 text-right">{e.primeira_parcela ? MESES[e.primeira_parcela - 1] : "—"}</td>
-                  <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.saldo_estimado)}{e.saldo_parado_dias ? ` · parado há ${e.saldo_parado_dias} d` : ""}{e.acompanha_execucao ? "" : " · execução não acompanhada"}</td>
+                  <td class="px-3 py-2 text-right tabular-nums">{#if e.acompanha_execucao}{fmtMoeda(e.saldo_estimado)}{e.saldo_parado_dias ? ` · parado há ${e.saldo_parado_dias} d` : ""}{:else}<span class="text-gray-500" title="A escola não registra a execução do PDDE no plano: sem o que foi gasto, não há saldo a estimar.">não acompanhado</span>{/if}</td>
                   <td class="px-3 py-2">{e.situacao_fnde ?? "—"}{e.pendencia_atual ? " · pendência" : ""}</td>
                   <td class="px-3 py-2 text-right">{e.essenciais_abertas}</td>
                   <td class="px-3 py-2 text-xs">{e.alertas.length ? e.alertas.map((a) => ALERTA[a] ?? a).join(", ") : "—"}</td>
@@ -219,8 +229,8 @@
       {/if}
       <p class="text-xs text-gray-500">
         "—" é sem dado, não zero. Saldo parado: repasse há mais de {dados.saldo_parado_dias} dias sem execução registrada no
-        plano da escola — só para as escolas que acompanham a execução no EduMaps (com plano de gestão).
-        {dados.n_sem_acompanhamento} escola(s) sem plano de gestão: o saldo delas é estimado, mas a execução não é acompanhada.
+        plano da escola — só para as escolas que acompanham o PDDE no plano de gestão.
+        {dados.n_sem_acompanhamento} escola(s) não registram ações do PDDE no plano: sem o que foi gasto, o saldo delas fica "não acompanhado" (não é o recebido inteiro).
       </p>
     </section>
 

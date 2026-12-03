@@ -77,11 +77,11 @@ export const redeHandlers = [
         primeira_parcela: 11, saldo_estimado: 300, saldo_parado_dias: null, situacao_fnde: "PDDE: Inadimplente", pendencia_atual: true,
         essenciais_abertas: 1, acompanha_execucao: true, alertas: ["depois_do_calendario", "inadimplente", "pendencia"] },
       { cod_inep: 11000031, nome: "EMEF Rede Dois", dependencia: "Municipal", co_municipio: 1100015, ligacao_rotulo: "pelo nome", recebido: 500, por_aluno: 10,
-        primeira_parcela: 4, saldo_estimado: 500, saldo_parado_dias: null, situacao_fnde: null, pendencia_atual: false, essenciais_abertas: 0, acompanha_execucao: false, alertas: [] },
+        primeira_parcela: 4, saldo_estimado: null, saldo_parado_dias: null, situacao_fnde: null, pendencia_atual: false, essenciais_abertas: 0, acompanha_execucao: false, alertas: [] },
     ];
     const q = (u.searchParams.get("q") ?? "").toLowerCase();
     const lista = escolas.filter((e) => (!u.searchParams.get("alerta") || e.alertas.length) && (!q || e.nome.toLowerCase().includes(q)));
-    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_sem_acompanhamento: 1, n_alertas_execucao: 2, n_alertas_minimos: 1,
+    return HttpResponse.json({ ano: 2025, saldo_parado_dias: 120, n_escolas: 2, n_com_alerta: 1, n_acompanham: 1, n_sem_acompanhamento: 1, saldo_estimado_acompanhadas: 300, n_alertas_execucao: 2, n_alertas_minimos: 1,
       vinculos: [{ id: 1, tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }],
       escolas: lista,
       totais: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio",
@@ -137,8 +137,8 @@ export const redeHandlers = [
   http.get("/api/rede/manutencao", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json({ ano: 2026, versao: "manutencao-v1", escolas: [
-      { cod_inep: 11000023, nome: "EMEF Rede Um", essenciais: 3, desejaveis: 1, custo_informado: 8000, sem_custo: 2, repasse_por_aluno: 10, saldo_estimado: 500 },
-      { cod_inep: 11000031, nome: "EMEF Rede Dois", essenciais: 0, desejaveis: 2, custo_informado: null, sem_custo: 2, repasse_por_aluno: 25, saldo_estimado: null },
+      { cod_inep: 11000023, nome: "EMEF Rede Um", essenciais: 3, desejaveis: 1, custo_informado: 8000, sem_custo: 2, repasse_por_aluno: 10, saldo_estimado: 500, acompanha_pdde: true },
+      { cod_inep: 11000031, nome: "EMEF Rede Dois", essenciais: 0, desejaveis: 2, custo_informado: null, sem_custo: 2, repasse_por_aluno: 25, saldo_estimado: null, acompanha_pdde: false },
     ] });
   }),
   // #717: a prestação de contas do PDDE na rede
