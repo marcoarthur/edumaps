@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-02 (gy) — #724: o PDDE Info do país e a conferência (modo autônomo)
+
+- Download completo (619 planilhas, 0 falha), carga 2023–2025 (27 UFs, ~3 min
+  por ano em contêiner próprio) e `ligar_uex_escola` do país (SP: 1h10).
+- Conferência em `docs/analises/pdde-info-conferencia.md`: FNDE × CGU ±0,5%;
+  92,0% das municipais e 85,8% das estaduais com PDDE em 2025; 99,7% do PDDE
+  chega à escola pelo par do FNDE; precisão nacional da ligação pelo nome
+  alta 99,0%, média 96,3%, baixa 60,3%. SJC 2023: a CGU tem 30 UEx a menos.
+- Lição: vigia de jobs por janela de tempo (`created > now()-3h`) encerrou
+  antes do job de SP (enfileirado 2h antes de rodar) → vigiar pelo id.
+
 ## Sessão 2026-12-02 (gx) — #739 (PR #742): as fontes dos mínimos e o vigia do OData
 
 - PR #742 mergeado (refs #739; a issue fica aberta). Pesquisa em

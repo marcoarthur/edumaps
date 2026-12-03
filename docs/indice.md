@@ -99,6 +99,10 @@
 - 🟢 `docs/analises/ivet.md` — **fórmula versionada do IVET** (`ivet-v1.0`) +
   decisão de leitura **territorial** (#137, entregáveis 1 e 2): inventário dos
   quatro sistemas de score existentes (A–D), qual é canônico e a fórmula-alvo.
+- 🟢 `docs/analises/pdde-info-conferencia.md` — **a conferência do PDDE
+  Info do país** (#724): CGU × FNDE (o dinheiro bate em ±0,5%), a
+  cobertura (92% das municipais), a precisão da ligação pelo nome no país
+  (alta 99,0%, média 96,3%) e São José dos Campos.
 - 🟡 `docs/analises/minimos-fontes.md` — **os mínimos legais da educação**
   (#721, #739): o RREO Anexo 14 em uso (17 de 30 na amostra), o Anexo 08
   fora da API, o CAPTCHA do SIOPE, o OData do FNDE fora do ar (vigiado) e a
