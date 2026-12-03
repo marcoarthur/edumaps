@@ -31,6 +31,11 @@
   `local/integracao-noite` (não enviado), de onde o Docker local foi
   reconstruído para a validação. Merge sugerido: #750, #751, #752, #753,
   #756 e por último #754 (rebase sobre o main).
+- #749 resolvida (PR #757, 2026-12-03): no arquivo da CGU de abr/2024
+  (baixado com permissão, `raw/cgu_diag_749/`, fora do git), os 44 municípios
+  têm outras transferências e NENHUMA linha 00PI — a carga está certa; causa
+  provável: suspensão do PNAE pelo FNDE (o arquivo não diz). O texto do
+  "⚠️ sem registro" diz isso.
 - O nome da ação 00VI só aparece depois de uma nova carga da CGU (a carga
   passa a gravar `clean.cgu_acao_nome`).
 
