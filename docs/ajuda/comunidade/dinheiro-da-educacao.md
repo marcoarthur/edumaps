@@ -76,7 +76,11 @@ quando foi carregado. Não precisa de login.
   com a **margem** em pontos sobre o mínimo legal; **⚠️ na margem** marca o
   exercício fechado a menos de 1 ponto acima do mínimo (não é descumprimento,
   é o aviso de que a folga está acabando).
-- **"—" ou "sem dado"** é ausência de dado, nunca zero.
+- **"—" ou "sem dado"** é ausência de dado, nunca zero. **⚠️ sem registro**
+  na tabela dos repasses marca o ano em que um programa não tem repasse na
+  CGU, embora apareça no ano anterior e no seguinte (por exemplo, o PNAE de
+  2024 em Taubaté). Pode ser a suspensão do repasse pelo FNDE ou uma falta na
+  fonte; a página não sabe qual, e o conselho deve perguntar.
 
 ## Limitações conhecidas
 

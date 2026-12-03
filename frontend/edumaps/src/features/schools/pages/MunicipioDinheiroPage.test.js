@@ -123,4 +123,14 @@ describe("MunicipioDinheiroPage (#722)", () => {
     render(MunicipioDinheiroPage);
     expect(await screen.findByRole("alert")).toHaveTextContent("Município não encontrado.");
   });
+
+  it("#749: o ano sem registro entre dois anos com o programa", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
+    mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, repasses: { ...COMPLETO.repasses, linhas: [
+      { ano: 2023, programa: "PNAE", valor: 7571681.8 }, { ano: 2025, programa: "PNAE", valor: 5973941.1 }, { ano: 2024, programa: "PNATE", valor: 86438.16 }] } });
+    render(MunicipioDinheiroPage);
+    const t = await screen.findByRole("table", { name: "Repasses federais por programa e ano" });
+    expect(within(t).getAllByTestId("lacuna")).toHaveLength(1);
+    expect(screen.getByText(/pode ser suspensão do repasse ou falta na fonte/)).toBeInTheDocument();
+  });
 });

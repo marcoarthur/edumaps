@@ -10,6 +10,7 @@
   import { getCityDinheiro, baixarCityDinheiroCsv } from "../api/schoolApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
+  import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";   // #749
   import ExecucaoEducacaoTabela from "@/features/rede/components/ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "@/features/rede/components/MinimosLegais.svelte";   // #721
 
@@ -32,7 +33,7 @@
     const anos = [...new Set(l.map((r) => r.ano))].sort();
     const programas = [...new Set(l.map((r) => r.programa))];
     const rot = (p) => l.find((r) => r.programa === p) ?? {};   // #744
-    return { anos, programas, v: (a, p) => l.find((r) => r.ano === a && r.programa === p)?.valor, rot };
+    return { anos, programas, v: (a, p) => l.find((r) => r.ano === a && r.programa === p)?.valor, rot, lacuna: lacunas(l) };
   });
   const redeValor = (a, rede) => a.redes.find((r) => r.rede === rede);
   const outrasRedes = (a) => a.redes.filter((r) => r.rede !== "municipal" && r.rede !== "estadual");
@@ -130,7 +131,7 @@
               {#each rep.programas as p (p)}
                 <tr class="border-t border-gray-100">
                   <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900" title={rep.rot(p).acao ? `Ação orçamentária ${rep.rot(p).acao}` : ""}>{rep.rot(p).rotulo ?? p}</th>
-                  {#each rep.anos as a (a)}<td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(rep.v(a, p))}</td>{/each}
+                  {#each rep.anos as a (a)}<td class="px-3 py-2 text-right tabular-nums">{#if rep.lacuna(a, p)}<span class="text-amber-800 text-xs" title={TEXTO_LACUNA} data-testid="lacuna">⚠️ sem registro</span>{:else}{fmtMoeda(rep.v(a, p))}{/if}</td>{/each}
                 </tr>
               {/each}
             </tbody>
@@ -149,6 +150,7 @@
         </p>
       {/if}
       {#if d.repasses.nota_pdde && rep.programas.includes("PDDE")}<p class="text-xs text-gray-600" data-testid="nota-pdde">{d.repasses.nota_pdde}</p>{/if}
+      {#if rep.anos.some((a) => rep.programas.some((p) => rep.lacuna(a, p)))}<p class="text-xs text-amber-900">⚠️ {TEXTO_LACUNA}</p>{/if}
       <p class="text-xs text-gray-500">Fonte: {d.repasses.fonte.nome}. Carga de {dataBr(d.repasses.fonte.data_carga)}.{#if d.repasse_por_aluno} Por aluno: matrículas da rede municipal no Censo {d.repasse_por_aluno.ano_censo}.{/if}</p>
     </section>
 
