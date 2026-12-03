@@ -5,6 +5,7 @@ use List::Util qw(sum0 uniq);
 use Text::CSV;
 use EduMaps::Model::PddeEscola;
 use EduMaps::Model::UexEscola;
+use EduMaps::Model::ProgramasEducacao;
 
 # #719 (épico #712): "O dinheiro da rede", na visão da secretaria.
 #
@@ -34,9 +35,20 @@ sub totais ($class, $dbh, $vinculos, $escolas) {
   for my $v (@$vinculos) {
     my %t = (tp_dependencia => $v->{tp_dependencia} + 0, co_municipio => $v->{co_municipio} + 0,
              municipio => $v->{municipio}, dependencia => $v->{dependencia});
+    my @ineps = map { 0 + $_->{cod_inep} }
+      grep { ($_->{co_municipio} // 0) == $v->{co_municipio} && ($_->{dependencia} // '') eq ($v->{dependencia} // '') } @$escolas;
+    my $pdde_escolas = sub {
+      @ineps ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ineps) : [];
+        SELECT left(ano_mes, 4)::int AS ano, 'PDDE' AS programa, sum(valor)::float8 AS valor
+          FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?) GROUP BY 1 ORDER BY 1
+        SQL
+    };
     if ($v->{tp_dependencia} == 3) {
       $t{fonte} = 'cgu_municipio';
-      $t{linhas} = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$v->{co_municipio}");
+      # #748 (DM-06): o PDDE da CGU é o de todas as UEx do município
+      # (municipais e estaduais); na rede municipal, entra o das escolas
+      # municipais, pela ligação UEx → escola.
+      $t{linhas} = [ (grep { $_->{programa} ne 'PDDE' } @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$v->{co_municipio}") }), @{ $pdde_escolas->() } ];
         WITH ult AS (
           SELECT DISTINCT ON (programa, data_inicio, data_fim) programa, data_inicio, valor_transferido
             FROM clean.transferencia_educ WHERE codigo_ibge = ?
@@ -45,19 +57,17 @@ sub totais ($class, $dbh, $vinculos, $escolas) {
         SELECT extract(year FROM data_inicio)::int AS ano, programa, sum(valor_transferido)::float8 AS valor
           FROM ult GROUP BY 1, 2 ORDER BY 1, 3 DESC
         SQL
-      $t{nota} = 'Repasses federais ao município (CGU, Portal da Transparência): todos os programas da função Educação.';
+      @{ $t{linhas} } = sort { $a->{ano} <=> $b->{ano} || $b->{valor} <=> $a->{valor} } @{ $t{linhas} };
+      $t{nota} = 'Repasses federais ao município (CGU, Portal da Transparência): todos os programas da função Educação. '
+        . 'O PDDE é o das UEx das escolas municipais (pela ligação UEx → escola); o das estaduais está na rede estadual, e o que não foi ligado, em "UEx sem escola ligada".';
     }
     else {
-      my @ineps = map { 0 + $_->{cod_inep} }
-        grep { ($_->{co_municipio} // 0) == $v->{co_municipio} && ($_->{dependencia} // '') eq ($v->{dependencia} // '') } @$escolas;
       $t{fonte} = 'pdde_escolas';
-      $t{linhas} = @ineps ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ineps) : [];
-        SELECT left(ano_mes, 4)::int AS ano, 'PDDE' AS programa, sum(valor)::float8 AS valor
-          FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?) GROUP BY 1 ORDER BY 1
-        SQL
+      $t{linhas} = $pdde_escolas->();
       $t{nota} = 'Só o PDDE das escolas desta rede no município. Os outros repasses ao estado (FUNDEB, PNAE, PNATE…) não estão carregados no EduMaps.';
     }
     $_->{valor} = 0 + sprintf('%.2f', $_->{valor}) for @{ $t{linhas} };
+    EduMaps::Model::ProgramasEducacao->rotular($dbh, $t{linhas});   # #744
     push @out, \%t;
   }
   return \@out;

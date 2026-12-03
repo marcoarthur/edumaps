@@ -51,7 +51,9 @@
     const anos = [...new Set(t.linhas.map((l) => l.ano))].sort();
     const programas = [...new Set(t.linhas.map((l) => l.programa))];
     const v = (a, p) => t.linhas.find((l) => l.ano === a && l.programa === p)?.valor;
-    return { anos, programas, v };
+    // #744: o rótulo legível do programa; a ação orçamentária na dica
+    const rot = (p) => t.linhas.find((l) => l.programa === p) ?? {};
+    return { anos, programas, v, rot };
   };
 
   async function carregar() {
@@ -131,7 +133,7 @@
                 <tbody>
                   {#each tab.programas as p (p)}
                     <tr class="border-t border-gray-100">
-                      <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900">{p}</th>
+                      <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900" title={tab.rot(p).acao ? `Ação orçamentária ${tab.rot(p).acao}` : ""}>{tab.rot(p).rotulo ?? p}</th>
                       {#each tab.anos as a (a)}<td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(tab.v(a, p))}</td>{/each}
                     </tr>
                   {/each}

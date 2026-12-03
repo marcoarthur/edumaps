@@ -85,7 +85,7 @@ export const redeHandlers = [
       vinculos: [{ id: 1, tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }],
       escolas: lista,
       totais: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio",
-        nota: "Repasses federais ao município (CGU).", linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }] }],
+        nota: "Repasses federais ao município (CGU).", linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100, rotulo: "Complementação da União ao Fundeb", acao: "00SB" }, { ano: 2025, programa: "ACAO_00VI", valor: 400, rotulo: "Outra ação de educação (código 00VI)", acao: "00VI" }] }],
       nao_ligadas: [{ codigo_ibge: "1100015", ligadas: 2, nao_ligadas: 1, valor_nao_ligado: 70, uex: [{ cnpj_uex: "60719000000199", nome_uex: "APM SEM ESCOLA", total: 70 }] }] });
   }),
   // #720: a execução orçamentária da educação

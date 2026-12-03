@@ -42,7 +42,9 @@ quando foi carregado. Não precisa de login.
 ## Entendendo os números
 
 - **Repasses:** o que a União transferiu ao município na função Educação
-  (Portal da Transparência, CGU). Logo abaixo, o **repasse federal por
+  (Portal da Transparência, CGU), com o nome de cada programa e a ação
+  orçamentária na dica. O PDDE dessa tabela é o de todas as UEx do município,
+  municipais e estaduais; a divisão por rede está na seção do PDDE. Logo abaixo, o **repasse federal por
   aluno** da rede municipal, com a complementação do Fundeb, contra a mediana
   das redes do mesmo porte na UF, e o link para comparar com elas.
 - **🌳 Amazônia Legal:** o selo no topo marca os municípios da Amazônia Legal
