@@ -143,6 +143,9 @@ $t->put_ok('/api/rede/pdde/prazos', $auth, json => { tp_dependencia => 3, co_mun
 $t->get_ok("/api/rede/pdde/adimplencia?ano=$ANO", $H)->status_is(200)
   ->json_is('/n_escolas' => 2)->json_is('/inadimplentes' => 1)->json_is('/com_pendencia' => 1)->json_is('/sem_dado' => 1)
   ->json_is('/escolas/0/cod_inep' => $A);
+# #758 (DE-01): sem ?ano=, o último exercício com dado do FNDE nas escolas da rede
+$t->get_ok('/api/rede/pdde/adimplencia', $H)->status_is(200)
+  ->json_is('/ano' => $ANO, 'o padrão é o exercício com dado, não o ano corrente')->json_is('/anos' => [$ANO]);
 
 # --- o gestor ----------------------------------------------------------------
 $t->get_ok("/api/gestor/$A/pdde/prestacao?ano=$ANO")->status_is(401);

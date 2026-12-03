@@ -9,7 +9,8 @@
   import { ApiError } from "@/shared/api/client.js";
 
   const anoAtual = new Date().getFullYear();
-  let ano = $state(anoAtual);
+  let ano = $state(anoAtual);          // os prazos: o exercício em curso
+  let anoFnde = $state(null);          // #758: a situação no FNDE: o último exercício com dado (padrão do servidor)
   let redes = $state([]);
   let adim = $state(null);
   let erro = $state(null);
@@ -19,9 +20,10 @@
   async function carregar() {
     erro = null;
     try {
-      const [p, a] = await Promise.all([getRedePddePrazos(ano), getRedePddeAdimplencia(ano)]);
+      const [p, a] = await Promise.all([getRedePddePrazos(ano), getRedePddeAdimplencia(anoFnde ?? undefined)]);
       redes = p.redes.map((r) => ({ ...r, prazo_execucao: r.prazo_execucao ?? "", prazo_prestacao: r.prazo_prestacao ?? "" }));
       adim = a;
+      anoFnde = a.ano;
     } catch (err) {
       erro = err instanceof ApiError ? err.message : "Não foi possível carregar a prestação de contas do PDDE.";
     }
@@ -55,7 +57,7 @@
         entram nos alertas de prazo dos gestores.
       </p>
     </div>
-    <label class="text-xs text-gray-600"><span class="block">Exercício do PDDE</span>
+    <label class="text-xs text-gray-600"><span class="block">Exercício dos prazos</span>
       <select class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={ano} onchange={carregar}>
         {#each [anoAtual, anoAtual - 1, anoAtual - 2, anoAtual - 3] as a (a)}<option value={a}>{a}</option>{/each}
       </select>
@@ -80,7 +82,15 @@
 
   {#if adim}
     <div class="space-y-1">
-      <h3 class="font-semibold text-gray-900 text-sm">Situação das escolas no FNDE ({adim.ano})</h3>
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <h3 class="font-semibold text-gray-900 text-sm">Situação das escolas no FNDE ({adim.ano})</h3>
+        {#if (adim.anos ?? []).length > 1}
+          <label class="text-xs text-gray-600"><span class="block">Exercício no FNDE</span>
+            <select class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={anoFnde} onchange={carregar}>
+              {#each adim.anos as a (a)}<option value={a}>{a}</option>{/each}
+            </select></label>
+        {/if}
+      </div>
       <p class="text-sm text-gray-700">
         {adim.inadimplentes} inadimplente(s), {adim.suspensas} com pagamento suspenso e {adim.com_pendencia} com pendência atual,
         de {adim.n_escolas} escolas da rede ({adim.sem_dado} sem dado do FNDE).

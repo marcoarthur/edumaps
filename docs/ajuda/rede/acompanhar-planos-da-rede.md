@@ -140,7 +140,8 @@ rede** abre a página com tudo:
   de contas das UEx. Informe **Execução até** e **Prestação de contas da UEx
   até**, por rede e ano, e clique em **Salvar prazos**. Os prazos aparecem para
   as escolas e entram no resumo diário dos gestores. Abaixo, a situação das
-  escolas no FNDE.
+  escolas no FNDE, que abre no último exercício com dado do FNDE e tem o seu
+  próprio seletor (os prazos abrem no exercício em curso).
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
   custo informado, o PDDE por aluno e o saldo estimado. A tabela ordena por
   qualquer coluna, sem nota composta.
