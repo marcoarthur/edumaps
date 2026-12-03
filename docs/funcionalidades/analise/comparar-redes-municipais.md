@@ -63,6 +63,11 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   selecionada (folha declarada, INSE parecido, edições anteriores e IDEB de
   mais de uma escola), contar a quantas ela resiste e resumir quais resistem
   a mais leituras.
+- Sistema pode **listar os mínimos legais declarados de todas as redes
+  municipais da UF** (#770): o MDE e o Fundeb na remuneração de um exercício
+  fechado, com a marca cumpre, na margem, abaixo ou não declarado, a
+  contagem no topo, o filtro "só abaixo ou na margem" e o CSV, sem abrir
+  município a município. É o declarado ao Tesouro, não a auditoria.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

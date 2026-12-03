@@ -12,6 +12,7 @@
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
   import RepasseFederalRedes from "../components/RepasseFederalRedes.svelte";   // #723
+  import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
@@ -32,6 +33,7 @@
   let destaque = $state(null);     // #651: a rede destacada (código IBGE), no endereço
   let soMarcadas = $state(false);  // #654: só as que gastam mais e entregam menos
   let anoRepasse = $state(null);   // #723: o ano do repasse federal (padrão: o da folha)
+  let anoMinimos = $state(null);   // #770: o exercício dos mínimos (padrão: o último fechado com cobertura)
 
   const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido, etapa)
     .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim())))
@@ -85,7 +87,7 @@
     loading = true;
     error = null;
     try {
-      dados = await getCompararRedes({ uf, ano, porte: porte || null, ...(anoRepasse ? { anoRepasse } : {}) });
+      dados = await getCompararRedes({ uf, ano, porte: porte || null, ...(anoRepasse ? { anoRepasse } : {}), ...(anoMinimos ? { anoMinimos } : {}) });
       ano = dados.ano;
       atualizaEndereco();
       // #651: a rede destacada à vista
@@ -130,7 +132,7 @@
 
   <div class="flex flex-wrap items-end gap-3" data-testid="filtros">
     <label class="text-sm text-gray-600 flex flex-col gap-1">UF
-      <select bind:value={uf} onchange={() => { ano = null; anoRepasse = null; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
+      <select bind:value={uf} onchange={() => { ano = null; anoRepasse = null; anoMinimos = null; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
         <option value="">Escolha a UF</option>
         {#each UFS as u (u)}<option value={u}>{u}</option>{/each}
       </select>
@@ -445,6 +447,9 @@
 
     {#if dados.repasse}
       <RepasseFederalRedes repasse={dados.repasse} uf={dados.uf} onAno={(a) => { anoRepasse = a; carregar(); }} />
+    {/if}
+    {#if dados.minimos}
+      <MinimosRedes minimos={dados.minimos} uf={dados.uf} onAno={(a) => { anoMinimos = a; carregar(); }} />
     {/if}
 
     {#if (dados.sem_folha ?? []).length}
