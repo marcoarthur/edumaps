@@ -121,7 +121,11 @@ rede** abre a página com tudo:
   - a ligação da UEx (FNDE, nome ou gestor);
   - o PDDE recebido e o valor por aluno;
   - o mês da primeira parcela;
-  - o saldo estimado e o saldo parado;
+  - o saldo estimado e o saldo parado. O saldo só aparece para as escolas
+    que acompanham o PDDE no plano de gestão (com alguma ação com a fonte
+    PDDE). Nas outras, ele fica **"não acompanhado"**: sem o que foi gasto,
+    seria o recebido inteiro. O total no topo da lista soma só as escolas
+    que acompanham e diz quantas não acompanham;
   - a situação no FNDE e as necessidades essenciais abertas.
 
   Os **filtros** são **Só com alerta**, a **Rede** (quando a conta tem mais de
@@ -131,8 +135,8 @@ rede** abre a página com tudo:
   - o saldo parado (repasse há mais de 120 dias sem execução registrada; o
     prazo fica no Painel de Configuração). Só vale para as escolas que
     acompanham o PDDE no plano de gestão (com alguma ação com a fonte PDDE), e
-    não conta os exercícios que o FNDE registra como adimplentes. As outras aparecem com "execução não
-    acompanhada", porque nelas a falta de registro não quer dizer dinheiro
+    não conta os exercícios que o FNDE registra como adimplentes. As outras aparecem com o saldo "não
+    acompanhado", porque nelas a falta de registro não quer dizer dinheiro
     parado;
   - a escola inadimplente ou com o pagamento suspenso;
   - a pendência no FNDE;
@@ -144,7 +148,8 @@ rede** abre a página com tudo:
   escolas no FNDE, que abre no último exercício com dado do FNDE e tem o seu
   próprio seletor (os prazos abrem no exercício em curso).
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
-  custo informado, o PDDE por aluno e o saldo estimado. A tabela ordena por
+  custo informado, o PDDE por aluno e o saldo estimado (só de quem acompanha o
+  PDDE no plano; das outras, "não acompanhado"). A tabela ordena por
   qualquer coluna, sem nota composta.
 - **UEx sem escola ligada:** as UEx que receberam PDDE no município e não estão
   ligadas a nenhuma escola, com o valor.

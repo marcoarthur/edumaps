@@ -1,6 +1,7 @@
 package EduMaps::Model::Manutencao;
 use Mojo::Base -strict, -signatures;
 use utf8;
+use EduMaps::Model::PddeEscola;
 use List::Util qw(sum0 any);
 
 # #718 (épico #712): o plano de manutenção da escola.
@@ -257,6 +258,9 @@ sub rede ($class, $dbh, $escolas, $ano) {
     SELECT DISTINCT ON (co_entidade) co_entidade, qt_mat_bas FROM clean.censo_matriculas
      WHERE co_entidade = ANY(?) AND qt_mat_bas > 0 ORDER BY co_entidade, nu_ano_censo DESC
     SQL
+  # #761: o saldo só de quem acompanha o PDDE no plano; das demais seria o
+  # recebido inteiro.
+  my $acomp = EduMaps::Model::PddeEscola->acompanham_pdde($dbh, \@ineps);
   my @l;
   for my $e (@$escolas) {
     my $i = $e->{cod_inep};
@@ -269,7 +273,8 @@ sub rede ($class, $dbh, $escolas, $ano) {
       custo_informado => defined $n->{custo_informado} ? 0 + sprintf('%.2f', $n->{custo_informado}) : undef,
       sem_custo => 0 + ($n->{sem_custo} // 0),
       repasse_por_aluno => (defined $r && $m) ? 0 + sprintf('%.2f', $r / $m) : undef,
-      saldo_estimado => defined $r ? 0 + sprintf('%.2f', $r - ($exe->{$i} ? $exe->{$i}{executado} // 0 : 0)) : undef,
+      saldo_estimado => (defined $r && $acomp->{ 0 + $i }) ? 0 + sprintf('%.2f', $r - ($exe->{$i} ? $exe->{$i}{executado} // 0 : 0)) : undef,
+      acompanha_pdde => $acomp->{ 0 + $i } ? \1 : \0,
     };
   }
   # padrão: mais essenciais, menos recurso por aluno (sem dado por último)

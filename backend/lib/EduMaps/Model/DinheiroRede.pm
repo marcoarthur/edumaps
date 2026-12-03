@@ -118,10 +118,11 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
       FROM clean.manutencao_necessidades WHERE cod_inep = ANY(?) AND situacao IN ('aberta', 'no_plano') GROUP BY 1
     SQL
   my $parado = EduMaps::Model::PddeEscola->saldo_parado($dbh, $ineps, $dias);
-  # Quem não tem plano de gestão não registra execução no EduMaps: o saldo
-  # "parado" seria só falta de registro. Na rede, o alerta vale para quem
-  # acompanha a execução; as demais aparecem como "execução não acompanhada".
-  my $com_plano = $h->(q{SELECT DISTINCT cod_inep FROM clean.planos_gestao WHERE cod_inep = ANY(?) AND arquivado_em IS NULL}, 'cod_inep', $ineps);
+  # Quem não registra ações do PDDE no plano não tem a execução no EduMaps: o
+  # saldo seria o recebido inteiro, e o "parado", só falta de registro. Na rede,
+  # o saldo e o alerta valem para quem acompanha o PDDE no plano (a mesma regra
+  # da escola, #743); as demais aparecem como "não acompanhado", sem valor (#761).
+  my $com_plano = EduMaps::Model::PddeEscola->acompanham_pdde($dbh, $ineps);
 
   my @l;
   for my $e (@$escolas) {
@@ -148,7 +149,8 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
       por_aluno => (defined $recebido && $m) ? 0 + sprintf('%.2f', $recebido / $m) : undef,
       primeira_parcela => $r ? $r->{primeira} : undef,
       depois_do_calendario => defined $depois ? ($depois ? \1 : \0) : undef,
-      saldo_estimado => defined $recebido ? 0 + sprintf('%.2f', $recebido - ($exe->{$i} ? $exe->{$i}{executado} // 0 : 0)) : undef,
+      saldo_estimado => (defined $recebido && $com_plano->{$i})
+        ? 0 + sprintf('%.2f', $recebido - ($exe->{$i} ? $exe->{$i}{executado} // 0 : 0)) : undef,
       acompanha_execucao => $com_plano->{$i} ? \1 : \0,
       saldo_parado_dias => ($parado->{$i} && $com_plano->{$i}) ? $parado->{$i}{dias} : undef,
       saldo_parado_valor => ($parado->{$i} && $com_plano->{$i}) ? $parado->{$i}{valor} : undef,
@@ -159,6 +161,13 @@ sub escolas ($class, $dbh, $escolas, $ano, $dias) {
     };
   }
   return \@l;
+}
+
+# #761: o saldo estimado só soma quem acompanha o PDDE no plano.
+sub resumo_saldo ($class, $linhas) {
+  my @com = grep { ${ $_->{acompanha_execucao} } } @$linhas;
+  return { n_acompanham => scalar @com, n_sem_acompanhamento => @$linhas - @com,
+           saldo_estimado_acompanhadas => 0 + sprintf('%.2f', sum0(map { $_->{saldo_estimado} // 0 } @com)) };
 }
 
 # Filtros: alerta (só com alerta), dep (tp_dependencia), mun (co_municipio), q (nome ou INEP).
@@ -187,7 +196,7 @@ sub csv ($class, $linhas, $ano) {
   my $br = sub ($v) { return '' unless defined $v; (my $s = sprintf('%.2f', $v)) =~ tr/./,/; $s };
   my $out = '';
   $csv->combine('INEP', 'Escola', 'Município', 'Rede', 'Ligação da UEx', "PDDE recebido $ano (R\$)", 'PDDE por aluno (R$)',
-    'Mês da 1ª parcela', 'Depois do calendário usual', 'Saldo estimado (R$)', 'Acompanha a execução no EduMaps', 'Saldo parado (dias)',
+    'Mês da 1ª parcela', 'Depois do calendário usual', 'Saldo estimado (R$; vazio se não acompanha)', 'Acompanha o PDDE no plano', 'Saldo parado (dias)',
     'Situação no FNDE', 'Pendência atual', 'Necessidades essenciais abertas', 'Alertas');
   $out .= $csv->string;
   for my $l (@$linhas) {

@@ -88,7 +88,7 @@
               <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.custo_informado)}</td>
               <td class="px-3 py-2 text-right tabular-nums">{e.sem_custo}</td>
               <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.repasse_por_aluno)}</td>
-              <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.saldo_estimado)}</td>
+              <td class="px-3 py-2 text-right tabular-nums">{#if e.acompanha_pdde === false}<span class="text-gray-500" title="A escola não registra a execução do PDDE no plano.">não acompanhado</span>{:else}{fmtMoeda(e.saldo_estimado)}{/if}</td>
             </tr>
           {/each}
         </tbody>

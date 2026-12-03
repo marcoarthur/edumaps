@@ -16,5 +16,8 @@ describe("RedeManutencao", () => {
     expect(nomes()).toEqual(["EMEF Rede Dois", "EMEF Rede Um"]);
     expect(within(t).queryByText(/nota/i)).not.toBeInTheDocument();
     expect(t).toHaveTextContent("—");
+    // #761: sem ação PDDE no plano, o saldo é "não acompanhado"
+    const dois = within(t).getByText("EMEF Rede Dois").closest("tr");
+    expect(within(dois).getByText("não acompanhado")).toBeInTheDocument();
   });
 });

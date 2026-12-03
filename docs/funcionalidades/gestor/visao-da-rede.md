@@ -68,7 +68,9 @@ só lê: não altera nada do que a escola cadastra.
     fechado;
   - as escolas com os indicadores do PDDE e os alertas (parcela depois do
     calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx),
-    com filtros e CSV;
+    com filtros e CSV. O saldo estimado só conta as escolas que acompanham o
+    PDDE no plano; as demais ficam "não acompanhado", nunca com o recebido
+    inteiro como saldo (#761);
   - os prazos da prestação de contas que a rede informa;
   - a manutenção das escolas;
   - as UEx sem escola ligada.

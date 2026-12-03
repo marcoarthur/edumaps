@@ -112,8 +112,10 @@ subtest 'as escolas, os indicadores e os alertas' => sub {
   is($L{ $E{B} }{alertas}, [], 'B sem alerta');
   is($L{ $E{C} }{alertas}, ['sem_uex'], 'C sem UEx');
   is($r->{n_com_alerta}, 2, 'duas escolas com alerta');
-  is($r->{n_sem_acompanhamento}, 4, 'nenhuma tem plano de gestão: execução não acompanhada');
-  is(${ $a->{acompanha_execucao} }, 0, 'A não acompanha a execução no EduMaps');
+  is($r->{n_sem_acompanhamento}, 4, 'nenhuma tem ação PDDE no plano: sem acompanhamento');
+  is(${ $a->{acompanha_execucao} }, 0, 'A não acompanha o PDDE no plano');
+  is($a->{saldo_estimado}, undef, '#761: sem acompanhamento, sem saldo (não o recebido inteiro)');
+  is([ @{$r}{qw(n_acompanham saldo_estimado_acompanhadas)} ], [ 0, 0 ], '#761: o saldo da rede só soma quem acompanha');
 };
 
 subtest 'o saldo parado só alerta quem acompanha a execução' => sub {
@@ -135,6 +137,9 @@ subtest 'o saldo parado só alerta quem acompanha a execução' => sub {
   ($b) = grep { $_->{cod_inep} == $E{B} } @{ $com->{escolas} };
   is($b->{alertas}, ['saldo_parado'], 'com ação PDDE e sem execução registrada: alerta');
   ok($b->{saldo_parado_dias} > 120, 'com os dias');
+  ok(defined $b->{saldo_estimado}, '#761: com ação PDDE, o saldo aparece');
+  is($com->{n_acompanham}, 1, '#761: uma escola acompanha');
+  is($com->{saldo_estimado_acompanhadas}, $b->{saldo_estimado}, '#761: o total é o saldo dela');
   $dbh->do(q{DELETE FROM clean.planos_gestao WHERE cod_inep = ?}, {}, $E{B});
   $dbh->do(q{DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ? AND ano_mes = '202401'}, {}, $E{B});
 };
@@ -162,7 +167,7 @@ subtest 'o CSV' => sub {
     ->header_like('Content-Disposition' => qr/dinheiro-da-rede-2089\.csv/);
   my $csv = decode('UTF-8', $t->tx->res->body);
   like($csv, qr/^\x{FEFF}INEP;Escola;/, 'BOM e cabeçalho');
-  like($csv, qr/60719001;"A Escola";"Vila Dinheiro";Municipal;FNDE;300,00;3,00;11;sim;300,00;não/, 'a linha de A');
+  like($csv, qr/60719001;"A Escola";"Vila Dinheiro";Municipal;FNDE;300,00;3,00;11;sim;;não/, 'a linha de A: sem ação PDDE, o saldo vazio (#761)');
   like($csv, qr/inadimplente/, 'os alertas por extenso');
   unlike($csv, qr/B Escola/, 'o filtro vale no CSV');
 };

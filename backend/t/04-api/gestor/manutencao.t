@@ -147,6 +147,10 @@ subtest 'a rede: necessidade e recurso, sem nota' => sub {
   is($r->{escolas}[0]{custo_informado}, 8000, 'o custo informado das abertas (a água foi resolvida)');
   is($r->{escolas}[1]{essenciais}, 0, 'B sem essenciais');
   ok(!exists $r->{escolas}[0]{nota}, 'sem nota composta');
+  # #761: só tem saldo quem acompanha o PDDE no plano
+  for my $e (@{ $r->{escolas} }) {
+    is($e->{saldo_estimado}, undef, "sem ação PDDE no plano, sem saldo ($e->{cod_inep})") unless ${ $e->{acompanha_pdde} };
+  }
   $t->get_ok('/api/rede/manutencao', $auth)->status_is(403);
 };
 
