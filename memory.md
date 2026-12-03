@@ -4,6 +4,35 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-03 (gz) — modo autônomo: rodada das personas e PRs #750–#756
+
+- Rodada das personas sobre o épico #712 com os dados do país
+  (`docs/personas/publicos/avaliacoes/2026-12-02-dinheiro-da-educacao.md`):
+  DM-01 a DM-07 → issues #743 a #749; vereditos mantidos. Mais o achado
+  técnico #755 (a ligação de SP em 1h10).
+- PRs abertos, **sem merge** (o modo autônomo não autorizou merges), cada um
+  direto do main, CI verde:
+  - #750 (#743) o saldo parado respeita o FNDE em dia e só conta quem tem ação
+    PDDE no plano;
+  - #751 (#744, #748) os rótulos dos programas (ProgramasEducacao + tabela
+    `clean.cgu_acao_nome`, change nova) e o PDDE da rede municipal só das
+    escolas municipais;
+  - #752 (#745, #746) a série dos mínimos com a margem ("na margem" < 1 ponto,
+    `minimos-v2`) e o peso da subfunção na execução, o pago > 100% (DCA × RREO);
+  - #753 (#747) dentro × fora da Amazônia Legal por porte e o denominador;
+  - #754 (#749, parte) "⚠️ sem registro" na lacuna de um programa; a causa
+    do PNAE 2024 ausente em 44 municípios precisa baixar a CGU de 2024 (não
+    baixado: sem permissão);
+  - #756 (#755) a ligação UEx → escola só do município (Taubaté 8,1 s → 0,44 s,
+    saída idêntica).
+- **Conflito conhecido:** o #754 conflita com o #751 e o #752 (as mesmas linhas
+  das tabelas de repasses e da ajuda). A resolução está no branch **local**
+  `local/integracao-noite` (não enviado), de onde o Docker local foi
+  reconstruído para a validação. Merge sugerido: #750, #751, #752, #753,
+  #756 e por último #754 (rebase sobre o main).
+- O nome da ação 00VI só aparece depois de uma nova carga da CGU (a carga
+  passa a gravar `clean.cgu_acao_nome`).
+
 ## Sessão 2026-12-02 (gy) — #724: o PDDE Info do país e a conferência (modo autônomo)
 
 - Download completo (619 planilhas, 0 falha), carga 2023–2025 (27 UFs, ~3 min
