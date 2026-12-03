@@ -301,7 +301,10 @@ subtest '#723: o repasse federal por aluno e a Amazônia Legal' => sub {
   $te->execute($MUN{C}, 'PNAE',   250, '2096-03-01', '2096-03-31', '2096-12-01');
   # D e E (porte de A, 20 alunos): 600 de PNAE → 30 por aluno; três redes no porte
   $te->execute($MUN{$_}, 'PNAE',  600, '2096-03-01', '2096-03-31', '2096-12-01') for qw(D E);
-  $dbh->do(q{INSERT INTO clean.amazonia_legal (codigo_ibge, sigla_uf, edicao) VALUES (?, 'AC', 2024), (?, 'AC', 2024)}, {}, $MUN{A}, $MUN{C});
+  # #747: F e G (porte de A, 20 alunos, na Amazônia Legal): 900 → 45 por aluno
+  $te->execute($MUN{$_}, 'PNAE',  900, '2096-03-01', '2096-03-31', '2096-12-01') for qw(F G);
+  $dbh->do(q{INSERT INTO clean.amazonia_legal (codigo_ibge, sigla_uf, edicao) VALUES (?, 'AC', 2024), (?, 'AC', 2024), (?, 'AC', 2024), (?, 'AC', 2024)},
+           {}, $MUN{A}, $MUN{C}, $MUN{F}, $MUN{G});
 
   my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&ano_repasse=2096")->status_is(200)->tx->res->json;
   my $rep = $j->{repasse};
@@ -318,10 +321,15 @@ subtest '#723: o repasse federal por aluno e a Amazônia Legal' => sub {
   is $r{ $MUN{B} }{repasse_por_aluno}, undef, 'B: sem repasse no ano: nulo';
   ok ${ $r{ $MUN{A} }{amazonia_legal} }, 'A na Amazônia Legal';
   ok !${ $r{ $MUN{B} }{amazonia_legal} }, 'B fora';
-  is $r{ $MUN{A} }{repasse_vs_mediana_porte}, 0, 'A na mediana do porte (A, D e E com 30 por aluno)';
+  is $r{ $MUN{A} }{repasse_vs_mediana_porte}, 0, 'A na mediana do porte (A, D e E com 30, F e G com 45 por aluno)';
   is $r{ $MUN{C} }{repasse_vs_mediana_porte}, undef, 'C: sozinha no porte, sem comparação consigo mesma';
   my ($porte_a) = map { $_->{porte} } grep { $_->{codigo_ibge} eq $MUN{A} } @{ $rep->{redes} };
-  is $rep->{medianas_porte}{$porte_a}{n}, 3, 'a mediana do porte com as três redes com repasse';
+  is $rep->{medianas_porte}{$porte_a}{n}, 5, 'a mediana do porte com as cinco redes com repasse';
+  # #747: dentro × fora da Amazônia Legal
+  my ($pa) = grep { $_->{porte} eq $porte_a } @{ $rep->{amazonia_por_porte} };
+  is [ $pa->{dentro}{n}, $pa->{dentro}{repasse_por_aluno} ], [ 3, 45 ], 'dentro: A, F e G; mediana 45';
+  is [ $pa->{fora}{n}, $pa->{fora}{repasse_por_aluno} ], [ 2, undef ], 'fora: D e E, poucas redes, sem mediana';
+  like $rep->{denominador}, qr/sem as creches e pré-escolas conveniadas/, 'o denominador dito';
   is $rep->{min_redes_mediana}, 3, 'o mínimo de redes para comparar';
   my %f = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
   ok ${ $f{ $MUN{A} }{amazonia_legal} }, 'a marca também na tabela da folha';

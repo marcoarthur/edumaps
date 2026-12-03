@@ -51,6 +51,7 @@
       "Repasse federal por aluno (R$)", "vs. mediana do porte (%)", "Complementação do Fundeb por aluno (R$)", "Folha por aluno (R$)"];
     const ls = linhas.map((r) => [r.codigo_ibge, r.municipio, rotuloPorte(r.porte), r.amazonia_legal ? "sim" : "não", r.matriculas,
       r.repasse_total, r.repasse_por_aluno, r.repasse_vs_mediana_porte, r.complementacao_fundeb_por_aluno, r.folha_por_aluno]);
+    if (repasse.denominador) ls.push([], [`Denominador: ${repasse.denominador}`]);   // #747
     ls.push([], [`Fonte: ${repasse.fonte}. Ano do repasse: ${repasse.ano}; matrículas do Censo ${repasse.ano_censo}; Amazônia Legal: lista do IBGE, edição ${repasse.amazonia_legal_edicao ?? "—"}.`]);
     baixarCsv(`repasse-federal-por-aluno-${uf}-${repasse.ano ?? "sem-ano"}.csv`, csv(cab, ls));
   }
@@ -83,6 +84,36 @@
       <button type="button" onclick={exportar} class="h-8 px-3 rounded-md bg-gray-200 text-gray-800 text-sm hover:bg-gray-300">Baixar CSV</button>
     </div>
   </div>
+  {#if (repasse.amazonia_por_porte ?? []).length}
+    <!-- #747 (DM-05): dentro × fora da Amazônia Legal, por porte -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm" aria-label="Repasse por aluno dentro e fora da Amazônia Legal">
+        <caption class="text-left text-sm font-semibold text-gray-800 mb-1">🌳 Dentro × fora da Amazônia Legal (mediana por aluno, por porte)</caption>
+        <thead>
+          <tr class="text-left text-gray-500 text-xs">
+            <th>Porte</th>
+            <th class="text-right">Dentro: redes</th><th class="text-right">Dentro: repasse</th><th class="text-right">Dentro: complementação</th>
+            <th class="text-right">Fora: redes</th><th class="text-right">Fora: repasse</th><th class="text-right">Fora: complementação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each repasse.amazonia_por_porte as p (p.porte)}
+            <tr class="border-t border-gray-100">
+              <th scope="row" class="py-1.5 text-left font-normal">{rotuloPorte(p.porte)}</th>
+              <td class="text-right">{p.dentro.n}</td>
+              <td class="text-right font-medium">{p.dentro.n ? (p.dentro.repasse_por_aluno == null ? "poucas redes" : brl(p.dentro.repasse_por_aluno)) : "—"}</td>
+              <td class="text-right">{p.dentro.complementacao_fundeb_por_aluno == null ? "" : brl(p.dentro.complementacao_fundeb_por_aluno)}</td>
+              <td class="text-right">{p.fora.n}</td>
+              <td class="text-right font-medium">{p.fora.n ? (p.fora.repasse_por_aluno == null ? "poucas redes" : brl(p.fora.repasse_por_aluno)) : "—"}</td>
+              <td class="text-right">{p.fora.complementacao_fundeb_por_aluno == null ? "" : brl(p.fora.complementacao_fundeb_por_aluno)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      <p class="text-xs text-gray-500 mt-1">A mediana de cada lado só com {repasse.min_redes_mediana ?? 3} redes ou mais com repasse no porte; com menos, "poucas redes".
+        Diferença entre os lados não é causa: o porte, a matrícula e o VAAF da UF também pesam.</p>
+    </div>
+  {/if}
   <div class="overflow-x-auto">
     <table class="w-full text-sm" aria-label="Repasse federal por aluno das redes municipais">
       <thead>
@@ -123,6 +154,7 @@
     <p><strong>Complementação do Fundeb</strong>: o dinheiro da União que completa o Fundeb das redes com menos recursos (VAAF, VAAT e VAAR):
       é o que mais muda entre as regiões. <strong>Folha por aluno</strong>: a do quadro acima, "—" onde a rede não tem a folha do SIOPE na base.
       {#if semRepasse}{semRepasse} rede(s) sem repasse registrado no ano aparecem com "—".{/if}</p>
+    {#if repasse.denominador}<p data-testid="denominador"><strong>Por aluno</strong>: {repasse.denominador}</p>{/if}
     <p>🌳 <strong>Amazônia Legal</strong>: a lista oficial do IBGE{repasse.amazonia_legal_edicao ? ` (edição ${repasse.amazonia_legal_edicao})` : ""}.</p>
   </div>
 </section>

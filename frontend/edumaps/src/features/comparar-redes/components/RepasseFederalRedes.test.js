@@ -4,7 +4,11 @@ import { render, screen, fireEvent, within } from "@testing-library/svelte";
 import RepasseFederalRedes from "./RepasseFederalRedes.svelte";
 
 const REP = {
-  ano: 2025, anos: [2025, 2024], ano_censo: 2025, amazonia_legal_edicao: 2024, fonte: "CGU; Censo; IBGE",
+  ano: 2025, anos: [2025, 2024], ano_censo: 2025, amazonia_legal_edicao: 2024, fonte: "CGU; Censo; IBGE", min_redes_mediana: 3,
+  denominador: "Matrículas da rede municipal no Censo Escolar, sem as creches e pré-escolas conveniadas.",
+  amazonia_por_porte: [
+    { porte: "100_500mil", dentro: { n: 8, repasse_por_aluno: 6747, complementacao_fundeb_por_aluno: 6100 }, fora: { n: 2, repasse_por_aluno: null, complementacao_fundeb_por_aluno: null } },
+  ],
   medianas_porte: {},
   redes: [
     { codigo_ibge: "2111300", municipio: "São Luís", porte: "mais_500mil", matriculas: 100000, amazonia_legal: true,
@@ -37,6 +41,19 @@ describe("RepasseFederalRedes (#723)", () => {
     expect(nomes()[0]).toMatch(/^Balsas/);
     await fireEvent.change(screen.getByTestId("filtro-amazonia"), { target: { value: "dentro" } });
     expect(nomes()).toHaveLength(2);
+  });
+
+  it("#747: dentro × fora da Amazônia Legal e o denominador", () => {
+    render(RepasseFederalRedes, { repasse: REP, uf: "MA" });
+    const t = screen.getByRole("table", { name: "Repasse por aluno dentro e fora da Amazônia Legal" });
+    expect(t).toHaveTextContent("R$ 6.747");
+    expect(t).toHaveTextContent("poucas redes");
+    expect(screen.getByTestId("denominador")).toHaveTextContent(/sem as creches e pré-escolas conveniadas/);
+  });
+
+  it("sem os dois lados, sem o quadro", () => {
+    render(RepasseFederalRedes, { repasse: { ...REP, amazonia_por_porte: [] }, uf: "SP" });
+    expect(screen.queryByRole("table", { name: /dentro e fora da Amazônia Legal/ })).not.toBeInTheDocument();
   });
 
   it("o ano do repasse avisa a página", async () => {

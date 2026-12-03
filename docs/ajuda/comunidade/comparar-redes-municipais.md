@@ -209,6 +209,15 @@ Abaixo do quadro da folha, a seção **O repasse federal por aluno** lista
 - **🌳 Amazônia Legal:** a marca vem da lista oficial do IBGE (edição 2024).
   Aparece também na tabela da folha. O filtro **Amazônia Legal** mostra só as
   redes de dentro ou só as de fora; no Maranhão, por exemplo, há das duas.
+- **Dentro × fora da Amazônia Legal:** quando a UF tem redes dos dois lados,
+  um quadro compara, porte a porte, a mediana do repasse por aluno e da
+  complementação do Fundeb de dentro e de fora (com 3 redes ou mais de cada
+  lado; com menos, "poucas redes"). A diferença não é causa: o porte, a
+  matrícula e o valor do Fundeb da UF também pesam.
+- **O denominador:** as matrículas da rede municipal no Censo, sem as creches
+  e pré-escolas conveniadas. A complementação do Fundeb é distribuída pelas
+  matrículas ponderadas do Fundeb, que as incluem: onde há muita creche
+  conveniada, o repasse por aluno da tela sai mais alto.
 
 **Ano do repasse** escolhe o ano (o padrão é o da folha, ou o último ano
 completo); **Baixar CSV** leva esta tabela. O nome de cada rede abre a página
