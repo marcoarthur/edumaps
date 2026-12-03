@@ -6,6 +6,7 @@
   // prazo da UEx); a adimplência, do PDDE Info (a situação do exercício e a
   // pendência de hoje, com os seus rótulos). O EduMaps não envia nada ao FNDE.
   import { onMount } from "svelte";
+  import { urlRegistrarPdde, urlPlano } from "../../utils/registrarPdde.js";   // #759
   import { getPrestacao, baixarPrestacaoCsv } from "../../api/gestorPddeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { fmtMoeda } from "../../constants/planos.js";
@@ -108,6 +109,12 @@
             <div>
               <p class="font-medium text-gray-900">{c.rotulo}{c.ok ? "" : " — falta"}{c.valor != null ? `: ${fmtMoeda(c.valor)}` : ""}</p>
               <p class="text-xs text-gray-600">{c.detalhe}</p>
+              <!-- #759 (DE-02): o item que falta leva ao plano -->
+              {#if !c.ok && c.item === "execucao"}
+                <a href={urlRegistrarPdde(dados.plano_vigente_id)} class="text-xs text-blue-700 hover:underline" data-testid="checklist-registrar">Registrar uma ação paga com o PDDE →</a>
+              {:else if !c.ok && ["comprovantes", "pagamentos", "ata"].includes(c.item)}
+                <a href={urlPlano(dados.plano_vigente_id)} class="text-xs text-blue-700 hover:underline" data-testid={`checklist-${c.item}`}>Abrir o plano para completar →</a>
+              {/if}
             </div>
           </li>
         {/each}

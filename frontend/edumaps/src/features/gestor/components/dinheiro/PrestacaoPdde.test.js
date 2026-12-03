@@ -54,4 +54,17 @@ describe("PrestacaoPdde", () => {
     await fireEvent.change(await screen.findByRole("combobox"), { target: { value: "2023" } });
     await waitFor(() => expect(pedido).toBe("2023"));
   });
+
+  it("#759: o item que falta leva ao plano; a execução, ao formulário com a fonte PDDE", async () => {
+    server.use(http.get(ROTA, () => HttpResponse.json({ ...base, plano_vigente_id: 7 })));
+    render(PrestacaoPdde, { inep: INEP });
+    expect(await screen.findByTestId("checklist-registrar")).toHaveAttribute("href", "/gestor/planos/7?nova_acao=pdde");
+    expect(screen.queryByTestId("checklist-ata")).not.toBeInTheDocument();   // a ata está ok
+  });
+
+  it("#759: sem plano vigente, o link vai à lista de planos", async () => {
+    server.use(http.get(ROTA, () => HttpResponse.json({ ...base, plano_vigente_id: null })));
+    render(PrestacaoPdde, { inep: INEP });
+    expect(await screen.findByTestId("checklist-registrar")).toHaveAttribute("href", "/gestor/planos");
+  });
 });

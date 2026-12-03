@@ -56,4 +56,11 @@ describe("ExecucaoPdde", () => {
     expect(screen.queryByTestId("convite-registrar")).not.toBeInTheDocument();
     expect(screen.queryByTestId("fnde-em-dia")).not.toBeInTheDocument();
   });
+
+  it("#759: o convite tem o botão para registrar, com o plano vigente", async () => {
+    server.use(http.get(ROTA, () => HttpResponse.json({ ...base, saldo_parado: null, acompanha_pdde: false, anos_fnde_em_dia: [], plano_vigente_id: 3 })));
+    render(ExecucaoPdde, { inep: INEP });
+    expect(await screen.findByTestId("registrar-pdde")).toHaveAttribute("href", "/gestor/planos/3?nova_acao=pdde");
+    expect(screen.queryByText(/ainda não tem um plano de gestão vigente/)).not.toBeInTheDocument();
+  });
 });
