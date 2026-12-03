@@ -156,7 +156,9 @@ export const redeHandlers = [
   }),
   http.get("/api/rede/pdde/adimplencia", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
-    return HttpResponse.json({ ano: 2026, n_escolas: 3, inadimplentes: 1, suspensas: 1, com_pendencia: 1, sem_dado: 1,
+    // #758: sem ?ano=, o último exercício com dado (2025), não o ano corrente
+    const ano = Number(new URL(request.url).searchParams.get("ano")) || 2025;
+    return HttpResponse.json({ ano, anos: [2025, 2024], n_escolas: 3, inadimplentes: 1, suspensas: 1, com_pendencia: 1, sem_dado: 1,
       escolas: [{ cod_inep: 11000023, nome: "EMEF Rede Um", situacoes: "PDDE: Inadimplente", inadimplente: true, suspensao: true, pendencia_atual: true }] });
   }),
   // #716: o saldo do PDDE parado nas escolas da rede

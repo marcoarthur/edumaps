@@ -40,7 +40,7 @@ cartão "A UEx da sua escola".
 ## Recebido, planejado e executado
 
 No fim da página, a tabela **Recebido, planejado e executado** mostra, para o
-ano escolhido e por fonte de recurso:
+ano escolhido (o padrão é o último ano com PDDE recebido) e por fonte de recurso:
 
 - o **recebido**: só o PDDE tem o valor conhecido, porque é o único repasse que
   chega à escola. As outras fontes do plano aparecem como "sem fonte", não como

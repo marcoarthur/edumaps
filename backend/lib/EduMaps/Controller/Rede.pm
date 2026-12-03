@@ -126,8 +126,11 @@ sub pdde_prazos_definir($self) {
 
 sub pdde_adimplencia($self) {
   require EduMaps::Model::PddePrestacao;
-  my $ano = $self->_ano_param // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
   my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  # #758: sem ?ano=, o último exercício com dado do FNDE nas escolas da rede
+  my $ano = defined $self->param('ano') ? $self->_ano_param
+    : (EduMaps::Model::PddePrestacao->rede_anos_fnde($self->app->schema->storage->dbh, $escolas)->[0] // $self->_ano_param);
+  return $self->render(json => { error => 'Ano inválido.' }, status => 400) unless defined $ano;
   $self->render(json => EduMaps::Model::PddePrestacao->rede_adimplencia($self->app->schema->storage->dbh, $escolas, $ano));
 }
 

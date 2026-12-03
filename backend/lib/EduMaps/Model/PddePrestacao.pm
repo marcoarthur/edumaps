@@ -256,9 +256,19 @@ sub relatorio_csv ($class, $rel) {
 }
 
 # A rede: a situação da prestação de contas das escolas vinculadas.
+# #758 (DE-01): os exercícios com dado do FNDE (PDDE Info) nas escolas da
+# rede, do mais recente ao mais antigo; o padrão da tela é o primeiro.
+sub rede_anos_fnde ($class, $dbh, $escolas) {
+  my @ineps = map { $_->{cod_inep} } @$escolas;
+  return [] unless @ineps;
+  return [ map { 0 + $_ } @{ $dbh->selectcol_arrayref(<<~'SQL', undef, \@ineps) } ];
+    SELECT DISTINCT ano FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ANY(?) ORDER BY 1 DESC
+    SQL
+}
+
 sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
   my @ineps = map { $_->{cod_inep} } @$escolas;
-  return { ano => $ano, n_escolas => 0, escolas => [] } unless @ineps;
+  return { ano => $ano, n_escolas => 0, escolas => [], anos => [] } unless @ineps;
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ano, \@ineps);
     SELECT codigo_inep, bool_or(situacao_uex ~* 'inadimpl') AS inadimplente, bool_or(suspensao_uex) AS suspensao,
            string_agg(DISTINCT programa || ': ' || coalesce(situacao_uex, '?'), '; ') AS situacoes
@@ -285,7 +295,8 @@ sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
                    inadimplente => ($x && $x->{inadimplente}) ? \1 : \0, suspensao => ($x && $x->{suspensao}) ? \1 : \0,
                    pendencia_atual => $pd ? \1 : \0 };
   }
-  return { ano => 0 + $ano, n_escolas => scalar @$escolas, %n, escolas => [ sort { $a->{nome} cmp $b->{nome} } @lista ] };
+  return { ano => 0 + $ano, n_escolas => scalar @$escolas, %n, escolas => [ sort { $a->{nome} cmp $b->{nome} } @lista ],
+           anos => $class->rede_anos_fnde($dbh, $escolas) };
 }
 
 # Os prazos das redes da conta (vínculos ativos) num ano.

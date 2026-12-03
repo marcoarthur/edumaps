@@ -117,6 +117,17 @@ subtest '#743: sem ação PDDE no plano, não há saldo parado' => sub {
   $dbh->do(q{UPDATE analytics.pdde_escola_mes SET ano_mes = ? WHERE codigo_inep = ?}, {}, $MES_ATUAL, $C);
 };
 
+subtest '#758: sem ano, o padrão é o último ano com PDDE recebido' => sub {
+  # A tem ação PDDE em 2024 e repasse em 2024; uma ação num ano sem repasse
+  # não muda o padrão
+  $acao->($oa, 100, 'proprio', undef, undef);   # prazo 2024: o exercício do plano
+  $dbh->do(q{UPDATE clean.planos_acoes SET prazo = '2099-06-30' WHERE descricao = 'Ação' AND fonte_recurso = 'proprio' AND custo_previsto = 100});
+  my $r = EduMaps::Model::PddeEscola->recebido_planejado($dbh, $A);
+  is($r->{ano}, 2024, 'o último ano com PDDE recebido, não 2099 (o último do plano)');
+  ok((grep { $_ == 2099 } @{ $r->{anos} }), '2099 continua na lista');
+  $dbh->do(q{DELETE FROM clean.planos_acoes WHERE fonte_recurso = 'proprio' AND custo_previsto = 100 AND prazo = '2099-06-30'});
+};
+
 subtest 'recebido_planejado: por fonte, o executado sem valor não é zero' => sub {
   my $r = EduMaps::Model::PddeEscola->recebido_planejado($dbh, $A, 2024);
   is($r->{anos}, [2024], 'os anos');

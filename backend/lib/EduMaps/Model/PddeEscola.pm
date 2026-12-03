@@ -236,7 +236,10 @@ sub recebido_planejado ($class, $dbh, $inep, $ano = undef) {
   my $todos = EduMaps::Roles::Business::Gestor::Planos::_pl_custos($acoes);
   my %anos = map { $_ => 1 } (keys %recebido, @{ $todos->{exercicios} });
   my @anos = sort { $a <=> $b } keys %anos;
-  $ano //= $anos[-1];
+  # #758 (DE-01): o padrão é o último ano com PDDE recebido (não o último
+  # exercício do plano, que pode ser um ano ainda sem repasse); sem recebido,
+  # o último ano do plano.
+  $ano //= (sort { $a <=> $b } keys %recebido)[-1] // $anos[-1];
   my $c = defined $ano ? EduMaps::Roles::Business::Gestor::Planos::_pl_custos($acoes, $ano) : undef;
 
   my %por = map { $_->{fonte} => $_ } @{ $c ? $c->{por_fonte} : [] };
