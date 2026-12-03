@@ -191,6 +191,42 @@ subtest 'encerrado é só leitura; reabrir; arquivar' => sub {
     'arquivar não apaga';
 };
 
+subtest 'execução registrada até o prazo não é atraso (#760)' => sub {
+  my $pid = $t->post_ok($base, $auth->(), json => { tipo => 'acao', titulo => 'Plano #760', situacao => 'vigente' })
+    ->status_is(201)->tx->res->json->{id};
+  my $oid = $t->post_ok("$base/$pid/objetivos", $auth->(), json => { titulo => 'Objetivo' })
+    ->status_is(201)->tx->res->json->{id};
+
+  my $paga = $t->post_ok("$base/$pid/acoes", $auth->(), json => {
+    objetivo_id => $oid, descricao => 'Compra paga no prazo', prazo => '2026-03-31',
+    custo_executado => '900,00', executado_em => '2026-03-20',
+  })->status_is(201)->json_is('/situacao' => 'em_andamento', 'execução na criação: em andamento')
+    ->json_is('/atrasada' => Mojo::JSON::false, 'paga até o prazo: não atrasada')->tx->res->json->{id};
+
+  my $tarde = $t->post_ok("$base/$pid/acoes", $auth->(), json => {
+    objetivo_id => $oid, descricao => 'Paga depois do prazo', prazo => '2026-03-31', executado_em => '2026-04-15',
+  })->status_is(201)->json_is('/atrasada' => Mojo::JSON::true, 'paga depois do prazo: segue atrasada')
+    ->tx->res->json->{id};
+
+  my $sem = $t->post_ok("$base/$pid/acoes", $auth->(), json => {
+    objetivo_id => $oid, descricao => 'Ainda sem pagar', prazo => '2026-03-31',
+  })->status_is(201)->json_is('/situacao' => 'nao_iniciada')->json_is('/atrasada' => Mojo::JSON::true)
+    ->tx->res->json->{id};
+
+  $t->put_ok("$base/$pid/acoes/$sem", $auth->(), json => { executado_em => '2026-03-30', custo_executado => 100 })
+    ->status_is(200)->json_is('/situacao' => 'em_andamento', 'registrar a execução: não iniciada -> em andamento')
+    ->json_is('/atrasada' => Mojo::JSON::false);
+
+  $t->put_ok("$base/$pid/acoes/$tarde", $auth->(), json => { situacao => 'nao_iniciada', executado_em => '2026-04-16' })
+    ->status_is(200)->json_is('/situacao' => 'nao_iniciada', 'situação enviada junto vale');
+
+  is $t->get_ok("$base/$pid", $auth->())->status_is(200)->tx->res->json->{resumo}{n_acoes_atrasadas}, 1,
+    'resumo conta só a paga depois do prazo';
+  my ($na_lista) = grep { $_->{id} == $pid } @{ $t->get_ok($base, $auth->())->tx->res->json->{planos} };
+  is $na_lista->{resumo}{n_acoes_atrasadas}, 1, 'e a lista também';
+  ok $paga, 'ação paga criada';
+};
+
 subtest 'documento do plano: só da própria escola' => sub {
   $t->post_ok($base, $auth->(), json => { tipo => 'ppp', titulo => 'PPP', documento_id => 999999999 })
     ->status_is(400)->json_like('/error' => qr/Documento não encontrado/);

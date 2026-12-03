@@ -15,8 +15,9 @@ use utf8;
 #   * plano ENCERRADO é só leitura; a única mudança aceita é reabrir
 #     (situacao -> vigente/rascunho), auditada como 'reaberto';
 #   * plano ARQUIVADO sai da lista e das rotas (404), mas não é apagado;
-#   * "atrasada" é derivada: prazo vencido (hoje em America/Sao_Paulo) e ação
-#     não iniciada ou em andamento. Nunca é gravada;
+#   * "atrasada" é derivada: prazo vencido (hoje em America/Sao_Paulo), ação
+#     não iniciada ou em andamento e nenhuma execução registrada até o prazo
+#     (executado_em <= prazo tira a ação dos atrasos, #760). Nunca é gravada;
 #   * toda mudança gera auditoria e atualiza planos_gestao.updated_at.
 #
 # Atualização é PARCIAL: só os campos presentes no hash mudam (um campo
@@ -33,6 +34,13 @@ our @SENTIDOS       = qw(aumentar reduzir manter);
 our @SITUACOES_ACAO = qw(nao_iniciada em_andamento concluida cancelada);
 our @FONTES_RECURSO = qw(pdde fundeb proprio parceria outro);
 our @NATUREZAS = qw(custeio capital);   # #717
+
+# Condição SQL de "atrasada" (alias a = planos_acoes; $hoje é expressão SQL).
+# Ação paga/executada até o prazo não está atrasada: falta só concluí-la (#760).
+sub sql_atrasada ($hoje) {
+  "(a.situacao IN ('nao_iniciada', 'em_andamento') AND a.prazo < $hoje"
+  . " AND NOT COALESCE(a.executado_em <= a.prazo, false))";
+}
 our @TIPOS_EVIDENCIA = qw(ata documento nota);
 
 use constant HOJE_SQL => q{(NOW() AT TIME ZONE 'America/Sao_Paulo')::date};
@@ -70,8 +78,7 @@ sub planos_listar ($self, $cod_inep, $opt = {}) {
                 WHERE o.plano_id = p.id AND a.situacao = 'concluida') AS n_acoes_concluidas,
               (SELECT count(*) FROM clean.planos_acoes a
                  JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
-                WHERE o.plano_id = p.id AND a.situacao IN ('nao_iniciada', 'em_andamento')
-                  AND a.prazo < $hoje) AS n_acoes_atrasadas
+                WHERE o.plano_id = p.id AND @{[ sql_atrasada($hoje) ]}) AS n_acoes_atrasadas
        FROM   clean.planos_gestao p
        WHERE  p.cod_inep = ? AND (p.arquivado_em IS NULL OR ?)
        ORDER  BY CASE p.situacao WHEN 'vigente' THEN 0 WHEN 'rascunho' THEN 1 ELSE 2 END,
@@ -102,7 +109,7 @@ sub plano_detalhe ($self, $cod_inep, $id, $opt = {}) {
               a.situacao, a.concluida_em, a.custo_previsto, a.fonte_recurso,
               a.custo_executado, a.executado_em,
               a.documento_fiscal, a.fornecedor_cnpj, a.fornecedor_nome, a.natureza,
-              (a.situacao IN ('nao_iniciada', 'em_andamento') AND a.prazo < $hoje) AS atrasada
+              @{[ sql_atrasada($hoje) ]} AS atrasada
        FROM   clean.planos_acoes a JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
        WHERE  o.plano_id = ? ORDER BY a.prazo NULLS LAST, a.id}, $id + 0);
 
@@ -588,12 +595,16 @@ sub meta_excluir ($self, $cod_inep, $gestor_id, $plano_id, $mid) {
 # ações
 # ---------------------------------------------------------------------------
 
+sub _tem_execucao ($p) { defined $p->{executado_em} || defined $p->{custo_executado} }
+
 sub acao_criar ($self, $cod_inep, $gestor_id, $plano_id, $p) {
   $self->_plano_editavel($cod_inep, $plano_id);
   $self->_objetivo_ou_404($plano_id, $p->{objetivo_id}, 400);
   $self->_meta_do_objetivo($p->{meta_id}, $p->{objetivo_id});
   $self->_periodo_ok($p->{inicio}, $p->{prazo});
   my $situacao = $p->{situacao} // 'nao_iniciada';
+  # Execução registrada numa ação não iniciada: ela já começou (#760).
+  $situacao = 'em_andamento' if $situacao eq 'nao_iniciada' && _tem_execucao($p);
   my $row;
   $self->_pl_txn(sub {
     $row = $self->_pl_row(
@@ -624,6 +635,10 @@ sub acao_atualizar ($self, $cod_inep, $gestor_id, $plano_id, $aid, $p) {
     if exists $p->{objetivo_id} && !exists $p->{meta_id} && $novo{objetivo_id} != $atual->{objetivo_id};
   $self->_meta_do_objetivo($novo{meta_id}, $novo{objetivo_id});
   $self->_periodo_ok($novo{inicio}, $novo{prazo});
+  # Registrou a execução (valor ou data) numa ação não iniciada, sem dizer a
+  # situação: ela passa a "em andamento" (#760).
+  $novo{situacao} = 'em_andamento'
+    if !exists $p->{situacao} && $novo{situacao} eq 'nao_iniciada' && _tem_execucao($p);
   $self->_pl_txn(sub {
     $self->_pl_rows(
       'UPDATE clean.planos_acoes
@@ -961,6 +976,8 @@ sub planos_alertas_resumos ($self, %o) {
        WHERE p.situacao = 'vigente' AND p.arquivado_em IS NULL AND p.alertas_ativos
          AND a.situacao IN ('nao_iniciada', 'em_andamento')
          AND a.prazo IS NOT NULL AND a.prazo <= h.d + ?::integer
+         -- executada até o prazo: falta só concluir, não é alerta de prazo (#760)
+         AND NOT COALESCE(a.executado_em <= a.prazo, false)
          AND g.email IS NOT NULL
        ORDER BY g.id, p.id, a.prazo, a.id},
     $hoje, $janela + 0);
@@ -1077,7 +1094,7 @@ sub _acao_por_id ($self, $plano_id, $aid) {
               a.situacao, a.concluida_em, a.custo_previsto, a.fonte_recurso,
               a.custo_executado, a.executado_em,
               a.documento_fiscal, a.fornecedor_cnpj, a.fornecedor_nome, a.natureza,
-              (a.situacao IN ('nao_iniciada', 'em_andamento') AND a.prazo < $hoje) AS atrasada
+              @{[ sql_atrasada($hoje) ]} AS atrasada
        FROM   clean.planos_acoes a JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
        WHERE  a.id = ? AND o.plano_id = ?}, $aid + 0, $plano_id + 0);
   my $out = $self->_acao_out($a);

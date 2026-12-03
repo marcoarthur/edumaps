@@ -51,10 +51,10 @@ sub rede_painel ($self, $escolas) {
       my $acoes = $self->_pl_rows(
         qq{SELECT o.plano_id,
                   count(*) AS n_acoes,
+                  count(*) FILTER (WHERE @{[ EduMaps::Roles::Business::Gestor::Planos::sql_atrasada($hoje) ]}) AS n_atrasadas,
                   count(*) FILTER (WHERE a.situacao IN ('nao_iniciada', 'em_andamento')
-                                     AND a.prazo < $hoje) AS n_atrasadas,
-                  count(*) FILTER (WHERE a.situacao IN ('nao_iniciada', 'em_andamento')
-                                     AND a.prazo BETWEEN $hoje AND $hoje + 7) AS n_vencem_7d,
+                                     AND a.prazo BETWEEN $hoje AND $hoje + 7
+                                     AND NOT COALESCE(a.executado_em <= a.prazo, false)) AS n_vencem_7d,
                   count(*) FILTER (WHERE a.situacao = 'concluida') AS n_concluidas
              FROM clean.planos_acoes a JOIN clean.planos_objetivos o ON o.id = a.objetivo_id
             WHERE o.plano_id = ANY(?::bigint[])

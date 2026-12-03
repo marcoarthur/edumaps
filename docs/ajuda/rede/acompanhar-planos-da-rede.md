@@ -26,7 +26,8 @@ de cada escola, o mesmo que o diretor imprime.
 1. **Onde ir:** menu **Rede** (ou entre pelo menu **Gestor**: a conta de rede
    vai direto para lá).
 2. **O que ver primeiro:** os totais da rede: escolas em atividade, com plano
-   vigente, **sem plano vigente** e **ações atrasadas**.
+   vigente, **sem plano vigente** e **ações atrasadas**. Ação com execução
+   registrada até o prazo não entra nos atrasos: falta só a escola concluí-la.
 3. **Achar quem precisa de apoio:** em **Mostrar**, escolha **Sem plano
    vigente**, **Com ações atrasadas** ou **Plano sem metas medidas**. Em
    **Ordenar por**, **Menor andamento** põe primeiro as escolas sem plano e as

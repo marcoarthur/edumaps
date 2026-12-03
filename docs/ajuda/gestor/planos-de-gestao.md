@@ -47,7 +47,13 @@ destaca o que está atrasado e manda um resumo dos prazos por e-mail.
    aparece nos alertas de prazo.
 4. **Acompanhe:** mude a situação de cada ação (não iniciada, em andamento,
    concluída, cancelada). As **atrasadas** e as que **vencem em 7 dias**
-   aparecem no topo.
+   aparecem no topo. Uma ação só conta como atrasada se o prazo passou **e**
+   não houve execução registrada até ele: quem pagou dentro do prazo e só
+   esqueceu de concluir não aparece como atraso.
+   - **Registrou a execução** (valor e data) numa ação não iniciada? Ela passa
+     sozinha para **em andamento**.
+   - Ação aberta com execução registrada mostra **"Executada em DD/MM.
+     Concluir a ação?"**; o botão **Concluir** fecha a ação.
 5. **Como saber que deu certo:** a barra de andamento de cada objetivo e do
    plano anda conforme as metas são medidas.
 

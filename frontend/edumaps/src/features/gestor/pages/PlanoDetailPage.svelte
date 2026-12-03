@@ -914,6 +914,15 @@
                       {#if a.custo_executado !== null && a.custo_executado !== undefined}{" · executado R$ "}{fmtNum(a.custo_executado)}{#if a.executado_em}{" em "}{fmtData(a.executado_em)}{/if}{/if}
                       {#if a.meta_id}{" · meta: "}{metaDescricao(o.id, a.meta_id)}{/if}
                     </p>
+                    {#if editavel && aberta(a) && a.executado_em}
+                      <!-- #760: execução registrada, mas a ação segue aberta -->
+                      <p class="mt-1 text-xs text-emerald-800" data-testid="executada-concluir">
+                        Executada em {fmtData(a.executado_em)}. Concluir a ação?
+                        <button type="button" disabled={envio.ocupado} onclick={() => mudarSituacaoAcao(a, "concluida")}
+                          aria-label={`Concluir ação ${a.descricao}`}
+                          class="ml-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 font-medium hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed">Concluir</button>
+                      </p>
+                    {/if}
                   </div>
                   {#if editavel}
                     <select value={a.situacao} disabled={envio.ocupado} onchange={(e) => mudarSituacaoAcao(a, e.target.value)} aria-label={`Situação de ${a.descricao}`} class="h-8 px-2 rounded-md border border-gray-300 text-xs bg-white">

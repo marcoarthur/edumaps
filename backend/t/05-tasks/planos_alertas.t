@@ -89,6 +89,12 @@ for my $a (
     objetivo_id => $obj, descricao => $desc, prazo => $prazo, situacao => $sit, responsavel => $resp })->{id};
 }
 
+# #760: paga até o prazo não é alerta (nem atrasada, nem vencendo).
+$model->acao_criar($INEP, $gid, $vig, { objetivo_id => $ovig, descricao => 'Paga no prazo',
+  prazo => '2026-03-09', executado_em => '2026-03-05', custo_executado => 50 });
+$model->acao_criar($INEP, $gid, $vig, { objetivo_id => $ovig, descricao => 'Paga, vence logo',
+  prazo => '2026-03-12', executado_em => '2026-03-05' });
+
 subtest 'resumo: só o que vence ou atrasou, nos planos certos' => sub {
   my $r = $model->planos_alertas_resumos(hoje => '2026-03-10');
   my ($g) = grep { $_->{gestor_id} == $gid } @$r;
