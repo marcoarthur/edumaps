@@ -69,6 +69,19 @@
         Registre a execução nas ações com a fonte PDDE.
       </div>
     {/if}
+    <!-- #743 (DM-01): falta de registro não é dinheiro parado -->
+    {#if !dados.saldo_parado && dados.acompanha_pdde === false && (dados.fontes ?? []).some((f) => f.fonte === "pdde" && f.recebido)}
+      <div class="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900" role="note" data-testid="convite-registrar">
+        O plano de gestão não tem nenhuma ação com a fonte PDDE, então o EduMaps não acompanha o saldo do PDDE da escola.
+        Para acompanhar, registre as ações pagas com o PDDE no plano (custo e execução).
+      </div>
+    {/if}
+    {#if (dados.anos_fnde_em_dia ?? []).includes(Number(dados.ano))}
+      <p class="text-sm text-gray-700" data-testid="fnde-em-dia">
+        O FNDE registra a prestação de contas de {dados.ano} em dia (adimplente). O que falta no plano é registro do EduMaps,
+        não pendência no FNDE: os repasses desse ano não entram no saldo parado.
+      </p>
+    {/if}
 
     {#if !dados.fontes.length}
       <p class="text-sm text-gray-600">Nenhum repasse nem ação com custo em {dados.ano ?? "nenhum ano"}.</p>

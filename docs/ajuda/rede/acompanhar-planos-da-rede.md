@@ -121,8 +121,9 @@ rede** abre a página com tudo:
   Os **alertas** são:
   - a parcela depois do calendário usual;
   - o saldo parado (repasse há mais de 120 dias sem execução registrada; o
-    prazo fica no Painel de Configuração). Só vale para as escolas que têm
-    plano de gestão no EduMaps. As outras aparecem com "execução não
+    prazo fica no Painel de Configuração). Só vale para as escolas que
+    acompanham o PDDE no plano de gestão (com alguma ação com a fonte PDDE), e
+    não conta os exercícios que o FNDE registra como adimplentes. As outras aparecem com "execução não
     acompanhada", porque nelas a falta de registro não quer dizer dinheiro
     parado;
   - a escola inadimplente ou com o pagamento suspenso;

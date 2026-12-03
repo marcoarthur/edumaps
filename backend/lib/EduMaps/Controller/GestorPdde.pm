@@ -81,6 +81,8 @@ sub execucao($self) {
   my $out = EduMaps::Model::PddeEscola->recebido_planejado($dbh, $inep, $ano);
   $out->{saldo_parado}      = EduMaps::Model::PddeEscola->saldo_parado($dbh, [$inep], $dias)->{$inep};
   $out->{saldo_parado_dias} = 0 + $dias;
+  my $ctx = EduMaps::Model::PddeEscola->contexto_saldo($dbh, $inep);   # #743
+  $out->{$_} = $ctx->{$_} for keys %$ctx;
   $self->render(json => $out);
 }
 

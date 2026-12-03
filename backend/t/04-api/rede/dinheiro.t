@@ -120,10 +120,16 @@ subtest 'o saldo parado só alerta quem acompanha a execução' => sub {
   my ($b) = grep { $_->{cod_inep} == $E{B} } @{ $sem->{escolas} };
   is($b->{alertas}, [], 'sem plano: o saldo "parado" não vira alerta');
   is($b->{saldo_parado_dias}, undef, 'nem dias');
-  $dbh->do(q{INSERT INTO clean.planos_gestao (cod_inep, tipo, titulo, situacao) VALUES (?, 'acao', 'Plano B', 'vigente')}, {}, $E{B});
+  my ($pid) = $dbh->selectrow_array(q{INSERT INTO clean.planos_gestao (cod_inep, tipo, titulo, situacao) VALUES (?, 'acao', 'Plano B', 'vigente') RETURNING id}, {}, $E{B});
+  my $so_plano = $t->get_ok('/api/rede/dinheiro', $H)->tx->res->json;
+  ($b) = grep { $_->{cod_inep} == $E{B} } @{ $so_plano->{escolas} };
+  is($b->{alertas}, [], '#743: plano sem nenhuma ação PDDE: não acompanha o PDDE, sem alerta');
+  my ($oid) = $dbh->selectrow_array(q{INSERT INTO clean.planos_objetivos (plano_id, titulo, ordem) VALUES (?, 'Obj', 1) RETURNING id}, {}, $pid);
+  $dbh->do(q{INSERT INTO clean.planos_acoes (objetivo_id, descricao, situacao, prazo, custo_previsto, fonte_recurso)
+             VALUES (?, 'Compra PDDE', 'nao_iniciada', '2024-06-30', 100, 'pdde')}, {}, $oid);
   my $com = $t->get_ok('/api/rede/dinheiro', $H)->tx->res->json;
   ($b) = grep { $_->{cod_inep} == $E{B} } @{ $com->{escolas} };
-  is($b->{alertas}, ['saldo_parado'], 'com plano e sem execução registrada: alerta');
+  is($b->{alertas}, ['saldo_parado'], 'com ação PDDE e sem execução registrada: alerta');
   ok($b->{saldo_parado_dias} > 120, 'com os dias');
   $dbh->do(q{DELETE FROM clean.planos_gestao WHERE cod_inep = ?}, {}, $E{B});
   $dbh->do(q{DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ? AND ano_mes = '202401'}, {}, $E{B});
