@@ -37,7 +37,9 @@ a prestação de contas no sistema oficial.
      informou. Sem prazo informado, a tela diz isso e não há alerta.
    - **Situação no FNDE:** a situação do exercício por programa (adimplente ou
      inadimplente, e se o pagamento está suspenso) e a pendência que o FNDE
-     mostra hoje, com a data da carga.
+     mostra hoje, com a data da carga e o exercício consultado. A tela diz de
+     quem é a pendência: **da escola (UEx)**, que a associação precisa
+     resolver, ou **da rede (EEx/EM)**, que é da prefeitura ou secretaria.
    - **O que falta:** cada item com ✅ ou ⬜.
 3. **O que fazer para completar o checklist:**
    - registre o valor e a data da execução nas ações com a fonte **PDDE** do

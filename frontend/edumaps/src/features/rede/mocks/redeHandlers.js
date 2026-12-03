@@ -74,7 +74,7 @@ export const redeHandlers = [
     const u = new URL(request.url);
     const escolas = [
       { cod_inep: 11000023, nome: "EMEF Rede Um", dependencia: "Municipal", co_municipio: 1100015, ligacao_rotulo: "FNDE", recebido: 300, por_aluno: 3,
-        primeira_parcela: 11, saldo_estimado: 300, saldo_parado_dias: null, situacao_fnde: "PDDE: Inadimplente", pendencia_atual: true,
+        primeira_parcela: 11, saldo_estimado: 300, saldo_parado_dias: null, situacao_fnde: "PDDE: Inadimplente", pendencia_atual: true, pendencia_uex: true, pendencia_eex: false, pendencia_exercicio: 2025,
         essenciais_abertas: 1, acompanha_execucao: true, alertas: ["depois_do_calendario", "inadimplente", "pendencia"] },
       { cod_inep: 11000031, nome: "EMEF Rede Dois", dependencia: "Municipal", co_municipio: 1100015, ligacao_rotulo: "pelo nome", recebido: 500, por_aluno: 10,
         primeira_parcela: 4, saldo_estimado: null, saldo_parado_dias: null, situacao_fnde: null, pendencia_atual: false, essenciais_abertas: 0, acompanha_execucao: false, alertas: [] },
@@ -158,8 +158,14 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     // #758: sem ?ano=, o último exercício com dado (2025), não o ano corrente
     const ano = Number(new URL(request.url).searchParams.get("ano")) || 2025;
-    return HttpResponse.json({ ano, anos: [2025, 2024], n_escolas: 3, inadimplentes: 1, suspensas: 1, com_pendencia: 1, sem_dado: 1,
-      escolas: [{ cod_inep: 11000023, nome: "EMEF Rede Um", situacoes: "PDDE: Inadimplente", inadimplente: true, suspensao: true, pendencia_atual: true }] });
+    return HttpResponse.json({ ano, anos: [2025, 2024], n_escolas: 3, inadimplentes: 1, suspensas: 1, com_pendencia: 2, sem_dado: 1,
+      com_pendencia_uex: 1, com_pendencia_eex: 1, exercicios_pendencia_eex: [2025],
+      escolas: [
+        { cod_inep: 11000023, nome: "EMEF Rede Um", situacoes: "PDDE: Inadimplente", inadimplente: true, suspensao: true, pendencia_atual: true,
+          pendencia_uex: true, pendencia_eex: false, pendencia_exercicio: 2025 },
+        { cod_inep: 11000031, nome: "EMEF Rede Dois", situacoes: "PDDE: Adimplente", inadimplente: false, suspensao: false, pendencia_atual: true,
+          pendencia_uex: false, pendencia_eex: true, pendencia_exercicio: 2025 },
+      ] });
   }),
   // #716: o saldo do PDDE parado nas escolas da rede
   http.get("/api/rede/pdde/saldo-parado", ({ request }) => {

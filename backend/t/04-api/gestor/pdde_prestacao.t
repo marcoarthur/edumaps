@@ -107,6 +107,21 @@ subtest 'a ata do conselho ligada a uma ação PDDE' => sub {
   like($ata->{detalhe}, qr/Conselho escolar: prestação de contas do PDDE \(2024-12-05\)/, 'com o título e a data');
 };
 
+subtest '#762: de quem é a pendência (o texto do PDDE Info)' => sub {
+  my $P = 'EduMaps::Model::PddePrestacao';
+  my $f = sub { my $p = $P->pendencia_partes($_[0]); [ @{$p}{qw(uex eex alguma)} ] };
+  is($f->('UEx: Há pendência de prestação de contas. | EEx/EM: Não foi identificada pendência de prestação de contas no exercício consultado.'),
+     [ 1, 0, 1 ], 'só a UEx');
+  is($f->('UEx: Não foi identificada pendência de prestação de contas no exercício consultado. | EEx/EM: Há pendência de prestação de contas.'),
+     [ 0, 1, 1 ], 'só a EEx');
+  is($f->('UEx: Há pendência de prestação de contas. | EEx/EM: Há pendência de prestação de contas.'), [ 1, 1, 1 ], 'as duas');
+  is($f->('UEx: Informação de prestação de contas indisponível. | EEx/EM: Não foi identificada pendência de prestação de contas no exercício consultado.'),
+     [ undef, 0, 0 ], 'indisponível não é pendência nem "em dia"');
+  is($f->("UEx: Há pendência de prestação de contas.\nEEx/EM: Não foi identificada pendência."), [ 1, 0, 1 ], 'separado por linha');
+  is($f->('Há pendência de prestação de contas.'), [ undef, undef, 1 ], 'sem o dono: só "alguma"');
+  is($f->(undef), [ undef, undef, 0 ], 'sem texto');
+};
+
 subtest 'a adimplência: a situação do exercício e a pendência atual' => sub {
   my $ad = EduMaps::Model::PddePrestacao->adimplencia($dbh, $A, $ANO);
   is(${ $ad->{fonte} }, 1, 'há fonte');
@@ -115,6 +130,8 @@ subtest 'a adimplência: a situação do exercício e a pendência atual' => sub
   is(${ $ad->{tem_pendencia} }, 1, 'e com pendência atual');
   is($ad->{pendencia_atual}, ['UEx: Há pendência de prestação de contas.', 'EEx/EM: Não foi identificada pendência.'], 'as linhas do texto');
   is($ad->{situacao}[0]{programa_rotulo}, 'PDDE Básico', 'o programa com rótulo');
+  is([ map { defined $_ ? $$_ : undef } @{$ad}{qw(pendencia_uex pendencia_eex)} ], [ 1, 0 ], '#762: a pendência é da UEx, não da EEx');
+  is($ad->{pendencia_exercicio}, $ANO, '#762: o exercício consultado');
   my $b = EduMaps::Model::PddePrestacao->adimplencia($dbh, $B, $ANO);
   is(${ $b->{fonte} }, 0, 'escola sem dado do FNDE: a tela diz que não há');
 };
@@ -142,7 +159,10 @@ $t->put_ok('/api/rede/pdde/prazos', $auth, json => { tp_dependencia => 3, co_mun
 
 $t->get_ok("/api/rede/pdde/adimplencia?ano=$ANO", $H)->status_is(200)
   ->json_is('/n_escolas' => 2)->json_is('/inadimplentes' => 1)->json_is('/com_pendencia' => 1)->json_is('/sem_dado' => 1)
-  ->json_is('/escolas/0/cod_inep' => $A);
+  ->json_is('/escolas/0/cod_inep' => $A)
+  ->json_is('/com_pendencia_uex' => 1)->json_is('/com_pendencia_eex' => 0, '#762: a pendência é da escola, não da rede')
+  ->json_is('/escolas/0/pendencia_uex' => Mojo::JSON::true)->json_is('/escolas/0/pendencia_eex' => Mojo::JSON::false)
+  ->json_is('/escolas/0/pendencia_exercicio' => $ANO)->json_is('/exercicios_pendencia_eex' => []);
 # #758 (DE-01): sem ?ano=, o último exercício com dado do FNDE nas escolas da rede
 $t->get_ok('/api/rede/pdde/adimplencia', $H)->status_is(200)
   ->json_is('/ano' => $ANO, 'o padrão é o exercício com dado, não o ano corrente')->json_is('/anos' => [$ANO]);

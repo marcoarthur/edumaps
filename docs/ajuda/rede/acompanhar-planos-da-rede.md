@@ -146,7 +146,15 @@ rede** abre a página com tudo:
   até**, por rede e ano, e clique em **Salvar prazos**. Os prazos aparecem para
   as escolas e entram no resumo diário dos gestores. Abaixo, a situação das
   escolas no FNDE, que abre no último exercício com dado do FNDE e tem o seu
-  próprio seletor (os prazos abrem no exercício em curso).
+  próprio seletor (os prazos abrem no exercício em curso). Cada pendência diz
+  de quem é e de que exercício:
+  - **da escola (UEx):** a associação da escola precisa prestar contas;
+  - **da rede (EEx/EM):** a pendência é da própria prefeitura ou secretaria.
+    Quando há alguma, um **alerta em destaque** no topo da seção diz quantas
+    escolas e de que exercício.
+
+  Em **Mostrar**, escolha só as pendências da escola ou só as da rede. O CSV do
+  dinheiro da rede traz as duas colunas e o exercício.
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
   custo informado, o PDDE por aluno e o saldo estimado (só de quem acompanha o
   PDDE no plano; das outras, "não acompanhado"). A tabela ordena por

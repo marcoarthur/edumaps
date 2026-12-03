@@ -55,7 +55,8 @@ assistida e a visão completa da rede chegam nas próximas entregas.
   - **calendário:** os prazos que a rede informa, porque o FNDE delegou à
     EEx o prazo da UEx;
   - **situação no FNDE:** a situação do exercício e a pendência atual, com a
-    data da carga;
+    data da carga, o exercício consultado e de quem é a pendência: da escola
+    (UEx) ou da rede (EEx/EM);
   - **checklist:** a execução registrada, os comprovantes, os dados do
     pagamento (documento fiscal e CNPJ do fornecedor, nunca CPF), a ata do
     conselho e o saldo estimado;

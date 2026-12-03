@@ -6,6 +6,7 @@
   // escolas com os indicadores e alertas (filtros e CSV), os prazos e a
   // situação do PDDE, a manutenção e as UEx não ligadas. #720: a execução
   // orçamentária da educação por subfunção (SICONFI).
+  import { textoPendencia } from "@/shared/utils/pendenciaFnde.js";   // #762
   import { onMount } from "svelte";
   import { getRedeDinheiro, baixarRedeDinheiroCsv } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
@@ -218,7 +219,7 @@
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(e.por_aluno)}</td>
                   <td class="px-3 py-2 text-right">{e.primeira_parcela ? MESES[e.primeira_parcela - 1] : "—"}</td>
                   <td class="px-3 py-2 text-right tabular-nums">{#if e.acompanha_execucao}{fmtMoeda(e.saldo_estimado)}{e.saldo_parado_dias ? ` · parado há ${e.saldo_parado_dias} d` : ""}{:else}<span class="text-gray-500" title="A escola não registra a execução do PDDE no plano: sem o que foi gasto, não há saldo a estimar.">não acompanhado</span>{/if}</td>
-                  <td class="px-3 py-2">{e.situacao_fnde ?? "—"}{e.pendencia_atual ? " · pendência" : ""}</td>
+                  <td class="px-3 py-2">{e.situacao_fnde ?? "—"}{e.pendencia_atual ? ` · ${textoPendencia(e)}` : ""}</td>
                   <td class="px-3 py-2 text-right">{e.essenciais_abertas}</td>
                   <td class="px-3 py-2 text-xs">{e.alertas.length ? e.alertas.map((a) => ALERTA[a] ?? a).join(", ") : "—"}</td>
                 </tr>

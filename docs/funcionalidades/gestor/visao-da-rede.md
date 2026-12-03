@@ -67,7 +67,9 @@ só lê: não altera nada do que a escola cadastra.
     contra o mínimo legal, com o alerta de abaixo do mínimo no exercício
     fechado;
   - as escolas com os indicadores do PDDE e os alertas (parcela depois do
-    calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx),
+    calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx;
+    a pendência no FNDE diz se é da escola, a UEx, ou da rede, a EEx/EM, e de
+    que exercício, com alerta em destaque para a da rede, #762),
     com filtros e CSV. O saldo estimado só conta as escolas que acompanham o
     PDDE no plano; as demais ficam "não acompanhado", nunca com o recebido
     inteiro como saldo (#761);

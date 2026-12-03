@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { getRedePddePrazos, putRedePddePrazos, getRedePddeAdimplencia } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
+  import { textoPendencia } from "@/shared/utils/pendenciaFnde.js";
 
   const anoAtual = new Date().getFullYear();
   let ano = $state(anoAtual);          // os prazos: o exercício em curso
@@ -16,6 +17,11 @@
   let erro = $state(null);
   let ok = $state(null);
   let salvando = $state(false);
+  // #762: "todas" | "uex" (a pendência é da escola) | "eex" (é da rede)
+  let mostrar = $state("todas");
+  let escolasFnde = $derived(
+    (adim?.escolas ?? []).filter((e) => mostrar === "todas" || (mostrar === "uex" ? e.pendencia_uex : e.pendencia_eex)),
+  );
 
   async function carregar() {
     erro = null;
@@ -91,11 +97,25 @@
             </select></label>
         {/if}
       </div>
+      {#if adim.com_pendencia_eex}
+        <!-- #762: a pendência da EEx é da própria rede, não da escola -->
+        <div role="alert" class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="alerta-eex">
+          <strong>{adim.com_pendencia_eex} escola(s) com pendência da EEx/EM</strong> (a prefeitura ou secretaria){#if (adim.exercicios_pendencia_eex ?? []).length}{" "}no exercício {adim.exercicios_pendencia_eex.join(", ")}{/if}.
+          A prestação de contas é da rede, não da escola.
+        </div>
+      {/if}
       <p class="text-sm text-gray-700">
-        {adim.inadimplentes} inadimplente(s), {adim.suspensas} com pagamento suspenso e {adim.com_pendencia} com pendência atual,
+        {adim.inadimplentes} inadimplente(s), {adim.suspensas} com pagamento suspenso e {adim.com_pendencia} com pendência atual
+        ({adim.com_pendencia_uex ?? 0} da escola, a UEx; {adim.com_pendencia_eex ?? 0} da rede, a EEx/EM),
         de {adim.n_escolas} escolas da rede ({adim.sem_dado} sem dado do FNDE).
       </p>
       {#if adim.escolas.length}
+        <label class="text-xs text-gray-600"><span class="mr-1">Mostrar</span>
+          <select class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={mostrar} aria-label="Mostrar escolas">
+            <option value="todas">todas com algum problema</option>
+            <option value="uex">só com pendência da escola (UEx)</option>
+            <option value="eex">só com pendência da rede (EEx/EM)</option>
+          </select></label>
         <div class="overflow-x-auto rounded-card border border-gray-200 bg-white">
           <table class="w-full text-sm" aria-label="Escolas com pendência no PDDE">
             <thead class="bg-gray-50 text-xs text-gray-600">
@@ -103,11 +123,11 @@
                 <th class="px-3 py-2 text-left" scope="col">Pendência atual</th></tr>
             </thead>
             <tbody>
-              {#each adim.escolas as e (e.cod_inep)}
+              {#each escolasFnde as e (e.cod_inep)}
                 <tr class="border-t border-gray-100">
                   <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900">{e.nome}</th>
                   <td class="px-3 py-2">{e.situacoes ?? "—"}{e.suspensao ? " · pagamento suspenso" : ""}</td>
-                  <td class="px-3 py-2">{e.pendencia_atual ? "há pendência" : "—"}</td>
+                  <td class="px-3 py-2">{textoPendencia(e)}</td>
                 </tr>
               {/each}
             </tbody>
