@@ -274,14 +274,38 @@ sub recebido_planejado ($class, $dbh, $inep, $ano = undef) {
 # da última execução PDDE registrada no plano; se o mais antigo deles tem mais
 # de $dias (contados do fim do mês do repasse), a escola tem saldo parado.
 # Devolve { inep => { valor, desde (AAAAMM), dias } } só das escolas paradas.
+#
+# #743 (DM-01): duas regras para não chamar de "parado" o que é só falta de
+# registro no EduMaps:
+#   * só conta a escola que ACOMPANHA o PDDE no plano (alguma ação com a fonte
+#     PDDE num plano não arquivado); as outras não têm como registrar;
+#   * os repasses dos exercícios em que o FNDE marca a UEx como ADIMPLENTE (e
+#     sem suspensão) em todos os programas não entram: a prestação daquele
+#     ano está em dia no sistema oficial.
 sub saldo_parado ($class, $dbh, $ineps, $dias = $SALDO_PARADO_DIAS, $hoje = undef) {
   return {} unless @$ineps;
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $hoje, [ map { 0 + $_ } @$ineps ], [ map { 0 + $_ } @$ineps ], $dias + 0);
+  my @i = map { 0 + $_ } @$ineps;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $hoje, \@i, \@i, \@i, \@i, $dias + 0);
     WITH hoje AS (SELECT COALESCE(?::date, (now() AT TIME ZONE 'America/Sao_Paulo')::date) AS d),
+    acomp AS (
+      SELECT DISTINCT p.cod_inep
+        FROM clean.planos_gestao p
+        JOIN clean.planos_objetivos o ON o.plano_id = p.id
+        JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+       WHERE p.cod_inep = ANY(?) AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada' AND a.fonte_recurso = 'pdde'
+    ),
+    em_dia AS (
+      SELECT codigo_inep, ano FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ANY(?)
+       GROUP BY 1, 2
+      HAVING bool_and(situacao_uex ILIKE 'adimplente%' AND NOT coalesce(suspensao_uex, false))
+    ),
     rep AS (
-      SELECT codigo_inep, ano_mes, sum(valor) AS v
-        FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?)
-       GROUP BY 1, 2 HAVING sum(valor) > 0
+      SELECT m.codigo_inep, m.ano_mes, sum(m.valor) AS v
+        FROM analytics.pdde_escola_mes m
+        JOIN acomp ac ON ac.cod_inep = m.codigo_inep
+       WHERE m.codigo_inep = ANY(?)
+         AND NOT EXISTS (SELECT 1 FROM em_dia e WHERE e.codigo_inep = m.codigo_inep AND e.ano = left(m.ano_mes, 4)::int)
+       GROUP BY 1, 2 HAVING sum(m.valor) > 0
     ),
     ult AS (
       SELECT p.cod_inep, max(a.executado_em) AS ult
@@ -305,6 +329,25 @@ sub saldo_parado ($class, $dbh, $ineps, $dias = $SALDO_PARADO_DIAS, $hoje = unde
     HAVING ((SELECT d FROM hoje) - min(fim_mes)) > ?
     SQL
   return { map { $_->{codigo_inep} => { valor => 0 + sprintf('%.2f', $_->{valor}), desde => $_->{desde}, dias => $_->{dias} } } @$rows };
+}
+
+# #743: o contexto do saldo da escola para a tela: se ela acompanha o PDDE
+# no plano e os exercícios em que o FNDE a marca em dia (adimplente, sem
+# suspensão, em todos os programas).
+sub contexto_saldo ($class, $dbh, $inep) {
+  my ($acomp) = $dbh->selectrow_array(<<~'SQL', undef, 0 + $inep);
+    SELECT EXISTS (
+      SELECT 1 FROM clean.planos_gestao p
+        JOIN clean.planos_objetivos o ON o.plano_id = p.id
+        JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+       WHERE p.cod_inep = ? AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada' AND a.fonte_recurso = 'pdde')
+    SQL
+  my $em_dia = $dbh->selectcol_arrayref(<<~'SQL', undef, 0 + $inep);
+    SELECT ano FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ?
+     GROUP BY 1 HAVING bool_and(situacao_uex ILIKE 'adimplente%' AND NOT coalesce(suspensao_uex, false))
+     ORDER BY 1
+    SQL
+  return { acompanha_pdde => ($acomp ? \1 : \0), anos_fnde_em_dia => [ map { 0 + $_ } @$em_dia ] };
 }
 
 # Anexa o saldo parado aos resumos diários dos alertas (#373): só para os

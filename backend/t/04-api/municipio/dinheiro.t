@@ -88,6 +88,8 @@ subtest 'o município e os repasses' => sub {
   is([ map { "$_->{ano}:$_->{programa}=$_->{valor}" } @{ $r->{repasses}{linhas} } ], [ '2095:FUNDEB=1100', '2095:PNAE=400' ],
     'por programa e ano, com o snapshot mais recente');
   is($r->{repasses}{fonte}{data_carga}, '2095-12-15', 'a data da carga');
+  is([ map { $_->{rotulo} } @{ $r->{repasses}{linhas} } ], ['Complementação da União ao Fundeb', 'Alimentação escolar (PNAE)'], '#744: os rótulos');
+  like($r->{repasses}{nota_pdde}, qr/municipais e estaduais/, '#748: a nota do PDDE');
   like($r->{repasses}{fonte}{nome}, qr/CGU/, 'a fonte');
 };
 
@@ -146,7 +148,7 @@ subtest 'o CSV' => sub {
     ->header_like('Content-Disposition' => qr/dinheiro-da-educacao-9972093\.csv/);
   (my $csv = decode('UTF-8', $t->tx->res->body)) =~ tr/"//d;
   like($csv, qr/^\x{FEFF}Seção;Ano;Item;Indicador;Valor;Fonte;Data da carga/, 'cabeçalho');
-  like($csv, qr/Repasses federais;2095;FUNDEB;valor transferido \(R\$\);1100,00;CGU/, 'o repasse');
+  like($csv, qr/Repasses federais;2095;Complementação da União ao Fundeb \(ação 00SB\);valor transferido \(R\$\);1100,00;CGU/, 'o repasse, com o rótulo');
   like($csv, qr/PDDE;2095;UEx sem escola ligada;valor \(R\$\);50,00/, 'o PDDE sem escola');
   like($csv, qr/Repasse federal por aluno;2095;rede municipal;repasse federal por aluno \(R\$\);15,00/, 'o repasse por aluno');
   like($csv, qr/Amazônia Legal;2024;;município na Amazônia Legal;sim/, 'a Amazônia Legal');

@@ -83,10 +83,12 @@ escola ligada e os alertas da execução orçamentária. **Ver o dinheiro da
 rede** abre a página com tudo:
 
 - **Repasses por programa e ano:** para a rede **municipal**, todos os programas
-  federais de educação do município (FUNDEB, PNAE, PNATE, PDDE…, do Portal da
-  Transparência). **⚠️ sem registro** marca o ano sem repasse de um programa
-  que aparece no ano anterior e no seguinte (suspensão do repasse ou falta na
-  fonte); para a rede **estadual**, só o PDDE das escolas estaduais do
+  federais de educação do município (a complementação da União ao Fundeb, a
+  alimentação escolar, o transporte escolar…, do Portal da Transparência), com
+  o nome do programa e a ação orçamentária na dica. O PDDE é o das escolas
+  **municipais** (o das estaduais fica na rede estadual). **⚠️ sem registro** marca o ano sem
+  repasse de um programa que aparece no ano anterior e no seguinte (suspensão do
+  repasse ou falta na fonte); para a rede **estadual**, só o PDDE das escolas estaduais do
   município. Os outros repasses ao estado não estão carregados, e a página
   avisa isso.
 - **A execução orçamentária da educação:** para o município (na rede
@@ -109,7 +111,10 @@ rede** abre a página com tudo:
   percentual declarado no RREO (Anexo 14) em MDE (mínimo 25%), do Fundeb na
   remuneração (70%) e, para quem recebe a complementação VAAT, na educação
   infantil (50%) e em capital (15%). **⛔ Abaixo do mínimo legal** vale só
-  para o exercício fechado e entra no cartão do painel. "Não declarado" é o
+  para o exercício fechado e entra no cartão do painel. A série dos
+  exercícios mostra a margem sobre o mínimo; **⚠️ na margem** é o exercício
+  fechado a menos de 1 ponto acima do mínimo. Na execução, cada subfunção
+  mostra o peso na dotação da Educação. "Não declarado" é o
   indicador que o ente não informou.
 - **As escolas**, com os indicadores do último ano com repasse:
   - a ligação da UEx (FNDE, nome ou gestor);
@@ -123,8 +128,9 @@ rede** abre a página com tudo:
   Os **alertas** são:
   - a parcela depois do calendário usual;
   - o saldo parado (repasse há mais de 120 dias sem execução registrada; o
-    prazo fica no Painel de Configuração). Só vale para as escolas que têm
-    plano de gestão no EduMaps. As outras aparecem com "execução não
+    prazo fica no Painel de Configuração). Só vale para as escolas que
+    acompanham o PDDE no plano de gestão (com alguma ação com a fonte PDDE), e
+    não conta os exercícios que o FNDE registra como adimplentes. As outras aparecem com "execução não
     acompanhada", porque nelas a falta de registro não quer dizer dinheiro
     parado;
   - a escola inadimplente ou com o pagamento suspenso;

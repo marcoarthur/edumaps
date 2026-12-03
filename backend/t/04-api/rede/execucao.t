@@ -26,7 +26,7 @@ my $REDE = "execucao.rede.$P\@edumaps.test";
 
 my $limpar = sub {
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente IN (?, ?) AND exercicio IN (2093, 2094)', {}, "$MUN", $UF);
-  $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente IN (?, ?) AND exercicio IN (2093, 2094)', {}, "$MUN", $UF)
+  $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente IN (?, ?) AND exercicio IN (2092, 2093, 2094)', {}, "$MUN", $UF)
     if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = 2025', {}, $INEP);
   $dbh->do('DELETE FROM clean.gestores WHERE email = ?', {}, $REDE);
@@ -47,7 +47,7 @@ my $ins = $dbh->prepare(q{INSERT INTO clean.siconfi_execucao_educacao
 $ins->execute("$MUN", 'M', 2093, 6, 0,   'Educação',                     900, 1000, 900, 850, 800);
 $ins->execute("$MUN", 'M', 2093, 6, 366, 'Educação de Jovens e Adultos', 100,  100,   0,   0,   0);   # nula
 $ins->execute("$MUN", 'M', 2093, 6, 365, 'Educação Infantil',            300,  300, 300, 260, 200);   # 66,7%: baixa
-$ins->execute("$MUN", 'M', 2093, 6, 361, 'Ensino Fundamental',           500,  600, 600, 590, 600);
+$ins->execute("$MUN", 'M', 2093, 6, 361, 'Ensino Fundamental',           500,  600, 600, 590, 650);   # #746: pago acima da dotação
 # município, 2094 até o 4º bimestre (sem pago, sem alerta)
 $ins->execute("$MUN", 'M', 2094, 4, 0,   'Educação',                    1100, 1100, 500, 300, undef);
 $ins->execute("$MUN", 'M', 2094, 4, 366, 'Educação de Jovens e Adultos', 100,  100,   0,   0, undef);
@@ -62,6 +62,8 @@ $mi->execute("$MUN", 2093, 6, 'mde', 24.1, 1000, 0.15);
 $mi->execute("$MUN", 2093, 6, 'fundeb_70', 80.73, 900, 70);
 $mi->execute("$MUN", 2093, 6, $_, undef, undef, undef) for qw(vaat_infantil vaat_capital);
 $mi->execute("$MUN", 2094, 4, 'mde', 10, 100, 25);
+$mi->execute("$MUN", 2092, 6, 'mde', 25.4, 100, 25);   # #745: na margem (0,4 ponto)
+$mi->execute("$MUN", 2092, 6, 'fundeb_70', 90, 100, 70);
 
 my $pm = $t->app->model('Pesquisa');
 my $c = $pm->rede_conta_criar(undef, { nome => 'Rede Execução', email => $REDE, cargo => 'Técnica' });
@@ -131,7 +133,7 @@ subtest 'o limite muda o alerta' => sub {
 subtest '#721: os mínimos do mesmo exercício' => sub {
   my $m = $E{"$MUN"}{minimos};
   is($m->{exercicio}, 2093, 'o mesmo exercício da execução');
-  is($m->{metodo}, 'minimos-v1', 'método');
+  is($m->{metodo}, 'minimos-v2', 'método');
   like($m->{aviso}, qr/Não é a verificação legal/, 'o aviso');
   my %i = map { $_->{indicador} => $_ } @{ $m->{indicadores} };
   is($i{mde}{minimo_legal}, 25, 'o mínimo legal, não o declarado (0,15)');
@@ -147,6 +149,33 @@ subtest '#721: os mínimos do mesmo exercício' => sub {
   is($m2->{bimestre}, 4, 'o ano em curso até o 4º bimestre');
   is($m2->{alertas}, [], 'sem alerta no ano em curso (MDE 10%)');
   is($t->get_ok('/api/rede/dinheiro', $H)->tx->res->json->{n_alertas_minimos}, 1, 'o cartão conta');
+};
+
+subtest '#745: a série dos mínimos e a marca na margem' => sub {
+  my $m = $E{"$MUN"}{minimos};
+  my ($mde) = grep { $_->{indicador} eq 'mde' } @{ $m->{serie} };
+  is([ map { "$_->{exercicio}/$_->{bimestre}" } @{ $mde->{anos} } ], [ '2092/6', '2093/6', '2094/4' ], 'os exercícios, do mais antigo');
+  is([ map { $_->{margem} } @{ $mde->{anos} } ], [ 0.4, -0.9, -15 ], 'a margem em pontos sobre 25%');
+  ok(${ $mde->{anos}[0]{na_margem} }, '2092: na margem (a menos de 1 ponto)');
+  ok(${ $mde->{anos}[1]{abaixo} } && !${ $mde->{anos}[1]{na_margem} }, '2093: abaixo, não "na margem"');
+  ok(!${ $mde->{anos}[2]{abaixo} }, '2094 em curso: sem marca');
+  is($m->{margem}, 1, 'o limite da margem');
+  is($m->{na_margem}, [], '2093 (o exercício mostrado) não tem indicador na margem');
+  require EduMaps::Model::MinimosEducacao;
+  my $m2 = EduMaps::Model::MinimosEducacao->por_ente($dbh, "$MUN", 2092);
+  is([ map { $_->{indicador} } @{ $m2->{na_margem} } ], ['mde'], 'no exercício de 2092, o MDE na margem (o Fundeb, 20 pontos acima, não)');
+};
+
+subtest '#746: o peso, o não pago e o pago acima da dotação' => sub {
+  my $x = $E{"$MUN"}{execucao};
+  my %s = map { $_->{subfuncao} => $_ } @{ $x->{subfuncoes} };
+  is($s{365}{peso}, 30, 'a infantil é 30% da dotação da Educação');
+  is($s{365}{nao_pago}, 100, 'R$ 100 não pagos');
+  ok(${ $s{361}{pago_acima_dotacao} }, 'o fundamental pagou acima da dotação (DCA × RREO)');
+  ok(!${ $s{365}{pago_acima_dotacao} }, 'a infantil não');
+  is($x->{total}{peso}, undef, 'o total não tem peso');
+  like($x->{alertas}[0]{texto}, qr/30,0% da dotação da Educação/, 'o alerta diz o peso');
+  is([ map { $_->{nao_pago} } @{ $x->{alertas} } ], [ 100, 100 ], 'ordenados pelo não pago');
 };
 
 subtest 'o CSV' => sub {

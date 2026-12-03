@@ -40,4 +40,20 @@ describe("ExecucaoPdde", () => {
     expect(await screen.findByText(/Nenhum repasse nem ação com custo em 2023/)).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
+
+  it("#743: sem ação PDDE no plano, o convite a registrar, sem saldo parado; o FNDE em dia no ano", async () => {
+    server.use(http.get(ROTA, () => HttpResponse.json({ ...base, saldo_parado: null, acompanha_pdde: false, anos_fnde_em_dia: [2023, 2024] })));
+    render(ExecucaoPdde, { inep: INEP });
+    expect(await screen.findByTestId("convite-registrar")).toHaveTextContent(/não tem nenhuma ação com a fonte PDDE/);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByTestId("fnde-em-dia")).toHaveTextContent(/prestação de contas de 2024 em dia/);
+  });
+
+  it("#743: quem acompanha o PDDE no plano não recebe o convite", async () => {
+    server.use(http.get(ROTA, () => HttpResponse.json({ ...base, acompanha_pdde: true, anos_fnde_em_dia: [] })));
+    render(ExecucaoPdde, { inep: INEP });
+    expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(screen.queryByTestId("convite-registrar")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("fnde-em-dia")).not.toBeInTheDocument();
+  });
 });

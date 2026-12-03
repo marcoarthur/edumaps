@@ -336,7 +336,32 @@ sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
     $l->{repasse_vs_mediana_porte} = ($m && $m->{n} >= $REPASSE_MIN_REDES && $m->{repasse_por_aluno} && defined $l->{repasse_por_aluno})
       ? _num(100 * ($l->{repasse_por_aluno} / $m->{repasse_por_aluno} - 1), 1) : undef;
   }
+  # #747 (DM-05): dentro × fora da Amazônia Legal, por porte: a mediana do
+  # repasse total e da complementação por aluno de cada lado (só quando a
+  # UF tem redes com repasse dos dois lados; lado com menos de
+  # $REPASSE_MIN_REDES redes: "poucas redes", sem mediana).
+  my %lado;
+  for my $l (grep { defined $_->{porte} && defined $_->{repasse_por_aluno} } @linhas) {
+    push @{ $lado{ $l->{porte} }{ ${ $l->{amazonia_legal} } ? 'dentro' : 'fora' } }, $l;
+  }
+  my $ambos = (grep { $_->{dentro} } values %lado) && (grep { $_->{fora} } values %lado);
+  my @amz;
+  if ($ambos) {
+    my @ordem = map { $_->{id} } @{ EduMaps::Porte->lista };
+    for my $porte (grep { $lado{$_} } @ordem) {   # na ordem do tamanho, não alfabética
+      my %p = (porte => $porte);
+      for my $lado (qw(dentro fora)) {
+        my @b = @{ $lado{$porte}{$lado} // [] };
+        $p{$lado} = { n => scalar @b,
+          repasse_por_aluno => (@b >= $REPASSE_MIN_REDES ? _num(_mediana(map { $_->{repasse_por_aluno} } @b)) : undef),
+          complementacao_fundeb_por_aluno => (@b >= $REPASSE_MIN_REDES ? _num(_mediana(map { $_->{complementacao_fundeb_por_aluno} } @b)) : undef) };
+      }
+      push @amz, \%p;
+    }
+  }
   my $dados = {
+    amazonia_por_porte => \@amz,
+    denominador => 'Matrículas da rede municipal no Censo Escolar (escolas municipais em funcionamento), sem as creches e pré-escolas conveniadas; a complementação do Fundeb é distribuída pelas matrículas ponderadas do Fundeb, que as incluem.',
     ano => (defined $ano ? 0 + $ano : undef), anos => [ map { 0 + $_ } @$anos ], ano_censo => (defined $censo ? 0 + $censo : undef),
     redes => \@linhas, medianas_porte => \%med, min_redes_mediana => $REPASSE_MIN_REDES, amazonia_legal_edicao => (defined $edicao ? 0 + $edicao : undef),
     fonte => 'CGU, Portal da Transparência: transferências da União ao município (função Educação); matrículas da rede municipal no Censo Escolar; Amazônia Legal: lista do IBGE',
@@ -671,7 +696,8 @@ sub comparar ($class, $dbh, %o) {
     criterio_persistencia => { edicoes => $d->{anteriores}, min_edicoes => $PERSIST_MIN_EDICOES, min_redes => $GASTA_MIN_REDES },
     redes      => [ map { +{ %$_, amazonia_legal => ($amz{ $_->{codigo_ibge} } // \0) } } @linhas ],
     sem_folha  => \@sem,
-    repasse    => { %$rep, redes => [ map { +{ %$_, folha_por_aluno => $folha{ $_->{codigo_ibge} } } } grep { $no->($_) } @{ $rep->{redes} } ] },
+    repasse    => { %$rep, redes => [ map { +{ %$_, folha_por_aluno => $folha{ $_->{codigo_ibge} } } } grep { $no->($_) } @{ $rep->{redes} } ],
+                    amazonia_por_porte => [ grep { $no->($_) } @{ $rep->{amazonia_por_porte} } ] },
   };
 }
 

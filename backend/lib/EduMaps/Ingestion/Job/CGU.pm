@@ -154,6 +154,7 @@ sub run ($self, $args = {}) {
 
   my $dt_snapshot = strftime('%Y-%m-%d', localtime);
   my $n = $self->carregar($rows, $dt_snapshot);
+  $self->registrar_acoes(\@leituras, $dt_snapshot);   # #744
 
   my $e = $res->{estatisticas};
   my %por_prog;
@@ -333,6 +334,33 @@ sub _valor ($s) {
 
 sub programa_da_acao ($self, $acao) {
   return $PROGRAMA_POR_ACAO{$acao} // "ACAO_$acao";
+}
+
+# #744 (DM-02): o nome oficial de cada ação da função 12 vista nos arquivos
+# (coluna NOME AÇÃO), para a tela mostrar o nome no lugar de ACAO_XXXX.
+# Devolve { acao => nome } (o nome mais frequente de cada ação).
+sub nomes_das_acoes ($self, $leituras) {
+  my %n;
+  for my $l (@$leituras) {
+    $n{ $_->{acao} }{ $_->{nome_acao} }++ for grep { length($_->{acao} // '') && length($_->{nome_acao} // '') } @{ $l->{educ} };
+  }
+  my %out;
+  for my $acao (keys %n) {
+    my $c = $n{$acao};
+    ($out{$acao}) = sort { $c->{$b} <=> $c->{$a} || $a cmp $b } keys %$c;
+  }
+  return \%out;
+}
+
+sub registrar_acoes ($self, $leituras, $dt) {
+  my $nomes = $self->nomes_das_acoes($leituras);
+  return 0 unless %$nomes;
+  my $dbh = $self->app->schema->storage->dbh;
+  return 0 unless eval { $dbh->selectrow_array("SELECT to_regclass('clean.cgu_acao_nome')") };
+  my $sth = $dbh->prepare(q{INSERT INTO clean.cgu_acao_nome (acao, nome_acao, programa, visto_em) VALUES (?, ?, ?, ?)
+    ON CONFLICT (acao) DO UPDATE SET nome_acao = EXCLUDED.nome_acao, programa = EXCLUDED.programa, visto_em = EXCLUDED.visto_em});
+  $sth->execute($_, $nomes->{$_}, $self->programa_da_acao($_), $dt) for sort keys %$nomes;
+  return scalar keys %$nomes;
 }
 
 # ---------------------------------------------------------------------

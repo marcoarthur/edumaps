@@ -92,13 +92,25 @@ sub por_ente ($class, $dbh, $ente, $ano, $limite = $LIMITE_PAGO) {
     if ($l{subfuncao} == 0) { $total = \%l } else { push @sub, \%l }
   }
   @sub = sort { ($ORDEM{ $a->{subfuncao} } // 50) <=> ($ORDEM{ $b->{subfuncao} } // 50) || $a->{subfuncao} <=> $b->{subfuncao} } @sub;
+  # #746 (DM-04): o peso de cada subfunção na dotação da Educação, o valor
+  # não pago e o pago acima da dotação (o pago vem do DCA, a dotação do RREO)
+  my $dot_total = $total ? $total->{dotacao_atualizada} : undef;
+  for my $l (grep { $_ } $total, @sub) {
+    $l->{peso} = $l->{subfuncao} ? _pct($l->{dotacao_atualizada}, $dot_total) : undef;
+    $l->{nao_pago} = (defined $l->{pago} && defined $l->{dotacao_atualizada}) ? 0 + sprintf('%.2f', $l->{dotacao_atualizada} - $l->{pago}) : undef;
+    $l->{pago_acima_dotacao} = (defined $l->{pct_pago} && $l->{pct_pago} > 100) ? \1 : \0;
+  }
   for my $l (grep { $_ } $total, @sub) {
     next unless $l->{alerta};
-    push @alertas, { subfuncao => $l->{subfuncao}, nome => $l->{nome}, tipo => $l->{alerta},
-      texto => $l->{alerta} eq 'nula'
+    my $peso = defined $l->{peso} ? sprintf('; %s%% da dotação da Educação', _br_pct($l->{peso})) : '';
+    push @alertas, { subfuncao => $l->{subfuncao}, nome => $l->{nome}, tipo => $l->{alerta}, peso => $l->{peso},
+      nao_pago => ($l->{alerta} eq 'nula' ? $l->{dotacao_atualizada} : $l->{nao_pago}),
+      texto => ($l->{alerta} eq 'nula'
         ? 'dotação sem nenhum empenho no exercício'
-        : sprintf('pagou %s%% da dotação atualizada (abaixo de %s%%)', _br_pct($l->{pct_pago}), $limite) };
+        : sprintf('pagou %s%% da dotação atualizada (abaixo de %s%%)', _br_pct($l->{pct_pago}), $limite)) . $peso };
   }
+  # #746: o alerta de mais dinheiro não pago primeiro
+  @alertas = sort { ($b->{nao_pago} // 0) <=> ($a->{nao_pago} // 0) } @alertas;
   return {
     exercicio => 0 + $ano, bimestre => 0 + $bim, fechado => ($fechado ? \1 : \0),
     simplificado => ($rows->[0]{simplificado} ? \1 : \0), dt_snapshot => $rows->[0]{dt_snapshot},

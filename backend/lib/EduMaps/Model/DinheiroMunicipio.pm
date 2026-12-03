@@ -4,6 +4,7 @@ use utf8;
 use Text::CSV;
 use EduMaps::Model::PddeEscola;
 use EduMaps::Model::ExecucaoEducacao;
+use EduMaps::Model::ProgramasEducacao;
 
 # #722 (épico #712): a página PÚBLICA "o dinheiro da educação no município".
 # A mesma estrutura para todo município, só com dado público e agregado
@@ -35,8 +36,11 @@ sub repasses ($class, $dbh, $ibge) {
     SQL
   my ($carga) = $dbh->selectrow_array(
     q{SELECT max(dt_snapshot)::text FROM clean.transferencia_educ WHERE codigo_ibge = ?}, undef, "$ibge");
+  EduMaps::Model::ProgramasEducacao->rotular($dbh, $linhas);   # #744
   return {
     linhas => $linhas,
+    # #748 (DM-06): o PDDE da CGU soma as UEx de todas as escolas do município
+    nota_pdde => 'O PDDE desta tabela é o de todas as UEx do município (escolas municipais e estaduais); a divisão por rede está na seção 2.',
     fonte  => { nome => 'CGU, Portal da Transparência: transferências da União ao município (função Educação)',
                 url => 'https://portaldatransparencia.gov.br/download-de-dados/transferencias', data_carga => $carga },
   };
@@ -179,7 +183,7 @@ sub csv ($class, $d) {
       if defined $p->{mediana_porte};
   }
   $linha->('Amazônia Legal', $d->{amazonia_legal}{edicao} // '', '', 'município na Amazônia Legal', (${ $d->{amazonia_legal}{dentro} } ? 'sim' : 'não'), $d->{amazonia_legal}{fonte}, '');
-  $linha->('Repasses federais', $_->{ano}, $_->{programa}, 'valor transferido (R$)', $br->($_->{valor}), $rf->{nome}, $rf->{data_carga} // '')
+  $linha->('Repasses federais', $_->{ano}, $_->{rotulo} . (defined $_->{acao} ? " (ação $_->{acao})" : ''), 'valor transferido (R$)', $br->($_->{valor}), $rf->{nome}, $rf->{data_carga} // '')
     for @{ $d->{repasses}{linhas} };
   my $pf = $d->{pdde}{fonte};
   for my $a (@{ $d->{pdde}{anos} }) {

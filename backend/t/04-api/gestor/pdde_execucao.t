@@ -37,6 +37,7 @@ my $SENHA = 'senha123';
 my $limpar = sub {
   $dbh->do('DELETE FROM analytics.pdde_escola_mes WHERE codigo_ibge = ?', {}, "$IBGE");
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ANY(?)', {}, [@INEPS]);
+  $dbh->do('DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ANY(?)', {}, [@INEPS]);   # #743
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [@INEPS]);
   $dbh->do('DELETE FROM clean.gestores WHERE email IN (?, ?)', {}, $EMAIL, $REDE);
 };
@@ -87,6 +88,35 @@ subtest 'saldo_parado: o repasse depois da última execução, acima do prazo' =
   is($longe, {}, 'com um prazo enorme, ninguém está parado');
 };
 
+subtest '#743: o FNDE em dia no exercício tira o ano do saldo parado' => sub {
+  my $pc = $dbh->prepare(q{INSERT INTO clean.pdde_fnde_prestacao (ano, programa, codigo_inep, uf, situacao_uex, suspensao_uex) VALUES (2024, ?, ?, 'ZZ', ?, ?)});
+  $pc->execute('PDDE', $A, 'Adimplente', 0);
+  is(EduMaps::Model::PddeEscola->saldo_parado($dbh, [@INEPS], 120), {}, 'A adimplente em 2024: o repasse de 2024 não está parado');
+  $pc->execute('PDDE QUALIDADE', $A, 'Inadimplente', 0);
+  is([ keys %{ EduMaps::Model::PddeEscola->saldo_parado($dbh, [@INEPS], 120) } ], [$A], 'inadimplente em outro programa: o ano volta a contar');
+  $dbh->do(q{UPDATE clean.pdde_fnde_prestacao SET situacao_uex = 'Adimplente', suspensao_uex = true WHERE codigo_inep = ? AND programa = 'PDDE QUALIDADE'}, {}, $A);
+  is([ keys %{ EduMaps::Model::PddeEscola->saldo_parado($dbh, [@INEPS], 120) } ], [$A], 'adimplente com suspensão: conta');
+  my $ctx = EduMaps::Model::PddeEscola->contexto_saldo($dbh, $A);
+  ok(${ $ctx->{acompanha_pdde} }, 'A acompanha o PDDE no plano');
+  is($ctx->{anos_fnde_em_dia}, [], 'com a suspensão, 2024 não está em dia');
+  $dbh->do(q{DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ? AND programa = 'PDDE QUALIDADE'}, {}, $A);
+  is(EduMaps::Model::PddeEscola->contexto_saldo($dbh, $A)->{anos_fnde_em_dia}, [2024], 'só o PDDE adimplente: 2024 em dia');
+  $dbh->do('DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ?', {}, $A);
+};
+
+subtest '#743: sem ação PDDE no plano, não há saldo parado' => sub {
+  # C: o repasse fica antigo e o plano só tem ação de outra fonte
+  $dbh->do(q{UPDATE analytics.pdde_escola_mes SET ano_mes = '202402' WHERE codigo_inep = ?}, {}, $C);
+  my $oc = $plano->($C);
+  $acao->($oc, 100, 'fundeb', 100, '2024-01-10');
+  is([ keys %{ EduMaps::Model::PddeEscola->saldo_parado($dbh, [$C], 120) } ], [], 'plano sem ação PDDE: não conta');
+  ok(!${ EduMaps::Model::PddeEscola->contexto_saldo($dbh, $C)->{acompanha_pdde} }, 'C não acompanha o PDDE');
+  $acao->($oc, 50, 'pdde', undef, undef, 'nao_iniciada');
+  is([ keys %{ EduMaps::Model::PddeEscola->saldo_parado($dbh, [$C], 120) } ], [$C], 'com uma ação PDDE: o repasse sem execução está parado');
+  $dbh->do(q{DELETE FROM clean.planos_gestao WHERE cod_inep = ?}, {}, $C);
+  $dbh->do(q{UPDATE analytics.pdde_escola_mes SET ano_mes = ? WHERE codigo_inep = ?}, {}, $MES_ATUAL, $C);
+};
+
 subtest 'recebido_planejado: por fonte, o executado sem valor não é zero' => sub {
   my $r = EduMaps::Model::PddeEscola->recebido_planejado($dbh, $A, 2024);
   is($r->{anos}, [2024], 'os anos');
@@ -115,7 +145,8 @@ $t->get_ok("/api/gestor/$A/pdde/execucao?ano=24", $auth)->status_is(400);
 $t->get_ok("/api/gestor/$A/pdde/execucao?ano=2024", $auth)->status_is(200)
   ->json_is('/ano' => 2024)->json_is('/fontes/0/fonte' => 'pdde')->json_is('/fontes/0/saldo' => 1200)
   ->json_is('/saldo_parado/valor' => 500)->json_is('/saldo_parado/desde' => '202409')
-  ->json_is('/saldo_parado_dias' => 120);
+  ->json_is('/saldo_parado_dias' => 120)
+  ->json_is('/acompanha_pdde' => 1)->json_is('/anos_fnde_em_dia' => []);   # #743
 
 subtest 'o resumo diário dos alertas ganha o saldo parado' => sub {
   my $res = EduMaps::Model::PddeEscola->anexar_saldo_parado($dbh, [], 120);

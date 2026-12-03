@@ -16,7 +16,9 @@ describe("RedeDinheiroPage (#719)", () => {
   it("os totais, as escolas com alertas, os blocos do PDDE e da manutenção e as UEx sem escola", async () => {
     render(RedeDinheiroPage);
     const tot = await screen.findByRole("table", { name: /Repasses da rede Municipal/ });
-    expect(tot).toHaveTextContent(/FUNDEB/);
+    expect(tot).toHaveTextContent(/Complementação da União ao Fundeb/);   // #744: o rótulo, não o código
+    expect(tot).toHaveTextContent(/Outra ação de educação \(código 00VI\)/);
+    expect(tot).not.toHaveTextContent(/ACAO_00VI/);
     expect(tot).toHaveTextContent(/R\$\s*1\.100,00/);
     const esc = screen.getByRole("table", { name: "Escolas da rede" });
     expect(within(esc).getByText("EMEF Rede Um")).toBeInTheDocument();

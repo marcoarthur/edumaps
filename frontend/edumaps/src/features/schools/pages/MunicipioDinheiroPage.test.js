@@ -18,7 +18,10 @@ const COMPLETO = {
   amazonia_legal: { dentro: true, edicao: 2024 },
   repasse_por_aluno: { ano: 2025, ano_censo: 2025, repasse_por_aluno: 450, complementacao_fundeb_por_aluno: 120, mediana_porte: 500, redes_porte: 30, vs_mediana_porte: -10 },
   aviso: 'Só dados públicos e agregados. "—" ou "sem dado" é ausência de dado, nunca zero.',
-  repasses: { linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }],
+  repasses: { linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100, rotulo: "Complementação da União ao Fundeb", acao: "00SB" },
+    { ano: 2025, programa: "PNAE", valor: 400, rotulo: "Alimentação escolar (PNAE)", acao: "00PI" },
+    { ano: 2025, programa: "PDDE", valor: 300, rotulo: "Dinheiro Direto na Escola (PDDE)", acao: "0515" }],
+    nota_pdde: "O PDDE desta tabela é o de todas as UEx do município (escolas municipais e estaduais); a divisão por rede está na seção 2.",
     fonte: { nome: "CGU, Portal da Transparência", data_carga: "2026-12-02" } },
   pdde: { anos: [{ ano: 2025, total_uex: 550, n_uex: 3, sem_escola_ligada: 50, mes_usual_municipio: 6, mes_usual_municipio_nome: "junho",
     mes_usual_pais: 4, mes_p75_pais: 5, redes: [{ rede: "estadual", n_escolas: 1, valor: 200 }, { rede: "municipal", n_escolas: 1, valor: 300 }] }],
@@ -59,7 +62,8 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(await screen.findByRole("heading", { name: "O dinheiro da educação em Taubaté (SP)" })).toBeInTheDocument();
     expect(mocks.getCityDinheiro).toHaveBeenCalledWith("3554102", null);
     const rep = screen.getByRole("table", { name: "Repasses federais por programa e ano" });
-    expect(rep).toHaveTextContent("FUNDEB");
+    expect(rep).toHaveTextContent("Complementação da União ao Fundeb");   // #744
+    expect(screen.getByTestId("nota-pdde")).toHaveTextContent(/municipais e estaduais/);   // #748
     expect(screen.getByText(/Carga de 02\/12\/2026/)).toBeInTheDocument();
     const pdde = screen.getByRole("table", { name: "PDDE por rede e ano" });
     expect(pdde).toHaveTextContent("junho");

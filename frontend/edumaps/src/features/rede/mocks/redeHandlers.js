@@ -85,7 +85,7 @@ export const redeHandlers = [
       vinculos: [{ id: 1, tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }],
       escolas: lista,
       totais: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio",
-        nota: "Repasses federais ao município (CGU).", linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100 }, { ano: 2025, programa: "PNAE", valor: 400 }] }],
+        nota: "Repasses federais ao município (CGU).", linhas: [{ ano: 2025, programa: "FUNDEB", valor: 1100, rotulo: "Complementação da União ao Fundeb", acao: "00SB" }, { ano: 2025, programa: "ACAO_00VI", valor: 400, rotulo: "Outra ação de educação (código 00VI)", acao: "00VI" }] }],
       nao_ligadas: [{ codigo_ibge: "1100015", ligadas: 2, nao_ligadas: 1, valor_nao_ligado: 70, uex: [{ cnpj_uex: "60719000000199", nome_uex: "APM SEM ESCOLA", total: 70 }] }] });
   }),
   // #720: a execução orçamentária da educação
@@ -95,12 +95,13 @@ export const redeHandlers = [
     const linha = (subfuncao, nome, dot, emp, liq, pago, alerta = null) => ({
       subfuncao, nome, dotacao_inicial: dot, dotacao_atualizada: dot, empenhado: emp, liquidado: liq, pago, rp_nao_processados: null,
       pct_empenhado: Math.round((1000 * emp) / dot) / 10, pct_liquidado: Math.round((1000 * liq) / dot) / 10,
-      pct_pago: pago == null ? null : Math.round((1000 * pago) / dot) / 10, alerta });
+      pct_pago: pago == null ? null : Math.round((1000 * pago) / dot) / 10, alerta,
+      peso: subfuncao ? Math.round(1000 * dot / 1000) / 10 : null, nao_pago: pago == null ? null : dot - pago, pago_acima_dotacao: pago != null && pago > dot });
     const fechado = ano !== 2026;
     const execucao = fechado
       ? { exercicio: ano, bimestre: 6, fechado: true, simplificado: false, dt_snapshot: "2026-12-02", tem_pago: true,
           total: linha(0, "Educação", 1000, 900, 850, 800),
-          subfuncoes: [linha(361, "Ensino Fundamental", 600, 600, 590, 600), linha(365, "Educação Infantil", 300, 300, 260, 200, "baixa"),
+          subfuncoes: [linha(361, "Ensino Fundamental", 600, 600, 590, 650), linha(365, "Educação Infantil", 300, 300, 260, 200, "baixa"),
                        linha(366, "Educação de Jovens e Adultos", 100, 0, 0, 0, "nula")],
           alertas: [{ subfuncao: 365, nome: "Educação Infantil", tipo: "baixa", texto: "pagou 66,7% da dotação atualizada (abaixo de 70%)" },
                     { subfuncao: 366, nome: "Educação de Jovens e Adultos", tipo: "nula", texto: "dotação sem nenhum empenho no exercício" }],
@@ -116,8 +117,17 @@ export const redeHandlers = [
           { indicador: "vaat_capital", nome: "Complementação VAAT em despesas de capital", minimo_legal: 15, base: "da complementação VAAT", pct_aplicado: null, declarado: false, alerta: null },
         ],
         alertas: fechado ? [{ indicador: "mde", nome: "Manutenção e desenvolvimento do ensino (MDE)", texto: "declarou 24,1% das receitas de impostos, abaixo do mínimo legal de 25%" }] : [],
-        metodo: "minimos-v1", aviso: "É o que o ente declarou ao Tesouro (SICONFI, RREO Anexo 14). Não é a verificação legal; vale o julgamento do tribunal de contas.",
-        fonte: { nome: "SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado" } };
+        metodo: "minimos-v2", aviso: "É o que o ente declarou ao Tesouro (SICONFI, RREO Anexo 14). Não é a verificação legal; vale o julgamento do tribunal de contas.",
+        fonte: { nome: "SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado" },
+        margem: 1, na_margem: fechado ? [{ indicador: "fundeb_70", nome: "Fundeb na remuneração dos profissionais da educação" }] : [],
+        serie: [
+          { indicador: "mde", nome: "Manutenção e desenvolvimento do ensino (MDE)", minimo_legal: 25, anos: [
+            { exercicio: 2024, bimestre: 6, fechado: true, pct_aplicado: 27.4, margem: 2.4, na_margem: false, abaixo: false },
+            { exercicio: 2025, bimestre: 6, fechado: true, pct_aplicado: 24.1, margem: -0.9, na_margem: false, abaixo: true }] },
+          { indicador: "fundeb_70", nome: "Fundeb na remuneração dos profissionais da educação", minimo_legal: 70, anos: [
+            { exercicio: 2024, bimestre: 6, fechado: true, pct_aplicado: 75, margem: 5, na_margem: false, abaixo: false },
+            { exercicio: 2025, bimestre: 6, fechado: true, pct_aplicado: 70.5, margem: 0.5, na_margem: true, abaixo: false }] },
+        ] };
     return HttpResponse.json({ n_alertas: execucao.alertas.length, n_alertas_minimos: minimos.alertas.length, execucao: [
       { ente: "1100015", esfera: "M", nome: "ALTA FLORESTA D'OESTE", anos: [{ exercicio: 2026, bimestre: 4 }, { exercicio: 2025, bimestre: 6 }], execucao, minimos },
       { ente: "11", esfera: "E", nome: "Estado (RO)", anos: [], execucao: null, minimos: null },
