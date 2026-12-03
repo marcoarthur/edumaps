@@ -184,6 +184,20 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-03 — Preparar a prestação de contas do PDDE de 2025 (rodada com destaque na P1)
+
+**Material:** as telas locais com os dados do país, depois dos PRs #750 a #757.
+Consolidação em [`avaliacoes/2026-12-03-p1-p2-dinheiro.md`](avaliacoes/2026-12-03-p1-p2-dinheiro.md).
+
+**O que tentou:** partindo do convite, registrar no plano uma compra paga com o PDDE e chegar ao checklist e ao relatório.
+
+**Barreiras:**
+- DE-01 (atrapalha): o quadro do recebido × executado abre em 2026 (sem PDDE) e esconde o convite.
+- DE-02 (atrapalha): o convite e o checklist sem link; os dados do pagamento só na edição da ação.
+- DE-03 (atrapalha): a ação com execução registrada continua "Não iniciada · ATRASADA".
+
+**Veredito:** **adotaria** (mantido).
+
 ### 2026-12-02 — O PDDE da escola na tela do EduMaps (rodada do épico #712)
 
 **Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.

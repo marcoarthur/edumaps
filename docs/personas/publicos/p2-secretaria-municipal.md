@@ -202,6 +202,21 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-03 — Que escolas cobrar e o dinheiro no conselho (rodada com destaque na P2)
+
+**Material:** as telas locais com os dados do país, depois dos PRs #750 a #757.
+Consolidação em [`avaliacoes/2026-12-03-p1-p2-dinheiro.md`](avaliacoes/2026-12-03-p1-p2-dinheiro.md).
+
+**O que tentou:** saber que escolas cobrar, quanto do PDDE a rede ainda não executou e levar o dinheiro ao conselho.
+
+**Barreiras:**
+- DE-04 (atrapalha): o "saldo estimado" das 151 escolas que não acompanham o PDDE é o recebido inteiro (R$ 1,98 mi).
+- DE-05 (atrapalha): "há pendência" sem dizer se é da UEx ou da EEx (a prefeitura), nem de que exercício.
+- DE-06 (atrapalha): o documento da rede para o conselho sem o dinheiro.
+- DE-01: a situação no FNDE e os prazos abrem em 2026, sem dado.
+
+**Veredito:** **adotaria em piloto** (mantido).
+
 ### 2026-12-02 — O dinheiro da rede de Taubaté (rodada do épico #712)
 
 **Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.
