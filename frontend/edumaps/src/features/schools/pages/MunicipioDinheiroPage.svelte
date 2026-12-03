@@ -33,7 +33,7 @@
     const anos = [...new Set(l.map((r) => r.ano))].sort();
     const programas = [...new Set(l.map((r) => r.programa))];
     const rot = (p) => l.find((r) => r.programa === p) ?? {};   // #744
-    return { anos, programas, v: (a, p) => l.find((r) => r.ano === a && r.programa === p)?.valor, rot, lacuna: lacunas(l) };
+    return { anos, programas, v: (a, p) => l.find((r) => r.ano === a && r.programa === p)?.valor, rot, lacuna: lacunas(d?.repasses?.lacunas) };
   });
   const redeValor = (a, rede) => a.redes.find((r) => r.rede === rede);
   const outrasRedes = (a) => a.redes.filter((r) => r.rede !== "municipal" && r.rede !== "estadual");

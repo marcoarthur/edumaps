@@ -28,7 +28,7 @@
   const ultimoAno = (t) => {
     const anos = [...new Set(t.linhas.map((l) => l.ano))].sort((a, b) => b - a);
     const ano = anos[0];
-    const lac = lacunas(t.linhas);
+    const lac = lacunas(t.lacunas);
     return { ano, linhas: t.linhas.filter((l) => l.ano === ano), lacuna: (p) => lac(ano, p) };
   };
   const periodo = (x) => (x.fechado ? `exercício ${x.exercicio}, fechado` : `${x.exercicio}, até o ${x.bimestre}º bimestre`);

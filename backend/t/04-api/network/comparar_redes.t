@@ -337,4 +337,23 @@ subtest '#723: o repasse federal por aluno e a Amazônia Legal' => sub {
   $t->get_ok("/api/redes/comparar?uf=$UF&ano_repasse=96")->status_is(400)->json_is('/erro', 'ano_invalido');
 };
 
+# #772 (DR-03): os programas contínuos sem registro num ano, rede a rede.
+# Anos 2095 e 2097: nenhum outro teste usa; o cache é por UF e ano.
+subtest '#772: a lista dos programas sem registro na UF' => sub {
+  my $te = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
+                           VALUES (?, 'x', ?, 100, ?, ?, '2097-12-01')});
+  # B: PNAE em 2095 e 2097, sem 2096 -> lacuna; Proinfância também, mas é esporádico -> não
+  for my $p (qw(PNAE PROINFANCIA)) {
+    $te->execute($MUN{B}, $p, "$_-03-01", "$_-03-31") for 2095, 2097;
+  }
+  my $rep = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&ano_repasse=2097")->status_is(200)->tx->res->json->{repasse};
+  my @b = grep { $_->{codigo_ibge} eq $MUN{B} } @{ $rep->{lacunas} };
+  is [ map { [ $_->{programa}, $_->{ano} ] } @b ], [ [ 'PNAE', 2096 ] ], 'só o programa contínuo, no ano entre dois com registro';
+  is $b[0]{rotulo}, 'Alimentação escolar (PNAE)', 'com o rótulo';
+  is $b[0]{municipio}, 'Rede Teste B', 'e o município';
+  like $rep->{texto_lacuna}, qr/suspensão do repasse pelo FNDE/, 'o texto da causa provável';
+  my $f = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&ano_repasse=2097&porte=ate_5mil")->tx->res->json->{repasse};
+  ok !(grep { $_->{codigo_ibge} eq $MUN{B} } @{ $f->{lacunas} }), 'o filtro de porte vale (B não é até 5 mil)';
+};
+
 done_testing;

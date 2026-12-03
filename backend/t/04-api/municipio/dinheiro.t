@@ -89,6 +89,7 @@ subtest 'o município e os repasses' => sub {
     'por programa e ano, com o snapshot mais recente');
   is($r->{repasses}{fonte}{data_carga}, '2095-12-15', 'a data da carga');
   is([ map { $_->{rotulo} } @{ $r->{repasses}{linhas} } ], ['Complementação da União ao Fundeb', 'Alimentação escolar (PNAE)'], '#744: os rótulos');
+  is($r->{repasses}{lacunas}, [], '#772: a lista das lacunas vem do servidor (nenhuma com um ano só)');
   like($r->{repasses}{nota_pdde}, qr/municipais e estaduais/, '#748: a nota do PDDE');
   like($r->{repasses}{fonte}{nome}, qr/CGU/, 'a fonte');
 };

@@ -10,6 +10,11 @@ const REP = {
     { porte: "100_500mil", dentro: { n: 8, repasse_por_aluno: 6747, complementacao_fundeb_por_aluno: 6100 }, fora: { n: 2, repasse_por_aluno: null, complementacao_fundeb_por_aluno: null } },
   ],
   medianas_porte: {},
+  texto_lacuna: "Sem repasse registrado no Portal da Transparência neste ano. A causa mais comum é a suspensão do repasse pelo FNDE.",
+  lacunas: [
+    { codigo_ibge: "2105302", municipio: "Imperatriz", programa: "PNAE", rotulo: "Alimentação escolar (PNAE)", acao: "00PI", ano: 2024 },
+    { codigo_ibge: "2111300", municipio: "São Luís", programa: "PNATE", rotulo: "Transporte escolar (PNATE)", acao: "0969", ano: 2024 },
+  ],
   redes: [
     { codigo_ibge: "2111300", municipio: "São Luís", porte: "mais_500mil", matriculas: 100000, amazonia_legal: true,
       repasse_total: 1e8, repasse_por_aluno: 1000, repasse_vs_mediana_porte: 10, complementacao_fundeb_por_aluno: 600, folha_por_aluno: null },
@@ -61,5 +66,23 @@ describe("RepasseFederalRedes (#723)", () => {
     render(RepasseFederalRedes, { repasse: REP, uf: "MA", onAno });
     await fireEvent.change(screen.getByLabelText("Ano do repasse"), { target: { value: "2024" } });
     expect(onAno).toHaveBeenCalledWith(2024);
+  });
+
+  it("#772: os programas sem registro num ano, com o filtro e o link", async () => {
+    render(RepasseFederalRedes, { repasse: REP, uf: "MA" });
+    const bloco = screen.getByTestId("lacunas-uf");
+    expect(bloco).toHaveTextContent("Programas sem registro num ano (2)");
+    expect(bloco).toHaveTextContent(/A causa mais comum é a suspensão do repasse pelo FNDE/);
+    const t = within(bloco).getByRole("table", { name: "Programas sem registro num ano" });
+    expect(within(t).getByText("Imperatriz").closest("tr")).toHaveTextContent("Alimentação escolar (PNAE)2024");
+    expect(within(t).getByText("Imperatriz")).toHaveAttribute("href", "/municipio/dinheiro?codigo_ibge=2105302");
+    await fireEvent.change(within(bloco).getByLabelText("Programa sem registro"), { target: { value: "PNATE" } });
+    expect(within(t).queryByText("Imperatriz")).not.toBeInTheDocument();
+    expect(within(t).getByText("São Luís")).toBeInTheDocument();
+  });
+
+  it("#772: sem lacuna, diz isso", () => {
+    render(RepasseFederalRedes, { repasse: { ...REP, lacunas: [] }, uf: "MA" });
+    expect(screen.getByText("Nenhum programa contínuo sem registro nos anos carregados.")).toBeInTheDocument();
   });
 });

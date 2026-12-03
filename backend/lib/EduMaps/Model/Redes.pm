@@ -359,7 +359,26 @@ sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
       push @amz, \%p;
     }
   }
+  # #772 (DR-03): os programas sem registro num ano, rede a rede (a regra de
+  # ProgramasEducacao->lacunas), com o rótulo e o município
+  require EduMaps::Model::ProgramasEducacao;
+  my @lacunas;
+  if (@cods) {
+    my $pa = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@cods);
+      SELECT DISTINCT codigo_ibge, programa, extract(year FROM data_inicio)::int AS ano
+        FROM clean.transferencia_educ WHERE codigo_ibge = ANY(?)
+      SQL
+    my (%por, %nome);
+    push @{ $por{ $_->{codigo_ibge} } }, $_ for @$pa;
+    $nome{ $_->{codigo_ibge} } = $_->{municipio} for @$redes;
+    for my $c (sort { $nome{$a} cmp $nome{$b} } keys %por) {
+      push @lacunas, map { +{ codigo_ibge => $c, municipio => $nome{$c}, %$_ } }
+        @{ EduMaps::Model::ProgramasEducacao->lacunas($por{$c}, $anos) };
+    }
+    EduMaps::Model::ProgramasEducacao->rotular($dbh, \@lacunas);
+  }
   my $dados = {
+    lacunas => \@lacunas, texto_lacuna => $EduMaps::Model::ProgramasEducacao::TEXTO_LACUNA,
     amazonia_por_porte => \@amz,
     denominador => 'Matrículas da rede municipal no Censo Escolar (escolas municipais em funcionamento), sem as creches e pré-escolas conveniadas; a complementação do Fundeb é distribuída pelas matrículas ponderadas do Fundeb, que as incluem.',
     ano => (defined $ano ? 0 + $ano : undef), anos => [ map { 0 + $_ } @$anos ], ano_censo => (defined $censo ? 0 + $censo : undef),
@@ -697,7 +716,10 @@ sub comparar ($class, $dbh, %o) {
     redes      => [ map { +{ %$_, amazonia_legal => ($amz{ $_->{codigo_ibge} } // \0) } } @linhas ],
     sem_folha  => \@sem,
     repasse    => { %$rep, redes => [ map { +{ %$_, folha_por_aluno => $folha{ $_->{codigo_ibge} } } } grep { $no->($_) } @{ $rep->{redes} } ],
-                    amazonia_por_porte => [ grep { $no->($_) } @{ $rep->{amazonia_por_porte} } ] },
+                    amazonia_por_porte => [ grep { $no->($_) } @{ $rep->{amazonia_por_porte} } ],
+                    # #772: as lacunas das redes do porte mostrado
+                    lacunas => do { my %ok = map { ($_->{codigo_ibge} => 1) } grep { $no->($_) } @{ $rep->{redes} };
+                                    [ grep { $ok{ $_->{codigo_ibge} } } @{ $rep->{lacunas} } ] } },
   };
 }
 
