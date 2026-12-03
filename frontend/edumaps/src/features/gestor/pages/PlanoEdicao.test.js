@@ -143,7 +143,7 @@ describe("Edição do plano", () => {
   });
   it("registra o custo executado na ação (#395)", async () => {
     await abrir();
-    expect(texto()).toContain("R$ 1.500 (PDDE) · executado R$ 900 em 01/03/2026");
+    expect(texto()).toContain("R$ 1.500 (PDDE) · executado R$ 900 em 08/03/2026");
     await fireEvent.click(screen.getByRole("button", { name: "Editar ação Busca ativa" }));
     await fireEvent.input(screen.getByLabelText("Custo executado (R$)"), { target: { value: "250" } });
     await fireEvent.input(screen.getByLabelText("Executado em"), { target: { value: "2026-03-09" } });

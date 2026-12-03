@@ -50,7 +50,9 @@ conselho escolar o que avançou.
 - **Ações:** cada ação tem responsável, prazo, situação, custo previsto, custo
   executado (com a data) e fonte do recurso (PDDE, Fundeb, recurso próprio,
   parceria). As atrasadas e
-  as que vencem nos próximos 7 dias ficam destacadas.
+  as que vencem nos próximos 7 dias ficam destacadas. Ação executada até o
+  prazo não conta como atrasada: o sistema sugere concluí-la, e registrar a
+  execução de uma ação não iniciada a põe em andamento.
 - **Alertas por e-mail:** o gestor recebe por e-mail um resumo diário dos
   prazos, só quando há novidade, e pode desligar os alertas por plano.
 - **Evidências:** cada ação e cada meta pode ter a prova do que foi feito: a

@@ -52,7 +52,7 @@ describe("PlanoDetailPage", () => {
     await screen.findByRole("heading", { name: "Plano de ação 2026" });
     const txt = document.body.textContent.replace(/\s+/g, " ");
     expect(txt).toContain("alvo 6 pontos (0 a 10) · atual 5,4 (2023)");
-    expect(txt).toContain("prazo 05/03/2026 · Coordenação · R$ 1.500 (PDDE) · executado R$ 900 em 01/03/2026 · meta: Subir o IDEB dos anos iniciais");
+    expect(txt).toContain("prazo 05/03/2026 · Coordenação · R$ 1.500 (PDDE) · executado R$ 900 em 08/03/2026 · meta: Subir o IDEB dos anos iniciais");
     expect(txt).toContain("Reforço de leitura · prazo 05/03/2026 · Coordenação");
     expect(txt).toContain("Conselho escolar de fevereiro · 20/02/2026");
     expect(txt).not.toMatch(/\S·|\d[a-z]/);
@@ -119,6 +119,26 @@ describe("PlanoDetailPage", () => {
     const select = await screen.findByLabelText("Situação de Formação de professores");
     await fireEvent.change(select, { target: { value: "concluida" } });
     await waitFor(() => expect(screen.getByText(/1 de 3 ação\(ões\) concluída\(s\)/)).toBeInTheDocument());
+  });
+
+  it("ação paga até o prazo não fica atrasada e oferece concluir (#760)", async () => {
+    abrir(1);
+    await screen.findByText("Melhorar a aprendizagem");
+    await fireEvent.click(screen.getByRole("button", { name: "+ Ação" }));
+    await fireEvent.input(screen.getByPlaceholderText("Ex.: Reforço de leitura no contraturno"), { target: { value: "Compra de livros" } });
+    await fireEvent.input(screen.getByLabelText("Prazo"), { target: { value: "2026-03-05" } });
+    await fireEvent.input(screen.getByLabelText("Executado em"), { target: { value: "2026-03-04" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar ação" }));
+    await waitFor(() => expect(addToast).toHaveBeenCalledWith("Ação adicionada.", "success"));
+    // execução registrada: passa a "em andamento" e não entra nos atrasos
+    expect(await screen.findByLabelText("Situação de Compra de livros")).toHaveValue("em_andamento");
+    expect(screen.getAllByText("atrasada").length).toBe(1);
+    const dicas = screen.getAllByTestId("executada-concluir");
+    const dica = dicas.find((d) => d.textContent.includes("04/03/2026"));
+    expect(dica.textContent).toContain("Executada em 04/03/2026. Concluir a ação?");
+    await fireEvent.click(screen.getByRole("button", { name: "Concluir ação Compra de livros" }));
+    await waitFor(() => expect(screen.getByLabelText("Situação de Compra de livros")).toHaveValue("concluida"));
+    expect(screen.queryByRole("button", { name: "Concluir ação Compra de livros" })).not.toBeInTheDocument();
   });
 
   it("plano encerrado é só leitura e pode ser reaberto", async () => {

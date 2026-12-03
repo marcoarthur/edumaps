@@ -63,7 +63,10 @@ function metaOut(m) {
            indicador: ind ? { codigo: ind.codigo, rotulo: ind.rotulo, unidade: ind.unidade, fonte: ind.fonte } : undefined };
 }
 
-const atrasada = (a) => ["nao_iniciada", "em_andamento"].includes(a.situacao) && !!a.prazo && a.prazo < HOJE_PLANOS;
+// #760: executada até o prazo não está atrasada (falta só concluir).
+const atrasada = (a) => ["nao_iniciada", "em_andamento"].includes(a.situacao) && !!a.prazo && a.prazo < HOJE_PLANOS
+  && !(a.executado_em && a.executado_em <= a.prazo);
+const temExecucao = (b) => (b.executado_em ?? null) !== null || (b.custo_executado ?? null) !== null;
 
 function planoOut(p) {
   const objetivos = p.objetivos.map((o) => {
@@ -316,6 +319,7 @@ export const gestorPlanosHandlers = [
     if (!o) return HttpResponse.json({ error: "Objetivo não encontrado neste plano." }, { status: 400 });
     const a = { id: proximo++, meta_id: null, responsavel: null, inicio: null, prazo: null, situacao: "nao_iniciada",
                 concluida_em: null, custo_previsto: null, fonte_recurso: null, ...b };
+    if (a.situacao === "nao_iniciada" && temExecucao(b)) a.situacao = "em_andamento";
     o.acoes.push(a);
     return HttpResponse.json({ ...a, atrasada: atrasada(a) }, { status: 201 });
   })),
@@ -323,6 +327,7 @@ export const gestorPlanosHandlers = [
     const a = acaoDe(p, params.aid);
     if (!a) return NAO_ACHOU("Ação");
     Object.assign(a, b);
+    if (!("situacao" in b) && a.situacao === "nao_iniciada" && temExecucao(b)) a.situacao = "em_andamento";
     a.concluida_em = a.situacao === "concluida" ? (a.concluida_em ?? `${HOJE_PLANOS}T10:00:00`) : null;
     return HttpResponse.json({ ...a, atrasada: atrasada(a) });
   })),
