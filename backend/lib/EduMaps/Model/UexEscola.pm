@@ -296,19 +296,43 @@ my $EFETIVA = <<~"SQL";
      AND NOT EXISTS (SELECT 1 FROM clean.pdde_fnde_repasse f WHERE f.codigo_inep = s.codigo_inep AND f.cnpj_uex IS NOT NULL)
   SQL
 
+# #755: a mesma ligação efetiva, restrita às UEx de um município (o CTE `u`,
+# que quem usa define). Sem o filtro, o DISTINCT dos pares do FNDE e as
+# somas eram feitos para o país inteiro a cada município (SP: 1h10).
+my $EFETIVA_U = <<~"SQL";
+  SELECT c.codigo_inep, c.cnpj_uex, 'gestor'::text AS origem, 'confirmada'::text AS confianca
+    FROM clean.uex_escola_confirmacao c
+   WHERE c.cnpj_uex IN (SELECT cnpj_uex FROM u)
+  UNION ALL
+  SELECT f.codigo_inep, f.cnpj_uex, 'fnde', 'fnde'
+    FROM (SELECT DISTINCT codigo_inep, cnpj_uex FROM clean.pdde_fnde_repasse
+           WHERE cnpj_uex IN (SELECT cnpj_uex FROM u)) f
+   WHERE NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.codigo_inep = f.codigo_inep)
+  UNION ALL
+  SELECT s.codigo_inep, s.cnpj_uex, 'automatica', s.confianca
+    FROM clean.uex_escola_sugestao s
+   WHERE s.cnpj_uex IN (SELECT cnpj_uex FROM u)
+     AND s.confianca IN ('alta', 'media')
+     AND NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.codigo_inep = s.codigo_inep)
+     AND NOT EXISTS (SELECT 1 FROM clean.uex_escola_confirmacao c WHERE c.cnpj_uex = s.cnpj_uex)
+     AND NOT EXISTS (SELECT 1 FROM clean.pdde_fnde_repasse f WHERE f.cnpj_uex = s.cnpj_uex)
+     AND NOT EXISTS (SELECT 1 FROM clean.pdde_fnde_repasse f WHERE f.codigo_inep = s.codigo_inep AND f.cnpj_uex IS NOT NULL)
+  SQL
+
 # Refaz analytics.pdde_escola_mes do município (dentro da transação de quem chama).
 sub _materializar ($class, $dbh, $ibge) {
   $dbh->do('DELETE FROM analytics.pdde_escola_mes WHERE codigo_ibge = ?', undef, "$ibge");
   # A UEx de várias escolas (#729): a fração de cada escola no ano é a
   # proporção do pago do FNDE, se todas as escolas do grupo tiverem pago
   # positivo no ano; senão, partes iguais.
-  $dbh->do(<<~"SQL", undef, "$ibge", $VERSAO, "$ibge");
-    WITH ef AS ($EFETIVA),
+  $dbh->do(<<~"SQL", undef, "$ibge", "$ibge", $VERSAO, "$ibge");
+    WITH u AS (SELECT DISTINCT cnpj_uex FROM clean.pdde_uex WHERE codigo_ibge = ?),
+    ef AS ($EFETIVA_U),
     n AS (SELECT cnpj_uex, count(DISTINCT codigo_inep) AS n FROM ef GROUP BY 1),
     anos AS (SELECT DISTINCT left(ano_mes, 4)::int AS ano FROM clean.pdde_uex WHERE codigo_ibge = ?),
     peso AS (
       SELECT ano, cnpj_uex, codigo_inep, sum(pago_total) AS p
-        FROM clean.pdde_fnde_repasse WHERE cnpj_uex IS NOT NULL GROUP BY 1, 2, 3
+        FROM clean.pdde_fnde_repasse WHERE cnpj_uex IN (SELECT cnpj_uex FROM u) GROUP BY 1, 2, 3
     ),
     fr AS (
       SELECT ef.codigo_inep, ef.cnpj_uex, ef.origem, ef.confianca, a.ano, n.n,

@@ -75,8 +75,11 @@ mês) e usa o FNDE só para ligar.
 
 ## 5. O que fica
 
-- **O tempo da ligação:** a de SP levou 1h10 (645 municípios), e as 27 UFs
-  dividem 4 workers da fila `analytics`.
+- **O tempo da ligação:** a de SP levou 1h10 (645 municípios). A causa: cada
+  município refazia a ligação efetiva e os pesos do FNDE do país inteiro.
+  Corrigido na #755 (Taubaté: de 8,1 s para 0,44 s, com a saída idêntica). A
+  capital ainda leva cerca de 90 s, por causa da comparação de nomes (2.507
+  UEx contra as escolas).
 - **O repasse por escola continua partindo da CGU.** Onde a CGU não tem a UEx
   e o FNDE tem (SJC em 2023), o pago do FNDE não aparece na escola.
 - **O vigia de jobs da conferência** encerrou cedo, porque a janela de 3 h
