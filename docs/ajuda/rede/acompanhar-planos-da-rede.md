@@ -84,7 +84,9 @@ rede** abre a página com tudo:
 
 - **Repasses por programa e ano:** para a rede **municipal**, todos os programas
   federais de educação do município (FUNDEB, PNAE, PNATE, PDDE…, do Portal da
-  Transparência); para a rede **estadual**, só o PDDE das escolas estaduais do
+  Transparência). **⚠️ sem registro** marca o ano sem repasse de um programa
+  que aparece no ano anterior e no seguinte (suspensão do repasse ou falta na
+  fonte); para a rede **estadual**, só o PDDE das escolas estaduais do
   município. Os outros repasses ao estado não estão carregados, e a página
   avisa isso.
 - **A execução orçamentária da educação:** para o município (na rede
