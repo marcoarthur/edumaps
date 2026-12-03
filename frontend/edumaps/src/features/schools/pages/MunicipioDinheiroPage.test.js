@@ -131,6 +131,6 @@ describe("MunicipioDinheiroPage (#722)", () => {
     render(MunicipioDinheiroPage);
     const t = await screen.findByRole("table", { name: "Repasses federais por programa e ano" });
     expect(within(t).getAllByTestId("lacuna")).toHaveLength(1);
-    expect(screen.getByText(/pode ser suspensão do repasse ou falta na fonte/)).toBeInTheDocument();
+    expect(screen.getByText(/A causa mais comum é a suspensão do repasse pelo FNDE/)).toBeInTheDocument();
   });
 });

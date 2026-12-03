@@ -87,8 +87,8 @@ rede** abre a página com tudo:
   alimentação escolar, o transporte escolar…, do Portal da Transparência), com
   o nome do programa e a ação orçamentária na dica. O PDDE é o das escolas
   **municipais** (o das estaduais fica na rede estadual). **⚠️ sem registro** marca o ano sem
-  repasse de um programa que aparece no ano anterior e no seguinte (suspensão do
-  repasse ou falta na fonte); para a rede **estadual**, só o PDDE das escolas estaduais do
+  repasse de um programa que aparece no ano anterior e no seguinte (sem repasse no
+  Portal da Transparência; a causa mais comum é a suspensão pelo FNDE); para a rede **estadual**, só o PDDE das escolas estaduais do
   município. Os outros repasses ao estado não estão carregados, e a página
   avisa isso.
 - **A execução orçamentária da educação:** para o município (na rede
