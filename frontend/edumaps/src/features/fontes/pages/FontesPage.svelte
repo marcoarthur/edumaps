@@ -25,6 +25,9 @@
     painel_escola: "painel da escola",
     base_analise: "base para análise",
     contexto_ideb: "contexto do IDEB da rede",   // #696
+    dinheiro_municipio: "o dinheiro da educação no município",   // #771
+    dinheiro_rede: "o dinheiro da rede",
+    dinheiro_escola: "o dinheiro da escola",
   };
 
   const tamanho = (b) =>
@@ -103,9 +106,9 @@
             {/if}
           </dl>
           <p class="mt-2 text-sm flex flex-wrap gap-x-4">
-            <a href={f.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">{f.proprio ? "O que cada índice mede" : "Página oficial"}</a>
+            <a href={f.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">{f.rotulo_url ?? (f.proprio ? "O que cada índice mede" : "Página oficial")}</a>
             {#if f.metodologia && f.metodologia !== f.url}
-              <a href={f.metodologia} target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">{f.proprio ? "Fórmula completa" : "Metodologia do órgão"}</a>
+              <a href={f.metodologia} target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">{f.rotulo_metodologia ?? (f.proprio ? "Fórmula completa" : "Metodologia do órgão")}</a>
             {/if}
           </p>
           {#if f.proprio && f.historico?.length}

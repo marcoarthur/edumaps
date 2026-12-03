@@ -45,6 +45,18 @@ describe("FontesPage (#428)", () => {
     expect(screen.getByTestId("fonte-censo")).not.toHaveTextContent("Versão da fórmula");
   });
 
+  it("#771: as fontes e os métodos do dinheiro da educação, com os rótulos dos links", async () => {
+    render(FontesPage);
+    const cgu = await screen.findByTestId("fonte-cgu_transferencias");
+    expect(cgu).toHaveTextContent("Dado de 2023–2025");
+    expect(cgu).toHaveTextContent(/Usada em: o dinheiro da educação no município, o dinheiro da rede, comparação de redes/);
+    const m = screen.getByTestId("fonte-metodo_minimos");
+    expect(m).toHaveTextContent("minimos-v2");
+    expect(screen.getByTestId("historico-metodo_minimos")).toHaveTextContent("minimos-v1 (02/12/2026)");
+    expect(m.querySelector('a[href$="dinheiro-da-educacao.md"]')).toHaveTextContent("Como ler");
+    expect(m.querySelector('a[href$="minimos-fontes.md"]')).toHaveTextContent("As fontes dos mínimos");
+  });
+
   it("IVET do EduMaps: versão citável e histórico (#489)", async () => {
     render(FontesPage);
     const ivet = await screen.findByTestId("fonte-ivet_edumaps");

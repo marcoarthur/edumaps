@@ -15,6 +15,11 @@ use utf8;
 #     recebe a complementação); sem linha = não carregado. Nunca zero.
 
 our $METODO = 'minimos-v2';   # #745: a série dos exercícios e a marca "na margem"
+# #771 (DR-02): o histórico publicado em /fontes; a primeira linha é a atual.
+our @HISTORICO = (
+  { versao => 'minimos-v2', data => '2026-12-02', mudou => 'A série dos exercícios e a marca "na margem": até 1 ponto percentual acima do mínimo legal, que não é descumprimento (#745).' },
+  { versao => 'minimos-v1', data => '2026-12-02', mudou => 'O mínimo legal e fixo (25% MDE, 70% Fundeb, 50% e 15% do VAAT) contra o declarado no RREO Anexo 14; o alerta "abaixo do mínimo" só no exercício fechado; pct nulo = não declarado, nunca zero (#721).' },
+);
 our $MARGEM = 1;              # pontos percentuais acima do mínimo legal: "na margem" (não é descumprimento)
 our $AVISO  = 'É o que o ente declarou ao Tesouro (SICONFI, RREO Anexo 14). Não é a verificação legal; vale o julgamento do tribunal de contas.';
 

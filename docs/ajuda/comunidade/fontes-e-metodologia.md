@@ -52,6 +52,22 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
    histórico. Ele cita o trabalho de origem, o TGI de Iago Epifânio
    (FFLCH-USP, 2025), e traz o link para o método, onde está o script que
    refaz a conta no R.
+8. **Para citar o dinheiro da educação** (a página pública do município, o
+   dinheiro da rede e o repasse por aluno na comparação de redes): há um
+   cartão para cada fonte, com o período e a data da carga:
+   - as transferências da União (CGU, Portal da Transparência);
+   - o PDDE Info (FNDE);
+   - a execução e os mínimos (SICONFI);
+   - a lista da Amazônia Legal (IBGE).
+
+   As regras do EduMaps têm cartão próprio, com a versão e o histórico. Ao
+   citar, informe a versão:
+   - a ligação UEx → escola (ex.: `uex-escola-v2`), com o link da conferência
+     contra o FNDE;
+   - os alertas da execução (ex.: `execucao-v1`);
+   - a marca dos mínimos (ex.: `minimos-v2`).
+
+   Veja [O dinheiro da educação](dinheiro-da-educacao.md).
 
 ## Entendendo os números
 - **"Carga não registrada"**: a base foi carregada antes de o registro de

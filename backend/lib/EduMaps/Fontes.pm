@@ -195,10 +195,132 @@ our @CATALOGO = (
     telas     => [qw(contexto_ideb base_analise)],
     versao_de => 'contexto',
   },
+  # #771 (DR-02): o dinheiro da educação (épico #712). As fontes de terceiros
+  # e os métodos próprios das telas do dinheiro, para citar.
+  {
+    id        => 'cgu_transferencias',
+    nome      => 'Transferências da União aos municípios (Portal da Transparência)',
+    orgao     => 'CGU',
+    descricao => 'Os repasses federais da função Educação a cada município, por programa e mês (PNAE, PDDE, PNATE, complementação da União ao Fundeb, Proinfância e outros), com o nome oficial da ação orçamentária. '
+      . 'Ano sem registro de um programa que aparece antes e depois é marcado "sem registro", nunca R$ 0.',
+    url       => 'https://portaldatransparencia.gov.br/download-de-dados/transferencias',
+    metodologia => 'https://portaldatransparencia.gov.br/pagina-interna/603399-download-de-dados-transferencias',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(extract(year FROM data_inicio))::int::text, max(extract(year FROM data_inicio))::int::text FROM clean.transferencia_educ},
+    carga_sql => q{SELECT max(dt_snapshot)::text FROM clean.transferencia_educ},
+    telas     => [qw(dinheiro_municipio dinheiro_rede comparacao_redes)],
+  },
+  {
+    id        => 'pdde_info',
+    nome      => 'PDDE Info: o PDDE por escola',
+    orgao     => 'FNDE',
+    descricao => 'O repasse do PDDE a cada escola e a sua UEx (o par oficial INEP ↔ CNPJ), a situação da UEx por programa e exercício (adimplente, inadimplente, suspensão) e o texto da prestação de contas, '
+      . 'que diz se a pendência é da escola (UEx) ou da rede (EEx/EM).',
+    url       => 'https://www.fnde.gov.br/pddeinfo/',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/pdde-info-conferencia.md',
+    tabelas   => [qw(clean.pdde_fnde_repasse clean.pdde_fnde_prestacao)],
+    periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.pdde_fnde_repasse',
+    telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio)],
+  },
+  {
+    id        => 'siconfi_execucao',
+    nome      => 'Execução do orçamento da educação (SICONFI: RREO Anexo 02 e DCA)',
+    orgao     => 'Tesouro Nacional',
+    descricao => 'A dotação, o empenhado, o liquidado e o pago da função Educação por subfunção, que o ente declara ao Tesouro: o RREO bimestral e, no exercício fechado, o pago do balanço anual (DCA). '
+      . 'É a execução declarada, não a auditoria.',
+    url       => 'https://siconfi.tesouro.gov.br/',
+    metodologia => 'https://apidatalake.tesouro.gov.br/docs/siconfi/',
+    tabelas   => [qw(clean.siconfi_execucao_educacao)],
+    periodo_sql => 'SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_execucao_educacao',
+    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+  },
+  {
+    id        => 'siconfi_minimos',
+    nome      => 'Mínimos legais da educação (SICONFI: RREO Anexo 14)',
+    orgao     => 'Tesouro Nacional',
+    descricao => 'O percentual aplicado em manutenção e desenvolvimento do ensino (MDE, mínimo de 25%), o Fundeb na remuneração dos profissionais (70%) e a complementação VAAT (50% na educação infantil, 15% em capital), '
+      . 'como o ente declarou no demonstrativo simplificado do RREO. Não é a verificação legal; vale o julgamento do tribunal de contas.',
+    url       => 'https://siconfi.tesouro.gov.br/',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/minimos-fontes.md',
+    tabelas   => [qw(clean.siconfi_minimos_educacao)],
+    periodo_sql => q{SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_minimos_educacao WHERE pct_aplicado IS NOT NULL},
+    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+  },
+  {
+    id        => 'ibge_amazonia_legal',
+    nome      => 'Municípios da Amazônia Legal',
+    orgao     => 'IBGE',
+    descricao => 'A lista oficial dos municípios da Amazônia Legal, para o selo e o quadro dentro × fora no repasse federal por aluno.',
+    url       => 'https://www.ibge.gov.br/geociencias/cartas-e-mapas/mapas-regionais/15819-amazonia-legal.html',
+    metodologia => 'https://www.ibge.gov.br/geociencias/cartas-e-mapas/mapas-regionais/15819-amazonia-legal.html',
+    tabelas   => [qw(clean.amazonia_legal)],
+    periodo_sql => 'SELECT min(edicao)::text, max(edicao)::text FROM clean.amazonia_legal',
+    telas     => [qw(comparacao_redes dinheiro_municipio)],
+  },
+  {
+    id        => 'metodo_uex_escola',
+    nome      => 'Ligação UEx → escola do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'Como o PDDE pago a cada UEx (CNPJ) chega à escola: a confirmação do gestor, depois o par oficial do FNDE (PDDE Info) e, por fim, o nome no município, com a confiança. '
+      . 'A conferência mede a precisão da ligação pelo nome contra a do FNDE. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/uex-escola.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/pdde-info-conferencia.md',
+    rotulo_url => 'O método',
+    rotulo_metodologia => 'A conferência com o FNDE',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(left(ano_mes, 4)), max(left(ano_mes, 4)) FROM analytics.pdde_escola_mes},
+    carga_sql => q{SELECT to_char(max(calculado_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.uex_escola_sugestao},
+    telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio)],
+    versao_de => 'uex_escola',
+  },
+  {
+    id        => 'metodo_execucao',
+    nome      => 'Alertas da execução do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'A regra dos alertas sobre a execução declarada ao Tesouro: execução baixa e execução nula, só no exercício fechado. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/dinheiro-da-educacao.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/minimos-fontes.md',
+    rotulo_url => 'Como ler',
+    rotulo_metodologia => 'As fontes da execução e dos mínimos',
+    tabelas   => [],
+    # a regra é aplicada na consulta, sobre a última carga do SICONFI
+    periodo_sql => q{SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_execucao_educacao},
+    carga_sql => q{SELECT to_char(max(COALESCE(retrieved_at, import_timestamp)) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.siconfi_execucao_educacao' AND COALESCE(ultimo_status, 'ok') = 'ok'},
+    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    versao_de => 'execucao',
+  },
+  {
+    id        => 'metodo_minimos',
+    nome      => 'Marca dos mínimos legais do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'Como o declarado no RREO Anexo 14 é lido contra o mínimo legal: "cumpre", "na margem" (até 1 ponto acima), "abaixo" e "não declarado". Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/dinheiro-da-educacao.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/minimos-fontes.md',
+    rotulo_url => 'Como ler',
+    rotulo_metodologia => 'As fontes dos mínimos',
+    tabelas   => [],
+    # a regra é aplicada na consulta, sobre a última carga do SICONFI
+    periodo_sql => q{SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_minimos_educacao WHERE pct_aplicado IS NOT NULL},
+    carga_sql => q{SELECT to_char(max(COALESCE(retrieved_at, import_timestamp)) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.siconfi_minimos_educacao' AND COALESCE(ultimo_status, 'ok') = 'ok'},
+    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    versao_de => 'minimos',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
+  # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola');
+  if (my $m = $modelo{ $de // '' }) {
+    my $pkg = "EduMaps::Model::$m";
+    eval "require $pkg; 1" or die $@;
+    no strict 'refs';
+    my @hist = @{"${pkg}::HISTORICO"};
+    return { versao => $hist[0]{versao}, data => $hist[0]{data}, historico => [ map { +{ %$_ } } @hist ] };
+  }
   return $class->ivet_versao if ($de // '') eq 'ivet';
   return $class->contexto_versao if ($de // '') eq 'contexto';   # #696
   return $class->indices_versao;
@@ -292,6 +414,7 @@ sub resolver ($class, $dbh, $so = undef) {
 
     push @out, {
       (map { $_ => $f->{$_} } qw(id nome orgao descricao url metodologia telas)),
+      (map { exists $f->{$_} ? ($_ => $f->{$_}) : () } qw(rotulo_url rotulo_metodologia)),   # #771
       ($f->{proprio} ? (proprio => \1, %{ $class->versao_propria($f->{versao_de}) }) : ()),
       periodo => {
         inicio => $ini,

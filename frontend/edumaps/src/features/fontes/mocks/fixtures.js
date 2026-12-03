@@ -81,4 +81,30 @@ export const FONTES_FIXTURE = [
       { versao: "ivet-v1.3", data: "2026-11-10", mudou: "Bloco C: escala logarítmica nos dois acessos." },
     ],
   },
+  // #771 (DR-02): o dinheiro da educação
+  {
+    id: "cgu_transferencias", nome: "Transferências da União aos municípios (Portal da Transparência)", orgao: "CGU",
+    descricao: "Os repasses federais da função Educação a cada município, por programa e mês.",
+    url: "https://portaldatransparencia.gov.br/download-de-dados/transferencias",
+    metodologia: "https://portaldatransparencia.gov.br/pagina-interna/603399-download-de-dados-transferencias",
+    telas: ["dinheiro_municipio", "dinheiro_rede", "comparacao_redes"],
+    periodo: { inicio: "2023", fim: "2025", texto: "2023–2025" },
+    carga: { data: "2026-12-02", arquivos: [] },
+    licenca: null,
+  },
+  {
+    id: "metodo_minimos", nome: "Marca dos mínimos legais do EduMaps", orgao: "EduMaps", proprio: true,
+    descricao: "Como o declarado no RREO Anexo 14 é lido contra o mínimo legal.",
+    url: "https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/dinheiro-da-educacao.md",
+    metodologia: "https://github.com/marcoarthur/edumaps/blob/main/docs/analises/minimos-fontes.md",
+    rotulo_url: "Como ler", rotulo_metodologia: "As fontes dos mínimos",
+    telas: ["dinheiro_municipio", "dinheiro_rede"],
+    periodo: { inicio: null, fim: null, texto: null },
+    carga: null, licenca: null,
+    versao: "minimos-v2", data: "2026-12-02",
+    historico: [
+      { versao: "minimos-v2", data: "2026-12-02", mudou: "A série dos exercícios e a marca na margem." },
+      { versao: "minimos-v1", data: "2026-12-02", mudou: "O mínimo legal e fixo contra o declarado." },
+    ],
+  },
 ];
