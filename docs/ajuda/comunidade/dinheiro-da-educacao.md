@@ -55,7 +55,12 @@ quando foi carregado. Não precisa de login.
   percentual sobre a dotação. **⚠️ Execução baixa** é o pago abaixo de 70% da
   dotação no exercício fechado; **⛔ execução nula**, a dotação sem nenhum
   empenho. O ano em curso aparece até o último bimestre publicado, sem alerta.
-  O liquidado e não pago no fim do ano vira restos a pagar.
+  O liquidado e não pago no fim do ano vira restos a pagar. Cada subfunção
+  mostra o seu **peso** na dotação da Educação, e os alertas vêm do maior
+  valor não pago para o menor: um alerta numa subfunção pequena pesa menos.
+  Um pago acima de 100% (marcado com \*) é diferença entre o balanço anual
+  (DCA), de onde vem o pago, e o RREO, de onde vem a dotação, não gasto acima
+  do orçado.
 - **Mínimos legais:** o percentual que o município **declarou** no RREO
   (Anexo 14) contra o **mínimo legal**: 25% das receitas de impostos em
   manutenção e desenvolvimento do ensino (MDE), 70% do Fundeb na remuneração
@@ -65,7 +70,10 @@ quando foi carregado. Não precisa de login.
   parcial, sem alerta. "Não declarado" quer dizer que o município não
   informou o indicador. Ao lado, quando há folha, o Fundeb na remuneração
   calculado pelo EduMaps, para conferir. O exercício é o mesmo escolhido para
-  a execução.
+  a execução. Uma segunda tabela mostra **todos os exercícios carregados**,
+  com a **margem** em pontos sobre o mínimo legal; **⚠️ na margem** marca o
+  exercício fechado a menos de 1 ponto acima do mínimo (não é descumprimento,
+  é o aviso de que a folga está acabando).
 - **"—" ou "sem dado"** é ausência de dado, nunca zero.
 
 ## Limitações conhecidas
