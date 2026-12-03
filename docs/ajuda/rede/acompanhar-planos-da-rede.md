@@ -83,8 +83,10 @@ escola ligada e os alertas da execução orçamentária. **Ver o dinheiro da
 rede** abre a página com tudo:
 
 - **Repasses por programa e ano:** para a rede **municipal**, todos os programas
-  federais de educação do município (FUNDEB, PNAE, PNATE, PDDE…, do Portal da
-  Transparência); para a rede **estadual**, só o PDDE das escolas estaduais do
+  federais de educação do município (a complementação da União ao Fundeb, a
+  alimentação escolar, o transporte escolar…, do Portal da Transparência), com
+  o nome do programa e a ação orçamentária na dica. O PDDE é o das escolas
+  **municipais** (o das estaduais fica na rede estadual); para a rede **estadual**, só o PDDE das escolas estaduais do
   município. Os outros repasses ao estado não estão carregados, e a página
   avisa isso.
 - **A execução orçamentária da educação:** para o município (na rede
