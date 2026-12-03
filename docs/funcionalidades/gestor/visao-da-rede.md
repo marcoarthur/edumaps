@@ -82,8 +82,10 @@ só lê: não altera nada do que a escola cadastra.
 
 - **Documento da rede:** uma folha para imprimir ou salvar em PDF, para o
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
-  (por exercício, se escolhido) e as metas comparáveis. Os mesmos números do
-  painel; a emissão traz a data e o cargo de quem emitiu, sem o nome.
+  (por exercício, se escolhido), o dinheiro da educação (os repasses do último
+  ano, a execução, os mínimos e as escolas com pendência no FNDE, UEx × EEx,
+  #763) e as metas comparáveis. Os mesmos números do painel e do dinheiro da
+  rede; a emissão traz a data e o cargo de quem emitiu, sem o nome.
 
 ## Valor
 

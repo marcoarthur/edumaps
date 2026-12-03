@@ -172,9 +172,17 @@ No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:
 - a tabela das escolas com o plano vigente, o andamento, as atrasadas, as que
   vencem em 7 dias e as evidências;
 - o custo por fonte, consolidado e por escola, com os encerrados à parte;
+- **o dinheiro da educação:**
+  - os repasses federais por programa no último ano (com o "⚠️ sem
+    registro" das lacunas);
+  - a execução orçamentária por subfunção, com os alertas;
+  - os mínimos legais com a margem;
+  - as escolas com pendência no FNDE, separando a da escola (UEx) e a da
+    rede (EEx/EM), com o alerta da rede em destaque;
+  - a fonte de cada bloco e o endereço da página pública do município;
 - as metas comparáveis por indicador oficial.
 
-Os números são os mesmos do painel. Escolha o **Exercício** dos custos antes
+Os números são os mesmos do painel e de **O dinheiro da rede**. Escolha o **Exercício** dos custos antes
 de imprimir: o ano aparece no título da seção. **Imprimir / salvar PDF** gera
 o documento em A4, com a data de emissão e o seu **cargo** (sem o nome).
 
