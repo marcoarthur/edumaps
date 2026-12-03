@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-03 (hb) — a frente P2: PRs #767–#769
+
+- Mergeados em 2026-12-03 com o OK do developer, empilhados (#768 sobre o
+  #767, #769 sobre o #768). A ordem foi retarget e depois merge, sem fechar
+  os filhos.
+  - **#767 (#761):** o saldo estimado da rede só aparece para quem acompanha o
+    PDDE no plano (`PddeEscola->acompanham_pdde`, a regra da #743). As demais
+    escolas mostram "não acompanhado", no dinheiro e na manutenção da rede. O
+    alerta de saldo parado da rede passou a usar o mesmo critério.
+  - **#768 (#762):** `PddePrestacao->pendencia_partes` lê o texto do PDDE Info
+    (`UEx: … | EEx/EM: …`) na consulta. A pendência diz se é da escola ou da
+    rede, e de que exercício. A rede ganha o alerta da EEx, o filtro e as
+    colunas no CSV.
+  - **#769 (#763):** "O dinheiro da educação" no documento da rede, com os
+    mesmos endpoints da tela "O dinheiro da rede", e não com o
+    `getCityDinheiro` do plano, para atender também a rede estadual.
+- **Taubaté não tem pendência no FNDE na base local** (122 escolas,
+  qualquer ano). As 8 da rodada não se reproduzem nesta carga. A conferência
+  da #762 usou o município 1200435 (47 escolas com pendência da EEx e 7 da UEx).
+- Main combinado: backend com 2.289 testes, vitest com 1.692 testes. Docker
+  local reconstruído.
+
 ## Sessão 2026-12-03 (ha) — rodada P1/P2 e os PRs #764–#766
 
 - Nova rodada das personas com destaque para P1 e P2, depois das correções

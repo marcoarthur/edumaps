@@ -161,6 +161,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-02 — o dinheiro da educação do município (2ª leva)](ciclos/2026-12-02-dinheiro-da-educacao-municipio.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto baixo.
 - [2026-12-03 — o dinheiro da educação com os dados do país](ciclos/2026-12-03-dinheiro-dados-do-pais.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto.
+- [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto baixo.
 
 ## Pendências
 
