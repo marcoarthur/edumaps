@@ -178,8 +178,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   das escolas por trás da mediana) → #624 e #625, entregues (#626).
 - Onde faltam creches em Pindamonhangaba (2026-11-29, **adotaria**): QV-03
   (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
+- Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-03 — Os municípios sem PNAE em 2024 (rodada P3 a P6)
+
+**Material:** a página pública de Taubaté, a comparação de redes do MA (repasse e Amazônia Legal) e `/fontes`.
+Consolidação em [`avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md`](avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md).
+
+**O que tentou:** a pauta "que municípios ficaram sem a merenda federal em 2024?" e o quadro da Amazônia Legal.
+
+**O que funciona para ele:** o quadro dentro × fora da Amazônia Legal por porte, com o denominador; o "⚠️ sem registro" com a causa provável.
+
+**Barreiras:**
+- DR-03 (atrapalha): a lacuna só aparece na página de cada município. São 26 municípios com PNAE em 2023 e 2025 e nenhum em 2024.
+- DR-01 e DR-02: os mínimos fora da comparação; `/fontes` sem as fontes do dinheiro.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-02 — O dinheiro da educação na Amazônia Legal (rodada do épico #712)
 

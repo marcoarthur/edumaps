@@ -184,8 +184,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Salário da rede municipal (2026-11-24, **adotaria, em piloto**): QI-01
   (município só com a Secretaria sem salário) e QI-02 (a conversão por 40
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
+- A captação dos concorrentes (2026-12-03, **adotaria, em piloto**): DR-04 (os concorrentes sem a evolução das matrículas; pede a carga de edições anteriores do Censo), aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-03 — A captação dos concorrentes em São José dos Campos (rodada P3 a P6)
+
+**Material:** o mercado em volta de uma escola privada de São José dos Campos (35005466, 1 km).
+Consolidação em [`avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md`](avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md).
+
+**O que tentou:** saber se os 17 concorrentes do raio estão ganhando ou perdendo alunos.
+
+**O que funciona para ele:** os concorrentes com os índices, a demanda por idade, a renda do setor e o aviso das privadas sem coordenada.
+
+**Barreiras:**
+- DR-04 (atrapalha, dados): os concorrentes sem a evolução das matrículas; o Censo está carregado só em 2025.
+
+**Veredito:** **adotaria, em piloto** (mantido).
 
 ### 2026-11-29 — Escolher o bairro de uma unidade nova no mapa (sexta rodada)
 

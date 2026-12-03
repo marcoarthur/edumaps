@@ -244,7 +244,25 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O quadro de MT nos anos finais (2026-12-01, **adotaria em piloto**):
   QG-24 (o IDEB sem separar aprendizado e aprovação) e QG-25 (as edições
   anteriores com escolas diferentes, detalhe), aguardando aprovação.
+- A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), aguardando a aprovação do developer.
+
 ## Entradas
+
+### 2026-12-03 — Selecionar as redes de SP pelo MDE (rodada P3 a P6)
+
+**Material:** a comparação de redes de SP, a página pública de Taubaté e `/fontes`.
+Consolidação em [`avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md`](avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md).
+
+**O que tentou:** listar as redes de SP que aplicaram menos de 25% em MDE em 2024, ou ficaram na margem, para a seleção da fiscalização.
+
+**O que funciona para ele:** a página pública com a série dos mínimos, a marca "na margem", o "não declarado" e a lacuna do PNAE com a causa provável.
+
+**Barreiras:**
+- DR-01 (atrapalha): os mínimos só se leem município a município. Em SP, 2024: 402 de 645 declararam; 23 abaixo de 25% e 46 na margem.
+- DR-03 (atrapalha): a lacuna de um programa não tem lista.
+- DR-02: `/fontes` sem o SICONFI da execução e dos mínimos.
+
+**Veredito:** **adotaria em piloto** (mantido; orienta produto).
 
 ### 2026-12-02 — A página pública do dinheiro da educação de Taubaté (rodada do épico #712)
 

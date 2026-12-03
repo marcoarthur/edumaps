@@ -287,8 +287,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O contexto do IDEB, replicar o TGI em Taubaté (2026-12-01, quadragésima
   primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) → #707, entregue (#709), e
   CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
+- Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-03 — Citar o dinheiro da educação (rodada P3 a P6)
+
+**Material:** `/fontes`, a página pública de Taubaté e a comparação de redes do MA.
+Consolidação em [`avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md`](avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md).
+
+**O que tentou:** citar num artigo o repasse por aluno, os mínimos e a ligação do PDDE à escola, com a fonte e a versão do método.
+
+**O que funciona para ela:** os métodos versionados em cada tela e a conferência do PDDE Info.
+
+**Barreiras:**
+- DR-02 (atrapalha): `/fontes` não cita a CGU, o PDDE Info, o SICONFI da execução e dos mínimos, a Amazônia Legal nem os métodos `execucao-v1`, `minimos-v2` e `uex-escola-v2`.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-02 — O repasse federal por aluno do MA (rodada do épico #712)
 
