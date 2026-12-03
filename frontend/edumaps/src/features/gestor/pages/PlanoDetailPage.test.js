@@ -183,4 +183,14 @@ describe("PlanoDetailPage", () => {
       expect(screen.getAllByText("Ação repetida")).toHaveLength(1);
     });
   });
+
+  it("#759: vindo do dinheiro (?nova_acao=pdde), o formulário abre com a fonte PDDE e os campos do pagamento", async () => {
+    window.history.pushState({}, "", "/gestor/planos/1?nova_acao=pdde");
+    render(PlanoDetailPage);
+    const form = await screen.findByTestId("form-acao");
+    expect(within(form).getByLabelText("Fonte do recurso")).toHaveValue("pdde");
+    expect(within(form).getByText(/Pagamento \(para a prestação de contas do PDDE/)).toBeInTheDocument();
+    expect(within(form).getByLabelText("CNPJ do fornecedor")).toBeInTheDocument();
+    expect(window.location.search).not.toContain("nova_acao");
+  });
 });

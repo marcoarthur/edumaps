@@ -93,6 +93,7 @@ sub prestacao($self) {
   return $self->render(json => { error => 'Ano inválido.' }, status => 400) if defined $ano && $ano !~ /^\d{4}$/;
   my $out = EduMaps::Model::PddePrestacao->prestacao($self->_dbh, $self->param('cod_inep'), $ano)
     // return $self->render(json => { error => 'Escola não encontrada no Censo.' }, status => 404);
+  $out->{plano_vigente_id} = EduMaps::Model::PddeEscola->plano_vigente($self->_dbh, $self->param('cod_inep'));   # #759
   $self->render(json => $out);
 }
 

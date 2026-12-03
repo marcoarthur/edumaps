@@ -147,6 +147,9 @@ $t->get_ok("/api/gestor/$A/pdde/execucao?ano=2024", $auth)->status_is(200)
   ->json_is('/saldo_parado/valor' => 500)->json_is('/saldo_parado/desde' => '202409')
   ->json_is('/saldo_parado_dias' => 120)
   ->json_is('/acompanha_pdde' => 1)->json_is('/anos_fnde_em_dia' => []);   # #743
+my ($pv) = $dbh->selectrow_array(q{SELECT id FROM clean.planos_gestao WHERE cod_inep = ? ORDER BY id DESC LIMIT 1}, {}, $A);
+$t->get_ok("/api/gestor/$A/pdde/execucao?ano=2024", $auth)->json_is('/plano_vigente_id' => $pv, '#759: o plano vigente para registrar');
+is(EduMaps::Model::PddeEscola->plano_vigente($dbh, $C), undef, '#759: sem plano vigente: undef');
 
 subtest 'o resumo diário dos alertas ganha o saldo parado' => sub {
   my $res = EduMaps::Model::PddeEscola->anexar_saldo_parado($dbh, [], 120);

@@ -58,7 +58,11 @@ de algum plano ligados. O aviso só vale quando o EduMaps tem como saber:
 
 - **a escola precisa acompanhar o PDDE no plano**, com alguma ação com a fonte
   PDDE. Sem nenhuma, a página não mostra "saldo parado": mostra o convite para
-  registrar as ações pagas com o PDDE;
+  registrar as ações pagas com o PDDE. O botão **Registrar uma ação paga com o
+  PDDE** abre o plano vigente com o formulário de ação já aberto e a fonte PDDE
+  escolhida, com os campos do pagamento (documento fiscal, CNPJ do fornecedor e
+  natureza). Sem plano vigente, leva à lista de planos para criar um. Os itens
+  que faltam no checklist da prestação de contas também levam ao plano;
 - **os exercícios que o FNDE registra em dia não entram.** Se a UEx está
   adimplente, sem suspensão, em todos os programas do ano, a prestação daquele
   ano está em dia no sistema oficial, e a página diz isso. O que falta no plano

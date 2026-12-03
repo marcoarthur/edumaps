@@ -347,7 +347,19 @@ sub contexto_saldo ($class, $dbh, $inep) {
      GROUP BY 1 HAVING bool_and(situacao_uex ILIKE 'adimplente%' AND NOT coalesce(suspensao_uex, false))
      ORDER BY 1
     SQL
-  return { acompanha_pdde => ($acomp ? \1 : \0), anos_fnde_em_dia => [ map { 0 + $_ } @$em_dia ] };
+  return { acompanha_pdde => ($acomp ? \1 : \0), anos_fnde_em_dia => [ map { 0 + $_ } @$em_dia ],
+           plano_vigente_id => $class->plano_vigente($dbh, $inep) };
+}
+
+# #759 (DE-02): o plano vigente mais recente da escola (onde registrar a ação
+# paga com o PDDE); undef sem plano vigente.
+sub plano_vigente ($class, $dbh, $inep) {
+  my ($id) = $dbh->selectrow_array(<<~'SQL', undef, 0 + $inep);
+    SELECT id FROM clean.planos_gestao
+     WHERE cod_inep = ? AND situacao = 'vigente' AND arquivado_em IS NULL
+     ORDER BY fim DESC NULLS LAST, id DESC LIMIT 1
+    SQL
+  return defined $id ? 0 + $id : undef;
 }
 
 # Anexa o saldo parado aos resumos diários dos alertas (#373): só para os

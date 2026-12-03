@@ -6,6 +6,7 @@
   // escola); as outras fontes do plano mostram "sem fonte", nunca R$ 0. O
   // executado sem valor também não é zero: as ações sem valor são contadas.
   import { onMount } from "svelte";
+  import { urlRegistrarPdde, TEXTO_SEM_PLANO } from "../../utils/registrarPdde.js";   // #759
   import { getExecucao } from "../../api/gestorPddeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { fmtMoeda, FONTE_RECURSO_LABEL } from "../../constants/planos.js";
@@ -74,6 +75,9 @@
       <div class="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900" role="note" data-testid="convite-registrar">
         O plano de gestão não tem nenhuma ação com a fonte PDDE, então o EduMaps não acompanha o saldo do PDDE da escola.
         Para acompanhar, registre as ações pagas com o PDDE no plano (custo e execução).
+        <!-- #759 (DE-02): o caminho até o formulário, com a fonte PDDE -->
+        <a href={urlRegistrarPdde(dados.plano_vigente_id)} class="mt-2 inline-block px-3 py-1.5 rounded-md bg-blue-700 text-white text-xs font-semibold hover:bg-blue-800" data-testid="registrar-pdde">Registrar uma ação paga com o PDDE</a>
+        {#if !dados.plano_vigente_id}<span class="block text-xs mt-1">{TEXTO_SEM_PLANO}</span>{/if}
       </div>
     {/if}
     {#if (dados.anos_fnde_em_dia ?? []).includes(Number(dados.ano))}

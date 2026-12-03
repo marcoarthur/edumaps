@@ -5,7 +5,7 @@
   // medições) e ações (responsável, prazo, situação, recurso). Encerrado é só
   // leitura (pode ser reaberto). Exige sessão do gestor. Ações e metas têm
   // evidências (#372): ata de reunião, versão de documento ou nota.
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import {
     getPlano,
     updatePlano,
@@ -470,9 +470,27 @@
     await carregar();
   }
 
-  onMount(() => {
+  // #759 (DE-02): vindo de "O dinheiro da escola" (?nova_acao=pdde), o
+  // formulário de ação abre no primeiro objetivo com a fonte PDDE escolhida.
+  let semObjetivoParaPdde = $state(false);
+  async function abrirAcaoPddeDaUrl() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("nova_acao") !== "pdde" || !plano) return;
+    const u = new URL(window.location.href);
+    u.searchParams.delete("nova_acao");
+    window.history.replaceState(window.history.state, "", u.pathname + u.search);
+    const o = plano.objetivos[0];
+    if (!o) { semObjetivoParaPdde = true; return; }
+    novaAcao(o);
+    acaoForm.fonte_recurso = "pdde";
+    await tick();
+    document.querySelector('[data-testid="form-acao"]')?.scrollIntoView?.({ block: "center" });
+  }
+
+  onMount(async () => {
     restaurarSessao();
-    carregar();
+    await carregar();
+    await abrirAcaoPddeDaUrl();
   });
 
   const metaDescricao = (oid, mid) => metasDoObjetivo(oid).find((m) => m.id === mid)?.descricao;
@@ -561,7 +579,7 @@
 {/snippet}
 
 {#snippet formAcao(o)}
-  <div class="rounded-md border border-blue-200 bg-blue-50 p-3 space-y-2">
+  <div class="rounded-md border border-blue-200 bg-blue-50 p-3 space-y-2" data-testid="form-acao">
     <label class="block text-xs text-gray-600"><span class="block">Ação *</span>
       <input bind:value={acaoForm.descricao} maxlength={L.DESCRICAO_MAX} placeholder="Ex.: Reforço de leitura no contraturno" class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm" /></label>
     <div class="grid gap-2 sm:grid-cols-3">
@@ -787,6 +805,11 @@
         </div>
       {/if}
 
+      {#if semObjetivoParaPdde}
+        <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-3" role="note" data-testid="sem-objetivo-pdde">
+          Para registrar a ação paga com o PDDE, crie antes um objetivo neste plano: a ação fica dentro de um objetivo.
+        </p>
+      {/if}
       {#each plano.objetivos as o (o.id)}
         <article class="rounded-card bg-white border border-gray-200 shadow-card p-4 space-y-4">
           {#if objetivoEdit?.id === o.id}
