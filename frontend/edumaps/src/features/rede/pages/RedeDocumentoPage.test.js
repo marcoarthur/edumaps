@@ -46,6 +46,11 @@ describe("RedeDocumentoPage", () => {
     expect(doc.getByText(/meta\(s\) manual\(is\) em 1 escola\(s\) não entram na/)).toBeInTheDocument();
     expect(doc.queryByText("0%")).not.toBeInTheDocument();
     expect(doc.queryByText(/R\$\s*0,00/)).not.toBeInTheDocument();
+
+    // #763: o dinheiro da educação na mesma folha
+    const din = within(await screen.findByTestId("doc-dinheiro"));
+    expect(din.getByRole("heading", { name: "O dinheiro da educação" })).toBeInTheDocument();
+    expect(await din.findByRole("table", { name: "Escolas com pendência no FNDE" })).toBeInTheDocument();
   });
 
   it("filtra os custos pelo exercício e imprime", async () => {

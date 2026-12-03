@@ -13,6 +13,7 @@
   import { pct, fmtData } from "@/features/gestor/constants/planos.js";
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
+  import RedeDocumentoDinheiro from "../components/RedeDocumentoDinheiro.svelte";   // #763
 
   let carregando = $state(true);
   let precisaLogin = $state(false);
@@ -168,6 +169,8 @@
         </div>
       {/if}
 
+      <RedeDocumentoDinheiro />
+
       {#if indicadores}
         <section aria-labelledby="doc-metas" class="space-y-2 print:break-inside-avoid">
           <h2 id="doc-metas" class="text-base font-semibold">Metas comparáveis por indicador oficial</h2>
@@ -215,6 +218,11 @@
         <p>
           Custos: ações canceladas ficam fora; ação sem valor não conta como R$ 0. Os valores oficiais novos entram
           todo dia de manhã, nos planos vigentes. Fonte: EduMaps, com os dados cadastrados pelas escolas.
+        </p>
+        <p>
+          O dinheiro da educação: os repasses federais (CGU, Portal da Transparência), a execução e os mínimos que o ente
+          declarou ao Tesouro (SICONFI) e a situação das escolas no FNDE (PDDE Info), os mesmos números de "O dinheiro da
+          rede". Cada bloco traz a sua fonte; "—" ou "sem registro" é ausência de dado, nunca R$ 0.
         </p>
       </footer>
     </article>
