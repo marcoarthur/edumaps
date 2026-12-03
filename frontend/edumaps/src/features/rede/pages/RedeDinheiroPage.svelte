@@ -55,7 +55,7 @@
     const v = (a, p) => t.linhas.find((l) => l.ano === a && l.programa === p)?.valor;
     // #744: o rótulo legível do programa; a ação orçamentária na dica
     const rot = (p) => t.linhas.find((l) => l.programa === p) ?? {};
-    return { anos, programas, v, rot, lacuna: lacunas(t.linhas) };
+    return { anos, programas, v, rot, lacuna: lacunas(t.lacunas) };
   };
 
   async function carregar() {

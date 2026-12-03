@@ -46,6 +46,22 @@
     else { coluna = id; sentido = id === "municipio" ? "asc" : "desc"; }
   }
 
+  // #772 (DR-03): os programas contínuos sem registro num ano, rede a rede
+  let programaLacuna = $state("todos");
+  const lacunasUf = $derived(repasse?.lacunas ?? []);
+  const programasLacuna = $derived([...new Map(lacunasUf.map((l) => [l.programa, l.rotulo ?? l.programa])).entries()]);
+  const lacunasVistas = $derived(
+    lacunasUf.filter((l) => programaLacuna === "todos" || l.programa === programaLacuna)
+      .sort((a, b) => a.municipio.localeCompare(b.municipio, "pt-BR") || a.ano - b.ano),
+  );
+
+  function exportarLacunas() {
+    const cab = ["Código IBGE", "Município", "Programa", "Ação", "Ano sem registro"];
+    const ls = lacunasVistas.map((l) => [l.codigo_ibge, l.municipio, l.rotulo ?? l.programa, l.acao ?? "", l.ano]);
+    ls.push([], [`Fonte: ${repasse.fonte}.`], [repasse.texto_lacuna ?? ""]);
+    baixarCsv(`programas-sem-registro-${uf}.csv`, csv(cab, ls));
+  }
+
   function exportar() {
     const cab = ["Código IBGE", "Município", "Porte", "Amazônia Legal", "Matrículas", "Repasse federal no ano (R$)",
       "Repasse federal por aluno (R$)", "vs. mediana do porte (%)", "Complementação do Fundeb por aluno (R$)", "Folha por aluno (R$)"];
@@ -146,6 +162,43 @@
       </tbody>
     </table>
   </div>
+  <!-- #772 (DR-03): os programas sem registro num ano -->
+  <div class="space-y-2 border-t border-gray-100 pt-3" data-testid="lacunas-uf">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <h3 class="text-sm font-semibold text-gray-800">⚠️ Programas sem registro num ano ({lacunasUf.length})</h3>
+      {#if lacunasUf.length}
+        <div class="flex flex-wrap items-end gap-2">
+          <label class="text-xs text-gray-600 flex flex-col gap-1">Programa
+            <select bind:value={programaLacuna} class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" aria-label="Programa sem registro">
+              <option value="todos">Todos</option>
+              {#each programasLacuna as [p, rot] (p)}<option value={p}>{rot}</option>{/each}
+            </select></label>
+          <button type="button" onclick={exportarLacunas} class="h-8 px-3 rounded-md bg-gray-200 text-gray-800 text-sm hover:bg-gray-300">Baixar CSV</button>
+        </div>
+      {/if}
+    </div>
+    {#if lacunasUf.length}
+      <p class="text-xs text-amber-900">{repasse.texto_lacuna}</p>
+      <div class="overflow-x-auto max-h-72 overflow-y-auto">
+        <table class="w-full text-sm" aria-label="Programas sem registro num ano">
+          <thead class="sticky top-0 bg-white"><tr class="text-left text-gray-500 text-xs"><th>Município</th><th>Programa</th><th class="text-right">Ano sem registro</th></tr></thead>
+          <tbody>
+            {#each lacunasVistas as l (`${l.codigo_ibge}-${l.programa}-${l.ano}`)}
+              <tr class="border-t border-gray-100" data-testid="linha-lacuna">
+                <th scope="row" class="py-1.5 text-left font-normal"><a class="text-brand-700 underline" href={`/municipio/dinheiro?codigo_ibge=${l.codigo_ibge}`}>{l.municipio}</a></th>
+                <td title={l.acao ? `Ação orçamentária ${l.acao}` : ""}>{l.rotulo ?? l.programa}</td>
+                <td class="text-right tabular-nums">{l.ano}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-gray-500">Só os programas de repasse contínuo (merenda, transporte, PDDE e a complementação do Fundeb), no ano entre dois anos com registro. Os de obra ou convênio (Proinfância, infraestrutura) são esporádicos e não entram.</p>
+    {:else}
+      <p class="text-sm text-gray-600">Nenhum programa contínuo sem registro nos anos carregados.</p>
+    {/if}
+  </div>
+
   <div class="text-xs text-gray-500 space-y-1">
     <p><strong>Repasse federal por aluno</strong>: a soma do que a União transferiu ao município em {repasse.ano} na função Educação
       (PNAE, PNATE, PDDE, a complementação da União ao Fundeb e os demais programas; Portal da Transparência, CGU), dividida pelas matrículas

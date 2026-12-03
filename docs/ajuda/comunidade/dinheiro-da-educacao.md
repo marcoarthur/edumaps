@@ -77,9 +77,11 @@ quando foi carregado. Não precisa de login.
   exercício fechado a menos de 1 ponto acima do mínimo (não é descumprimento,
   é o aviso de que a folga está acabando).
 - **"—" ou "sem dado"** é ausência de dado, nunca zero. **⚠️ sem registro**
-  na tabela dos repasses marca o ano em que um programa não tem repasse na
-  CGU, embora apareça no ano anterior e no seguinte (por exemplo, o PNAE de
-  2024 em Taubaté). O EduMaps conferiu no arquivo da CGU que o repasse não
+  na tabela dos repasses marca o ano em que um programa **contínuo** (merenda,
+  transporte, PDDE, complementação do Fundeb) não tem repasse na CGU, embora
+  apareça no ano anterior e no seguinte (por exemplo, o PNAE de 2024 em
+  Taubaté). Os programas de obra ou convênio (Proinfância, infraestrutura)
+  são esporádicos, e faltar um ano é o normal: neles não há a marca. O EduMaps conferiu no arquivo da CGU que o repasse não
   aparece na fonte; a causa mais comum é a suspensão pelo FNDE (pendência na
   prestação de contas ou no conselho do programa). O arquivo não diz o motivo,
   e o conselho deve perguntar ao município.
