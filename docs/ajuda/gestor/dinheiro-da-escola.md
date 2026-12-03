@@ -54,7 +54,15 @@ ano escolhido e por fonte de recurso:
 Se a escola recebeu PDDE há mais de 120 dias e não registrou nenhuma execução
 com a fonte PDDE depois disso, aparece o aviso **Saldo parado**. O mesmo aviso
 entra no resumo diário por e-mail dos alertas de prazo, para quem tem os alertas
-de algum plano ligados.
+de algum plano ligados. O aviso só vale quando o EduMaps tem como saber:
+
+- **a escola precisa acompanhar o PDDE no plano**, com alguma ação com a fonte
+  PDDE. Sem nenhuma, a página não mostra "saldo parado": mostra o convite para
+  registrar as ações pagas com o PDDE;
+- **os exercícios que o FNDE registra em dia não entram.** Se a UEx está
+  adimplente, sem suspensão, em todos os programas do ano, a prestação daquele
+  ano está em dia no sistema oficial, e a página diz isso. O que falta no plano
+  é registro no EduMaps, não dinheiro parado.
 
 ## Entendendo os números
 

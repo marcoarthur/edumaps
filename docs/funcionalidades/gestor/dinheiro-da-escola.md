@@ -89,7 +89,9 @@ assistida e a visão completa da rede chegam nas próximas entregas.
 - O sistema pode **alertar o saldo parado**: repasse do PDDE recebido há mais de
   120 dias (parâmetro na configuração) sem execução registrada depois dele. O
   alerta aparece na página da escola, no resumo diário dos alertas de prazo e,
-  para a secretaria, na lista das escolas da rede com saldo parado.
+  para a secretaria, na lista das escolas da rede com saldo parado. Só conta a
+  escola que acompanha o PDDE no plano, e não conta os exercícios que o FNDE
+  registra como adimplentes (#743).
 
 ## Limitações conhecidas
 
