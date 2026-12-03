@@ -14,7 +14,8 @@ use utf8;
 #   * pct nulo = consultado e não declarado (o VAAT só existe para quem
 #     recebe a complementação); sem linha = não carregado. Nunca zero.
 
-our $METODO = 'minimos-v1';
+our $METODO = 'minimos-v2';   # #745: a série dos exercícios e a marca "na margem"
+our $MARGEM = 1;              # pontos percentuais acima do mínimo legal: "na margem" (não é descumprimento)
 our $AVISO  = 'É o que o ente declarou ao Tesouro (SICONFI, RREO Anexo 14). Não é a verificação legal; vale o julgamento do tribunal de contas.';
 
 my @IND = (
@@ -34,6 +35,31 @@ sub anos ($class, $dbh, $ente) {
 sub ano_padrao ($class, $anos) {
   my ($fechado) = grep { $_->{bimestre} == 6 } @$anos;
   return ($fechado // $anos->[0] // {})->{exercicio};
+}
+
+# #745 (DM-03): a série de cada indicador nos exercícios carregados (o
+# último bimestre de cada um), com a margem sobre o mínimo legal e a marca
+# "na margem" no exercício fechado a menos de $MARGEM ponto do mínimo.
+sub serie ($class, $dbh, $ente) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ente);
+    SELECT DISTINCT ON (exercicio, indicador) exercicio, bimestre, indicador, pct_aplicado::float8
+      FROM clean.siconfi_minimos_educacao WHERE ente = ?
+     ORDER BY exercicio, indicador, bimestre DESC
+    SQL
+  my %por;
+  for my $r (@$rows) {
+    my $min = $IND{ $r->{indicador} } ? $IND{ $r->{indicador} }[1] : next;
+    my $fech = $r->{bimestre} == 6;
+    my $pct = $r->{pct_aplicado};
+    my $margem = defined $pct ? 0 + sprintf('%.2f', $pct - $min) : undef;
+    push @{ $por{ $r->{indicador} } }, {
+      exercicio => 0 + $r->{exercicio}, bimestre => 0 + $r->{bimestre}, fechado => ($fech ? \1 : \0),
+      pct_aplicado => $pct, margem => $margem,
+      na_margem => ($fech && defined $margem && $margem >= 0 && $margem < $MARGEM ? \1 : \0),
+      abaixo => ($fech && defined $margem && $margem < 0 ? \1 : \0),
+    };
+  }
+  return [ map { { indicador => $_->[0], nome => $_->[2], minimo_legal => $_->[1], anos => $por{ $_->[0] } // [] } } @IND ];
 }
 
 sub _br ($v) { (my $s = sprintf('%.2f', $v)) =~ s/0+$//; $s =~ s/\.$//; $s =~ tr/./,/; $s }
@@ -71,6 +97,9 @@ sub por_ente ($class, $dbh, $ente, $ano = undef) {
     simplificado => ($um->{simplificado} ? \1 : \0), dt_snapshot => $um->{dt_snapshot},
     algum_declarado => ((grep { ${ $_->{declarado} } } @ind) ? \1 : \0),
     indicadores => \@ind, alertas => \@alertas, metodo => $METODO, aviso => $AVISO,
+    serie => $class->serie($dbh, $ente), margem => $MARGEM,   # #745
+    na_margem => [ map { +{ indicador => $_->{indicador}, nome => $_->{nome} } }
+                   grep { $fechado && defined $_->{pct_aplicado} && $_->{pct_aplicado} >= $_->{minimo_legal} && $_->{pct_aplicado} - $_->{minimo_legal} < $MARGEM } @ind ],
     fonte => { nome => 'SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado', url => 'https://siconfi.tesouro.gov.br' },
   };
 }

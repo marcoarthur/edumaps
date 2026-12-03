@@ -10,7 +10,7 @@ describe("RedeExecucao (#720)", () => {
   it("o exercício fechado: a tabela por subfunção, o total e os alertas com ícone e rótulo", async () => {
     render(RedeExecucao);
     const t = await screen.findByRole("table", { name: "Execução da educação de ALTA FLORESTA D'OESTE" });
-    const linhas = within(t).getAllByRole("rowheader").map((r) => r.textContent.trim());
+    const linhas = within(t).getAllByRole("rowheader").map((r) => r.textContent.replace(/[\d,]+% da dotação da Educação$/, "").trim());
     expect(linhas).toEqual(["Ensino Fundamental", "Educação Infantil", "Educação de Jovens e Adultos", "Educação (total)"]);
     expect(screen.getByRole("heading", { name: /exercício 2025, fechado/ })).toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: /Alertas da execução/ });
@@ -33,6 +33,23 @@ describe("RedeExecucao (#720)", () => {
     expect(screen.getByRole("list", { name: /Alertas dos mínimos/ })).toHaveTextContent("abaixo do mínimo legal de 25%");
     expect(screen.getByText(/Não é a verificação legal/)).toBeInTheDocument();
     expect(screen.getByText(/Os mínimos legais \(MDE, Fundeb 70%, VAAT\) deste ente não estão carregados/)).toBeInTheDocument();
+  });
+
+  it("#745: a série dos mínimos com a margem e a marca na margem", async () => {
+    render(RedeExecucao);
+    const serie = await screen.findByRole("table", { name: "Mínimos legais de ALTA FLORESTA D'OESTE por exercício" });
+    expect(serie).toHaveTextContent("27,4%");
+    expect(serie).toHaveTextContent("+2,4 p.p.");
+    expect(serie).toHaveTextContent("-0,9 p.p. ⛔");
+    expect(serie).toHaveTextContent("⚠️ na margem");
+    expect(screen.getByRole("list", { name: /Mínimos na margem/ })).toHaveTextContent(/Não é descumprimento/);
+  });
+
+  it("#746: o peso da subfunção e a nota do pago acima da dotação", async () => {
+    render(RedeExecucao);
+    const t = await screen.findByRole("table", { name: /Execução da educação de ALTA FLORESTA/ });
+    expect(t).toHaveTextContent("60,0% da dotação da Educação");
+    expect(screen.getByTestId("nota-acima")).toHaveTextContent(/não gasto acima do orçado/);
   });
 
   it("o ente sem dado diz que não há, sem zero", async () => {

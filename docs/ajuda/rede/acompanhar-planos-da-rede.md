@@ -109,7 +109,10 @@ rede** abre a página com tudo:
   percentual declarado no RREO (Anexo 14) em MDE (mínimo 25%), do Fundeb na
   remuneração (70%) e, para quem recebe a complementação VAAT, na educação
   infantil (50%) e em capital (15%). **⛔ Abaixo do mínimo legal** vale só
-  para o exercício fechado e entra no cartão do painel. "Não declarado" é o
+  para o exercício fechado e entra no cartão do painel. A série dos
+  exercícios mostra a margem sobre o mínimo; **⚠️ na margem** é o exercício
+  fechado a menos de 1 ponto acima do mínimo. Na execução, cada subfunção
+  mostra o peso na dotação da Educação. "Não declarado" é o
   indicador que o ente não informou.
 - **As escolas**, com os indicadores do último ano com repasse:
   - a ligação da UEx (FNDE, nome ou gestor);

@@ -43,11 +43,11 @@
       <tbody>
         {#each [...x.subfuncoes, ...(x.total ? [{ ...x.total, nome: "Educação (total)" }] : [])] as l (l.subfuncao)}
           <tr class={`border-t border-gray-100 ${l.subfuncao === 0 ? "font-semibold bg-gray-50" : ""}`}>
-            <th scope="row" class="px-3 py-2 text-left text-gray-900">{l.nome}</th>
+            <th scope="row" class="px-3 py-2 text-left text-gray-900">{l.nome}{#if l.peso != null}<span class="block text-xs font-normal text-gray-500">{pct(l.peso)} da dotação da Educação</span>{/if}</th>
             <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(l.dotacao_atualizada)}</td>
             <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(l.empenhado)}<span class="block text-xs text-gray-500">{pct(l.pct_empenhado)}</span></td>
             <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(l.liquidado)}<span class="block text-xs text-gray-500">{pct(l.pct_liquidado)}</span></td>
-            <td class="px-3 py-2 text-right tabular-nums">{x.tem_pago ? fmtMoeda(l.pago) : "sem fonte"}<span class="block text-xs text-gray-500">{x.tem_pago ? pct(l.pct_pago) : ""}</span></td>
+            <td class="px-3 py-2 text-right tabular-nums">{x.tem_pago ? fmtMoeda(l.pago) : "sem fonte"}{#if l.pago_acima_dotacao}<sup title="O pago vem do balanço anual (DCA) e a dotação do RREO" aria-label="pago acima da dotação: ver a nota">*</sup>{/if}<span class="block text-xs text-gray-500">{x.tem_pago ? pct(l.pct_pago) : ""}</span></td>
             <td class="px-3 py-2 text-xs">{l.alerta ? `${ALERTA[l.alerta].icone} ${ALERTA[l.alerta].rotulo}` : "—"}</td>
           </tr>
         {/each}
@@ -60,6 +60,7 @@
         ? "O pago sai do balanço anual (DCA), que este ente ainda não publicou ou que não foi carregado: sem ele, não há alerta de execução baixa."
         : "O pago só sai no balanço anual (DCA), depois do fim do exercício."}
     {/if}
+    {#if [x.total, ...x.subfuncoes].some((l) => l?.pago_acima_dotacao)}<span data-testid="nota-acima">* O pago vem do balanço anual (DCA) e a dotação do RREO: acima de 100% indica diferença entre os dois demonstrativos, não gasto acima do orçado.</span>{/if}
     Percentuais sobre a dotação atualizada. O liquidado e não pago no fim do ano vira restos a pagar e pode ser pago no ano seguinte.
     Fonte: SICONFI ({x.simplificado ? "RREO Simplificado" : "RREO"} Anexo 02 e DCA Anexo I-E), carga de {x.dt_snapshot ? x.dt_snapshot.split("-").reverse().join("/") : "data não registrada"}.
     Método {x.metodo}: execução baixa é o pago abaixo de {x.limite_pago}% da dotação atualizada; nula, a dotação sem nenhum empenho.
