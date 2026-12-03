@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-03 (ha) — rodada P1/P2 e os PRs #764–#766
+
+- Nova rodada das personas com destaque para P1 e P2, depois das correções
+  (nota no `docs/personas/publicos/avaliacoes/`): issues #758 a #763.
+- O `vigia_odata.sh` (#739) foi instalado no crontab, diariamente às 09:17,
+  por 14 dias; a primeira rodada, em 2026-12-03, recebeu 500.
+- PRs mergeados em 2026-12-03 com o OK do developer, depois de CI verde:
+  - **#764 (#758):** os anos padrão do dinheiro. A escola abre no último ano
+    com repasse; a rede abre a adimplência no último exercício do FNDE, que
+    tem seletor próprio.
+  - **#765 (#759):** "Registrar ação PDDE" abre o plano vigente com a ação
+    PDDE já no formulário (`?nova_acao=pdde`). Erro de medição registrado:
+    os campos de pagamento já apareciam na criação (corrigido na #759).
+  - **#766 (#760):** atrasada = prazo vencido e nenhuma execução até o prazo.
+    A regra vive em `sql_atrasada`, no plano, na rede, nos alertas e no
+    relatório. Registrar a execução numa ação não iniciada a põe em andamento;
+    a lista do plano oferece "Executada em DD/MM. Concluir a ação?".
+- Main combinado: backend com 2.282 testes, vitest com 1.687 testes. Docker
+  local reconstruído a partir do main e conferido pelo md5.
+- Pendentes da rodada: #761, #762 e #763 (frente P2), ainda sem plano. A
+  nota técnica 324 sai no fechamento do ciclo.
+
 ## Sessão 2026-12-03 (gz) — modo autônomo: rodada das personas e PRs #750–#756
 
 - Rodada das personas sobre o épico #712 com os dados do país
