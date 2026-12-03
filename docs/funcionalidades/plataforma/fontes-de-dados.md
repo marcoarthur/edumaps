@@ -136,6 +136,12 @@ Toda a plataforma; e quem precisa saber de onde vêm os números.
   para o método. Toda mudança de fórmula ganha uma versão nova.
   O **IVET** (índice de vulnerabilidade de acesso) aparece do mesmo jeito,
   como "IVET do EduMaps", com a versão da fórmula e o histórico.
+- Sistema pode **publicar as fontes e os métodos do dinheiro da educação**
+  (#771): as transferências da União (CGU), o PDDE Info (FNDE), a execução e
+  os mínimos declarados ao Tesouro (SICONFI) e a lista da Amazônia Legal
+  (IBGE), cada uma com o período e a data da carga. As regras próprias — a
+  ligação UEx → escola, os alertas da execução e a marca dos mínimos — têm
+  versão citável e histórico, com o link da conferência contra o FNDE.
 - Sistema pode **dizer quando a carga não foi registrada**, em vez de inventar
   uma data para trás.
 - Sistema pode **guardar a versão dos dados junto de um resultado**: cada

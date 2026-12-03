@@ -10,6 +10,9 @@ use open ':std', ':encoding(UTF-8)';
 use EduMaps::Fontes;
 use EduMaps::Model::Rank::School;
 use EduMaps::Model::Ivet::Versao;
+use EduMaps::Model::ExecucaoEducacao;
+use EduMaps::Model::MinimosEducacao;
+use EduMaps::Model::UexEscola;
 
 my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
@@ -19,7 +22,8 @@ subtest 'GET /api/fontes: catálogo público' => sub {
   my $tx = $t->get_ok('/api/fontes')->status_is(200)
     ->header_like('Cache-Control' => qr/max-age=600/)->tx;
   my $r = $tx->res->json;
-  is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade ibge_setores indices_edumaps ivet_edumaps contexto_ideb_edumaps)], 'bases e ordem';
+  is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade ibge_setores indices_edumaps ivet_edumaps contexto_ideb_edumaps
+            cgu_transferencias pdde_info siconfi_execucao siconfi_minimos ibge_amazonia_legal metodo_uex_escola metodo_execucao metodo_minimos)], 'bases e ordem';
 
   my ($censo) = grep { $_->{id} eq 'censo' } @$r;
   my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo)::text FROM clean.censo_escolas');
@@ -87,6 +91,27 @@ subtest 'IVET do EduMaps (#489): versão citável' => sub {
   my ($calc) = $dbh->selectrow_array(q{SELECT to_char(max(calculado_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM analytics.ivet_escola});
   is $i->{carga} ? $i->{carga}{data} : undef, $calc, 'carga = último cálculo do painel';
   ok !exists $i->{versao_de}, 'campo interno não vaza';
+};
+
+subtest '#771 (DR-02): as fontes e os métodos do dinheiro da educação' => sub {
+  my %F = map { $_->{id} => $_ } @{ $t->get_ok('/api/fontes')->status_is(200)->tx->res->json };
+  for my $id (qw(cgu_transferencias pdde_info siconfi_execucao siconfi_minimos ibge_amazonia_legal)) {
+    ok $F{$id}, "cartão $id";
+    ok !$F{$id}{proprio}, "$id é de terceiros";
+    ok( (grep { /^dinheiro_|comparacao_redes/ } @{ $F{$id}{telas} }), "$id: usada nas telas do dinheiro");
+  }
+  my %versao = (metodo_uex_escola => $EduMaps::Model::UexEscola::VERSAO,
+                metodo_execucao   => $EduMaps::Model::ExecucaoEducacao::METODO,
+                metodo_minimos    => $EduMaps::Model::MinimosEducacao::METODO);
+  for my $id (sort keys %versao) {
+    ok $F{$id}{proprio}, "$id é próprio";
+    is $F{$id}{versao}, $versao{$id}, "$id: a versão em uso";
+    is $F{$id}{historico}[0]{versao}, $versao{$id}, "$id: o histórico começa na atual";
+    ok !exists $F{$id}{versao_de}, "$id: campo interno não vaza";
+    ok $F{$id}{rotulo_url} && $F{$id}{rotulo_metodologia}, "$id: os rótulos dos links";
+  }
+  is [ sort map { $_->{versao} } @{ $F{metodo_minimos}{historico} } ], [qw(minimos-v1 minimos-v2)], 'o histórico dos mínimos';
+  like $F{pdde_info}{metodologia}, qr/pdde-info-conferencia\.md$/, 'o PDDE Info aponta a conferência';
 };
 
 subtest 'licença só quando verificada' => sub {
