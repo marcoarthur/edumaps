@@ -243,6 +243,21 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   anteriores com escolas diferentes, detalhe), aguardando aprovação.
 ## Entradas
 
+### 2026-12-02 — A página pública do dinheiro da educação de Taubaté (rodada do épico #712)
+
+**Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.
+Consolidação em [`avaliacoes/2026-12-02-dinheiro-da-educacao.md`](avaliacoes/2026-12-02-dinheiro-da-educacao.md).
+
+**O que tentou:** conferir no conselho do Fundeb os mínimos, a execução e os repasses de Taubaté.
+
+**Barreiras:**
+- DM-03 (atrapalha): o MDE caiu de 27,4% para 25,2% e a tela mostra um ano por vez.
+- DM-04 (atrapalha): o alerta da EJA (R$ 21 mil) pesa como o da administração geral (R$ 80 mi).
+- DM-02 (atrapalha): os programas com o código interno.
+- DM-06 e DM-07.
+
+**Veredito:** **adotaria em piloto** (mantido; orienta produto).
+
 ### 2026-12-01 — O quadro de MT nos anos finais (21ª rodada)
 
 **Material:** o quadro de MT nos anos finais depois do #687; as notas do

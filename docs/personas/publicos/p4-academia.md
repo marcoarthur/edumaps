@@ -287,6 +287,18 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-02 — O repasse federal por aluno do MA (rodada do épico #712)
+
+**Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.
+Consolidação em [`avaliacoes/2026-12-02-dinheiro-da-educacao.md`](avaliacoes/2026-12-02-dinheiro-da-educacao.md).
+
+**O que tentou:** a comparação de redes do MA com o repasse por aluno, os métodos e o CSV.
+
+**Barreiras:**
+- DM-05 (atrapalha): o denominador do repasse por aluno (as matrículas da rede municipal no Censo, sem as conveniadas) não está dito, e a complementação segue as matrículas ponderadas do Fundeb.
+
+**Veredito:** **adotaria** (mantido).
+
 ### 2026-12-01 — Replicar o TGI de São José dos Campos em Taubaté (quadragésima primeira rodada)
 
 **Material:** a página do contexto do IDEB, Fontes, a base de análise com o

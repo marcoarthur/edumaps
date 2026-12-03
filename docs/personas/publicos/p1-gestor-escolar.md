@@ -183,6 +183,18 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-02 — O PDDE da escola na tela do EduMaps (rodada do épico #712)
+
+**Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.
+Consolidação em [`avaliacoes/2026-12-02-dinheiro-da-educacao.md`](avaliacoes/2026-12-02-dinheiro-da-educacao.md).
+
+**O que tentou:** a linha do tempo do PDDE, a situação no FNDE e o checklist da prestação de contas da EMEI Albertina Lindegger.
+
+**Barreiras:**
+- DM-01 (atrapalha): o "saldo parado" de R$ 29.714 "há 1281 dias" aparece ao lado do "Adimplente" do FNDE; o alerta confunde a falta de registro no EduMaps com dinheiro parado.
+
+**Veredito:** **adotaria** (mantido).
+
 ### 2026-11-28 — A folha e o resultado da escola (modo autônomo)
 
 **Material:** o painel financeiro da EMEB Orzina de Amorim Soares

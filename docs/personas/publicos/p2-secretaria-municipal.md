@@ -201,6 +201,21 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-02 — O dinheiro da rede de Taubaté (rodada do épico #712)
+
+**Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.
+Consolidação em [`avaliacoes/2026-12-02-dinheiro-da-educacao.md`](avaliacoes/2026-12-02-dinheiro-da-educacao.md).
+
+**O que tentou:** a execução, os mínimos, os repasses e as escolas com alerta.
+
+**Barreiras:**
+- DM-06 (atrapalha): o PDDE da "rede municipal" soma as UEx estaduais (R$ 1,99 mi contra R$ 1,63 mi das escolas municipais).
+- DM-02 (atrapalha): os programas com o código interno (ACAO_00VI).
+- DM-07 (atrapalha, dados): o PNAE de 2024 em branco.
+- DM-03: os mínimos sem a série.
+
+**Veredito:** **adotaria em piloto** (mantido).
+
 ### 2026-12-01 — O contexto do IDEB de Taubaté no conselho (décima primeira rodada)
 
 **Material:** a página "O que pesa no IDEB da rede" de Taubaté (épico #689).

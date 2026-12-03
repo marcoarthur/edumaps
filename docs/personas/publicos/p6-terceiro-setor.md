@@ -178,6 +178,20 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-02 — O dinheiro da educação na Amazônia Legal (rodada do épico #712)
+
+**Material:** as telas locais com os dados reais carregados depois do PDDE Info do país.
+Consolidação em [`avaliacoes/2026-12-02-dinheiro-da-educacao.md`](avaliacoes/2026-12-02-dinheiro-da-educacao.md).
+
+**O que tentou:** uma pauta sobre o repasse federal por aluno no MA, dentro e fora da Amazônia Legal, e a página de São José de Ribamar.
+
+**Barreiras:**
+- DM-05 (atrapalha): a tela não compara dentro × fora da Amazônia Legal.
+- DM-04 (atrapalha): o "pago 102,1%" da educação infantil sem explicação.
+- DM-02: os programas com o código interno.
+
+**Veredito:** **adotaria** (mantido).
+
 ### 2026-11-29 — Onde faltam creches em Pindamonhangaba
 
 **Material:** o `/mercado` em Pindamonhangaba (0–4 anos com as escolas de
