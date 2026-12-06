@@ -38,6 +38,8 @@ sub limpar {
     $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $MUN{$k});
     $dbh->do('DELETE FROM clean.amazonia_legal WHERE codigo_ibge = ?', {}, $MUN{$k})
       if $dbh->selectrow_array("SELECT to_regclass('clean.amazonia_legal')");
+    $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente = ?', {}, $MUN{$k})   # #770
+      if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
   }
 }
 limpar();
@@ -259,6 +261,45 @@ subtest '#650: a marca no painel da rede' => sub {
   is $f->{declaracao_parcial}{razao}, 400, 'B: a mesma marca no painel';
   my $fa = $t->get_ok("/api/city/$MUN{A}/finance?ano=$ANO")->status_is(200)->tx->res->json;
   is $fa->{declaracao_parcial}, undef, 'A: sem a marca';
+};
+
+subtest '#770 (DR-01): os mínimos legais de todas as redes da UF' => sub {
+  plan skip_all => 'clean.siconfi_minimos_educacao ausente'
+    unless $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
+  my $m = $dbh->prepare(q{INSERT INTO clean.siconfi_minimos_educacao
+    (ente, esfera, exercicio, bimestre, indicador, pct_aplicado, simplificado, dt_snapshot) VALUES (?, 'M', ?, ?, ?, ?, false, '2026-12-01')});
+  # 2091 fechado: A abaixo no MDE, B na margem, C cumpre (e abaixo no Fundeb), D sem o MDE
+  $m->execute($MUN{A}, 2091, 6, 'mde', 24.5);  $m->execute($MUN{A}, 2091, 6, 'fundeb_70', 75);
+  $m->execute($MUN{B}, 2091, 6, 'mde', 25.4);  $m->execute($MUN{B}, 2091, 6, 'fundeb_70', 71.2);
+  $m->execute($MUN{C}, 2091, 6, 'mde', 30);    $m->execute($MUN{C}, 2091, 6, 'fundeb_70', 65);
+  $m->execute($MUN{D}, 2091, 6, 'mde', undef);
+  # 2092: só um ente fechado (uma carga em andamento): não vira o padrão
+  $m->execute($MUN{A}, 2092, 6, 'mde', 26);
+  # 2093: só o 3º bimestre (em curso): fora da lista
+  $m->execute($MUN{A}, 2093, 3, 'mde', 10);
+
+  my $j = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO")->status_is(200)->tx->res->json->{minimos};
+  is $j->{exercicio}, 2091, 'o padrão: o último fechado com cobertura (2092 tem um ente só)';
+  is $j->{exercicios}, [2092, 2091], 'só os exercícios fechados';
+  my %todas = map { ($_->{codigo_ibge} => 1) } @{ $j->{redes} };
+  is [ grep { !$todas{$_} } values %MUN ], [], 'todas as redes municipais da UF, com ou sem folha';
+  is $j->{n_redes}, scalar @{ $j->{redes} }, 'n_redes conta a lista';
+  is [ @{$j}{qw(n_declararam n_abaixo n_na_margem)} ], [3, 2, 1], 'cobertura e contagens (C abaixo no Fundeb)';
+  is $j->{metodo}, 'minimos-v2', 'o método';
+  like $j->{aviso}, qr/Não é a verificação legal/, 'o aviso';
+  my %R = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
+  is $R{ $MUN{A} }{mde}, { pct => 24.5, marca => 'abaixo' }, 'A abaixo';
+  is $R{ $MUN{B} }{mde}, { pct => 25.4, marca => 'na_margem' }, 'B na margem (até 1 ponto)';
+  is $R{ $MUN{C} }{fundeb_70}{marca}, 'abaixo', 'C abaixo no Fundeb 70%';
+  is $R{ $MUN{D} }{mde}, { pct => undef, marca => 'nao_declarado' }, 'D: declarado nulo, nunca 0';
+  is $R{ $MUN{E} }{mde}{marca}, 'nao_declarado', 'E: sem linha também é não declarado';
+
+  my $p = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&ano_minimos=2092")->tx->res->json->{minimos};
+  is $p->{exercicio}, 2092, 'o exercício pedido';
+  is $p->{n_declararam}, 1, 'com a cobertura dele';
+  my $f = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&porte=20_50mil")->tx->res->json->{minimos};
+  is [ map { $_->{codigo_ibge} } @{ $f->{redes} } ], [ $MUN{B} ], 'o filtro de porte vale na lista';
+  $t->get_ok("/api/redes/comparar?uf=$UF&ano_minimos=20x1")->status_is(400);
 };
 
 subtest 'parâmetros inválidos' => sub {

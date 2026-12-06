@@ -676,6 +676,10 @@ sub comparar ($class, $dbh, %o) {
   # #723: o repasse federal por aluno de TODAS as redes da UF (no ano da
   # folha, se houver dado) e a marca da Amazônia Legal também nas da folha
   my $rep = $class->repasse_federal($dbh, $uf, $o{ano_repasse} // $d->{ano});
+  # #770 (DR-01): os mínimos legais declarados de TODAS as redes municipais da UF
+  require EduMaps::Model::MinimosEducacao;
+  my (undef, $redes_uf) = $class->redes_municipais_uf($dbh, $uf);
+  my $min = EduMaps::Model::MinimosEducacao->redes($dbh, $redes_uf, $o{ano_minimos});
   my %amz = map { ($_->{codigo_ibge} => $_->{amazonia_legal}) } @{ $rep->{redes} };
   my %folha = map { ($_->{codigo_ibge} => $_->{folha_por_aluno}) } @{ $d->{linhas} };
   my @linhas = grep { $no->($_) } @{ $d->{linhas} };
@@ -720,6 +724,7 @@ sub comparar ($class, $dbh, %o) {
                     # #772: as lacunas das redes do porte mostrado
                     lacunas => do { my %ok = map { ($_->{codigo_ibge} => 1) } grep { $no->($_) } @{ $rep->{redes} };
                                     [ grep { $ok{ $_->{codigo_ibge} } } @{ $rep->{lacunas} } ] } },
+    minimos    => { %$min, redes => [ grep { $no->($_) } @{ $min->{redes} } ] },
   };
 }
 

@@ -104,6 +104,59 @@ sub por_ente ($class, $dbh, $ente, $ano = undef) {
   };
 }
 
+# #770 (DR-01): os mínimos de TODAS as redes de uma lista (as municipais da
+# UF), num exercício fechado, para a comparação de redes. Exercício padrão: o
+# último fechado com cobertura (ao menos metade dos entes do exercício fechado
+# mais coberto), para que um ano em carga, com poucos entes, não vire o padrão.
+# Marca por indicador: cumpre, na_margem (até $MARGEM ponto acima), abaixo ou
+# nao_declarado (sem pct ou sem linha). Nunca zero.
+our $COBERTURA_MIN = 0.5;
+sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
+  my @entes = map { "$_->{codigo_ibge}" } @$redes;
+  my $base = { exercicio => undef, exercicios => [], redes => [], n_redes => scalar @entes, n_declararam => 0,
+               n_abaixo => 0, n_na_margem => 0, metodo => $METODO, margem => $MARGEM, aviso => $AVISO,
+               fonte => { nome => 'SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado', url => 'https://siconfi.tesouro.gov.br' } };
+  return $base unless @entes;
+  # os exercícios fechados (6º bimestre) com quantos entes declararam o MDE
+  my $cob = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@entes);
+    SELECT exercicio, count(DISTINCT ente) FILTER (WHERE pct_aplicado IS NOT NULL) AS n
+      FROM clean.siconfi_minimos_educacao
+     WHERE ente = ANY(?) AND bimestre = 6 AND indicador = 'mde'
+     GROUP BY 1 ORDER BY 1 DESC
+    SQL
+  my ($max) = sort { $b <=> $a } map { $_->{n} } @$cob;
+  my @validos = grep { $max && $_->{n} >= $COBERTURA_MIN * $max } @$cob;
+  my ($pedido) = defined $ano_pedido ? grep { $_->{exercicio} == $ano_pedido } @$cob : ();
+  my $ano = $pedido ? $pedido->{exercicio} : @validos ? $validos[0]{exercicio} : undef;
+  $base->{exercicios} = [ map { 0 + $_->{exercicio} } @$cob ];
+  return $base unless defined $ano;
+  my %v;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@entes, $ano);
+    SELECT ente, indicador, pct_aplicado::float8 FROM clean.siconfi_minimos_educacao
+     WHERE ente = ANY(?) AND exercicio = ? AND bimestre = 6 AND indicador IN ('mde', 'fundeb_70')
+    SQL
+  $v{ $_->{ente} }{ $_->{indicador} } = $_->{pct_aplicado} for @$rows;
+  my $marca = sub ($pct, $min) {
+    return 'nao_declarado' unless defined $pct;
+    return 'abaixo' if $pct < $min;
+    return $pct - $min < $MARGEM ? 'na_margem' : 'cumpre';
+  };
+  my @l;
+  for my $r (@$redes) {
+    my $x = $v{"$r->{codigo_ibge}"} // {};
+    my %ind = map { my $min = $IND{$_}[1];
+      ($_ => { pct => (defined $x->{$_} ? 0 + sprintf('%.2f', $x->{$_}) : undef), marca => $marca->($x->{$_}, $min) }) } qw(mde fundeb_70);
+    push @l, { codigo_ibge => "$r->{codigo_ibge}", municipio => $r->{municipio}, porte => $r->{porte}, %ind };
+  }
+  $base->{exercicio}    = 0 + $ano;
+  $base->{redes}        = \@l;
+  $base->{n_declararam} = scalar grep { defined $_->{mde}{pct} } @l;
+  $base->{n_abaixo}     = scalar grep { $_->{mde}{marca} eq 'abaixo' || $_->{fundeb_70}{marca} eq 'abaixo' } @l;
+  $base->{n_na_margem}  = scalar grep { ($_->{mde}{marca} eq 'na_margem' || $_->{fundeb_70}{marca} eq 'na_margem')
+                                        && $_->{mde}{marca} ne 'abaixo' && $_->{fundeb_70}{marca} ne 'abaixo' } @l;
+  return $base;
+}
+
 sub n_alertas ($class, $lista) {
   my $n = 0;
   $n += scalar @{ $_->{minimos}{alertas} } for grep { $_->{minimos} } @$lista;

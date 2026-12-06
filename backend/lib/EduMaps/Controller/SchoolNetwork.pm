@@ -60,8 +60,12 @@ sub comparar($self) {
   my $ano_rep = $self->param('ano_repasse');   # #723
   return $self->render(status => 400, json => { erro => 'ano_invalido' })
     if defined $ano_rep && $ano_rep ne '' && $ano_rep !~ /^\d{4}$/;
+  my $ano_min = $self->param('ano_minimos');   # #770
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano_min && $ano_min ne '' && $ano_min !~ /^\d{4}$/;
   my $dbh = $self->app->schema->storage->dbh;
   $self->render(json => EduMaps::Model::Redes->comparar($dbh, uf => $uf,
+    ano_minimos => (defined $ano_min && $ano_min ne '' ? 0 + $ano_min : undef),
     ano => (defined $ano && $ano ne '' ? 0 + $ano : undef), porte => $porte,
     ano_repasse => (defined $ano_rep && $ano_rep ne '' ? 0 + $ano_rep : undef)));
 }
