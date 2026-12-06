@@ -134,4 +134,26 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(within(t).getAllByTestId("lacuna")).toHaveLength(1);
     expect(screen.getByText(/A causa mais comum é a suspensão do repasse pelo FNDE/)).toBeInTheDocument();
   });
+
+  it("#779: a pendência da prefeitura no FNDE, com a lista das escolas", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=1200435");
+    mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: {
+      escolas: 47, com_dado: 47, com_pendencia_eex: 47, com_pendencia_uex: 7, exercicios: [2025],
+      escolas_com_pendencia: [{ cod_inep: 12007021, nome: "ESC ANTONIA FERNANDES DE MOURA", pendencia_uex: false, pendencia_eex: true, pendencia_exercicio: 2025 }],
+      fonte: { nome: "FNDE, PDDE Info", data_carga: "2026-12-02" } } } });
+    render(MunicipioDinheiroPage);
+    expect(await screen.findByTestId("fnde-eex")).toHaveTextContent(/47 escola\(s\) municipal\(is\) com pendência de prestação de contas da prefeitura \(EEx\/EM\).*exercício 2025/);
+    expect(screen.getByTestId("fnde-resumo")).toHaveTextContent("De 47 escola(s) municipal(is) com dado do FNDE: 47 com pendência da prefeitura (EEx/EM) e 7 com pendência da própria escola");
+    expect(screen.getByText(/ESC ANTONIA FERNANDES DE MOURA/).closest("li")).toHaveTextContent("há pendência da rede (EEx/EM), exercício 2025");
+  });
+
+  it("#779: sem dado do PDDE Info, diz isso (nunca 0 pendências)", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
+    mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: {
+      escolas: 10, com_dado: 0, com_pendencia_eex: 0, com_pendencia_uex: 0, exercicios: [], escolas_com_pendencia: [],
+      fonte: { nome: "FNDE, PDDE Info", data_carga: null } } } });
+    render(MunicipioDinheiroPage);
+    expect(await screen.findByText("Sem dado do PDDE Info para as escolas municipais deste município.")).toBeInTheDocument();
+    expect(screen.queryByTestId("fnde-eex")).not.toBeInTheDocument();
+  });
 });

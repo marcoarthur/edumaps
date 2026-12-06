@@ -28,7 +28,12 @@ quando foi carregado. Não precisa de login.
    `/municipio/dinheiro?codigo_ibge=` seguido do código IBGE do município.
 2. **O que ver:** cinco seções, sempre na mesma ordem:
    1. **Os repasses federais** por programa e ano;
-   2. **O PDDE das escolas**, por rede, com o mês usual da 1ª parcela;
+   2. **O PDDE das escolas**, por rede, com o mês usual da 1ª parcela, e a
+      **prestação de contas das escolas municipais no FNDE**: quantas têm
+      pendência da prefeitura (EEx/EM) e quantas da própria escola (UEx), com o
+      exercício e a lista das escolas. Quando a pendência é da prefeitura, um
+      alerta em destaque diz isso: a prestação de contas dessas escolas é da
+      prefeitura, não da escola;
    3. **A execução do orçamento da educação**, por subfunção;
    4. **Os mínimos legais**;
    5. **A folha da rede municipal**.

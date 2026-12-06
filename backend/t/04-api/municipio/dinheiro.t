@@ -31,6 +31,7 @@ my $limpar = sub {
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
   $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente = ?', {}, "$MUN")
     if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
+  $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?)', {}, [ values %E ]);   # #779
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
   $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
   $dbh->do('DELETE FROM clean.amazonia_legal WHERE codigo_ibge = ?', {}, "$MUN")
@@ -137,6 +138,21 @@ subtest 'o município sem nenhum dado abre e diz o que falta' => sub {
   is($v->{folha}, undef, 'sem folha');
   ok(!${ $v->{amazonia_legal}{dentro} }, 'fora da Amazônia Legal');
   is($v->{repasse_por_aluno}, undef, 'sem repasse por aluno');
+};
+
+subtest '#779: a situação das escolas municipais no FNDE, pública' => sub {
+  my $vazio = $t->get_ok("/api/city/$MUN/dinheiro")->status_is(200)->tx->res->json->{pdde}{fnde};
+  is [ @{$vazio}{qw(escolas com_dado com_pendencia_eex)} ], [1, 0, 0], 'sem dado do PDDE Info: com_dado 0 (a tela diz "sem dado")';
+  my $ins = $dbh->prepare(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao, pago_total, pc_texto) VALUES (2095, ?, 'ZZ', 'PDDE / X', 100, ?)});
+  $ins->execute($E{M}, 'UEx: Não foi identificada pendência de prestação de contas no exercício consultado. | EEx/EM: Há pendência de prestação de contas.');
+  $ins->execute($E{S}, 'UEx: Há pendência de prestação de contas. | EEx/EM: Há pendência de prestação de contas.');   # estadual: fora
+  my $f = $t->get_ok("/api/city/$MUN/dinheiro")->tx->res->json->{pdde}{fnde};
+  is [ @{$f}{qw(escolas com_dado com_pendencia_eex com_pendencia_uex)} ], [1, 1, 1, 0], 'só as municipais: a pendência da prefeitura';
+  is $f->{exercicios}, [2095], 'o exercício consultado';
+  is [ map { [ $_->{cod_inep}, $_->{pendencia_eex}, $_->{pendencia_uex} ] } @{ $f->{escolas_com_pendencia} } ],
+     [ [ $E{M}, Mojo::JSON::true, Mojo::JSON::false ] ], 'a lista, com o dono';
+  (my $csv = decode('UTF-8', $t->get_ok("/api/city/$MUN/dinheiro.csv")->tx->res->body)) =~ tr/"//d;
+  like $csv, qr/PDDE no FNDE;2095;escolas municipais;com pendência da prefeitura \(EEx\/EM\);1/, 'o CSV acompanha';
 };
 
 subtest 'códigos inválidos' => sub {
