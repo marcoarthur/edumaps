@@ -86,7 +86,7 @@ quando foi carregado. Não precisa de login.
 
 ## Fontes e versões para citar
 
-Cada fonte tem um cartão em [`/fontes`](/fontes), com o período carregado e a
+Cada fonte tem um cartão em [Fontes e metodologia](fontes-e-metodologia.md) (`/fontes`), com o período carregado e a
 data da carga: as transferências da União (CGU), o PDDE Info (FNDE), a
 execução e os mínimos (SICONFI) e a lista da Amazônia Legal (IBGE).
 
