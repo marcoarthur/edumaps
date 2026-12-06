@@ -27,6 +27,10 @@ ao controle social e a quem quer conferir o município sem montar planilha.
 - Sistema pode **mostrar o repasse federal por aluno** da rede municipal
   (e a complementação do Fundeb) contra a mediana das redes do mesmo porte na
   UF, e **marcar o município da Amazônia Legal** (lista do IBGE).
+- Sistema pode **mostrar, sem login, a prestação de contas do PDDE das
+  escolas municipais no FNDE** (#779): quantas têm pendência da prefeitura
+  (EEx/EM) e quantas da própria escola (UEx), com o exercício, a lista e o
+  alerta quando a pendência é da prefeitura (PDDE Info, dado público).
 - Sistema pode **mostrar o PDDE das escolas do município por rede**
   (municipal, estadual e outras): o total pago às unidades executoras, quanto
   chegou às escolas de cada rede, o que ficou em unidades executoras sem

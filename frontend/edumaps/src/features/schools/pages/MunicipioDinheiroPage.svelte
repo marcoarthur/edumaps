@@ -11,6 +11,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
   import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";   // #749
+  import { textoPendencia } from "@/shared/utils/pendenciaFnde.js";   // #779
   import ExecucaoEducacaoTabela from "@/features/rede/components/ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "@/features/rede/components/MinimosLegais.svelte";   // #721
 
@@ -200,6 +201,38 @@
         Fonte: {d.pdde.fonte.nome}, carga de {dataBr(d.pdde.fonte.data_carga)}, e o PDDE Info do FNDE. A divisão por rede depende da
         ligação de cada UEx à sua escola ({d.pdde.metodo}); o que não foi ligado com segurança aparece em "UEx sem escola ligada".
       </p>
+      {#if d.pdde.fnde}
+        {@const f = d.pdde.fnde}
+        <!-- #779 (DS-02): a situação das escolas municipais no FNDE, pública -->
+        <div class="space-y-2 pt-2" data-testid="fnde-publico">
+          <h3 class="text-sm font-semibold text-gray-900">A prestação de contas do PDDE das escolas municipais no FNDE</h3>
+          {#if !f.com_dado}
+            <p class="text-sm text-gray-700">Sem dado do PDDE Info para as escolas municipais deste município.</p>
+          {:else}
+            {#if f.com_pendencia_eex}
+              <p role="alert" class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="fnde-eex">
+                <strong>{f.com_pendencia_eex} escola(s) municipal(is) com pendência de prestação de contas da prefeitura (EEx/EM)</strong>
+                no FNDE{f.exercicios.length ? `, exercício ${f.exercicios.join(", ")}` : ""}. A prestação de contas dessas escolas é da prefeitura, não da escola.
+              </p>
+            {/if}
+            <p class="text-sm text-gray-800" data-testid="fnde-resumo">
+              De {f.com_dado} escola(s) municipal(is) com dado do FNDE: {f.com_pendencia_eex} com pendência da prefeitura (EEx/EM) e
+              {f.com_pendencia_uex} com pendência da própria escola (UEx, a associação que recebe o PDDE).
+            </p>
+            {#if f.escolas_com_pendencia.length}
+              <details class="text-sm">
+                <summary class="cursor-pointer text-blue-700">As {f.escolas_com_pendencia.length} escola(s) com pendência</summary>
+                <ul class="mt-1 space-y-0.5 text-gray-800">
+                  {#each f.escolas_com_pendencia as e (e.cod_inep)}
+                    <li>{e.nome} <span class="text-xs text-gray-500">(INEP {e.cod_inep})</span>: {textoPendencia({ ...e, pendencia_atual: true })}</li>
+                  {/each}
+                </ul>
+              </details>
+            {/if}
+          {/if}
+          <p class="text-xs text-gray-500">Fonte: {f.fonte.nome}, carga de {dataBr(f.fonte.data_carga)}. O exercício é o consultado pelo FNDE.</p>
+        </div>
+      {/if}
     </section>
 
     <!-- 3. execução -->

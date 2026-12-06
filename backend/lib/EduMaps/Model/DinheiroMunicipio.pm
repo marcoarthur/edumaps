@@ -100,9 +100,45 @@ sub pdde ($class, $dbh, $ibge) {
   }
   return {
     anos => \@anos,
+    fnde => $class->fnde($dbh, $ibge),   # #779
     fonte => EduMaps::Model::PddeEscola->_fonte($dbh),
     metodo => 'ligação UEx → escola uex-escola-v2 (FNDE, gestor e nome, confiança alta e média); calendário pdde-calendario-v1',
   };
+}
+
+# #779 (DS-02): a situação das escolas MUNICIPAIS em funcionamento no FNDE
+# (PDDE Info, dado público): quantas têm pendência de prestação de contas da
+# própria escola (UEx) e quantas da prefeitura (EEx/EM), com o exercício e a
+# lista. A regra é a de PddePrestacao->pendencia_partes (#762). Sem dado do
+# PDDE Info: com_dado 0, nunca "0 pendências".
+sub fnde ($class, $dbh, $ibge) {
+  require EduMaps::Model::PddePrestacao;
+  my $esc = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$ibge");
+    SELECT co_entidade::bigint AS cod_inep, no_entidade AS nome FROM clean.censo_escolas
+     WHERE co_municipio::text = ? AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1
+       AND nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
+    SQL
+  my $p = EduMaps::Model::PddePrestacao->_pendencias($dbh, [ map { $_->{cod_inep} } @$esc ]);
+  my (@lista, %ex);
+  my %n = (escolas => scalar @$esc, com_dado => 0, com_pendencia_uex => 0, com_pendencia_eex => 0);
+  for my $e (sort { $a->{nome} cmp $b->{nome} } @$esc) {
+    my $x = $p->{ $e->{cod_inep} } or next;
+    $n{com_dado}++;
+    $n{com_pendencia_uex}++ if $x->{uex};
+    $n{com_pendencia_eex}++ if $x->{eex};
+    next unless $x->{alguma};
+    $ex{ $x->{exercicio} } = 1;
+    push @lista, { cod_inep => 0 + $e->{cod_inep}, nome => $e->{nome},
+                   pendencia_uex => EduMaps::Model::PddePrestacao::_b($x->{uex}),
+                   pendencia_eex => EduMaps::Model::PddePrestacao::_b($x->{eex}),
+                   pendencia_exercicio => $x->{exercicio} };
+  }
+  my ($carga) = $dbh->selectrow_array(<<~'SQL');
+    SELECT to_char(max(import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata
+     WHERE table_name = 'clean.pdde_fnde_repasse'
+    SQL
+  return { %n, exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ], escolas_com_pendencia => \@lista,
+           fonte => { nome => 'FNDE, PDDE Info: a prestação de contas do PDDE por escola', data_carga => $carga } };
 }
 
 # A execução orçamentária da educação do próprio município (#720).
@@ -195,6 +231,12 @@ sub csv ($class, $d) {
       $linha->('PDDE', $a->{ano}, "escolas da rede $r->{rede}", 'escolas', $r->{n_escolas}, $pf->{nome}, $pf->{data_carga} // '');
     }
     $linha->('PDDE', $a->{ano}, 'UEx sem escola ligada', 'valor (R$)', $br->($a->{sem_escola_ligada}), $pf->{nome}, $pf->{data_carga} // '');
+  }
+  if (my $f = $d->{pdde}{fnde}) {   # #779
+    my $ex = join(', ', @{ $f->{exercicios} });
+    $linha->('PDDE no FNDE', $ex, 'escolas municipais', 'escolas com dado do PDDE Info', $f->{com_dado}, $f->{fonte}{nome}, $f->{fonte}{data_carga} // '');
+    $linha->('PDDE no FNDE', $ex, 'escolas municipais', 'com pendência da própria escola (UEx)', $f->{com_pendencia_uex}, $f->{fonte}{nome}, $f->{fonte}{data_carga} // '');
+    $linha->('PDDE no FNDE', $ex, 'escolas municipais', 'com pendência da prefeitura (EEx/EM)', $f->{com_pendencia_eex}, $f->{fonte}{nome}, $f->{fonte}{data_carga} // '');
   }
   if (my $x = $d->{execucao}{execucao}) {
     my %ind = (dotacao_atualizada => 'dotação atualizada (R$)', empenhado => 'empenhado (R$)', liquidado => 'liquidado (R$)', pago => 'pago (R$)');
