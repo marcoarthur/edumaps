@@ -39,6 +39,7 @@ sub repasses ($class, $dbh, $ibge) {
   EduMaps::Model::ProgramasEducacao->rotular($dbh, $linhas);   # #744
   return {
     linhas => $linhas,
+    lacunas => EduMaps::Model::ProgramasEducacao->lacunas($linhas),   # #772: a regra no servidor
     # #748 (DM-06): o PDDE da CGU soma as UEx de todas as escolas do município
     nota_pdde => 'O PDDE desta tabela é o de todas as UEx do município (escolas municipais e estaduais); a divisão por rede está na seção 2.',
     fonte  => { nome => 'CGU, Portal da Transparência: transferências da União ao município (função Educação)',

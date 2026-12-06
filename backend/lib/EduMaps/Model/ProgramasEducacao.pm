@@ -44,6 +44,41 @@ sub rotulo ($class, $programa, $nomes = {}) {
   return { rotulo => $programa, acao => undef };
 }
 
+# #749/#772: a lacuna de um programa contínuo: o ano sem registro quando o
+# programa aparece num ano anterior E num posterior (ex.: o PNAE de 2024 em municípios
+# que o têm em 2023 e em 2025). A regra vive só aqui; as telas recebem a
+# lista pronta. O arquivo da CGU não diz a causa, só que falta.
+our $TEXTO_LACUNA = 'Sem repasse registrado no Portal da Transparência neste ano, embora o programa apareça no ano anterior e no seguinte. '
+  . 'A causa mais comum é a suspensão do repasse pelo FNDE (pendência na prestação de contas ou no conselho do programa); o arquivo não diz o motivo.';
+
+# Só os programas de repasse CONTÍNUO, que todo município recebe todo ano
+# (merenda, transporte, PDDE, complementação do Fundeb). Os de obra ou
+# convênio (Proinfância, infraestrutura, apoio...) são esporádicos: faltar um
+# ano é o normal, e a "suspensão pelo FNDE" seria uma leitura falsa (#772).
+our @CONTINUOS = qw(PNAE PNATE PDDE FUNDEB);
+my %CONTINUO = map { ($_ => 1) } @CONTINUOS;
+
+# $linhas: [{ ano, programa, ... }] de UM município ou rede. $anos: os anos
+# a considerar (padrão: os da própria lista; na UF, os carregados). Devolve
+# [{ ano, programa }], em ordem de programa e ano.
+sub lacunas ($class, $linhas, $anos_uf = undef) {
+  my (%anos, %todos);
+  $todos{$_} = 1 for @{ $anos_uf // [] };
+  for my $l (@$linhas) {
+    $todos{ $l->{ano} } = 1;
+    $anos{ $l->{programa} }{ $l->{ano} } = 1 if $CONTINUO{ $l->{programa} };
+  }
+  my @out;
+  for my $p (sort keys %anos) {
+    my @tem = sort { $a <=> $b } keys %{ $anos{$p} };
+    for my $ano (sort { $a <=> $b } keys %todos) {
+      next if $anos{$p}{$ano};
+      push @out, { ano => 0 + $ano, programa => $p } if $tem[0] < $ano && $tem[-1] > $ano;
+    }
+  }
+  return \@out;
+}
+
 # Acrescenta rotulo e acao a cada linha { programa, ... } da lista.
 sub rotular ($class, $dbh, $linhas) {
   my $nomes = $class->nomes_oficiais($dbh);

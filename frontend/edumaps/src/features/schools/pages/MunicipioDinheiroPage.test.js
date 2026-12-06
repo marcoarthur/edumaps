@@ -127,7 +127,8 @@ describe("MunicipioDinheiroPage (#722)", () => {
   it("#749: o ano sem registro entre dois anos com o programa", async () => {
     window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
     mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, repasses: { ...COMPLETO.repasses, linhas: [
-      { ano: 2023, programa: "PNAE", valor: 7571681.8 }, { ano: 2025, programa: "PNAE", valor: 5973941.1 }, { ano: 2024, programa: "PNATE", valor: 86438.16 }] } });
+      { ano: 2023, programa: "PNAE", valor: 7571681.8 }, { ano: 2025, programa: "PNAE", valor: 5973941.1 }, { ano: 2024, programa: "PNATE", valor: 86438.16 }],
+      lacunas: [{ ano: 2024, programa: "PNAE" }] } });
     render(MunicipioDinheiroPage);
     const t = await screen.findByRole("table", { name: "Repasses federais por programa e ano" });
     expect(within(t).getAllByTestId("lacuna")).toHaveLength(1);

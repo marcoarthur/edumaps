@@ -223,6 +223,18 @@ Abaixo do quadro da folha, a seção **O repasse federal por aluno** lista
 completo); **Baixar CSV** leva esta tabela. O nome de cada rede abre a página
 pública do dinheiro da educação no município.
 
+### Os programas sem registro num ano
+
+Na seção do repasse federal, o bloco **⚠️ Programas sem registro num ano**
+lista as redes da UF com um programa contínuo (merenda, transporte, PDDE,
+complementação do Fundeb) sem repasse num ano, embora o programa apareça no
+ano anterior e no seguinte. É a pauta "que municípios ficaram sem a merenda
+federal em 2024?" respondida na tela. O filtro **Programa** escolhe um
+programa, o nome do município abre a página pública e **Baixar CSV** leva a
+lista.
+
+O arquivo da CGU não diz o motivo. A causa mais comum é a suspensão do repasse
+pelo FNDE (pendência na prestação de contas ou no conselho do programa).
 ### Os mínimos legais das redes
 
 A seção **Os mínimos legais da educação** lista **todas** as redes municipais

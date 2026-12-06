@@ -22,6 +22,16 @@ my $nomes = $j->nomes_das_acoes([
 ]);
 is($nomes, { '00VI' => 'NOME A', '0969' => 'PNATE' }, 'o nome mais frequente de cada ação; sem código não entra');
 
+subtest '#772: a lacuna só de programa contínuo, entre dois anos com registro' => sub {
+  my $L = sub { [ map { "$_->{programa} $_->{ano}" } @{ $M->lacunas([ map { { programa => $_->[0], ano => $_->[1] } } @_ ]) } ] };
+  is $L->([PNAE => 2023], [PNAE => 2025], [PNATE => 2024]), ['PNAE 2024'], 'o ano entre dois';
+  is $L->([PNAE => 2023], [PNAE => 2024]), [], 'sem ano depois: não é lacuna';
+  is $L->([PROINFANCIA => 2023], [PROINFANCIA => 2025], [PNAE => 2024]), [], 'esporádico (obra) não entra';
+  is $L->([PNATE => 2022], [PNATE => 2025], [PNAE => 2023], [PNAE => 2024]), ['PNATE 2023', 'PNATE 2024'], 'dois anos seguidos sem registro';
+  is $L->([FUNDEB => 2023], [FUNDEB => 2025], [PDDE => 2024]), ['FUNDEB 2024'], 'a complementação do Fundeb é contínua';
+  like $EduMaps::Model::ProgramasEducacao::TEXTO_LACUNA, qr/o arquivo não diz o motivo/, 'o texto não afirma a causa';
+};
+
 subtest 'BD real: registrar_acoes e o rótulo vindo do banco' => sub {
   my $t = Test::Mojo->new('EduMaps');
   $t->app->log->level('fatal');

@@ -94,6 +94,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   função Educação e, dentro dele, a complementação da União ao Fundeb, contra
   a mediana das redes do mesmo porte, com a folha por aluno ao lado quando
   houver (#723).
+- Sistema pode **listar as redes com um programa contínuo sem registro num
+  ano** (#772): merenda, transporte, PDDE ou complementação do Fundeb sem
+  repasse entre dois anos com registro, por programa, com o link para a
+  página pública, o texto da causa provável e o CSV.
 - Sistema pode **marcar os municípios da Amazônia Legal** pela lista oficial
   do IBGE e filtrar as redes de dentro ou de fora dela.
 - A UF, o ano, o porte, a etapa e a rede destacada ficam no endereço: o link compartilhado abre

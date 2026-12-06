@@ -69,6 +69,7 @@ sub totais ($class, $dbh, $vinculos, $escolas) {
     }
     $_->{valor} = 0 + sprintf('%.2f', $_->{valor}) for @{ $t{linhas} };
     EduMaps::Model::ProgramasEducacao->rotular($dbh, $t{linhas});   # #744
+    $t{lacunas} = EduMaps::Model::ProgramasEducacao->lacunas($t{linhas});   # #772
     push @out, \%t;
   }
   return \@out;
