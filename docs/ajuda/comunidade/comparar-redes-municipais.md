@@ -250,14 +250,18 @@ Cada número tem a marca:
 - **✓ cumpre**;
 - **⚠️ na margem**: até 1 ponto acima do mínimo, o que não é descumprimento;
 - **✗ abaixo**;
-- **não declarado**: a rede não declarou ou não está carregada, nunca 0%.
+- **não declarado**: a rede não declarou ou não está carregada, nunca 0%;
+- **⚠️ fora do plausível — confira no SICONFI**: a declaração fora da faixa
+  possível (MDE de 0% a 60%, Fundeb de 0% a 150%), provavelmente um erro de
+  preenchimento. Ela sai das contagens de "abaixo" e "na margem", vai para o fim
+  da ordenação e é contada à parte no topo.
 
 O topo diz quantas redes declararam e quantas ficaram abaixo ou na margem.
 **Só abaixo ou na margem** deixa só essas, para a seleção de uma
 fiscalização. **Exercício** troca o ano. O padrão é o último exercício
 fechado com cobertura, para que um ano ainda em carga, com poucas redes, não
 vire o padrão. **Baixar CSV** leva a tabela com a fonte e o método
-(`minimos-v2`).
+(`minimos-v3`).
 
 É o que o ente **declarou**, não a verificação legal: vale o julgamento do
 tribunal de contas.

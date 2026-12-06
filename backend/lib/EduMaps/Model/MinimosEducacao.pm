@@ -14,9 +14,10 @@ use utf8;
 #   * pct nulo = consultado e não declarado (o VAAT só existe para quem
 #     recebe a complementação); sem linha = não carregado. Nunca zero.
 
-our $METODO = 'minimos-v2';   # #745: a série dos exercícios e a marca "na margem"
+our $METODO = 'minimos-v3';   # #778: a declaração fora do plausível não conta (#745: a série e "na margem")
 # #771 (DR-02): o histórico publicado em /fontes; a primeira linha é a atual.
 our @HISTORICO = (
+  { versao => 'minimos-v3', data => '2026-12-06', mudou => 'A declaração fora da faixa plausível (MDE de 0% a 60%, Fundeb 70% de 0% a 150%, VAAT de 0% a 100%) recebe a marca "fora do plausível — confira no SICONFI": o valor continua visível, mas não conta como abaixo, na margem ou cumpre, nem gera alerta (#778).' },
   { versao => 'minimos-v2', data => '2026-12-02', mudou => 'A série dos exercícios e a marca "na margem": até 1 ponto percentual acima do mínimo legal, que não é descumprimento (#745).' },
   { versao => 'minimos-v1', data => '2026-12-02', mudou => 'O mínimo legal e fixo (25% MDE, 70% Fundeb, 50% e 15% do VAAT) contra o declarado no RREO Anexo 14; o alerta "abaixo do mínimo" só no exercício fechado; pct nulo = não declarado, nunca zero (#721).' },
 );
@@ -30,6 +31,17 @@ my @IND = (
   [ vaat_capital  => 15, 'Complementação VAAT em despesas de capital', 'da complementação VAAT' ],
 );
 my %IND = map { $_->[0] => $_ } @IND;
+
+# #778 (DS-01): a faixa plausível de cada indicador. Fora dela, a declaração
+# é impossível (ex.: o valor em reais no campo do percentual, 6.297.270,99%)
+# e não vira "cumpre" nem "abaixo". O Fundeb vai a 150%: o saldo do ano
+# anterior pode levar a aplicação acima de 100%.
+our %FAIXA_PLAUSIVEL = (mde => [0, 60], fundeb_70 => [0, 150], vaat_infantil => [0, 100], vaat_capital => [0, 100]);
+sub plausivel ($class, $indicador, $pct) {
+  return 1 unless defined $pct;
+  my $f = $FAIXA_PLAUSIVEL{$indicador} or return 1;
+  return $pct >= $f->[0] && $pct <= $f->[1] ? 1 : 0;
+}
 
 sub anos ($class, $dbh, $ente) {
   return $dbh->selectall_arrayref(
@@ -56,12 +68,14 @@ sub serie ($class, $dbh, $ente) {
     my $min = $IND{ $r->{indicador} } ? $IND{ $r->{indicador} }[1] : next;
     my $fech = $r->{bimestre} == 6;
     my $pct = $r->{pct_aplicado};
-    my $margem = defined $pct ? 0 + sprintf('%.2f', $pct - $min) : undef;
+    my $ok = $class->plausivel($r->{indicador}, $pct);   # #778
+    my $margem = (defined $pct && $ok) ? 0 + sprintf('%.2f', $pct - $min) : undef;
     push @{ $por{ $r->{indicador} } }, {
       exercicio => 0 + $r->{exercicio}, bimestre => 0 + $r->{bimestre}, fechado => ($fech ? \1 : \0),
       pct_aplicado => $pct, margem => $margem,
       na_margem => ($fech && defined $margem && $margem >= 0 && $margem < $MARGEM ? \1 : \0),
       abaixo => ($fech && defined $margem && $margem < 0 ? \1 : \0),
+      fora_do_plausivel => ($ok ? \0 : \1),
     };
   }
   return [ map { { indicador => $_->[0], nome => $_->[2], minimo_legal => $_->[1], anos => $por{ $_->[0] } // [] } } @IND ];
@@ -88,11 +102,14 @@ sub por_ente ($class, $dbh, $ente, $ano = undef) {
     my ($k, $min, $nome, $base) = @$d;
     my $r = $rows->{$k} // {};
     my $pct = $r->{pct_aplicado};
-    my $abaixo = $fechado && defined $pct && $pct < $min;
+    my $ok = $class->plausivel($k, $pct);   # #778: a declaração impossível não é "abaixo"
+    my $abaixo = $ok && $fechado && defined $pct && $pct < $min;
     push @ind, {
       indicador => $k, nome => $nome, minimo_legal => $min, base => $base,
       pct_aplicado => $pct, valor_apurado => $r->{valor_apurado}, minimo_declarado => $r->{minimo_declarado},
       declarado => (defined $pct ? \1 : \0), alerta => ($abaixo ? 'abaixo' : undef),
+      fora_do_plausivel => ($ok ? \0 : \1),
+      faixa_plausivel => $FAIXA_PLAUSIVEL{$k},
     };
     push @alertas, { indicador => $k, nome => $nome,
       texto => sprintf('declarou %s%% %s, abaixo do mínimo legal de %d%%', _br($pct), $base, $min) } if $abaixo;
@@ -104,7 +121,9 @@ sub por_ente ($class, $dbh, $ente, $ano = undef) {
     indicadores => \@ind, alertas => \@alertas, metodo => $METODO, aviso => $AVISO,
     serie => $class->serie($dbh, $ente), margem => $MARGEM,   # #745
     na_margem => [ map { +{ indicador => $_->{indicador}, nome => $_->{nome} } }
-                   grep { $fechado && defined $_->{pct_aplicado} && $_->{pct_aplicado} >= $_->{minimo_legal} && $_->{pct_aplicado} - $_->{minimo_legal} < $MARGEM } @ind ],
+                   grep { $fechado && !${ $_->{fora_do_plausivel} } && defined $_->{pct_aplicado} && $_->{pct_aplicado} >= $_->{minimo_legal} && $_->{pct_aplicado} - $_->{minimo_legal} < $MARGEM } @ind ],
+    fora_do_plausivel => [ map { +{ indicador => $_->{indicador}, nome => $_->{nome}, pct_aplicado => $_->{pct_aplicado}, faixa => $_->{faixa_plausivel} } }
+                           grep { ${ $_->{fora_do_plausivel} } } @ind ],   # #778
     fonte => { nome => 'SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado', url => 'https://siconfi.tesouro.gov.br' },
   };
 }
@@ -118,7 +137,7 @@ sub por_ente ($class, $dbh, $ente, $ano = undef) {
 our $COBERTURA_MIN = 0.5;
 sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
   my @entes = map { "$_->{codigo_ibge}" } @$redes;
-  my $base = { exercicio => undef, exercicios => [], redes => [], n_redes => scalar @entes, n_declararam => 0,
+  my $base = { exercicio => undef, exercicios => [], redes => [], n_redes => scalar @entes, n_declararam => 0, n_fora_do_plausivel => 0,
                n_abaixo => 0, n_na_margem => 0, metodo => $METODO, margem => $MARGEM, aviso => $AVISO,
                fonte => { nome => 'SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado', url => 'https://siconfi.tesouro.gov.br' } };
   return $base unless @entes;
@@ -141,8 +160,9 @@ sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
      WHERE ente = ANY(?) AND exercicio = ? AND bimestre = 6 AND indicador IN ('mde', 'fundeb_70')
     SQL
   $v{ $_->{ente} }{ $_->{indicador} } = $_->{pct_aplicado} for @$rows;
-  my $marca = sub ($pct, $min) {
+  my $marca = sub ($pct, $min, $ind) {
     return 'nao_declarado' unless defined $pct;
+    return 'fora_do_plausivel' unless $class->plausivel($ind, $pct);   # #778
     return 'abaixo' if $pct < $min;
     return $pct - $min < $MARGEM ? 'na_margem' : 'cumpre';
   };
@@ -150,12 +170,14 @@ sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
   for my $r (@$redes) {
     my $x = $v{"$r->{codigo_ibge}"} // {};
     my %ind = map { my $min = $IND{$_}[1];
-      ($_ => { pct => (defined $x->{$_} ? 0 + sprintf('%.2f', $x->{$_}) : undef), marca => $marca->($x->{$_}, $min) }) } qw(mde fundeb_70);
+      ($_ => { pct => (defined $x->{$_} ? 0 + sprintf('%.2f', $x->{$_}) : undef), marca => $marca->($x->{$_}, $min, $_) }) } qw(mde fundeb_70);
     push @l, { codigo_ibge => "$r->{codigo_ibge}", municipio => $r->{municipio}, porte => $r->{porte}, %ind };
   }
   $base->{exercicio}    = 0 + $ano;
   $base->{redes}        = \@l;
   $base->{n_declararam} = scalar grep { defined $_->{mde}{pct} } @l;
+  $base->{n_fora_do_plausivel} = scalar grep { $_->{mde}{marca} eq 'fora_do_plausivel' || $_->{fundeb_70}{marca} eq 'fora_do_plausivel' } @l;   # #778
+  $base->{faixa_plausivel} = { map { ($_ => $FAIXA_PLAUSIVEL{$_}) } qw(mde fundeb_70) };
   $base->{n_abaixo}     = scalar grep { $_->{mde}{marca} eq 'abaixo' || $_->{fundeb_70}{marca} eq 'abaixo' } @l;
   $base->{n_na_margem}  = scalar grep { ($_->{mde}{marca} eq 'na_margem' || $_->{fundeb_70}{marca} eq 'na_margem')
                                         && $_->{mde}{marca} ne 'abaixo' && $_->{fundeb_70}{marca} ne 'abaixo' } @l;

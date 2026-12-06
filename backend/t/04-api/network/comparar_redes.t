@@ -273,6 +273,8 @@ subtest '#770 (DR-01): os mínimos legais de todas as redes da UF' => sub {
   $m->execute($MUN{B}, 2091, 6, 'mde', 25.4);  $m->execute($MUN{B}, 2091, 6, 'fundeb_70', 71.2);
   $m->execute($MUN{C}, 2091, 6, 'mde', 30);    $m->execute($MUN{C}, 2091, 6, 'fundeb_70', 65);
   $m->execute($MUN{D}, 2091, 6, 'mde', undef);
+  # #778: E declarou o valor em reais no campo do percentual (fora do plausível)
+  $m->execute($MUN{E}, 2091, 6, 'mde', 6297270.99);
   # 2092: só um ente fechado (uma carga em andamento): não vira o padrão
   $m->execute($MUN{A}, 2092, 6, 'mde', 26);
   # 2093: só o 3º bimestre (em curso): fora da lista
@@ -284,15 +286,17 @@ subtest '#770 (DR-01): os mínimos legais de todas as redes da UF' => sub {
   my %todas = map { ($_->{codigo_ibge} => 1) } @{ $j->{redes} };
   is [ grep { !$todas{$_} } values %MUN ], [], 'todas as redes municipais da UF, com ou sem folha';
   is $j->{n_redes}, scalar @{ $j->{redes} }, 'n_redes conta a lista';
-  is [ @{$j}{qw(n_declararam n_abaixo n_na_margem)} ], [3, 2, 1], 'cobertura e contagens (C abaixo no Fundeb)';
-  is $j->{metodo}, 'minimos-v2', 'o método';
+  is [ @{$j}{qw(n_declararam n_abaixo n_na_margem n_fora_do_plausivel)} ], [4, 2, 1, 1], 'cobertura e contagens (C abaixo no Fundeb; E fora do plausível, fora das contagens)';
+  is $j->{metodo}, 'minimos-v3', 'o método';
   like $j->{aviso}, qr/Não é a verificação legal/, 'o aviso';
   my %R = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
   is $R{ $MUN{A} }{mde}, { pct => 24.5, marca => 'abaixo' }, 'A abaixo';
   is $R{ $MUN{B} }{mde}, { pct => 25.4, marca => 'na_margem' }, 'B na margem (até 1 ponto)';
   is $R{ $MUN{C} }{fundeb_70}{marca}, 'abaixo', 'C abaixo no Fundeb 70%';
   is $R{ $MUN{D} }{mde}, { pct => undef, marca => 'nao_declarado' }, 'D: declarado nulo, nunca 0';
-  is $R{ $MUN{E} }{mde}{marca}, 'nao_declarado', 'E: sem linha também é não declarado';
+  is $R{ $MUN{E} }{mde}, { pct => 6297270.99, marca => 'fora_do_plausivel' }, '#778: E fora do plausível, com o valor visível';
+  is $R{ $MUN{F} }{mde}{marca}, 'nao_declarado', 'F: sem linha também é não declarado';
+  is $j->{faixa_plausivel}, { mde => [0, 60], fundeb_70 => [0, 150] }, '#778: a faixa na resposta';
 
   my $p = $t->get_ok("/api/redes/comparar?uf=$UF&ano=$ANO&ano_minimos=2092")->tx->res->json->{minimos};
   is $p->{exercicio}, 2092, 'o exercício pedido';
