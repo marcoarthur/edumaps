@@ -289,8 +289,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) → #707, entregue (#709), e
   CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
 - Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), → entregue(s) (#774–#777, 2026-12-06).
+- O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01, aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-06 — O dinheiro dos municípios do país numa base (rodada com todas as personas)
+
+**Material:** a base de análise, `/fontes` e a comparação de redes.
+Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026-12-06-todas-as-personas.md).
+
+**O que tentou:** montar a base municipal do MDE, do repasse por aluno e do IDEB para todo o país.
+
+**O que funciona:** `/fontes` com as fontes e os métodos versionados.
+
+**Barreiras:**
+- DS-05 (atrapalha): sem a base nacional por município (27 CSVs por UF). DS-01: declarações impossíveis sem marca.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-03 — Citar o dinheiro da educação (rodada P3 a P6)
 

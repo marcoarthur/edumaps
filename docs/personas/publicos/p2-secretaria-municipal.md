@@ -202,8 +202,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   piloto**, modo autônomo): QN-01 (o custo de levar à mediana da rede) → #628, entregue (#629).
 - O contexto do IDEB de Taubaté no conselho (2026-12-01, **adotaria, em
   piloto**): CX-01 (a tela não diz o que a variável racial mede) → #706, entregue (#710). Reforça o backlog #697 (quem vai melhor que o bairro).
+- A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas), aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-06 — A rede está perdendo alunos? (rodada com todas as personas)
+
+**Material:** o dinheiro da rede de Taubaté e os dados do Censo de 2023 a 2025.
+Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026-12-06-todas-as-personas.md).
+
+**O que tentou:** saber se a rede perde alunos e em que etapa, antes de planejar o Fundeb.
+
+**O que funciona:** o saldo não acompanhado, o alerta da EEx e o documento com o dinheiro.
+
+**Barreiras:**
+- DS-03 (atrapalha): a rede sem a evolução das matrículas (Taubaté: 41.051 → 39.225, −4,4%; a creche sobe).
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-03 — Que escolas cobrar e o dinheiro no conselho (rodada com destaque na P2)
 

@@ -184,8 +184,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   posição na rede) → #622, entregue (#623).
 - A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
   P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631, entregue (#632).
+- A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas), aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-06 — A evolução das matrículas da escola (rodada com todas as personas)
+
+**Material:** os dados da EMEI Albertina Lindegger e a prestação de contas.
+Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026-12-06-todas-as-personas.md).
+
+**O que tentou:** saber se a escola está perdendo alunos, que é o que move o PDDE.
+
+**O que funciona:** a prestação de contas com o dono da pendência e o exercício.
+
+**Barreiras:**
+- DS-03 (atrapalha): a escola sem a evolução das matrículas (EMEI Albertina: 237 → 234 → 229).
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-03 — Preparar a prestação de contas do PDDE de 2025 (rodada com destaque na P1)
 

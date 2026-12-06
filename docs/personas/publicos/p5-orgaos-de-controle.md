@@ -246,8 +246,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   QG-24 (o IDEB sem separar aprendizado e aprovação) e QG-25 (as edições
   anteriores com escolas diferentes, detalhe), aguardando aprovação.
 - A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), → entregue(s) (#774–#777, 2026-12-06).
+- Confiar nos mínimos e ver a pendência da prefeitura (2026-12-06, **adotaria em piloto**): DS-01 e DS-02, aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-06 — Confiar nos mínimos e ver a pendência da prefeitura (rodada com todas as personas)
+
+**Material:** a comparação de SP (mínimos de 2025) e a página pública de Santa Rosa do Purus/AC.
+Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026-12-06-todas-as-personas.md).
+
+**O que tentou:** selecionar as redes pelos mínimos de 2025 e saber, como conselheiro, se a prefeitura deixou de prestar contas do PDDE.
+
+**O que funciona:** os mínimos de todas as redes da UF, com o filtro e a contagem.
+
+**Barreiras:**
+- DS-01 (atrapalha): declarações impossíveis como "cumpre" (Arealva: Fundeb 5.569,93%). DS-02 (atrapalha): a pendência da EEx fora da página pública (Santa Rosa do Purus: 47 escolas).
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-03 — Selecionar as redes de SP pelo MDE (rodada P3 a P6)
 

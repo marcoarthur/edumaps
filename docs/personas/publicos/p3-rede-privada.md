@@ -186,8 +186,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   (município só com a Secretaria sem salário) e QI-02 (a conversão por 40
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
 - A captação dos concorrentes (2026-12-03, **adotaria, em piloto**): DR-04 (os concorrentes sem a evolução das matrículas; pede a carga de edições anteriores do Censo), → entregue(s) (#774–#777, 2026-12-06).
+- O mercado privado do raio cresce? (2026-12-06, **adotaria, em piloto**): DS-04 (o mercado do raio sem o total por edição), aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-06 — O mercado privado do raio cresce? (rodada com todas as personas)
+
+**Material:** o mercado de 35005466 (São José dos Campos), em 1 km e 2 km.
+Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026-12-06-todas-as-personas.md).
+
+**O que tentou:** saber se o mercado privado em volta cresce, para decidir a expansão.
+
+**O que funciona:** a evolução de cada concorrente, com a base pequena tratada.
+
+**Barreiras:**
+- DS-04 (atrapalha): sem o total das privadas por edição (1 km: 6.523 → 6.883, +5,5%).
+
+**Veredito:** **adotaria, em piloto** (mantido).
 
 ### 2026-12-03 — A captação dos concorrentes em São José dos Campos (rodada P3 a P6)
 

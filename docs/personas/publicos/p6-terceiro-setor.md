@@ -180,8 +180,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde faltam creches em Pindamonhangaba (2026-11-29, **adotaria**): QV-03
   (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
 - Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, → entregue(s) (#774–#777, 2026-12-06).
+- Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02, aguardando a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-06 — Uma reportagem sobre os mínimos de 2025 (rodada com todas as personas)
+
+**Material:** a comparação de SP e a página pública de Santa Rosa do Purus/AC.
+Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026-12-06-todas-as-personas.md).
+
+**O que tentou:** escrever sobre as redes que não cumprem os mínimos em 2025.
+
+**O que funciona:** a lista dos programas sem registro e os mínimos de todas as redes.
+
+**Barreiras:**
+- DS-01 (atrapalha): a declaração impossível como dado (MDE de milhões por cento em 2023). DS-02: a pendência da prefeitura fora da página pública.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-03 — Os municípios sem PNAE em 2024 (rodada P3 a P6)
 
