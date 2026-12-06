@@ -4,6 +4,29 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-06 (hd) — rodada com todas as personas e os PRs #783–#785
+
+- Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-06-todas-as-personas.md`):
+  DS-01 a DS-05, abertos como #778 a #782 com o OK do developer. Vereditos
+  mantidos.
+- Mergeados em 2026-12-06 com o OK do developer:
+  - **#783 (#778):** `minimos-v3`, com a faixa plausível (MDE de 0% a 60%,
+    Fundeb 70% de 0% a 150%, VAAT de 0% a 100%). A declaração impossível fica
+    marcada "fora do plausível", continua visível e sai das contagens. Em SP
+    2025, são 2 (Arealva com Fundeb de 5.569,93%; Dourado com MDE de −4,55%).
+  - **#784 (#779):** a situação das escolas municipais no FNDE (EEx × UEx)
+    na página pública (`pdde.fnde`). Santa Rosa do Purus/AC: 47 escolas com
+    pendência da prefeitura.
+  - **#785 (#780):** `MatriculasSerie`, com a série por etapa no painel
+    público da escola e no painel da rede (`/api/school/:inep/matriculas`,
+    `/api/rede/matriculas`). Taubaté perdeu 4,4%; o ensino médio municipal foi
+    a 0 (−100%, é dado).
+- Main combinado: backend com 246 arquivos e 2.316 testes; vitest com 188
+  arquivos e 1.707 testes. Docker local reconstruído.
+- Pendentes da rodada: #781 (o total do mercado privado por edição) e #782
+  (a base municipal do dinheiro), ainda sem plano. A nota técnica sai no
+  fechamento do ciclo.
+
 ## Sessão 2026-12-06 (hc) — rodada P3 a P6 e os PRs #774–#777
 
 - Rodada P3 a P6 (`docs/personas/publicos/avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md`):
