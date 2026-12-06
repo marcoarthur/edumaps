@@ -18,6 +18,10 @@ use Text::CSV;
 # É a execução DECLARADA ao Tesouro, não a auditoria.
 
 our $METODO      = 'execucao-v1';
+# #771 (DR-02): o histórico publicado em /fontes; a primeira linha é a atual.
+our @HISTORICO = (
+  { versao => 'execucao-v1', data => '2026-12-02', mudou => 'Os alertas da execução declarada: execução baixa (exercício fechado, pago do DCA abaixo de 70% da dotação atualizada; limite configurável) e execução nula (dotação sem empenho); o ano em curso aparece até o último bimestre, sem alerta (#720). Desde #746, cada subfunção mostra o peso na dotação da Educação e o valor não pago, sem mudar a regra dos alertas.' },
+);
 our $LIMITE_PAGO = 70;    # % da dotação atualizada; a config sobrepõe
 our $AVISO = 'É a execução declarada pelo ente ao Tesouro Nacional (SICONFI), não a auditoria; vale o julgamento do tribunal de contas.';
 

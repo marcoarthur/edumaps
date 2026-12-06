@@ -86,6 +86,20 @@ quando foi carregado. Não precisa de login.
   prestação de contas ou no conselho do programa). O arquivo não diz o motivo,
   e o conselho deve perguntar ao município.
 
+## Fontes e versões para citar
+
+Cada fonte tem um cartão em [Fontes e metodologia](fontes-e-metodologia.md) (`/fontes`), com o período carregado e a
+data da carga: as transferências da União (CGU), o PDDE Info (FNDE), a
+execução e os mínimos (SICONFI) e a lista da Amazônia Legal (IBGE).
+
+As regras do próprio EduMaps têm versão. Ao citar, informe a versão:
+
+- a ligação UEx → escola: **`uex-escola-v2`**;
+- os alertas da execução: **`execucao-v1`**;
+- a marca dos mínimos legais: **`minimos-v2`**.
+
+O histórico de cada versão está no cartão dela em `/fontes`.
+
 ## Limitações conhecidas
 
 - É o que o município **declarou** (SICONFI, SIOPE) e o que os portais
