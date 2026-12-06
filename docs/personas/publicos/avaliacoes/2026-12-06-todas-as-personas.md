@@ -54,3 +54,13 @@ Rodada pedida pelo developer depois do ciclo P3 a P6 (nota 326), com as seis per
 | DS-03 | A série das matrículas por etapa (2023 a 2025), com a variação, no painel da escola e no dinheiro da rede (ou no painel da rede). |
 | DS-04 | Na vista "Evolução das matrículas" do mercado, uma linha de total das privadas por edição e a frase "o mercado privado do raio cresceu/encolheu X%". |
 | DS-05 | Na base de análise, um bloco municipal com os indicadores do dinheiro por exercício (MDE, Fundeb 70% com a marca, repasse por aluno, complementação, execução), com o método e a versão. |
+
+## Issues abertas (2026-12-06, com o OK do developer)
+
+| Achado | Issue |
+|---|---|
+| DS-01 | #778 |
+| DS-02 | #779 |
+| DS-03 | #780 |
+| DS-04 | #781 |
+| DS-05 | #782 |

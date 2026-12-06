@@ -184,7 +184,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   posição na rede) → #622, entregue (#623).
 - A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
   P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631, entregue (#632).
-- A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas), aguardando a aprovação do developer.
+- A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas) → #780.
 
 ## Entradas
 

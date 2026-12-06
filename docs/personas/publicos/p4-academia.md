@@ -289,7 +289,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   primeira rodada, **adotaria**): CX-02 (o território sem separar do INSE) → #707, entregue (#709), e
   CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
 - Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), → entregue(s) (#774–#777, 2026-12-06).
-- O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01, aguardando a aprovação do developer.
+- O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01 → #778, #782.
 
 ## Entradas
 

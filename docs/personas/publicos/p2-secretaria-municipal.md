@@ -202,7 +202,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   piloto**, modo autônomo): QN-01 (o custo de levar à mediana da rede) → #628, entregue (#629).
 - O contexto do IDEB de Taubaté no conselho (2026-12-01, **adotaria, em
   piloto**): CX-01 (a tela não diz o que a variável racial mede) → #706, entregue (#710). Reforça o backlog #697 (quem vai melhor que o bairro).
-- A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas), aguardando a aprovação do developer.
+- A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas) → #780.
 
 ## Entradas
 
