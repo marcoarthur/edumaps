@@ -171,3 +171,8 @@ export function getCityDinheiro(codigoIbge, anoExecucao = null) {
 export function baixarCityDinheiroCsv(codigoIbge, anoExecucao = null) {
   return apiClient.download(`/api/city/${codigoIbge}/dinheiro.csv`, anoExecucao ? { ano_execucao: anoExecucao } : {}).then(salvarDownload);
 }
+
+/** #780 (DS-03): a evolução das matrículas da escola nas edições do Censo. */
+export function getSchoolMatriculas(codInep) {
+  return apiClient.get(`${BASE}/${codInep}/matriculas`);
+}

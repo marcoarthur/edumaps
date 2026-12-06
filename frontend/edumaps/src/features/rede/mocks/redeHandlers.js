@@ -68,6 +68,10 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_INDICADORES));
   }),
+  // #780: a evolução das matrículas da rede
+  http.get("/api/rede/matriculas", () => HttpResponse.json({ edicoes: [2023, 2024, 2025], n_escolas: 3, fonte: "Censo Escolar (INEP)", base_min: 30,
+    etapas: [{ etapa: "total", rotulo: "Educação básica (total)", anos: [{ ano: 2023, total: 500 }, { ano: 2024, total: 480 }, { ano: 2025, total: 470 }],
+      variacao: { de: 2023, ate: 2025, n: -30, pct: -6 } }], ganharam: [], perderam: [] })),
   // #719: o dinheiro da rede
   http.get("/api/rede/dinheiro", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

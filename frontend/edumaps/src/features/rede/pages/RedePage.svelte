@@ -7,7 +7,7 @@
   // relatório de cada escola, só leitura. Embaixo, o custo por fonte de
   // recurso, consolidado e por escola (#398). Exige sessão com papel `rede`.
   import { onMount } from "svelte";
-  import { getRedeMe, getRedePainel, getRedeCustos } from "../api/redeApi.js";
+  import { getRedeMe, getRedePainel, getRedeCustos, getRedeMatriculas } from "../api/redeApi.js";
   import { logoutGestor } from "@/features/gestor/api/gestorPesquisasApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { restaurarSessao } from "@/features/gestor/utils/gestorAuth.js";
@@ -16,6 +16,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeDinheiroCartao from "../components/RedeDinheiroCartao.svelte";
+  import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #780
 
   let carregando = $state(true);
   let precisaLogin = $state(false);
@@ -251,6 +252,7 @@
       {/if}
 
       <RedeDinheiroCartao />
+      <MatriculasEvolucao carregar={getRedeMatriculas} titulo="As matrículas da rede" rede />
     {/if}
   {/if}
 </div>

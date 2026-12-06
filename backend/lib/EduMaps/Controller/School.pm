@@ -117,6 +117,12 @@ sub ivet($self) {
 # dado de população na célula (#154), nunca 0.
 # #429 (AN-10 da P3): "quantas crianças em idade escolar há em volta da
 # unidade, e quem as atende?". Público. raio = 500, 1000 (padrão) ou 2000 m.
+# #780 (DS-03): a evolução das matrículas da escola nas edições do Censo.
+sub matriculas($self) {
+  require EduMaps::Model::MatriculasSerie;
+  $self->render(json => EduMaps::Model::MatriculasSerie->escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
+}
+
 sub mercado($self) {
   my $raio = $self->param('raio') // 1000;
   return $self->render(json => { error => 'Parâmetro raio deve ser 500, 1000 ou 2000' }, status => 400)

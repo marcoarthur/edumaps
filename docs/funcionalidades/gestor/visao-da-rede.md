@@ -80,6 +80,9 @@ só lê: não altera nada do que a escola cadastra.
   No painel, um cartão resume (inclusive os alertas da execução) e leva à
   página.
 
+- **As matrículas da rede (#780):** a soma das escolas vinculadas por etapa
+  nas três últimas edições do Censo, com a variação, e as escolas que mais
+  ganharam e mais perderam alunos.
 - **Documento da rede:** uma folha para imprimir ou salvar em PDF, para o
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
   (por exercício, se escolhido), o dinheiro da educação (os repasses do último

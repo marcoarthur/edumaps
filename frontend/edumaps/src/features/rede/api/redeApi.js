@@ -89,3 +89,8 @@ export function getRedeExecucao(ano) {
 export function baixarRedeExecucaoCsv(ano) {
   return apiClient.download(`${BASE}/dinheiro/execucao.csv`, ano ? { ano_execucao: ano } : {}).then(salvarDownload);
 }
+
+/** #780 (DS-03): a evolução das matrículas da rede e as escolas que mais ganharam e perderam. */
+export function getRedeMatriculas() {
+  return apiClient.get(`${BASE}/matriculas`);
+}

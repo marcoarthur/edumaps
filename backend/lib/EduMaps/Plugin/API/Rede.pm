@@ -19,6 +19,7 @@ sub register ($self, $app, @args) {
   $auth->get('/escolas')->to('rede#escolas')->name('rede_escolas');
   $auth->get('/escolas/:cod_inep' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola')->name('rede_escola');
   $auth->get('/painel')->to('rede#painel')->name('rede_painel');
+  $auth->get('/matriculas')->to('rede#matriculas')->name('rede_matriculas');                        # #780
   $auth->get('/indicadores')->to('rede#indicadores')->name('rede_indicadores');
   $auth->get('/custos')->to('rede#custos')->name('rede_custos');
   $auth->get('/pdde/saldo-parado')->to('rede#pdde_saldo_parado')->name('rede_pdde_saldo_parado');   # #716
