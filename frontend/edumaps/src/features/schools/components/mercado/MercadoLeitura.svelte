@@ -3,7 +3,7 @@
   // #429/#634: a leitura do mercado em volta (de uma escola ou de um ponto do
   // mapa): quem mora em volta, quem atende no raio e os concorrentes privados.
   import MercadoMap from "./MercadoMap.svelte";
-  import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, raioTxt, REDE_ROTULO } from "../../utils/mercado.js";
+  import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, textoTotaisSerie, raioTxt, REDE_ROTULO } from "../../utils/mercado.js";
 
   /** @type {{ m: object, comMapa?: boolean, ehPonto?: boolean }} */
   let { m, comMapa = true, ehPonto = false } = $props();
@@ -106,6 +106,9 @@
             class="px-3 py-1 rounded-md border {vista === 'evolucao' ? 'bg-blue-700 text-white border-blue-700' : 'border-gray-300 text-gray-700'}">Evolução das matrículas</button>
         {/if}
       </div>
+      {#if vista === "evolucao" && m.totais_serie}
+        <p class="text-sm text-gray-800 mt-2" data-testid="texto-totais-serie">{textoTotaisSerie(m)}</p>
+      {/if}
       <div class="overflow-x-auto mt-2">
         <table class="w-full text-sm">
           <thead><tr class="text-left text-xs text-gray-500 border-b">
@@ -149,6 +152,19 @@
               </tr>
             {/each}
           </tbody>
+          {#if vista === "evolucao" && m.totais_serie}
+            <!-- #781: o total por edição, os concorrentes e o mercado privado inteiro -->
+            <tfoot>
+              {#each [["concorrentes", "Total dos concorrentes"], ...((m.mesma_mantenedora ?? []).length ? [["mercado", "Mercado privado do raio (com a mesma mantenedora)"]] : [])] as [k, r] (k)}
+                {@const linha = m.totais_serie[k]}
+                <tr class="border-t border-gray-300 bg-gray-50 font-medium" data-testid="total-{k}">
+                  <td class="py-1 pr-2">{r}</td><td class="py-1 pr-2 text-right">—</td>
+                  {#each edicoes as a (a)}{@const e = linha?.serie?.find((x) => x.ano === a)}<td class="py-1 pr-2 text-right">{fmt(e?.total)}</td>{/each}
+                  <td class="py-1 text-right">{linha?.variacao ? textoVariacao(linha) : "sem a edição anterior"}</td>
+                </tr>
+              {/each}
+            </tfoot>
+          {/if}
         </table>
       </div>
       {#if vista === "evolucao"}
