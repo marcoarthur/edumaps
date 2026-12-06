@@ -169,6 +169,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — o dinheiro da educação com os dados do país](ciclos/2026-12-03-dinheiro-dados-do-pais.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto baixo.
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
+- [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 
 ## Pendências
 
@@ -244,7 +245,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O quadro de MT nos anos finais (2026-12-01, **adotaria em piloto**):
   QG-24 (o IDEB sem separar aprendizado e aprovação) e QG-25 (as edições
   anteriores com escolas diferentes, detalhe), aguardando aprovação.
-- A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), aguardando a aprovação do developer.
+- A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), → entregue(s) (#774–#777, 2026-12-06).
 
 ## Entradas
 

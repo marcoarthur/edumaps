@@ -4,6 +4,34 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-06 (hc) — rodada P3 a P6 e os PRs #774–#777
+
+- Rodada P3 a P6 (`docs/personas/publicos/avaliacoes/2026-12-03-p3-p6-dinheiro-e-mercado.md`):
+  DR-01 a DR-04, abertos como #770 a #773 com o OK do developer. Vereditos
+  mantidos.
+- **Censo Escolar 2023 e 2024 baixados com permissão** (`raw/censo_escolar/`,
+  fora do git). O servidor do INEP não envia o certificado intermediário: o
+  download usou o intermediário da GlobalSign, com a verificação TLS ligada.
+- Mergeados em 2026-12-06 com o OK do developer:
+  - **#774 (#771):** `/fontes` com a CGU, o PDDE Info, o SICONFI (execução e
+    mínimos), a Amazônia Legal e os métodos `uex-escola-v2`, `execucao-v1` e
+    `minimos-v2`. O CI barrou o link absoluto `/fontes` na ajuda: o
+    `tools/help-wiki/export.py` exige links relativos.
+  - **#775 (#770):** os mínimos de todas as redes da UF numa seção própria da
+    comparação, porque a tabela só tem as redes com folha.
+  - **#776 (#772):** a lacuna vira regra do servidor
+    (`ProgramasEducacao->lacunas`), só para programas contínuos (PNAE, PNATE,
+    PDDE, Fundeb). A página pública também mudou. Conflitou com o #775, e a
+    resolução foi feita no branch.
+  - **#777 (#773):** `clean.censo_matriculas_serie` (change nova), a carga
+    `CensoMatriculasSerie` (2023 e 2024 carregadas no Docker local) e a
+    evolução das matrículas dos concorrentes no mercado.
+- A carga dos mínimos de 2025 terminou (3.727 entes com o MDE). A comparação
+  abre em 2025.
+- Três vigias antigos em segundo plano (#633, #661, #725) foram encerrados
+  pelo sistema por falta de memória enquanto a sessão esperava o limite de
+  uso. O banco de testes (porta 55432) também caiu e foi recriado.
+
 ## Sessão 2026-12-03 (hb) — a frente P2: PRs #767–#769
 
 - Mergeados em 2026-12-03 com o OK do developer, empilhados (#768 sobre o

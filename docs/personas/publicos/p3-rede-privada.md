@@ -158,6 +158,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — o dinheiro da educação com os dados do país](ciclos/2026-12-03-dinheiro-dados-do-pais.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto.
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto.
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p3--rede-privada-mantenedor): adotaria (mantido). Sem impacto.
+- [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Impacto alto.
 
 ## Pendências
 
@@ -184,7 +185,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Salário da rede municipal (2026-11-24, **adotaria, em piloto**): QI-01
   (município só com a Secretaria sem salário) e QI-02 (a conversão por 40
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
-- A captação dos concorrentes (2026-12-03, **adotaria, em piloto**): DR-04 (os concorrentes sem a evolução das matrículas; pede a carga de edições anteriores do Censo), aguardando a aprovação do developer.
+- A captação dos concorrentes (2026-12-03, **adotaria, em piloto**): DR-04 (os concorrentes sem a evolução das matrículas; pede a carga de edições anteriores do Censo), → entregue(s) (#774–#777, 2026-12-06).
 
 ## Entradas
 

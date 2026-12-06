@@ -155,6 +155,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — o dinheiro da educação com os dados do país](ciclos/2026-12-03-dinheiro-dados-do-pais.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
+- [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 
 ## Pendências
 
@@ -178,7 +179,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   das escolas por trás da mediana) → #624 e #625, entregues (#626).
 - Onde faltam creches em Pindamonhangaba (2026-11-29, **adotaria**): QV-03
   (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
-- Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, aguardando a aprovação do developer.
+- Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, → entregue(s) (#774–#777, 2026-12-06).
 
 ## Entradas
 
