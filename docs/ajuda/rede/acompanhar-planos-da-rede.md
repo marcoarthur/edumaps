@@ -164,6 +164,14 @@ rede** abre a página com tudo:
 
 "—" é sem dado, não zero. O EduMaps não envia nada ao FNDE.
 
+## As matrículas da rede
+
+No painel da rede, o cartão **As matrículas da rede** soma as matrículas das
+escolas vinculadas, por etapa, nas três últimas edições do Censo Escolar, com
+a variação. Ao lado ficam as **5 escolas que mais ganharam** e as **5 que mais
+perderam** alunos, com o link para o painel de cada uma. A escola sem a edição
+anterior fica fora dos destaques.
+
 ## Documento da rede para o conselho
 
 No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:

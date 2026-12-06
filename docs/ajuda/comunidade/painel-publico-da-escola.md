@@ -69,6 +69,16 @@ que o dado não existe, e nunca é lido como "não tem".
   bom ou ruim: a posição e o total dizem onde a escola está. A regra está em
   [Posição da escola](posicao-da-escola.md).
 
+### As matrículas da escola
+
+O cartão **As matrículas da escola** mostra as matrículas por etapa nas três
+últimas edições do Censo Escolar (hoje 2023, 2024 e 2025) e a variação da
+primeira à última, com ▲ (ganhou) ou ▼ (perdeu). Ele responde "a escola está
+perdendo alunos? em que etapa?", e a resposta importa porque o PDDE e o Fundeb
+seguem a matrícula.
+- Sem a edição anterior, a variação não é calculada (nunca +100%).
+- Com menos de 30 alunos na primeira edição, só a diferença em alunos.
+
 ## Limitações conhecidas
 
 - Os dados do Censo são de um ano só (o mais recente carregado); o painel

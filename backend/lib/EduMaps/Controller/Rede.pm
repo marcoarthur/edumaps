@@ -49,6 +49,13 @@ sub painel($self) {
   $self->render(json => $self->model('Gestor')->rede_painel($escolas));
 }
 
+# #780 (DS-03): a evolução das matrículas da rede e as escolas que mais ganharam e perderam.
+sub matriculas($self) {
+  require EduMaps::Model::MatriculasSerie;
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => EduMaps::Model::MatriculasSerie->rede($self->app->schema->storage->dbh, $escolas));
+}
+
 sub indicadores($self) {
   my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
   $self->render(json => $self->model('Gestor')->rede_indicadores($escolas));
