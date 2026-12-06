@@ -67,7 +67,9 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   municipais da UF** (#770): o MDE e o Fundeb na remuneração de um exercício
   fechado, com a marca cumpre, na margem, abaixo ou não declarado, a
   contagem no topo, o filtro "só abaixo ou na margem" e o CSV, sem abrir
-  município a município. É o declarado ao Tesouro, não a auditoria.
+  município a município. É o declarado ao Tesouro, não a auditoria. A
+  declaração fora do plausível (por exemplo, um MDE de milhões por cento) é
+  marcada para conferência e não entra nas contagens (#778, `minimos-v3`).
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

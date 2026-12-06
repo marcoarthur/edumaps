@@ -2,7 +2,7 @@
 <script>
   // #770 (DR-01): os mínimos legais declarados ao Tesouro (RREO Anexo 14) de
   // TODAS as redes municipais da UF, num exercício fechado: o MDE (25%) e o
-  // Fundeb na remuneração (70%), com a marca minimos-v2 (cumpre, na margem,
+  // Fundeb na remuneração (70%), com a marca minimos-v3 (cumpre, na margem, fora do plausível,
   // abaixo, não declarado). Responde "que redes ficaram abaixo ou na margem?"
   // sem abrir município a município. É o declarado, não a auditoria.
   import { normalizar } from "../utils/comparar.js";
@@ -22,6 +22,7 @@
     na_margem: { txt: "⚠️ na margem", cls: "text-amber-800 font-medium" },
     abaixo: { txt: "✗ abaixo", cls: "text-red-800 font-semibold" },
     nao_declarado: { txt: "não declarado", cls: "text-gray-500" },
+    fora_do_plausivel: { txt: "⚠️ fora do plausível — confira no SICONFI", cls: "text-purple-800 font-medium" },   // #778
   };
   const pctBr = (v) => (v == null ? "—" : `${Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`);
   const atencao = (r) => ["abaixo", "na_margem"].includes(r.mde.marca) || ["abaixo", "na_margem"].includes(r.fundeb_70.marca);
@@ -33,7 +34,8 @@
     const c = coluna;
     return [...l].sort((a, b) => {
       if (c === "municipio") return sentido === "asc" ? a.municipio.localeCompare(b.municipio) : b.municipio.localeCompare(a.municipio);
-      const va = a[c]?.pct, vb = b[c]?.pct;
+      // #778: declaração fora do plausível vai para o fim, junto do não declarado
+      const va = a[c]?.marca === "fora_do_plausivel" ? null : a[c]?.pct, vb = b[c]?.marca === "fora_do_plausivel" ? null : b[c]?.pct;
       if (va == null && vb == null) return a.municipio.localeCompare(b.municipio);
       if (va == null) return 1;   // não declarado sempre por último
       if (vb == null) return -1;
@@ -50,7 +52,7 @@
     const cab = ["Código IBGE", "Município", "Porte", "MDE declarado (%)", "MDE: marca", "Fundeb 70% declarado (%)", "Fundeb 70%: marca"];
     const rot = (m) => MARCA[m]?.txt.replace(/^[✓⚠️✗]+\s*/u, "") ?? m;
     const ls = linhas.map((r) => [r.codigo_ibge, r.municipio, rotuloPorte(r.porte), r.mde.pct, rot(r.mde.marca), r.fundeb_70.pct, rot(r.fundeb_70.marca)]);
-    ls.push([], [`Fonte: ${minimos.fonte?.nome}. Exercício ${minimos.exercicio} (fechado). Método ${minimos.metodo}: "na margem" = até ${minimos.margem} ponto acima do mínimo legal.`],
+    ls.push([], [`Fonte: ${minimos.fonte?.nome}. Exercício ${minimos.exercicio} (fechado). Método ${minimos.metodo}: "na margem" = até ${minimos.margem} ponto acima do mínimo legal; "fora do plausível" = MDE fora de 0% a 60% ou Fundeb fora de 0% a 150%.`],
       [minimos.aviso]);
     baixarCsv(`minimos-legais-${uf}-${minimos.exercicio ?? "sem-exercicio"}.csv`, csv(cab, ls));
   }
@@ -64,6 +66,7 @@
         {#if minimos.exercicio}
           {minimos.n_declararam} de {minimos.n_redes} redes municipais de {uf} declararam o MDE no exercício {minimos.exercicio}:
           <strong>{minimos.n_abaixo} abaixo</strong> do mínimo e <strong>{minimos.n_na_margem} na margem</strong> (até {minimos.margem} ponto acima), no MDE ou no Fundeb 70%.
+          {#if minimos.n_fora_do_plausivel}<span data-testid="minimos-implausiveis">{minimos.n_fora_do_plausivel} com declaração fora do plausível, fora das contagens.</span>{/if}
         {:else}
           Nenhuma rede de {uf} tem os mínimos de um exercício fechado carregados.
         {/if}
@@ -122,6 +125,8 @@
   <p class="text-xs text-gray-600 font-medium">{minimos.aviso}</p>
   <p class="text-xs text-gray-500">
     Fonte: {minimos.fonte?.nome}. Só exercícios fechados (6º bimestre). "Na margem" é até {minimos.margem} ponto acima do mínimo legal e não é
-    descumprimento; "não declarado" é a rede que não declarou ou não está carregada, nunca 0%. Método {minimos.metodo}.
+    descumprimento; "não declarado" é a rede que não declarou ou não está carregada, nunca 0%. "Fora do plausível": o valor declarado está
+    fora da faixa possível (MDE de {minimos.faixa_plausivel?.mde?.[0] ?? 0}% a {minimos.faixa_plausivel?.mde?.[1] ?? 60}%, Fundeb de {minimos.faixa_plausivel?.fundeb_70?.[0] ?? 0}% a {minimos.faixa_plausivel?.fundeb_70?.[1] ?? 150}%),
+    provavelmente um erro de preenchimento; não conta como abaixo nem como cumpre. Método {minimos.metodo}.
   </p>
 </section>

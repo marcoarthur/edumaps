@@ -110,7 +110,7 @@ subtest '#771 (DR-02): as fontes e os métodos do dinheiro da educação' => sub
     ok !exists $F{$id}{versao_de}, "$id: campo interno não vaza";
     ok $F{$id}{rotulo_url} && $F{$id}{rotulo_metodologia}, "$id: os rótulos dos links";
   }
-  is [ sort map { $_->{versao} } @{ $F{metodo_minimos}{historico} } ], [qw(minimos-v1 minimos-v2)], 'o histórico dos mínimos';
+  is [ sort map { $_->{versao} } @{ $F{metodo_minimos}{historico} } ], [qw(minimos-v1 minimos-v2 minimos-v3)], 'o histórico dos mínimos';
   like $F{pdde_info}{metodologia}, qr/pdde-info-conferencia\.md$/, 'o PDDE Info aponta a conferência';
 };
 

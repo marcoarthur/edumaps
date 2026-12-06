@@ -65,7 +65,7 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
    - a ligação UEx → escola (ex.: `uex-escola-v2`), com o link da conferência
      contra o FNDE;
    - os alertas da execução (ex.: `execucao-v1`);
-   - a marca dos mínimos (ex.: `minimos-v2`).
+   - a marca dos mínimos (ex.: `minimos-v3`).
 
    Veja [O dinheiro da educação](dinheiro-da-educacao.md).
 

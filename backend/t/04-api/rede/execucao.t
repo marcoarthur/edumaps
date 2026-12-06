@@ -133,7 +133,7 @@ subtest 'o limite muda o alerta' => sub {
 subtest '#721: os mínimos do mesmo exercício' => sub {
   my $m = $E{"$MUN"}{minimos};
   is($m->{exercicio}, 2093, 'o mesmo exercício da execução');
-  is($m->{metodo}, 'minimos-v2', 'método');
+  is($m->{metodo}, 'minimos-v3', 'método');
   like($m->{aviso}, qr/Não é a verificação legal/, 'o aviso');
   my %i = map { $_->{indicador} => $_ } @{ $m->{indicadores} };
   is($i{mde}{minimo_legal}, 25, 'o mínimo legal, não o declarado (0,15)');

@@ -36,6 +36,17 @@
       {/each}
     </ul>
   {/if}
+  {#if (m.fora_do_plausivel ?? []).length}
+    <!-- #778 (DS-01): a declaração impossível não vira "cumpre" nem "abaixo" -->
+    <ul class="flex flex-wrap gap-2" aria-label={`Declarações fora do plausível de ${nome}`}>
+      {#each m.fora_do_plausivel as a (a.indicador)}
+        <li class="text-xs border rounded-md px-2 py-1 bg-purple-50 text-purple-900 border-purple-200">
+          <span aria-hidden="true">⚠️</span> <strong>Fora do plausível</strong>: {a.nome} declarado em {pct(a.pct_aplicado)}, fora da faixa de
+          {a.faixa?.[0]}% a {a.faixa?.[1]}%. Provável erro de preenchimento; confira no SICONFI. Não conta como cumpre nem como abaixo.
+        </li>
+      {/each}
+    </ul>
+  {/if}
   {#if !m.fechado}
     <p class="text-sm text-gray-700">Exercício em curso: o percentual é parcial e não gera alerta.</p>
   {/if}
@@ -56,7 +67,7 @@
             <td class="px-3 py-2 text-right tabular-nums">{i.declarado ? pct(i.pct_aplicado) : "não declarado"}</td>
             <td class="px-3 py-2 text-right tabular-nums">{i.minimo_legal}% {i.base}</td>
             <td class="px-3 py-2 text-xs">
-              {#if i.alerta}⛔ Abaixo do mínimo{:else if !i.declarado}—{:else if m.fechado}✓ Cumpre{:else}parcial{/if}
+              {#if i.fora_do_plausivel}<span class="text-purple-800" data-testid="fora-plausivel">⚠️ Fora do plausível — confira no SICONFI</span>{:else if i.alerta}⛔ Abaixo do mínimo{:else if !i.declarado}—{:else if m.fechado}✓ Cumpre{:else}parcial{/if}
             </td>
           </tr>
         {/each}
@@ -81,6 +92,7 @@
                 <td class="px-3 py-2 text-right tabular-nums">
                   {#if !c}<span class="text-gray-400">não carregado</span>
                   {:else if c.pct_aplicado == null}<span class="text-gray-500">não declarado</span>
+                  {:else if c.fora_do_plausivel}{pct(c.pct_aplicado)}<span class="block text-xs text-purple-800">fora do plausível</span>
                   {:else}{pct(c.pct_aplicado)}<span class="block text-xs {c.abaixo ? 'text-red-700' : c.na_margem ? 'text-amber-800' : 'text-gray-500'}">{pts(c.margem)}{c.abaixo ? " ⛔" : c.na_margem ? " ⚠️ na margem" : ""}{c.fechado ? "" : ` · até o ${c.bimestre}º bim.`}</span>{/if}
                 </td>
               {/each}

@@ -76,6 +76,12 @@ quando foi carregado. Não precisa de login.
   com a **margem** em pontos sobre o mínimo legal; **⚠️ na margem** marca o
   exercício fechado a menos de 1 ponto acima do mínimo (não é descumprimento,
   é o aviso de que a folga está acabando).
+- **⚠️ Fora do plausível — confira no SICONFI** marca a declaração impossível:
+  MDE fora de 0% a 60%, Fundeb 70% fora de 0% a 150% ou VAAT fora de 0% a
+  100%. Um exemplo é o valor em reais posto no campo do percentual
+  (6.297.270,99%). O número declarado continua na tela, mas não conta como
+  "cumpre" nem como "abaixo" e não gera alerta. O Fundeb vai até 150% porque o
+  saldo do ano anterior pode levar a aplicação acima de 100%.
 - **"—" ou "sem dado"** é ausência de dado, nunca zero. **⚠️ sem registro**
   na tabela dos repasses marca o ano em que um programa **contínuo** (merenda,
   transporte, PDDE, complementação do Fundeb) não tem repasse na CGU, embora
@@ -96,7 +102,7 @@ As regras do próprio EduMaps têm versão. Ao citar, informe a versão:
 
 - a ligação UEx → escola: **`uex-escola-v2`**;
 - os alertas da execução: **`execucao-v1`**;
-- a marca dos mínimos legais: **`minimos-v2`**.
+- a marca dos mínimos legais: **`minimos-v3`**.
 
 O histórico de cada versão está no cartão dela em `/fontes`.
 
