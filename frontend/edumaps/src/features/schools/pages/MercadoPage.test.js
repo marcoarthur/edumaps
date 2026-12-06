@@ -116,6 +116,44 @@ describe("MercadoPage (#429)", () => {
     expect(screen.getAllByTestId("concorrente")[0]).toHaveTextContent("COLEGIO A");
   });
 
+  it("#773: a evolução das matrículas dos concorrentes, sem +100% para escola nova", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    const base = M();
+    base.edicoes_serie = [2023, 2024, 2025];
+    base.concorrentes[0] = { ...base.concorrentes[0],
+      matriculas_serie: [{ ano: 2023, total: 1232 }, { ano: 2024, total: 1295 }, { ano: 2025, total: 1431 }],
+      variacao: { de: 2023, ate: 2025, n: 199, pct: 16.2 } };
+    base.concorrentes[1] = { ...base.concorrentes[1],
+      matriculas_serie: [{ ano: 2023, total: null }, { ano: 2024, total: 90 }, { ano: 2025, total: 132 }],
+      variacao: null, variacao_motivo: "sem_edicao_anterior" };
+    base.concorrentes.push({ cod_inep: "3", escola: "CRECHE C", conveniada: false, distancia_m: 900, creche: 70, pre_escola: 0, anos_iniciais: 0,
+      anos_finais: 0, medio: 0, total: 70, matriculas_serie: [{ ano: 2023, total: 14 }, { ano: 2024, total: 93 }, { ano: 2025, total: 70 }],
+      variacao: { de: 2023, ate: 2025, n: 56, pct: null, base_pequena: true } });
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    await fireEvent.click(screen.getByTestId("vista-evolucao"));
+    const linha = (nome) => screen.getAllByTestId("concorrente").find((r) => r.textContent.includes(nome));
+    expect(linha("COLEGIO A")).toHaveTextContent("1.2321.2951.431");
+    expect(linha("COLEGIO A").querySelector('[data-testid="variacao"]')).toHaveTextContent("▲ +199 aluno(s) (+16,2%)");
+    expect(linha("ESCOLA B").querySelector('[data-testid="variacao"]')).toHaveTextContent("sem a edição anterior");
+    expect(linha("ESCOLA B")).toHaveTextContent("—");
+    expect(linha("CRECHE C").querySelector('[data-testid="variacao"]')).toHaveTextContent(/^▲ \+56 aluno\(s\)$/);
+    expect(screen.getByTestId("nota-evolucao")).toHaveTextContent("edições 2023, 2024, 2025");
+    // ordena pela variação: o maior ganho primeiro, sem a edição anterior por último
+    await fireEvent.click(screen.getByRole("button", { name: /^Variação/ }));
+    const ordem = screen.getAllByTestId("concorrente").map((r) => r.textContent);
+    expect(ordem[0]).toContain("COLEGIO A");
+  });
+
+  it("#773: sem a série, sem a vista", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    mocks.getSchoolMercado.mockResolvedValue(M());
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    expect(screen.queryByTestId("vista-evolucao")).not.toBeInTheDocument();
+  });
+
   it("o link para explorar outro ponto a partir da escola (#634)", async () => {
     window.history.replaceState({}, "", "/escola/mercado?inep=35004681&raio=2000");
     mocks.getSchoolMercado.mockImplementation((_i, r) => Promise.resolve(M(r)));

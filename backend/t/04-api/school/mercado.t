@@ -23,6 +23,8 @@ my $SETOR = 'TSTMERCADO01';
 
 sub limpar {
   $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?)', {}, [values %I]);
+  $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [values %I])   # #773
+    if $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [values %I]);
   $dbh->do('DELETE FROM clean.censo2022_setor WHERE codigo_setor LIKE ?', {}, "$SETOR%");
   $dbh->do('DELETE FROM clean.malha_setor_censitario WHERE codigo_setor LIKE ?', {}, "$SETOR%");
@@ -86,6 +88,31 @@ subtest 'a demanda, a oferta e os concorrentes no raio de 1 km' => sub {
   ok( (!defined $r->{concorrentes}[0]{indices} || keys %{ $r->{concorrentes}[0]{indices} } == 6), 'os seis índices, ou nenhum');
   is $r->{publicas}, [], 'nenhuma outra pública no raio (a do centro não entra no mapa)';
   is $r->{mesma_mantenedora}, [], 'a escola do centro (pública, sem CNPJ) não tem unidades irmãs';
+};
+
+subtest '#773: a evolução das matrículas dos concorrentes' => sub {
+  plan skip_all => 'clean.censo_matriculas_serie ausente'
+    unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
+  my $ins = $dbh->prepare('INSERT INTO clean.censo_matriculas_serie (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (?, ?, ?)
+                           ON CONFLICT (nu_ano_censo, co_entidade) DO UPDATE SET qt_mat_bas = EXCLUDED.qt_mat_bas');
+  # a Perto: 100 → 120 → 150; a Conveniada: só a edição atual
+  $ins->execute($ano_mat - 2, $I{perto}, 100);
+  $ins->execute($ano_mat - 1, $I{perto}, 120);
+  $ins->execute($ano_mat,     $I{perto}, 150);
+  $ins->execute($ano_mat,     $I{conv},  80);
+  my $r = $t->get_ok("/api/school/$I{centro}/mercado?raio=1000")->status_is(200)->tx->res->json;
+  is $r->{edicoes_serie}, [ $ano_mat - 2, $ano_mat - 1, $ano_mat ], 'as três edições';
+  my %C = map { ($_->{escola} => $_) } @{ $r->{concorrentes} };
+  is [ map { $_->{total} } @{ $C{'Privada Perto'}{matriculas_serie} } ], [100, 120, 150], 'a série da Perto';
+  is $C{'Privada Perto'}{variacao}, { de => $ano_mat - 2, ate => $ano_mat, n => 50, pct => 50 }, 'ganhou 50 alunos (+50%)';
+  is $C{'Conveniada'}{variacao}, undef, 'sem a edição anterior: sem variação';
+  is $C{'Conveniada'}{variacao_motivo}, 'sem_edicao_anterior', 'com o motivo (nunca +100%)';
+  # base pequena: a diferença em alunos, sem o percentual
+  $ins->execute($ano_mat - 2, $I{conv}, 10);
+  $r = $t->get_ok("/api/school/$I{centro}/mercado?raio=1000")->tx->res->json;
+  ($C{c}) = grep { $_->{escola} eq 'Conveniada' } @{ $r->{concorrentes} };
+  is [ @{ $C{c}{variacao} }{qw(n pct)} ], [70, undef], 'de 10 para 80: +70 alunos, sem %';
+  ok ${ $C{c}{variacao}{base_pequena} }, 'marcada como base pequena';
 };
 
 subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {

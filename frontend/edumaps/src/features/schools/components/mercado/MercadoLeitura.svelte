@@ -30,7 +30,20 @@
   const dec = (v) => (v == null ? "—" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
   // acima/abaixo desta escola (±0,1 é "igual"); seta neutra, sem cor de bom ou ruim
   const marca = (v, ref) => (v == null || ref == null ? "" : v > ref + 0.1 ? " ▲" : v < ref - 0.1 ? " ▼" : " =");
-  const valorOrdem = (c, campo) => (campo.startsWith("idx:") ? c.indices?.[campo.slice(4)] ?? null : c[campo]);
+  const valorOrdem = (c, campo) => (campo.startsWith("idx:") ? c.indices?.[campo.slice(4)] ?? null
+    : campo.startsWith("ed:") ? c.matriculas_serie?.find((e) => e.ano === Number(campo.slice(3)))?.total ?? null
+    : campo === "var" ? c.variacao?.n ?? null
+    : c[campo]);
+  // #773 (DR-04 da P3): a evolução das matrículas de cada concorrente
+  const edicoes = $derived(m?.edicoes_serie ?? []);
+  const sinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "0");
+  function textoVariacao(c) {
+    const v = c.variacao;
+    if (!v) return c.variacao_motivo === "sem_edicao_atual" ? "sem a edição atual" : "sem a edição anterior";
+    const seta = v.n > 0 ? "▲" : v.n < 0 ? "▼" : "=";
+    const pct = v.pct == null ? "" : ` (${v.pct > 0 ? "+" : ""}${Number(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`;
+    return `${seta} ${sinal(v.n)} aluno(s)${pct}`;
+  }
   function ordenar(campo) { ordem = ordem.campo === campo ? { campo, sobe: !ordem.sobe } : { campo, sobe: campo === "distancia_m" || campo === "escola" }; }
   const seta = (c) => (ordem.campo === c ? (ordem.sobe ? " ↑" : " ↓") : "");
 </script>
@@ -88,6 +101,10 @@
           class="px-3 py-1 rounded-md border {vista === 'matriculas' ? 'bg-blue-700 text-white border-blue-700' : 'border-gray-300 text-gray-700'}">Matrículas por etapa</button>
         <button type="button" aria-pressed={vista === "indices"} onclick={() => (vista = "indices")} data-testid="vista-indices"
           class="px-3 py-1 rounded-md border {vista === 'indices' ? 'bg-blue-700 text-white border-blue-700' : 'border-gray-300 text-gray-700'}">Índices do EduMaps</button>
+        {#if edicoes.length > 1}
+          <button type="button" aria-pressed={vista === "evolucao"} onclick={() => (vista = "evolucao")} data-testid="vista-evolucao"
+            class="px-3 py-1 rounded-md border {vista === 'evolucao' ? 'bg-blue-700 text-white border-blue-700' : 'border-gray-300 text-gray-700'}">Evolução das matrículas</button>
+        {/if}
       </div>
       <div class="overflow-x-auto mt-2">
         <table class="w-full text-sm">
@@ -98,6 +115,9 @@
               {#each ETAPAS as [k, r] (k)}<th class="py-1 pr-2 text-right"><button type="button" onclick={() => ordenar(k)}>{r}{seta(k)}</button></th>{/each}
               <th class="py-1 pr-2 text-right"><button type="button" onclick={() => ordenar("outras")}>Outras modalidades{seta("outras")}</button></th>
               <th class="py-1 text-right"><button type="button" onclick={() => ordenar("total")}>Total{seta("total")}</button></th>
+            {:else if vista === "evolucao"}
+              {#each edicoes as a (a)}<th class="py-1 pr-2 text-right"><button type="button" onclick={() => ordenar(`ed:${a}`)}>{a}{seta(`ed:${a}`)}</button></th>{/each}
+              <th class="py-1 text-right"><button type="button" onclick={() => ordenar("var")}>Variação {edicoes[0]}–{edicoes[edicoes.length - 1]}{seta("var")}</button></th>
             {:else}
               {#each INDICES as [k, r] (k)}<th class="py-1 pr-2 text-right"><button type="button" onclick={() => ordenar(`idx:${k}`)}>{r}{seta(`idx:${k}`)}</button></th>{/each}
             {/if}
@@ -120,6 +140,9 @@
                   {#each ETAPAS as [k] (k)}<td class="py-1 pr-2 text-right">{fmt(c[k])}</td>{/each}
                   <td class="py-1 pr-2 text-right">{fmt(c.outras)}</td>
                   <td class="py-1 text-right">{fmt(c.total)}</td>
+                {:else if vista === "evolucao"}
+                  {#each edicoes as a (a)}{@const e = c.matriculas_serie?.find((x) => x.ano === a)}<td class="py-1 pr-2 text-right">{e?.total == null ? "—" : fmt(e.total)}</td>{/each}
+                  <td class="py-1 text-right {c.variacao ? 'text-gray-900' : 'text-gray-500'}" data-testid="variacao">{textoVariacao(c)}</td>
                 {:else}
                   {#each INDICES as [k] (k)}<td class="py-1 pr-2 text-right" data-testid="idx-{k}">{dec(c.indices?.[k])}{marca(c.indices?.[k], m.indices_escola?.[k])}</td>{/each}
                 {/if}
@@ -128,6 +151,14 @@
           </tbody>
         </table>
       </div>
+      {#if vista === "evolucao"}
+        <p class="text-xs text-gray-500 mt-1" data-testid="nota-evolucao">
+          Matrículas da educação básica de cada escola no Censo Escolar (INEP), edições {edicoes.join(", ")}. ▲ ganhou e ▼ perdeu alunos da
+          primeira à última edição. Escola sem a edição anterior (nova, ou fora do Censo naquele ano) aparece como "sem a edição anterior",
+          nunca como +100%; com menos de 30 alunos na primeira edição, só a diferença em alunos, sem o percentual. É a matrícula declarada,
+          não a captação de cada ano.
+        </p>
+      {/if}
       {#if vista === "indices"}
         <p class="text-xs text-gray-500 mt-1" data-testid="nota-indices">
           Índices do EduMaps ({m.indices_versao}), de 0 a 10, calculados do Censo Escolar{#if m.indices_escola}: ▲ acima e ▼ abaixo desta escola

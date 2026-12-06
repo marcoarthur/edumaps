@@ -27,7 +27,7 @@ our @CATALOGO = (
     descricao => 'Escolas, matrículas, docentes, gestores e infraestrutura de todas as escolas de educação básica do país.',
     url       => 'https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/censo-escolar',
     metodologia => 'https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar',
-    tabelas   => [qw(clean.censo_escolas clean.censo_docentes clean.censo_matriculas)],
+    tabelas   => [qw(clean.censo_escolas clean.censo_docentes clean.censo_matriculas clean.censo_matriculas_serie)],
     periodo_sql => 'SELECT max(nu_ano_censo)::text, max(nu_ano_censo)::text FROM clean.censo_escolas',
     # #539: ranking_atendimento = o ranking de redes na taxa de atendimento
     # da educação infantil (matrículas do Censo sobre a população por idade).

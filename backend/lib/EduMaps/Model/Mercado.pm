@@ -39,6 +39,8 @@ oferta e a demanda lado a lado não são uma taxa de atendimento.
 =cut
 
 our @RAIOS = (500, 1000, 2000);
+our $SERIE_EDICOES = 3;   # #773: as edições do Censo na série dos concorrentes
+our $SERIE_BASE_MIN = 30; # #773: abaixo disso, a variação só em alunos, sem %
 # #637 (QM-01 da P3): os índices do EduMaps na lista dos concorrentes
 our @INDICES = qw(infraestrutura capacitacao_docente capacidade_gestora capacidade_atendimento diversidade_discente sustentabilidade);
 my %REDE = (1 => 'federal', 2 => 'estadual', 3 => 'municipal', 4 => 'privada');
@@ -160,9 +162,35 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
     . ' FROM clean.mv_escolas_scores WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.mv_escolas_scores) AND co_entidade = ANY(?::bigint[])',
     'cod_inep', undef, [ grep { length } $excluir, map { $_->{cod_inep} } grep { ($_->{tp_dependencia} // 0) == 4 } @$esc ]);
   my $ind = sub ($c) { my $r = $sc->{$c}; $r ? { map { ($_ => $r->{$_}) } @INDICES } : undef };
+  # #773 (DR-04 da P3): a série das matrículas (o total da educação básica)
+  # nas edições até a corrente, e a variação da primeira à última. Sem a
+  # edição inicial: variação nula com o motivo, nunca +100%.
+  my @eds = defined $ano_mat ? ($ano_mat - $SERIE_EDICOES + 1 .. $ano_mat) : ();
+  my %serie;
+  if (@eds && $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')")) {
+    my $sr = $dbh->selectall_arrayref(
+      'SELECT co_entidade::text AS c, nu_ano_censo AS a, qt_mat_bas AS t FROM clean.censo_matriculas_serie
+        WHERE co_entidade = ANY(?::bigint[]) AND nu_ano_censo BETWEEN ? AND ?', { Slice => {} },
+      [ map { $_->{cod_inep} } grep { ($_->{tp_dependencia} // 0) == 4 } @$esc ], $eds[0], $eds[-1]);
+    $serie{ $_->{c} }{ $_->{a} } = $_->{t} for @$sr;
+  }
+  my $evolucao = sub ($c) {
+    my $s = $serie{$c} // {};
+    my @l = map { +{ ano => 0 + $_, total => $s->{$_} } } @eds;
+    my ($ini, $fim) = ($s->{ $eds[0] }, $s->{ $eds[-1] });
+    # base pequena (menos de $SERIE_BASE_MIN alunos na primeira edição): só a
+    # diferença em alunos; o percentual (14 → 70 = +400%) enganaria
+    my $var = (defined $ini && defined $fim && $ini > 0)
+      ? { de => 0 + $eds[0], ate => 0 + $eds[-1], n => $fim - $ini,
+          pct => ($ini >= $SERIE_BASE_MIN ? 0 + sprintf('%.1f', 100 * ($fim - $ini) / $ini) : undef),
+          ($ini < $SERIE_BASE_MIN ? (base_pequena => \1) : ()) }
+      : undef;
+    return (matriculas_serie => \@l, variacao => $var,
+            ($var ? () : (variacao_motivo => (!defined $ini || !$ini ? 'sem_edicao_anterior' : 'sem_edicao_atual'))));
+  };
   my $limpa = sub ($x) { my %c = %$x; $c{conveniada} = $c{conveniada} ? \1 : \0; delete @c{qw(tp_dependencia cnpj_mantenedora)};
     $c{outras} = ($c{total} // 0) - List::Util::sum0(map { $c{$_} // 0 } qw(creche pre_escola anos_iniciais anos_finais medio));
-    $c{indices} = $ind->($c{cod_inep}); \%c };
+    $c{indices} = $ind->($c{cod_inep}); %c = (%c, $evolucao->($c{cod_inep})) if @eds; \%c };
   my @privadas = grep { ($_->{tp_dependencia} // 0) == 4 && $_->{cod_inep} ne $excluir } @$esc;
   my @concorrentes = map { $limpa->($_) } grep { !$mesma->($_) } @privadas;
   my @mesma        = map { $limpa->($_) } grep {  $mesma->($_) } @privadas;
@@ -189,6 +217,7 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
     oferta        => [ grep { defined } map { $oferta{$_} } @ordem ],
     escolas_no_raio => scalar @$esc,
     concorrentes  => \@concorrentes,
+    edicoes_serie => [ map { 0 + $_ } @eds ],   # #773
     mesma_mantenedora => \@mesma,   # #636
     # #637: os índices da escola do centro (a linha de referência) e a versão
     indices_escola => (length $excluir ? $ind->($excluir) : undef),
