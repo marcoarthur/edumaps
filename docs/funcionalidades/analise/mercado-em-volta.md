@@ -35,6 +35,9 @@ distância e o mapa.
 - Sistema pode **comparar os concorrentes com a escola** pelos índices do
   EduMaps, com a escola numa linha de referência e a marca de acima ou
   abaixo dela, ordenável por índice.
+- Sistema pode **mostrar a evolução das matrículas de cada concorrente**
+  (#773): as três últimas edições do Censo Escolar e a variação, ordenável,
+  sem +100% para a escola nova e sem percentual de base pequena.
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
 - Sistema pode **ler o mercado em volta de um ponto livre do mapa** ("vale
   abrir aqui?"): o município enquadra o mapa, os setores do Censo 2022

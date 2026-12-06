@@ -58,6 +58,17 @@ Não precisa de login.
   índice. Em **Matrículas por etapa**, a coluna **Outras modalidades** (EJA,
   profissional) faz o total fechar. As privadas do município sem coordenada no Censo ficam fora
   da conta, e a tela diz quantas são.
+- **Evolução das matrículas:** responde "o concorrente está ganhando ou
+  perdendo alunos?". A lista mostra as matrículas da educação básica de cada
+  concorrente nas três últimas edições do Censo Escolar (hoje 2023, 2024 e
+  2025) e a variação da primeira à última, com ▲ (ganhou) ou ▼ (perdeu), em
+  alunos e em percentual. Dá para ordenar pela variação.
+  - Escola sem a edição anterior (nova, ou fora do Censo naquele ano)
+    aparece como **sem a edição anterior**, nunca como +100%.
+  - Com menos de 30 alunos na primeira edição, só a diferença em alunos: o
+    percentual de uma base pequena engana (de 14 para 70 seria +400%).
+
+  É a matrícula declarada ao Censo, não a captação de cada ano.
 
 ## Escolher um ponto no mapa ("vale abrir aqui?")
 
