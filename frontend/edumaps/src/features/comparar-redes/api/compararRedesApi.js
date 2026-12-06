@@ -6,10 +6,11 @@ import { apiClient } from "@/shared/api/client.js";
  * As redes municipais da UF lado a lado.
  * @param {{ uf: string, ano?: number|null, porte?: string|null }} p
  */
-export function getCompararRedes({ uf, ano = null, porte = null, anoRepasse = null }) {
+export function getCompararRedes({ uf, ano = null, porte = null, anoRepasse = null, anoMinimos = null }) {
   const q = new URLSearchParams({ uf });
   if (ano) q.set("ano", String(ano));
   if (porte) q.set("porte", porte);
   if (anoRepasse) q.set("ano_repasse", String(anoRepasse));   // #723
+  if (anoMinimos) q.set("ano_minimos", String(anoMinimos));   // #770
   return apiClient.get(`/api/redes/comparar?${q}`);
 }

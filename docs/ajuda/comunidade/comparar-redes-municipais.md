@@ -223,6 +223,33 @@ Abaixo do quadro da folha, a seção **O repasse federal por aluno** lista
 completo); **Baixar CSV** leva esta tabela. O nome de cada rede abre a página
 pública do dinheiro da educação no município.
 
+### Os mínimos legais das redes
+
+A seção **Os mínimos legais da educação** lista **todas** as redes municipais
+da UF, com ou sem a folha na base, com o que cada uma declarou ao Tesouro
+(SICONFI, RREO Anexo 14) num **exercício fechado**:
+
+- **MDE:** o percentual aplicado em manutenção e desenvolvimento do ensino
+  (mínimo de 25% das receitas de impostos);
+- **Fundeb na remuneração:** a parte do Fundeb paga aos profissionais da
+  educação (mínimo de 70%).
+
+Cada número tem a marca:
+- **✓ cumpre**;
+- **⚠️ na margem**: até 1 ponto acima do mínimo, o que não é descumprimento;
+- **✗ abaixo**;
+- **não declarado**: a rede não declarou ou não está carregada, nunca 0%.
+
+O topo diz quantas redes declararam e quantas ficaram abaixo ou na margem.
+**Só abaixo ou na margem** deixa só essas, para a seleção de uma
+fiscalização. **Exercício** troca o ano. O padrão é o último exercício
+fechado com cobertura, para que um ano ainda em carga, com poucas redes, não
+vire o padrão. **Baixar CSV** leva a tabela com a fonte e o método
+(`minimos-v2`).
+
+É o que o ente **declarou**, não a verificação legal: vale o julgamento do
+tribunal de contas.
+
 ## Limitações conhecidas
 
 - O quadro da folha só tem as redes com a folha do SIOPE carregada no ano; as demais não
