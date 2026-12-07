@@ -77,6 +77,32 @@ function variacaoTxt(v, comSinal = true) {
   const pct = `${sg(v.pct)}${Math.abs(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
   return `${pct} (${alunos})`;
 }
+
+// #791 (DT-04 da P3): as públicas do raio no mesmo período, ao lado do
+// mercado privado: "perderam 331 alunos (−7,4%)". Base pequena: só alunos.
+function balanco(v, sing) {
+  const k = Math.abs(v.n);
+  const verbo = v.n > 0 ? (sing ? "ganhou" : "ganharam") : v.n < 0 ? (sing ? "perdeu" : "perderam") : (sing ? "manteve" : "mantiveram");
+  if (!v.n) return `${verbo} as matrículas`;
+  const pct = v.pct == null ? "" : ` (${v.pct > 0 ? "+" : "−"}${Math.abs(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`;
+  return `${verbo} ${n(k)} aluno${k === 1 ? "" : "s"}${pct}`;
+}
+export const ROTULO_REDE_PUBLICA = { municipal: "Rede municipal", estadual: "Rede estadual", federal: "Rede federal", outra: "Outra" };
+
+export function textoPublicasSerie(m) {
+  const p = m?.totais_serie?.publicas;
+  if (!p) return "";
+  if (!(p.redes ?? []).length) return "Nenhuma escola pública em funcionamento no raio.";
+  const mk = m.totais_serie.mercado?.variacao;
+  let frase = p.variacao
+    ? `No mesmo período, as públicas do raio ${balanco(p.variacao, false)}${mk ? ` e o mercado privado ${balanco(mk, true)}` : ""}.`
+    : "As públicas do raio não têm matrículas na primeira edição da série: sem variação.";
+  const porRede = p.redes.filter((r) => r.variacao).map((r) => `${ROTULO_REDE_PUBLICA[r.rede].toLowerCase()}, ${balanco(r.variacao, true)}`);
+  if (p.variacao && porRede.length > 1) frase += ` Por rede: ${porRede.join("; ")}.`;
+  const fe = Number(p.fecharam?.escolas) || 0;
+  if (fe) frase += ` ${fe} ${fe === 1 ? "pública parou ou fechou" : "públicas pararam ou fecharam"} (${n(p.fecharam.matriculas)} alunos em ${(m.edicoes_serie ?? [])[0]}, fora da soma).`;
+  return frase;
+}
 const verbo = (v, sing) => (v.n > 0 ? (sing ? "cresceu" : "cresceram") : v.n < 0 ? (sing ? "encolheu" : "encolheram") : (sing ? "ficou estável" : "ficaram estáveis"));
 
 export function textoTotaisSerie(m) {

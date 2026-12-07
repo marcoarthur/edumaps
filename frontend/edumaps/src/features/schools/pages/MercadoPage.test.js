@@ -170,6 +170,48 @@ describe("MercadoPage (#429)", () => {
     expect(screen.getByTestId("total-mercado")).toHaveTextContent("6.5236.7796.883▲ +360 aluno(s) (+5,5%)");
   });
 
+  it("#791: as públicas do raio por edição e por rede, com a frase e o aviso", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35005466");
+    const base = M();
+    base.edicoes_serie = [2023, 2024, 2025];
+    const priv = { serie: [{ ano: 2023, total: 16427 }, { ano: 2024, total: 16832 }, { ano: 2025, total: 17247 }],
+                   variacao: { de: 2023, ate: 2025, n: 820, pct: 5 } };
+    base.totais_serie = { concorrentes: priv, mercado: priv, entraram: 0, fecharam: { escolas: 0, matriculas: 0 },
+      publicas: { serie: [{ ano: 2023, total: 4495 }, { ano: 2024, total: 4722 }, { ano: 2025, total: 4164 }],
+        variacao: { de: 2023, ate: 2025, n: -331, pct: -7.4 }, fecharam: { escolas: 1, matriculas: 37 },
+        redes: [
+          { rede: "municipal", serie: [{ ano: 2023, total: 2175 }, { ano: 2024, total: 2142 }, { ano: 2025, total: 2164 }], variacao: { de: 2023, ate: 2025, n: -11, pct: -0.5 } },
+          { rede: "estadual", serie: [{ ano: 2023, total: 2320 }, { ano: 2024, total: 2580 }, { ano: 2025, total: 2000 }], variacao: { de: 2023, ate: 2025, n: -320, pct: -13.8 } },
+        ] } };
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    await fireEvent.click(screen.getByTestId("vista-evolucao"));
+    expect(screen.getByTestId("texto-publicas-serie")).toHaveTextContent(
+      "No mesmo período, as públicas do raio perderam 331 alunos (−7,4%) e o mercado privado ganhou 820 alunos (+5%). "
+      + "Por rede: rede municipal, perdeu 11 alunos (−0,5%); rede estadual, perdeu 320 alunos (−13,8%). "
+      + "1 pública parou ou fechou (37 alunos em 2023, fora da soma).");
+    expect(screen.getByTestId("publicas-total")).toHaveTextContent("Públicas do raio—4.4954.7224.164");
+    expect(screen.getByTestId("publicas-estadual")).toHaveTextContent("Rede estadual—2.3202.5802.000");
+    expect(screen.getByTestId("nota-publicas")).toHaveTextContent("não segue o aluno");
+  });
+
+  it("#791: sem pública no raio, diz isso e não mostra as linhas", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35005466");
+    const base = M();
+    base.edicoes_serie = [2023, 2024, 2025];
+    const l = { serie: [{ ano: 2023, total: 100 }, { ano: 2025, total: 90 }], variacao: { de: 2023, ate: 2025, n: -10, pct: -10 } };
+    base.totais_serie = { concorrentes: l, mercado: l, entraram: 0, fecharam: { escolas: 0, matriculas: 0 },
+      publicas: { serie: [], variacao: null, redes: [], fecharam: { escolas: 0, matriculas: 0 } } };
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    await fireEvent.click(screen.getByTestId("vista-evolucao"));
+    expect(screen.getByTestId("texto-publicas-serie")).toHaveTextContent("Nenhuma escola pública em funcionamento no raio.");
+    expect(screen.queryByTestId("publicas-total")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("nota-publicas")).not.toBeInTheDocument();
+  });
+
   it("#781: sem a mesma mantenedora, uma linha só; base pequena sem %", async () => {
     window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
     const base = M();

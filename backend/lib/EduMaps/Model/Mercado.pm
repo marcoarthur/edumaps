@@ -171,7 +171,7 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
     my $sr = $dbh->selectall_arrayref(
       'SELECT co_entidade::text AS c, nu_ano_censo AS a, qt_mat_bas AS t FROM clean.censo_matriculas_serie
         WHERE co_entidade = ANY(?::bigint[]) AND nu_ano_censo BETWEEN ? AND ?', { Slice => {} },
-      [ map { $_->{cod_inep} } grep { ($_->{tp_dependencia} // 0) == 4 } @$esc ], $eds[0], $eds[-1]);
+      [ map { $_->{cod_inep} } grep { $_->{cod_inep} ne ($o{excluir} // '') } @$esc ], $eds[0], $eds[-1]);   # #791: e as públicas
     $serie{ $_->{c} }{ $_->{a} } = $_->{t} for @$sr;
   }
   my $evolucao = sub ($c) {
@@ -197,6 +197,20 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
   # somas e são contadas à parte, com as matrículas da edição inicial.
   my $totais = @eds ? $self->_totais_serie(\@eds, \@concorrentes, \@mesma,
     $self->_fechadas_no_raio($lon, $lat, $raio, $ano, $eds[0], $excluir)) : undef;
+  # #791 (DT-04 da P3): as públicas do raio por edição (o total e uma linha por
+  # rede), com a mesma regra das privadas: as que pararam ou fecharam ficam
+  # fora das somas e são contadas à parte.
+  if ($totais) {
+    my %pub;
+    push @{ $pub{ $REDE{ $_->{tp_dependencia} // 0 } // 'outra' } }, +{ $evolucao->($_->{cod_inep}) }
+      for grep { ($_->{tp_dependencia} // 0) != 4 && $_->{cod_inep} ne $excluir } @$esc;
+    my $fech = $self->_fechadas_no_raio($lon, $lat, $raio, $ano, $eds[0], $excluir, 1);
+    $totais->{publicas} = {
+      %{ $self->_linha_serie(\@eds, map { @$_ } values %pub) },
+      redes => [ map { +{ rede => $_, %{ $self->_linha_serie(\@eds, @{ $pub{$_} }) } } } grep { $pub{$_} } qw(municipal estadual federal outra) ],
+      fecharam => { escolas => scalar(@$fech), matriculas => List::Util::sum0(map { $_->{total} } @$fech) },
+    };
+  }
   my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $o{co_municipio} // '', $ano);
     SELECT count(*)::int FROM clean.censo_escolas
      WHERE co_municipio::text = ? AND nu_ano_censo = ? AND tp_dependencia = 4
@@ -243,13 +257,16 @@ sub _variacao ($self, $de, $ate, $ini, $fim) {
            ($ini < $SERIE_BASE_MIN ? (base_pequena => \1) : ()) };
 }
 
+# #781/#791: a soma por edição de um conjunto de escolas (com matriculas_serie)
+sub _linha_serie ($self, $eds, @esc) {
+  my @serie = map { my $a = $_; +{ ano => 0 + $a, total => List::Util::sum0(
+      map { $_->{total} // 0 } grep { $_->{ano} == $a } map { @{ $_->{matriculas_serie} // [] } } @esc),
+      escolas => scalar grep { my $x = $_; grep { $_->{ano} == $a && defined $_->{total} && $_->{total} > 0 } @{ $x->{matriculas_serie} // [] } } @esc } } @$eds;
+  return { serie => \@serie, variacao => $self->_variacao($eds->[0], $eds->[-1], $serie[0]{total}, $serie[-1]{total}) };
+}
+
 sub _totais_serie ($self, $eds, $conc, $mesma, $fechadas) {
-  my $linha = sub (@esc) {
-    my @serie = map { my $a = $_; +{ ano => 0 + $a, total => List::Util::sum0(
-        map { $_->{total} // 0 } grep { $_->{ano} == $a } map { @{ $_->{matriculas_serie} // [] } } @esc),
-        escolas => scalar grep { my $x = $_; grep { $_->{ano} == $a && defined $_->{total} && $_->{total} > 0 } @{ $x->{matriculas_serie} // [] } } @esc } } @$eds;
-    return { serie => \@serie, variacao => $self->_variacao($eds->[0], $eds->[-1], $serie[0]{total}, $serie[-1]{total}) };
-  };
+  my $linha = sub (@esc) { $self->_linha_serie($eds, @esc) };
   my $tem = sub ($x, $a) { List::Util::any { $_->{ano} == $a && ($_->{total} // 0) > 0 } @{ $x->{matriculas_serie} // [] } };
   my @todas = (@$conc, @$mesma);
   return {
@@ -264,18 +281,20 @@ sub _totais_serie ($self, $eds, $conc, $mesma, $fechadas) {
 # #781: as privadas do raio que pararam ou fecharam (situação 2 ou 3 no
 # Censo corrente) e tinham matrículas na edição inicial da série. Só as com
 # coordenada: as sem posição não entram no raio (conta por baixo).
-sub _fechadas_no_raio ($self, $lon, $lat, $raio, $ano, $ed0, $excluir) {
+# #791: $publicas = 1 conta as públicas (rede 1, 2 ou 3) em vez das privadas.
+sub _fechadas_no_raio ($self, $lon, $lat, $raio, $ano, $ed0, $excluir, $publicas = 0) {
+  my $rede = $publicas ? 'e.tp_dependencia IN (1, 2, 3)' : 'e.tp_dependencia = 4';
   my $dbh = $self->_dbh;
   return [] unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
-  return $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $lon, $lat, $raio, $ano, $ed0, $excluir // '');
-    WITH c AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4674) AS g)
+  return $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $lon, $lat, $raio, $ano, $ed0, $excluir // '');
+    WITH c AS (SELECT ST_SetSRID(ST_MakePoint(\$1, \$2), 4674) AS g)
     SELECT e.co_entidade::text AS cod_inep, s.qt_mat_bas AS total
       FROM clean.censo_escolas e CROSS JOIN c
-      JOIN clean.censo_matriculas_serie s ON s.co_entidade = e.co_entidade AND s.nu_ano_censo = $5
-     WHERE e.nu_ano_censo = $4 AND e.tp_dependencia = 4 AND e.tp_situacao_funcionamento IN (2, 3)
-       AND e.geometry IS NOT NULL AND e.geometry && ST_Expand(c.g, $3 / 50000.0)
-       AND ST_DWithin(e.geometry::geography, c.g::geography, $3)
-       AND s.qt_mat_bas > 0 AND e.co_entidade::text <> $6
+      JOIN clean.censo_matriculas_serie s ON s.co_entidade = e.co_entidade AND s.nu_ano_censo = \$5
+     WHERE e.nu_ano_censo = \$4 AND $rede AND e.tp_situacao_funcionamento IN (2, 3)
+       AND e.geometry IS NOT NULL AND e.geometry && ST_Expand(c.g, \$3 / 50000.0)
+       AND ST_DWithin(e.geometry::geography, c.g::geography, \$3)
+       AND s.qt_mat_bas > 0 AND e.co_entidade::text <> \$6
     SQL
 }
 
