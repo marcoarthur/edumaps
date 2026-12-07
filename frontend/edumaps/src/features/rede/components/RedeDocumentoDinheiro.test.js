@@ -23,6 +23,10 @@ describe("RedeDocumentoDinheiro (#763)", () => {
     expect(await screen.findByTestId("doc-alerta-eex")).toHaveTextContent(/1 escola\(s\) com pendência da EEx\/EM.*no exercício 2025/);
     const pend = screen.getByRole("table", { name: "Escolas com pendência no FNDE" });
     expect(within(pend).getByText("EMEF Rede Dois").closest("tr")).toHaveTextContent("há pendência da rede (EEx/EM), exercício 2025");
+    // #788: o devido e o pago
+    expect(screen.getByTestId("doc-alerta-eex-valor")).toHaveTextContent(/R\$\s*3\.500,00 devidos em 2025, nada pago/);
+    expect(within(pend).getByText("EMEF Rede Dois").closest("tr")).toHaveTextContent(/devido R\$\s*3\.500,00/);
+    expect(screen.getByTestId("retido-eex")).toBeInTheDocument();
     expect(screen.getByText(/Fonte: PDDE Info \(FNDE\)/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "/municipio/dinheiro?codigo_ibge=1100015" })).toHaveAttribute("href", "/municipio/dinheiro?codigo_ibge=1100015");
   });

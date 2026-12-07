@@ -147,6 +147,26 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(screen.getByText(/ESC ANTONIA FERNANDES DE MOURA/).closest("li")).toHaveTextContent("há pendência da rede (EEx/EM), exercício 2025");
   });
 
+  it("#788: o PDDE devido e o pago pelo dono da pendência, com o aviso", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=1200435");
+    mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: {
+      escolas: 47, com_dado: 47, com_pendencia_eex: 47, com_pendencia_uex: 7, exercicios: [2025],
+      escolas_com_pendencia: [{ cod_inep: 12007021, nome: "ESC ANTONIA FERNANDES DE MOURA", pendencia_uex: false, pendencia_eex: true, pendencia_exercicio: 2025, devido: 42350, pago: 0 }],
+      retido: { exercicios: [2025], metodo: "pdde-retido-v1", aviso: "O FNDE não publica o motivo de cada pagamento retido.",
+        linhas: [
+          { dono: "sem", rotulo: "sem pendência", escolas: 0, devido: 0, pago: 0, sem_pagar: 0, escolas_sem_pagamento: 0 },
+          { dono: "uex", rotulo: "pendência só da escola (UEx)", escolas: 0, devido: 0, pago: 0, sem_pagar: 0, escolas_sem_pagamento: 0 },
+          { dono: "eex", rotulo: "pendência da prefeitura (EEx/EM)", escolas: 47, devido: 247072, pago: 0, sem_pagar: 247072, escolas_sem_pagamento: 47 },
+        ] },
+      fonte: { nome: "FNDE, PDDE Info", data_carga: "2026-12-02" } } } });
+    render(MunicipioDinheiroPage);
+    expect(await screen.findByTestId("fnde-eex-valor")).toHaveTextContent(/47 escola\(s\) com pendência da prefeitura: R\$\s*247\.072,00 devidos em 2025, nada pago\./);
+    expect(screen.getByTestId("retido-eex")).toHaveTextContent(/47\s*R\$\s*247\.072,00\s*R\$\s*0,00\s*R\$\s*247\.072,00/);
+    expect(screen.queryByTestId("retido-uex")).not.toBeInTheDocument();
+    expect(screen.getByTestId("retido-aviso")).toHaveTextContent(/não publica o motivo.*pdde-retido-v1/);
+    expect(screen.getByText(/ESC ANTONIA FERNANDES DE MOURA/).closest("li")).toHaveTextContent(/devido R\$\s*42\.350,00, pago R\$\s*0,00/);
+  });
+
   it("#779: sem dado do PDDE Info, diz isso (nunca 0 pendências)", async () => {
     window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
     mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: {

@@ -308,12 +308,30 @@ our @CATALOGO = (
     telas     => [qw(dinheiro_municipio dinheiro_rede base_analise)],
     versao_de => 'minimos',
   },
+  {
+    id        => 'metodo_pdde_retido',
+    nome      => 'PDDE devido e pago por dono da pendência, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'Como o PDDE devido e o pago a cada escola municipal (PDDE Info) são somados pelo dono da pendência de prestação de contas: sem pendência, só da escola (UEx) e da prefeitura (EEx/EM), no exercício da pendência. '
+      . 'O FNDE não publica o motivo de cada retenção: a coincidência não é causa. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/dinheiro-da-educacao.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/pdde-info-conferencia.md',
+    rotulo_url => 'Como ler',
+    rotulo_metodologia => 'A conferência com o FNDE',
+    tabelas   => [],
+    # a regra é aplicada na consulta, sobre a última carga do PDDE Info
+    periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.pdde_fnde_repasse',
+    carga_sql => q{SELECT to_char(max(import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.pdde_fnde_repasse'},
+    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    versao_de => 'retido',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
-  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola');
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao');
   if (my $m = $modelo{ $de // '' }) {
     my $pkg = "EduMaps::Model::$m";
     eval "require $pkg; 1" or die $@;

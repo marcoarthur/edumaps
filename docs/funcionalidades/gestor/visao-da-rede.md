@@ -69,7 +69,9 @@ só lê: não altera nada do que a escola cadastra.
   - as escolas com os indicadores do PDDE e os alertas (parcela depois do
     calendário, saldo parado, inadimplência ou suspensão, pendência, sem UEx;
     a pendência no FNDE diz se é da escola, a UEx, ou da rede, a EEx/EM, e de
-    que exercício, com alerta em destaque para a da rede, #762),
+    que exercício, com alerta em destaque para a da rede, #762; o PDDE
+    devido e o pago pelo dono da pendência, com o valor de cada escola,
+    #788),
     com filtros e CSV. O saldo estimado só conta as escolas que acompanham o
     PDDE no plano; as demais ficam "não acompanhado", nunca com o recebido
     inteiro como saldo (#761);
@@ -87,7 +89,7 @@ só lê: não altera nada do que a escola cadastra.
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
   (por exercício, se escolhido), o dinheiro da educação (os repasses do último
   ano, a execução, os mínimos e as escolas com pendência no FNDE, UEx × EEx,
-  #763) e as metas comparáveis. Os mesmos números do painel e do dinheiro da
+  #763, com o PDDE devido e o pago, #788) e as metas comparáveis. Os mesmos números do painel e do dinheiro da
   rede; a emissão traz a data e o cargo de quem emitiu, sem o nome.
 
 ## Valor

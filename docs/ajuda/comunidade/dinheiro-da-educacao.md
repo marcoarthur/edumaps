@@ -33,7 +33,14 @@ quando foi carregado. Não precisa de login.
       pendência da prefeitura (EEx/EM) e quantas da própria escola (UEx), com o
       exercício e a lista das escolas. Quando a pendência é da prefeitura, um
       alerta em destaque diz isso: a prestação de contas dessas escolas é da
-      prefeitura, não da escola;
+      prefeitura, não da escola. O alerta e uma tabela dizem também **quanto PDDE
+      era devido e quanto foi pago** no exercício da pendência, separando as
+      escolas sem pendência, as com pendência só da escola (UEx) e as com
+      pendência da prefeitura (EEx/EM). Exemplo: "47 escola(s) com pendência
+      da prefeitura: R$ 247.072,00 devidos em 2025, nada pago". Cada escola da
+      lista traz o seu devido e o seu pago. O FNDE não publica o motivo de cada
+      pagamento retido: a tela mostra que a pendência e a falta de pagamento
+      coincidem, sem afirmar que uma causou a outra (método `pdde-retido-v1`);
    3. **A execução do orçamento da educação**, por subfunção;
    4. **Os mínimos legais**;
    5. **A folha da rede municipal**.

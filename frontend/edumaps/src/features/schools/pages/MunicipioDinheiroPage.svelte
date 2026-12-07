@@ -11,7 +11,8 @@
   import { ApiError } from "@/shared/api/client.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
   import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";   // #749
-  import { textoPendencia } from "@/shared/utils/pendenciaFnde.js";   // #779
+  import { textoPendencia, textoRetido, textoValorEscola } from "@/shared/utils/pendenciaFnde.js";   // #779, #788
+  import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
   import ExecucaoEducacaoTabela from "@/features/rede/components/ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "@/features/rede/components/MinimosLegais.svelte";   // #721
 
@@ -213,18 +214,20 @@
               <p role="alert" class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="fnde-eex">
                 <strong>{f.com_pendencia_eex} escola(s) municipal(is) com pendência de prestação de contas da prefeitura (EEx/EM)</strong>
                 no FNDE{f.exercicios.length ? `, exercício ${f.exercicios.join(", ")}` : ""}. A prestação de contas dessas escolas é da prefeitura, não da escola.
+                {#if textoRetido(f.retido)}<span class="block mt-1" data-testid="fnde-eex-valor">{textoRetido(f.retido)}</span>{/if}
               </p>
             {/if}
             <p class="text-sm text-gray-800" data-testid="fnde-resumo">
               De {f.com_dado} escola(s) municipal(is) com dado do FNDE: {f.com_pendencia_eex} com pendência da prefeitura (EEx/EM) e
               {f.com_pendencia_uex} com pendência da própria escola (UEx, a associação que recebe o PDDE).
             </p>
+            <PddeRetido retido={f.retido} />
             {#if f.escolas_com_pendencia.length}
               <details class="text-sm">
                 <summary class="cursor-pointer text-blue-700">As {f.escolas_com_pendencia.length} escola(s) com pendência</summary>
                 <ul class="mt-1 space-y-0.5 text-gray-800">
                   {#each f.escolas_com_pendencia as e (e.cod_inep)}
-                    <li>{e.nome} <span class="text-xs text-gray-500">(INEP {e.cod_inep})</span>: {textoPendencia({ ...e, pendencia_atual: true })}</li>
+                    <li>{e.nome} <span class="text-xs text-gray-500">(INEP {e.cod_inep})</span>: {textoPendencia({ ...e, pendencia_atual: true })}{#if textoValorEscola(e)}; {textoValorEscola(e)}{/if}</li>
                   {/each}
                 </ul>
               </details>
