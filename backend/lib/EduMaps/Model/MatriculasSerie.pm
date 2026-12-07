@@ -39,13 +39,10 @@ sub variacao ($class, $ini, $fim, $de, $ate) {
   return (\%v, undef);
 }
 
-# A série por etapa de um conjunto de escolas: [{ etapa, rotulo, anos => [{ano, total}], variacao }]
-sub _por_etapa ($class, $dbh, $ineps, $eds) {
-  my $cols = join ', ', map { "sum($_->[1])::int AS $_->[0], count($_->[1])::int AS n_$_->[0]" } @ETAPAS;
-  my $rows = $dbh->selectall_hashref(
-    "SELECT nu_ano_censo AS ano, $cols FROM clean.censo_matriculas_serie
-      WHERE co_entidade = ANY(?::bigint[]) AND nu_ano_censo BETWEEN ? AND ? GROUP BY 1", 'ano', undef,
-    $ineps, $eds->[0], $eds->[-1]);
+# As etapas a partir das somas por ano ({ano => {etapa => soma, n_etapa => escolas}}):
+# [{ etapa, rotulo, anos => [{ano, total}], variacao }]. Etapa sem matrícula em
+# nenhuma edição fica de fora, menos o total.
+sub _etapas ($class, $rows, $eds) {
   my @out;
   for my $e (@ETAPAS) {
     my ($k, undef, $rot) = @$e;
@@ -57,19 +54,102 @@ sub _por_etapa ($class, $dbh, $ineps, $eds) {
   return \@out;
 }
 
+sub _somas { join ', ', map { "sum($_->[1])::int AS $_->[0], count($_->[1])::int AS n_$_->[0]" } @ETAPAS }
+
+# A série por etapa de um conjunto de escolas
+sub _por_etapa ($class, $dbh, $ineps, $eds) {
+  my $rows = $dbh->selectall_hashref(
+    "SELECT nu_ano_censo AS ano, ${\ _somas()} FROM clean.censo_matriculas_serie
+      WHERE co_entidade = ANY(?::bigint[]) AND nu_ano_censo BETWEEN ? AND ? GROUP BY 1", 'ano', undef,
+    $ineps, $eds->[0], $eds->[-1]);
+  return $class->_etapas($rows, $eds);
+}
+
+# #789 (DT-02): as redes do município, pela rede e pelo município da escola EM
+# CADA edição (a que fechou ou mudou de rede conta onde estava). Só com a rede
+# carregada em todas as edições: antes da recarga, a edição antiga não tem a
+# coluna e a soma sairia errada.
+our @REDES = (
+  [ 3 => municipal => 'Rede municipal' ],
+  [ 2 => estadual  => 'Rede estadual' ],
+  [ 4 => privada   => 'Escolas privadas' ],
+  [ 1 => federal   => 'Rede federal' ],
+);
+our %REDE_DE = map { ($_->[0] => $_) } @REDES;
+our $AVISO_REDES = 'O Censo Escolar conta as matrículas de cada escola; não segue o aluno. Uma rede que perde ao '
+  . 'lado de outra que ganha é uma coincidência no período, não prova que os alunos mudaram de rede. A mudança '
+  . 'no número de crianças da cidade não aparece aqui.';
+
+sub _rede_carregada ($class, $dbh, $eds) {
+  my ($n) = $dbh->selectrow_array(
+    'SELECT count(DISTINCT nu_ano_censo) FROM clean.censo_matriculas_serie
+      WHERE nu_ano_censo = ANY(?::int[]) AND tp_dependencia IS NOT NULL', undef, $eds);
+  return $n == @$eds;
+}
+
+# { disponivel, municipios => [{codigo_ibge, nome}], edicoes, redes => [{rede, rotulo, propria, etapas}], aviso }
+# A última linha é o total do município (todas as redes).
+sub municipio_redes ($class, $dbh, $municipios, $proprias = [], $eds = undef) {
+  $eds //= $class->edicoes($dbh);
+  my @mun = map { 0 + $_ } @$municipios;
+  my %out = (edicoes => $eds, redes => [], aviso => $AVISO_REDES, fonte => $FONTE, base_min => $BASE_MIN, municipios => []);
+  return { %out, disponivel => \0, motivo => 'sem_serie' } unless @$eds && @mun;
+  return { %out, disponivel => \0, motivo => 'serie_sem_rede' } unless $class->_rede_carregada($dbh, $eds);
+  $out{municipios} = [ map { +{ codigo_ibge => 0 + $_->[0], nome => $_->[1] } } @{ $dbh->selectall_arrayref(
+    'SELECT codigo_ibge::int, nome_municipio FROM clean.malha_municipio WHERE codigo_ibge::int = ANY(?::int[]) ORDER BY 2',
+    undef, \@mun) } ];
+  my $sth = $dbh->prepare(
+    "SELECT tp_dependencia AS tp, nu_ano_censo AS ano, ${\ _somas()} FROM clean.censo_matriculas_serie
+      WHERE co_municipio = ANY(?::int[]) AND nu_ano_censo BETWEEN ? AND ? GROUP BY GROUPING SETS ((1, 2), (2))");
+  $sth->execute(\@mun, $eds->[0], $eds->[-1]);
+  my %por;
+  while (my $r = $sth->fetchrow_hashref) { $por{ $r->{tp} // 'total' }{ $r->{ano} } = $r }
+  my %prop = map { (0 + $_ => 1) } @$proprias;
+  for my $rd (@REDES) {
+    my ($tp, $k, $rot) = @$rd;
+    next unless $por{$tp} && grep { $_->{total} } values %{ $por{$tp} };
+    push @{ $out{redes} }, { rede => $k, rotulo => $rot, propria => ($prop{$tp} ? \1 : \0), etapas => $class->_etapas($por{$tp}, $eds) };
+  }
+  push @{ $out{redes} }, { rede => 'total', rotulo => 'Total do município', propria => \0, etapas => $class->_etapas($por{total} // {}, $eds) }
+    if $por{total};
+  return { %out, disponivel => \1 };
+}
+
 sub escola ($class, $dbh, $inep) {
   my $eds = $class->edicoes($dbh);
   return { edicoes => [], etapas => [], fonte => $FONTE } unless @$eds;
   return { cod_inep => 0 + $inep, edicoes => $eds, etapas => $class->_por_etapa($dbh, [ 0 + $inep ], $eds), fonte => $FONTE,
-           base_min => $BASE_MIN };
+           base_min => $BASE_MIN, rede => $class->rede_da_escola($dbh, $inep, $eds) };
+}
+
+# #789 (DT-02): a variação, por etapa, da rede da escola no município dela (a
+# rede e o município da edição mais recente da escola). undef sem a rede.
+sub rede_da_escola ($class, $dbh, $inep, $eds) {
+  my ($tp, $mun) = $dbh->selectrow_array(
+    'SELECT tp_dependencia, co_municipio FROM clean.censo_matriculas_serie
+      WHERE co_entidade = ? AND tp_dependencia IS NOT NULL AND co_municipio IS NOT NULL
+      ORDER BY nu_ano_censo DESC LIMIT 1', undef, 0 + $inep);
+  return undef unless $tp && $REDE_DE{$tp};
+  my $m = $class->municipio_redes($dbh, [$mun], [$tp], $eds);
+  return undef unless ${ $m->{disponivel} };
+  my ($r) = grep { $_->{rede} eq $REDE_DE{$tp}[1] } @{ $m->{redes} };
+  return undef unless $r;
+  my $nome = $m->{municipios}[0] ? $m->{municipios}[0]{nome} : undef;
+  return { rede => $r->{rede}, rotulo => lc($r->{rotulo}) . (defined $nome ? " de $nome" : ''), municipio => $nome,
+           etapas => [ map { +{ etapa => $_->{etapa}, variacao => $_->{variacao},
+                                ($_->{variacao} ? () : (variacao_motivo => $_->{variacao_motivo})) } } @{ $r->{etapas} } ] };
 }
 
 # A rede: a série somada e as escolas que mais ganharam e perderam alunos
 # (o total, da primeira à última edição; só as que têm as duas edições).
+# #789: e as outras redes do(s) município(s) da rede (outras_redes).
 sub rede ($class, $dbh, $escolas, $n_destaque = 5) {
   my $eds = $class->edicoes($dbh);
   my @ineps = map { 0 + $_->{cod_inep} } @$escolas;
   return { edicoes => [], etapas => [], ganharam => [], perderam => [], fonte => $FONTE } unless @$eds && @ineps;
+  my %tp_de = (Municipal => 3, Estadual => 2);
+  my %mun = map { ($_->{co_municipio} => 1) } grep { $_->{co_municipio} } @$escolas;
+  my %prop = map { ($tp_de{ $_->{dependencia} } => 1) } grep { $_->{dependencia} && $tp_de{ $_->{dependencia} } } @$escolas;
   my %nome = map { ((0 + $_->{cod_inep}) => $_->{nome}) } @$escolas;
   my $tot = $dbh->selectall_arrayref(
     'SELECT co_entidade, nu_ano_censo, qt_mat_bas FROM clean.censo_matriculas_serie
@@ -89,7 +169,8 @@ sub rede ($class, $dbh, $escolas, $n_destaque = 5) {
   return { edicoes => $eds, etapas => $class->_por_etapa($dbh, \@ineps, $eds), n_escolas => scalar @ineps,
            ganharam => [ @gan[ 0 .. ($#gan < $n_destaque - 1 ? $#gan : $n_destaque - 1) ] ],
            perderam => [ @per[ 0 .. ($#per < $n_destaque - 1 ? $#per : $n_destaque - 1) ] ],
-           fonte => $FONTE, base_min => $BASE_MIN };
+           fonte => $FONTE, base_min => $BASE_MIN,
+           (%mun ? (outras_redes => $class->municipio_redes($dbh, [ sort keys %mun ], [ keys %prop ], $eds)) : ()) };
 }
 
 1;

@@ -26,7 +26,8 @@ uma escola.
 
 - Sistema pode **mostrar a evolução das matrículas da escola** (#780): as
   três últimas edições do Censo Escolar por etapa, com a variação, sem +100%
-  para a escola nova e sem percentual de base pequena.
+  para a escola nova e sem percentual de base pequena. Ao lado de cada etapa,
+  a variação da rede da escola no município no mesmo período (#789).
 - Sistema pode reunir, em um só lugar, o retrato da escola por etapa, turno e
   perfil dos alunos.
 - Sistema pode descrever infraestrutura, equipamentos e acessibilidade em

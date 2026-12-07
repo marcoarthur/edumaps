@@ -2,6 +2,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/svelte";
 import MatriculasEvolucao from "./MatriculasEvolucao.svelte";
+import userEvent from "@testing-library/user-event";
+import { OUTRAS } from "../utils/matriculasRedes.fixture.js";
 
 const anos = (a, b, c) => [{ ano: 2023, total: a }, { ano: 2024, total: b }, { ano: 2025, total: c }];
 const ESCOLA = {
@@ -39,5 +41,33 @@ describe("MatriculasEvolucao (#780)", () => {
     unmount();
     render(MatriculasEvolucao, { carregar: vi.fn().mockRejectedValue(new Error("x")), titulo: "X" });
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível carregar a evolução das matrículas.");
+  });
+
+  it("#789: a escola com a variação da sua rede ao lado, por etapa", async () => {
+    const E = { ...ESCOLA, rede: { rede: "municipal", rotulo: "rede municipal de Taubaté", etapas: [
+      { etapa: "total", variacao: { n: -1826, pct: -4.4 } }, { etapa: "creche", variacao: { n: 30, pct: 2.2 } } ] } };
+    render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue(E), titulo: "As matrículas da escola" });
+    expect(await screen.findByTestId("matriculas-resumo-rede")).toHaveTextContent("Rede municipal de Taubaté no mesmo período: -4,4%.");
+    expect(screen.getByTestId("matriculas-resumo")).toHaveTextContent("(-3,4%). Rede municipal");
+    expect(screen.getByTestId("col-rede")).toHaveTextContent("Rede municipal de Taubaté");
+    expect(screen.getByTestId("rede-var-creche")).toHaveTextContent("+2,2%");
+    expect(screen.getByTestId("rede-var-medio")).toHaveTextContent("—");
+  });
+
+  it("#789: a rede com as outras redes do município, a etapa e o aviso", async () => {
+    const R = { ...ESCOLA, n_escolas: 127, ganharam: [], perderam: [], outras_redes: OUTRAS };
+    render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue(R), titulo: "As matrículas da rede", rede: true });
+    expect(await screen.findByTestId("outras-redes-resumo")).toHaveTextContent("rede municipal -4,4%, rede estadual -14,6%, escolas privadas +0,5%; o município -5%.");
+    expect(screen.getByTestId("outra-rede-municipal")).toHaveTextContent("Rede municipal (a sua rede)");
+    expect(screen.getByTestId("outras-redes-aviso")).toHaveTextContent("não segue o aluno");
+    await userEvent.selectOptions(screen.getByTestId("outras-redes-etapa"), "anos_iniciais");
+    expect(screen.getByTestId("outra-rede-privada")).toHaveTextContent("não oferece esta etapa");
+    expect(screen.getByTestId("outra-rede-estadual")).toHaveTextContent("sem a edição anterior");
+  });
+
+  it("#789: sem a rede carregada em todas as edições, diz isso", async () => {
+    const R = { ...ESCOLA, n_escolas: 1, ganharam: [], perderam: [], outras_redes: { disponivel: false, motivo: "serie_sem_rede", redes: [] } };
+    render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue(R), titulo: "X", rede: true });
+    expect(await screen.findByTestId("outras-redes-indisponivel")).toHaveTextContent("ainda não está carregada");
   });
 });

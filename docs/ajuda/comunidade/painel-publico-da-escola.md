@@ -79,6 +79,12 @@ seguem a matrícula.
 - Sem a edição anterior, a variação não é calculada (nunca +100%).
 - Com menos de 30 alunos na primeira edição, só a diferença em alunos.
 
+Ao lado de cada etapa, a coluna da **rede da escola no município** (por
+exemplo, "Rede municipal de Taubaté") traz a variação da rede no mesmo
+período. Ela responde "a escola perde mais que a rede?". A rede soma todas
+as escolas dela no município, inclusive esta, cada uma pela rede em que
+estava em cada edição.
+
 ## Limitações conhecidas
 
 - Os dados do Censo são de um ano só (o mais recente carregado); o painel

@@ -178,6 +178,21 @@ a variação. Ao lado ficam as **5 escolas que mais ganharam** e as **5 que mais
 perderam** alunos, com o link para o painel de cada uma. A escola sem a edição
 anterior fica fora dos destaques.
 
+Abaixo, **As outras redes do município** responde "para onde foram os
+alunos?": uma linha por rede (a municipal, a estadual, as escolas privadas e
+a federal, quando houver) e o total do município, nas mesmas edições, com a
+variação. Escolha a etapa no seletor; a frase de cima resume, por exemplo,
+"em Educação básica (total): rede municipal -4,4%, rede estadual -14,6%,
+escolas privadas +0,5%; o município -5%".
+
+- Cada escola conta na rede e no município em que estava **em cada edição**:
+  a que fechou conta enquanto existiu, e a que mudou de rede conta onde
+  estava.
+- O Censo conta matrículas por escola e **não segue o aluno**. Uma rede que
+  perde ao lado de outra que ganha é uma coincidência no período, não a
+  prova de que os alunos mudaram de rede. A mudança no número de crianças da
+  cidade também não aparece aqui.
+
 ## Documento da rede para o conselho
 
 No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:

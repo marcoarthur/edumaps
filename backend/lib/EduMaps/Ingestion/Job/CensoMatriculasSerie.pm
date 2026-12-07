@@ -28,20 +28,22 @@ has schedule    => 'manual';
 
 our @COLUNAS = qw(QT_MAT_BAS QT_MAT_INF QT_MAT_INF_CRE QT_MAT_INF_PRE QT_MAT_FUND QT_MAT_FUND_AI
                   QT_MAT_FUND_AF QT_MAT_MED QT_MAT_PROF QT_MAT_EJA QT_MAT_ESP);
+# #789: a rede e o município da escola naquela edição (gravados ao lado)
+our @REDE = qw(TP_DEPENDENCIA CO_MUNICIPIO);
 use constant MINIMO_ESCOLAS => 150_000;
 
 sub tabelas ($self, $args = {}) { return ('clean.censo_matriculas_serie') }
 
 sub url_origem ($self, $ano) { "https://download.inep.gov.br/dados_abertos/microdados_censo_escolar_$ano.zip" }
 
-# Lê o CSV e devolve [[ano, co_entidade, @COLUNAS], ...]. Aborta se faltar
+# Lê o CSV e devolve [[ano, co_entidade, @COLUNAS, @REDE], ...]. Aborta se faltar
 # coluna, se o ano do arquivo não for o pedido ou se vier escola sem código.
 sub ler ($self, $arquivo, $ano) {
   my $csv = Text::CSV->new({ binary => 1, sep_char => ';', auto_diag => 1 });
   open my $fh, '<:encoding(latin-1)', $arquivo or die "Não abriu $arquivo: $!\n";
   my $cab = $csv->getline($fh) or die "Arquivo vazio: $arquivo\n";
   my %i; @i{ map { uc } @$cab } = 0 .. $#$cab;
-  my @faltam = grep { !exists $i{$_} } ('NU_ANO_CENSO', 'CO_ENTIDADE', @COLUNAS);
+  my @faltam = grep { !exists $i{$_} } ('NU_ANO_CENSO', 'CO_ENTIDADE', @COLUNAS, @REDE);
   die "Colunas ausentes em $arquivo: @faltam\n" if @faltam;
   my @linhas;
   while (my $r = $csv->getline($fh)) {
@@ -50,7 +52,7 @@ sub ler ($self, $arquivo, $ano) {
     my $ent = $r->[ $i{CO_ENTIDADE} ];
     die "Escola sem CO_ENTIDADE na linha " . ($. // '?') . "\n" unless defined $ent && $ent =~ /^\d+$/;
     push @linhas, [ 0 + $ano, 0 + $ent,
-      map { my $v = $r->[ $i{$_} ]; (defined $v && $v =~ /^\d+$/) ? 0 + $v : undef } @COLUNAS ];
+      map { my $v = $r->[ $i{$_} ]; (defined $v && $v =~ /^\d+$/) ? 0 + $v : undef } @COLUNAS, @REDE ];
   }
   close $fh;
   return \@linhas;
@@ -73,7 +75,7 @@ sub run ($self, $args = {}) {
   }
 
   my $dbh = $self->app->schema->storage->dbh;
-  my $cols = join ', ', 'nu_ano_censo', 'co_entidade', map { lc } @COLUNAS;
+  my $cols = join ', ', 'nu_ano_censo', 'co_entidade', map { lc } @COLUNAS, @REDE;
   $dbh->begin_work;
   eval {
     $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE nu_ano_censo = ?', undef, $ano);
@@ -91,7 +93,7 @@ sub run ($self, $args = {}) {
     $self->url_origem($ano),
     undef,
     $n,
-    sprintf('Edição %d do Censo Escolar (INEP), %d escolas, colunas principais de matrícula; sha256 do CSV %s.', $ano, $n, $sha),
+    sprintf('Edição %d do Censo Escolar (INEP), %d escolas, colunas principais de matrícula, rede e município; sha256 do CSV %s.', $ano, $n, $sha),
   );
   $self->log_info("Censo $ano: $n escolas gravadas em clean.censo_matriculas_serie");
   return $n;
