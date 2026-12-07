@@ -186,7 +186,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
   P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631, entregue (#632).
 - A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas) → #780.
-- Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede) e DT-01 (o PDDE retido sem o valor) → aguarda a aprovação do developer.
+- Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → issues abertas em 2026-12-07.
 
 ## Entradas
 

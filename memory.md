@@ -7,8 +7,8 @@
 ## Sessão 2026-12-07 (hf) — rodada com todas as personas
 
 - Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-07-todas-as-personas.md`),
-  sobre as telas de #778 a #782. Achados DT-01 a DT-04, aguardando a
-  aprovação do developer. Vereditos mantidos.
+  sobre as telas de #778 a #782. Achados DT-01 a DT-04, abertos como
+  #788 a #791 com o OK do developer. Vereditos mantidos.
   - DT-01: o PDDE retido pela pendência da prefeitura sem o valor. Em 2025,
     652 escolas municipais com pendência EEx/EM em 73 municípios, R$ 5,12 mi
     devidos (`final_devido`) e R$ 0 pagos; Santa Rosa do Purus/AC: 47 escolas,

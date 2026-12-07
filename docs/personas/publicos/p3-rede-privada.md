@@ -188,7 +188,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
 - A captação dos concorrentes (2026-12-03, **adotaria, em piloto**): DR-04 (os concorrentes sem a evolução das matrículas; pede a carga de edições anteriores do Censo), → entregue(s) (#774–#777, 2026-12-06).
 - O mercado privado do raio cresce? (2026-12-06, **adotaria, em piloto**): DS-04 (o mercado do raio sem o total por edição) → #781.
-- O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas) → aguarda a aprovação do developer.
+- O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas, #791) → issues abertas em 2026-12-07.
 
 ## Entradas
 

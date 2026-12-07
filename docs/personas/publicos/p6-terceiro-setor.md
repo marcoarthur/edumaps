@@ -182,7 +182,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
 - Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, → entregue(s) (#774–#777, 2026-12-06).
 - Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02 → #778, #779.
-- As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 e DT-01 → aguarda a aprovação do developer.
+- As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 e DT-01 (#788) → issues abertas em 2026-12-07.
 
 ## Entradas
 

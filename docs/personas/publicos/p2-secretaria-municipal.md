@@ -204,7 +204,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O contexto do IDEB de Taubaté no conselho (2026-12-01, **adotaria, em
   piloto**): CX-01 (a tela não diz o que a variável racial mede) → #706, entregue (#710). Reforça o backlog #697 (quem vai melhor que o bairro).
 - A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas) → #780.
-- Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município) e DT-01 → aguarda a aprovação do developer.
+- Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município, #789) e DT-01 (#788) → issues abertas em 2026-12-07.
 
 ## Entradas
 

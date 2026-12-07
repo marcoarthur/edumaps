@@ -291,7 +291,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
 - Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), → entregue(s) (#774–#777, 2026-12-06).
 - O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01 → #778, #782.
-- Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas) → aguarda a aprovação do developer.
+- Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → issues abertas em 2026-12-07.
 
 ## Entradas
 

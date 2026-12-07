@@ -61,3 +61,12 @@ Rodada pedida pelo developer depois do ciclo de #778 a #782 (nota 327), com as s
 | DT-02 | No painel da rede, a série das outras redes do município: estadual, privada e o total do município, com a mesma variação. No painel da escola, a variação da rede ao lado da variação da escola. |
 | DT-03 | Na comparação de redes, a evolução das matrículas de cada rede (primeira e última edição, com a variação) e um filtro por "perdeu mais de X%". O CSV acompanha a tela. |
 | DT-04 | Na vista "Evolução das matrículas" do mercado, uma linha com o total das públicas do raio por edição, e a frase "as públicas do raio perderam/ganharam X% no mesmo período". |
+
+## Issues abertas (2026-12-07, com o OK do developer)
+
+| Achado | Issue |
+|---|---|
+| DT-01 | #788 |
+| DT-02 | #789 |
+| DT-03 | #790 |
+| DT-04 | #791 |
