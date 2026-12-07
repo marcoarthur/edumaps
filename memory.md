@@ -4,6 +4,24 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-07 (hj) — #790 (PR #794)
+
+- Plano na issue (decisões do developer): bloco novo para todas as redes
+  municipais da UF; o repasse federal por aluno (e a folha) ao lado; filtro
+  com opções fixas e "com pelo menos 1.000 alunos" ligado por padrão.
+- Mergeado em 2026-12-07 com o OK do developer: **#794 (#790)**.
+  - `MatriculasSerie->por_municipio` (a rede municipal por edição, das
+    colunas do #789); `Redes->comparar` ganha `matriculas` (redes, resumo via
+    `resumo_matriculas`) e `variacao_matriculas` nas redes com folha.
+  - Frontend: `comparar-redes/components/MatriculasRedes.svelte` e
+    `comparar-redes/utils/matriculasRedes.js`.
+  - SP 2023→2025: 469 de 645 redes perderam, 175 ganharam, soma −2,4%.
+- **Teste da carga da série com a edição 1991** (era 2091): uma edição acima
+  das reais muda as "três últimas" dos testes paralelos (`edicoes()` usa o
+  máximo da tabela). Teste novo que insira edição na série: sempre abaixo de
+  2000.
+- Pendente da rodada DT: #791.
+
 ## Sessão 2026-12-07 (hi) — #789 (PR #793)
 
 - Plano na issue (decisões do developer): a rede e o município **por edição**
