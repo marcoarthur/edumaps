@@ -182,8 +182,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
 - Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, → entregue(s) (#774–#777, 2026-12-06).
 - Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02 → #778, #779.
+- As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 e DT-01 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-07 — As redes que perdem alunos e o PDDE retido (rodada com todas as personas)
+
+**Material:** a comparação de redes de SP e a página pública de Santa Rosa do Purus/AC.
+Consolidação em [`avaliacoes/2026-12-07-todas-as-personas.md`](avaliacoes/2026-12-07-todas-as-personas.md).
+
+**O que tentou:** escrever sobre as redes de SP que mais perdem alunos e sobre o PDDE que não chegou às escolas por pendência da prefeitura.
+
+**O que funciona:** a pendência da prefeitura na página pública, com a lista das escolas.
+
+**Barreiras:**
+- DT-03 (atrapalha): 465 das 645 redes de SP perderam alunos, e nenhuma tela lista essas redes.
+- DT-01 (atrapalha): o valor devido e não pago (R$ 5,12 milhões em 2025) não aparece.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-06 — Uma reportagem sobre os mínimos de 2025 (rodada com todas as personas)
 

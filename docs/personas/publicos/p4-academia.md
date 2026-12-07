@@ -291,8 +291,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
 - Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), → entregue(s) (#774–#777, 2026-12-06).
 - O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01 → #778, #782.
+- Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-07 — Quem perde alunos recebe menos? (rodada com todas as personas)
+
+**Material:** o bloco do dinheiro dos municípios de SP 2025 na base de análise e a comparação de redes.
+Consolidação em [`avaliacoes/2026-12-07-todas-as-personas.md`](avaliacoes/2026-12-07-todas-as-personas.md).
+
+**O que tentou:** relacionar a queda de matrículas das redes com o repasse por aluno e o MDE.
+
+**O que funciona:** o CSV do dinheiro bate com a comparação e se junta ao contexto do IDEB pelo `codigo_ibge`.
+
+**Barreiras:**
+- DT-03 (atrapalha): a comparação sem a evolução das matrículas das redes.
+- Detalhe (não é achado): a base de escolas sem a série das matrículas.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-06 — O dinheiro dos municípios do país numa base (rodada com todas as personas)
 

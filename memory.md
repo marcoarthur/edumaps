@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-07 (hf) — rodada com todas as personas
+
+- Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-07-todas-as-personas.md`),
+  sobre as telas de #778 a #782. Achados DT-01 a DT-04, aguardando a
+  aprovação do developer. Vereditos mantidos.
+  - DT-01: o PDDE retido pela pendência da prefeitura sem o valor. Em 2025,
+    652 escolas municipais com pendência EEx/EM em 73 municípios, R$ 5,12 mi
+    devidos (`final_devido`) e R$ 0 pagos; Santa Rosa do Purus/AC: 47 escolas,
+    R$ 247.072. Nenhuma tela lê `final_devido`.
+  - DT-02: a rede e a escola sem as outras redes do município (Taubaté: o
+    fundamental municipal −3,3%, o privado +1,5%).
+  - DT-03: a comparação de redes sem a evolução das matrículas (SP: 465 de
+    645 redes perderam alunos).
+  - DT-04: o mercado sem a série das públicas do raio (35005466 a 2 km:
+    públicas −7,4%, privadas +5,0%).
+
 ## Sessão 2026-12-06 (he) — #781 e #782 (PRs #786 e #787) e o fechamento do ciclo
 
 - Planos postados nas issues com as decisões do developer: #781 em "duas

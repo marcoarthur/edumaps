@@ -248,8 +248,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   anteriores com escolas diferentes, detalhe), aguardando aprovação.
 - A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), → entregue(s) (#774–#777, 2026-12-06).
 - Confiar nos mínimos e ver a pendência da prefeitura (2026-12-06, **adotaria em piloto**): DS-01 e DS-02 → #778, #779.
+- A prefeitura custou o PDDE às escolas? (2026-12-07, **adotaria em piloto**): DT-01 (o PDDE retido sem o valor) e DT-03 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-07 — A prefeitura custou o PDDE às escolas? (rodada com todas as personas)
+
+**Material:** a página pública de Santa Rosa do Purus/AC e a comparação de SP.
+Consolidação em [`avaliacoes/2026-12-07-todas-as-personas.md`](avaliacoes/2026-12-07-todas-as-personas.md).
+
+**O que tentou:** saber, para o conselho, quanto as escolas municipais deixaram de receber pela pendência da prefeitura.
+
+**O que funciona:** a declaração fora do plausível fora das contagens, com o valor visível, e a pendência da EEx na página pública.
+
+**Barreiras:**
+- DT-01 (atrapalha): 47 escolas com pendência da prefeitura, R$ 247.072 devidos em 2025 e nada pago, e a tela não diz o valor. No país, 652 escolas e R$ 5,12 milhões.
+- DT-03 (atrapalha): a comparação sem a evolução das matrículas.
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-06 — Confiar nos mínimos e ver a pendência da prefeitura (rodada com todas as personas)
 

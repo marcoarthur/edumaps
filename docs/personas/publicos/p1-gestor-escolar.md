@@ -186,8 +186,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
   P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631, entregue (#632).
 - A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas) → #780.
+- Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede) e DT-01 (o PDDE retido sem o valor) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-07 — Perco mais alunos que a rede? (rodada com todas as personas)
+
+**Material:** o painel da EMEI Albertina Lindegger e o painel da rede de Taubaté.
+Consolidação em [`avaliacoes/2026-12-07-todas-as-personas.md`](avaliacoes/2026-12-07-todas-as-personas.md).
+
+**O que tentou:** saber se a queda da escola (237 → 229) é maior ou menor que a da rede, e se a pendência da prefeitura no FNDE custou o PDDE da escola.
+
+**O que funciona:** a série da própria escola por etapa, com a variação e o aviso de base pequena.
+
+**Barreiras:**
+- DT-02 (atrapalha): o painel da escola sem a variação da rede ao lado.
+- DT-01 (atrapalha): a pendência da prefeitura sem o valor do PDDE que a escola deixou de receber.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-06 — A evolução das matrículas da escola (rodada com todas as personas)
 

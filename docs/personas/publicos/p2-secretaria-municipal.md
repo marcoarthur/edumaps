@@ -204,8 +204,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O contexto do IDEB de Taubaté no conselho (2026-12-01, **adotaria, em
   piloto**): CX-01 (a tela não diz o que a variável racial mede) → #706, entregue (#710). Reforça o backlog #697 (quem vai melhor que o bairro).
 - A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas) → #780.
+- Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município) e DT-01 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-07 — Para onde foram os alunos da rede? (rodada com todas as personas)
+
+**Material:** o painel da rede de Taubaté e a página pública do dinheiro.
+Consolidação em [`avaliacoes/2026-12-07-todas-as-personas.md`](avaliacoes/2026-12-07-todas-as-personas.md).
+
+**O que tentou:** explicar ao conselho a queda de 4,4% da rede: os alunos foram para a privada ou a estadual, ou a cidade tem menos crianças?.
+
+**O que funciona:** o painel da rede com as escolas que mais ganharam e perderam alunos.
+
+**Barreiras:**
+- DT-02 (atrapalha): a série só da rede municipal. No fundamental, a municipal perdeu 3,3% e a privada ganhou 1,5%, e a tela não mostra.
+- DT-01 (atrapalha): o PDDE retido pela pendência da prefeitura, sem o valor.
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-06 — A rede está perdendo alunos? (rodada com todas as personas)
 
