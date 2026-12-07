@@ -44,7 +44,7 @@
     {#if tot?.variacao}
       <p class="text-sm text-gray-800" data-testid="matriculas-resumo">
         {tot.variacao.n < 0 ? "Perdeu" : tot.variacao.n > 0 ? "Ganhou" : "Manteve"}
-        {tot.variacao.n === 0 ? "as matrículas" : `${fmt(Math.abs(tot.variacao.n))} aluno(s)`} de {tot.variacao.de} a {tot.variacao.ate}{tot.variacao.pct == null ? "" : ` (${tot.variacao.pct > 0 ? "+" : ""}${Number(tot.variacao.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`}{rede ? `, somando as ${d.n_escolas} escolas da rede` : ""}.{#if d.rede}{@const rt = etapaDa(d.rede, "total")}{#if rt}<span data-testid="matriculas-resumo-rede"> {cap(d.rede.rotulo)} no mesmo período: {variacaoCurta(rt.variacao, rt.variacao_motivo)}.</span>{/if}{/if}
+        {tot.variacao.n === 0 ? "as matrículas" : `${fmt(Math.abs(tot.variacao.n))} aluno(s)`} de {tot.variacao.de} a {tot.variacao.ate}{tot.variacao.pct == null ? "" : ` (${tot.variacao.pct > 0 ? "+" : ""}${Number(tot.variacao.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`}{rede ? `, somando as ${d.n_escolas} escolas da rede` : ""}.{#if d.rede}{@const rt = etapaDa(d.rede, "total")}{#if rt}{" "}<span data-testid="matriculas-resumo-rede">{cap(d.rede.rotulo)} no mesmo período: {variacaoCurta(rt.variacao, rt.variacao_motivo)}.</span>{/if}{/if}
       </p>
     {/if}
     <div class="overflow-x-auto">
@@ -91,8 +91,7 @@
     <p class="text-xs text-gray-500">
       Fonte: {d.fonte}, edições {d.edicoes.join(", ")}. ▲ ganhou e ▼ perdeu alunos da primeira à última edição. Sem a edição anterior, a
       variação não é calculada (nunca +100%); com menos de {d.base_min ?? 30} alunos na primeira edição, só a diferença em alunos. É a
-      matrícula declarada ao Censo; o PDDE e o Fundeb seguem a matrícula.{#if d.rede}
-      A coluna da rede soma todas as escolas dela no município, inclusive esta.{/if}
+      matrícula declarada ao Censo; o PDDE e o Fundeb seguem a matrícula.{#if d.rede}{" "}A coluna da rede soma todas as escolas dela no município, inclusive esta.{/if}
     </p>
   {/if}
 </section>

@@ -48,6 +48,7 @@ describe("MatriculasEvolucao (#780)", () => {
       { etapa: "total", variacao: { n: -1826, pct: -4.4 } }, { etapa: "creche", variacao: { n: 30, pct: 2.2 } } ] } };
     render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue(E), titulo: "As matrículas da escola" });
     expect(await screen.findByTestId("matriculas-resumo-rede")).toHaveTextContent("Rede municipal de Taubaté no mesmo período: -4,4%.");
+    expect(screen.getByTestId("matriculas-resumo")).toHaveTextContent("(-3,4%). Rede municipal");
     expect(screen.getByTestId("col-rede")).toHaveTextContent("Rede municipal de Taubaté");
     expect(screen.getByTestId("rede-var-creche")).toHaveTextContent("+2,2%");
     expect(screen.getByTestId("rede-var-medio")).toHaveTextContent("—");
