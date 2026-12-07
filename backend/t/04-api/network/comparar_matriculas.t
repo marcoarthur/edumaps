@@ -2,8 +2,8 @@
 # #790 (DT-03): a evolução das matrículas de todas as redes municipais da UF
 # na comparação de redes, pela rede e pelo município da escola em cada edição
 # (a escola que fechou conta enquanto existiu), com o resumo e a variação na
-# tabela principal. UF "ZZ", municípios 99790xx e INEPs 607900xx: só este
-# teste usa.
+# tabela principal. UF "YM", municípios 99790xx e INEPs 607900xx: só este
+# teste usa (a "ZZ" é de vários testes e mudava a contagem com -j4).
 use lib qw(t/lib lib);
 use Imports;
 use Test::Mojo;
@@ -29,7 +29,7 @@ END { $limpar->() }
 my ($censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my $ce = $dbh->prepare(q{INSERT INTO clean.censo_escolas
   (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
-  VALUES (?, ?, ?, ?, ?, ?, 'ZZ', 1)});
+  VALUES (?, ?, ?, ?, ?, ?, 'YM', 1)});
 # a2 fechou: não está no Censo corrente
 $ce->execute($censo, $I{$_->[0]}, "Escola $_->[0]", $_->[1], $M{ $_->[2] }, "Vila $_->[2]")
   for [a1 => 3, 'A'], [b1 => 3, 'B'], [b2 => 4, 'B'], [c1 => 3, 'C'], [d1 => 3, 'D'];
@@ -45,7 +45,7 @@ $ins->execute($e1, $I{c1}, 10, 3, $M{C});  $ins->execute($e3, $I{c1}, 20, 3, $M{
 $ins->execute($e3, $I{d1}, 80, 3, $M{D});                                    # rede nova
 
 subtest 'as redes da UF, com o resumo' => sub {
-  my $m = EduMaps::Model::Redes->comparar($dbh, uf => 'ZZ')->{matriculas};
+  my $m = EduMaps::Model::Redes->comparar($dbh, uf => 'YM')->{matriculas};
   ok ${ $m->{disponivel} }, 'disponível';
   is $m->{edicoes}[0], $e1, 'as edições';
   my %R = map { ($_->{codigo_ibge} => $_) } @{ $m->{redes} };
@@ -59,7 +59,7 @@ subtest 'as redes da UF, com o resumo' => sub {
 };
 
 subtest 'o filtro de porte vale para o bloco' => sub {
-  my $m = EduMaps::Model::Redes->comparar($dbh, uf => 'ZZ', porte => 'ate_5mil')->{matriculas};
+  my $m = EduMaps::Model::Redes->comparar($dbh, uf => 'YM', porte => 'ate_5mil')->{matriculas};
   is [ map { $_->{codigo_ibge} } @{ $m->{redes} } ], [ "$M{A}" ], 'só a rede do porte';
   is $m->{resumo}{perderam}, 1, 'o resumo do porte';
 };
