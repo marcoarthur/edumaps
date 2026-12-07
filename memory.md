@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-07 (hg) — #788 (PR #792)
+
+- Plano na issue (decisões do developer): telas pública + rede; três donos
+  (sem, UEx, EEx/EM; as duas contam na prefeitura); exercício da pendência.
+- Mergeado em 2026-12-07 com o OK do developer: **#792 (#788)**.
+  - `PddePrestacao->retido_por_dono`/`_valores`: o devido (`final_devido`) e o
+    pago no exercício da pendência; `retido` em `pdde.fnde` (página pública
+    e CSV) e em `/api/rede/pdde/adimplencia`, com o devido e o pago por
+    escola. Método `pdde-retido-v1` (`@PddePrestacao::HISTORICO`, cartão
+    `metodo_pdde_retido` em `/fontes`).
+  - Frontend: `shared/components/PddeRetido.svelte`, `textoRetido` e
+    `textoValorEscola` em `shared/utils/pendenciaFnde.js`.
+  - Santa Rosa do Purus/AC: 47 escolas, R$ 247.072 devidos, nada pago.
+- Main: backend com 248 arquivos e 2.353 testes; vitest com 188 arquivos e
+  1.715 testes. Docker local reconstruído, com o md5 conferido.
+- Pendentes da rodada DT: #789, #790 e #791.
+
 ## Sessão 2026-12-07 (hf) — rodada com todas as personas
 
 - Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-07-todas-as-personas.md`),
