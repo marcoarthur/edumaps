@@ -64,6 +64,18 @@ describe("CompararRedesPage (#648)", () => {
     expect(window.location.search).toBe("?uf=MT&ano=2025");
   });
 
+  it("#790: a variação das matrículas na tabela e o bloco das matrículas das redes", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    const { MAT } = await import("../utils/matriculasRedes.fixture.js");
+    mocks.getCompararRedes.mockResolvedValue({ ...DADOS, matriculas: MAT,
+      redes: DADOS.redes.map((r, i) => ({ ...r, variacao_matriculas: i === 0 ? { de: 2023, ate: 2025, n: -900, pct: -1.5 } : null })) });
+    render(CompararRedesPage);
+    const linhas = await screen.findAllByTestId("linha-rede");
+    expect(within(linhas[0]).getByTestId("var-matriculas")).toHaveTextContent("-1,5%");
+    expect(within(linhas[1]).getByTestId("var-matriculas")).toHaveTextContent("—");
+    expect(screen.getByTestId("matriculas-redes-resumo")).toHaveTextContent("2 de 4 redes municipais perderam alunos");
+  });
+
   it("ordena pela coluna clicada", async () => {
     window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT");
     mocks.getCompararRedes.mockResolvedValue(DADOS);

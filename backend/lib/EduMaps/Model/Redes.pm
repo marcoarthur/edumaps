@@ -669,6 +669,19 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
   return $dados;
 }
 
+# #790: quantas redes perderam e ganharam alunos (as com a variação) e a
+# variação da soma (das redes com a primeira e a última edição).
+sub resumo_matriculas ($class, $redes, $ms) {
+  my @com = grep { $_->{variacao} } @$redes;
+  my ($de, $ate) = (0, 0);
+  for (grep { defined $_->{de} && defined $_->{ate} } @$redes) { $de += $_->{de}; $ate += $_->{ate} }
+  my $eds = $ms->{edicoes} // [];
+  my ($v) = @$eds ? EduMaps::Model::MatriculasSerie->variacao($de || undef, $ate, $eds->[0], $eds->[-1]) : ();
+  return { redes => scalar @$redes, com_variacao => scalar @com,
+           perderam => scalar(grep { $_->{variacao}{n} < 0 } @com), ganharam => scalar(grep { $_->{variacao}{n} > 0 } @com),
+           total => $v };
+}
+
 sub comparar ($class, $dbh, %o) {
   my $uf = $o{uf};
   my $d = $class->_uf($dbh, $uf, $o{ano});
@@ -680,6 +693,10 @@ sub comparar ($class, $dbh, %o) {
   require EduMaps::Model::MinimosEducacao;
   my (undef, $redes_uf) = $class->redes_municipais_uf($dbh, $uf);
   my $min = EduMaps::Model::MinimosEducacao->redes($dbh, $redes_uf, $o{ano_minimos});
+  # #790 (DT-03): a evolução das matrículas de TODAS as redes municipais da UF
+  require EduMaps::Model::MatriculasSerie;
+  my $ms = EduMaps::Model::MatriculasSerie->por_municipio($dbh, [ map { $_->{codigo_ibge} } @{ $rep->{redes} } ]);
+  my $mat_de = sub ($c) { $ms->{redes}{ 0 + $c } // {} };
   my %amz = map { ($_->{codigo_ibge} => $_->{amazonia_legal}) } @{ $rep->{redes} };
   my %folha = map { ($_->{codigo_ibge} => $_->{folha_por_aluno}) } @{ $d->{linhas} };
   my @linhas = grep { $no->($_) } @{ $d->{linhas} };
@@ -690,6 +707,12 @@ sub comparar ($class, $dbh, %o) {
   my $mat_total = 0; $mat_total += $_->{matriculas} for @no_porte;
   my $mat_com = 0;   $mat_com += $_->{matriculas} for @linhas;
   my $razoes = $d->{razoes};
+  my @mat_redes = map { my $m = $mat_de->($_->{codigo_ibge});
+    +{ codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, porte => $_->{porte},
+       de => $m->{de_total}, ate => $m->{ate_total}, variacao => $m->{variacao},
+       ($m->{variacao} ? () : (variacao_motivo => $m->{variacao_motivo})),
+       repasse_por_aluno => $_->{repasse_por_aluno}, folha_por_aluno => $folha{ $_->{codigo_ibge} } } }
+    grep { $no->($_) } @{ $rep->{redes} };
 
   return {
     uf         => $uf,
@@ -717,7 +740,8 @@ sub comparar ($class, $dbh, %o) {
     criterio_inse_parecido => { mediana => $d->{inse}{med}, min_redes => $GASTA_MIN_REDES },
     # #684 (QG-22 da P5): a persistência da entrega menor (as edições anteriores por etapa)
     criterio_persistencia => { edicoes => $d->{anteriores}, min_edicoes => $PERSIST_MIN_EDICOES, min_redes => $GASTA_MIN_REDES },
-    redes      => [ map { +{ %$_, amazonia_legal => ($amz{ $_->{codigo_ibge} } // \0) } } @linhas ],
+    redes      => [ map { +{ %$_, amazonia_legal => ($amz{ $_->{codigo_ibge} } // \0),
+                                variacao_matriculas => $mat_de->($_->{codigo_ibge})->{variacao} } } @linhas ],   # #790
     sem_folha  => \@sem,
     repasse    => { %$rep, redes => [ map { +{ %$_, folha_por_aluno => $folha{ $_->{codigo_ibge} } } } grep { $no->($_) } @{ $rep->{redes} } ],
                     amazonia_por_porte => [ grep { $no->($_) } @{ $rep->{amazonia_por_porte} } ],
@@ -725,6 +749,7 @@ sub comparar ($class, $dbh, %o) {
                     lacunas => do { my %ok = map { ($_->{codigo_ibge} => 1) } grep { $no->($_) } @{ $rep->{redes} };
                                     [ grep { $ok{ $_->{codigo_ibge} } } @{ $rep->{lacunas} } ] } },
     minimos    => { %$min, redes => [ grep { $no->($_) } @{ $min->{redes} } ] },
+    matriculas => { %$ms, redes => \@mat_redes, resumo => $class->resumo_matriculas(\@mat_redes, $ms) },   # #790
   };
 }
 

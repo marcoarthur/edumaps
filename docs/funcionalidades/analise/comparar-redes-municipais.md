@@ -91,6 +91,11 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   do 1º quartil, na etapa escolhida), num quadro com o critério, no gráfico
   e num filtro da tabela, com o IDEB de cada rede contra a mediana do porte;
   e **baixar a tabela** como está na tela (CSV, com os avisos e as fontes).
+- Sistema pode **mostrar quais redes municipais da UF mais perdem alunos**
+  (#790): as matrículas de cada rede na primeira e na última edição do Censo,
+  com a variação, o repasse federal e a folha por aluno ao lado; filtro
+  "perdeu mais de X%" e o mínimo de alunos; a variação também na tabela das
+  redes com folha; CSV como está na tela.
 - Sistema pode **comparar o repasse federal por aluno de todas as redes
   municipais da UF** (com ou sem folha): o total que a União repassou na
   função Educação e, dentro dele, a complementação da União ao Fundeb, contra

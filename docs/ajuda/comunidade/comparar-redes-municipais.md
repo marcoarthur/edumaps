@@ -188,6 +188,32 @@ redes parecidas.
   uma nota: a rede continua na comparação, porque a parte baixa pode ser
   justamente o que se procura.
 
+### As matrículas das redes
+
+O bloco **As matrículas das redes** responde "quais redes da UF mais perdem
+alunos?". Traz todas as redes municipais da UF, com ou sem a folha na base,
+e as matrículas da primeira e da última edição do Censo Escolar (hoje 2023 e
+2025), com a variação. Ao lado ficam o repasse federal por aluno e a folha
+por aluno (quando a rede está no SIOPE). Assim dá para ver se quem perde
+alunos recebe menos por aluno.
+
+- A frase de cima conta quantas redes perderam e ganharam alunos e a variação
+  da soma das redes. Por exemplo, em SP: "469 de 645 redes municipais perderam
+  alunos de 2023 a 2025 e 175 ganharam; a soma das redes -2,4%".
+- **Mostrar:** todas, as que perderam, as que perderam mais de 5% ou de 10%,
+  ou as que ganharam. Por padrão, só as redes com pelo menos 1.000 alunos na
+  primeira edição, porque numa rede pequena poucos alunos mudam muito o
+  percentual. Desmarque para ver todas.
+- Ordene por qualquer coluna. **Baixar CSV** leva a lista como está na tela.
+- A tabela das redes com folha também ganha a coluna **Variação das
+  matrículas**.
+- A matrícula da rede municipal em cada edição usa a rede e o município da
+  escola **naquela edição**. A escola que fechou conta enquanto existiu.
+- Sem a edição anterior, não há variação. Com menos de 30 alunos na primeira
+  edição, só a diferença em alunos.
+- Perder alunos e receber menos por aluno podem aparecer juntos sem que um
+  explique o outro.
+
 ### O repasse federal por aluno e a Amazônia Legal
 
 Abaixo do quadro da folha, a seção **O repasse federal por aluno** lista
