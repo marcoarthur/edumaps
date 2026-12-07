@@ -75,6 +75,19 @@ Não precisa de login.
     edição) e quantas **pararam ou fecharam**, com os alunos que tinham. As
     que fecharam ficam fora da soma; as sem coordenada no Censo não entram
     na conta.
+  - **As públicas do raio:** responde "o privado cresce às custas da escola
+    pública em volta?". Abaixo do mercado privado vem a linha **Públicas do
+    raio**, com o total por edição e a variação. Logo abaixo, uma linha por
+    rede (municipal, estadual, federal). A frase diz, por exemplo, "No mesmo
+    período, as públicas do raio perderam 331 alunos (−7,4%) e o mercado
+    privado ganhou 820 alunos (+5%)", com a variação de cada rede. As regras
+    são as das privadas: só as escolas em funcionamento, sem esta escola, e
+    as que pararam ou fecharam ficam fora da soma, contadas à parte.
+  - O Censo **não segue o aluno**: a pública que perde ao lado da privada
+    que ganha é uma coincidência no período, não a prova de que os alunos
+    mudaram de escola. O número de crianças do raio vem do Censo 2022 e não
+    tem série, então a tela não diz se o ganho veio das públicas ou de mais
+    crianças.
 
   É a matrícula declarada ao Censo, não a captação de cada ano.
 

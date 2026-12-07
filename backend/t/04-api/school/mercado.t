@@ -19,7 +19,8 @@ plan skip_all => 'clean.malha_setor_censitario ausente'
 my $CO_MUN = '6006131';
 my %I = (centro => '60061301', perto => '60061302', conv => '60061303', longe => '60061304', semcoord => '60061305',
          irma => '60061306',   # #636: outra unidade da mesma mantenedora da "Privada Perto"
-         fechada => '60061307');   # #781: uma privada que fechou no período
+         fechada => '60061307',    # #781: uma privada que fechou no período
+         estadual => '60061308', est_fechada => '60061309');   # #791: as públicas do raio
 my $SETOR = 'TSTMERCADO01';
 
 sub limpar {
@@ -145,6 +146,34 @@ subtest '#781: o total do mercado privado do raio por edição' => sub {
   $ins->execute($ano_mat - 2, $I{conv}, 10);
   $r = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->tx->res->json;
   is [ @{ $r->{totais_serie}{concorrentes}{variacao} }{qw(n pct)} ], [70, undef], 'base pequena: só em alunos';
+};
+
+subtest '#791: as públicas do raio por edição, por rede, com as fechadas à parte' => sub {
+  plan skip_all => 'clean.censo_matriculas_serie ausente'
+    unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
+  my $ins = $dbh->prepare('INSERT INTO clean.censo_matriculas_serie (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (?, ?, ?)
+                           ON CONFLICT (nu_ano_censo, co_entidade) DO UPDATE SET qt_mat_bas = EXCLUDED.qt_mat_bas');
+  my $pe = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio,
+             tp_situacao_funcionamento, geometry) VALUES (?, ?, ?, 2, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4674))});
+  # uma estadual a ~200 m da Perto e uma estadual que parou (situação 2)
+  $pe->execute($ano, $I{estadual}, 'Estadual Perto', $CO_MUN, 1, -19.993, -30.001);
+  $pe->execute($ano, $I{est_fechada}, 'Estadual Parada', $CO_MUN, 2, -19.994, -30.0);
+  # o centro (municipal) 300 → 270; a estadual 200 → 150; a parada tinha 40
+  $ins->execute($ano_mat - 2, $I{centro}, 300); $ins->execute($ano_mat, $I{centro}, 270);
+  $ins->execute($ano_mat - 2, $I{estadual}, 200); $ins->execute($ano_mat, $I{estadual}, 150);
+  $ins->execute($ano_mat - 2, $I{est_fechada}, 40);
+  my $p = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->status_is(200)->tx->res->json->{totais_serie}{publicas};
+  is [ map { $_->{total} } @{ $p->{serie} } ], [500, 0, 420], 'as públicas por edição (a parada fora)';
+  is $p->{variacao}{pct}, -16, 'as públicas −16%';
+  is [ map { [ $_->{rede}, $_->{variacao}{pct} ] } @{ $p->{redes} } ], [ [municipal => -10], [estadual => -25] ], 'uma linha por rede';
+  is $p->{fecharam}, { escolas => 1, matriculas => 40 }, 'a parada, à parte, com os alunos da edição inicial';
+  my $c = $t->get_ok("/api/school/$I{centro}/mercado?raio=2000")->tx->res->json->{totais_serie}{publicas};
+  is [ map { $_->{rede} } @{ $c->{redes} } ], ['estadual'], 'a escola do centro fica fora das públicas';
+  $ins->execute($ano_mat - 2, $I{estadual}, 20);
+  $c = $t->get_ok("/api/school/$I{centro}/mercado?raio=2000")->tx->res->json->{totais_serie}{publicas};
+  is [ @{ $c->{variacao} }{qw(n pct)} ], [130, undef], 'base pequena: só em alunos';
+  $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [ @I{qw(centro estadual est_fechada)} ]);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [ @I{qw(estadual est_fechada)} ]);
 };
 
 subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {

@@ -42,7 +42,9 @@ distância e o mapa.
   (#781): o total por edição em duas linhas, a dos concorrentes e a do
   mercado privado inteiro (com as unidades da mesma mantenedora), e uma
   frase que separa o crescimento das escolas que já existiam da entrada de
-  escolas novas e das que pararam ou fecharam no período.
+  escolas novas e das que pararam ou fecharam no período. Ao lado, as
+  **públicas do raio** por edição, no total e por rede, com as mesmas regras
+  e o aviso de que o Censo não segue o aluno (#791).
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
 - Sistema pode **ler o mercado em volta de um ponto livre do mapa** ("vale
   abrir aqui?"): o município enquadra o mapa, os setores do Censo 2022

@@ -3,7 +3,7 @@
   // #429/#634: a leitura do mercado em volta (de uma escola ou de um ponto do
   // mapa): quem mora em volta, quem atende no raio e os concorrentes privados.
   import MercadoMap from "./MercadoMap.svelte";
-  import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, textoTotaisSerie, raioTxt, REDE_ROTULO } from "../../utils/mercado.js";
+  import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, textoTotaisSerie, textoPublicasSerie, ROTULO_REDE_PUBLICA, raioTxt, REDE_ROTULO } from "../../utils/mercado.js";
 
   /** @type {{ m: object, comMapa?: boolean, ehPonto?: boolean }} */
   let { m, comMapa = true, ehPonto = false } = $props();
@@ -108,6 +108,7 @@
       </div>
       {#if vista === "evolucao" && m.totais_serie}
         <p class="text-sm text-gray-800 mt-2" data-testid="texto-totais-serie">{textoTotaisSerie(m)}</p>
+        {#if m.totais_serie.publicas}<p class="text-sm text-gray-800 mt-1" data-testid="texto-publicas-serie">{textoPublicasSerie(m)}</p>{/if}
       {/if}
       <div class="overflow-x-auto mt-2">
         <table class="w-full text-sm">
@@ -163,6 +164,16 @@
                   <td class="py-1 text-right">{linha?.variacao ? textoVariacao(linha) : "sem a edição anterior"}</td>
                 </tr>
               {/each}
+              {#if m.totais_serie.publicas?.redes?.length}
+                <!-- #791: as públicas do raio, o total e uma linha por rede -->
+                {#each [["total", "Públicas do raio", m.totais_serie.publicas], ...m.totais_serie.publicas.redes.map((r) => [r.rede, `  ${ROTULO_REDE_PUBLICA[r.rede] ?? r.rede}`, r])] as [k, r, linha] (k)}
+                  <tr class="border-t border-gray-200 {k === 'total' ? 'bg-blue-50 font-medium' : 'text-gray-700'}" data-testid="publicas-{k}">
+                    <td class="py-1 pr-2 {k === 'total' ? '' : 'pl-4'}">{r.trim()}</td><td class="py-1 pr-2 text-right">—</td>
+                    {#each edicoes as a (a)}{@const e = linha?.serie?.find((x) => x.ano === a)}<td class="py-1 pr-2 text-right">{fmt(e?.total)}</td>{/each}
+                    <td class="py-1 text-right">{linha?.variacao ? textoVariacao(linha) : "sem a edição anterior"}</td>
+                  </tr>
+                {/each}
+              {/if}
             </tfoot>
           {/if}
         </table>
@@ -172,8 +183,16 @@
           Matrículas da educação básica de cada escola no Censo Escolar (INEP), edições {edicoes.join(", ")}. ▲ ganhou e ▼ perdeu alunos da
           primeira à última edição. Escola sem a edição anterior (nova, ou fora do Censo naquele ano) aparece como "sem a edição anterior",
           nunca como +100%; com menos de 30 alunos na primeira edição, só a diferença em alunos, sem o percentual. É a matrícula declarada,
-          não a captação de cada ano.
+          não a captação de cada ano.{#if m.totais_serie?.publicas}{" "}As públicas do raio seguem as mesmas regras: só as em
+          funcionamento, sem esta escola; as que pararam ou fecharam ficam fora da soma.{/if}
         </p>
+        {#if m.totais_serie?.publicas?.redes?.length}
+          <p class="text-xs text-gray-600 mt-1" role="note" data-testid="nota-publicas">
+            ⚠️ O Censo conta as matrículas de cada escola e não segue o aluno: a pública que perde ao lado da privada que ganha é uma
+            coincidência no período, não a prova de que os alunos mudaram de escola. O número de crianças do raio vem do Censo 2022 e não
+            tem série, então não dá para dizer se o ganho veio das públicas ou de mais crianças.
+          </p>
+        {/if}
       {/if}
       {#if vista === "indices"}
         <p class="text-xs text-gray-500 mt-1" data-testid="nota-indices">
