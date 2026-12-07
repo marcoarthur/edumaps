@@ -156,6 +156,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
+- [2026-12-06 — a rodada com todas as personas](ciclos/2026-12-06-todas-as-personas.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 
 ## Pendências
 
@@ -194,7 +195,7 @@ Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026
 **O que funciona:** a lista dos programas sem registro e os mínimos de todas as redes.
 
 **Barreiras:**
-- DS-01 (atrapalha): a declaração impossível como dado (MDE de milhões por cento em 2023). DS-02: a pendência da prefeitura fora da página pública.
+- DS-01 (atrapalha): a declaração impossível como dado (MDE de milhões por cento em 2023). DS-02: a pendência da prefeitura fora da página pública. **Resolvidas** em 2026-12-06 (#778 e #779, PRs #783 e #784).
 
 **Veredito:** **adotaria** (mantido).
 

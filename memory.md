@@ -4,6 +4,30 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-06 (he) — #781 e #782 (PRs #786 e #787) e o fechamento do ciclo
+
+- Planos postados nas issues com as decisões do developer: #781 em "duas
+  linhas" (concorrentes e o mercado inteiro); #782 "por UF, um exercício",
+  conforme a decisão de 2026-11-16.
+- Mergeados em 2026-12-06 com o OK do developer:
+  - **#786 (#781):** `Mercado->_totais_serie`/`_fechadas_no_raio`,
+    `totais_serie` na resposta, as linhas de total e a frase na vista
+    "Evolução das matrículas". As escolas fechadas (situação 2 ou 3 e com
+    coordenada) ficam fora da soma. 35005466 a 1 km: +5,5%, com 2 fechadas.
+  - **#787 (#782):** `BaseAnalise->dinheiro_municipios`/`dinheiro_exercicios`,
+    as rotas `/api/base-analise/dinheiro-municipios.csv?uf&exercicio` e
+    `-dicionario.csv`, o bloco em `/base-analise` (passo 3) e os cartões do
+    dinheiro em `/fontes` citando a base. SP 2025 bate com a comparação
+    (411/22/49/2). Teste novo: `t/04-api/base_analise_dinheiro.t` (UF AP,
+    anos 2081 a 2083).
+- Main combinado: backend com 247 arquivos e 2.349 testes; vitest com 188
+  arquivos. Docker local reconstruído, com o md5 conferido.
+- Ciclo fechado: nota técnica 327, o arquivo
+  `docs/personas/publicos/ciclos/2026-12-06-todas-as-personas.md`, as
+  linhas P1 a P6 e DS-01 a DS-05 marcados como resolvidos.
+- Observação: `GET /api/base-analise?uf=SP` já levava cerca de 5 s antes
+  desta mudança (a parte nova custa cerca de 60 ms).
+
 ## Sessão 2026-12-06 (hd) — rodada com todas as personas e os PRs #783–#785
 
 - Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-06-todas-as-personas.md`):
@@ -23,9 +47,7 @@
     a 0 (−100%, é dado).
 - Main combinado: backend com 246 arquivos e 2.316 testes; vitest com 188
   arquivos e 1.707 testes. Docker local reconstruído.
-- Pendentes da rodada: #781 (o total do mercado privado por edição) e #782
-  (a base municipal do dinheiro), ainda sem plano. A nota técnica sai no
-  fechamento do ciclo.
+- Pendentes da rodada, entregues na sessão (he): #781 e #782.
 
 ## Sessão 2026-12-06 (hc) — rodada P3 a P6 e os PRs #774–#777
 

@@ -162,6 +162,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio.
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 - [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo.
+- [2026-12-06 — a rodada com todas as personas](ciclos/2026-12-06-todas-as-personas.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 
 ## Pendências
 
@@ -216,7 +217,7 @@ Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026
 **O que funciona:** o saldo não acompanhado, o alerta da EEx e o documento com o dinheiro.
 
 **Barreiras:**
-- DS-03 (atrapalha): a rede sem a evolução das matrículas (Taubaté: 41.051 → 39.225, −4,4%; a creche sobe).
+- DS-03 (atrapalha): a rede sem a evolução das matrículas (Taubaté: 41.051 → 39.225, −4,4%; a creche sobe). **Resolvida** em 2026-12-06 (#780, PR #785).
 
 **Veredito:** **adotaria em piloto** (mantido).
 

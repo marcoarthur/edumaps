@@ -170,6 +170,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — o caminho da diretora no dinheiro (rodada P1/P2)](ciclos/2026-12-03-p1-p2-caminho-da-diretora.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto baixo.
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 - [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
+- [2026-12-06 — a rodada com todas as personas](ciclos/2026-12-06-todas-as-personas.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto alto.
 
 ## Pendências
 
@@ -260,7 +261,7 @@ Consolidação em [`avaliacoes/2026-12-06-todas-as-personas.md`](avaliacoes/2026
 **O que funciona:** os mínimos de todas as redes da UF, com o filtro e a contagem.
 
 **Barreiras:**
-- DS-01 (atrapalha): declarações impossíveis como "cumpre" (Arealva: Fundeb 5.569,93%). DS-02 (atrapalha): a pendência da EEx fora da página pública (Santa Rosa do Purus: 47 escolas).
+- DS-01 (atrapalha): declarações impossíveis como "cumpre" (Arealva: Fundeb 5.569,93%). DS-02 (atrapalha): a pendência da EEx fora da página pública (Santa Rosa do Purus: 47 escolas). **Resolvidas** em 2026-12-06 (#778 e #779, PRs #783 e #784).
 
 **Veredito:** **adotaria em piloto** (mantido).
 
