@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-07 (hi) — #789 (PR #793)
+
+- Plano na issue (decisões do developer): a rede e o município **por edição**
+  (change + recarga, não a classificação de 2025); no painel da rede, a tabela
+  das outras redes com seletor de etapa; no painel da escola, a variação da
+  rede ao lado de cada etapa.
+- Mergeado em 2026-12-07 com o OK do developer: **#793 (#789)**.
+  - Change `censo_matriculas_serie_rede`: `tp_dependencia` e `co_municipio`
+    em `clean.censo_matriculas_serie`; 2025 de `clean.censo_escolas`; a carga
+    `CensoMatriculasSerie` lê `TP_DEPENDENCIA`/`CO_MUNICIPIO`. 2023 e 2024
+    recarregados no Docker local a partir dos CSVs de `raw/censo_escolar/`.
+  - `MatriculasSerie->municipio_redes` (`serie_sem_rede` se alguma edição não
+    tem a rede), `rede_da_escola`; `outras_redes` em `/api/rede/matriculas`,
+    `rede` em `/api/school/:inep/matriculas`.
+  - Frontend: `MatriculasOutrasRedes.svelte`, `shared/utils/matriculasRedes.js`.
+  - Taubaté 2023→2025: municipal −4,4%, estadual −14,6%, privadas +0,5%,
+    município −5,0%.
+- Conferência visual do painel da rede: em `127.0.0.1:8080` (outra origem,
+  sem mexer na sessão do developer em `localhost`), com a conta temporária
+  `visual.789@edumaps.test`, já removida.
+- Pendentes da rodada DT: #790 e #791.
+
 ## Sessão 2026-12-07 (hg) — #788 (PR #792)
 
 - Plano na issue (decisões do developer): telas pública + rede; três donos
