@@ -13,7 +13,7 @@
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
   import { urlPisoPagina } from "@/features/schools/api/pisoApi.js";   // #601
   import { textoAnoFolha, textoSalarioRede, textoPisoRede, textoQuebraAno } from "@/features/fontes/utils.js";
-  import { getBaseAnalise, baseCsvUrl, dicionarioUrl, folhaMunicipiosUrl, FOLHA_MUNICIPIOS_DICIONARIO_URL, contextoRedesUrl, CONTEXTO_REDES_DICIONARIO_URL } from "../api/baseAnaliseApi.js";
+  import { getBaseAnalise, baseCsvUrl, dicionarioUrl, folhaMunicipiosUrl, FOLHA_MUNICIPIOS_DICIONARIO_URL, contextoRedesUrl, CONTEXTO_REDES_DICIONARIO_URL, dinheiroMunicipiosUrl, DINHEIRO_MUNICIPIOS_DICIONARIO_URL } from "../api/baseAnaliseApi.js";
 
   const inicial = new URLSearchParams(window.location.search);
 
@@ -29,6 +29,13 @@
   // escolas do recorte com folha em cada ano. O ano segue o padrão da UF até
   // a pessoa escolher um no seletor (ou vir na URL).
   let folha = $state(null);
+  // #782: os exercícios do dinheiro dos municípios da UF e o escolhido
+  let dinheiro = $state(null);
+  let anoDinheiro = $state(null);
+  function aplicarDinheiro(d) {
+    dinheiro = d ?? null;
+    if (!dinheiro?.exercicios?.includes(anoDinheiro)) anoDinheiro = dinheiro?.exercicio ?? null;
+  }
   let anoSiopeEscolhido = $state(!!Number(inicial.get("ano_siope")));
   let total = $state(null);
   let contando = $state(false);
@@ -100,6 +107,7 @@
       const r = await getBaseAnalise({ uf, codigoIbge, rede });
       total = r.total;
       aplicarFolha(r.folha);
+      aplicarDinheiro(r.dinheiro);
     } catch (err) {
       total = null;
       error = err instanceof ApiError ? err.message : "Não foi possível contar as escolas do recorte.";
@@ -162,6 +170,7 @@
         anoSiopeEscolhido = false;
       }
       aplicarFolha(catalogo.folha);
+      aplicarDinheiro(catalogo.dinheiro);
     } catch (err) {
       error = err instanceof ApiError ? err.message : "Não foi possível carregar a base de análise.";
     }
@@ -385,6 +394,23 @@
           (ρ de Spearman, intervalo de 95% e tipo). Use com o bloco "Contexto do IDEB" para comparar cidades.
           <a href={CONTEXTO_REDES_DICIONARIO_URL} class="text-blue-700 hover:underline">Dicionário</a>.
         </p>
+        <!-- #782 (DS-05 da P4): o dinheiro da educação dos municípios da UF num exercício -->
+        {#if dinheiro?.exercicio}
+          <div class="text-xs text-gray-700" data-testid="dinheiro-municipios">
+            {#if dinheiro.exercicios.length > 1}
+              <label for="ano-dinheiro" class="mr-1">Exercício</label>
+              <select id="ano-dinheiro" bind:value={anoDinheiro} class="border border-gray-300 rounded px-1 py-0.5 mr-2">
+                {#each dinheiro.exercicios as a (a)}<option value={a}>{a}</option>{/each}
+              </select>
+            {/if}
+            <a href={dinheiroMunicipiosUrl(uf, anoDinheiro)} class="text-blue-700 hover:underline">Baixar o dinheiro da educação dos municípios de {uf} em {anoDinheiro} (CSV)</a>:
+            uma linha por rede municipal, com os mínimos declarados (MDE e Fundeb 70%, com a marca de "fora do plausível"), o repasse federal
+            por aluno, os programas sem registro no ano, a execução da função Educação e as escolas com pendência do PDDE no FNDE. Os números
+            são os da comparação de redes.
+            <a href={DINHEIRO_MUNICIPIOS_DICIONARIO_URL} class="text-blue-700 hover:underline">Dicionário</a>.
+            <span class="text-gray-500">Uma UF e um exercício por vez; o país inteiro e a série ficam para a assinatura.</span>
+          </div>
+        {/if}
       {/if}
       <p class="text-xs text-gray-500">
         <span data-testid="aviso-link">O link desta página traz sempre a carga mais recente. Para citar, guarde o arquivo: os anos estão no nome e nas últimas colunas.</span>

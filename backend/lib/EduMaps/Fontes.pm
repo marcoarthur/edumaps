@@ -208,7 +208,7 @@ our @CATALOGO = (
     tabelas   => [],
     periodo_sql => q{SELECT min(extract(year FROM data_inicio))::int::text, max(extract(year FROM data_inicio))::int::text FROM clean.transferencia_educ},
     carga_sql => q{SELECT max(dt_snapshot)::text FROM clean.transferencia_educ},
-    telas     => [qw(dinheiro_municipio dinheiro_rede comparacao_redes)],
+    telas     => [qw(dinheiro_municipio dinheiro_rede comparacao_redes base_analise)],
   },
   {
     id        => 'pdde_info',
@@ -220,7 +220,7 @@ our @CATALOGO = (
     metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/pdde-info-conferencia.md',
     tabelas   => [qw(clean.pdde_fnde_repasse clean.pdde_fnde_prestacao)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.pdde_fnde_repasse',
-    telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio)],
+    telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio base_analise)],
   },
   {
     id        => 'siconfi_execucao',
@@ -232,7 +232,7 @@ our @CATALOGO = (
     metodologia => 'https://apidatalake.tesouro.gov.br/docs/siconfi/',
     tabelas   => [qw(clean.siconfi_execucao_educacao)],
     periodo_sql => 'SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_execucao_educacao',
-    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    telas     => [qw(dinheiro_municipio dinheiro_rede base_analise)],
   },
   {
     id        => 'siconfi_minimos',
@@ -244,7 +244,7 @@ our @CATALOGO = (
     metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/minimos-fontes.md',
     tabelas   => [qw(clean.siconfi_minimos_educacao)],
     periodo_sql => q{SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_minimos_educacao WHERE pct_aplicado IS NOT NULL},
-    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    telas     => [qw(dinheiro_municipio dinheiro_rede base_analise)],
   },
   {
     id        => 'ibge_amazonia_legal',
@@ -255,7 +255,7 @@ our @CATALOGO = (
     metodologia => 'https://www.ibge.gov.br/geociencias/cartas-e-mapas/mapas-regionais/15819-amazonia-legal.html',
     tabelas   => [qw(clean.amazonia_legal)],
     periodo_sql => 'SELECT min(edicao)::text, max(edicao)::text FROM clean.amazonia_legal',
-    telas     => [qw(comparacao_redes dinheiro_municipio)],
+    telas     => [qw(comparacao_redes dinheiro_municipio base_analise)],
   },
   {
     id        => 'metodo_uex_escola',
@@ -288,7 +288,7 @@ our @CATALOGO = (
     # a regra é aplicada na consulta, sobre a última carga do SICONFI
     periodo_sql => q{SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_execucao_educacao},
     carga_sql => q{SELECT to_char(max(COALESCE(retrieved_at, import_timestamp)) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.siconfi_execucao_educacao' AND COALESCE(ultimo_status, 'ok') = 'ok'},
-    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    telas     => [qw(dinheiro_municipio dinheiro_rede base_analise)],
     versao_de => 'execucao',
   },
   {
@@ -305,7 +305,7 @@ our @CATALOGO = (
     # a regra é aplicada na consulta, sobre a última carga do SICONFI
     periodo_sql => q{SELECT min(exercicio)::text, max(exercicio)::text FROM clean.siconfi_minimos_educacao WHERE pct_aplicado IS NOT NULL},
     carga_sql => q{SELECT to_char(max(COALESCE(retrieved_at, import_timestamp)) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.siconfi_minimos_educacao' AND COALESCE(ultimo_status, 'ok') = 'ok'},
-    telas     => [qw(dinheiro_municipio dinheiro_rede)],
+    telas     => [qw(dinheiro_municipio dinheiro_rede base_analise)],
     versao_de => 'minimos',
   },
 );

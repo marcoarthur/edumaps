@@ -12,9 +12,23 @@ describe("BaseAnalisePage (#439)", () => {
   beforeEach(() => _resetFontes());
   afterEach(() => window.history.replaceState({}, "", "/"));
 
+  it("#782: o dinheiro dos municípios da UF, um exercício por vez", async () => {
+    abrir("?uf=SP");
+    await screen.findByTestId("total-recorte");
+    const bloco = await screen.findByTestId("dinheiro-municipios");
+    const links = bloco.querySelectorAll("a");
+    expect(links[0].getAttribute("href")).toBe("/api/base-analise/dinheiro-municipios.csv?uf=SP&exercicio=2025");
+    expect(links[0]).toHaveTextContent("municípios de SP em 2025");
+    expect(links[1].getAttribute("href")).toBe("/api/base-analise/dinheiro-municipios-dicionario.csv");
+    expect(bloco).toHaveTextContent("Uma UF e um exercício por vez");
+    await fireEvent.change(screen.getByLabelText("Exercício"), { target: { value: "2024" } });
+    expect(bloco.querySelector("a").getAttribute("href")).toBe("/api/base-analise/dinheiro-municipios.csv?uf=SP&exercicio=2024");
+  });
+
   it("sem UF: pede a UF e não oferece a base, mas o dicionário sim", async () => {
     abrir();
     expect(await screen.findByTestId("total-recorte")).toHaveTextContent("Escolha a UF");
+    expect(screen.queryByTestId("dinheiro-municipios")).toBeNull();
     expect(screen.queryByTestId("baixar-base")).toBeNull();
     expect(screen.getByTestId("baixar-dicionario").getAttribute("href")).toBe("/api/base-analise/dicionario?");
   });

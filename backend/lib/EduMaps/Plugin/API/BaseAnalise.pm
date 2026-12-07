@@ -13,6 +13,9 @@ sub register ($self, $app, @args) {
   # #696 (épico #689): a síntese do contexto do IDEB de todas as redes da UF
   $r->get('/api/base-analise/contexto-ideb-redes.csv')->to('base_analise#contexto_redes')->name('base_analise_contexto_redes');
   $r->get('/api/base-analise/contexto-ideb-redes-dicionario.csv')->to('base_analise#contexto_redes_dicionario')->name('base_analise_contexto_redes_dicionario');
+  # #782 (DS-05): o dinheiro da educação dos municípios da UF num exercício
+  $r->get('/api/base-analise/dinheiro-municipios.csv')->to('base_analise#dinheiro_municipios')->name('base_analise_dinheiro_municipios');
+  $r->get('/api/base-analise/dinheiro-municipios-dicionario.csv')->to('base_analise#dinheiro_municipios_dicionario')->name('base_analise_dinheiro_municipios_dicionario');
 }
 
 1;

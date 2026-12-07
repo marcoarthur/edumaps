@@ -80,6 +80,35 @@ indicadores que você escolher. Cada arquivo diz de que ano são os dados, e o
    depois de uma carga nova do Censo, o mesmo link dá outros números. Para
    citar, guarde o **arquivo**: os anos estão no nome e nas últimas colunas.
 
+### O dinheiro da educação dos municípios da UF
+
+Com a UF escolhida, o passo **3. Baixar** traz o link "Baixar o dinheiro da
+educação dos municípios", com o **exercício** ao lado. É um CSV com uma linha
+por rede municipal da UF, para relacionar o dinheiro com o IDEB, o porte ou
+o INSE sem copiar de 27 telas:
+
+- os **mínimos legais** declarados ao Tesouro: o percentual do MDE e do
+  Fundeb 70%, cada um com a marca (cumpre, na margem, abaixo, fora do
+  plausível ou não declarado, pelo método `minimos-v3`). O valor fora do
+  plausível (o valor em reais no campo do percentual, por exemplo) aparece
+  como foi declarado, e a marca diz que ele não conta;
+- o **repasse federal** do ano: o total, o por aluno da rede municipal, a
+  complementação da União ao Fundeb por aluno e a diferença para a mediana
+  do porte na UF;
+- os **programas sem registro** no ano (PNAE, PNATE, PDDE e FUNDEB): uma
+  lacuna no dado, não prova de corte;
+- a **execução** da função Educação: dotação, empenhado, pago, o percentual
+  pago e quantos alertas o método `execucao-v1` deu;
+- as **escolas municipais com pendência** na prestação de contas do PDDE no
+  FNDE, separando a da escola (UEx) e a da prefeitura (EEx/EM).
+
+Os números saem das mesmas regras da [comparação de redes](comparar-redes-municipais.md)
+e da [página do dinheiro](dinheiro-da-educacao.md). Bloco sem dado no
+exercício fica com a célula **vazia**, nunca zero. O arquivo tem dicionário
+próprio, com a fonte de cada coluna. A base pública sai **uma UF e um
+exercício por vez**; o país inteiro e a série de anos ficam para a
+assinatura.
+
 ## Entendendo os números
 - **Ausência é célula vazia, nunca zero.** Escola sem IDEB numa etapa (porque
   não oferece a etapa ou não teve nota publicada) fica com a célula vazia.

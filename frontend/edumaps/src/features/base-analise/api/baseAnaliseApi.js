@@ -45,3 +45,12 @@ export function contextoRedesUrl(uf) {
 }
 
 export const CONTEXTO_REDES_DICIONARIO_URL = "/api/base-analise/contexto-ideb-redes-dicionario.csv";
+
+// #782 (DS-05 da P4): o dinheiro da educação dos municípios da UF num exercício.
+export function dinheiroMunicipiosUrl(uf, exercicio) {
+  const q = new URLSearchParams({ uf });
+  if (exercicio) q.set("exercicio", String(exercicio));
+  return `/api/base-analise/dinheiro-municipios.csv?${q}`;
+}
+
+export const DINHEIRO_MUNICIPIOS_DICIONARIO_URL = "/api/base-analise/dinheiro-municipios-dicionario.csv";
