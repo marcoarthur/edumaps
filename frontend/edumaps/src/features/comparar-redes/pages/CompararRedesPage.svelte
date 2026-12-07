@@ -12,6 +12,8 @@
   import { getCompararRedes } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
   import RepasseFederalRedes from "../components/RepasseFederalRedes.svelte";   // #723
+  import MatriculasRedes from "../components/MatriculasRedes.svelte";   // #790
+  import { variacaoCurta } from "@/shared/utils/matriculasRedes.js";
   import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
@@ -63,6 +65,7 @@
   const COLUNAS = [
     { id: "municipio", label: "Município", num: false },
     { id: "matriculas", label: "Matrículas", num: true },
+    { id: "variacao_matriculas", label: "Variação das matrículas", num: true },   // #790
     { id: "folha_por_aluno", label: "Folha por aluno", num: true },
     { id: "vs_mediana_porte", label: "vs. mediana do porte", num: true },   // #651
     { id: "ideb_vs_porte", label: "IDEB vs. mediana do porte", num: true },   // #654 (na etapa escolhida)
@@ -393,6 +396,7 @@
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
                 </td>
                 <td class="text-right">{int(r.matriculas)}</td>
+                <td class="text-right whitespace-nowrap" data-testid="var-matriculas">{r.variacao_matriculas ? variacaoCurta(r.variacao_matriculas) : "—"}</td>
                 <td class="text-right font-medium whitespace-nowrap">{brl(r.folha_por_aluno)}{#if temEstimada(r)}<span class="block text-xs font-normal text-gray-500" data-testid="folha-declarada">declarada {brl(r.folha_por_aluno_declarada)}{#if r.peso_estimativa != null}{` (+${dec(r.peso_estimativa)}%)`}{/if}</span>{/if}</td>
                 <td class="text-right" title={r.mediana_porte ? `Mediana de ${brl(r.mediana_porte)} entre ${r.redes_porte} redes do porte` : ""}>{vsMediana(r.vs_mediana_porte)}</td>
                 <td class="text-right" title={`IDEB dos ${rotEtapa} contra a mediana das redes do porte`}>{vsIdeb(r.ideb_vs_mediana_porte?.[etapa])}{#if marcada(r, etapa)}<span class="ml-1 text-[#b84c1f]" title="Gasta mais e entrega menos que as semelhantes">●</span>{/if}</td>
@@ -405,7 +409,7 @@
               </tr>
             {/each}
             {#if !linhas.length}
-              <tr><td colspan="11" class="py-3 text-sm text-gray-600" data-testid="tabela-vazia">Nenhuma rede com esta busca.</td></tr>
+              <tr><td colspan="12" class="py-3 text-sm text-gray-600" data-testid="tabela-vazia">Nenhuma rede com esta busca.</td></tr>
             {/if}
           </tbody>
         </table>
@@ -445,6 +449,9 @@
       <p class="text-sm text-gray-600" data-testid="sem-redes">Nenhuma rede municipal{porte ? " desse porte" : ""} de {dados.uf} tem folha de {dados.ano ?? "algum ano"} na base.</p>
     {/if}
 
+    {#if dados.matriculas}
+      <MatriculasRedes matriculas={dados.matriculas} uf={dados.uf} />
+    {/if}
     {#if dados.repasse}
       <RepasseFederalRedes repasse={dados.repasse} uf={dados.uf} onAno={(a) => { anoRepasse = a; carregar(); }} />
     {/if}

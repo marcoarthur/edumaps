@@ -87,6 +87,30 @@ sub _rede_carregada ($class, $dbh, $eds) {
   return $n == @$eds;
 }
 
+# #790 (DT-03): a rede de UMA dependência (a municipal, por padrão) de cada
+# município, na primeira e na última edição, pela rede e pelo município da
+# escola em cada edição. { disponivel, motivo?, edicoes, base_min, fonte,
+# redes => { codigo_ibge => { de_total, ate_total, variacao | variacao_motivo } } }
+sub por_municipio ($class, $dbh, $codigos, $tp = 3) {
+  my $eds = $class->edicoes($dbh);
+  my @cod = map { 0 + $_ } @$codigos;
+  my %out = (edicoes => $eds, base_min => $BASE_MIN, fonte => $FONTE, redes => {});
+  return { %out, disponivel => \0, motivo => 'sem_serie' } unless @$eds && @cod;
+  return { %out, disponivel => \0, motivo => 'serie_sem_rede' } unless $class->_rede_carregada($dbh, $eds);
+  my $rows = $dbh->selectall_arrayref(
+    'SELECT co_municipio, nu_ano_censo, sum(qt_mat_bas)::int FROM clean.censo_matriculas_serie
+      WHERE co_municipio = ANY(?::int[]) AND tp_dependencia = ? AND nu_ano_censo IN (?, ?) GROUP BY 1, 2',
+    undef, \@cod, $tp, $eds->[0], $eds->[-1]);
+  my %t;
+  $t{ $_->[0] }{ $_->[1] } = $_->[2] for @$rows;
+  for my $c (@cod) {
+    my ($ini, $fim) = ($t{$c}{ $eds->[0] }, $t{$c}{ $eds->[-1] });
+    my ($v, $motivo) = $class->variacao($ini, $fim, $eds->[0], $eds->[-1]);
+    $out{redes}{$c} = { de_total => $ini, ate_total => $fim, ($v ? (variacao => $v) : (variacao_motivo => $motivo)) };
+  }
+  return { %out, disponivel => \1 };
+}
+
 # { disponivel, municipios => [{codigo_ibge, nome}], edicoes, redes => [{rede, rotulo, propria, etapas}], aviso }
 # A última linha é o total do município (todas as redes).
 sub municipio_redes ($class, $dbh, $municipios, $proprias = [], $eds = undef) {
