@@ -70,3 +70,5 @@ Rodada pedida pelo developer depois do ciclo de #778 a #782 (nota 327), com as s
 | DT-02 | #789 |
 | DT-03 | #790 |
 | DT-04 | #791 |
+
+As quatro foram entregues em 2026-12-07 (PRs #792 a #795); o fechamento está em [`../ciclos/2026-12-07-rodada-dt.md`](../ciclos/2026-12-07-rodada-dt.md) e na nota técnica 328.

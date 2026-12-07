@@ -163,6 +163,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-03 — a frente P2 no dinheiro da rede](ciclos/2026-12-03-p2-dinheiro-da-rede.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo.
 - [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-12-06 — a rodada com todas as personas](ciclos/2026-12-06-todas-as-personas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
+- [2026-12-07 — a rodada DT, do PDDE retido às redes que perdem alunos](ciclos/2026-12-07-rodada-dt.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

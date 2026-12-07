@@ -4,6 +4,31 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-07 (hk) — #791 (PR #795) e o fechamento da rodada DT
+
+- Plano na issue (decisões do developer): as públicas do raio no total e
+  por rede; as fechadas como nas privadas (fora da soma, à parte); a frase
+  do mesmo período com o aviso (o Censo não segue o aluno; as crianças do
+  raio sem série).
+- Mergeado em 2026-12-07 com o OK do developer: **#795 (#791)**.
+  - `Mercado`: `totais_serie.publicas` (`serie`, `variacao`, `redes`,
+    `fecharam`); `_linha_serie` extraída; `_fechadas_no_raio(..., 1)` para
+    as públicas. Frontend: `textoPublicasSerie` e `ROTULO_REDE_PUBLICA` em
+    `schools/utils/mercado.js`; as linhas no rodapé do `MercadoLeitura`.
+  - 35005466 a 2 km: públicas −7,4% (estadual −13,8%, municipal −0,5%),
+    privadas +5,0%; 1 pública parada (37 alunos em 2023).
+- **Rebuild em segundo plano lê a árvore de trabalho:** a imagem do frontend
+  do #791 saiu sem o código novo porque o build começou antes das edições.
+  Conferir o bundle por um `data-testid` novo
+  (`grep -l <testid> /usr/share/nginx/html/assets/*.js`), não só o md5 do
+  backend.
+- Main: backend com 250 arquivos e 2.361 testes; vitest com 191 arquivos e
+  1.732 testes; Docker reconstruído a partir do main, com o md5 dos três
+  modelos e o bundle conferidos.
+- **Fechamento do ciclo:** nota técnica 328, `ciclos/2026-12-07-rodada-dt.md`,
+  as linhas de progresso de P1 a P6 e a linha no README dos ciclos.
+- Rodada DT resolvida: #788 a #791. Nenhuma issue pendente dela.
+
 ## Sessão 2026-12-07 (hj) — #790 (PR #794)
 
 - Plano na issue (decisões do developer): bloco novo para todas as redes
