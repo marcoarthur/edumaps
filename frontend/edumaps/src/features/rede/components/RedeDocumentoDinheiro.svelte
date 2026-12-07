@@ -9,7 +9,8 @@
   import { getRedeDinheiro, getRedeExecucao, getRedePddeAdimplencia } from "../api/redeApi.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
   import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";
-  import { textoPendencia } from "@/shared/utils/pendenciaFnde.js";
+  import { textoPendencia, textoRetido, textoValorEscola } from "@/shared/utils/pendenciaFnde.js";
+  import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
   import ExecucaoEducacaoTabela from "./ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "./MinimosLegais.svelte";
 
@@ -128,6 +129,7 @@
       {#if fnde.com_pendencia_eex}
         <p class="font-semibold text-red-800" data-testid="doc-alerta-eex">
           {fnde.com_pendencia_eex} escola(s) com pendência da EEx/EM (a prefeitura ou secretaria){#if (fnde.exercicios_pendencia_eex ?? []).length}{" "}no exercício {fnde.exercicios_pendencia_eex.join(", ")}{/if}: a prestação de contas é da rede.
+          {#if textoRetido(fnde.retido)}<span class="block" data-testid="doc-alerta-eex-valor">{textoRetido(fnde.retido)}</span>{/if}
         </p>
       {/if}
       <p>
@@ -135,12 +137,13 @@
         ({fnde.com_pendencia_uex ?? 0} da escola, a UEx; {fnde.com_pendencia_eex ?? 0} da rede, a EEx/EM), de {fnde.n_escolas} escolas
         ({fnde.sem_dado} sem dado do FNDE).
       </p>
+      <PddeRetido retido={fnde.retido} />
       {#if pendentes.length}
         <table class="w-full border-collapse text-xs" aria-label="Escolas com pendência no FNDE">
           <thead><tr><th class={TH} scope="col">Escola</th><th class={TH} scope="col">Pendência</th></tr></thead>
           <tbody>
             {#each pendentes.slice(0, MAX_PENDENTES) as e (e.cod_inep)}
-              <tr><td class={TD}>{e.nome}<span class="block text-gray-500">INEP {e.cod_inep}</span></td><td class={TD}>{textoPendencia(e)}</td></tr>
+              <tr><td class={TD}>{e.nome}<span class="block text-gray-500">INEP {e.cod_inep}</span></td><td class={TD}>{textoPendencia(e)}{#if textoValorEscola(e)}<span class="block text-gray-500">{textoValorEscola(e)}</span>{/if}</td></tr>
             {/each}
           </tbody>
         </table>

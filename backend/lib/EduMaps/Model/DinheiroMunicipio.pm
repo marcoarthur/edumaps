@@ -119,6 +119,9 @@ sub fnde ($class, $dbh, $ibge) {
        AND nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
     SQL
   my $p = EduMaps::Model::PddePrestacao->_pendencias($dbh, [ map { $_->{cod_inep} } @$esc ]);
+  # #788 (DT-01): o devido e o pago no exercício da pendência, pelo dono
+  my $ret = EduMaps::Model::PddePrestacao->retido_por_dono($dbh, [ map { $_->{cod_inep} } @$esc ], $p);
+  my $pv = delete $ret->{por_escola};
   my (@lista, %ex);
   my %n = (escolas => scalar @$esc, com_dado => 0, com_pendencia_uex => 0, com_pendencia_eex => 0);
   for my $e (sort { $a->{nome} cmp $b->{nome} } @$esc) {
@@ -131,13 +134,15 @@ sub fnde ($class, $dbh, $ibge) {
     push @lista, { cod_inep => 0 + $e->{cod_inep}, nome => $e->{nome},
                    pendencia_uex => EduMaps::Model::PddePrestacao::_b($x->{uex}),
                    pendencia_eex => EduMaps::Model::PddePrestacao::_b($x->{eex}),
-                   pendencia_exercicio => $x->{exercicio} };
+                   pendencia_exercicio => $x->{exercicio},
+                   devido => $pv->{ $e->{cod_inep} } ? $pv->{ $e->{cod_inep} }{devido} : undef,
+                   pago   => $pv->{ $e->{cod_inep} } ? $pv->{ $e->{cod_inep} }{pago} : undef };
   }
   my ($carga) = $dbh->selectrow_array(<<~'SQL');
     SELECT to_char(max(import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata
      WHERE table_name = 'clean.pdde_fnde_repasse'
     SQL
-  return { %n, exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ], escolas_com_pendencia => \@lista,
+  return { %n, retido => $ret, exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ], escolas_com_pendencia => \@lista,
            fonte => { nome => 'FNDE, PDDE Info: a prestação de contas do PDDE por escola', data_carga => $carga } };
 }
 
@@ -237,6 +242,14 @@ sub csv ($class, $d) {
     $linha->('PDDE no FNDE', $ex, 'escolas municipais', 'escolas com dado do PDDE Info', $f->{com_dado}, $f->{fonte}{nome}, $f->{fonte}{data_carga} // '');
     $linha->('PDDE no FNDE', $ex, 'escolas municipais', 'com pendência da própria escola (UEx)', $f->{com_pendencia_uex}, $f->{fonte}{nome}, $f->{fonte}{data_carga} // '');
     $linha->('PDDE no FNDE', $ex, 'escolas municipais', 'com pendência da prefeitura (EEx/EM)', $f->{com_pendencia_eex}, $f->{fonte}{nome}, $f->{fonte}{data_carga} // '');
+    if (my $r = $f->{retido}) {   # #788
+      my $rex = join(', ', @{ $r->{exercicios} });
+      for my $l (grep { $_->{escolas} } @{ $r->{linhas} }) {
+        $linha->('PDDE no FNDE', $rex, "escolas municipais com $l->{rotulo}", $_->[1], $_->[0] eq 'escolas' ? $l->{escolas} : $br->($l->{ $_->[0] }),
+          $f->{fonte}{nome} . " ($r->{metodo})", $f->{fonte}{data_carga} // '')
+          for [escolas => 'escolas'], [devido => 'devido (R$)'], [pago => 'pago (R$)'], [sem_pagar => 'sem pagar (R$)'];
+      }
+    }
   }
   if (my $x = $d->{execucao}{execucao}) {
     my %ind = (dotacao_atualizada => 'dotação atualizada (R$)', empenhado => 'empenhado (R$)', liquidado => 'liquidado (R$)', pago => 'pago (R$)');

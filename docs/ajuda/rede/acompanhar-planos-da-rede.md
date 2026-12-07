@@ -153,6 +153,12 @@ rede** abre a página com tudo:
     Quando há alguma, um **alerta em destaque** no topo da seção diz quantas
     escolas e de que exercício.
 
+  Uma tabela mostra **o PDDE devido e o pago** no exercício da pendência,
+  separando as escolas sem pendência, as com pendência só da escola (UEx) e as
+  com pendência da rede (EEx/EM), e cada escola da lista traz o seu devido e o
+  seu pago. O FNDE não publica o motivo de cada pagamento retido: a tela mostra
+  a coincidência, sem afirmar causa.
+
   Em **Mostrar**, escolha só as pendências da escola ou só as da rede. O CSV do
   dinheiro da rede traz as duas colunas e o exercício.
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
@@ -186,7 +192,7 @@ No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:
   - a execução orçamentária por subfunção, com os alertas;
   - os mínimos legais com a margem;
   - as escolas com pendência no FNDE, separando a da escola (UEx) e a da
-    rede (EEx/EM), com o alerta da rede em destaque;
+    rede (EEx/EM), com o alerta da rede em destaque e o PDDE devido e o pago;
   - a fonte de cada bloco e o endereço da página pública do município;
 - as metas comparáveis por indicador oficial.
 

@@ -7,7 +7,8 @@
   import { onMount } from "svelte";
   import { getRedePddePrazos, putRedePddePrazos, getRedePddeAdimplencia } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
-  import { textoPendencia } from "@/shared/utils/pendenciaFnde.js";
+  import { textoPendencia, textoRetido, textoValorEscola } from "@/shared/utils/pendenciaFnde.js";
+  import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
 
   const anoAtual = new Date().getFullYear();
   let ano = $state(anoAtual);          // os prazos: o exercício em curso
@@ -102,6 +103,7 @@
         <div role="alert" class="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" data-testid="alerta-eex">
           <strong>{adim.com_pendencia_eex} escola(s) com pendência da EEx/EM</strong> (a prefeitura ou secretaria){#if (adim.exercicios_pendencia_eex ?? []).length}{" "}no exercício {adim.exercicios_pendencia_eex.join(", ")}{/if}.
           A prestação de contas é da rede, não da escola.
+          {#if textoRetido(adim.retido)}<span class="block mt-1" data-testid="alerta-eex-valor">{textoRetido(adim.retido)}</span>{/if}
         </div>
       {/if}
       <p class="text-sm text-gray-700">
@@ -109,6 +111,7 @@
         ({adim.com_pendencia_uex ?? 0} da escola, a UEx; {adim.com_pendencia_eex ?? 0} da rede, a EEx/EM),
         de {adim.n_escolas} escolas da rede ({adim.sem_dado} sem dado do FNDE).
       </p>
+      <PddeRetido retido={adim.retido} />
       {#if adim.escolas.length}
         <label class="text-xs text-gray-600"><span class="mr-1">Mostrar</span>
           <select class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={mostrar} aria-label="Mostrar escolas">
@@ -120,7 +123,8 @@
           <table class="w-full text-sm" aria-label="Escolas com pendência no PDDE">
             <thead class="bg-gray-50 text-xs text-gray-600">
               <tr><th class="px-3 py-2 text-left" scope="col">Escola</th><th class="px-3 py-2 text-left" scope="col">Situação no exercício</th>
-                <th class="px-3 py-2 text-left" scope="col">Pendência atual</th></tr>
+                <th class="px-3 py-2 text-left" scope="col">Pendência atual</th>
+                <th class="px-3 py-2 text-left" scope="col">PDDE devido e pago</th></tr>
             </thead>
             <tbody>
               {#each escolasFnde as e (e.cod_inep)}
@@ -128,6 +132,7 @@
                   <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900">{e.nome}</th>
                   <td class="px-3 py-2">{e.situacoes ?? "—"}{e.suspensao ? " · pagamento suspenso" : ""}</td>
                   <td class="px-3 py-2">{textoPendencia(e)}</td>
+                  <td class="px-3 py-2">{textoValorEscola(e) || "—"}</td>
                 </tr>
               {/each}
             </tbody>

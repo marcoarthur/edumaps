@@ -49,6 +49,55 @@ sub _pendencias ($class, $dbh, $ineps) {
 
 sub _b ($v) { defined $v ? ($v ? \1 : \0) : undef }
 
+# #788 (DT-01): o PDDE devido e o pago no exercício da pendência, pelo dono
+# dela. O FNDE publica o valor devido a cada escola ("Vl Final Devido Total")
+# e o pago; a tela mostra a coincidência entre a pendência e a falta de
+# pagamento, sem afirmar causa (o FNDE não publica o motivo de cada retenção).
+our $METODO_RETIDO = 'pdde-retido-v1';
+# o histórico publicado em /fontes; a primeira linha é a atual
+our @HISTORICO = (
+  { versao => 'pdde-retido-v1', data => '2026-12-07', mudou => 'O PDDE devido e o pago a cada escola no exercício da pendência (o exercício consultado no PDDE Info), somados por dono da pendência: sem pendência, só da escola (UEx) e da prefeitura (EEx/EM; a escola com as duas conta aqui). Escola sem registro no PDDE Info fica fora da conta (#788).' },
+);
+our $AVISO_RETIDO = 'O FNDE não publica o motivo de cada pagamento retido: a tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.';
+my @DONOS = ([sem => 'sem pendência'], [uex => 'pendência só da escola (UEx)'], [eex => 'pendência da prefeitura (EEx/EM)']);
+
+# O devido e o pago de cada escola no exercício da pendência dela (o de $p,
+# de _pendencias): { inep => { devido, pago } }. Escola sem registro: ausente.
+sub _valores ($class, $dbh, $p) {
+  my @ineps = grep { defined $p->{$_}{exercicio} } keys %$p;
+  return {} unless @ineps;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ineps, [ map { $p->{$_}{exercicio} } @ineps ]);
+    SELECT r.codigo_inep, sum(r.final_devido)::float8 AS devido, sum(COALESCE(r.pago_total, 0))::float8 AS pago
+      FROM clean.pdde_fnde_repasse r
+      JOIN unnest(?::bigint[], ?::int[]) AS q(inep, ano) ON q.inep = r.codigo_inep AND q.ano = r.ano
+     GROUP BY 1
+    SQL
+  return { map { ($_->{codigo_inep} => { devido => 0 + ($_->{devido} // 0), pago => 0 + $_->{pago} }) } @$rows };
+}
+
+sub _dono ($pp) { $pp->{eex} ? 'eex' : $pp->{uex} ? 'uex' : 'sem' }
+
+# As três linhas (sem pendência, UEx, EEx/EM) das escolas $ineps com registro.
+sub retido_por_dono ($class, $dbh, $ineps, $p = undef) {
+  $p //= $class->_pendencias($dbh, $ineps);
+  my %sel = map { ($_ => $p->{$_}) } grep { $p->{$_} } @$ineps;
+  my $v = $class->_valores($dbh, \%sel);
+  my %l = map { ($_->[0] => { dono => $_->[0], rotulo => $_->[1], escolas => 0, devido => 0, pago => 0, sem_pagar => 0, escolas_sem_pagamento => 0 }) } @DONOS;
+  my %ex;
+  for my $i (keys %sel) {
+    my $x = $v->{$i} or next;
+    my $r = $l{ _dono($sel{$i}) };
+    $ex{ $sel{$i}{exercicio} } = 1;
+    $r->{escolas}++;
+    $r->{devido} += $x->{devido};
+    $r->{pago}   += $x->{pago};
+    $r->{escolas_sem_pagamento}++ if $x->{devido} > 0 && $x->{pago} <= 0;
+  }
+  $_->{sem_pagar} = $_->{devido} > $_->{pago} ? $_->{devido} - $_->{pago} : 0 for values %l;
+  return { linhas => [ map { $l{ $_->[0] } } @DONOS ], exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ],
+           metodo => $METODO_RETIDO, aviso => $AVISO_RETIDO, por_escola => $v };
+}
+
 our $AVISO = 'O EduMaps não envia nada ao FNDE: o relatório é um apoio para a UEx preencher a prestação de contas no sistema oficial.';
 our $VENCE_EM_BREVE = 30;    # dias
 
@@ -312,6 +361,8 @@ sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
       FROM clean.pdde_fnde_prestacao WHERE ano = ? AND codigo_inep = ANY(?) GROUP BY 1
     SQL
   my $p = $class->_pendencias($dbh, \@ineps);
+  my $ret = $class->retido_por_dono($dbh, \@ineps, $p);   # #788
+  my $pv = delete $ret->{por_escola};
   my %s = map { $_->{codigo_inep} => $_ } @$rows;
   my @lista;
   my %n = (inadimplentes => 0, suspensas => 0, com_pendencia => 0, com_pendencia_uex => 0, com_pendencia_eex => 0, sem_dado => 0);
@@ -331,9 +382,11 @@ sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
                    inadimplente => ($x && $x->{inadimplente}) ? \1 : \0, suspensao => ($x && $x->{suspensao}) ? \1 : \0,
                    pendencia_atual => $pd ? \1 : \0,
                    pendencia_uex => _b($pp && $pp->{uex}), pendencia_eex => _b($pp && $pp->{eex}),
-                   pendencia_exercicio => $pp ? $pp->{exercicio} : undef };
+                   pendencia_exercicio => $pp ? $pp->{exercicio} : undef,
+                   devido => $pv->{ $e->{cod_inep} } ? $pv->{ $e->{cod_inep} }{devido} : undef,
+                   pago   => $pv->{ $e->{cod_inep} } ? $pv->{ $e->{cod_inep} }{pago} : undef };
   }
-  return { ano => 0 + $ano, n_escolas => scalar @$escolas, %n, escolas => [ sort { $a->{nome} cmp $b->{nome} } @lista ],
+  return { ano => 0 + $ano, retido => $ret, n_escolas => scalar @$escolas, %n, escolas => [ sort { $a->{nome} cmp $b->{nome} } @lista ],
            # #762: o exercício consultado nas pendências da EEx (a da rede)
            exercicios_pendencia_eex => [ sort { $b <=> $a } map { 0 + $_ } keys %exercicios_eex ],
            anos => $class->rede_anos_fnde($dbh, $escolas) };
