@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-07 (hl) — CI do main e o plano de negócios v2.0
+
+- **CI do main vermelho depois do #795:** `t/04-api/network/comparar_matriculas.t`
+  (do #790) usava a UF falsa `ZZ`, que outros 15 testes também usam; com
+  `-j4`, as escolas deles entravam na contagem (6 redes em vez de 4).
+  Corrigido no **PR #796** (UF `YM`), mergeado com o OK do developer.
+  **Teste que cria escolas numa UF falsa usa uma sigla só dele.**
+- O vigia do #795 decidiu com `echo | grep -qv` e mandou um "Ciclo
+  concluído" falso; um Telegram de correção saiu, e a memória do agente
+  ganhou a regra (contar com o `--jq` do gh).
+- **Plano de negócios v2.0** em `~/Documents/EduMaps/Business-Plan` (sem
+  git; a v1.0 está em `../Business-Plan-backup-2026-12-07-v1.0/`): plano,
+  públicos-alvo e sumário revistos com as 46 capacidades e as personas
+  P1–P6; correções da v1.0; o que falta não é feature (ambiente hospedado
+  fora do ar desde 03/11, nenhum usuário real, pacote pago não escrito).
+  Marketing e o parecer de sprint não foram revistos.
+
 ## Sessão 2026-12-07 (hk) — #791 (PR #795) e o fechamento da rodada DT
 
 - Plano na issue (decisões do developer): as públicas do raio no total e
