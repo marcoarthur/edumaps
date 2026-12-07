@@ -36,6 +36,13 @@ que montam diagnósticos, sem precisar juntar as bases do INEP e do IBGE à mão
   saneamento), a raça na matrícula, a distorção idade-série e o índice de
   infraestrutura. Também entrega, num arquivo, a síntese do contexto do IDEB
   de todas as redes municipais da UF.
+- Sistema pode **entregar o dinheiro da educação dos municípios da UF**
+  num exercício, uma linha por rede municipal: os mínimos declarados com a
+  marca (inclusive "fora do plausível"), o repasse federal por aluno, os
+  programas sem registro, a execução da função Educação e as escolas com
+  pendência do PDDE no FNDE, com os mesmos números da comparação de redes
+  e um dicionário com a fonte de cada coluna (uma UF e um exercício por
+  vez).
 - Sistema pode **dizer a versão dos dados** em cada linha e no nome do
   arquivo (ano do Censo, edição do IDEB e do INSE, ano da população e do
   Censo Demográfico).

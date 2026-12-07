@@ -27,6 +27,8 @@ export const baseAnaliseHandlers = [
                     pct_so_secretaria_anterior: 2, abaixo_piso_anterior: 1 } } }] },
             ] }
         : { padrao: null, escolas: {}, municipios: [] };
-    return HttpResponse.json({ ...BASE_ANALISE_FIXTURE, total, folha });
+    // #782: os exercícios do dinheiro dos municípios (os mínimos fechados) da UF
+    const dinheiro = p.get("uf") ? { exercicio: 2025, exercicios: [2025, 2024] } : null;
+    return HttpResponse.json({ ...BASE_ANALISE_FIXTURE, total, folha, dinheiro });
   }),
 ];

@@ -53,7 +53,8 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
    (FFLCH-USP, 2025), e traz o link para o método, onde está o script que
    refaz a conta no R.
 8. **Para citar o dinheiro da educação** (a página pública do município, o
-   dinheiro da rede e o repasse por aluno na comparação de redes): há um
+   dinheiro da rede, o repasse por aluno na comparação de redes e o arquivo
+   do dinheiro dos municípios na base de análise): há um
    cartão para cada fonte, com o período e a data da carga:
    - as transferências da União (CGU, Portal da Transparência);
    - o PDDE Info (FNDE);

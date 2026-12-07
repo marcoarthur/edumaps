@@ -110,6 +110,8 @@ sub index ($self) {
     anos   => $anos,
     total  => $total,
     folha  => $folha,
+    # #782: os exercícios do dinheiro dos municípios da UF (os mínimos fechados)
+    dinheiro => (defined $ok->{v}->param('uf') ? $B->dinheiro_exercicios($dbh, $ok->{v}->param('uf')) : undef),
   });
 }
 
@@ -150,6 +152,23 @@ sub contexto_redes ($self) {
 sub contexto_redes_dicionario ($self) {
   my ($cab, $linhas) = $B->contexto_redes_dicionario;
   $self->_enviar_csv('contexto-ideb-redes-dicionario.csv', $B->csv($cab, $linhas));
+}
+
+# #782: o dinheiro da educação dos municípios da UF num exercício
+sub dinheiro_municipios ($self) {
+  my $ok = $self->_validar or return $self->bad_req;
+  my $uf = $ok->{v}->param('uf') // return $self->render(json => { error => 'Informe a UF' }, status => 400);
+  my $ex = $self->param('exercicio');
+  return $self->render(json => { error => 'Exercício inválido' }, status => 400) if defined $ex && $ex !~ /^\d{4}$/;
+  my $limite = eval { $self->instantiate_model(model => 'AppConfig')->execucao_limite_pago };
+  my ($cab, $linhas, $num, $ano) = $B->dinheiro_municipios($self->app->schema->storage->dbh, $uf, $ex, $limite);
+  return $self->render(json => { error => 'Sem dado dos mínimos da educação na UF' }, status => 404) unless defined $ano;
+  $self->_enviar_csv("dinheiro-municipios-$uf-$ano.csv", $B->csv($cab, $linhas, $num));
+}
+
+sub dinheiro_municipios_dicionario ($self) {
+  my ($cab, $linhas) = $B->dinheiro_municipios_dicionario;
+  $self->_enviar_csv('dinheiro-municipios-dicionario.csv', $B->csv($cab, $linhas));
 }
 
 sub dicionario ($self) {

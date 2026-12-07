@@ -1243,6 +1243,120 @@ sub contexto_redes ($class, $dbh, $uf) {
   return ([ map { $_->[0] } @CONTEXTO_REDES_COLUNAS ], $rows, [ map { $_->[2] } @CONTEXTO_REDES_COLUNAS ]);
 }
 
+# #782 (DS-05 da P4): o dinheiro da educação de todos os municípios da UF
+# num exercício, uma linha por rede municipal. Sai dos mesmos modelos das
+# telas (comparação de redes e página pública do município), para os números
+# serem os mesmos. Cada bloco só com o dado do próprio exercício: sem ele, as
+# colunas ficam vazias (ausência, nunca zero). A base pública é uma UF e um
+# exercício por vez (decisão de 2026-11-16); a série fica para a assinatura.
+our @DINHEIRO_MUNICIPIO_COLUNAS = (
+  # [coluna, descrição, numérica, fonte]
+  ['codigo_ibge', 'Código IBGE do município (a rede municipal)', 0, 'IBGE'],
+  ['municipio', 'Nome do município', 0, 'IBGE'],
+  ['uf', 'UF', 0, 'IBGE'],
+  ['porte_municipio', 'Classe de tamanho da população do IBGE', 0, 'IBGE'],
+  ['amazonia_legal', 'O município está na Amazônia Legal (lista do IBGE): sim ou não', 0, 'IBGE'],
+  ['matriculas_rede', 'Matrículas da rede municipal no Censo Escolar (escolas municipais em funcionamento): o denominador do "por aluno"', 1, 'Censo Escolar (INEP)'],
+  ['exercicio', 'O exercício (ano) de todos os blocos da linha', 1, ''],
+  ['mde_pct', 'Percentual aplicado em manutenção e desenvolvimento do ensino (MDE) declarado no exercício fechado (mínimo legal 25%)', 1, 'SICONFI, RREO Anexo 14 (Tesouro Nacional)'],
+  ['mde_marca', 'cumpre | na_margem (até 1 ponto acima do mínimo) | abaixo | fora_do_plausivel (fora de 0 a 60%: erro de declaração, não conta como abaixo) | nao_declarado; vazio: a UF sem os mínimos fechados no exercício', 0, 'Método minimos-v3 do EduMaps'],
+  ['fundeb70_pct', 'Percentual do Fundeb aplicado na remuneração dos profissionais da educação (mínimo legal 70%)', 1, 'SICONFI, RREO Anexo 14 (Tesouro Nacional)'],
+  ['fundeb70_marca', 'cumpre | na_margem | abaixo | fora_do_plausivel (fora de 0 a 150%) | nao_declarado; vazio: a UF sem os mínimos fechados no exercício', 0, 'Método minimos-v3 do EduMaps'],
+  ['metodo_minimos', 'Versão citável do método dos mínimos', 0, 'EduMaps (/fontes)'],
+  ['repasse_federal_total', 'Transferências da União ao município na função Educação no ano (R$; o snapshot mais recente de cada período)', 1, 'CGU, Portal da Transparência'],
+  ['repasse_federal_por_aluno', 'O repasse federal do ano dividido pelas matrículas da rede municipal (R$)', 1, 'CGU e Censo Escolar'],
+  ['complementacao_fundeb_por_aluno', 'A complementação da União ao Fundeb (programa FUNDEB) por matrícula da rede municipal (R$)', 1, 'CGU e Censo Escolar'],
+  ['repasse_vs_mediana_porte_pct', 'Diferença do repasse por aluno para a mediana das redes do mesmo porte na UF (%; vazio com menos de 3 redes no porte)', 1, 'EduMaps'],
+  ['programas_sem_registro', 'Programas contínuos (PNAE, PNATE, PDDE, FUNDEB) sem nenhum registro no ano, entre anos com registro: lacuna no dado, não prova de corte', 0, 'CGU, Portal da Transparência'],
+  ['execucao_bimestre', 'Último bimestre carregado da execução no exercício (6 = exercício fechado; antes disso, ano em curso, sem alerta)', 1, 'SICONFI, RREO Anexo 02 (Tesouro Nacional)'],
+  ['dotacao_atualizada', 'Dotação atualizada da função Educação (R$)', 1, 'SICONFI, RREO Anexo 02'],
+  ['empenhado', 'Valor empenhado na função Educação (R$)', 1, 'SICONFI, RREO Anexo 02'],
+  ['pago', 'Valor pago na função Educação (R$; vazio sem o DCA)', 1, 'SICONFI, DCA Anexo I-E'],
+  ['pct_pago', 'Pago sobre a dotação atualizada (%)', 1, 'EduMaps'],
+  ['alertas_execucao', 'Quantas linhas (a Educação ou uma subfunção) têm alerta de execução baixa (pago abaixo do limite da dotação) ou nula (dotação sem empenho), no exercício fechado', 1, 'Método execucao-v1 do EduMaps'],
+  ['metodo_execucao', 'Versão citável do método da execução', 0, 'EduMaps (/fontes)'],
+  ['escolas_municipais', 'Escolas municipais em funcionamento (Censo Escolar mais recente)', 1, 'Censo Escolar (INEP)'],
+  ['escolas_com_dado_fnde', 'Delas, com a prestação de contas do PDDE consultada no FNDE', 1, 'FNDE, PDDE Info'],
+  ['escolas_pendencia_uex', 'Escolas com pendência da UEx (a associação da escola) na prestação de contas do PDDE', 1, 'FNDE, PDDE Info'],
+  ['escolas_pendencia_eex', 'Escolas com pendência da EEx/EM (a prefeitura ou secretaria) na prestação de contas do PDDE', 1, 'FNDE, PDDE Info'],
+);
+
+# Os exercícios dos mínimos da UF (os fechados) e o padrão, para a tela.
+sub dinheiro_exercicios ($class, $dbh, $uf) {
+  require EduMaps::Model::Redes;
+  require EduMaps::Model::MinimosEducacao;
+  my (undef, $redes) = EduMaps::Model::Redes->redes_municipais_uf($dbh, $uf);
+  my $min = EduMaps::Model::MinimosEducacao->redes($dbh, $redes);
+  return { exercicio => $min->{exercicio}, exercicios => $min->{exercicios} };
+}
+
+sub dinheiro_municipios ($class, $dbh, $uf, $exercicio = undef, $limite = undef) {
+  require EduMaps::Model::Redes;
+  require EduMaps::Model::MinimosEducacao;
+  require EduMaps::Model::ExecucaoEducacao;
+  require EduMaps::Model::PddePrestacao;
+  my $E = 'EduMaps::Model::ExecucaoEducacao';
+  $limite //= $EduMaps::Model::ExecucaoEducacao::LIMITE_PAGO;
+  my (undef, $redes) = EduMaps::Model::Redes->redes_municipais_uf($dbh, $uf);
+  my $min = EduMaps::Model::MinimosEducacao->redes($dbh, $redes, $exercicio);
+  $exercicio //= $min->{exercicio};
+  my @cab = map { $_->[0] } @DINHEIRO_MUNICIPIO_COLUNAS;
+  my @num = map { $_->[2] } @DINHEIRO_MUNICIPIO_COLUNAS;
+  return (\@cab, [], \@num, undef) unless defined $exercicio;
+  # cada bloco só no próprio exercício (os modelos caem no padrão sem dado)
+  my %min = ($min->{exercicio} // 0) == $exercicio ? map { ($_->{codigo_ibge} => $_) } @{ $min->{redes} } : ();
+  my $rep = EduMaps::Model::Redes->repasse_federal($dbh, $uf, $exercicio);
+  my $rep_ok = ($rep->{ano} // 0) == $exercicio;
+  my %rep = map { ($_->{codigo_ibge} => $_) } @{ $rep->{redes} };
+  my %lac;
+  push @{ $lac{ $_->{codigo_ibge} } }, $_->{programa} for grep { $_->{ano} == $exercicio } @{ $rep->{lacunas} // [] };
+  # as pendências no FNDE, das escolas municipais em funcionamento (as da
+  # página pública do município, #779), numa consulta só
+  my $esc = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $uf);
+    SELECT co_municipio::text AS codigo_ibge, co_entidade::bigint AS cod_inep FROM clean.censo_escolas
+     WHERE sg_uf = ? AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1
+       AND nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
+    SQL
+  my $pend = EduMaps::Model::PddePrestacao->_pendencias($dbh, [ map { $_->{cod_inep} } @$esc ]);
+  my %f;
+  for my $e (@$esc) {
+    my $n = $f{ $e->{codigo_ibge} } //= { escolas => 0, com_dado => 0, uex => 0, eex => 0 };
+    $n->{escolas}++;
+    my $x = $pend->{ $e->{cod_inep} } or next;
+    $n->{com_dado}++;
+    $n->{uex}++ if $x->{uex};
+    $n->{eex}++ if $x->{eex};
+  }
+  my @linhas;
+  for my $r (sort { $a->{municipio} cmp $b->{municipio} || $a->{codigo_ibge} cmp $b->{codigo_ibge} } @$redes) {
+    my $c = "$r->{codigo_ibge}";
+    my $m = $min{$c};
+    my $p = $rep_ok ? $rep{$c} : undef;
+    my $x = $E->por_ente($dbh, sprintf('%07d', $c), $exercicio, $limite);
+    my $t = $x ? $x->{total} : undef;
+    my $fn = $f{$c} // { escolas => 0, com_dado => 0, uex => 0, eex => 0 };
+    push @linhas, [
+      $c, $r->{municipio}, $uf, $r->{porte},
+      (($rep{$c} && ${ $rep{$c}{amazonia_legal} }) ? 'sim' : 'não'),
+      $r->{matriculas}, $exercicio,
+      ($m ? ($m->{mde}{pct}, $m->{mde}{marca}, $m->{fundeb_70}{pct}, $m->{fundeb_70}{marca}) : (undef, undef, undef, undef)),
+      $EduMaps::Model::MinimosEducacao::METODO,
+      ($p ? @$p{qw(repasse_total repasse_por_aluno complementacao_fundeb_por_aluno repasse_vs_mediana_porte)} : (undef) x 4),
+      ($rep_ok && $lac{$c} ? join(', ', @{ $lac{$c} }) : undef),
+      ($x ? $x->{bimestre} : undef),
+      ($t ? @$t{qw(dotacao_atualizada empenhado pago pct_pago)} : (undef) x 4),
+      ($x ? scalar @{ $x->{alertas} } : undef),
+      $EduMaps::Model::ExecucaoEducacao::METODO,
+      @$fn{qw(escolas com_dado uex eex)},
+    ];
+  }
+  return (\@cab, \@linhas, \@num, $exercicio);
+}
+
+sub dinheiro_municipios_dicionario ($class) {
+  return ([qw(coluna descricao fonte)], [ map { [ @$_[0, 1, 3] ] } @DINHEIRO_MUNICIPIO_COLUNAS ]);
+}
+
 sub contexto_redes_dicionario ($class) {
   return ([qw(coluna descricao fonte)],
     [ map { [ $_->[0], $_->[1], 'Contexto do IDEB do EduMaps' ] } @CONTEXTO_REDES_COLUNAS ]);
