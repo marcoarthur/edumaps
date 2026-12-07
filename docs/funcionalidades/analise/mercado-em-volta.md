@@ -38,6 +38,11 @@ distância e o mapa.
 - Sistema pode **mostrar a evolução das matrículas de cada concorrente**
   (#773): as três últimas edições do Censo Escolar e a variação, ordenável,
   sem +100% para a escola nova e sem percentual de base pequena.
+- Sistema pode **dizer se o mercado privado do raio cresce ou encolhe**
+  (#781): o total por edição em duas linhas, a dos concorrentes e a do
+  mercado privado inteiro (com as unidades da mesma mantenedora), e uma
+  frase que separa o crescimento das escolas que já existiam da entrada de
+  escolas novas e das que pararam ou fecharam no período.
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
 - Sistema pode **ler o mercado em volta de um ponto livre do mapa** ("vale
   abrir aqui?"): o município enquadra o mapa, os setores do Censo 2022

@@ -67,6 +67,41 @@ export function textoConcorrentes(m) {
     + `${conv ? `; ${conv} ${conv === 1 ? "conveniada" : "conveniadas"} com o poder público` : ""}.${irmas}${sem}`;
 }
 
+// #781 (DS-04 da P3): a frase do total do mercado privado do raio por edição.
+// Duas linhas: os concorrentes e o mercado inteiro (com a mesma mantenedora);
+// diz o que é entrada e saída de escola. Base pequena: só em alunos.
+function variacaoTxt(v, comSinal = true) {
+  const sg = (x) => (!comSinal ? "" : x > 0 ? "+" : x < 0 ? "−" : "");
+  const alunos = `${sg(v.n)}${n(Math.abs(v.n))} aluno${Math.abs(v.n) === 1 ? "" : "s"}`;
+  if (v.pct == null) return alunos;
+  const pct = `${sg(v.pct)}${Math.abs(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+  return `${pct} (${alunos})`;
+}
+const verbo = (v, sing) => (v.n > 0 ? (sing ? "cresceu" : "cresceram") : v.n < 0 ? (sing ? "encolheu" : "encolheram") : (sing ? "ficou estável" : "ficaram estáveis"));
+
+export function textoTotaisSerie(m) {
+  const t = m?.totais_serie;
+  if (!t) return "";
+  const { mercado: mk, concorrentes: co } = t;
+  const temMesma = (m?.mesma_mantenedora ?? []).length > 0;
+  let frase;
+  if (!mk?.variacao) frase = "As privadas do raio não têm matrículas na primeira edição da série: sem variação do total.";
+  else {
+    const v = mk.variacao;
+    frase = `O mercado privado do raio ${verbo(v, true)}${v.n ? ` ${variacaoTxt(v, false)}` : ""} de ${v.de} a ${v.ate}`;
+    if (temMesma) frase += co?.variacao ? `; os concorrentes, ${variacaoTxt(co.variacao)}` : "; os concorrentes, sem variação (sem matrículas na primeira edição)";
+    frase += ".";
+  }
+  const e = Number(t.entraram) || 0;
+  const f = t.fecharam ?? {};
+  const fe = Number(f.escolas) || 0;
+  const de = (m?.edicoes_serie ?? [])[0];
+  const partes = [];
+  if (e) partes.push(`${e} ${e === 1 ? "escola entrou" : "escolas entraram"} no período (sem matrículas em ${de})`);
+  if (fe) partes.push(`${fe} ${fe === 1 ? "escola parou ou fechou" : "escolas pararam ou fecharam"} (${n(f.matriculas)} alunos em ${de}, fora da soma)`);
+  return partes.length ? `${frase} ${partes.join("; ")}.` : `${frase} Nenhuma escola entrou nem fechou no período.`;
+}
+
 // ---------------------------------------------------------------------------
 // #634 (fase 2): a camada guia do mapa da cidade
 // ---------------------------------------------------------------------------

@@ -146,6 +146,47 @@ describe("MercadoPage (#429)", () => {
     expect(ordem[0]).toContain("COLEGIO A");
   });
 
+  it("#781: o total do mercado privado do raio, com entradas e saídas", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    const base = M();
+    base.edicoes_serie = [2023, 2024, 2025];
+    base.mesma_mantenedora = [{ cod_inep: "9", escola: "IRMA", distancia_m: 700, total: 300 }];
+    base.totais_serie = {
+      concorrentes: { serie: [{ ano: 2023, total: 6000 }, { ano: 2024, total: 6200 }, { ano: 2025, total: 6300 }],
+                      variacao: { de: 2023, ate: 2025, n: 300, pct: 5 } },
+      mercado: { serie: [{ ano: 2023, total: 6523 }, { ano: 2024, total: 6779 }, { ano: 2025, total: 6883 }],
+                 variacao: { de: 2023, ate: 2025, n: 360, pct: 5.5 } },
+      entraram: 2, fecharam: { escolas: 1, matriculas: 120 },
+    };
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    expect(screen.queryByTestId("texto-totais-serie")).not.toBeInTheDocument();
+    await fireEvent.click(screen.getByTestId("vista-evolucao"));
+    expect(screen.getByTestId("texto-totais-serie")).toHaveTextContent(
+      "O mercado privado do raio cresceu 5,5% (360 alunos) de 2023 a 2025; os concorrentes, +5% (+300 alunos). "
+      + "2 escolas entraram no período (sem matrículas em 2023); 1 escola parou ou fechou (120 alunos em 2023, fora da soma).");
+    expect(screen.getByTestId("total-concorrentes")).toHaveTextContent("6.0006.2006.300");
+    expect(screen.getByTestId("total-mercado")).toHaveTextContent("6.5236.7796.883▲ +360 aluno(s) (+5,5%)");
+  });
+
+  it("#781: sem a mesma mantenedora, uma linha só; base pequena sem %", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    const base = M();
+    base.edicoes_serie = [2023, 2024, 2025];
+    const linha = { serie: [{ ano: 2023, total: 20 }, { ano: 2024, total: 15 }, { ano: 2025, total: 12 }],
+                    variacao: { de: 2023, ate: 2025, n: -8, pct: null, base_pequena: true } };
+    base.totais_serie = { concorrentes: linha, mercado: linha, entraram: 0, fecharam: { escolas: 0, matriculas: 0 } };
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    await fireEvent.click(screen.getByTestId("vista-evolucao"));
+    expect(screen.getByTestId("texto-totais-serie")).toHaveTextContent(
+      "O mercado privado do raio encolheu 8 alunos de 2023 a 2025. Nenhuma escola entrou nem fechou no período.");
+    expect(screen.queryByTestId("total-mercado")).not.toBeInTheDocument();
+    expect(screen.getByTestId("total-concorrentes")).toHaveTextContent("▼ −8 aluno(s)");
+  });
+
   it("#773: sem a série, sem a vista", async () => {
     window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
     mocks.getSchoolMercado.mockResolvedValue(M());

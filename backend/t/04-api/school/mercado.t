@@ -18,7 +18,8 @@ plan skip_all => 'clean.malha_setor_censitario ausente'
 
 my $CO_MUN = '6006131';
 my %I = (centro => '60061301', perto => '60061302', conv => '60061303', longe => '60061304', semcoord => '60061305',
-         irma => '60061306');   # #636: outra unidade da mesma mantenedora da "Privada Perto"
+         irma => '60061306',   # #636: outra unidade da mesma mantenedora da "Privada Perto"
+         fechada => '60061307');   # #781: uma privada que fechou no período
 my $SETOR = 'TSTMERCADO01';
 
 sub limpar {
@@ -113,6 +114,37 @@ subtest '#773: a evolução das matrículas dos concorrentes' => sub {
   ($C{c}) = grep { $_->{escola} eq 'Conveniada' } @{ $r->{concorrentes} };
   is [ @{ $C{c}{variacao} }{qw(n pct)} ], [70, undef], 'de 10 para 80: +70 alunos, sem %';
   ok ${ $C{c}{variacao}{base_pequena} }, 'marcada como base pequena';
+};
+
+subtest '#781: o total do mercado privado do raio por edição' => sub {
+  plan skip_all => 'clean.censo_matriculas_serie ausente'
+    unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
+  my $ins = $dbh->prepare('INSERT INTO clean.censo_matriculas_serie (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (?, ?, ?)
+                           ON CONFLICT (nu_ano_censo, co_entidade) DO UPDATE SET qt_mat_bas = EXCLUDED.qt_mat_bas');
+  # vista da Perto, raio de 2 km: concorrente a Conveniada (40 → — → 80);
+  # mesma mantenedora a Irmã, que entrou depois (— → 45 → 50); e uma
+  # privada que fechou (situação 3), com 25 alunos na edição inicial
+  $ins->execute($ano_mat - 2, $I{conv}, 40);
+  $ins->execute($ano_mat - 1, $I{irma}, 45);
+  $ins->execute($ano_mat,     $I{irma}, 50);
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio,
+             tp_situacao_funcionamento, geometry) VALUES (?, ?, 'Privada Fechada', 4, ?, 3, ST_SetSRID(ST_MakePoint(-19.99, -30.0), 4674))},
+           {}, $ano, $I{fechada}, $CO_MUN);
+  $ins->execute($ano_mat - 2, $I{fechada}, 25);
+  my $r = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->status_is(200)->tx->res->json;
+  my $ts = $r->{totais_serie};
+  is [ map { $_->{total} } @{ $ts->{concorrentes}{serie} } ], [40, 0, 80], 'os concorrentes por edição';
+  is $ts->{concorrentes}{variacao}, { de => $ano_mat - 2, ate => $ano_mat, n => 40, pct => 100 }, 'os concorrentes: +40 (+100%)';
+  is [ map { $_->{total} } @{ $ts->{mercado}{serie} } ], [40, 45, 130], 'o mercado inteiro, com a mesma mantenedora';
+  is [ map { $_->{escolas} } @{ $ts->{mercado}{serie} } ], [1, 1, 2], 'as escolas com matrícula em cada edição';
+  is $ts->{mercado}{variacao}{pct}, 225, 'o mercado: +225%';
+  is $ts->{entraram}, 1, 'a Irmã entrou no período';
+  is $ts->{fecharam}, { escolas => 1, matriculas => 25 }, 'a fechada, à parte, com os alunos da edição inicial';
+  ok !(grep { $_->{escola} eq 'Privada Fechada' } @{ $r->{concorrentes} }), 'a fechada não é concorrente';
+  # base pequena no total: sem percentual
+  $ins->execute($ano_mat - 2, $I{conv}, 10);
+  $r = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->tx->res->json;
+  is [ @{ $r->{totais_serie}{concorrentes}{variacao} }{qw(n pct)} ], [70, undef], 'base pequena: só em alunos';
 };
 
 subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {

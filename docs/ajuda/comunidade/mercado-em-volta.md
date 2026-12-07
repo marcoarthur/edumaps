@@ -67,6 +67,14 @@ Não precisa de login.
     aparece como **sem a edição anterior**, nunca como +100%.
   - Com menos de 30 alunos na primeira edição, só a diferença em alunos: o
     percentual de uma base pequena engana (de 14 para 70 seria +400%).
+  - **O mercado inteiro:** no fim da lista, o **total dos concorrentes** por
+    edição e, se houver unidades da mesma mantenedora no raio, o **mercado
+    privado do raio** (com elas). Acima da lista, uma frase responde "o
+    mercado privado em volta cresce ou encolhe?", com a variação do total, e
+    diz quantas escolas **entraram** no período (sem matrículas na primeira
+    edição) e quantas **pararam ou fecharam**, com os alunos que tinham. As
+    que fecharam ficam fora da soma; as sem coordenada no Censo não entram
+    na conta.
 
   É a matrícula declarada ao Censo, não a captação de cada ano.
 
