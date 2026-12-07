@@ -34,10 +34,10 @@ sub arquivo ($nome, $cab, @linhas) {
   close $fh;
   return $f;
 }
-my @cab = ('NU_ANO_CENSO', 'NO_ENTIDADE', 'CO_ENTIDADE', @COL);
+my @cab = ('NU_ANO_CENSO', 'NO_ENTIDADE', 'CO_ENTIDADE', @COL, 'TP_DEPENDENCIA', 'CO_MUNICIPIO');
 my $ok = arquivo('ok.csv', \@cab,
-  [ $ANO, 'ESCOLA SÃO JOÃO', 60091001, 120, 40, 15, 25, 80, 80, 0, '', '', '', 0 ],
-  [ $ANO, 'ESCOLA B',        60091002, 30,  30, 30, 0,  0,  0,  0, 0,  0,  0,  0 ]);
+  [ $ANO, 'ESCOLA SÃO JOÃO', 60091001, 120, 40, 15, 25, 80, 80, 0, '', '', '', 0, 3, 3554102 ],
+  [ $ANO, 'ESCOLA B',        60091002, 30,  30, 30, 0,  0,  0,  0, 0,  0,  0,  0, 4, 3554102 ]);
 
 my $job = sub { EduMaps::Ingestion::Job::CensoMatriculasSerie->new(log => Mojo::Log->new(level => 'fatal'), app => $t->app) };
 
@@ -45,6 +45,7 @@ subtest 'carrega a edição, com o vazio como nulo' => sub {
   is $job->()->run({ ano => $ANO, csv => $ok, aceitar_parcial => 1 }), 2, 'duas escolas';
   my $r = $dbh->selectrow_hashref('SELECT * FROM clean.censo_matriculas_serie WHERE nu_ano_censo = ? AND co_entidade = 60091001', {}, $ANO);
   is [ @$r{qw(qt_mat_bas qt_mat_inf qt_mat_fund qt_mat_med)} ], [120, 40, 80, undef], 'as colunas; vazio é nulo, não zero';
+  is [ @$r{qw(tp_dependencia co_municipio)} ], [3, 3554102], '#789: a rede e o município da edição';
   is $job->()->run({ ano => $ANO, csv => $ok, aceitar_parcial => 1 }), 2, 'idempotente';
   is $dbh->selectrow_array('SELECT count(*) FROM clean.censo_matriculas_serie WHERE nu_ano_censo = ?', {}, $ANO), 2, 'sem duplicar';
   my ($n) = $dbh->selectrow_array(q{SELECT row_count_loaded FROM clean.import_metadata WHERE table_name = 'clean.censo_matriculas_serie'});

@@ -4,7 +4,11 @@
   // edições do Censo Escolar, por etapa, com a variação da primeira à última
   // edição. Na rede, as escolas que mais ganharam e mais perderam alunos.
   // Carrega à parte: um erro não derruba a página que o mostra.
+  // #789 (DT-02): na escola, a variação da rede dela no município, por etapa;
+  // na rede, as outras redes do município.
   import { onMount } from "svelte";
+  import MatriculasOutrasRedes from "./MatriculasOutrasRedes.svelte";   // #789
+  import { variacaoCurta, etapaDa } from "@/shared/utils/matriculasRedes.js";
 
   /** @type {{ carregar: () => Promise<object>, titulo: string, rede?: boolean }} */
   let { carregar, titulo, rede = false } = $props();
@@ -12,6 +16,7 @@
   let erro = $state(false);
 
   const fmt = (v) => (v == null ? "—" : Math.round(Number(v)).toLocaleString("pt-BR"));
+  const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
   const sinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "0");
   function textoVariacao(e) {
     const v = e.variacao;
@@ -39,7 +44,7 @@
     {#if tot?.variacao}
       <p class="text-sm text-gray-800" data-testid="matriculas-resumo">
         {tot.variacao.n < 0 ? "Perdeu" : tot.variacao.n > 0 ? "Ganhou" : "Manteve"}
-        {tot.variacao.n === 0 ? "as matrículas" : `${fmt(Math.abs(tot.variacao.n))} aluno(s)`} de {tot.variacao.de} a {tot.variacao.ate}{tot.variacao.pct == null ? "" : ` (${tot.variacao.pct > 0 ? "+" : ""}${Number(tot.variacao.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`}{rede ? `, somando as ${d.n_escolas} escolas da rede` : ""}.
+        {tot.variacao.n === 0 ? "as matrículas" : `${fmt(Math.abs(tot.variacao.n))} aluno(s)`} de {tot.variacao.de} a {tot.variacao.ate}{tot.variacao.pct == null ? "" : ` (${tot.variacao.pct > 0 ? "+" : ""}${Number(tot.variacao.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`}{rede ? `, somando as ${d.n_escolas} escolas da rede` : ""}.{#if d.rede}{@const rt = etapaDa(d.rede, "total")}{#if rt}<span data-testid="matriculas-resumo-rede"> {cap(d.rede.rotulo)} no mesmo período: {variacaoCurta(rt.variacao, rt.variacao_motivo)}.</span>{/if}{/if}
       </p>
     {/if}
     <div class="overflow-x-auto">
@@ -48,6 +53,7 @@
           <th class="py-1 pr-2">Etapa</th>
           {#each d.edicoes as a (a)}<th class="py-1 pr-2 text-right">{a}</th>{/each}
           <th class="py-1 text-right">Variação</th>
+          {#if d.rede}<th class="py-1 pl-2 text-right" data-testid="col-rede">{cap(d.rede.rotulo)}</th>{/if}
         </tr></thead>
         <tbody>
           {#each d.etapas as e (e.etapa)}
@@ -55,6 +61,10 @@
               <th scope="row" class="py-1 pr-2 text-left font-normal {e.etapa === 'total' ? 'font-semibold' : ''}">{e.rotulo}</th>
               {#each e.anos as a (a.ano)}<td class="py-1 pr-2 text-right tabular-nums">{fmt(a.total)}</td>{/each}
               <td class="py-1 text-right">{textoVariacao(e)}</td>
+              {#if d.rede}
+                {@const er = etapaDa(d.rede, e.etapa)}
+                <td class="py-1 pl-2 text-right text-gray-600" data-testid="rede-var-{e.etapa}">{er ? variacaoCurta(er.variacao, er.variacao_motivo) : "—"}</td>
+              {/if}
             </tr>
           {/each}
         </tbody>
@@ -77,10 +87,12 @@
         {/each}
       </div>
     {/if}
+    {#if rede && d.outras_redes}<MatriculasOutrasRedes dados={d.outras_redes} />{/if}
     <p class="text-xs text-gray-500">
       Fonte: {d.fonte}, edições {d.edicoes.join(", ")}. ▲ ganhou e ▼ perdeu alunos da primeira à última edição. Sem a edição anterior, a
       variação não é calculada (nunca +100%); com menos de {d.base_min ?? 30} alunos na primeira edição, só a diferença em alunos. É a
-      matrícula declarada ao Censo; o PDDE e o Fundeb seguem a matrícula.
+      matrícula declarada ao Censo; o PDDE e o Fundeb seguem a matrícula.{#if d.rede}
+      A coluna da rede soma todas as escolas dela no município, inclusive esta.{/if}
     </p>
   {/if}
 </section>
