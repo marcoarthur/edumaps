@@ -9,12 +9,13 @@
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
   import { ApiError } from "@/shared/api/client.js";
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
-  import { getCompararRedes } from "../api/compararRedesApi.js";
+  import { getCompararRedes, getPddeRetido } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
   import RepasseFederalRedes from "../components/RepasseFederalRedes.svelte";   // #723
   import MatriculasRedes from "../components/MatriculasRedes.svelte";   // #790
   import { variacaoCurta } from "@/shared/utils/matriculasRedes.js";
   import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
+  import PddeRetidoRedes from "../components/PddeRetidoRedes.svelte";   // #797
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
@@ -458,6 +459,10 @@
     {#if dados.minimos}
       <MinimosRedes minimos={dados.minimos} uf={dados.uf} onAno={(a) => { anoMinimos = a; carregar(); }} />
     {/if}
+    <!-- #797 (DU-01): carrega à parte, pela UF e pelo porte da comparação -->
+    {#key `${dados.uf}|${dados.porte ?? ""}`}
+      <PddeRetidoRedes carregar={() => getPddeRetido({ uf: dados.uf, porte: dados.porte || null })} />
+    {/key}
 
     {#if (dados.sem_folha ?? []).length}
       <details class="text-sm" data-testid="sem-folha">

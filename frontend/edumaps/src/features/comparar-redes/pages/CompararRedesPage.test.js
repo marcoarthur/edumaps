@@ -3,8 +3,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/svelte";
 
-const mocks = vi.hoisted(() => ({ getCompararRedes: vi.fn() }));
-vi.mock("../api/compararRedesApi.js", () => ({ getCompararRedes: mocks.getCompararRedes }));
+const mocks = vi.hoisted(() => ({ getCompararRedes: vi.fn(), getPddeRetido: vi.fn() }));
+vi.mock("../api/compararRedesApi.js", () => ({ getCompararRedes: mocks.getCompararRedes, getPddeRetido: mocks.getPddeRetido }));
 vi.mock("@/features/fontes/components/FonteDado.svelte", async () => ({
   default: (await import("@/features/network-compare/__tests__/CarbonChartStub.svelte")).default,
 }));
@@ -295,5 +295,15 @@ describe("CompararRedesPage (#648)", () => {
     expect(rep).toHaveTextContent("Lucas do Rio Verde");
     expect(rep).toHaveTextContent("R$ 702");
     expect(mocks.getCompararRedes.mock.calls[0][0]).not.toHaveProperty("anoRepasse");
+  });
+
+  it("#797: o PDDE retido carrega à parte, pela UF e pelo porte", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT");
+    mocks.getCompararRedes.mockResolvedValue(DADOS);
+    mocks.getPddeRetido.mockResolvedValue({ uf: "MT", exercicios: [2025], metodo: "pdde-retido-v1", aviso: "x",
+      resumo: { prefeituras: 1, escolas: 2, devido: 100, pago: 0, sem_pagar: 100 }, pais: null, redes: [] });
+    render(CompararRedesPage);
+    expect(await screen.findByTestId("retido-resumo")).toHaveTextContent("Em MT, 1 prefeitura tem 2 escolas municipais");
+    expect(mocks.getPddeRetido).toHaveBeenCalledWith({ uf: "MT", porte: null });
   });
 });

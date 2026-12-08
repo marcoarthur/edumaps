@@ -274,6 +274,31 @@ lista.
 
 O arquivo da CGU não diz o motivo. A causa mais comum é a suspensão do repasse
 pelo FNDE (pendência na prestação de contas ou no conselho do programa).
+### O PDDE retido pela pendência da prefeitura
+
+O bloco **PDDE retido pela pendência da prefeitura** responde "quais
+prefeituras deixaram escolas municipais sem o PDDE?". Ele lista as redes da
+UF com escolas que têm pendência da prefeitura (EEx/EM) na prestação de
+contas do PDDE Info, na ordem do valor sem pagar. Cada linha tem o link para
+a página do dinheiro do município, que mostra as escolas uma a uma.
+
+- A frase de cima soma a UF: por exemplo, "Em AM, 3 prefeituras têm 207
+  escolas municipais com pendência da prefeitura (EEx/EM) no PDDE Info:
+  R$ 1.233.411 devidos e nada pago, no exercício da pendência (2025)". A
+  linha de baixo dá o país inteiro, sem o filtro de porte.
+- O devido e o pago são os de cada escola no exercício da pendência dela
+  (método `pdde-retido-v1`), os mesmos números da página do município. A
+  escola com pendência da escola e da prefeitura conta aqui; a escola sem
+  registro no PDDE Info fica fora.
+- A pendência só da escola (UEx) é da associação da escola, não da
+  prefeitura. Ela aparece à parte, na frase de baixo e numa coluna quando
+  alguma rede da lista tem as duas.
+- O filtro de porte vale para a lista e a frase da UF.
+- O FNDE não publica o motivo de cada pagamento retido. O bloco mostra que a
+  pendência e a falta de pagamento coincidem, sem afirmar que uma causou a
+  outra.
+- O botão **Baixar CSV** traz as mesmas colunas, com o método e o aviso.
+
 ### Os mínimos legais das redes
 
 A seção **Os mínimos legais da educação** lista **todas** as redes municipais

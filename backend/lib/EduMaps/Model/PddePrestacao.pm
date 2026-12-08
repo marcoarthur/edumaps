@@ -98,6 +98,101 @@ sub retido_por_dono ($class, $dbh, $ineps, $p = undef) {
            metodo => $METODO_RETIDO, aviso => $AVISO_RETIDO, por_escola => $v };
 }
 
+# #797 (DU-01 da P5/P6/P2): as prefeituras da UF com escolas municipais com
+# pendência da prefeitura (EEx/EM) no PDDE Info, com o devido e o pago no
+# exercício da pendência de cada escola (a regra pdde-retido-v1: os mesmos
+# números da página do município), na ordem do valor sem pagar; o sem pagar
+# das escolas com pendência só da escola (UEx), de contexto (na rede e o
+# total da UF no resumo); e a linha do país.
+# As escolas: municipais em funcionamento no Censo mais recente da UF (as de
+# Redes->redes_municipais_uf). { uf, porte, exercicios, metodo, aviso,
+# resumo, pais, redes => [...] }.
+sub _soma_retido ($class, $p, $v, $ineps) {
+  my %r = (escolas => 0, devido => 0, pago => 0, escolas_sem_pagamento => 0, uex_escolas => 0, uex_devido => 0, uex_pago => 0);
+  for my $i (@$ineps) {
+    my $pp = $p->{$i} or next;
+    my $x  = $v->{$i} or next;
+    my $d  = _dono($pp);
+    if ($d eq 'eex') {
+      $r{escolas}++; $r{devido} += $x->{devido}; $r{pago} += $x->{pago};
+      $r{escolas_sem_pagamento}++ if $x->{devido} > 0 && $x->{pago} <= 0;
+    } elsif ($d eq 'uex') {
+      $r{uex_escolas}++; $r{uex_devido} += $x->{devido}; $r{uex_pago} += $x->{pago};
+    }
+  }
+  $r{sem_pagar}     = $r{devido} > $r{pago} ? $r{devido} - $r{pago} : 0;
+  $r{uex_sem_pagar} = $r{uex_devido} > $r{uex_pago} ? $r{uex_devido} - $r{uex_pago} : 0;
+  delete @r{qw(uex_devido uex_pago)};
+  return \%r;
+}
+
+sub retido_uf ($class, $dbh, $uf, %o) {
+  require EduMaps::Model::Redes;
+  my ($censo, $redes) = EduMaps::Model::Redes->redes_municipais_uf($dbh, $uf);
+  my %rede = map { ($_->{codigo_ibge} => $_) } @$redes;
+  my $esc = defined $censo ? $dbh->selectall_arrayref(
+    'SELECT co_entidade::bigint, co_municipio::text FROM clean.censo_escolas
+      WHERE nu_ano_censo = ? AND sg_uf = ? AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1', undef, $censo, $uf) : [];
+  my %por_mun;
+  push @{ $por_mun{ $_->[1] } }, $_->[0] for @$esc;
+  my $p = $class->_pendencias($dbh, [ map { $_->[0] } @$esc ]);
+  my %sel = map { ($_ => $p->{$_}) } grep { $p->{$_}{eex} || $p->{$_}{uex} } keys %$p;
+  my $v = $class->_valores($dbh, \%sel);
+  my %ex = map { ($sel{$_}{exercicio} => 1) } grep { $v->{$_} } keys %sel;
+  my (@linhas, %uex);
+  for my $c (sort keys %por_mun) {
+    my $r = $rede{$c} or next;
+    next if defined $o{porte} && ($r->{porte} // '') ne $o{porte};
+    my $s = $class->_soma_retido(\%sel, $v, $por_mun{$c});
+    # a pendência só da escola (UEx) cai quase sempre em outras redes: o total da UF vai no resumo
+    if ($s->{uex_escolas}) { $uex{escolas} += $s->{uex_escolas}; $uex{sem_pagar} += $s->{uex_sem_pagar}; $uex{prefeituras}++ }
+    next unless $s->{escolas};
+    push @linhas, { codigo_ibge => $c, municipio => $r->{municipio}, porte => $r->{porte}, escolas_rede => $r->{escolas}, %$s };
+  }
+  @linhas = sort { $b->{sem_pagar} <=> $a->{sem_pagar} || $b->{escolas} <=> $a->{escolas} || $a->{municipio} cmp $b->{municipio} } @linhas;
+  my %res = (prefeituras => scalar @linhas, map { my $k = $_; ($k => sum0(map { $_->{$k} } @linhas)) } qw(escolas devido pago sem_pagar escolas_sem_pagamento));
+  $res{uex} = { escolas => $uex{escolas} // 0, sem_pagar => $uex{sem_pagar} // 0, redes => $uex{prefeituras} // 0 };
+  return { uf => $uf, porte => $o{porte}, ano_censo => (defined $censo ? 0 + $censo : undef),
+           exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ], metodo => $METODO_RETIDO, aviso => $AVISO_RETIDO,
+           resumo => \%res, pais => $class->retido_pais($dbh), redes => \@linhas };
+}
+
+# A linha do país (sem o filtro de porte), com cache de 10 min no processo:
+# o pré-filtro em SQL (o registro mais recente de cada escola municipal com o
+# texto de pendência da EEx) evita ler as 107 mil escolas; a regra que decide
+# continua a de pendencia_partes.
+our %CACHE_PAIS;
+our $CACHE_PAIS_TTL = 600;
+sub retido_pais ($class, $dbh) {
+  my $c = $CACHE_PAIS{x};
+  return $c->[1] if $c && time - $c->[0] < $CACHE_PAIS_TTL;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} });
+    WITH e AS (
+      SELECT co_entidade::bigint AS inep, co_municipio::text AS mun FROM clean.censo_escolas
+       WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
+         AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1),
+    u AS (
+      SELECT DISTINCT ON (r.codigo_inep) r.codigo_inep, r.pc_texto, r.ano, e.mun
+        FROM clean.pdde_fnde_repasse r JOIN e ON e.inep = r.codigo_inep
+       WHERE r.pc_texto IS NOT NULL
+       ORDER BY r.codigo_inep, r.ano DESC, r.carregado_em DESC)
+    SELECT codigo_inep, pc_texto, ano, mun FROM u WHERE pc_texto ~* 'EEx[^|]*h[áa] pend'
+    SQL
+  my (%p, %mun);
+  for my $r (@$rows) {
+    my $pp = $class->pendencia_partes($r->{pc_texto});
+    next unless $pp->{eex};
+    $p{ $r->{codigo_inep} } = { %$pp, exercicio => 0 + $r->{ano} };
+    $mun{ $r->{codigo_inep} } = $r->{mun};
+  }
+  my $v = $class->_valores($dbh, \%p);
+  my $s = $class->_soma_retido(\%p, $v, [ keys %p ]);
+  my %pref = map { ($mun{$_} => 1) } grep { $v->{$_} } keys %p;
+  my $out = { prefeituras => scalar keys %pref, map { ($_ => $s->{$_}) } qw(escolas devido pago sem_pagar escolas_sem_pagamento) };
+  $CACHE_PAIS{x} = [ time, $out ];
+  return $out;
+}
+
 our $AVISO = 'O EduMaps não envia nada ao FNDE: o relatório é um apoio para a UEx preencher a prestação de contas no sistema oficial.';
 our $VENCE_EM_BREVE = 30;    # dias
 
