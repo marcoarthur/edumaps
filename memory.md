@@ -4,6 +4,25 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-08 (hq) — #798 (PR #804), as escolas públicas vizinhas na mesma etapa
+
+- O plano foi postado na issue com as decisões do developer:
+  - seletor de raio (500 m / 1 km / 2 km, padrão 1 km);
+  - bloco abaixo da tabela de etapas;
+  - só as públicas;
+  - a que fechou e a que abriu entram, marcadas.
+- PR #804 mergeado (529c4fb4). Mudanças:
+  - `MatriculasSerie->vizinhas` (`_etapa_vizinha`, motivos `fechou`, `abriu`
+    e `abriu_etapa`);
+  - rota pública `/api/school/:inep/matriculas/vizinhas?raio=`;
+  - no frontend, `MatriculasVizinhas.svelte` e `shared/utils/matriculasVizinhas.js`,
+    dentro do `MatriculasEvolucao` só no painel da escola (prop `vizinhas`).
+- EMEI Albertina (35211576), 1 km, pré-escola: a escola −34 (−25,6%); as
+  vizinhas +40 (3 escolas) e −33 (1). A 2 km: 16 vizinhas, +43 e −216.
+- Main: backend com 251 arquivos e 2.366 testes; vitest com 195 arquivos e
+  1.753 testes. Imagens conferidas.
+- Falta no ciclo DU: #797 (DU-01) e #801 (DU-05, depende do download do SINASC).
+
 ## Sessão 2026-12-08 (hp) — #799 (PR #803), as matrículas das redes por etapa
 
 - O plano foi postado na issue com as decisões do developer: o mínimo de mil
