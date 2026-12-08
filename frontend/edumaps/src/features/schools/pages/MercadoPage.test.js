@@ -11,6 +11,7 @@ vi.mock("../components/mercado/MercadoMap.svelte", async () => ({
 }));
 
 import MercadoPage from "./MercadoPage.svelte";
+import { MERCADO, PUBLICAS, concorrenteEtapas } from "../utils/mercadoEtapas.fixture.js";
 
 const M = (raio = 1000) => ({
   escola: { cod_inep: "35004681", escola: "SENAC PINDAMONHANGABA", rede: "privada", bairro: "SANTANA", latitude: -22.9, longitude: -45.4 },
@@ -242,6 +243,29 @@ describe("MercadoPage (#429)", () => {
     mocks.getSchoolMercado.mockImplementation((_i, r) => Promise.resolve(M(r)));
     render(MercadoPage);
     expect(await screen.findByTestId("link-explorar")).toHaveAttribute("href", "/mercado?lat=-22.90000&lon=-45.40000&raio=2000");
+  });
+  it("#800: o quadro por etapa e o seletor que troca a tabela e as frases", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35005466");
+    const base = M(2000);
+    base.edicoes_serie = [2023, 2024, 2025];
+    base.concorrentes = [concorrenteEtapas];
+    base.totais_serie = { concorrentes: MERCADO, mercado: MERCADO, entraram: 0,
+      fecharam: { escolas: 0, matriculas: 0, etapas: {} }, publicas: PUBLICAS };
+    mocks.getSchoolMercado.mockResolvedValue(base);
+    render(MercadoPage);
+    await screen.findByTestId("texto-concorrentes");
+    await fireEvent.click(screen.getByTestId("vista-evolucao"));
+    expect(screen.getByTestId("texto-etapas-serie")).toHaveTextContent("mas a pré-escola privada encolheu 13,8% (156 alunos)");
+    expect(screen.getByTestId("etapa-pre_escola")).toHaveTextContent("Pré-escola1.134978▼ −156 aluno(s) (-13,8%)495 520 ▲ +25 aluno(s) (+5,1%)779 (0 a 4 anos)");
+    expect(screen.getByTestId("etapa-serie-total")).toHaveAttribute("aria-pressed", "true");
+    await fireEvent.click(screen.getByTestId("etapa-serie-medio"));
+    expect(screen.getByTestId("texto-totais-serie")).toHaveTextContent(/^No ensino médio, o mercado privado do raio cresceu 8,3%/);
+    expect(screen.getByTestId("texto-publicas-serie")).toHaveTextContent(/^No ensino médio, no mesmo período, as públicas do raio perderam 151 alunos/);
+    expect(screen.getByTestId("total-concorrentes")).toHaveTextContent("4.3084.6334.666▲ +358 aluno(s) (+8,3%)");
+    expect(screen.getByTestId("variacao")).toHaveTextContent("▲ +20 aluno(s) (+20%)");
+    await fireEvent.click(screen.getByTestId("etapa-serie-creche"));
+    expect(screen.getByTestId("variacao")).toHaveTextContent("—");
+    expect(screen.getByTestId("nota-evolucao")).toHaveTextContent("a faixa de idade é do Censo 2022");
   });
 });
 

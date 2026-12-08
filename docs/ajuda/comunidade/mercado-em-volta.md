@@ -88,6 +88,22 @@ Não precisa de login.
     mudaram de escola. O número de crianças do raio vem do Censo 2022 e não
     tem série, então a tela não diz se o ganho veio das públicas ou de mais
     crianças.
+  - **Em que etapa o raio cresce:** responde "vale abrir esta etapa aqui?".
+    O quadro tem uma linha por etapa (creche, pré-escola, anos iniciais,
+    anos finais e ensino médio), com as matrículas das privadas e das
+    públicas na primeira e na última edição, a variação e as crianças da
+    faixa de idade no raio. A frase destaca a etapa que vai contra o total,
+    por exemplo: "O mercado privado do raio cresceu 5% (820 alunos) de 2023
+    a 2025, mas a pré-escola privada encolheu 13,8% (156 alunos)". Lendo só
+    o total, você abriria a etapa que encolhe.
+  - **O seletor de etapa** (Total, Creche, Pré-escola, Anos iniciais, Anos
+    finais, Ensino médio) troca a lista dos concorrentes, os totais, as
+    públicas e as frases para a etapa escolhida. A escola sem a etapa
+    aparece com "—". A que não tinha a etapa na primeira edição aparece como
+    "sem a etapa na 1ª edição", nunca como +100%.
+  - As idades do Censo 2022 só se aproximam das etapas: a creche vai de 0 a
+    3 anos e a pré-escola de 4 a 5, e as duas ficam ao lado da faixa de 0 a
+    4 anos. As crianças são de 2022 e não têm série.
 
   É a matrícula declarada ao Censo, não a captação de cada ano.
 
