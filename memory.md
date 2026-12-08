@@ -4,6 +4,29 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-08 (hr) — #797 (PR #805), as prefeituras com o PDDE retido
+
+- O plano foi postado na issue com as decisões do developer:
+  - a UF com a linha do país;
+  - a lista pela pendência da prefeitura (EEx/EM), com a UEx de contexto;
+  - o exercício da pendência de cada escola (`pdde-retido-v1`);
+  - uma rota própria, carregada pelo bloco.
+- PR #805 mergeado (3f973515). Mudanças:
+  - `PddePrestacao->retido_uf` (por rede, com `_soma_retido`) e
+    `retido_pais` (pré-filtro em SQL pelo texto da EEx, cache de 10 min,
+    `$CACHE_PAIS_TTL`; o teste confere que dá o mesmo que o `retido_por_dono`);
+  - rota pública `/api/redes/pdde-retido?uf=&porte=`;
+  - no frontend, `PddeRetidoRedes.svelte` e `comparar-redes/utils/pddeRetido.js`.
+- Mudança do plano: a pendência só da UEx cai quase sempre em outras redes
+  (AM: 47 escolas em 15 redes, R$ 1,37 mi). O total da UF virou uma frase à
+  parte, e a coluna da UEx só aparece quando alguma rede da lista tem valor.
+- AM: 3 prefeituras, 207 escolas, R$ 1.233.411 e nada pago (Juruá, Borba,
+  Japurá). País: 73 prefeituras, 646 escolas, R$ 5.108.232. SP: 13
+  prefeituras, R$ 420.507; MG: 16 prefeituras, R$ 750.379.
+- Main: backend com 252 arquivos e 2.370 testes; vitest com 197 arquivos e
+  1.759 testes. Imagens conferidas.
+- Falta no ciclo DU: #801 (DU-05, depende do download do SINASC, com permissão).
+
 ## Sessão 2026-12-08 (hq) — #798 (PR #804), as escolas públicas vizinhas na mesma etapa
 
 - O plano foi postado na issue com as decisões do developer:

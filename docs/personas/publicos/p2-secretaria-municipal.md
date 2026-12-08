@@ -206,7 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   piloto**): CX-01 (a tela não diz o que a variável racial mede) → #706, entregue (#710). Reforça o backlog #697 (quem vai melhor que o bairro).
 - A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas) → #780.
 - Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município, #789) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
-- Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → issues abertas em 2026-12-08 (DU-05 → #801, DU-01 → #797 e DU-02 → #798, entregue (#804)).
+- Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → issues abertas em 2026-12-08 (DU-05 → #801, DU-01 → #797, entregue (#805), e DU-02 → #798, entregue (#804)).
 
 ## Entradas
 
