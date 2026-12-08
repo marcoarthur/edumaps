@@ -184,7 +184,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, → entregue(s) (#774–#777, 2026-12-06).
 - Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02 → #778, #779.
 - As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
-- As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, DU-03 → #799 e DU-05 → #801).
+- As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, DU-03 → #799, entregue (#803), e DU-05 → #801).
 
 ## Entradas
 
