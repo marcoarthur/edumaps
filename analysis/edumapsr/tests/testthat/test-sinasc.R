@@ -36,3 +36,19 @@ test_that("arquivo sem nenhum registro válido devolve a tabela vazia", {
   expect_equal(nrow(r$contagens), 0)
   expect_equal(r$sem_data, 1L)
 })
+
+test_that("sem o .dbc, tenta o .DBC (DNSP2018.DBC no FTP)", {
+  pedidas <- character()
+  baixar <- function(u, d) {
+    pedidas <<- c(pedidas, u)
+    if (grepl("\\.dbc$", u)) stop("cannot open URL")
+    writeBin(as.raw(1:3), d)
+  }
+  r <- sinasc_contagens("ftp://x/DNSP2018.dbc", destdir = tempdir(), baixar = baixar,
+                        ler = function(a) data.frame(CODMUNRES = "355410", DTNASC = "01012018"))
+  expect_equal(pedidas, c("ftp://x/DNSP2018.dbc", "ftp://x/DNSP2018.DBC"))
+  expect_equal(r$arquivo, "DNSP2018.dbc")
+  expect_equal(sum(r$contagens$nascidos), 1)
+  expect_error(sinasc_contagens("ftp://x/DNSP2019.dbc", destdir = tempdir(),
+                                baixar = function(u, d) stop("cannot open URL"), ler = identity), "cannot open URL")
+})

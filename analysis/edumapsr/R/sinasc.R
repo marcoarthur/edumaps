@@ -26,7 +26,18 @@ sinasc_contagens <- function(url, destdir = tempdir(),
   }
   arquivo <- file.path(destdir, basename(url))
   on.exit(unlink(arquivo), add = TRUE)
-  baixar(url, arquivo)
+  # o download.file corta em 60 s por padrão: um .dbc de 15 MB no FTP do
+  # DATASUS passa disso ("cannot open URL")
+  antes <- options(timeout = max(1800, getOption("timeout")))
+  on.exit(options(antes), add = TRUE)
+  # o DATASUS publica alguns arquivos com a extensão em maiúsculas
+  # (DNSP2018.DBC): sem o .dbc, tenta o .DBC
+  ok <- tryCatch({ baixar(url, arquivo); TRUE }, error = function(e) e)
+  if (!isTRUE(ok)) {
+    alt <- sub("\\.dbc$", ".DBC", url)
+    if (identical(alt, url)) stop(ok)
+    tryCatch(baixar(alt, arquivo), error = function(e2) stop(ok))
+  }
   if (!file.exists(arquivo)) stop("download não gravou ", arquivo)
   bytes <- file.size(arquivo)
   md5 <- unname(tools::md5sum(arquivo))
