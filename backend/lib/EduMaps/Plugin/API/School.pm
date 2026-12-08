@@ -19,6 +19,8 @@ sub register ($self, $app, @args) {
   $api->get('/:cod_inep/isocrona' => $check)->to('school#isocrona')->name('school_isocrona');
   # #780 (DS-03): a evolução das matrículas da escola, pública
   $api->get('/:cod_inep/matriculas' => $check)->to('school#matriculas')->name('school_matriculas');
+  # #798 (DU-02): as escolas públicas vizinhas na mesma etapa, pública
+  $api->get('/:cod_inep/matriculas/vizinhas' => $check)->to('school#matriculas_vizinhas')->name('school_matriculas_vizinhas');
   # #429 (AN-10 da P3): o mercado em volta da escola, público
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
   # #634 (fase 2 da #429): o mercado em volta de um ponto do mapa e a camada guia

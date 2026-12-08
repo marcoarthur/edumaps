@@ -6,12 +6,14 @@
   // Carrega à parte: um erro não derruba a página que o mostra.
   // #789 (DT-02): na escola, a variação da rede dela no município, por etapa;
   // na rede, as outras redes do município.
+  // #798 (DU-02): na escola, as escolas públicas vizinhas na mesma etapa.
   import { onMount } from "svelte";
   import MatriculasOutrasRedes from "./MatriculasOutrasRedes.svelte";   // #789
+  import MatriculasVizinhas from "./MatriculasVizinhas.svelte";   // #798
   import { variacaoCurta, etapaDa } from "@/shared/utils/matriculasRedes.js";
 
-  /** @type {{ carregar: () => Promise<object>, titulo: string, rede?: boolean }} */
-  let { carregar, titulo, rede = false } = $props();
+  /** @type {{ carregar: () => Promise<object>, titulo: string, rede?: boolean, vizinhas?: (raio: number) => Promise<object> }} */
+  let { carregar, titulo, rede = false, vizinhas = null } = $props();
   let d = $state(null);
   let erro = $state(false);
 
@@ -88,6 +90,7 @@
       </div>
     {/if}
     {#if rede && d.outras_redes}<MatriculasOutrasRedes dados={d.outras_redes} />{/if}
+    {#if !rede && vizinhas}<MatriculasVizinhas carregar={vizinhas} />{/if}
     <p class="text-xs text-gray-500">
       Fonte: {d.fonte}, edições {d.edicoes.join(", ")}. ▲ ganhou e ▼ perdeu alunos da primeira à última edição. Sem a edição anterior, a
       variação não é calculada (nunca +100%); com menos de {d.base_min ?? 30} alunos na primeira edição, só a diferença em alunos. É a

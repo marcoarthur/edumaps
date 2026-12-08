@@ -7,7 +7,7 @@
   import { transformPanelData } from '../utils/transformPanelData.js';
   import { ApiError } from '@/shared/api/client.js';
   import MatriculasEvolucao from '@/shared/components/MatriculasEvolucao.svelte';   // #780
-  import { getSchoolMatriculas } from '../api/schoolApi.js';
+  import { getSchoolMatriculas, getSchoolMatriculasVizinhas } from '../api/schoolApi.js';
 
   // Estados reativos (Svelte 5 runes)
   let inep = $state(null);
@@ -141,7 +141,8 @@
       onSelectSimilarSchool={handleSelectSimilarSchool}
     />
     {#key inep}
-      <MatriculasEvolucao carregar={() => getSchoolMatriculas(inep)} titulo="As matrículas da escola" />
+      <MatriculasEvolucao carregar={() => getSchoolMatriculas(inep)} titulo="As matrículas da escola"
+        vizinhas={(raio) => getSchoolMatriculasVizinhas(inep, raio)} />
     {/key}
   {/if}
 </div>

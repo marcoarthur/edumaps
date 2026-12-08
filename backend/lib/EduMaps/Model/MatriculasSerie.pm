@@ -217,4 +217,98 @@ sub rede ($class, $dbh, $escolas, $n_destaque = 5) {
            (%mun ? (outras_redes => $class->municipio_redes($dbh, [ sort keys %mun ], [ keys %prop ], $eds)) : ()) };
 }
 
+# #798 (DU-02 da P1/P2): as escolas públicas a até $raio metros da escola, com
+# a variação de cada uma por etapa, para a pergunta "as vizinhas ganharam os
+# alunos que a escola perdeu?". A vizinha é a escola com geometria no Censo
+# Escolar em qualquer edição (a que fechou entra) e com matrícula na série na
+# primeira ou na última edição. A que fechou conta como perda de todos os
+# alunos da etapa; a que abriu, como ganho, sem +100%.
+our @RAIOS_VIZINHAS = (500, 1000, 2000);
+our %REDE_PUBLICA = (1 => 'federal', 2 => 'estadual', 3 => 'municipal');
+our $AVISO_VIZINHAS = 'O Censo Escolar conta as matrículas de cada escola; não segue o aluno. A escola que perde ao '
+  . 'lado de vizinhas que ganham é uma coincidência no período, não prova que os alunos mudaram de escola. A distância '
+  . 'é em linha reta e ignora rio, rodovia e o transporte escolar.';
+
+# Uma etapa da vizinha: { de, ate, n, variacao | variacao_motivo } ou undef
+# (sem a etapa nas duas edições).
+sub _etapa_vizinha ($class, $r0, $r1, $e, $eds) {
+  my ($ini, $fim) = (($r0 ? $r0->{$e} : undef) // 0, ($r1 ? $r1->{$e} : undef) // 0);
+  return undef unless $ini > 0 || $fim > 0;
+  my %x = (de => ($r0 ? $ini : undef), ate => ($r1 ? $fim : undef), n => $fim - $ini);
+  if    (!$r1)      { $x{variacao_motivo} = 'fechou' }
+  elsif (!$r0)      { $x{variacao_motivo} = 'abriu' }
+  elsif ($ini == 0) { $x{variacao_motivo} = 'abriu_etapa' }
+  else {
+    my ($v) = $class->variacao($ini, $fim, $eds->[0], $eds->[-1]);
+    $x{variacao} = $v;
+  }
+  return \%x;
+}
+
+sub vizinhas ($class, $dbh, $inep, $raio = 1000) {
+  my $eds = $class->edicoes($dbh);
+  my %out = (cod_inep => 0 + $inep, raio_m => 0 + $raio, raios => [@RAIOS_VIZINHAS], edicoes => $eds, base_min => $BASE_MIN,
+             fonte => $FONTE, aviso => $AVISO_VIZINHAS, etapas => [], escolas => []);
+  return { %out, disponivel => \0, motivo => 'sem_serie' } unless @$eds;
+  my ($lon, $lat) = $dbh->selectrow_array(
+    'SELECT ST_X(geometry), ST_Y(geometry) FROM clean.censo_escolas WHERE co_entidade = ? AND geometry IS NOT NULL
+      ORDER BY nu_ano_censo DESC LIMIT 1', undef, 0 + $inep);
+  return { %out, disponivel => \0, motivo => 'sem_localizacao' } unless defined $lon;
+  my %col = map { ($_->[0] => $_->[1]) } @ETAPAS;
+  my $cols = join ', ', map { "s.$col{$_->[0]} AS $_->[0]" } @ETAPAS;
+  # a caixa em graus usa o índice GiST (como no mercado); a distância, a geografia
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $lon, $lat, $raio, 0 + $inep, $eds->[0], $eds->[-1]);
+    WITH c AS (SELECT ST_SetSRID(ST_MakePoint(\$1, \$2), 4674) AS g),
+    v AS (
+      SELECT DISTINCT ON (e.co_entidade) e.co_entidade, e.no_entidade, e.tp_dependencia,
+             round(ST_Distance(e.geometry::geography, c.g::geography))::int AS distancia_m
+        FROM clean.censo_escolas e CROSS JOIN c
+       WHERE e.geometry IS NOT NULL AND e.co_entidade <> \$4
+         AND e.geometry && ST_Expand(c.g, \$3 / 50000.0)
+         AND ST_DWithin(e.geometry::geography, c.g::geography, \$3)
+       ORDER BY e.co_entidade, e.nu_ano_censo DESC)
+    SELECT v.co_entidade, v.no_entidade, v.tp_dependencia, v.distancia_m, s.nu_ano_censo AS ano, $cols
+      FROM v JOIN clean.censo_matriculas_serie s ON s.co_entidade = v.co_entidade AND s.nu_ano_censo IN (\$5, \$6)
+     WHERE v.tp_dependencia IN (1, 2, 3)
+     ORDER BY v.distancia_m, v.co_entidade
+    SQL
+  my (%esc, @ordem);
+  for my $r (@$rows) {
+    my $x = $esc{ $r->{co_entidade} } //= do {
+      push @ordem, $r->{co_entidade};
+      +{ cod_inep => 0 + $r->{co_entidade}, nome => $r->{no_entidade}, rede => $REDE_PUBLICA{ $r->{tp_dependencia} },
+         distancia_m => 0 + $r->{distancia_m}, anos => {} };
+    };
+    $x->{anos}{ $r->{ano} } = $r;
+  }
+  # a própria escola, para a frase
+  my $p = $dbh->selectall_hashref(
+    "SELECT s.nu_ano_censo AS ano, $cols FROM clean.censo_matriculas_serie s WHERE s.co_entidade = ? AND s.nu_ano_censo IN (?, ?)",
+    'ano', undef, 0 + $inep, $eds->[0], $eds->[-1]);
+  my %res = map { ($_->[0] => { etapa => $_->[0], rotulo => $_->[2], escolas => 0, ganharam => 0, perderam => 0,
+                                 n_ganharam => 0, n_perderam => 0 }) } @ETAPAS;
+  for my $i (@ordem) {
+    my $x = $esc{$i};
+    my ($r0, $r1) = map { $x->{anos}{$_} } $eds->[0], $eds->[-1];
+    delete $x->{anos};
+    $x->{situacao} = !$r1 ? 'fechou' : !$r0 ? 'abriu' : undef;
+    my %et;
+    for my $e (map { $_->[0] } @ETAPAS) {
+      my $v = $class->_etapa_vizinha($r0, $r1, $e, $eds) or next;
+      $et{$e} = $v;
+      my $s = $res{$e};
+      $s->{escolas}++;
+      if    ($v->{n} > 0) { $s->{ganharam} += $v->{n};  $s->{n_ganharam}++ }
+      elsif ($v->{n} < 0) { $s->{perderam} -= $v->{n};  $s->{n_perderam}++ }
+    }
+    $x->{etapas} = \%et;
+  }
+  my ($p0, $p1) = map { $p->{$_} } $eds->[0], $eds->[-1];
+  for my $e (map { $_->[0] } @ETAPAS) {
+    $res{$e}{escola} = $class->_etapa_vizinha($p0, $p1, $e, $eds);
+  }
+  return { %out, disponivel => \1, escolas => [ map { $esc{$_} } @ordem ],
+           etapas => [ map { $res{ $_->[0] } } grep { $res{ $_->[0] }{escolas} || $res{ $_->[0] }{escola} } @ETAPAS ] };
+}
+
 1;
