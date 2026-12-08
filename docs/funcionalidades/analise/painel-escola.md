@@ -28,6 +28,11 @@ uma escola.
   três últimas edições do Censo Escolar por etapa, com a variação, sem +100%
   para a escola nova e sem percentual de base pequena. Ao lado de cada etapa,
   a variação da rede da escola no município no mesmo período (#789).
+- Sistema pode mostrar as **escolas públicas vizinhas na mesma etapa**
+  (#798): num raio de 500 m, 1 km ou 2 km, quanto as vizinhas ganharam e
+  perderam na etapa em que a escola perdeu, uma a uma, com a que fechou e a
+  que abriu no período. O aviso diz que o Censo não segue o aluno, então a
+  coincidência não prova a migração.
 - Sistema pode reunir, em um só lugar, o retrato da escola por etapa, turno e
   perfil dos alunos.
 - Sistema pode descrever infraestrutura, equipamentos e acessibilidade em

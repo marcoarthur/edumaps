@@ -85,6 +85,23 @@ período. Ela responde "a escola perde mais que a rede?". A rede soma todas
 as escolas dela no município, inclusive esta, cada uma pela rede em que
 estava em cada edição.
 
+Abaixo da tabela, **As escolas públicas vizinhas** responde "as escolas do
+lado ganharam os alunos que a escola perdeu?". Escolha o raio (500 m, 1 km ou
+2 km) e a etapa; o painel abre na etapa em que a escola mais perdeu. A frase
+diz quanto a escola perdeu ou ganhou e quanto somam as vizinhas que ganharam
+e as que perderam. Por exemplo: "Na pré-escola, de 2023 a 2025, a escola
+perdeu 34 aluno(s) (-25,6%). Nas 4 escolas públicas vizinhas a até 1 km com
+a etapa, as que ganharam somam +40 (3 escolas) e as que perderam somam −33
+(1 escola)." A lista traz cada vizinha, com a rede, a distância e a variação.
+- Só as escolas municipais, estaduais e federais. As privadas estão no
+  [mercado em volta da escola](mercado-em-volta.md).
+- A vizinha que fechou no período conta como perda de todos os alunos da
+  etapa ("fechou"). A que abriu conta como ganho ("abriu"), nunca +100%.
+- A distância é em linha reta e ignora rio, rodovia e o transporte escolar.
+- O Censo conta as matrículas de cada escola e não segue o aluno. A escola
+  que perde ao lado de vizinhas que ganham é uma coincidência no período, e
+  não prova que os alunos mudaram de escola.
+
 ## Limitações conhecidas
 
 - Os dados do Censo são de um ano só (o mais recente carregado); o painel

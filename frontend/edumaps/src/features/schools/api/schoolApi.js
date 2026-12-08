@@ -176,3 +176,8 @@ export function baixarCityDinheiroCsv(codigoIbge, anoExecucao = null) {
 export function getSchoolMatriculas(codInep) {
   return apiClient.get(`${BASE}/${codInep}/matriculas`);
 }
+
+/** #798 (DU-02): as escolas públicas vizinhas da escola, por etapa (raio 500, 1000 ou 2000 m). */
+export function getSchoolMatriculasVizinhas(codInep, raio = 1000) {
+  return apiClient.get(`${BASE}/${codInep}/matriculas/vizinhas`, { raio });
+}

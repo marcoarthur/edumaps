@@ -123,6 +123,15 @@ sub matriculas($self) {
   $self->render(json => EduMaps::Model::MatriculasSerie->escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
 }
 
+# #798 (DU-02): as escolas públicas vizinhas na mesma etapa. raio = 500, 1000 (padrão) ou 2000 m.
+sub matriculas_vizinhas($self) {
+  require EduMaps::Model::MatriculasSerie;
+  my $raio = $self->param('raio') // 1000;
+  return $self->render(json => { error => 'Parâmetro raio deve ser 500, 1000 ou 2000' }, status => 400)
+    unless $raio =~ /^(500|1000|2000)$/;
+  $self->render(json => EduMaps::Model::MatriculasSerie->vizinhas($self->app->schema->storage->dbh, $self->param('cod_inep'), 0 + $raio));
+}
+
 sub mercado($self) {
   my $raio = $self->param('raio') // 1000;
   return $self->render(json => { error => 'Parâmetro raio deve ser 500, 1000 ou 2000' }, status => 400)

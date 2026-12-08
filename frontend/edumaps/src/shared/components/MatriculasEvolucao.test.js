@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/svelte";
 import MatriculasEvolucao from "./MatriculasEvolucao.svelte";
 import userEvent from "@testing-library/user-event";
 import { OUTRAS } from "../utils/matriculasRedes.fixture.js";
+import { VIZINHAS } from "../utils/matriculasVizinhas.fixture.js";
 
 const anos = (a, b, c) => [{ ano: 2023, total: a }, { ano: 2024, total: b }, { ano: 2025, total: c }];
 const ESCOLA = {
@@ -69,5 +70,16 @@ describe("MatriculasEvolucao (#780)", () => {
     const R = { ...ESCOLA, n_escolas: 1, ganharam: [], perderam: [], outras_redes: { disponivel: false, motivo: "serie_sem_rede", redes: [] } };
     render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue(R), titulo: "X", rede: true });
     expect(await screen.findByTestId("outras-redes-indisponivel")).toHaveTextContent("ainda não está carregada");
+  });
+
+  it("#798: a escola com as públicas vizinhas; a rede, sem", async () => {
+    const vizinhas = vi.fn().mockResolvedValue(VIZINHAS);
+    const { unmount } = render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue(ESCOLA), titulo: "X", vizinhas });
+    expect(await screen.findByTestId("vizinhas-resumo")).toHaveTextContent("Na pré-escola");
+    expect(vizinhas).toHaveBeenCalledWith(1000);
+    unmount();
+    render(MatriculasEvolucao, { carregar: vi.fn().mockResolvedValue({ ...ESCOLA, n_escolas: 2, ganharam: [], perderam: [] }), titulo: "X", rede: true, vizinhas });
+    await screen.findByTestId("matriculas-resumo");
+    expect(screen.queryByTestId("matriculas-vizinhas")).toBeNull();
   });
 });
