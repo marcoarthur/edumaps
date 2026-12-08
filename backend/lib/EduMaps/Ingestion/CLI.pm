@@ -213,7 +213,7 @@ Args por job:
   IBGE     anos (sintaxe do SIDRA: "last 10", "2019,2020", "2010-2021")
   IBGEPopulacaoIdade  csv (relê o bruto preservado, sem baixar de novo)
   CensoMatriculasSerie  ano=AAAA csv=<microdados_ed_basica_AAAA.csv do INEP> (#773)
-  SinascNascidos  anos=2017-2024 preliminar=2025 uf=SP,RJ (#801; o serviço analítico
+  SinascNascidos  anos=2017-2024 preliminar=2025 uf=SP,RJ retomar=1 (#801; o serviço analítico
                   baixa e conta cada .dbc, só a contagem fica)
 
 Os downloads ficam preservados em <raw_dir>/<fonte>/<AAAA-MM-DD>/

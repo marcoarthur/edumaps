@@ -49,6 +49,9 @@ subtest 'o job: 6 dígitos para 7, órfãos fora, idempotente por arquivo' => su
   $job->run({ anos => '2099', preliminar => '', uf => 'AC' });
   my ($c) = $dbh->selectrow_array(q{SELECT count(*) FROM clean.sinasc_nascidos WHERE arquivo = 'DNAC2099.dbc'});
   is $c, 3, 'a recarga troca as linhas do arquivo';
+  @urls = ();
+  $job->run({ anos => '2099', preliminar => '2098', uf => 'AC', retomar => 1 });
+  is \@urls, [], 'retomar: os dois já carregados ficam de fora';
   like dies { $job->run({ anos => '20x9', uf => 'AC' }) }, qr/ano inválido/, 'ano inválido';
   like dies { $job->run({ anos => '2099', uf => 'ZZ' }) }, qr/UF inválida/, 'UF inválida';
 };

@@ -20,6 +20,7 @@ use utf8;
 #
 #   perl ingestion_runner.pl --job=SinascNascidos                  # 2017-2024 + 2025 preliminar
 #   perl ingestion_runner.pl --job=SinascNascidos --arg anos=2023 --arg preliminar= --arg uf=AC
+#   perl ingestion_runner.pl --job=SinascNascidos --arg retomar=1          # pula os já carregados
 
 has job_name    => 'SinascNascidos';
 has description => 'SINASC (DATASUS): nascidos vivos por município de residência, ano e mês, só a contagem (#801)';
@@ -71,12 +72,19 @@ sub run ($self, $args = {}) {
 
   my $dbh = $self->app->schema->storage->dbh;
   my %mun = map { (substr($_, 0, 6) => 0 + $_) } @{ $dbh->selectcol_arrayref('SELECT codigo_ibge::text FROM clean.malha_municipio') };
+  # --arg retomar=1: pula os arquivos já carregados (com a mesma marca de
+  # preliminar), para retomar uma carga que caiu no meio (o FTP do DATASUS
+  # às vezes recusa a conexão).
+  my %feito = $args->{retomar}
+    ? map { ("$_->[0]|$_->[1]" => 1) } @{ $dbh->selectall_arrayref('SELECT DISTINCT arquivo, preliminar::int FROM clean.sinasc_nascidos') }
+    : ();
   my ($total, $nasc, %orfaos) = (0, 0);
   for my $f (@arquivos) {
     my ($uf, $ano, $pre) = @$f;
     my $url = $self->url($uf, $ano, $pre);
     $self->exigir_allowlist($url);
     my $nome = "DN$uf$ano.dbc";
+    if ($feito{"$nome|$pre"}) { $self->log_info("$nome já carregado (retomar): pulando"); next }
     if ($self->dry_run) { $self->log_info("[DRY-RUN] contaria $url"); next }
     $self->log_info("contando $url");
     my $r = $self->run_with_retry(sub { $self->contar($url) }, "SINASC $nome");
