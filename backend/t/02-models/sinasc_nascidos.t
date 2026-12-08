@@ -82,4 +82,14 @@ subtest 'a coorte escolar por edição' => sub {
   like $n->{aviso}, qr/não é o morador/, 'o aviso';
 };
 
+subtest 'o watchdog da carga vê o progresso do SINASC' => sub {
+  require EduMaps::Ingestion::Runner;
+  my $r = EduMaps::Ingestion::Runner->new(app => $t->app);
+  my ($antes) = $r->_progress_sig =~ /sinasc:(\d+)/;
+  ok defined $antes, 'a contagem entra na assinatura';
+  $dbh->do(q{INSERT INTO clean.sinasc_nascidos (arquivo, codigo_ibge, ano, mes, nascidos) VALUES ('DNYT2099.dbc', ?, 2099, 1, 1)}, undef, $M{A});
+  my ($depois) = $r->_progress_sig =~ /sinasc:(\d+)/;
+  is $depois, $antes + 1, 'uma linha nova muda a assinatura';
+};
+
 done_testing;

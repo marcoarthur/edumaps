@@ -125,6 +125,14 @@ sub _progress_sig ($self) {
       $schema->storage->dbh->selectrow_array('SELECT count(*) FROM clean.cnpj_municipio');
     };
     push @parts, "cnpj:$cnpj" if defined $cnpj;
+    # #801: o SINASC grava em clean.sinasc_nascidos arquivo a arquivo, cada
+    # um esperando minutos o serviço analítico; sem este contador, a carga
+    # inteira passava dos 600 s "sem progresso" e o watchdog cortava um arquivo.
+    my $sinasc = eval {
+      $schema->storage->dbh->selectrow_array(
+        q{SELECT CASE WHEN to_regclass('clean.sinasc_nascidos') IS NULL THEN NULL ELSE (SELECT count(*) FROM clean.sinasc_nascidos) END});
+    };
+    push @parts, "sinasc:$sinasc" if defined $sinasc;
   }
   return join('|', @parts);
 }
