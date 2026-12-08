@@ -6,7 +6,12 @@ const num = (v) => Math.round(Number(v)).toLocaleString("pt-BR");
 
 /** A variação curta: "+1,5%", "-3,3%", "+8 alunos" (base pequena) ou "sem a edição anterior". */
 export function variacaoCurta(v, motivo) {
-  if (!v) return motivo === "sem_edicao_atual" ? "sem a edição atual" : "sem a edição anterior";
+  if (!v) {
+    // #799: a rede sem a etapa nas duas edições, ou que abriu a etapa no período
+    if (motivo === "sem_etapa") return "—";
+    if (motivo === "abriu_etapa") return "abriu a etapa";
+    return motivo === "sem_edicao_atual" ? "sem a edição atual" : "sem a edição anterior";
+  }
   if (v.pct == null) return `${v.n > 0 ? "+" : v.n < 0 ? "-" : ""}${num(Math.abs(v.n))} aluno(s)`;
   return `${v.pct > 0 ? "+" : ""}${Number(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 }

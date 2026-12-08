@@ -54,8 +54,31 @@ subtest 'as redes da UF, com o resumo' => sub {
   is [ @{ $R{ $M{B} } }{qw(de ate)} ], [500, 550], 'B: só a municipal (a privada fica fora)';
   is [ @{ $R{ $M{C} }{variacao} }{qw(n pct)} ], [10, undef], 'C: base pequena, só a diferença';
   is [ $R{ $M{D} }{variacao}, $R{ $M{D} }{variacao_motivo} ], [undef, 'sem_edicao_anterior'], 'D: rede nova, sem variação';
-  is $m->{resumo}, { redes => 4, com_variacao => 3, perderam => 1, ganharam => 2,
+  is { %{ $m->{resumo} }{qw(redes com_variacao perderam ganharam total)} }, { redes => 4, com_variacao => 3, perderam => 1, ganharam => 2,
                      total => { de => $e1, ate => $e3, n => -240, pct => -14 } }, 'o resumo';
+};
+
+subtest '#799: as etapas de cada rede e o resumo da UF por etapa' => sub {
+  my $up = $dbh->prepare('UPDATE clean.censo_matriculas_serie SET qt_mat_inf_cre = ?, qt_mat_inf_pre = ?, qt_mat_med = ?
+                          WHERE nu_ano_censo = ? AND co_entidade = ?');
+  # A: creche 100 → 120, pré 200 → 150, sem médio; B: abriu a creche (0 → 50), pré pequena (20 → 25)
+  $up->execute(100, 200, 0, $e1, $I{a1}); $up->execute(120, 150, 0, $e3, $I{a1});
+  $up->execute(0, 20, 0, $e1, $I{b1});    $up->execute(50, 25, 0, $e3, $I{b1});
+  my $m = EduMaps::Model::Redes->comparar($dbh, uf => 'YM')->{matriculas};
+  is [ map { $_->{etapa} } @{ $m->{etapas} } ], [qw(creche pre_escola anos_iniciais anos_finais medio)], 'as etapas do bloco';
+  my %R = map { ($_->{codigo_ibge} => $_->{etapas}) } @{ $m->{redes} };
+  is $R{ $M{A} }{creche}, { de => 100, ate => 120, variacao => { de => $e1, ate => $e3, n => 20, pct => 20 } }, 'A: a creche +20%';
+  is $R{ $M{A} }{pre_escola}{variacao}{pct}, -25, 'A: a pré −25%';
+  is $R{ $M{A} }{medio}{variacao_motivo}, 'sem_etapa', 'A: sem o médio';
+  is $R{ $M{B} }{creche}{variacao_motivo}, 'abriu_etapa', 'B: abriu a creche, sem +100%';
+  is [ @{ $R{ $M{B} }{pre_escola}{variacao} }{qw(n pct)} ], [5, undef], 'B: a pré pequena, só a diferença';
+  is $R{ $M{C} }{creche}{variacao_motivo}, 'sem_etapa', 'C: sem a etapa carregada';
+  is $R{ $M{D} }{creche}{variacao_motivo}, 'sem_edicao_anterior', 'D: rede nova';
+  my $et = $m->{resumo}{etapas};
+  is $et->{creche}, { com_variacao => 1, perderam => 0, ganharam => 1, total => { de => $e1, ate => $e3, n => 70, pct => 70 } },
+     'o resumo da creche (a soma conta a que abriu)';
+  is [ @{ $et->{pre_escola} }{qw(com_variacao perderam ganharam)}, $et->{pre_escola}{total}{pct} ], [2, 1, 1, -20.5], 'o resumo da pré';
+  is $et->{medio}{total}, undef, 'nenhuma rede com médio: sem variação';
 };
 
 subtest 'o filtro de porte vale para o bloco' => sub {
