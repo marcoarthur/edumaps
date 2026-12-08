@@ -140,7 +140,7 @@ subtest '#781: o total do mercado privado do raio por edição' => sub {
   is [ map { $_->{escolas} } @{ $ts->{mercado}{serie} } ], [1, 1, 2], 'as escolas com matrícula em cada edição';
   is $ts->{mercado}{variacao}{pct}, 225, 'o mercado: +225%';
   is $ts->{entraram}, 1, 'a Irmã entrou no período';
-  is $ts->{fecharam}, { escolas => 1, matriculas => 25 }, 'a fechada, à parte, com os alunos da edição inicial';
+  is $ts->{fecharam}, { escolas => 1, matriculas => 25, etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 } }, 'a fechada, à parte, com os alunos da edição inicial';
   ok !(grep { $_->{escola} eq 'Privada Fechada' } @{ $r->{concorrentes} }), 'a fechada não é concorrente';
   # base pequena no total: sem percentual
   $ins->execute($ano_mat - 2, $I{conv}, 10);
@@ -166,7 +166,7 @@ subtest '#791: as públicas do raio por edição, por rede, com as fechadas à p
   is [ map { $_->{total} } @{ $p->{serie} } ], [500, 0, 420], 'as públicas por edição (a parada fora)';
   is $p->{variacao}{pct}, -16, 'as públicas −16%';
   is [ map { [ $_->{rede}, $_->{variacao}{pct} ] } @{ $p->{redes} } ], [ [municipal => -10], [estadual => -25] ], 'uma linha por rede';
-  is $p->{fecharam}, { escolas => 1, matriculas => 40 }, 'a parada, à parte, com os alunos da edição inicial';
+  is $p->{fecharam}, { escolas => 1, matriculas => 40, etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 } }, 'a parada, à parte, com os alunos da edição inicial';
   my $c = $t->get_ok("/api/school/$I{centro}/mercado?raio=2000")->tx->res->json->{totais_serie}{publicas};
   is [ map { $_->{rede} } @{ $c->{redes} } ], ['estadual'], 'a escola do centro fica fora das públicas';
   $ins->execute($ano_mat - 2, $I{estadual}, 20);
@@ -174,6 +174,44 @@ subtest '#791: as públicas do raio por edição, por rede, com as fechadas à p
   is [ @{ $c->{variacao} }{qw(n pct)} ], [130, undef], 'base pequena: só em alunos';
   $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [ @I{qw(centro estadual est_fechada)} ]);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [ @I{qw(estadual est_fechada)} ]);
+};
+
+subtest '#800: a série do raio por etapa' => sub {
+  plan skip_all => 'clean.censo_matriculas_serie ausente'
+    unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
+  $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [values %I]);
+  my $ins = $dbh->prepare('INSERT INTO clean.censo_matriculas_serie (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre,
+                           qt_mat_inf_pre, qt_mat_fund_ai, qt_mat_fund_af, qt_mat_med) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  my $pe = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio,
+             tp_situacao_funcionamento, geometry) VALUES (?, ?, ?, 2, ?, 1, ST_SetSRID(ST_MakePoint(-19.993, -30.001), 4674))});
+  $pe->execute($ano, $I{estadual}, 'Estadual Perto', $CO_MUN);
+  # vista da Perto, raio de 2 km. A Conveniada cresce no total (100 → 130)
+  # e no médio (0 → 50), perde creche (60 → 30) e tem a pré pequena (20 → 30)
+  $ins->execute($ano_mat - 2, $I{conv}, 100, 60, 20, 20, 0, 0);
+  $ins->execute($ano_mat,     $I{conv}, 130, 30, 30, 20, 0, 50);
+  # a estadual: anos iniciais 100 → 80; a fechada tinha 25 na creche
+  $ins->execute($ano_mat - 2, $I{estadual}, 100, 0, 0, 100, 0, 0);
+  $ins->execute($ano_mat,     $I{estadual}, 80, 0, 0, 80, 0, 0);
+  $ins->execute($ano_mat - 2, $I{fechada}, 25, 25, 0, 0, 0, 0);
+  my $r = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->status_is(200)->tx->res->json;
+  my $ts = $r->{totais_serie};
+  my $mk = $ts->{mercado};
+  is [ map { [ @$_{qw(total creche pre_escola medio)} ] } @{ $mk->{serie} }[0, -1] ], [ [100, 60, 20, 0], [130, 30, 30, 50] ],
+     'o mercado: o total e as etapas por edição';
+  is $mk->{variacao}{pct}, 30, 'o total: +30%';
+  is $mk->{variacao_etapas}{creche}, { de => $ano_mat - 2, ate => $ano_mat, n => -30, pct => -50 }, 'a creche: −50%';
+  is [ @{ $mk->{variacao_etapas}{pre_escola} }{qw(n pct base_pequena)} ], [10, undef, T()], 'a pré pequena: só em alunos';
+  is $mk->{variacao_etapas}{medio}, undef, 'o médio sem matrícula na edição inicial: sem variação';
+  is $mk->{variacao_etapas}{anos_finais}, undef, 'etapa sem matrícula: sem variação';
+  my ($c) = grep { $_->{cod_inep} eq $I{conv} } @{ $r->{concorrentes} };
+  is $c->{variacao_etapas}{creche}{pct}, -50, 'a escola: a variação por etapa';
+  is [ map { $_->{medio} } @{ $c->{matriculas_serie} } ], [0, undef, 50], 'a escola: a etapa em cada edição (sem a edição: nula)';
+  is $ts->{publicas}{variacao_etapas}{anos_iniciais}{pct}, -20, 'as públicas: os anos iniciais −20%';
+  my ($est) = grep { $_->{rede} eq 'estadual' } @{ $ts->{publicas}{redes} };
+  is $est->{variacao_etapas}{anos_iniciais}{pct}, -20, 'a rede estadual: a mesma etapa';
+  is $ts->{fecharam}{etapas}{creche}, 25, 'a fechada: a creche da edição inicial';
+  $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [values %I]);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $I{estadual});
 };
 
 subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {

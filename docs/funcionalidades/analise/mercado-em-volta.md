@@ -45,6 +45,13 @@ distância e o mapa.
   escolas novas e das que pararam ou fecharam no período. Ao lado, as
   **públicas do raio** por edição, no total e por rede, com as mesmas regras
   e o aviso de que o Censo não segue o aluno (#791).
+- Sistema pode **dizer em que etapa o raio cresce** (#800): um quadro com
+  as privadas e as públicas de cada etapa (creche, pré-escola, anos
+  iniciais, anos finais, ensino médio) na primeira e na última edição, a
+  variação e as crianças da faixa de idade do Censo 2022. Uma frase destaca
+  a etapa que vai contra o total: o mercado privado pode crescer no total e
+  encolher na pré-escola. Um seletor de etapa troca a lista dos
+  concorrentes, os totais e as frases para a etapa escolhida.
 - O raio fica no endereço: o link compartilhado abre o mesmo recorte.
 - Sistema pode **ler o mercado em volta de um ponto livre do mapa** ("vale
   abrir aqui?"): o município enquadra o mapa, os setores do Censo 2022

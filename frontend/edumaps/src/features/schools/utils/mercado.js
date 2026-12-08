@@ -129,6 +129,108 @@ export function textoTotaisSerie(m) {
 }
 
 // ---------------------------------------------------------------------------
+// #800 (DU-04 da P3): a série do raio por etapa. As etapas seguem a vista
+// "Matrículas por etapa"; a faixa de 0 a 4 anos do Censo 2022 fica ao lado da
+// creche e da pré-escola (as idades não batem exatamente).
+export const ETAPAS_SERIE = [
+  { etapa: "creche", rotulo: "Creche", artigo: "a creche", plural: false, faixa: "idade_0_4" },
+  { etapa: "pre_escola", rotulo: "Pré-escola", artigo: "a pré-escola", plural: false, faixa: "idade_0_4" },
+  { etapa: "anos_iniciais", rotulo: "Anos iniciais", artigo: "os anos iniciais", plural: true, faixa: "idade_5_9" },
+  { etapa: "anos_finais", rotulo: "Anos finais", artigo: "os anos finais", plural: true, faixa: "idade_10_14" },
+  { etapa: "medio", rotulo: "Ensino médio", artigo: "o ensino médio", plural: false, faixa: "idade_15_19" },
+];
+const FAIXA_ROTULO = Object.fromEntries(FAIXAS.map((f) => [f.faixa, f.rotulo]));
+export const PREFIXO_ETAPA = { creche: "Na creche", pre_escola: "Na pré-escola", anos_iniciais: "Nos anos iniciais", anos_finais: "Nos anos finais", medio: "No ensino médio" };
+
+// A variação de uma etapa sem a regra da #773 (nula): por que não há.
+function motivoEtapa(serie, etapa) {
+  const ini = serie?.[0]?.[etapa], fim = serie?.[serie.length - 1]?.[etapa];
+  if (ini == null) return "sem_edicao_anterior";
+  if (fim == null) return "sem_edicao_atual";
+  return Number(ini) > 0 ? null : Number(fim) > 0 ? "abriu_etapa" : "sem_etapa";
+}
+
+/** Uma linha (de escola ou de total) lida numa etapa: o total vira o da etapa. */
+export function linhaNaEtapa(linha, etapa) {
+  if (!linha || !etapa || etapa === "total") return linha;
+  const serieEscola = linha.matriculas_serie;
+  const mapa = (l) => (l ?? []).map((e) => ({ ...e, total: e[etapa] ?? null }));
+  const variacao = linha.variacao_etapas?.[etapa] ?? null;
+  const fora = serieEscola ?? linha.serie;
+  return {
+    ...linha,
+    ...(serieEscola ? { matriculas_serie: mapa(serieEscola) } : {}),
+    ...(linha.serie ? { serie: mapa(linha.serie) } : {}),
+    ...(linha.redes ? { redes: linha.redes.map((r) => linhaNaEtapa(r, etapa)) } : {}),
+    ...(linha.fecharam ? { fecharam: { ...linha.fecharam, matriculas: linha.fecharam.etapas?.[etapa] ?? 0 } } : {}),
+    variacao,
+    variacao_motivo: variacao ? undefined : motivoEtapa(fora, etapa),
+  };
+}
+
+/** A leitura inteira (concorrentes e totais) numa etapa. */
+export function vistaEtapa(m, etapa) {
+  if (!m || !etapa || etapa === "total" || !m.totais_serie) return m;
+  const t = m.totais_serie;
+  return {
+    ...m,
+    concorrentes: (m.concorrentes ?? []).map((c) => linhaNaEtapa(c, etapa)),
+    totais_serie: {
+      ...t,
+      concorrentes: linhaNaEtapa(t.concorrentes, etapa),
+      mercado: linhaNaEtapa(t.mercado, etapa),
+      fecharam: t.fecharam ? { ...t.fecharam, matriculas: t.fecharam.etapas?.[etapa] ?? 0 } : t.fecharam,
+      ...(t.publicas ? { publicas: linhaNaEtapa(t.publicas, etapa) } : {}),
+    },
+  };
+}
+
+/** As linhas do quadro "em que etapa o raio cresce": privadas, públicas e as crianças da faixa. */
+export function quadroEtapas(m) {
+  const t = m?.totais_serie;
+  if (!t) return [];
+  const ponta = (linha, etapa) => {
+    const s = linha?.serie ?? [];
+    if (!s.length) return null;
+    return { de: s[0][etapa] ?? null, ate: s[s.length - 1][etapa] ?? null, variacao: linha.variacao_etapas?.[etapa] ?? null };
+  };
+  return ETAPAS_SERIE.map((e) => ({
+    ...e,
+    privadas: ponta(t.mercado, e.etapa),
+    publicas: t.publicas?.redes?.length ? ponta(t.publicas, e.etapa) : null,
+    faixa_rotulo: FAIXA_ROTULO[e.faixa],
+    criancas: m.demanda?.[e.faixa] ?? null,
+  }));
+}
+
+/**
+ * A frase do quadro: destaca a etapa que vai contra o total. "O mercado
+ * privado do raio cresceu 5,0% (+820 alunos) de 2023 a 2025, mas a
+ * pré-escola privada encolheu 13,8% (−156 alunos); cresceram a creche
+ * (+0,4%), os anos iniciais (+1,7%), os anos finais (+14,0%) e o ensino
+ * médio (+8,3%)."
+ */
+export function textoEtapasSerie(m) {
+  const mk = m?.totais_serie?.mercado;
+  if (!mk) return "";
+  const v = mk.variacao;
+  const com = ETAPAS_SERIE.map((e) => ({ ...e, v: mk.variacao_etapas?.[e.etapa] })).filter((e) => e.v);
+  if (!v || !com.length) return "Sem a edição inicial em todas as etapas: o quadro não tem variação por etapa.";
+  const lista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}` : xs[0]);
+  const curto = (e) => `${e.artigo} (${variacaoTxt(e.v).replace(/ \(.*\)$/, "")})`;
+  const base = `O mercado privado do raio ${verbo(v, true)}${v.n ? ` ${variacaoTxt(v, false)}` : ""} de ${v.de} a ${v.ate}`;
+  const sinal = Math.sign(v.n);
+  const contra = sinal ? com.filter((e) => Math.sign(e.v.n) === -sinal) : [];
+  if (!contra.length) return `${base}. Por etapa: ${lista(com.map(curto))}.`;
+  const favor = com.filter((e) => Math.sign(e.v.n) === sinal);
+  const partes = contra.map((e) => `${e.artigo} privad${e.artigo.startsWith("os") ? "os" : e.artigo.startsWith("a ") ? "a" : "o"} ${verbo(e.v, !e.plural)} ${variacaoTxt(e.v, false)}`);
+  const resto = favor.length ? `; ${sinal > 0 ? "cresceram" : "encolheram"} ${lista(favor.map(curto))}` : "";
+  // "cresceram a creche" com um só item: concordância no singular
+  const restoOk = favor.length === 1 && !favor[0].plural ? resto.replace(/cresceram|encolheram/, (w) => (w === "cresceram" ? "cresceu" : "encolheu")) : resto;
+  return `${base}, mas ${lista(partes)}${restoOk}.`;
+}
+
+// ---------------------------------------------------------------------------
 // #634 (fase 2): a camada guia do mapa da cidade
 // ---------------------------------------------------------------------------
 export const CAMADAS = [

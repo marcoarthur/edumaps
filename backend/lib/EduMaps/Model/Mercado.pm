@@ -45,6 +45,11 @@ our $SERIE_BASE_MIN = 30; # #773: abaixo disso, a variação só em alunos, sem 
 our @INDICES = qw(infraestrutura capacitacao_docente capacidade_gestora capacidade_atendimento diversidade_discente sustentabilidade);
 my %REDE = (1 => 'federal', 2 => 'estadual', 3 => 'municipal', 4 => 'privada');
 my @ETAPAS = qw(creche pre_escola anos_iniciais anos_finais medio eja);
+# #800 (DU-04 da P3): as etapas da série do raio e a coluna de cada uma
+our @ETAPAS_SERIE = qw(creche pre_escola anos_iniciais anos_finais medio);
+my %COL_SERIE = (creche => 'qt_mat_inf_cre', pre_escola => 'qt_mat_inf_pre', anos_iniciais => 'qt_mat_fund_ai',
+                 anos_finais => 'qt_mat_fund_af', medio => 'qt_mat_med');
+my $SEL_ETAPAS = join ', ', map { "coalesce($COL_SERIE{$_},0) AS $_" } @ETAPAS_SERIE;
 my $MAT = q{coalesce(m.qt_mat_inf_cre,0) AS creche, coalesce(m.qt_mat_inf_pre,0) AS pre_escola,
             coalesce(m.qt_mat_fund_ai,0) AS anos_iniciais, coalesce(m.qt_mat_fund_af,0) AS anos_finais,
             coalesce(m.qt_mat_med,0) AS medio, coalesce(m.qt_mat_eja,0) AS eja, coalesce(m.qt_mat_bas,0) AS total};
@@ -169,19 +174,23 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
   my %serie;
   if (@eds && $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')")) {
     my $sr = $dbh->selectall_arrayref(
-      'SELECT co_entidade::text AS c, nu_ano_censo AS a, qt_mat_bas AS t FROM clean.censo_matriculas_serie
-        WHERE co_entidade = ANY(?::bigint[]) AND nu_ano_censo BETWEEN ? AND ?', { Slice => {} },
+      "SELECT co_entidade::text AS c, nu_ano_censo AS a, qt_mat_bas AS t, $SEL_ETAPAS FROM clean.censo_matriculas_serie
+        WHERE co_entidade = ANY(?::bigint[]) AND nu_ano_censo BETWEEN ? AND ?", { Slice => {} },
       [ map { $_->{cod_inep} } grep { $_->{cod_inep} ne ($o{excluir} // '') } @$esc ], $eds[0], $eds[-1]);   # #791: e as públicas
-    $serie{ $_->{c} }{ $_->{a} } = $_->{t} for @$sr;
+    # #800: o total e as etapas de cada edição
+    $serie{ $_->{c} }{ $_->{a} } = $_ for @$sr;
   }
   my $evolucao = sub ($c) {
     my $s = $serie{$c} // {};
-    my @l = map { +{ ano => 0 + $_, total => $s->{$_} } } @eds;
-    my ($ini, $fim) = ($s->{ $eds[0] }, $s->{ $eds[-1] });
+    my @l = map { my $r = $s->{$_}; +{ ano => 0 + $_, total => ($r ? $r->{t} : undef),
+                                       map { my $e = $_; ($e => ($r ? 0 + $r->{$e} : undef)) } @ETAPAS_SERIE } } @eds;
+    my ($ini, $fim) = map { $_ ? $_->{t} : undef } ($s->{ $eds[0] }, $s->{ $eds[-1] });
     # base pequena (menos de $SERIE_BASE_MIN alunos na primeira edição): só a
     # diferença em alunos; o percentual (14 → 70 = +400%) enganaria
     my $var = $self->_variacao($eds[0], $eds[-1], $ini, $fim);
-    return (matriculas_serie => \@l, variacao => $var,
+    # #800: a variação de cada etapa, com as mesmas regras
+    my %ve = map { my $e = $_; ($e => $self->_variacao($eds[0], $eds[-1], map { $_ ? $_->{$e} : undef } ($s->{ $eds[0] }, $s->{ $eds[-1] }))) } @ETAPAS_SERIE;
+    return (matriculas_serie => \@l, variacao => $var, variacao_etapas => \%ve,
             ($var ? () : (variacao_motivo => (!defined $ini || !$ini ? 'sem_edicao_anterior' : 'sem_edicao_atual'))));
   };
   my $limpa = sub ($x) { my %c = %$x; $c{conveniada} = $c{conveniada} ? \1 : \0; delete @c{qw(tp_dependencia cnpj_mantenedora)};
@@ -208,7 +217,7 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
     $totais->{publicas} = {
       %{ $self->_linha_serie(\@eds, map { @$_ } values %pub) },
       redes => [ map { +{ rede => $_, %{ $self->_linha_serie(\@eds, @{ $pub{$_} }) } } } grep { $pub{$_} } qw(municipal estadual federal outra) ],
-      fecharam => { escolas => scalar(@$fech), matriculas => List::Util::sum0(map { $_->{total} } @$fech) },
+      fecharam => $self->_fecharam($fech),
     };
   }
   my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $o{co_municipio} // '', $ano);
@@ -258,11 +267,21 @@ sub _variacao ($self, $de, $ate, $ini, $fim) {
 }
 
 # #781/#791: a soma por edição de um conjunto de escolas (com matriculas_serie)
+# #800: e a soma de cada etapa, com a variação dela (variacao_etapas)
 sub _linha_serie ($self, $eds, @esc) {
-  my @serie = map { my $a = $_; +{ ano => 0 + $a, total => List::Util::sum0(
-      map { $_->{total} // 0 } grep { $_->{ano} == $a } map { @{ $_->{matriculas_serie} // [] } } @esc),
+  my @serie = map { my $a = $_; my @ed = grep { $_->{ano} == $a } map { @{ $_->{matriculas_serie} // [] } } @esc;
+    +{ ano => 0 + $a, total => List::Util::sum0(map { $_->{total} // 0 } @ed),
+      (map { my $e = $_; ($e => List::Util::sum0(map { $_->{$e} // 0 } @ed)) } @ETAPAS_SERIE),
       escolas => scalar grep { my $x = $_; grep { $_->{ano} == $a && defined $_->{total} && $_->{total} > 0 } @{ $x->{matriculas_serie} // [] } } @esc } } @$eds;
-  return { serie => \@serie, variacao => $self->_variacao($eds->[0], $eds->[-1], $serie[0]{total}, $serie[-1]{total}) };
+  return { serie => \@serie, variacao => $self->_variacao($eds->[0], $eds->[-1], $serie[0]{total}, $serie[-1]{total}),
+           variacao_etapas => { map { my $e = $_; ($e => $self->_variacao($eds->[0], $eds->[-1], $serie[0]{$e}, $serie[-1]{$e})) } @ETAPAS_SERIE } };
+}
+
+# #781/#791: as que pararam ou fecharam, com as matrículas da edição inicial;
+# #800: e as dessa edição por etapa
+sub _fecharam ($self, $fech) {
+  return { escolas => scalar(@$fech), matriculas => List::Util::sum0(map { $_->{total} } @$fech),
+           etapas => { map { my $e = $_; ($e => List::Util::sum0(map { $_->{$e} // 0 } @$fech)) } @ETAPAS_SERIE } };
 }
 
 sub _totais_serie ($self, $eds, $conc, $mesma, $fechadas) {
@@ -274,7 +293,7 @@ sub _totais_serie ($self, $eds, $conc, $mesma, $fechadas) {
     mercado      => $linha->(@todas),
     # escolas de hoje sem matrículas na edição inicial (abriram ou não constavam)
     entraram     => scalar(grep { !$tem->($_, $eds->[0]) && $tem->($_, $eds->[-1]) } @todas),
-    fecharam     => { escolas => scalar(@$fechadas), matriculas => List::Util::sum0(map { $_->{total} } @$fechadas) },
+    fecharam     => $self->_fecharam($fechadas),
   };
 }
 
@@ -288,7 +307,7 @@ sub _fechadas_no_raio ($self, $lon, $lat, $raio, $ano, $ed0, $excluir, $publicas
   return [] unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
   return $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $lon, $lat, $raio, $ano, $ed0, $excluir // '');
     WITH c AS (SELECT ST_SetSRID(ST_MakePoint(\$1, \$2), 4674) AS g)
-    SELECT e.co_entidade::text AS cod_inep, s.qt_mat_bas AS total
+    SELECT e.co_entidade::text AS cod_inep, s.qt_mat_bas AS total, $SEL_ETAPAS
       FROM clean.censo_escolas e CROSS JOIN c
       JOIN clean.censo_matriculas_serie s ON s.co_entidade = e.co_entidade AND s.nu_ano_censo = \$5
      WHERE e.nu_ano_censo = \$4 AND $rede AND e.tp_situacao_funcionamento IN (2, 3)

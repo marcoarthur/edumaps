@@ -3,7 +3,8 @@
   // #429/#634: a leitura do mercado em volta (de uma escola ou de um ponto do
   // mapa): quem mora em volta, quem atende no raio e os concorrentes privados.
   import MercadoMap from "./MercadoMap.svelte";
-  import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, textoTotaisSerie, textoPublicasSerie, ROTULO_REDE_PUBLICA, raioTxt, REDE_ROTULO } from "../../utils/mercado.js";
+  import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, textoTotaisSerie, textoPublicasSerie, ROTULO_REDE_PUBLICA, raioTxt, REDE_ROTULO,
+    ETAPAS_SERIE, PREFIXO_ETAPA, vistaEtapa, quadroEtapas, textoEtapasSerie } from "../../utils/mercado.js";
 
   /** @type {{ m: object, comMapa?: boolean, ehPonto?: boolean }} */
   let { m, comMapa = true, ehPonto = false } = $props();
@@ -11,9 +12,15 @@
 
   const ETAPAS = [["creche", "Creche"], ["pre_escola", "Pré-escola"], ["anos_iniciais", "Anos iniciais"], ["anos_finais", "Anos finais"], ["medio", "Médio"]];
   const linhas = $derived(linhasDemandaOferta(m));
+  // #800 (DU-04 da P3): a etapa da vista Evolução; "total" é a educação básica
+  let etapaSerie = $state("total");
+  const mv = $derived(vistaEtapa(m, etapaSerie));
+  const quadro = $derived(quadroEtapas(m));
+  // a frase da vista numa etapa: "Na pré-escola, o mercado privado…"
+  const naEtapa = (frase) => (etapaSerie === "total" || !frase ? frase : `${PREFIXO_ETAPA[etapaSerie]}, ${frase[0].toLowerCase()}${frase.slice(1)}`);
   const concorrentes = $derived.by(() => {
     const { campo, sobe } = ordem;
-    return [...(m?.concorrentes ?? [])].sort((a, b) => {
+    return [...((vista === "evolucao" ? mv : m)?.concorrentes ?? [])].sort((a, b) => {
       const x = valorOrdem(a, campo) ?? "", y = valorOrdem(b, campo) ?? "";
       const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "pt-BR");
       return sobe ? c : -c;
@@ -39,7 +46,8 @@
   const sinal = (n) => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "0");
   function textoVariacao(c) {
     const v = c.variacao;
-    if (!v) return c.variacao_motivo === "sem_edicao_atual" ? "sem a edição atual" : "sem a edição anterior";
+    if (!v) return c.variacao_motivo === "sem_edicao_atual" ? "sem a edição atual"
+      : c.variacao_motivo === "sem_etapa" ? "—" : c.variacao_motivo === "abriu_etapa" ? "sem a etapa na 1ª edição" : "sem a edição anterior";
     const seta = v.n > 0 ? "▲" : v.n < 0 ? "▼" : "=";
     const pct = v.pct == null ? "" : ` (${v.pct > 0 ? "+" : ""}${Number(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)`;
     return `${seta} ${sinal(v.n)} aluno(s)${pct}`;
@@ -107,8 +115,46 @@
         {/if}
       </div>
       {#if vista === "evolucao" && m.totais_serie}
-        <p class="text-sm text-gray-800 mt-2" data-testid="texto-totais-serie">{textoTotaisSerie(m)}</p>
-        {#if m.totais_serie.publicas}<p class="text-sm text-gray-800 mt-1" data-testid="texto-publicas-serie">{textoPublicasSerie(m)}</p>{/if}
+        <!-- #800: em que etapa o raio cresce -->
+        <div class="mt-3" data-testid="mercado-etapas">
+          <h3 class="text-sm font-semibold text-gray-900">Em que etapa o raio cresce</h3>
+          <p class="text-sm text-gray-800 mt-1" data-testid="texto-etapas-serie">{textoEtapasSerie(m)}</p>
+          <div class="overflow-x-auto mt-2">
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-xs text-gray-500 border-b">
+                <th class="py-1 pr-2">Etapa</th>
+                <th class="py-1 pr-2 text-right">Privadas {edicoes[0]}</th><th class="py-1 pr-2 text-right">Privadas {edicoes[edicoes.length - 1]}</th><th class="py-1 pr-2 text-right">Variação</th>
+                {#if quadro.some((q) => q.publicas)}<th class="py-1 pr-2 text-right">Públicas {edicoes[0]}</th><th class="py-1 pr-2 text-right">Públicas {edicoes[edicoes.length - 1]}</th><th class="py-1 pr-2 text-right">Variação</th>{/if}
+                <th class="py-1 text-right">Crianças no raio (2022)</th>
+              </tr></thead>
+              <tbody>
+                {#each quadro as q (q.etapa)}
+                  <tr class="border-b border-gray-100" data-testid="etapa-{q.etapa}">
+                    <td class="py-1 pr-2">{q.rotulo}</td>
+                    <td class="py-1 pr-2 text-right">{q.privadas?.de == null ? "—" : fmt(q.privadas.de)}</td>
+                    <td class="py-1 pr-2 text-right">{q.privadas?.ate == null ? "—" : fmt(q.privadas.ate)}</td>
+                    <td class="py-1 pr-2 text-right">{q.privadas?.variacao ? textoVariacao(q.privadas) : "—"}</td>
+                    {#if quadro.some((x) => x.publicas)}
+                      <td class="py-1 pr-2 text-right">{q.publicas?.de == null ? "—" : fmt(q.publicas.de)}</td>
+                      <td class="py-1 pr-2 text-right">{q.publicas?.ate == null ? "—" : fmt(q.publicas.ate)}</td>
+                      <td class="py-1 pr-2 text-right">{q.publicas?.variacao ? textoVariacao(q.publicas) : "—"}</td>
+                    {/if}
+                    <td class="py-1 text-right text-gray-700">{q.criancas == null ? "—" : `${fmt(q.criancas)} (${q.faixa_rotulo})`}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3 text-sm" role="group" aria-label="Etapa da evolução" data-testid="etapa-serie">
+          <span class="text-gray-600">Etapa:</span>
+          {#each [{ etapa: "total", rotulo: "Total" }, ...ETAPAS_SERIE] as e (e.etapa)}
+            <button type="button" aria-pressed={etapaSerie === e.etapa} onclick={() => (etapaSerie = e.etapa)} data-testid="etapa-serie-{e.etapa}"
+              class="px-2 py-0.5 rounded-md border {etapaSerie === e.etapa ? 'bg-blue-700 text-white border-blue-700' : 'border-gray-300 text-gray-700'}">{e.rotulo}</button>
+          {/each}
+        </div>
+        <p class="text-sm text-gray-800 mt-2" data-testid="texto-totais-serie">{naEtapa(textoTotaisSerie(mv))}</p>
+        {#if m.totais_serie.publicas}<p class="text-sm text-gray-800 mt-1" data-testid="texto-publicas-serie">{naEtapa(textoPublicasSerie(mv))}</p>{/if}
       {/if}
       <div class="overflow-x-auto mt-2">
         <table class="w-full text-sm">
@@ -157,20 +203,20 @@
             <!-- #781: o total por edição, os concorrentes e o mercado privado inteiro -->
             <tfoot>
               {#each [["concorrentes", "Total dos concorrentes"], ...((m.mesma_mantenedora ?? []).length ? [["mercado", "Mercado privado do raio (com a mesma mantenedora)"]] : [])] as [k, r] (k)}
-                {@const linha = m.totais_serie[k]}
+                {@const linha = mv.totais_serie[k]}
                 <tr class="border-t border-gray-300 bg-gray-50 font-medium" data-testid="total-{k}">
                   <td class="py-1 pr-2">{r}</td><td class="py-1 pr-2 text-right">—</td>
                   {#each edicoes as a (a)}{@const e = linha?.serie?.find((x) => x.ano === a)}<td class="py-1 pr-2 text-right">{fmt(e?.total)}</td>{/each}
-                  <td class="py-1 text-right">{linha?.variacao ? textoVariacao(linha) : "sem a edição anterior"}</td>
+                  <td class="py-1 text-right">{textoVariacao(linha ?? {})}</td>
                 </tr>
               {/each}
-              {#if m.totais_serie.publicas?.redes?.length}
+              {#if mv.totais_serie.publicas?.redes?.length}
                 <!-- #791: as públicas do raio, o total e uma linha por rede -->
-                {#each [["total", "Públicas do raio", m.totais_serie.publicas], ...m.totais_serie.publicas.redes.map((r) => [r.rede, `  ${ROTULO_REDE_PUBLICA[r.rede] ?? r.rede}`, r])] as [k, r, linha] (k)}
+                {#each [["total", "Públicas do raio", mv.totais_serie.publicas], ...mv.totais_serie.publicas.redes.map((r) => [r.rede, `  ${ROTULO_REDE_PUBLICA[r.rede] ?? r.rede}`, r])] as [k, r, linha] (k)}
                   <tr class="border-t border-gray-200 {k === 'total' ? 'bg-blue-50 font-medium' : 'text-gray-700'}" data-testid="publicas-{k}">
                     <td class="py-1 pr-2 {k === 'total' ? '' : 'pl-4'}">{r.trim()}</td><td class="py-1 pr-2 text-right">—</td>
                     {#each edicoes as a (a)}{@const e = linha?.serie?.find((x) => x.ano === a)}<td class="py-1 pr-2 text-right">{fmt(e?.total)}</td>{/each}
-                    <td class="py-1 text-right">{linha?.variacao ? textoVariacao(linha) : "sem a edição anterior"}</td>
+                    <td class="py-1 text-right">{textoVariacao(linha ?? {})}</td>
                   </tr>
                 {/each}
               {/if}
@@ -184,7 +230,9 @@
           primeira à última edição. Escola sem a edição anterior (nova, ou fora do Censo naquele ano) aparece como "sem a edição anterior",
           nunca como +100%; com menos de 30 alunos na primeira edição, só a diferença em alunos, sem o percentual. É a matrícula declarada,
           não a captação de cada ano.{#if m.totais_serie?.publicas}{" "}As públicas do raio seguem as mesmas regras: só as em
-          funcionamento, sem esta escola; as que pararam ou fecharam ficam fora da soma.{/if}
+          funcionamento, sem esta escola; as que pararam ou fecharam ficam fora da soma.{/if}{#if m.totais_serie}{" "}O quadro por etapa
+          soma as privadas do raio (com a mesma mantenedora) e as públicas; a faixa de idade é do Censo 2022, não tem série e só se aproxima
+          da etapa (a creche vai de 0 a 3 anos e a pré-escola de 4 a 5; as duas ficam ao lado da faixa de 0 a 4).{/if}
         </p>
         {#if m.totais_serie?.publicas?.redes?.length}
           <p class="text-xs text-gray-600 mt-1" role="note" data-testid="nota-publicas">
