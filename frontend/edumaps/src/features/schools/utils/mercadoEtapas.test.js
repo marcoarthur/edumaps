@@ -6,7 +6,8 @@ import { MERCADO, PUBLICAS, concorrenteEtapas } from "./mercadoEtapas.fixture.js
 const m = () => ({ raio_m: 2000, edicoes_serie: [2023, 2024, 2025], demanda: { idade_0_4: 1500, idade_5_9: 1700, idade_10_14: 1800, idade_15_19: 1900 },
   concorrentes: [concorrenteEtapas], mesma_mantenedora: [],
   totais_serie: { concorrentes: MERCADO, mercado: MERCADO, entraram: 0,
-    fecharam: { escolas: 2, matriculas: 46, etapas: { creche: 29, pre_escola: 17, anos_iniciais: 0, anos_finais: 0, medio: 0 } }, publicas: PUBLICAS } });
+    fecharam: { escolas: 2, matriculas: 46, etapas: { creche: 29, pre_escola: 17, anos_iniciais: 0, anos_finais: 0, medio: 0 },
+      escolas_etapas: { creche: 2, pre_escola: 1, anos_iniciais: 0, anos_finais: 0, medio: 0 } }, publicas: PUBLICAS } });
 
 describe("a série do raio por etapa (#800)", () => {
   it("o quadro: privadas, públicas e as crianças da faixa por etapa", () => {
@@ -52,6 +53,7 @@ describe("a série do raio por etapa (#800)", () => {
     expect(v.totais_serie.publicas.redes[0].variacao.pct).toBe(5.1);
     expect(v.totais_serie.publicas.fecharam.matriculas).toBe(17);
     expect(textoTotaisSerie(v)).toContain("O mercado privado do raio encolheu 13,8% (156 alunos) de 2023 a 2025");
-    expect(textoTotaisSerie(v)).toContain("2 escolas pararam ou fecharam (17 alunos em 2023, fora da soma)");
+    expect(textoTotaisSerie(v)).toContain("1 escola parou ou fechou (17 alunos em 2023, fora da soma)");
+    expect(textoTotaisSerie(vistaEtapa(m(), "medio"))).toContain("Nenhuma escola entrou nem fechou");
   });
 });

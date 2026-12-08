@@ -281,7 +281,9 @@ sub _linha_serie ($self, $eds, @esc) {
 # #800: e as dessa edição por etapa
 sub _fecharam ($self, $fech) {
   return { escolas => scalar(@$fech), matriculas => List::Util::sum0(map { $_->{total} } @$fech),
-           etapas => { map { my $e = $_; ($e => List::Util::sum0(map { $_->{$e} // 0 } @$fech)) } @ETAPAS_SERIE } };
+           etapas => { map { my $e = $_; ($e => List::Util::sum0(map { $_->{$e} // 0 } @$fech)) } @ETAPAS_SERIE },
+           # as que tinham a etapa na edição inicial
+           escolas_etapas => { map { my $e = $_; ($e => scalar grep { ($_->{$e} // 0) > 0 } @$fech) } @ETAPAS_SERIE } };
 }
 
 sub _totais_serie ($self, $eds, $conc, $mesma, $fechadas) {

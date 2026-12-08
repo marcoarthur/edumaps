@@ -140,7 +140,7 @@ subtest '#781: o total do mercado privado do raio por edição' => sub {
   is [ map { $_->{escolas} } @{ $ts->{mercado}{serie} } ], [1, 1, 2], 'as escolas com matrícula em cada edição';
   is $ts->{mercado}{variacao}{pct}, 225, 'o mercado: +225%';
   is $ts->{entraram}, 1, 'a Irmã entrou no período';
-  is $ts->{fecharam}, { escolas => 1, matriculas => 25, etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 } }, 'a fechada, à parte, com os alunos da edição inicial';
+  is $ts->{fecharam}, { escolas => 1, matriculas => 25, etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 }, escolas_etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 } }, 'a fechada, à parte, com os alunos da edição inicial';
   ok !(grep { $_->{escola} eq 'Privada Fechada' } @{ $r->{concorrentes} }), 'a fechada não é concorrente';
   # base pequena no total: sem percentual
   $ins->execute($ano_mat - 2, $I{conv}, 10);
@@ -166,7 +166,7 @@ subtest '#791: as públicas do raio por edição, por rede, com as fechadas à p
   is [ map { $_->{total} } @{ $p->{serie} } ], [500, 0, 420], 'as públicas por edição (a parada fora)';
   is $p->{variacao}{pct}, -16, 'as públicas −16%';
   is [ map { [ $_->{rede}, $_->{variacao}{pct} ] } @{ $p->{redes} } ], [ [municipal => -10], [estadual => -25] ], 'uma linha por rede';
-  is $p->{fecharam}, { escolas => 1, matriculas => 40, etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 } }, 'a parada, à parte, com os alunos da edição inicial';
+  is $p->{fecharam}, { escolas => 1, matriculas => 40, etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 }, escolas_etapas => { creche => 0, pre_escola => 0, anos_iniciais => 0, anos_finais => 0, medio => 0 } }, 'a parada, à parte, com os alunos da edição inicial';
   my $c = $t->get_ok("/api/school/$I{centro}/mercado?raio=2000")->tx->res->json->{totais_serie}{publicas};
   is [ map { $_->{rede} } @{ $c->{redes} } ], ['estadual'], 'a escola do centro fica fora das públicas';
   $ins->execute($ano_mat - 2, $I{estadual}, 20);
@@ -210,6 +210,7 @@ subtest '#800: a série do raio por etapa' => sub {
   my ($est) = grep { $_->{rede} eq 'estadual' } @{ $ts->{publicas}{redes} };
   is $est->{variacao_etapas}{anos_iniciais}{pct}, -20, 'a rede estadual: a mesma etapa';
   is $ts->{fecharam}{etapas}{creche}, 25, 'a fechada: a creche da edição inicial';
+  is [ @{ $ts->{fecharam}{escolas_etapas} }{qw(creche medio)} ], [1, 0], 'a fechada conta só na etapa que tinha';
   $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [values %I]);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $I{estadual});
 };

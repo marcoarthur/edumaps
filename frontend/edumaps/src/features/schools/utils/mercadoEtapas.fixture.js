@@ -12,7 +12,8 @@ export const MERCADO = linha([ed(2023, 16427, [1049, 1134, 4587, 3501, 4308]), e
   ed(2025, 17247, [1053, 978, 4663, 3990, 4666])]);
 export const PUBLICAS = {
   ...linha([ed(2023, 4495, [740, 495, 818, 927, 1198]), ed(2024, 4722, [700, 530, 832, 911, 1495]), ed(2025, 4164, [731, 520, 817, 880, 1047])]),
-  fecharam: { escolas: 1, matriculas: 37, etapas: { creche: 20, pre_escola: 17, anos_iniciais: 0, anos_finais: 0, medio: 0 } },
+  fecharam: { escolas: 1, matriculas: 37, etapas: { creche: 20, pre_escola: 17, anos_iniciais: 0, anos_finais: 0, medio: 0 },
+    escolas_etapas: { creche: 1, pre_escola: 1, anos_iniciais: 0, anos_finais: 0, medio: 0 } },
 };
 PUBLICAS.redes = [{ rede: "estadual", ...linha(PUBLICAS.serie) }];
 

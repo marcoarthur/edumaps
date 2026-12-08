@@ -150,6 +150,9 @@ function motivoEtapa(serie, etapa) {
   return Number(ini) > 0 ? null : Number(fim) > 0 ? "abriu_etapa" : "sem_etapa";
 }
 
+// as que pararam ou fecharam, só as que tinham a etapa na edição inicial
+const fecharNaEtapa = (f, etapa) => ({ ...f, escolas: f.escolas_etapas?.[etapa] ?? 0, matriculas: f.etapas?.[etapa] ?? 0 });
+
 /** Uma linha (de escola ou de total) lida numa etapa: o total vira o da etapa. */
 export function linhaNaEtapa(linha, etapa) {
   if (!linha || !etapa || etapa === "total") return linha;
@@ -162,7 +165,7 @@ export function linhaNaEtapa(linha, etapa) {
     ...(serieEscola ? { matriculas_serie: mapa(serieEscola) } : {}),
     ...(linha.serie ? { serie: mapa(linha.serie) } : {}),
     ...(linha.redes ? { redes: linha.redes.map((r) => linhaNaEtapa(r, etapa)) } : {}),
-    ...(linha.fecharam ? { fecharam: { ...linha.fecharam, matriculas: linha.fecharam.etapas?.[etapa] ?? 0 } } : {}),
+    ...(linha.fecharam ? { fecharam: fecharNaEtapa(linha.fecharam, etapa) } : {}),
     variacao,
     variacao_motivo: variacao ? undefined : motivoEtapa(fora, etapa),
   };
@@ -179,7 +182,7 @@ export function vistaEtapa(m, etapa) {
       ...t,
       concorrentes: linhaNaEtapa(t.concorrentes, etapa),
       mercado: linhaNaEtapa(t.mercado, etapa),
-      fecharam: t.fecharam ? { ...t.fecharam, matriculas: t.fecharam.etapas?.[etapa] ?? 0 } : t.fecharam,
+      fecharam: t.fecharam ? fecharNaEtapa(t.fecharam, etapa) : t.fecharam,
       ...(t.publicas ? { publicas: linhaNaEtapa(t.publicas, etapa) } : {}),
     },
   };
