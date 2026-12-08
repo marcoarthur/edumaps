@@ -69,6 +69,11 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
    **cada** público (P1 a P6), o que mudou, o impacto para o usuário e a
    evolução do veredito. Público sem mudança também aparece, com o motivo.
    Cada persona ganha a linha do ciclo em "Progresso por ciclo".
+7. **Plano de negócios.** O resultado da rodada e o fechamento do ciclo
+   chegam ao plano (`~/Documents/EduMaps/Business-Plan`) pela skill
+   [`plano-de-negocios`](../../../.opencode/skills/plano-de-negocios.md),
+   conduzida pela persona
+   [Estrategista de negócios](../estrategista-de-negocios.md).
 
 ## Matriz de aplicabilidade
 

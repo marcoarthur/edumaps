@@ -427,6 +427,7 @@ Arquivos de skill em `.opencode/skills/`:
 | r-analytics | `r-analytics.md` | Scripts R, edumapsr, clustering, SIOPE |
 | frontend-svelte | `frontend-svelte.md` | UI Svelte 5/Leaflet: mapas, legendas, padrões reutilizáveis |
 | edumaps-requirements | `edumaps-requirements.md` | Engenharia de requisitos: entrevista, formalização (RF) e issue no GitHub — apenas no **modo planning** (não no modo build) |
+| plano-de-negocios | `plano-de-negocios.md` | Manter o plano de negócios (`~/Documents/EduMaps/Business-Plan`, git local) em dia: fim de ciclo, rodada de personas e decisão de negócio. Também em `.claude/skills/` (symlink) |
 
 ## Personas de curadoria
 
@@ -469,6 +470,7 @@ Uma persona atua sobre **todo o projeto** (não sobre o `eduBR`):
 | Persona | Arquivo | Foco |
 |---------|---------|------|
 | Tech Lead | `docs/personas/tech-lead.md` | Organiza o acervo (`docs/` + Zotero) e propõe direções/oportunidades técnicas |
+| Estrategista de negócios | `docs/personas/estrategista-de-negocios.md` | Dona do plano de negócios: leva ciclos, rodadas e decisões ao plano, pela skill `plano-de-negocios` |
 
 ### Personas de público (plano de negócios)
 
@@ -684,6 +686,11 @@ plano → execução → aprovação
    relevantes. **Junto dela**, o fechamento do ciclo por público em
    `docs/personas/publicos/ciclos/` (ver "Personas de público"): o mesmo
    ciclo contado do lado do usuário.
+   **E o plano de negócios** (`~/Documents/EduMaps/Business-Plan`,
+   repositório git separado e local): a skill `plano-de-negocios`, conduzida
+   pela persona Estrategista de negócios, atualiza públicos-alvo, plano e
+   sumário e cria a versão (commit + tag). Vale também ao fim de cada rodada
+   de personas e a cada decisão de negócio do developer.
 9. **Notificar (push)**: avisar o developer sobre o andamento via
    `tools/notify/notify.sh` (Telegram; em bloqueios também comenta no
    PR/issue via `gh` → GitHub mobile). Disparar **sempre**:

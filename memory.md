@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-08 (hn) — skill e persona do plano de negócios
+
+- O plano de negócios (`~/Documents/EduMaps/Business-Plan`) passou a ser um
+  repositório git **local, sem remoto**. As tags são `v1.0` (reconstruída do
+  backup), `v2.0` e `v2.1` (b097d25, a rodada DU).
+- Skill `plano-de-negocios` em `.opencode/skills/plano-de-negocios.md`, com
+  symlink em `.claude/skills/plano-de-negocios/SKILL.md`. Persona
+  `docs/personas/estrategista-de-negocios.md`.
+- Gatilhos: fim de ciclo, rodada de personas e decisão de negócio. Está no
+  AGENTS.md (skills, personas, passo 8) e no protocolo das personas de
+  público (passo 7).
+
 ## Sessão 2026-12-08 (hm) — rodada com todas as personas (DU)
 
 - Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-08-todas-as-personas.md`),
