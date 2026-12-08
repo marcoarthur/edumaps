@@ -200,9 +200,22 @@ alunos recebe menos por aluno.
 - A frase de cima conta quantas redes perderam e ganharam alunos e a variação
   da soma das redes. Por exemplo, em SP: "469 de 645 redes municipais perderam
   alunos de 2023 a 2025 e 175 ganharam; a soma das redes -2,4%".
+- **Em que etapa a UF perde alunos.** Logo abaixo, a soma das redes por
+  etapa, com a etapa que vai contra o total em destaque. Em SP: "A soma das
+  redes caiu 2,4% de 2023 a 2025, mas os anos iniciais cresceram 1,4% e o
+  ensino médio 1,2%; caíram a creche (−3,6%), a pré-escola (−7,9%) e os anos
+  finais (−1,7%)". Uma pauta sobre "as redes que perdem alunos" tem de dizer
+  que a perda está na educação infantil.
+- **Etapa:** Total, Creche, Pré-escola, Anos iniciais, Anos finais e Ensino
+  médio. A etapa escolhida troca as colunas, a variação, a ordenação, o
+  filtro "perdeu mais de X%" e a frase de cima ("430 de 645 redes municipais
+  perderam alunos na pré-escola…"). A rede sem a etapa nas duas edições
+  aparece com "—"; a que abriu a etapa no período, com "abriu a etapa", nunca
+  como +100%. O mínimo de 1.000 alunos continua olhando a rede inteira, não a
+  etapa.
 - **Mostrar:** todas, as que perderam, as que perderam mais de 5% ou de 10%,
   ou as que ganharam. Por padrão, só as redes com pelo menos 1.000 alunos na
-  primeira edição, porque numa rede pequena poucos alunos mudam muito o
+  primeira edição (a rede inteira, em qualquer etapa), porque numa rede pequena poucos alunos mudam muito o
   percentual. Desmarque para ver todas.
 - Ordene por qualquer coluna. **Baixar CSV** leva a lista como está na tela.
 - A tabela das redes com folha também ganha a coluna **Variação das

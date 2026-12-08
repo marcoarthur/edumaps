@@ -677,9 +677,20 @@ sub resumo_matriculas ($class, $redes, $ms) {
   for (grep { defined $_->{de} && defined $_->{ate} } @$redes) { $de += $_->{de}; $ate += $_->{ate} }
   my $eds = $ms->{edicoes} // [];
   my ($v) = @$eds ? EduMaps::Model::MatriculasSerie->variacao($de || undef, $ate, $eds->[0], $eds->[-1]) : ();
+  # #799 (DU-03): o mesmo por etapa (a soma da UF e quantas perderam/ganharam)
+  my %et;
+  for my $e (@EduMaps::Model::MatriculasSerie::ETAPAS_REDES) {
+    my @x = grep { $_ } map { $_->{etapas} ? $_->{etapas}{$e} : undef } @$redes;
+    my @cv = grep { $_->{variacao} } @x;
+    my ($d, $a) = (0, 0);
+    for (grep { defined $_->{de} && defined $_->{ate} } @x) { $d += $_->{de}; $a += $_->{ate} }
+    my ($ve) = @$eds ? EduMaps::Model::MatriculasSerie->variacao($d || undef, $a, $eds->[0], $eds->[-1]) : ();
+    $et{$e} = { com_variacao => scalar @cv, perderam => scalar(grep { $_->{variacao}{n} < 0 } @cv),
+                ganharam => scalar(grep { $_->{variacao}{n} > 0 } @cv), total => $ve };
+  }
   return { redes => scalar @$redes, com_variacao => scalar @com,
            perderam => scalar(grep { $_->{variacao}{n} < 0 } @com), ganharam => scalar(grep { $_->{variacao}{n} > 0 } @com),
-           total => $v };
+           total => $v, etapas => \%et };
 }
 
 sub comparar ($class, $dbh, %o) {
@@ -711,6 +722,7 @@ sub comparar ($class, $dbh, %o) {
     +{ codigo_ibge => $_->{codigo_ibge}, municipio => $_->{municipio}, porte => $_->{porte},
        de => $m->{de_total}, ate => $m->{ate_total}, variacao => $m->{variacao},
        ($m->{variacao} ? () : (variacao_motivo => $m->{variacao_motivo})),
+       etapas => $m->{etapas},   # #799
        repasse_por_aluno => $_->{repasse_por_aluno}, folha_por_aluno => $folha{ $_->{codigo_ibge} } } }
     grep { $no->($_) } @{ $rep->{redes} };
 

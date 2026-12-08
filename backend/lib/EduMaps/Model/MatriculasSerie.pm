@@ -91,24 +91,44 @@ sub _rede_carregada ($class, $dbh, $eds) {
 # município, na primeira e na última edição, pela rede e pelo município da
 # escola em cada edição. { disponivel, motivo?, edicoes, base_min, fonte,
 # redes => { codigo_ibge => { de_total, ate_total, variacao | variacao_motivo } } }
+# #799 (DU-03): as etapas da comparação de redes (as do mercado, #800)
+our @ETAPAS_REDES = qw(creche pre_escola anos_iniciais anos_finais medio);
+my %ROTULO = map { ($_->[0] => $_->[2]) } @ETAPAS;
+
+# Uma etapa da rede: { de, ate, variacao | variacao_motivo }. Sem matrícula na
+# etapa na primeira edição: "sem_etapa" (nem na última) ou "abriu_etapa".
+sub _etapa_rede ($class, $r0, $r1, $e, $eds) {
+  my ($ini, $fim) = (($r0 ? $r0->{$e} : undef), ($r1 ? $r1->{$e} : undef));
+  my %x = (de => $ini, ate => $fim);
+  if ($r0 && $r1 && !($ini // 0)) { $x{variacao_motivo} = ($fim // 0) > 0 ? 'abriu_etapa' : 'sem_etapa'; return \%x }
+  my ($v, $m) = $class->variacao($ini, $fim, $eds->[0], $eds->[-1]);
+  $v ? ($x{variacao} = $v) : ($x{variacao_motivo} = $m);
+  return \%x;
+}
+
 sub por_municipio ($class, $dbh, $codigos, $tp = 3) {
   my $eds = $class->edicoes($dbh);
   my @cod = map { 0 + $_ } @$codigos;
   my %out = (edicoes => $eds, base_min => $BASE_MIN, fonte => $FONTE, redes => {});
   return { %out, disponivel => \0, motivo => 'sem_serie' } unless @$eds && @cod;
   return { %out, disponivel => \0, motivo => 'serie_sem_rede' } unless $class->_rede_carregada($dbh, $eds);
+  # #799 (DU-03): e as etapas, na mesma consulta
+  my %col = map { ($_->[0] => $_->[1]) } @ETAPAS;
+  my $somas = join ', ', map { "sum($col{$_})::int AS $_" } @ETAPAS_REDES;
   my $rows = $dbh->selectall_arrayref(
-    'SELECT co_municipio, nu_ano_censo, sum(qt_mat_bas)::int FROM clean.censo_matriculas_serie
-      WHERE co_municipio = ANY(?::int[]) AND tp_dependencia = ? AND nu_ano_censo IN (?, ?) GROUP BY 1, 2',
-    undef, \@cod, $tp, $eds->[0], $eds->[-1]);
+    "SELECT co_municipio AS c, nu_ano_censo AS a, sum(qt_mat_bas)::int AS total, $somas FROM clean.censo_matriculas_serie
+      WHERE co_municipio = ANY(?::int[]) AND tp_dependencia = ? AND nu_ano_censo IN (?, ?) GROUP BY 1, 2",
+    { Slice => {} }, \@cod, $tp, $eds->[0], $eds->[-1]);
   my %t;
-  $t{ $_->[0] }{ $_->[1] } = $_->[2] for @$rows;
+  $t{ $_->{c} }{ $_->{a} } = $_ for @$rows;
   for my $c (@cod) {
-    my ($ini, $fim) = ($t{$c}{ $eds->[0] }, $t{$c}{ $eds->[-1] });
+    my ($r0, $r1) = ($t{$c}{ $eds->[0] }, $t{$c}{ $eds->[-1] });
+    my ($ini, $fim) = map { $_ ? $_->{total} : undef } $r0, $r1;
     my ($v, $motivo) = $class->variacao($ini, $fim, $eds->[0], $eds->[-1]);
-    $out{redes}{$c} = { de_total => $ini, ate_total => $fim, ($v ? (variacao => $v) : (variacao_motivo => $motivo)) };
+    my %et = map { my $e = $_; ($e => $class->_etapa_rede($r0, $r1, $e, $eds)) } @ETAPAS_REDES;
+    $out{redes}{$c} = { de_total => $ini, ate_total => $fim, ($v ? (variacao => $v) : (variacao_motivo => $motivo)), etapas => \%et };
   }
-  return { %out, disponivel => \1 };
+  return { %out, etapas => [ map { +{ etapa => $_, rotulo => $ROTULO{$_} } } @ETAPAS_REDES ], disponivel => \1 };
 }
 
 # { disponivel, municipios => [{codigo_ibge, nome}], edicoes, redes => [{rede, rotulo, propria, etapas}], aviso }

@@ -95,7 +95,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   (#790): as matrículas de cada rede na primeira e na última edição do Censo,
   com a variação, o repasse federal e a folha por aluno ao lado; filtro
   "perdeu mais de X%" e o mínimo de alunos; a variação também na tabela das
-  redes com folha; CSV como está na tela.
+  redes com folha; CSV como está na tela. **Por etapa** (#799): um seletor
+  (creche, pré-escola, anos iniciais, anos finais, ensino médio) troca as
+  colunas, o filtro e a frase; a soma da UF por etapa destaca a etapa que vai
+  contra o total; o CSV traz todas as etapas.
 - Sistema pode **comparar o repasse federal por aluno de todas as redes
   municipais da UF** (com ou sem folha): o total que a União repassou na
   função Educação e, dentro dele, a complementação da União ao Fundeb, contra

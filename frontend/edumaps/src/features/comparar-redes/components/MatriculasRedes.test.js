@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import MatriculasRedes from "./MatriculasRedes.svelte";
-import { MAT } from "../utils/matriculasRedes.fixture.js";
+import { MAT, MAT_ETAPAS } from "../utils/matriculasRedes.fixture.js";
 
 vi.mock("@/features/ranking-recorte/utils/formato.js", async (orig) => ({ ...(await orig()), baixarCsv: vi.fn() }));
 
@@ -32,5 +32,19 @@ describe("MatriculasRedes (#790)", () => {
   it("sem a rede carregada em todas as edições, diz isso", () => {
     render(MatriculasRedes, { matriculas: { disponivel: false, motivo: "serie_sem_rede", edicoes: [], redes: [] }, uf: "SP" });
     expect(screen.getByTestId("matriculas-redes-indisponivel")).toHaveTextContent("ainda não está carregada");
+  });
+  it("#799: a frase por etapa e o seletor, com o mínimo pela rede inteira", async () => {
+    render(MatriculasRedes, { matriculas: MAT_ETAPAS, uf: "SP" });
+    expect(screen.getByTestId("matriculas-etapas-uf")).toHaveTextContent("A soma das redes caiu 2,4% de 2023 a 2025, mas os anos iniciais cresceram 1,4%");
+    await userEvent.click(screen.getByTestId("etapa-matriculas-pre_escola"));
+    expect(screen.getByTestId("matriculas-redes-resumo")).toHaveTextContent("430 de 4 redes municipais perderam alunos na pré-escola");
+    expect(screen.getByTestId("mat-rede-3520608")).toHaveTextContent("500400-20%");
+    expect(screen.getByTestId("matriculas-redes-n")).toHaveTextContent("3 redes na lista.");
+    expect(screen.getByRole("button", { name: /Pré-escola: Matrículas 2023/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("etapa-matriculas-medio"));
+    expect(screen.getByTestId("mat-rede-3520608")).toHaveTextContent("00—");
+    await userEvent.click(screen.getByTestId("etapa-matriculas-creche"));
+    await userEvent.click(screen.getByTestId("filtro-min-alunos"));
+    expect(screen.getByTestId("mat-rede-3500105")).toHaveTextContent("abriu a etapa");
   });
 });

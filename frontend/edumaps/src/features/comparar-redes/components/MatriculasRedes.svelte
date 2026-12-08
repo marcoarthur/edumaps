@@ -8,7 +8,7 @@
   import { rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { variacaoCurta } from "@/shared/utils/matriculasRedes.js";
-  import { FILTROS, MIN_ALUNOS, linhasMatriculas, textoResumoMatriculas, tabelaMatriculas } from "../utils/matriculasRedes.js";
+  import { FILTROS, MIN_ALUNOS, linhasMatriculas, textoResumoMatriculas, tabelaMatriculas, redesNaEtapa, textoEtapasUf } from "../utils/matriculasRedes.js";
 
   /** @type {{ matriculas: object, uf: string }} */
   let { matriculas, uf } = $props();
@@ -18,14 +18,18 @@
   let busca = $state("");
   let coluna = $state("variacao");
   let sentido = $state("asc");
+  // #799 (DU-03): a etapa do bloco; "total" é a educação básica
+  let etapa = $state("total");
+  const ETAPAS = $derived([{ etapa: "total", rotulo: "Total" }, ...(matriculas?.etapas ?? [])]);
+  const rotuloEtapa = $derived(etapa === "total" ? "" : `${ETAPAS.find((e) => e.etapa === etapa)?.rotulo ?? ""}: `);
 
   const ed = $derived(matriculas?.edicoes ?? []);
-  const linhas = $derived(linhasMatriculas(matriculas?.redes, { filtro, minAlunos: soGrandes ? MIN_ALUNOS : 0, coluna, sentido })
+  const linhas = $derived(linhasMatriculas(redesNaEtapa(matriculas?.redes, etapa), { filtro, minAlunos: soGrandes ? MIN_ALUNOS : 0, coluna, sentido })
     .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim()))));
   const COLS = $derived([
     { id: "municipio", label: "Município", num: false },
-    { id: "de", label: `Matrículas ${ed[0] ?? ""}`, num: true },
-    { id: "ate", label: `Matrículas ${ed[ed.length - 1] ?? ""}`, num: true },
+    { id: "de", label: `${rotuloEtapa}Matrículas ${ed[0] ?? ""}`, num: true },
+    { id: "ate", label: `${rotuloEtapa}Matrículas ${ed[ed.length - 1] ?? ""}`, num: true },
     { id: "variacao", label: "Variação", num: true },
     { id: "repasse_por_aluno", label: "Repasse federal por aluno", num: true },
     { id: "folha_por_aluno", label: "Folha por aluno (SIOPE)", num: true },
@@ -50,7 +54,17 @@
         : "Sem a série das matrículas do Censo Escolar."}
     </p>
   {:else}
-    <p class="text-sm text-gray-800" data-testid="matriculas-redes-resumo">{textoResumoMatriculas(matriculas)}</p>
+    <p class="text-sm text-gray-800" data-testid="matriculas-redes-resumo">{textoResumoMatriculas(matriculas, etapa)}</p>
+    {#if textoEtapasUf(matriculas)}<p class="text-sm text-gray-800" data-testid="matriculas-etapas-uf">{textoEtapasUf(matriculas)}</p>{/if}
+    {#if matriculas.etapas?.length}
+      <div class="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Etapa das matrículas" data-testid="etapa-matriculas">
+        <span class="text-gray-600 text-xs">Etapa:</span>
+        {#each ETAPAS as e (e.etapa)}
+          <button type="button" aria-pressed={etapa === e.etapa} onclick={() => (etapa = e.etapa)} data-testid="etapa-matriculas-{e.etapa}"
+            class="px-2 py-0.5 rounded-md border {etapa === e.etapa ? 'bg-blue-700 text-white border-blue-700' : 'border-gray-300 text-gray-700'}">{e.rotulo}</button>
+        {/each}
+      </div>
+    {/if}
     <div class="flex flex-wrap items-end gap-2">
       <label class="text-xs text-gray-600 flex flex-col gap-1">Mostrar
         <select bind:value={filtro} class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-matriculas">
@@ -58,7 +72,7 @@
         </select></label>
       <label class="text-xs text-gray-700 flex items-center gap-1 h-8">
         <input type="checkbox" bind:checked={soGrandes} data-testid="filtro-min-alunos" />
-        com pelo menos {int(MIN_ALUNOS)} alunos na primeira edição</label>
+        com pelo menos {int(MIN_ALUNOS)} alunos na rede, na primeira edição</label>
       <label class="text-xs text-gray-600 flex flex-col gap-1">Buscar município
         <input type="search" bind:value={busca} class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white w-44" /></label>
       <button type="button" onclick={exportar} class="h-8 px-3 rounded-md bg-gray-200 text-gray-800 text-sm hover:bg-gray-300" data-testid="baixar-csv-matriculas">Baixar CSV</button>
@@ -96,7 +110,8 @@
       Fonte: {matriculas.fonte}, edições {ed.join(", ")}. A matrícula da rede municipal em cada edição: a escola conta na rede e no município
       em que estava naquela edição (a que fechou conta enquanto existiu). Sem a edição anterior, sem variação; com menos de
       {matriculas.base_min ?? 30} alunos na primeira edição, só a diferença em alunos. O repasse federal é o do bloco abaixo; a folha, a do
-      SIOPE quando a rede está na base. A coincidência entre perder alunos e receber menos por aluno não diz o que causou o quê.
+      SIOPE quando a rede está na base. Com uma etapa escolhida, as colunas, a variação e o filtro "perdeu mais de X%" são os da etapa; o
+      mínimo de alunos continua olhando a rede inteira, e o CSV traz todas as etapas. A coincidência entre perder alunos e receber menos por aluno não diz o que causou o quê.
     </p>
   {/if}
 </section>
