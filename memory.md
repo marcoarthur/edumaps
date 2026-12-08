@@ -4,6 +4,26 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-08 (ho) — #800 (PR #802), a série do mercado por etapa
+
+- Plano na issue com as decisões do developer: quadro + seletor, creche e
+  pré separadas, frase que destaca a divergência.
+- PR #802 mergeado (71cbf420). `Mercado` traz as etapas na série de cada
+  escola e `variacao_etapas` em cada linha de total. As fechadas têm
+  `etapas` e `escolas_etapas`. Frontend: `quadroEtapas`, `textoEtapasSerie`,
+  `vistaEtapa`/`linhaNaEtapa`, o quadro `mercado-etapas` e o seletor
+  `etapa-serie`.
+- A validação no navegador achou a pública fechada sem a etapa contada na
+  vista da pré. A correção foi `escolas_etapas` (commit acc2d1cf).
+- 35005466 a 2 km: privado +5%, pré-escola privada −13,8%, creche +0,4%,
+  anos finais +14%, médio +8,3%; públicas: pré +5,2%, médio −12,6%.
+- Main: backend com 250 arquivos e 2.362 testes; vitest com 192 arquivos e
+  1.739 testes. Imagens conferidas (md5 + bundle).
+- Na branch, `canal_envio.t` falhou uma vez por 1 s de relógio (contagem
+  até 00:05); passou sozinho e na suíte do main.
+- O plano de negócios fica para o fechamento do ciclo DU (skill
+  `plano-de-negocios`).
+
 ## Sessão 2026-12-08 (hn) — skill e persona do plano de negócios
 
 - O plano de negócios (`~/Documents/EduMaps/Business-Plan`) passou a ser um
