@@ -8,7 +8,7 @@
 
 - Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-08-todas-as-personas.md`),
   sobre as telas de #788 a #791. As pendências DT respondem na tela. Achados
-  DU-01 a DU-05, aguardando a aprovação do developer. Vereditos mantidos.
+  DU-01 a DU-05 → issues #797 a #801 (OK do developer). Vereditos mantidos.
   - DU-01: nenhuma lista das prefeituras com PDDE retido (2025: 73 municípios,
     R$ 5,12 mi; AM R$ 1,23 mi em 3; Borba 134 escolas, R$ 529.413).
   - DU-02: o mercado da escola pública lista as vizinhas sem matrículas por

@@ -72,3 +72,13 @@ Nenhuma volta como achado.
 | DU-03 | Na comparação de redes, um seletor de etapa no bloco das matrículas: total, creche, pré-escola, anos iniciais e anos finais. A frase e o filtro "perdeu mais de X%" seguem a etapa escolhida, e o CSV traz as colunas por etapa. |
 | DU-04 | No mercado, a evolução das matrículas do raio por etapa, nas privadas e nas públicas, com a frase da etapa ao lado da faixa de idade da demanda. Exemplo: "a infantil privada caiu 7,0% no raio, onde moram N crianças de 0 a 4 anos". |
 | DU-05 | Uma série de crianças por município a partir dos nascidos vivos (SINASC/DATASUS, por ano de nascimento). Ao lado das outras redes, ela diria "nasceram X% menos crianças da idade da pré-escola". Depende de uma fonte nova, e o download pede a permissão do developer. O aviso diz que nascido vivo não é morador: as crianças também mudam de cidade. |
+
+## Issues abertas (2026-12-08, com o OK do developer)
+
+| Achado | Issue |
+|---|---|
+| DU-01 | #797 |
+| DU-02 | #798 |
+| DU-03 | #799 |
+| DU-04 | #800 |
+| DU-05 | #801 (depende do download do SINASC, com permissão) |

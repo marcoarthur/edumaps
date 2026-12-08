@@ -293,7 +293,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), → entregue(s) (#774–#777, 2026-12-06).
 - O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01 → #778, #782.
 - Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → entregues (#792–#795, 2026-12-07).
-- Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → aguarda a aprovação do developer.
+- Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → issues abertas em 2026-12-08 (DU-03 → #799).
 
 ## Entradas
 

@@ -250,7 +250,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), → entregue(s) (#774–#777, 2026-12-06).
 - Confiar nos mínimos e ver a pendência da prefeitura (2026-12-06, **adotaria em piloto**): DS-01 e DS-02 → #778, #779.
 - A prefeitura custou o PDDE às escolas? (2026-12-07, **adotaria em piloto**): DT-01 (o PDDE retido sem o valor, #788) e DT-03 (#790) → entregues (#792–#795, 2026-12-07).
-- Quais prefeituras deixaram escolas sem PDDE? (2026-12-08, **adotaria em piloto**): DU-01 (sem a lista das prefeituras) e DU-03 → aguarda a aprovação do developer.
+- Quais prefeituras deixaram escolas sem PDDE? (2026-12-08, **adotaria em piloto**): DU-01 (sem a lista das prefeituras) e DU-03 → issues abertas em 2026-12-08 (DU-01 → #797 e DU-03 → #799).
 
 ## Entradas
 
