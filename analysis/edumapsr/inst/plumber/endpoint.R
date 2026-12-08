@@ -521,6 +521,37 @@ function(req, res) {
   )
 }
 
+#* @post /sinasc/contagens
+function(req, res) {
+  payload <- req$body %||% list()
+
+  res$serializer <- plumber::serializer_json(auto_unbox = TRUE, na = "null", null = "null")
+
+  # #801 (DU-05): baixa UM arquivo .dbc do SINASC (a URL vem do job de
+  # ingestão, que a validou no allowlist), conta os nascidos por município,
+  # ano e mês e apaga o arquivo. Só a contagem sai daqui.
+  tryCatch(
+    {
+      if (is.null(payload$url) || !grepl("^ftp://ftp\\.datasus\\.gov\\.br/dissemin/publicos/SINASC/", payload$url)) {
+        stop_invalid_parameter("url deve ser um arquivo do SINASC no FTP do DATASUS")
+      }
+      sinasc_contagens(payload$url)
+    },
+    edumaps_client_error = function(e) {
+      res$status <- 400
+      list(error = conditionMessage(e))
+    },
+    error = function(e) {
+      cat(sprintf(
+        "[edumapsAnalytics] erro interno em /sinasc/contagens: %s\n",
+        conditionMessage(e)
+      ))
+      res$status <- 500
+      list(error = paste("Erro ao contar o SINASC:", conditionMessage(e)))
+    }
+  )
+}
+
 #* @post /school_evolution
 function(req, res) {
   payload <- req$body

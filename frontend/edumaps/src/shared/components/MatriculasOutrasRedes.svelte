@@ -4,7 +4,9 @@
   // pergunta "para onde foram os alunos?". Uma linha por rede e o total do
   // município, na etapa escolhida, com o aviso de que o Censo não segue o
   // aluno (a coincidência não prova migração).
-  import { variacaoCurta, etapaDa, etapasDoMunicipio, resumoRedes } from "@/shared/utils/matriculasRedes.js";
+  // #801 (DU-05): na creche e na pré-escola, as crianças da idade nascidas no
+  // município (SINASC), para separar "menos crianças" de "troca de escola".
+  import { variacaoCurta, etapaDa, etapasDoMunicipio, resumoRedes, nascidosDa, textoNascidos } from "@/shared/utils/matriculasRedes.js";
 
   /** @type {{ dados: object }} */
   let { dados } = $props();
@@ -29,6 +31,10 @@
       </select>
     </label>
     <p class="text-sm text-gray-800" data-testid="outras-redes-resumo">{resumoRedes(dados, etapa)}</p>
+    {#if nascidosDa(dados, etapa)}
+      <!-- #801 (DU-05): menos crianças ou troca de escola? -->
+      <p class="text-sm text-gray-800" data-testid="outras-redes-nascidos">{textoNascidos(dados, etapa)}</p>
+    {/if}
     <div class="overflow-x-auto">
       <table class="w-full text-sm" aria-label="Matrículas das redes do município por edição">
         <thead><tr class="text-left text-xs text-gray-500 border-b">
@@ -57,5 +63,11 @@
     <p class="text-xs text-gray-600" role="note" data-testid="outras-redes-aviso">
       ⚠️ {dados.aviso} Cada escola conta na rede e no município em que estava em cada edição: a que fechou conta enquanto existiu, e a que mudou de rede conta onde estava.
     </p>
+    {#if nascidosDa(dados, etapa)}
+      <p class="text-xs text-gray-600" role="note" data-testid="outras-redes-nascidos-aviso">
+        ⚠️ {dados.nascidos.aviso} A coorte de cada edição é a idade em 31 de março (a da matrícula): na pré-escola de {dados.edicoes[0]},
+        os nascidos de abril de {dados.edicoes[0] - 6} a março de {dados.edicoes[0] - 4}. Fonte: {dados.nascidos.fonte}.
+      </p>
+    {/if}
   {/if}
 </div>

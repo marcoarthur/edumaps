@@ -207,3 +207,4 @@ amazonia_legal [malha_municipio] 2026-12-03T22:00:00Z Marco Arthur <arthurpbs@gm
 cgu_acao_nome [transferencia_educ] 2026-12-03T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #744: o nome oficial das acoes da funcao Educacao (CGU)
 censo_matriculas_serie [matriculas_censo_2025] 2026-12-03T23:30:00Z Marco Arthur <arthurpbs@gmail.com> # #773: a serie das matriculas por escola e edicao do Censo Escolar
 censo_matriculas_serie_rede [censo_matriculas_serie] 2026-12-07T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #789: a rede e o municipio da escola em cada edicao da serie das matriculas
+sinasc_nascidos [censo_matriculas_serie_rede] 2026-12-08T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #801: os nascidos vivos do SINASC por municipio, ano e mes

@@ -119,6 +119,7 @@ jobs:
             any::parsnip
             any::broom
             github::marcoarthur/eduBR@2dc9af929742896d575e2e147e7e2c253a346ba8
+            github::danicat/read.dbc@52e0b15e79b8917e7814b0f8c20c14ae25b9f87e
           cache-version: 1
 
       - name: todas as dependências do DESCRIPTION instaladas (#363)

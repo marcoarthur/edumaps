@@ -28,9 +28,11 @@ Suggests:
     pkgload,
     plumber,
     devtools,
-    eduBR
+    eduBR,
+    read.dbc
 Remotes:
-    marcoarthur/eduBR@2dc9af929742896d575e2e147e7e2c253a346ba8
+    marcoarthur/eduBR@2dc9af929742896d575e2e147e7e2c253a346ba8,
+    danicat/read.dbc@52e0b15e79b8917e7814b0f8c20c14ae25b9f87e
 Config/testthat/edition: 3
 Collate:
     'config.R'
@@ -107,4 +109,5 @@ Collate:
     'ivet-gravacao.R'
     'ivet-card.R'
     'contexto-ideb.R'
+    'sinasc.R'
 Config/roxygen2/version: 8.1.0

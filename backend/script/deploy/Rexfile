@@ -390,6 +390,20 @@ task deploy_analytics_dev => 'analytic.edumaps' => sub {
     fi
   }, env => $env;
 
+  # #801: read.dbc (leitor dos .dbc do SINASC), fora do CRAN: GitHub em
+  # COMMIT FIXO, como o eduBR. Tem código C (compila no LXC).
+  my $readdbc_ref = '52e0b15e79b8917e7814b0f8c20c14ae25b9f87e';
+  run qq{
+    set -e
+    ATUAL=\$(Rscript -e "cat(tryCatch(utils::packageDescription('read.dbc')\\\$RemoteSha, error=function(e) ''))" 2>/dev/null || true)
+    if [ "\$ATUAL" != "$readdbc_ref" ]; then
+      echo "Instalando read.dbc\@$readdbc_ref (instalado: \${ATUAL:-nenhum})"
+      Rscript -e "remotes::install_github('danicat/read.dbc', ref='$readdbc_ref', upgrade='never', dependencies=FALSE, force=TRUE)"
+    else
+      echo "read.dbc já no commit fixado — pulando"
+    fi
+  }, env => $env;
+
   # instala o edumapsr na site-library APENAS quando o código mudar
   # (marcador hashado dos fontes do package; evita recompilar todo deploy)
   my $marker = "/root/.edumapsr_md5";

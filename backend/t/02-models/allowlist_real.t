@@ -15,10 +15,10 @@ my $al = EduMaps::Data::Allowlist->new(file_path => $real);
 
 subtest 'arquivo real carrega com todas as fontes e regras' => sub {
     my @ids = map { $_->{id} } $al->sources->@*;
-    is(scalar @ids, 28, '28 fontes (26 ativas + 2 inativas; +brasilapi_cnpj/minhareceita_cnpj na #240; +fnde_pddeinfo na #729)') or diag "@ids";
+    is(scalar @ids, 29, '29 fontes (27 ativas + 2 inativas; +brasilapi_cnpj/minhareceita_cnpj na #240; +fnde_pddeinfo na #729; +datasus_sinasc na #801)') or diag "@ids";
 
     my @ativas = grep { lc($_->{status} // 'ativo') ne 'inativo' } $al->sources->@*;
-    is(scalar @ativas, 26, '26 fontes ativas');
+    is(scalar @ativas, 27, '27 fontes ativas');
     ok(scalar(grep { $_ eq 'fnde_pddeinfo' } @ids), 'fnde_pddeinfo presente (#729)');
 
     # As 8 fontes que sumiam com o bloco `sources:` duplicado

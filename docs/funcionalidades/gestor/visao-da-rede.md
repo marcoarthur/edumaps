@@ -87,7 +87,9 @@ só lê: não altera nada do que a escola cadastra.
   ganharam e mais perderam alunos. Abaixo, as outras redes do município
   (estadual, privada, federal) e o total, por etapa e com a variação, para
   ver para onde foram os alunos, com o aviso de que o Censo não segue o
-  aluno (#789).
+  aluno (#789). Na creche e na pré-escola, as crianças da idade nascidas no
+  município (nascidos vivos do SINASC, na coorte da idade da matrícula), para
+  separar "menos crianças" de "troca de escola" (#801).
 - **Documento da rede:** uma folha para imprimir ou salvar em PDF, para o
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
   (por exercício, se escolhido), o dinheiro da educação (os repasses do último
