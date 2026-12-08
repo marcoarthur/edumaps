@@ -70,6 +70,20 @@ sub comparar($self) {
     ano_repasse => (defined $ano_rep && $ano_rep ne '' ? 0 + $ano_rep : undef)));
 }
 
+# #797 (DU-01): as prefeituras da UF com escolas com pendência da prefeitura
+# (EEx/EM) no PDDE Info, o devido e o pago (pdde-retido-v1) e a linha do país.
+sub pdde_retido($self) {
+  my $uf    = uc($self->param('uf') // '');
+  my $porte = $self->param('porte');
+  $porte = undef if defined $porte && $porte eq '';
+  return $self->render(status => 400, json => { erro => 'uf_invalida' })
+    unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
+  return $self->render(status => 400, json => { erro => 'porte_invalido' })
+    if defined $porte && !EduMaps::Porte->valido($porte);
+  require EduMaps::Model::PddePrestacao;
+  $self->render(json => EduMaps::Model::PddePrestacao->retido_uf($self->app->schema->storage->dbh, $uf, porte => $porte));
+}
+
 # #691 (épico #689): a síntese de correlações da rede municipal na etapa.
 sub contexto_ideb($self) {
   my $etapa = $self->param('etapa') // 'anos_iniciais';

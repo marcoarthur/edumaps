@@ -99,6 +99,13 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   (creche, pré-escola, anos iniciais, anos finais, ensino médio) troca as
   colunas, o filtro e a frase; a soma da UF por etapa destaca a etapa que vai
   contra o total; o CSV traz todas as etapas.
+- Sistema pode **listar as prefeituras da UF que deixaram escolas sem o
+  PDDE por pendência delas** (#797): as redes com escolas municipais com
+  pendência da prefeitura (EEx/EM) no PDDE Info, com o PDDE devido, o pago e
+  o sem pagar no exercício da pendência (a mesma regra da página do
+  município), na ordem do valor sem pagar, com a linha do país, a pendência
+  só da escola (UEx) à parte, o aviso de que a coincidência não prova a
+  causa e o CSV.
 - Sistema pode **comparar o repasse federal por aluno de todas as redes
   municipais da UF** (com ou sem folha): o total que a União repassou na
   função Educação e, dentro dele, a complementação da União ao Fundeb, contra
