@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-08 (hm) — rodada com todas as personas (DU)
+
+- Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-08-todas-as-personas.md`),
+  sobre as telas de #788 a #791. As pendências DT respondem na tela. Achados
+  DU-01 a DU-05, aguardando a aprovação do developer. Vereditos mantidos.
+  - DU-01: nenhuma lista das prefeituras com PDDE retido (2025: 73 municípios,
+    R$ 5,12 mi; AM R$ 1,23 mi em 3; Borba 134 escolas, R$ 529.413).
+  - DU-02: o mercado da escola pública lista as vizinhas sem matrículas por
+    etapa (Albertina: pré 133 → 99; EMEIs vizinhas +40 e −33 na pré).
+  - DU-03: a comparação de redes só no total (SP: total −2,4%, pré −7,9%,
+    anos iniciais +1,4%).
+  - DU-04: a série do mercado sem a etapa (35005466 a 2 km: privado +5,0%,
+    mas infantil privada −7,0%, anos finais +14,0%).
+  - DU-05: sem série de crianças (só o Censo 2022); proposta com o SINASC,
+    que pede download, logo a permissão do developer.
+
 ## Sessão 2026-12-07 (hl) — CI do main e o plano de negócios v2.0
 
 - **CI do main vermelho depois do #795:** `t/04-api/network/comparar_matriculas.t`

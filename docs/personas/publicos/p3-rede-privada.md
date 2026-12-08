@@ -189,9 +189,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   horas supõe horas) → #571, entregue (#573), e #572, entregue (#574).
 - A captação dos concorrentes (2026-12-03, **adotaria, em piloto**): DR-04 (os concorrentes sem a evolução das matrículas; pede a carga de edições anteriores do Censo), → entregue(s) (#774–#777, 2026-12-06).
 - O mercado privado do raio cresce? (2026-12-06, **adotaria, em piloto**): DS-04 (o mercado do raio sem o total por edição) → #781.
-- O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas, #791) → issues abertas em 2026-12-07.
+- O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas, #791) → entregues (#792–#795, 2026-12-07).
+- Abro educação infantil neste raio? (2026-12-08, **adotaria, em piloto**): DU-04 (a série do raio sem a etapa) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-08 — Abro educação infantil neste raio? (rodada com todas as personas)
+
+**Material:** o mercado de 35005466 (São José dos Campos) a 2 km.
+Consolidação em [`avaliacoes/2026-12-08-todas-as-personas.md`](avaliacoes/2026-12-08-todas-as-personas.md).
+
+**O que tentou:** decidir se abre educação infantil no raio, a partir do crescimento do mercado privado (+5,0%).
+
+**O que funciona:** as públicas do raio por rede e por edição ao lado das privadas, com as fechadas à parte (#791). Em 35005466, a estadual cai 13,8%.
+
+**Barreiras:**
+- DU-04 (atrapalha): a série do raio não vem por etapa. O privado cresce 5,0% no total, mas a infantil privada encolheu 7,0% (2.183 → 2.031), enquanto os anos finais subiram 14,0% e o médio 8,3%. Lendo só o total, o mantenedor abriria a etapa que encolhe.
+
+**Veredito:** **adotaria, em piloto** (mantido). Para decidir a etapa, falta a DU-04.
 
 ### 2026-12-07 — O privado cresce às custas da pública? (rodada com todas as personas)
 

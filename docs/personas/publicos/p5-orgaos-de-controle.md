@@ -249,9 +249,25 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   anteriores com escolas diferentes, detalhe), aguardando aprovação.
 - A seleção pelo MDE em SP (2026-12-03, **adotaria em piloto**, orientando produto): DR-01 (os mínimos fora da comparação de redes), DR-03 (a lacuna sem lista) e DR-02 (`/fontes`), → entregue(s) (#774–#777, 2026-12-06).
 - Confiar nos mínimos e ver a pendência da prefeitura (2026-12-06, **adotaria em piloto**): DS-01 e DS-02 → #778, #779.
-- A prefeitura custou o PDDE às escolas? (2026-12-07, **adotaria em piloto**): DT-01 (o PDDE retido sem o valor, #788) e DT-03 (#790) → issues abertas em 2026-12-07.
+- A prefeitura custou o PDDE às escolas? (2026-12-07, **adotaria em piloto**): DT-01 (o PDDE retido sem o valor, #788) e DT-03 (#790) → entregues (#792–#795, 2026-12-07).
+- Quais prefeituras deixaram escolas sem PDDE? (2026-12-08, **adotaria em piloto**): DU-01 (sem a lista das prefeituras) e DU-03 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-08 — Quais prefeituras deixaram escolas sem PDDE? (rodada com todas as personas)
+
+**Material:** a página pública do dinheiro de Borba/AM e de Santa Rosa do Purus/AC, e a comparação de redes do AM.
+Consolidação em [`avaliacoes/2026-12-08-todas-as-personas.md`](avaliacoes/2026-12-08-todas-as-personas.md).
+
+**O que tentou:** escolher, numa UF, os municípios para fiscalizar pela pendência da prefeitura que deixou escolas sem o PDDE.
+
+**O que funciona:** na página de cada município, o PDDE devido e o pago por dono da pendência, com o aviso e o método `pdde-retido-v1` (#788). Borba/AM: 134 escolas, R$ 529.413 devidos e nada pago.
+
+**Barreiras:**
+- DU-01 (atrapalha): não há lista. Em 2025 são 73 municípios e R$ 5,12 milhões no país, e o AM tem R$ 1,23 milhão em 3 municípios. Para achar cada um, é preciso abrir as páginas uma por uma.
+- DU-03 (atrapalha): a comparação de redes não diz em que etapa a rede perde alunos.
+
+**Veredito:** **adotaria em piloto** (mantido; orienta produto).
 
 ### 2026-12-07 — A prefeitura custou o PDDE às escolas? (rodada com todas as personas)
 

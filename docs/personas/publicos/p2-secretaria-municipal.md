@@ -205,9 +205,26 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O contexto do IDEB de Taubaté no conselho (2026-12-01, **adotaria, em
   piloto**): CX-01 (a tela não diz o que a variável racial mede) → #706, entregue (#710). Reforça o backlog #697 (quem vai melhor que o bairro).
 - A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas) → #780.
-- Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município, #789) e DT-01 (#788) → issues abertas em 2026-12-07.
+- Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município, #789) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
+- Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-08 — Fecho turmas de pré ou os alunos mudaram de escola? (rodada com todas as personas)
+
+**Material:** os números do painel da rede de Taubaté por etapa, com as outras redes, e a prestação de contas do PDDE.
+Consolidação em [`avaliacoes/2026-12-08-todas-as-personas.md`](avaliacoes/2026-12-08-todas-as-personas.md).
+
+**O que tentou:** decidir se fecha turmas de pré-escola: todas as redes de Taubaté perdem pré (−6,3%, 7.827 → 7.335), e a pergunta é se há menos crianças.
+
+**O que funciona:** as outras redes do município por etapa (#789) mostram que a perda é da cidade, não só da rede municipal. O PDDE retido aparece por dono da pendência (#788).
+
+**Barreiras:**
+- DU-05 (atrapalha): a população por idade só existe para 2022 (7.558 crianças de 4 e 5 anos), sem série. A tela não separa a queda de crianças da troca de escola.
+- DU-01 (atrapalha): para saber se as prefeituras vizinhas também têm o PDDE retido, é preciso abrir uma por uma.
+- DU-02 (atrapalha): nas escolas que perdem uma etapa, não dá para ver as vizinhas da rede na mesma etapa.
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-07 — Para onde foram os alunos da rede? (rodada com todas as personas)
 

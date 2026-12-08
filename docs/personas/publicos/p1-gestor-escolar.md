@@ -187,9 +187,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A folha e o resultado da escola (2026-11-28, **adotaria**, modo autônomo):
   P1-FA-02 (o IDEB da escola contra o das parecidas no painel da escola) → #631, entregue (#632).
 - A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas) → #780.
-- Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → issues abertas em 2026-12-07.
+- Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → entregues (#792–#795, 2026-12-07).
+- As crianças da pré foram para a EMEI do lado? (2026-12-08, **adotaria**): DU-02 (as públicas vizinhas sem as matrículas da mesma etapa) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-08 — As crianças da pré foram para a EMEI do lado? (rodada com todas as personas)
+
+**Material:** o painel da EMEI Albertina Lindegger (35211576), com a rede ao lado, e o mercado dela a 1 km.
+Consolidação em [`avaliacoes/2026-12-08-todas-as-personas.md`](avaliacoes/2026-12-08-todas-as-personas.md).
+
+**O que tentou:** entender a queda da pré-escola (133 → 99, −25,6%) enquanto a creche sobe (104 → 130), e saber se as crianças foram para uma EMEI vizinha.
+
+**O que funciona:** a variação da rede ao lado de cada etapa (#789): no total, a escola perde 3,4% e a rede 4,4%. O PDDE devido e o pago aparece quando a prefeitura tem pendência (#788).
+
+**Barreiras:**
+- DU-02 (atrapalha): o mercado da escola lista as públicas a 1 km só pelo nome e pela distância. As EMEIs Dolores Barreto (+16 na pré) e José Ortiz (+23) ganharam, e a Carmelita perdeu 33, mas a tela não mostra isso.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-07 — Perco mais alunos que a rede? (rodada com todas as personas)
 

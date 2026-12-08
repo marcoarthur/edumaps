@@ -292,9 +292,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   CX-03 (o tipo no limite do zero, detalhe) → #708, entregue (#711).
 - Citar o dinheiro da educação (2026-12-03, **adotaria**): DR-02 (`/fontes` sem as fontes e os métodos do dinheiro), → entregue(s) (#774–#777, 2026-12-06).
 - O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01 → #778, #782.
-- Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → issues abertas em 2026-12-07.
+- Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → entregues (#792–#795, 2026-12-07).
+- Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-08 — Em que etapa as redes perdem alunos? (rodada com todas as personas)
+
+**Material:** a comparação de redes de SP, com o bloco das matrículas e o CSV.
+Consolidação em [`avaliacoes/2026-12-08-todas-as-personas.md`](avaliacoes/2026-12-08-todas-as-personas.md).
+
+**O que tentou:** separar a creche, que depende da oferta, do fundamental, que segue a demografia, ao relacionar a variação das matrículas com o repasse por aluno.
+
+**O que funciona:** o bloco das matrículas de todas as redes da UF, com o repasse e a folha por aluno, e o CSV (#790).
+
+**Barreiras:**
+- DU-03 (atrapalha): só o total. As redes municipais de SP perdem 2,4% no total, mas a pré-escola cai 7,9% e os anos iniciais sobem 1,4%; 439 de 642 redes perderam na infantil.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-07 — Quem perde alunos recebe menos? (rodada com todas as personas)
 

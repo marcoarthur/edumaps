@@ -183,9 +183,26 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
   (as crianças longe de uma creche) → #645 e QV-04 (o link do mapa da cidade) → #646, entregues (#647).
 - Os municípios sem PNAE em 2024 (2026-12-03, **adotaria**): DR-03 (a lacuna sem lista), DR-01 e DR-02, → entregue(s) (#774–#777, 2026-12-06).
 - Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02 → #778, #779.
-- As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → issues abertas em 2026-12-07.
+- As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
+- As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-08 — As prefeituras que seguram o PDDE e a pré-escola que encolhe (rodada com todas as personas)
+
+**Material:** a comparação de redes de SP e do AM, e as páginas do dinheiro de Borba/AM e Santa Rosa do Purus/AC.
+Consolidação em [`avaliacoes/2026-12-08-todas-as-personas.md`](avaliacoes/2026-12-08-todas-as-personas.md).
+
+**O que tentou:** duas pautas: o ranking das prefeituras que deixaram escolas sem o PDDE, e "as redes de SP que perdem alunos".
+
+**O que funciona:** as pautas da rodada DT saem da tela, com o CSV (#788, #790).
+
+**Barreiras:**
+- DU-01 (atrapalha): o ranking das prefeituras não existe na tela (73 municípios, R$ 5,12 milhões em 2025).
+- DU-03 (atrapalha): a pauta sairia errada. Em SP a perda está na pré-escola (−7,9%), e o fundamental cresce.
+- DU-05 (atrapalha): sem a série de crianças, a matéria não diz se a queda é demográfica.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-07 — As redes que perdem alunos e o PDDE retido (rodada com todas as personas)
 
