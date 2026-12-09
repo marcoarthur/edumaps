@@ -4,6 +4,31 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hv) — #808 (PR #812), a geração ao lado das redes
+
+- O plano foi postado na issue com as decisões do developer:
+  - a geração e a diferença em pontos como colunas;
+  - o filtro "perde mais de 5 pontos além da geração";
+  - a frase da UF com a contagem.
+- PR #812 mergeado (ff752c74), com o OK do developer dado antes do fim do
+  CI. O merge foi feito em segundo plano só depois dos checks verdes.
+- Mudanças:
+  - `MatriculasSerie`: `_cobertura_sinasc` e `_soma_coorte`, compartilhados
+    com `nascidos`; `_geracao_por_municipio`, numa consulta por UF, ~0,4 s
+    em SP; `por_municipio` põe `geracao` e `alem_geracao_pp` na creche e
+    na pré, mais `nascidos`; `$ALEM_GERACAO_PP = 5`;
+  - `Redes->resumo_matriculas`: `geracao` e `alem_geracao` por etapa
+    (`$MIN_ALUNOS_MATRICULAS = 1000`, a rede inteira);
+  - frontend: `textoGeracaoUf`, `filtrosDa`, `temGeracao`, `textoPp` e o
+    CSV em `comparar-redes/utils/matriculasRedes.js`, com as colunas no
+    `MatriculasRedes.svelte`.
+- SP, pré: as redes −7,9% e a geração −8,1%. 45 das 398 redes de mil alunos
+  ou mais perdem mais de 5 pontos além dela (a rodada mediu 11 de 140 pela
+  matrícula da pré; a tela segue a regra do filtro do #799).
+- Main: backend com 253 arquivos e 2.375 testes; vitest com 200 arquivos e
+  1.773 testes. Imagens conferidas.
+- Falta da rodada DV: #809 e #810.
+
 ## Sessão 2026-12-09 (hu) — #807 (PR #811), as crianças dos próximos anos
 
 - O plano foi postado na issue com as decisões do developer:
