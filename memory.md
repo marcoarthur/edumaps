@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (ht) — rodada com todas as personas (DV)
+
+- Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-09-todas-as-personas.md`),
+  sobre as telas de #797 a #801. As pendências DU respondem na tela. Achados
+  DV-01 a DV-04 → issues #807 a #810 (OK do developer). Vereditos mantidos.
+  - DV-01 (#807): as crianças dos próximos anos já nasceram (Taubaté, pré:
+    7.295 em 2025 → 6.436 em 2029, −11,8%; SP −14,1%); painel da rede e mercado.
+  - DV-02 (#808): a comparação por etapa sem a geração (SP, pré: redes
+    municipais −7,9%, geração −8,1%; 11 de 140 redes grandes perdem 5 p.p.
+    além dela).
+  - DV-03 (#809): o painel público da escola sem as crianças da idade
+    (Albertina −25,6%, rede −5,7%, geração −8,1%).
+  - DV-04 (#810): a lista do PDDE retido só com a pendência mais recente; as
+    59 prefeituras de 2024 (R$ 9,12 mi devidos, R$ 1,30 mi pagos) saíram em
+    2025 sem o atrasado pago.
+- Plano de negócios v2.3 (tag), com as quatro no "o que falta".
+
 ## Sessão 2026-12-09 (hs) — #801 (PR #806), as crianças da idade pelo SINASC
 
 - O plano foi postado na issue com as decisões do developer:

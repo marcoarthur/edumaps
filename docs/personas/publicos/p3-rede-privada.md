@@ -192,7 +192,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O mercado privado do raio cresce? (2026-12-06, **adotaria, em piloto**): DS-04 (o mercado do raio sem o total por edição) → #781.
 - O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas, #791) → entregues (#792–#795, 2026-12-07).
 - Abro educação infantil neste raio? (2026-12-08, **adotaria, em piloto**): DU-04 (a série do raio sem a etapa) → issues abertas em 2026-12-08 (DU-04 → #800, entregue (#802)).
-- A demanda da educação infantil vai cair na cidade? (2026-12-09, **adotaria, em piloto**): DV-01 (o mercado sem a geração da cidade) → aguarda a aprovação do developer.
+- A demanda da educação infantil vai cair na cidade? (2026-12-09, **adotaria, em piloto**): DV-01 (o mercado sem a geração da cidade) → issue aberta em 2026-12-09 (#807).
 
 ## Entradas
 

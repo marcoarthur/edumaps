@@ -74,3 +74,12 @@ Nenhuma volta como achado.
 | DV-02 | Na comparação de redes, com a etapa creche ou pré-escola, a variação das crianças da idade de cada município ao lado da variação das matrículas, a frase da UF ("as redes perdem 7,9%; as crianças da idade caíram 8,1%") e o filtro "perde mais que a geração". O CSV acompanha a tela. |
 | DV-03 | No painel público da escola, na linha da creche e da pré, as crianças da idade do município ao lado da variação da rede. Exemplo: "a escola −25,6%; a rede −5,7%; as crianças da idade em Taubaté −8,1%". O aviso dos nascidos vai junto. |
 | DV-04 | Na lista do PDDE retido, um seletor de exercício (2024, 2025), cada um com as pendências daquele ano e o devido e o pago do ano. A frase diz quantas prefeituras do exercício anterior saíram da lista sem o pagamento do atrasado. O aviso do `pdde-retido-v1` vai junto. |
+
+## Issues abertas (2026-12-09, com o OK do developer)
+
+| Achado | Issue |
+|---|---|
+| DV-01 | #807 |
+| DV-02 | #808 |
+| DV-03 | #809 |
+| DV-04 | #810 |

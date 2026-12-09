@@ -48,6 +48,19 @@
 
 ## Entradas
 
+### 2026-12-09 — Rodada DV: a v2.3
+
+- **Gatilho:** a rodada com todas as personas depois do ciclo DU
+  (`docs/personas/publicos/avaliacoes/2026-12-09-todas-as-personas.md`).
+- **v2.3 (tag `v2.3`):** o "o que falta" de P1 a P6 ganhou DV-01 a DV-04
+  (#807 a #810), com os números do dado real. Vereditos mantidos; estado
+  atual sem mudança desde a v2.2.
+- **Leitura de negócio:** a DV-01 é a primeira pergunta sobre o futuro (as
+  turmas até 2029) e fortalece a P2 no piloto; a DV-04 dá à P5 o atrasado
+  que some da lista, um argumento para a linha institucional.
+- **Pendências:** mover #807 a #810 para "o que a tela responde" quando
+  entregues.
+
 ### 2026-12-09 — Fim do ciclo DU: a v2.2
 
 - **Gatilho:** fim do ciclo DU (#797 a #801, nota técnica 329, ciclo
