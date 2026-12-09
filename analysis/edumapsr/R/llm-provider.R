@@ -13,7 +13,7 @@
 #' * `EDUMAPS_LLM_PROVIDER`: `auto` (padrão), `ollama`, `gemini`, `openai`,
 #'   `groq`, `mock` ou `remote` (o remoto do `auto`, sem detecção);
 #' * `OLLAMA_HOST` (URL ou `host:porta`; padrão `http://localhost:11434`) e
-#'   `OLLAMA_MODEL` (padrão `granite4.1:8b`): o Ollama do `auto` e o padrão
+#'   `OLLAMA_MODEL` (padrão `qwen3.5:9b`): o Ollama do `auto` e o padrão
 #'   do `ollama` explícito;
 #' * `EDUMAPS_LLM_REMOTE_PROVIDER` (padrão `gemini`), `_MODEL`, `_URL` e
 #'   `_API_KEY` (na falta, a chave do Painel ou `EDUMAPS_LLM_API_KEY`);
@@ -23,7 +23,9 @@
 #' @keywords internal
 NULL
 
-LLM_OLLAMA_MODEL_PADRAO <- "granite4.1:8b"
+# qwen3.5:9b: acertou a pergunta de teste do Assistente, e o granite4.1:8b
+# não (decisão do developer, 2026-12-09; docs/admin/llm-provedor.md)
+LLM_OLLAMA_MODEL_PADRAO <- "qwen3.5:9b"
 
 # Os padrões de modelo e URL de cada provedor remoto
 llm_padrao_modelo <- function(provider) {

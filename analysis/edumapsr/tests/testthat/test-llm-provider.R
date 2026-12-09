@@ -42,7 +42,7 @@ test_that("auto, sem escolha: o Ollama de pé e com o modelo", {
   com_env(list(), {
     r <- resolver()
     expect_equal(r$provider, "ollama")
-    expect_equal(r$model, "granite4.1:8b")
+    expect_equal(r$model, "qwen3.5:9b")
     expect_equal(r$url, "http://localhost:11434")
     expect_equal(r$motivo, "auto: ollama disponível")
     expect_true(r$auto)

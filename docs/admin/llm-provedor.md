@@ -22,7 +22,7 @@ detecção nem fallback: o erro sobe como antes.
 |---|---|---|
 | `EDUMAPS_LLM_PROVIDER` | `auto` | `auto`, `ollama`, `gemini`, `openai`, `groq`, `mock` ou `remote` (o remoto do `auto`, sem detecção) |
 | `OLLAMA_HOST` | `http://localhost:11434` | o Ollama do `auto` e do `ollama`; aceita `host:porta` ou URL; `0.0.0.0` vira `127.0.0.1` |
-| `OLLAMA_MODEL` | `granite4.1:8b` | o modelo do Ollama |
+| `OLLAMA_MODEL` | `qwen3.5:9b` | o modelo do Ollama |
 | `EDUMAPS_LLM_REMOTE_PROVIDER` | `gemini` | o provedor remoto do `auto` |
 | `EDUMAPS_LLM_REMOTE_MODEL`, `EDUMAPS_LLM_REMOTE_URL` | o padrão do provedor | o modelo e a URL do remoto |
 | `EDUMAPS_LLM_REMOTE_API_KEY` | a chave do Painel ou `EDUMAPS_LLM_API_KEY` | a chave do remoto; sem chave, o `auto` não tem remoto |
@@ -47,7 +47,7 @@ detecção nem fallback: o erro sobe como antes.
 ## Como saber quem respondeu
 
 - **O log do serviço analítico:**
-  `[edumapsAnalytics] LLM: provedor=ollama modelo=granite4.1:8b motivo=auto: ollama disponível`.
+  `[edumapsAnalytics] LLM: provedor=ollama modelo=qwen3.5:9b motivo=auto: ollama disponível`.
   Outros motivos: `auto: ollama fora do ar em … (…); usando o remoto`,
   `auto: modelo … ausente no Ollama em …; usando o remoto`,
   `auto: o Ollama falhou na chamada (…); refeito no remoto`, `painel: gemini`,
@@ -60,7 +60,7 @@ detecção nem fallback: o erro sobe como antes.
 - **Docker local** (`docker-compose.yml`, serviço `analytic`):
   `EDUMAPS_LLM_PROVIDER=auto`, `OLLAMA_HOST=http://host.docker.internal:11434`
   (com `extra_hosts: host.docker.internal:host-gateway`) e
-  `OLLAMA_MODEL=granite4.1:8b`.
+  `OLLAMA_MODEL=qwen3.5:9b`.
   - O Ollama do host precisa escutar fora do loopback (`OLLAMA_HOST=0.0.0.0:11434`
     na unidade systemd, como no `ubaxala`).
   - O remoto é opcional, pelo `.env` (`EDUMAPS_LLM_REMOTE_API_KEY`). Para
@@ -91,5 +91,5 @@ mais recente?".
 
 | Modelo | Resultado | Tempo |
 |---|---|---|
-| `granite4.1:8b` (o padrão) | não montou um SQL aceito pelo validador; respondeu que não conseguiu | 66 s |
-| `qwen3.5:9b` | SQL certo; **127 escolas** (o mesmo do painel da rede) | 68 s |
+| `granite4.1:8b` | não montou um SQL aceito pelo validador; respondeu que não conseguiu | 66 s |
+| `qwen3.5:9b` (o padrão, decisão do developer) | SQL certo; **127 escolas** (o mesmo do painel da rede) | 68 s |
