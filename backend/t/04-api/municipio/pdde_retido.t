@@ -43,7 +43,7 @@ my $EEXP = "UEx: Não foi identificada pendência de prestação de contas no ex
 my $DUAS = "UEx: Há pendência de prestação de contas. | EEx/EM: Há pendência de prestação de contas.";
 my $ins = $dbh->prepare(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao, final_devido, pago_total, pc_texto)
                           VALUES (?, ?, 'ZZ', ?, ?, ?, ?)});
-# o exercício da pendência é o mais recente de cada escola (2095); 2094 fica fora
+# o padrão é o exercício mais recente do município (2095); 2094 fica fora (#810: e pode ser escolhido)
 $ins->execute(2094, $E{EEX},  'PDDE / Basico', 9999, 9999, $SEMP);
 $ins->execute(2095, $E{OK},   'PDDE / Basico - 1', 1000, 1000, $SEMP);
 $ins->execute(2095, $E{OK},   'PDDE / Basico - 2', 1000, 1000, $SEMP);
@@ -59,7 +59,7 @@ subtest 'página pública: o devido e o pago pelo dono' => sub {
   my $f = $t->get_ok("/api/city/$MUN/dinheiro")->status_is(200)->tx->res->json->{pdde}{fnde};
   my $r = $f->{retido};
   ok $r, 'retido na resposta';
-  is $r->{metodo}, 'pdde-retido-v1', 'o método citável';
+  is $r->{metodo}, 'pdde-retido-v2', 'o método citável';
   like $r->{aviso}, qr/não publica o motivo/, 'o aviso de que a coincidência não é causa';
   is $r->{exercicios}, [2095], 'o exercício da pendência';
   %L = map { ($_->{dono} => $_) } @{ $r->{linhas} };
@@ -75,11 +75,25 @@ subtest 'página pública: o devido e o pago pelo dono' => sub {
   is $L{sem}{escolas} + $L{uex}{escolas} + $L{eex}{escolas}, 5, 'a escola sem registro fica fora da conta';
 };
 
+subtest '#810: o exercício escolhido (pdde-retido-v2)' => sub {
+  my $f = $t->get_ok("/api/city/$MUN/dinheiro")->status_is(200)->tx->res->json->{pdde}{fnde};
+  is [ $f->{exercicio}, $f->{exercicios_disponiveis} ], [ 2095, [2095, 2094] ], 'abre no mais recente do município';
+  my $g = $t->get_ok("/api/city/$MUN/dinheiro?exercicio_pdde=2094")->status_is(200)->tx->res->json->{pdde}{fnde};
+  is $g->{exercicio}, 2094, 'o exercício pedido';
+  my %l = map { ($_->{dono} => $_) } @{ $g->{retido}{linhas} };
+  is [ map { $l{$_}{escolas} } qw(sem uex eex) ], [1, 0, 0], 'em 2094, só o registro da escola EEX, sem pendência';
+  is [ @{ $l{sem} }{qw(devido pago)} ], [9999, 9999], 'o devido e o pago de 2094';
+  is $g->{com_pendencia_eex}, 0, 'a contagem segue o exercício';
+  is $t->get_ok("/api/city/$MUN/dinheiro?exercicio_pdde=1990")->status_is(200)->tx->res->json->{pdde}{fnde}{exercicio}, 2095,
+    'um ano sem dado no município volta ao mais recente';
+  $t->get_ok("/api/city/$MUN/dinheiro?exercicio_pdde=20x5")->status_is(400)->json_is('/erro', 'exercicio_invalido');
+};
+
 subtest 'o CSV da página' => sub {
   my $csv = decode('UTF-8', $t->get_ok("/api/city/$MUN/dinheiro.csv")->status_is(200)->tx->res->body);
   like $csv, qr/escolas municipais com pendência da prefeitura \(EEx\/EM\)";"devido \(R\$\)";5200,00/, 'o devido da prefeitura';
   like $csv, qr/escolas municipais com pendência da prefeitura \(EEx\/EM\)";"sem pagar \(R\$\)";4800,00/, 'o sem pagar';
-  like $csv, qr/pdde-retido-v1/, 'o método na fonte';
+  like $csv, qr/pdde-retido-v2/, 'o método na fonte';
 };
 
 subtest 'a prestação de contas da rede' => sub {

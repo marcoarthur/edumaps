@@ -42,7 +42,7 @@ describe("RedePddePrestacao", () => {
     const r = screen.getByTestId("pdde-retido");
     expect(within(r).getByTestId("retido-eex")).toHaveTextContent(/pendência da prefeitura \(EEx\/EM\)\s*1\s*R\$\s*3\.500,00\s*R\$\s*0,00\s*R\$\s*3\.500,00/);
     expect(within(r).queryByTestId("retido-sem")).not.toBeInTheDocument();
-    expect(screen.getByTestId("retido-aviso")).toHaveTextContent(/não publica o motivo.*pdde-retido-v1/);
+    expect(screen.getByTestId("retido-aviso")).toHaveTextContent(/não publica o motivo.*pdde-retido-v2/);
     const t = screen.getByRole("table", { name: "Escolas com pendência no PDDE" });
     expect(within(t).getByText("EMEF Rede Dois").closest("tr")).toHaveTextContent(/devido R\$\s*3\.500,00, pago R\$\s*0,00/);
   });

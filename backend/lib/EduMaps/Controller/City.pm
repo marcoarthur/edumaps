@@ -171,6 +171,17 @@ sub _dinheiro ($self) {
   }
   my $ano = $self->param('ano_execucao');
   $ano = undef unless defined $ano && $ano =~ /^\d{4}$/;
+  # #810: ?exercicio_pdde=AAAA escolhe o exercício do PDDE retido (400 sem dado dele)
+  my $ex_pdde = $self->param('exercicio_pdde');
+  $ex_pdde = undef if defined $ex_pdde && $ex_pdde eq '';
+  if (defined $ex_pdde) {
+    require EduMaps::Model::PddePrestacao;
+    # o formato aqui; o ano fora dos exercícios do município volta ao mais recente dele
+    unless ($ex_pdde =~ /^\d{4}$/) {
+      $self->render(json => { erro => 'exercicio_invalido' }, status => 400);
+      return;
+    }
+  }
   my $limite = eval { $self->instantiate_model(model => 'AppConfig')->execucao_limite_pago }
     // $EduMaps::Model::ExecucaoEducacao::LIMITE_PAGO;
   my $folha = eval {
@@ -184,7 +195,7 @@ sub _dinheiro ($self) {
     repasses  => $M->repasses($dbh, $ibge),
     amazonia_legal    => $M->amazonia_legal($dbh, $ibge),                  # #723
     repasse_por_aluno => $M->repasse_por_aluno($dbh, $ibge, $mun->{uf}),   # #723
-    pdde      => $M->pdde($dbh, $ibge),
+    pdde      => $M->pdde($dbh, $ibge, $ex_pdde),
     execucao  => $execucao,
     minimos   => $M->minimos($dbh, $ibge, $execucao->{execucao} ? $execucao->{execucao}{exercicio} : $ano, $folha ? $folha->{fundeb} : undef),
     folha     => $folha,

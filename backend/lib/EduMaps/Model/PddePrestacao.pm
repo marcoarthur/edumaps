@@ -37,9 +37,17 @@ sub pendencia_partes ($class, $texto) {
 }
 
 # Os textos das pendências, com o exercício consultado (o ano do registro).
-sub _pendencias ($class, $dbh, $ineps) {
+# Sem $exercicio, o registro mais recente de cada escola (a pendência atual);
+# com ele (#810, pdde-retido-v2), o registro daquele exercício.
+sub _pendencias ($class, $dbh, $ineps, $exercicio = undef) {
   return {} unless @$ineps;
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps);
+  my $rows = defined $exercicio
+    ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps, $exercicio)
+    SELECT DISTINCT ON (codigo_inep) codigo_inep, pc_texto, ano
+      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) AND ano = ? AND pc_texto IS NOT NULL
+     ORDER BY codigo_inep, carregado_em DESC
+    SQL
+    : $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps);
     SELECT DISTINCT ON (codigo_inep) codigo_inep, pc_texto, ano
       FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) AND pc_texto IS NOT NULL
      ORDER BY codigo_inep, ano DESC, carregado_em DESC
@@ -53,13 +61,98 @@ sub _b ($v) { defined $v ? ($v ? \1 : \0) : undef }
 # dela. O FNDE publica o valor devido a cada escola ("Vl Final Devido Total")
 # e o pago; a tela mostra a coincidência entre a pendência e a falta de
 # pagamento, sem afirmar causa (o FNDE não publica o motivo de cada retenção).
-our $METODO_RETIDO = 'pdde-retido-v1';
+our $METODO_RETIDO = 'pdde-retido-v2';
 # o histórico publicado em /fontes; a primeira linha é a atual
 our @HISTORICO = (
+  { versao => 'pdde-retido-v2', data => '2026-12-09', mudou => 'O exercício escolhido: a escola conta no exercício em que o registro daquele ano no PDDE Info diz que há pendência, com o devido e o pago do mesmo ano (antes, valia só o registro mais recente de cada escola, e a pendência de um ano sumia quando o seguinte vinha limpo). A tela abre no exercício mais recente e diz quantas prefeituras com pendência no exercício anterior saíram da lista, com o que segue sem pagamento daquele ano (#810).' },
   { versao => 'pdde-retido-v1', data => '2026-12-07', mudou => 'O PDDE devido e o pago a cada escola no exercício da pendência (o exercício consultado no PDDE Info), somados por dono da pendência: sem pendência, só da escola (UEx) e da prefeitura (EEx/EM; a escola com as duas conta aqui). Escola sem registro no PDDE Info fica fora da conta (#788).' },
 );
 our $AVISO_RETIDO = 'O FNDE não publica o motivo de cada pagamento retido: a tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.';
+# #810: o que o dado não diz sobre o atrasado
+our $AVISO_SAIU = 'O PDDE Info não publica o pagamento retroativo à parte: o valor "sem pagamento" do exercício anterior é o que o registro daquele exercício mostra hoje, sem o que possa ter sido pago por outro caminho.';
 my @DONOS = ([sem => 'sem pendência'], [uex => 'pendência só da escola (UEx)'], [eex => 'pendência da prefeitura (EEx/EM)']);
+
+# #810: os exercícios com dado no PDDE Info, do mais recente ao mais antigo,
+# no escopo: ineps => [...] (as escolas do município ou da rede), uf => 'SP'
+# ou o país (cache de 10 min no processo). O padrão de cada tela é o mais
+# recente do PRÓPRIO escopo; o pedido fora da lista é inválido (undef).
+our %CACHE_EXERCICIOS;
+sub exercicios_retido ($class, $dbh, %e) {
+  if ($e{ineps}) {
+    return [] unless @{ $e{ineps} };
+    return [ map { 0 + $_ } @{ $dbh->selectcol_arrayref(
+      'SELECT DISTINCT ano FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?) ORDER BY 1 DESC', undef, $e{ineps}) } ];
+  }
+  my $k = $e{uf} // '';
+  my $c = $CACHE_EXERCICIOS{$k};
+  return $c->[1] if $c && time - $c->[0] < 600;
+  # os anos pelo índice (ano, uf), um a um (o DISTINCT lia as 1,4 mi linhas)
+  my $l = [ map { 0 + $_ } @{ $dbh->selectcol_arrayref(<<~'SQL', undef, ($e{uf}) x 4) } ];
+    WITH RECURSIVE t AS (
+      SELECT max(ano) AS a FROM clean.pdde_fnde_repasse WHERE (?::text IS NULL OR uf = ?)
+      UNION ALL
+      SELECT (SELECT max(ano) FROM clean.pdde_fnde_repasse WHERE ano < t.a AND (?::text IS NULL OR uf = ?)) FROM t WHERE t.a IS NOT NULL)
+    SELECT a FROM t WHERE a IS NOT NULL
+    SQL
+  $CACHE_EXERCICIOS{$k} = [ time, $l ];
+  return $l;
+}
+sub exercicio_retido ($class, $dbh, $pedido = undef, %e) {
+  my $l = $class->exercicios_retido($dbh, %e);
+  return $l->[0] unless defined $pedido;
+  return (grep { $_ == $pedido } @$l) ? 0 + $pedido : undef;
+}
+# o exercício anterior com dado (undef no mais antigo)
+sub _anterior ($class, $dbh, $ex, %e) { (grep { $_ < $ex } @{ $class->exercicios_retido($dbh, %e) })[0] }
+
+# As escolas municipais em funcionamento (Censo mais recente) com pendência
+# da EEx/EM no exercício $ano, pelo pré-filtro do texto (evita ler as 107
+# mil escolas): ({ inep => {uex, eex, alguma, exercicio} }, { inep => mun }).
+# $uf restringe à UF.
+our %CACHE_EEX;   # #810: por exercício e UF, 10 min (o país e o "saiu" reusam)
+sub _eex_do_ano ($class, $dbh, $ano, $uf = undef) {
+  my $k = join '|', $ano, $uf // '';
+  my $c = $CACHE_EEX{$k};
+  return @{ $c->[1] } if $c && time - $c->[0] < ($EduMaps::Model::PddePrestacao::CACHE_PAIS_TTL // 600);
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $uf, $uf, $ano, $uf, $uf);
+    WITH e AS (
+      SELECT co_entidade::bigint AS inep, co_municipio::text AS mun FROM clean.censo_escolas
+       WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
+         AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1 AND (?::text IS NULL OR sg_uf = ?))
+    SELECT DISTINCT ON (r.codigo_inep) r.codigo_inep, r.pc_texto, r.ano, e.mun
+      FROM clean.pdde_fnde_repasse r JOIN e ON e.inep = r.codigo_inep
+     WHERE r.ano = ? AND (?::text IS NULL OR r.uf = ?) AND r.pc_texto ~* 'EEx[^|]*h[áa] pend'
+     ORDER BY r.codigo_inep, r.carregado_em DESC
+    SQL
+  my (%p, %mun);
+  for my $r (@$rows) {
+    my $pp = $class->pendencia_partes($r->{pc_texto});
+    next unless $pp->{eex};
+    $p{ $r->{codigo_inep} } = { %$pp, exercicio => 0 + $r->{ano} };
+    $mun{ $r->{codigo_inep} } = $r->{mun};
+  }
+  $CACHE_EEX{$k} = [ time, [ \%p, \%mun ] ];
+  return (\%p, \%mun);
+}
+
+# #810 (DV-04 da P5/P6): as prefeituras com pendência da EEx/EM no exercício
+# anterior a $ex e sem nenhuma em $ex (saíram da lista), com o devido e o
+# pago do exercício anterior nas escolas que tinham a pendência. $filtro
+# (opcional) decide se o município entra (o porte). undef sem anterior.
+sub saiu_da_lista ($class, $dbh, $ex, $uf = undef, $filtro = undef) {
+  my $ant = $class->_anterior($dbh, $ex, (defined $uf ? (uf => $uf) : ())) // return undef;
+  my ($pa, $ma) = $class->_eex_do_ano($dbh, $ant, $uf);
+  my (undef, $mc) = $class->_eex_do_ano($dbh, $ex, $uf);
+  my %agora = map { ($_ => 1) } values %$mc;
+  my %sai = map { ($_ => 1) } grep { !$agora{$_} && (!$filtro || $filtro->($_)) } values %$ma;
+  my %sel = map { ($_ => $pa->{$_}) } grep { $sai{ $ma->{$_} } } keys %$pa;
+  my $v = $class->_valores($dbh, \%sel);
+  my %pref = map { ($ma->{$_} => 1) } grep { $v->{$_} } keys %sel;
+  my ($d, $pg, $n) = (0, 0, 0);
+  for (grep { $v->{$_} } keys %sel) { $n++; $d += $v->{$_}{devido}; $pg += $v->{$_}{pago} }
+  return { exercicio_anterior => 0 + $ant, exercicio => 0 + $ex, prefeituras => scalar keys %pref, escolas => $n,
+           devido => $d, pago => $pg, sem_pagar => ($d > $pg ? $d - $pg : 0) };
+}
 
 # O devido e o pago de cada escola no exercício da pendência dela (o de $p,
 # de _pendencias): { inep => { devido, pago } }. Escola sem registro: ausente.
@@ -78,8 +171,8 @@ sub _valores ($class, $dbh, $p) {
 sub _dono ($pp) { $pp->{eex} ? 'eex' : $pp->{uex} ? 'uex' : 'sem' }
 
 # As três linhas (sem pendência, UEx, EEx/EM) das escolas $ineps com registro.
-sub retido_por_dono ($class, $dbh, $ineps, $p = undef) {
-  $p //= $class->_pendencias($dbh, $ineps);
+sub retido_por_dono ($class, $dbh, $ineps, $p = undef, $ex = undef) {
+  $p //= $class->_pendencias($dbh, $ineps, $ex // $class->exercicio_retido($dbh, undef, ineps => $ineps));
   my %sel = map { ($_ => $p->{$_}) } grep { $p->{$_} } @$ineps;
   my $v = $class->_valores($dbh, \%sel);
   my %l = map { ($_->[0] => { dono => $_->[0], rotulo => $_->[1], escolas => 0, devido => 0, pago => 0, sem_pagar => 0, escolas_sem_pagamento => 0 }) } @DONOS;
@@ -100,7 +193,7 @@ sub retido_por_dono ($class, $dbh, $ineps, $p = undef) {
 
 # #797 (DU-01 da P5/P6/P2): as prefeituras da UF com escolas municipais com
 # pendência da prefeitura (EEx/EM) no PDDE Info, com o devido e o pago no
-# exercício da pendência de cada escola (a regra pdde-retido-v1: os mesmos
+# exercício escolhido (a regra pdde-retido-v2, #810: os mesmos
 # números da página do município), na ordem do valor sem pagar; o sem pagar
 # das escolas com pendência só da escola (UEx), de contexto (na rede e o
 # total da UF no resumo); e a linha do país.
@@ -135,7 +228,8 @@ sub retido_uf ($class, $dbh, $uf, %o) {
       WHERE nu_ano_censo = ? AND sg_uf = ? AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1', undef, $censo, $uf) : [];
   my %por_mun;
   push @{ $por_mun{ $_->[1] } }, $_->[0] for @$esc;
-  my $p = $class->_pendencias($dbh, [ map { $_->[0] } @$esc ]);
+  my $ex = $o{exercicio} // $class->exercicio_retido($dbh, undef, uf => $uf);   # #810
+  my $p = defined $ex ? $class->_pendencias($dbh, [ map { $_->[0] } @$esc ], $ex) : {};
   my %sel = map { ($_ => $p->{$_}) } grep { $p->{$_}{eex} || $p->{$_}{uex} } keys %$p;
   my $v = $class->_valores($dbh, \%sel);
   my %ex = map { ($sel{$_}{exercicio} => 1) } grep { $v->{$_} } keys %sel;
@@ -152,44 +246,32 @@ sub retido_uf ($class, $dbh, $uf, %o) {
   @linhas = sort { $b->{sem_pagar} <=> $a->{sem_pagar} || $b->{escolas} <=> $a->{escolas} || $a->{municipio} cmp $b->{municipio} } @linhas;
   my %res = (prefeituras => scalar @linhas, map { my $k = $_; ($k => sum0(map { $_->{$k} } @linhas)) } qw(escolas devido pago sem_pagar escolas_sem_pagamento));
   $res{uex} = { escolas => $uex{escolas} // 0, sem_pagar => $uex{sem_pagar} // 0, redes => $uex{prefeituras} // 0 };
+  # #810: as prefeituras do exercício anterior que saíram da lista (com o porte)
+  $res{saiu} = defined $ex ? $class->saiu_da_lista($dbh, $ex, $uf,
+    defined $o{porte} ? sub ($c) { ($rede{$c} && ($rede{$c}{porte} // '') eq $o{porte}) ? 1 : 0 } : undef) : undef;
   return { uf => $uf, porte => $o{porte}, ano_censo => (defined $censo ? 0 + $censo : undef),
+           exercicio => $ex, exercicios_disponiveis => $class->exercicios_retido($dbh, uf => $uf),
            exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ], metodo => $METODO_RETIDO, aviso => $AVISO_RETIDO,
-           resumo => \%res, pais => $class->retido_pais($dbh), redes => \@linhas };
+           aviso_saiu => $AVISO_SAIU, resumo => \%res, pais => (defined $ex ? $class->retido_pais($dbh, $ex) : undef), redes => \@linhas };
 }
 
-# A linha do país (sem o filtro de porte), com cache de 10 min no processo:
-# o pré-filtro em SQL (o registro mais recente de cada escola municipal com o
-# texto de pendência da EEx) evita ler as 107 mil escolas; a regra que decide
-# continua a de pendencia_partes.
+# A linha do país (sem o filtro de porte) no exercício $ex, com cache de 10
+# min no processo por exercício (#810): o pré-filtro em SQL (_eex_do_ano)
+# evita ler as 107 mil escolas; a regra que decide continua a de
+# pendencia_partes. Inclui as prefeituras que saíram da lista (saiu).
 our %CACHE_PAIS;
 our $CACHE_PAIS_TTL = 600;
-sub retido_pais ($class, $dbh) {
-  my $c = $CACHE_PAIS{x};
+sub retido_pais ($class, $dbh, $ex = undef) {
+  $ex //= $class->exercicio_retido($dbh) // return undef;
+  my $c = $CACHE_PAIS{$ex};
   return $c->[1] if $c && time - $c->[0] < $CACHE_PAIS_TTL;
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} });
-    WITH e AS (
-      SELECT co_entidade::bigint AS inep, co_municipio::text AS mun FROM clean.censo_escolas
-       WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
-         AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1),
-    u AS (
-      SELECT DISTINCT ON (r.codigo_inep) r.codigo_inep, r.pc_texto, r.ano, e.mun
-        FROM clean.pdde_fnde_repasse r JOIN e ON e.inep = r.codigo_inep
-       WHERE r.pc_texto IS NOT NULL
-       ORDER BY r.codigo_inep, r.ano DESC, r.carregado_em DESC)
-    SELECT codigo_inep, pc_texto, ano, mun FROM u WHERE pc_texto ~* 'EEx[^|]*h[áa] pend'
-    SQL
-  my (%p, %mun);
-  for my $r (@$rows) {
-    my $pp = $class->pendencia_partes($r->{pc_texto});
-    next unless $pp->{eex};
-    $p{ $r->{codigo_inep} } = { %$pp, exercicio => 0 + $r->{ano} };
-    $mun{ $r->{codigo_inep} } = $r->{mun};
-  }
-  my $v = $class->_valores($dbh, \%p);
-  my $s = $class->_soma_retido(\%p, $v, [ keys %p ]);
-  my %pref = map { ($mun{$_} => 1) } grep { $v->{$_} } keys %p;
-  my $out = { prefeituras => scalar keys %pref, map { ($_ => $s->{$_}) } qw(escolas devido pago sem_pagar escolas_sem_pagamento) };
-  $CACHE_PAIS{x} = [ time, $out ];
+  my ($p, $mun) = $class->_eex_do_ano($dbh, $ex);
+  my $v = $class->_valores($dbh, $p);
+  my $s = $class->_soma_retido($p, $v, [ keys %$p ]);
+  my %pref = map { ($mun->{$_} => 1) } grep { $v->{$_} } keys %$p;
+  my $out = { exercicio => 0 + $ex, prefeituras => scalar keys %pref, map({ ($_ => $s->{$_}) } qw(escolas devido pago sem_pagar escolas_sem_pagamento)),
+              saiu => $class->saiu_da_lista($dbh, $ex) };
+  $CACHE_PAIS{$ex} = [ time, $out ];
   return $out;
 }
 
@@ -456,7 +538,8 @@ sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
       FROM clean.pdde_fnde_prestacao WHERE ano = ? AND codigo_inep = ANY(?) GROUP BY 1
     SQL
   my $p = $class->_pendencias($dbh, \@ineps);
-  my $ret = $class->retido_por_dono($dbh, \@ineps, $p);   # #788
+  # #788; #810 (pdde-retido-v2): o retido no exercício da tela
+  my $ret = $class->retido_por_dono($dbh, \@ineps, $class->_pendencias($dbh, \@ineps, $ano), $ano);
   my $pv = delete $ret->{por_escola};
   my %s = map { $_->{codigo_inep} => $_ } @$rows;
   my @lista;
@@ -478,8 +561,9 @@ sub rede_adimplencia ($class, $dbh, $escolas, $ano) {
                    pendencia_atual => $pd ? \1 : \0,
                    pendencia_uex => _b($pp && $pp->{uex}), pendencia_eex => _b($pp && $pp->{eex}),
                    pendencia_exercicio => $pp ? $pp->{exercicio} : undef,
-                   devido => $pv->{ $e->{cod_inep} } ? $pv->{ $e->{cod_inep} }{devido} : undef,
-                   pago   => $pv->{ $e->{cod_inep} } ? $pv->{ $e->{cod_inep} }{pago} : undef };
+                   # #810: o devido e o pago do exercício da tela, só se a pendência é dele
+                   devido => ($pp && $pp->{exercicio} == $ano && $pv->{ $e->{cod_inep} }) ? $pv->{ $e->{cod_inep} }{devido} : undef,
+                   pago   => ($pp && $pp->{exercicio} == $ano && $pv->{ $e->{cod_inep} }) ? $pv->{ $e->{cod_inep} }{pago} : undef };
   }
   return { ano => 0 + $ano, retido => $ret, n_escolas => scalar @$escolas, %n, escolas => [ sort { $a->{nome} cmp $b->{nome} } @lista ],
            # #762: o exercício consultado nas pendências da EEx (a da rede)

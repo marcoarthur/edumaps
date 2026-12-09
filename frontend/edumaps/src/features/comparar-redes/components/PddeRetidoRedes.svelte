@@ -4,21 +4,25 @@
   // sem o PDDE por pendência delas?". As redes da UF com escolas com
   // pendência da prefeitura (EEx/EM) no PDDE Info, na ordem do valor sem
   // pagar, com o link para a página do município, a linha do país e o aviso
-  // do pdde-retido-v1. Carrega à parte: o erro não derruba a comparação.
+  // do pdde-retido-v2. Carrega à parte: o erro não derruba a comparação.
+  // #810 (DV-04): o seletor de exercício e as que saíram da lista.
   import { onMount } from "svelte";
   import { brl, int } from "../utils/comparar.js";
   import { rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
-  import { textoResumoRetido, textoUex, textoPais, temUexNaLista, tabelaRetido, nomeCsvRetido } from "../utils/pddeRetido.js";
+  import { textoResumoRetido, textoUex, textoPais, temUexNaLista, tabelaRetido, nomeCsvRetido, textoSaiu } from "../utils/pddeRetido.js";
 
-  /** @type {{ carregar: () => Promise<object> }} */
+  /** @type {{ carregar: (exercicio?: number|null) => Promise<object> }} */
   let { carregar } = $props();
   let r = $state(null);
   let erro = $state(false);
+  let trocando = $state(false);
 
-  onMount(async () => {
-    try { r = await carregar(); } catch { erro = true; }
-  });
+  async function ler(exercicio = null) {
+    trocando = true;
+    try { r = await carregar(exercicio); erro = false; } catch { erro = true; } finally { trocando = false; }
+  }
+  onMount(() => ler());
 
   function exportar() {
     const t = tabelaRetido(r);
@@ -39,6 +43,14 @@
   {:else if !r}
     <p class="text-sm text-gray-500">Carregando…</p>
   {:else}
+    {#if (r.exercicios_disponiveis ?? []).length > 1}
+      <label class="text-xs text-gray-600 flex items-center gap-2">Exercício
+        <select class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="retido-exercicio" disabled={trocando}
+          value={String(r.exercicio)} onchange={(e) => ler(Number(e.currentTarget.value))}>
+          {#each r.exercicios_disponiveis as a (a)}<option value={String(a)}>{a}</option>{/each}
+        </select>
+      </label>
+    {/if}
     <p class="text-sm text-gray-800" data-testid="retido-resumo">{textoResumoRetido(r)}</p>
     {#if textoPais(r)}<p class="text-sm text-gray-700" data-testid="retido-pais">{textoPais(r)}</p>{/if}
     {#if r.redes.length}
@@ -73,8 +85,12 @@
       </div>
     {/if}
     {#if textoUex(r)}<p class="text-xs text-gray-600" data-testid="retido-uex">{textoUex(r)}</p>{/if}
+    {#if textoSaiu(r)}
+      <p class="text-sm text-gray-800" data-testid="retido-saiu">{textoSaiu(r)}</p>
+      {#if r.aviso_saiu}<p class="text-xs text-gray-600" role="note" data-testid="retido-saiu-aviso">⚠️ {r.aviso_saiu}</p>{/if}
+    {/if}
     <p class="text-xs text-gray-600" role="note" data-testid="retido-aviso">
-      ⚠️ {r.aviso} Método {r.metodo}: o devido e o pago a cada escola no exercício da pendência dela no PDDE Info; a escola com pendência da
+      ⚠️ {r.aviso} Método {r.metodo}: a pendência no registro do exercício escolhido no PDDE Info, com o devido e o pago a cada escola no mesmo exercício; a escola com pendência da
       escola e da prefeitura conta aqui. Escola sem registro no PDDE Info fica fora. A linha do país não usa o filtro de porte.
     </p>
   {/if}

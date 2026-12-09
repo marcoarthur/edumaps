@@ -1,6 +1,7 @@
 # t/04-api/network/pdde_retido.t
 # #797 (DU-01 da P5/P6/P2): as prefeituras da UF com escolas com pendência da
-# prefeitura (EEx/EM) no PDDE Info e o PDDE devido e pago (pdde-retido-v1),
+# prefeitura (EEx/EM) no PDDE Info e o PDDE devido e pago (pdde-retido-v2, #810:
+# por exercício, com as que saíram da lista),
 # na ordem do valor sem pagar, e a linha do país. UF "YP", municípios 99797xx
 # e INEPs 607970xx: só este teste usa.
 use lib qw(t/lib lib);
@@ -44,26 +45,44 @@ $rp->execute(2024, $I{b1}, 2000, 0,   $TXT{eex});   # o exercício da pendência
 $rp->execute(2025, $I{b2}, 100,  0,   $TXT{uex});
 $rp->execute(2025, $I{c1}, 700,  0,   $TXT{sem});
 
-subtest 'as prefeituras da UF, na ordem do sem pagar' => sub {
+subtest 'as prefeituras da UF no exercício mais recente (pdde-retido-v2)' => sub {
   local $EduMaps::Model::PddePrestacao::CACHE_PAIS_TTL = -1;
+  local %EduMaps::Model::PddePrestacao::CACHE_EXERCICIOS = ();   # o padrão é o mais recente da UF (YP: 2025)
   my $r = EduMaps::Model::PddePrestacao->retido_uf($dbh, 'YP');
-  is [ map { $_->{municipio} } @{ $r->{redes} } ], [ 'Vila B', 'Vila A' ], 'B (2.000) antes de A (1.000); C fora';
-  my %R = map { ($_->{municipio} => $_) } @{ $r->{redes} };
-  is { %{ $R{'Vila A'} }{qw(escolas escolas_rede devido pago sem_pagar escolas_sem_pagamento uex_escolas uex_sem_pagar porte)} },
+  is $r->{exercicio}, 2025, 'abre no exercício mais recente';
+  ok( (grep { $_ == 2024 } @{ $r->{exercicios_disponiveis} }), 'os exercícios disponíveis');
+  is [ map { $_->{municipio} } @{ $r->{redes} } ], [ 'Vila A' ], 'só A: a pendência de B é de 2024';
+  is { %{ $r->{redes}[0] }{qw(escolas escolas_rede devido pago sem_pagar escolas_sem_pagamento uex_escolas uex_sem_pagar porte)} },
      { escolas => 2, escolas_rede => 4, devido => 1500, pago => 500, sem_pagar => 1000, escolas_sem_pagamento => 1,
        uex_escolas => 1, uex_sem_pagar => 300, porte => 'ate_5mil' }, 'A, com a UEx de contexto';
-  is $r->{resumo}, { prefeituras => 2, escolas => 3, devido => 3500, pago => 500, sem_pagar => 3000, escolas_sem_pagamento => 2,
-                     uex => { escolas => 2, sem_pagar => 400, redes => 2 } }, 'o resumo da UF';
-  is $r->{exercicios}, [ 2025, 2024 ], 'os exercícios das pendências';
-  is $r->{metodo}, 'pdde-retido-v1', 'o método';
+  my %res = %{ $r->{resumo} };
+  my $saiu = delete $res{saiu};
+  is \%res, { prefeituras => 1, escolas => 2, devido => 1500, pago => 500, sem_pagar => 1000, escolas_sem_pagamento => 1,
+               uex => { escolas => 2, sem_pagar => 400, redes => 2 } }, 'o resumo da UF';
+  is $saiu, { exercicio_anterior => 2024, exercicio => 2025, prefeituras => 1, escolas => 1, devido => 2000, pago => 0, sem_pagar => 2000 },
+     '#810: B tinha pendência em 2024, não tem em 2025 e os R$ 2.000 de 2024 seguem sem pagamento';
+  is $r->{exercicios}, [2025], 'o exercício das pendências mostradas';
+  is $r->{metodo}, 'pdde-retido-v2', 'o método';
   like $r->{aviso}, qr/coincidem/, 'o aviso';
-  ok $r->{pais}{escolas} >= 3 && $r->{pais}{sem_pagar} >= 3000 && $r->{pais}{prefeituras} >= 2, 'o país inclui a UF';
+  like $r->{aviso_saiu}, qr/retroativo/, 'o aviso do atrasado';
+  ok $r->{pais}{escolas} >= 2 && $r->{pais}{sem_pagar} >= 1000 && $r->{pais}{prefeituras} >= 1, 'o país inclui a UF';
+  ok $r->{pais}{saiu}{prefeituras} >= 1, 'o país também diz quem saiu';
+};
+
+subtest '#810: o exercício anterior' => sub {
+  local $EduMaps::Model::PddePrestacao::CACHE_PAIS_TTL = -1;
+  my $r = EduMaps::Model::PddePrestacao->retido_uf($dbh, 'YP', exercicio => 2024);
+  is [ map { $_->{municipio} } @{ $r->{redes} } ], [ 'Vila B' ], 'em 2024, só B';
+  is [ @{ $r->{redes}[0] }{qw(escolas devido pago sem_pagar)} ], [ 1, 2000, 0, 2000 ], 'o devido e o pago de 2024';
+  is $r->{resumo}{saiu} ? $r->{resumo}{saiu}{prefeituras} : 0, 0, 'ninguém da UF saiu da lista em 2024';
 };
 
 subtest 'o porte' => sub {
+  local $EduMaps::Model::PddePrestacao::CACHE_PAIS_TTL = -1;
   my $r = EduMaps::Model::PddePrestacao->retido_uf($dbh, 'YP', porte => 'ate_5mil');
   is [ map { $_->{municipio} } @{ $r->{redes} } ], [ 'Vila A' ], 'só a do porte';
   is [ @{ $r->{resumo} }{qw(prefeituras sem_pagar)}, $r->{resumo}{uex}{escolas} ], [ 1, 1000, 1 ], 'o resumo do porte';
+  is $r->{resumo}{saiu}{prefeituras}, 0, 'B (10 a 50 mil hab.) fica fora do "saiu" do porte';
 };
 
 subtest 'o país: o pré-filtro dá o mesmo que a regra' => sub {
@@ -79,6 +98,12 @@ subtest 'o país: o pré-filtro dá o mesmo que a regra' => sub {
 subtest 'a rota' => sub {
   my $j = $t->get_ok('/api/redes/pdde-retido?uf=ac')->status_is(200)->tx->res->json;
   is $j->{uf}, 'AC', 'a UF';
+  $t->get_ok('/api/redes/pdde-retido?uf=YP&exercicio=2024')->status_is(400)->json_is('/erro', 'uf_invalida');
+  if (my ($ex) = @{ EduMaps::Model::PddePrestacao->exercicios_retido($dbh, uf => 'AC') }) {
+    $t->get_ok("/api/redes/pdde-retido?uf=AC&exercicio=$ex")->status_is(200)->json_is('/exercicio', $ex);
+  }
+  $t->get_ok('/api/redes/pdde-retido?uf=AC&exercicio=1990')->status_is(400)->json_is('/erro', 'exercicio_invalido');
+  $t->get_ok('/api/redes/pdde-retido?uf=AC&exercicio=20x5')->status_is(400)->json_is('/erro', 'exercicio_invalido');
   ok exists $j->{pais} && ref $j->{redes} eq 'ARRAY', 'o país e as redes';
   $t->get_ok('/api/redes/pdde-retido?uf=XX')->status_is(400)->json_is('/erro', 'uf_invalida');
   $t->get_ok('/api/redes/pdde-retido?uf=SP&porte=gigante')->status_is(400)->json_is('/erro', 'porte_invalido');

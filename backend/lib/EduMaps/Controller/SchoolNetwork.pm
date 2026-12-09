@@ -71,7 +71,8 @@ sub comparar($self) {
 }
 
 # #797 (DU-01): as prefeituras da UF com escolas com pendência da prefeitura
-# (EEx/EM) no PDDE Info, o devido e o pago (pdde-retido-v1) e a linha do país.
+# (EEx/EM) no PDDE Info, o devido e o pago (pdde-retido-v2) e a linha do país.
+# #810: ?exercicio=AAAA (padrão: o mais recente com dado; 400 sem dado dele).
 sub pdde_retido($self) {
   my $uf    = uc($self->param('uf') // '');
   my $porte = $self->param('porte');
@@ -81,7 +82,12 @@ sub pdde_retido($self) {
   return $self->render(status => 400, json => { erro => 'porte_invalido' })
     if defined $porte && !EduMaps::Porte->valido($porte);
   require EduMaps::Model::PddePrestacao;
-  $self->render(json => EduMaps::Model::PddePrestacao->retido_uf($self->app->schema->storage->dbh, $uf, porte => $porte));
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ex = $self->param('exercicio');
+  $ex = undef if defined $ex && $ex eq '';
+  return $self->render(status => 400, json => { erro => 'exercicio_invalido' })
+    if defined $ex && !($ex =~ /^\d{4}$/ && defined EduMaps::Model::PddePrestacao->exercicio_retido($dbh, $ex, uf => $uf));
+  $self->render(json => EduMaps::Model::PddePrestacao->retido_uf($dbh, $uf, porte => $porte, exercicio => $ex));
 }
 
 # #691 (épico #689): a síntese de correlações da rede municipal na etapa.

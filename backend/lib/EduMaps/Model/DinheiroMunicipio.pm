@@ -50,7 +50,7 @@ sub repasses ($class, $dbh, $ibge) {
 # O PDDE às escolas do município, por ano: o total das UEx (CGU), quanto
 # chegou às escolas de cada rede pela ligação UEx → escola (uex-escola-v2), o
 # que ficou em UEx sem escola ligada e o mês usual da 1ª parcela.
-sub pdde ($class, $dbh, $ibge) {
+sub pdde ($class, $dbh, $ibge, $exercicio = undef) {   # #810: o exercício do PDDE retido
   my $uex = $dbh->selectall_hashref(<<~'SQL', 'ano', undef, "$ibge");
     SELECT left(ano_mes, 4)::int AS ano, count(DISTINCT cnpj_uex)::int AS n_uex, round(sum(valor), 2)::float8 AS total
       FROM clean.pdde_uex WHERE codigo_ibge = ? GROUP BY 1
@@ -100,7 +100,7 @@ sub pdde ($class, $dbh, $ibge) {
   }
   return {
     anos => \@anos,
-    fnde => $class->fnde($dbh, $ibge),   # #779
+    fnde => $class->fnde($dbh, $ibge, $exercicio),   # #779; #810: o exercício
     fonte => EduMaps::Model::PddeEscola->_fonte($dbh),
     metodo => 'ligação UEx → escola uex-escola-v2 (FNDE, gestor e nome, confiança alta e média); calendário pdde-calendario-v1',
   };
@@ -111,16 +111,23 @@ sub pdde ($class, $dbh, $ibge) {
 # própria escola (UEx) e quantas da prefeitura (EEx/EM), com o exercício e a
 # lista. A regra é a de PddePrestacao->pendencia_partes (#762). Sem dado do
 # PDDE Info: com_dado 0, nunca "0 pendências".
-sub fnde ($class, $dbh, $ibge) {
+# #810 (pdde-retido-v2): o exercício escolhido (padrão: o mais recente com
+# dado); as pendências e o retido são os do registro daquele exercício.
+sub fnde ($class, $dbh, $ibge, $exercicio = undef) {
   require EduMaps::Model::PddePrestacao;
+  my $P = 'EduMaps::Model::PddePrestacao';
   my $esc = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$ibge");
     SELECT co_entidade::bigint AS cod_inep, no_entidade AS nome FROM clean.censo_escolas
      WHERE co_municipio::text = ? AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1
        AND nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
     SQL
-  my $p = EduMaps::Model::PddePrestacao->_pendencias($dbh, [ map { $_->{cod_inep} } @$esc ]);
+  my @ineps = map { $_->{cod_inep} } @$esc;
+  # o exercício pedido (o controller já validou) ou o mais recente das escolas do município
+  my $ex = (defined $exercicio ? $P->exercicio_retido($dbh, $exercicio, ineps => \@ineps) : undef)
+    // $P->exercicio_retido($dbh, undef, ineps => \@ineps);
+  my $p = defined $ex ? $P->_pendencias($dbh, \@ineps, $ex) : {};
   # #788 (DT-01): o devido e o pago no exercício da pendência, pelo dono
-  my $ret = EduMaps::Model::PddePrestacao->retido_por_dono($dbh, [ map { $_->{cod_inep} } @$esc ], $p);
+  my $ret = $P->retido_por_dono($dbh, [ map { $_->{cod_inep} } @$esc ], $p, $ex);
   my $pv = delete $ret->{por_escola};
   my (@lista, %ex);
   my %n = (escolas => scalar @$esc, com_dado => 0, com_pendencia_uex => 0, com_pendencia_eex => 0);
@@ -143,6 +150,7 @@ sub fnde ($class, $dbh, $ibge) {
      WHERE table_name = 'clean.pdde_fnde_repasse'
     SQL
   return { %n, retido => $ret, exercicios => [ sort { $b <=> $a } map { 0 + $_ } keys %ex ], escolas_com_pendencia => \@lista,
+           exercicio => $ex, exercicios_disponiveis => $P->exercicios_retido($dbh, ineps => \@ineps),   # #810
            fonte => { nome => 'FNDE, PDDE Info: a prestação de contas do PDDE por escola', data_carga => $carga } };
 }
 

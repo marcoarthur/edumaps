@@ -16,8 +16,9 @@ export function getCompararRedes({ uf, ano = null, porte = null, anoRepasse = nu
 }
 
 /** #797 (DU-01): as prefeituras da UF com o PDDE retido pela pendência da prefeitura (e a linha do país). */
-export function getPddeRetido({ uf, porte = null }) {
+export function getPddeRetido({ uf, porte = null, exercicio = null }) {
   const q = new URLSearchParams({ uf });
   if (porte) q.set("porte", porte);
+  if (exercicio) q.set("exercicio", exercicio);   // #810
   return apiClient.get(`/api/redes/pdde-retido?${q}`);
 }

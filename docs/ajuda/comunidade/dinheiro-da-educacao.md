@@ -40,7 +40,12 @@ quando foi carregado. Não precisa de login.
       da prefeitura: R$ 247.072,00 devidos em 2025, nada pago". Cada escola da
       lista traz o seu devido e o seu pago. O FNDE não publica o motivo de cada
       pagamento retido: a tela mostra que a pendência e a falta de pagamento
-      coincidem, sem afirmar que uma causou a outra (método `pdde-retido-v1`);
+      coincidem, sem afirmar que uma causou a outra (método `pdde-retido-v2`).
+      O seletor **Exercício** troca o ano: a pendência, as contagens e o
+      devido e o pago passam a ser os do registro daquele exercício no PDDE
+      Info. A tela abre no exercício mais recente do município; um ano
+      anterior mostra a pendência que já foi resolvida e o que daquele ano
+      segue sem pagamento;
    3. **A execução do orçamento da educação**, por subfunção;
    4. **Os mínimos legais**;
    5. **A folha da rede municipal**.

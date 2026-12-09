@@ -461,7 +461,7 @@
     {/if}
     <!-- #797 (DU-01): carrega à parte, pela UF e pelo porte da comparação -->
     {#key `${dados.uf}|${dados.porte ?? ""}`}
-      <PddeRetidoRedes carregar={() => getPddeRetido({ uf: dados.uf, porte: dados.porte || null })} />
+      <PddeRetidoRedes carregar={(exercicio) => getPddeRetido({ uf: dados.uf, porte: dados.porte || null, exercicio })} />
     {/key}
 
     {#if (dados.sem_folha ?? []).length}

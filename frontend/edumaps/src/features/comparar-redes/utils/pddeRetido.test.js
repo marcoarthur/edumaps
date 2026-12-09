@@ -25,8 +25,8 @@ describe("pddeRetido (#797)", () => {
     expect(temUexNaLista(RETIDO)).toBe(true);
     expect(temUexNaLista({ redes: [RETIDO.redes[0]] })).toBe(false);
     const t = tabelaRetido(RETIDO);
-    expect(t.cabecalho).toHaveLength(11);
-    expect(t.linhas[1]).toEqual(["1300805", "Borba", "20 a 50 mil hab.", 134, 140, 134, 529413, 0, 529413, 2, 4000]);
+    expect(t.cabecalho).toHaveLength(12);   // #810: o exercício na primeira coluna
+    expect(t.linhas[1]).toEqual(["", "1300805", "Borba", "20 a 50 mil hab.", 134, 140, 134, 529413, 0, 529413, 2, 4000]);
     expect(t.linhas.at(-2)[0]).toMatch(/pdde-retido-v1/);
     expect(nomeCsvRetido(RETIDO)).toBe("pdde-retido-AM.csv");
     expect(nomeCsvRetido({ uf: "SP", porte: "ate_5mil" })).toBe("pdde-retido-SP-ate_5mil.csv");

@@ -298,8 +298,17 @@ a página do dinheiro do município, que mostra as escolas uma a uma.
   escolas municipais com pendência da prefeitura (EEx/EM) no PDDE Info:
   R$ 1.233.411 devidos e nada pago, no exercício da pendência (2025)". A
   linha de baixo dá o país inteiro, sem o filtro de porte.
-- O devido e o pago são os de cada escola no exercício da pendência dela
-  (método `pdde-retido-v1`), os mesmos números da página do município. A
+- **Exercício:** a lista abre no exercício mais recente da UF; o seletor
+  troca o ano. Em cada exercício, a pendência e o devido e o pago de cada
+  escola são os do registro daquele ano no PDDE Info (método
+  `pdde-retido-v2`), os mesmos números da página do município.
+- **As que saíram da lista:** a prefeitura que regularizou a pendência sai da
+  lista do exercício seguinte, mas o dinheiro do ano da pendência pode não
+  ter chegado. Uma frase diz isso: "59 prefeituras com pendência da
+  prefeitura em 2024 … não têm pendência em 2025; nas escolas delas,
+  R$ 7.595.029 de 2024 seguem sem pagamento no dado do FNDE". O PDDE Info não
+  publica o pagamento retroativo à parte: é o que o registro daquele ano
+  mostra hoje. O CSV leva o exercício da tela. A
   escola com pendência da escola e da prefeitura conta aqui; a escola sem
   registro no PDDE Info fica fora.
 - A pendência só da escola (UEx) é da associação da escola, não da
