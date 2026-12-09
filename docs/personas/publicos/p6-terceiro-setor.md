@@ -186,7 +186,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02 → #778, #779.
 - As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
 - As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), DU-03 → #799, entregue (#803), e DU-05 → #801, entregue (#806)).
-- Há menos crianças ou menos alunos? (2026-12-09, **adotaria**): DV-02, DV-04 e DV-03 → issues abertas em 2026-12-09 (DV-02 → #808, entregue (#812), DV-04 → #810, DV-03 → #809).
+- Há menos crianças ou menos alunos? (2026-12-09, **adotaria**): DV-02, DV-04 e DV-03 → issues abertas em 2026-12-09 (DV-02 → #808, entregue (#812), DV-04 → #810, DV-03 → #809, entregue (#813)).
 
 ## Entradas
 

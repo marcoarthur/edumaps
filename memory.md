@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hw) — crash do host; #809 (PR #813), as crianças da idade na escola
+
+- **Crash do host:** os contêineres `edumaps-*` saíram com 255. Os outros
+  (`jafocado-*`, outro projeto) ficaram de pé e não foram tocados.
+  - Religados com `docker start`, sem recriar; o `edumaps_dev` se
+    recuperou sozinho (243 arquivos do SINASC, 191 changes).
+  - O `edumaps-ci-db` não subia: o reboot apagou `/tmp/edumaps-ci`, e o
+    Docker recriou `ca.crt` como **diretório de root**. Solução: apagar
+    `/tmp/edumaps-ci` por um contêiner (`docker run --rm -v /tmp:/t alpine
+    rm -rf /t/edumaps-ci`) e rodar `EDUMAPS_CI_PORT=55432 db/fixtures/ci_db.sh up`.
+- Plano do #809 postado na issue com as decisões do developer: coluna e
+  frase; as que já nasceram na frase da pré; frase neutra.
+- PR #813 mergeado (1e5152aa). `MatriculasSerie->geracao_da_escola` (o
+  município da edição mais recente) em `escola`; `geracaoDaEscola` e
+  `textoGeracaoEscola` em `shared/utils/matriculasRedes.js`; a coluna
+  `col-geracao`, as frases e o aviso no `MatriculasEvolucao`, só na escola.
+- EMEI Albertina, pré: a escola −25,6%, a rede −5,7%, a geração −8,1% e
+  2029 −11,8% sobre 2025.
+- Main: backend com 253 arquivos e 2.376 testes; vitest com 201 arquivos e
+  1.777 testes. Imagens conferidas.
+- Falta da rodada DV: #810.
+
 ## Sessão 2026-12-09 (hv) — #808 (PR #812), a geração ao lado das redes
 
 - O plano foi postado na issue com as decisões do developer:
