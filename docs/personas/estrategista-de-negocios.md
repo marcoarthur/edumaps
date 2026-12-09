@@ -48,6 +48,16 @@
 
 ## Entradas
 
+### 2026-12-09 — Rodada DW: a v2.5
+
+- **Gatilho:** a rodada com todas as personas depois do ciclo DV e do Ollama
+  local (`docs/personas/publicos/avaliacoes/2026-12-09-rodada-dw.md`).
+- **v2.5 (tag `v2.5`):** #818 e #819 no "o que falta" de P1, P2, P4 e P6;
+  vereditos mantidos; P3 e P5 sem achado novo.
+- **Risco novo (§9):** o Assistente com o modelo local respondeu errado, com
+  segurança, números que os painéis mostram. É um risco à confiança da P1 e
+  da P2 no piloto: até #818, o painel é a fonte.
+
 ### 2026-12-09 — Fim do ciclo DV e o Ollama local: a v2.4
 
 - **Gatilho:** fim do ciclo DV (#807 a #810, nota técnica 330, ciclo

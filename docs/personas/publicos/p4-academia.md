@@ -297,7 +297,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → entregues (#792–#795, 2026-12-07).
 - Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → issues abertas em 2026-12-08 (DU-03 → #799, entregue (#803)).
 - A queda da pré-escola é demográfica, rede a rede? (2026-12-09, **adotaria**): DV-02 (a comparação por etapa sem a geração) → issue aberta em 2026-12-09 (#808), entregue (#812).
-- Quais redes vão perder mais crianças? (2026-12-09, **adotaria**): DW-02 → aguarda a aprovação do developer.
+- Quais redes vão perder mais crianças? (2026-12-09, **adotaria**): DW-02 → issue aberta em 2026-12-09 (#819).
 
 ## Entradas
 

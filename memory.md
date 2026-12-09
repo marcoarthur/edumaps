@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hz) — fechamento do ciclo DV, a chave mestra no Docker, a rodada DW
+
+- **Ciclo DV fechado:** a nota 330, o ciclo
+  `docs/personas/publicos/ciclos/2026-12-09-rodada-dv.md`, as linhas P1–P6,
+  a linha do README e o plano de negócios v2.4 (tag).
+- **A conta "Arthur Silva" (id 2796, `arthur@edumaps.dev`) virou `admin` no
+  `edumaps_dev` local**, a pedido do developer, para o teste manual da
+  config do LLM.
+- **A chave mestra no Docker local (PR #817):** o compose não passava
+  `EDUMAPS_CONFIG_MASTER_KEY` ao backend e aos minions, e o Painel não salvava
+  segredo nenhum ("A chave mestra do servidor não está configurada"). Agora
+  ela vem do `.env` (fora do git, modo 600), com a chave de teste de
+  `~/.config/edumaps/dev_master_key`.
+- **Rodada DW** (`avaliacoes/2026-12-09-rodada-dw.md`): vereditos mantidos.
+  - DW-01 (#818): o Assistente com o `qwen3.5:9b` errou "pré 2023 e 2025 da
+    EMEI Albertina" (229 em 2025; o certo é 133 → 99) e "escolas com pré em
+    Taubaté" (75; o certo é 67). O dicionário dele não tem
+    `censo_matriculas_serie` nem `sinasc_nascidos`.
+  - DW-02 (#819): a geração até 2029 na comparação (SP: 30 de 136 redes
+    grandes com −15% ou mais; Ribeirão Pires −26,7%).
+  - P3 e P5 sem achado novo. Plano de negócios v2.5 (tag), com o risco novo.
+
 ## Sessão 2026-12-09 (hy) — GPU para o Ollama; #815 (PR #816), o Ollama local no modo auto
 
 - **GPU (pedido do developer):** o Xorg ficou só na Intel (`AutoAddGPU off`
