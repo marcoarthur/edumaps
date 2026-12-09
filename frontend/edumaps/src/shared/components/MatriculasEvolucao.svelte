@@ -10,7 +10,8 @@
   import { onMount } from "svelte";
   import MatriculasOutrasRedes from "./MatriculasOutrasRedes.svelte";   // #789
   import MatriculasVizinhas from "./MatriculasVizinhas.svelte";   // #798
-  import { variacaoCurta, etapaDa } from "@/shared/utils/matriculasRedes.js";
+  import { variacaoCurta, etapaDa, geracaoDaEscola, textoGeracaoEscola } from "@/shared/utils/matriculasRedes.js";
+  // #809 (DV-03): na escola, as crianças da idade do município (creche e pré)
 
   /** @type {{ carregar: () => Promise<object>, titulo: string, rede?: boolean, vizinhas?: (raio: number) => Promise<object> }} */
   let { carregar, titulo, rede = false, vizinhas = null } = $props();
@@ -56,6 +57,7 @@
           {#each d.edicoes as a (a)}<th class="py-1 pr-2 text-right">{a}</th>{/each}
           <th class="py-1 text-right">Variação</th>
           {#if d.rede}<th class="py-1 pl-2 text-right" data-testid="col-rede">{cap(d.rede.rotulo)}</th>{/if}
+          {#if !rede && d.geracao}<th class="py-1 pl-2 text-right" data-testid="col-geracao">Crianças da idade{d.geracao.municipio?.nome ? ` em ${d.geracao.municipio.nome}` : ""}</th>{/if}
         </tr></thead>
         <tbody>
           {#each d.etapas as e (e.etapa)}
@@ -67,11 +69,28 @@
                 {@const er = etapaDa(d.rede, e.etapa)}
                 <td class="py-1 pl-2 text-right text-gray-600" data-testid="rede-var-{e.etapa}">{er ? variacaoCurta(er.variacao, er.variacao_motivo) : "—"}</td>
               {/if}
+              {#if !rede && d.geracao}
+                {@const g = geracaoDaEscola(d, e.etapa)}
+                <td class="py-1 pl-2 text-right text-gray-600" data-testid="geracao-var-{e.etapa}">{g && (g.variacao || g.variacao_motivo) ? variacaoCurta(g.variacao, g.variacao_motivo) : "—"}</td>
+              {/if}
             </tr>
           {/each}
         </tbody>
       </table>
     </div>
+    {#if !rede && d.geracao}
+      {#each ["creche", "pre_escola"] as et (et)}
+        {#if textoGeracaoEscola(d, et)}<p class="text-sm text-gray-800" data-testid="matriculas-geracao-{et}">{textoGeracaoEscola(d, et)}</p>{/if}
+      {/each}
+      {#if textoGeracaoEscola(d, "creche") || textoGeracaoEscola(d, "pre_escola")}
+        <p class="text-xs text-gray-600" role="note" data-testid="matriculas-geracao-aviso">
+          ⚠️ As crianças da idade são as nascidas no município inteiro{d.geracao.municipio?.nome ? ` (${d.geracao.municipio.nome})` : ""}, na
+          idade da etapa em 31 de março de cada edição, e não as do bairro da escola. {d.geracao.aviso} O Censo também não segue o
+          aluno: a escola que perde mais que a geração pode ter perdido alunos para outras escolas ou para fora da cidade, sem que a
+          tela saiba qual. Fonte: {d.geracao.fonte}.
+        </p>
+      {/if}
+    {/if}
     {#if rede && (d.ganharam?.length || d.perderam?.length)}
       <div class="grid gap-3 sm:grid-cols-2 text-sm">
         {#each [["ganharam", "As escolas que mais ganharam alunos"], ["perderam", "As escolas que mais perderam alunos"]] as [k, rot] (k)}

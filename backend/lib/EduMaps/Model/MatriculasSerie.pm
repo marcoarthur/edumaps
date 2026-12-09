@@ -292,7 +292,22 @@ sub escola ($class, $dbh, $inep) {
   my $eds = $class->edicoes($dbh);
   return { edicoes => [], etapas => [], fonte => $FONTE } unless @$eds;
   return { cod_inep => 0 + $inep, edicoes => $eds, etapas => $class->_por_etapa($dbh, [ 0 + $inep ], $eds), fonte => $FONTE,
-           base_min => $BASE_MIN, rede => $class->rede_da_escola($dbh, $inep, $eds) };
+           base_min => $BASE_MIN, rede => $class->rede_da_escola($dbh, $inep, $eds),
+           geracao => $class->geracao_da_escola($dbh, $inep, $eds) };   # #809
+}
+
+# #809 (DV-03 da P1/P6): as crianças da idade (creche e pré-escola) do
+# município da escola (o da edição mais recente), com as edições seguintes já
+# nascidas na pré (#807). undef sem o município ou sem o SINASC.
+# { municipio => {codigo_ibge, nome}, fonte, aviso, etapas => {creche, pre_escola} }
+sub geracao_da_escola ($class, $dbh, $inep, $eds) {
+  my ($mun) = $dbh->selectrow_array(
+    'SELECT co_municipio FROM clean.censo_matriculas_serie WHERE co_entidade = ? AND co_municipio IS NOT NULL
+      ORDER BY nu_ano_censo DESC LIMIT 1', undef, 0 + $inep);
+  return undef unless $mun;
+  my $n = $class->nascidos($dbh, [ 0 + $mun ], $eds) or return undef;
+  my ($nome) = $dbh->selectrow_array('SELECT nome_municipio FROM clean.malha_municipio WHERE codigo_ibge::int = ?', undef, 0 + $mun);
+  return { municipio => { codigo_ibge => 0 + $mun, nome => $nome }, %$n };
 }
 
 # #789 (DT-02): a variação, por etapa, da rede da escola no município dela (a

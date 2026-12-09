@@ -85,6 +85,20 @@ período. Ela responde "a escola perde mais que a rede?". A rede soma todas
 as escolas dela no município, inclusive esta, cada uma pela rede em que
 estava em cada edição.
 
+Na **creche** e na **pré-escola**, a coluna **Crianças da idade em
+<município>** responde "a escola perde porque há menos crianças?": a
+variação das crianças nascidas no município na idade da etapa (nascidos
+vivos do SINASC, na idade de 31 de março de cada edição). Abaixo da tabela,
+uma frase põe os três números lado a lado. Por exemplo: "Na pré-escola: a
+escola -25,6%; a rede municipal de Taubaté -5,7%; as crianças da idade em
+Taubaté -8,1%; as de 2029 já nasceram: -11,8% sobre 2025". Na pré, a frase
+diz também quantas crianças da idade já nasceram para as próximas edições.
+- É o **município inteiro**, não o bairro da escola.
+- O nascido é contado onde a mãe morava no nascimento, e as crianças mudam
+  de cidade: é a ordem de grandeza da geração.
+- A escola que perde mais que a geração pode ter perdido alunos para outras
+  escolas ou para fora da cidade; a tela não diz qual.
+
 Abaixo da tabela, **As escolas públicas vizinhas** responde "as escolas do
 lado ganharam os alunos que a escola perdeu?". Escolha o raio (500 m, 1 km ou
 2 km) e a etapa; o painel abre na etapa em que a escola mais perdeu. A frase
