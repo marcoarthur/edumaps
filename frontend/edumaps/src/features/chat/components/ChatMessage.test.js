@@ -50,4 +50,14 @@ describe("ChatMessage", () => {
     expect(screen.getByTestId("chat-resposta")).toHaveTextContent("ok");
     expect(screen.queryByTestId("chat-grafico")).toBeNull();
   });
+
+  it("a tabela da resposta vira uma <table> (sem juntar as linhas)", () => {
+    const content = "Em 2025:\n\n| Etapa | Matrículas | Alunos com NEE\\* |\n|---|--:|--:|\n| Fundamental | 125 | 17 |\n| Infantil | 0 | 0 |\n\n\\* NEE = Necessidade Educacional Especial";
+    render(ChatMessage, { role: "assistant", content });
+    const tabela = screen.getByRole("table");
+    expect(within(tabela).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Etapa", "Matrículas", "Alunos com NEE*"]);
+    expect(within(tabela).getAllByRole("row")).toHaveLength(3);
+    expect(within(tabela).getByText("125")).toHaveClass("text-right");
+    expect(screen.getByText("* NEE = Necessidade Educacional Especial")).toBeInTheDocument();
+  });
 });
