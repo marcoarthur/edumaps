@@ -27,7 +27,9 @@ uma escola.
 - Sistema pode **mostrar a evolução das matrículas da escola** (#780): as
   três últimas edições do Censo Escolar por etapa, com a variação, sem +100%
   para a escola nova e sem percentual de base pequena. Ao lado de cada etapa,
-  a variação da rede da escola no município no mesmo período (#789).
+  a variação da rede da escola no município no mesmo período (#789) e, na
+  creche e na pré-escola, a das crianças da idade nascidas no município
+  (SINASC), com as da pré que já nasceram para as próximas edições (#809).
 - Sistema pode mostrar as **escolas públicas vizinhas na mesma etapa**
   (#798): num raio de 500 m, 1 km ou 2 km, quanto as vizinhas ganharam e
   perderam na etapa em que a escola perdeu, uma a uma, com a que fechou e a

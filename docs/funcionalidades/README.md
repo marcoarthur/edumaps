@@ -42,7 +42,7 @@
 ### analise
 | Capacidade | Resumo | Status |
 |------------|--------|--------|
-| [Painel da escola](analise/painel-escola.md) | Raio-x da escola: matrículas (com as públicas vizinhas na mesma etapa), docentes, infraestrutura, desempenho, similares, vulnerabilidade de acesso (IVET com blocos) e área de influência no mapa. | 🟢 |
+| [Painel da escola](analise/painel-escola.md) | Raio-x da escola: matrículas (com as públicas vizinhas na mesma etapa e as crianças da idade do município), docentes, infraestrutura, desempenho, similares, vulnerabilidade de acesso (IVET com blocos) e área de influência no mapa. | 🟢 |
 | [Perfil analítico da escola](analise/perfil-escola.md) | Diagnóstico, posição relativa (município/rede/Brasil), benchmarking justo e sinais de atenção. | 🟢 |
 | [Mercado em volta da escola](analise/mercado-em-volta.md) | Num raio de 500 m, 1 km ou 2 km, sem login: crianças por faixa de idade e renda (Censo 2022 por setor), a oferta por rede e etapa e os concorrentes privados, com o mapa; a evolução das matrículas do raio por etapa, nas privadas e nas públicas; a geração da pré-escola da cidade, até as edições que já nasceram. | 🟢 |
 | [Ranking de escolas](analise/ranking.md) | Posicionar a escola por indicadores no município e no estado. | 🟢 |

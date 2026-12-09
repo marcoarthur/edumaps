@@ -20,6 +20,8 @@ my %I = (m1 => 60789001, fechou => 60789002, priv => 60789003, mudou => 60789004
 my $limpar = sub {
   $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [ values %I ]);
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ANY(?)', {}, [ "$MUN", "$OUTRO" ]);
+  $dbh->do(q{DELETE FROM clean.sinasc_nascidos WHERE arquivo LIKE 'DNVM%'})   # #809
+    if $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
 };
 $limpar->();
 END { $limpar->() if $dbh && $tem }
@@ -83,6 +85,24 @@ subtest 'o painel da rede: as outras redes' => sub {
   is [ map { [ $_->{rede}, ${ $_->{propria} } ] } @{ $o->{redes} } ], [ [municipal => 1], [privada => 0], [total => 0] ], 'as redes do município';
   ok !exists EduMaps::Model::MatriculasSerie->rede($dbh, [ { cod_inep => $I{m1}, nome => 'm1' } ])->{outras_redes},
     'sem o município das escolas, sem outras_redes';
+};
+
+subtest '#809: as crianças da idade do município da escola (rota pública)' => sub {
+  plan skip_all => 'clean.sinasc_nascidos ausente' unless $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
+  # sem a cobertura de todas as UFs (o padrão de 27), nenhum total
+  my $sem = $t->get_ok("/api/school/$I{m1}/matriculas")->status_is(200)->tx->res->json->{geracao};
+  is $sem ? $sem->{etapas}{pre_escola}{anos}[0]{total} : undef, undef, 'sem a cobertura, sem total';
+  local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 1;   # os arquivos DNVM* bastam como "todas as UFs"
+  my $ins = $dbh->prepare(q{INSERT INTO clean.sinasc_nascidos (arquivo, codigo_ibge, ano, mes, nascidos) VALUES (?, ?, ?, ?, 10)});
+  for my $ano ($e1 - 6 .. $e3) { $ins->execute("DNVM$ano.dbc", $MUN, $ano, $_) for 1 .. 12 }
+  my $g = $t->get_ok("/api/school/$I{m1}/matriculas")->status_is(200)->tx->res->json->{geracao};
+  is $g->{municipio}, { codigo_ibge => $MUN, nome => 'Vila Migrante' }, 'o município da escola';
+  is [ map { $_->{total} } @{ $g->{etapas}{pre_escola}{anos} } ], [ (240) x @$eds ], 'a pré: 24 meses em cada edição';
+  is $g->{etapas}{pre_escola}{variacao}{pct}, 0, 'a geração estável';
+  ok @{ $g->{etapas}{pre_escola}{proximas} }, 'as edições seguintes já nascidas na pré';
+  is $g->{etapas}{creche}{proximas_motivo}, 'nascendo', 'a creche ainda nascendo';
+  like $g->{aviso}, qr/não é o morador/, 'o aviso';
+  is +EduMaps::Model::MatriculasSerie->geracao_da_escola($dbh, 60789999, $eds), undef, 'escola sem série: sem geração';
 };
 
 done_testing;

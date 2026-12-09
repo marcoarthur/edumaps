@@ -118,3 +118,29 @@ export function textoGeracao(g) {
   if (a0.total == null || a1.total == null) return `A série do SINASC ainda não cobre todas as idades da coorte em ${onde || "no município"}.`;
   return `Crianças da idade ${IDADE_DA[g.etapa]} nascidas ${onde ? `em ${onde}` : "no município"}: ${num(a0.total)} na edição de ${a0.ano} e ${num(a1.total)} na de ${a1.ano} (${variacaoCurta(g.variacao, g.variacao_motivo)}).`;
 }
+
+// #809 (DV-03 da P1/P6): no painel público da escola, as crianças da idade
+// do município ao lado da escola e da rede, na creche e na pré-escola, e na
+// pré as que já nasceram para as próximas edições (#807). Frase neutra.
+const NA = { creche: "Na creche", pre_escola: "Na pré-escola" };
+
+/** A variação da geração da etapa no painel da escola, ou undefined. */
+export const geracaoDaEscola = (d, etapa) => (NA[etapa] ? d?.geracao?.etapas?.[etapa] : undefined);
+
+/**
+ * "Na pré-escola: a escola -25,6%; a rede municipal de Taubaté -5,7%; as
+ * crianças da idade em Taubaté -8,1%; as de 2029 já nasceram: -11,8% sobre 2025."
+ */
+export function textoGeracaoEscola(d, etapa) {
+  const g = geracaoDaEscola(d, etapa);
+  const e = (d?.etapas || []).find((x) => x.etapa === etapa);
+  if (!g || !e || (!g.variacao && !g.variacao_motivo)) return "";
+  const onde = d.geracao.municipio?.nome;
+  const partes = [`a escola ${variacaoCurta(e.variacao, e.variacao_motivo)}`];
+  const er = d.rede ? etapaDa(d.rede, etapa) : null;
+  if (er) partes.push(`a ${d.rede.rotulo} ${variacaoCurta(er.variacao, er.variacao_motivo)}`);
+  partes.push(`as crianças da idade${onde ? ` em ${onde}` : ""} ${variacaoCurta(g.variacao, g.variacao_motivo)}${g.preliminar ? " (com nascidos de dado preliminar)" : ""}`);
+  const p = g.proximas || [], vp = g.variacao_proximas;
+  if (p.length && vp && vp.pct != null) partes.push(`as de ${p[p.length - 1].ano} já nasceram: ${variacaoCurta(vp)} sobre ${vp.de}`);
+  return `${NA[etapa]}: ${partes.join("; ")}.`;
+}
