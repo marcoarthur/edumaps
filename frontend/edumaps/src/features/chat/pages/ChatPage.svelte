@@ -18,7 +18,7 @@
     extractSql,
     extractResposta,
     extractResultado,
-    extractOrigem,
+    extractOrigem, extractLlm,
     extractMeta,
     extractChart,
   } from "../api/chatApi.js";
@@ -173,6 +173,8 @@
       sql: extractSql(result),
       resultado: extractResultado(result),
       origem: extractOrigem(result),
+      llm: extractLlm(result),   // #818: quem respondeu
+      cod_inep: escopo?.escola?.cod_inep ?? null,   // #818: o link do painel na nota
       ...extractMeta(result),
       chart: extractChart(result),
       timestamp: new Date().toISOString(),

@@ -72,6 +72,9 @@ sub _chat_ask ($job, $args) {
     origem    => $result->{origem},
     resultado => $result->{resultado},
     chart     => $result->{chart},
+    # #818: quem respondeu (#815: {provider, model, motivo}), para a tela
+    llm       => (ref $result->{llm} eq 'HASH'
+                  ? { map { ($_ => _scalar($result->{llm}{$_})) } qw(provider model motivo) } : undef),
   });
 }
 

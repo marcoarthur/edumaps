@@ -95,6 +95,30 @@ subtest 'a coorte escolar por edição' => sub {
   like $n->{aviso}, qr/não é o morador/, 'o aviso';
 };
 
+subtest '#818: a analytics.mv_criancas_idade dá os números do painel' => sub {
+  plan skip_all => 'analytics.mv_criancas_idade ausente'
+    unless $dbh->selectrow_array("SELECT to_regclass('analytics.mv_criancas_idade')");
+  local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 1;
+  $dbh->do('REFRESH MATERIALIZED VIEW analytics.mv_criancas_idade');
+  my $eds = EduMaps::Model::MatriculasSerie->edicoes($dbh);
+  my $n = EduMaps::Model::MatriculasSerie->nascidos($dbh, [ $M{A} ], $eds);
+  my $mv = $dbh->selectall_hashref('SELECT edicao, etapa, total FROM analytics.mv_criancas_idade WHERE codigo_ibge = ?',
+                                   [qw(etapa edicao)], undef, $M{A});
+  my $comparadas = 0;
+  for my $e (qw(creche pre_escola)) {
+    for my $a (@{ $n->{etapas}{$e}{anos} }, @{ $n->{etapas}{$e}{proximas} // [] }) {
+      my $m = $mv->{$e}{ $a->{ano} } or next;   # a MV cobre as edições com nascidos
+      is $m->{total}, $a->{total}, "$e $a->{ano}: MV = painel";
+      $comparadas++;
+    }
+  }
+  ok $comparadas >= 2, "comparou $comparadas edições";
+  ok $dbh->selectrow_array(q{SELECT has_table_privilege('edumaps_leitor', 'analytics.mv_criancas_idade', 'SELECT')}),
+     'o leitor do Assistente lê a MV';
+  like $dbh->selectrow_array(q{SELECT pg_get_functiondef('analytics.refresh_views_ingestao()'::regprocedure)}),
+       qr/mv_criancas_idade/, 'refrescada depois da carga';
+};
+
 subtest 'o watchdog da carga vê o progresso do SINASC' => sub {
   require EduMaps::Ingestion::Runner;
   my $r = EduMaps::Ingestion::Runner->new(app => $t->app);

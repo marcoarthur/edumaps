@@ -87,6 +87,7 @@ Collate:
     'chat-dictionary.R'
     'chat-plotly.R'
     'chat-translate.R'
+    'chat-conferencia.R'
     'adapter-edubr.R'
     'model-semantic-report-request-model.R'
     'report-sections.R'

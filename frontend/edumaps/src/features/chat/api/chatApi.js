@@ -195,6 +195,20 @@ export function extractOrigem(jobResult) {
 }
 
 /**
+ * #818: o modelo que respondeu ({provider, model}) ou null. O Ollama é o
+ * modelo local; os demais, remotos.
+ * @param {object} jobResult
+ * @returns {{provider: string, model: string, local: boolean}|null}
+ */
+export function extractLlm(jobResult) {
+  const l = jobResult?.llm;
+  const um = (v) => (Array.isArray(v) ? v[0] : v);
+  const provider = um(l?.provider), model = um(l?.model);
+  if (!provider || !model || provider === "mock") return null;
+  return { provider, model, local: provider === "ollama" };
+}
+
+/**
  * Extrai a spec do gráfico (estilo Plotly `{data, layout}`) gerada pelo R,
  * ou null. A validação do formato fica em utils/chatGrafico.js.
  * @param {object} jobResult

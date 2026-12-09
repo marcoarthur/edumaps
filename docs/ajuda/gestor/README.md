@@ -38,6 +38,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 | comparar as redes do município | [Redes do município](rede-municipal.md) |
 | agrupar escolas parecidas no mapa | [Agrupamentos de escolas](agrupamentos-de-escolas.md) |
 | rever perguntas feitas ao Assistente do Censo | [Histórico do Assistente](historico-do-assistente.md) |
+| conferir um número que o Assistente do Censo deu | [Conferir a resposta do Assistente](conferir-resposta-do-assistente.md) |
 
 ## Organizar a escola
 

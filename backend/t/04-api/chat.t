@@ -128,6 +128,22 @@ subtest 'ask: validação da pergunta' => sub {
 # ------------------------------------------------------------
 # GET /api/chat/progress
 # ------------------------------------------------------------
+subtest '#818: o job passa adiante quem respondeu (llm)' => sub {
+  require EduMaps::Analytics::Client;
+  no warnings 'redefine';
+  local *EduMaps::Analytics::Client::run_chat = sub ($self, $args) {
+    return { resposta => ['São **67** escolas.'], sql => ['SELECT 1'], linhas => [1], colunas => [1], origem => ['clean.censo_matriculas_serie'],
+             llm => { provider => ['ollama'], model => ['qwen3.5:9b'], motivo => ['auto: ollama disponível'] } };
+  };
+  my $id = $minion->enqueue(chat_ask => [{ pergunta => 'Quantas?', contexto => {}, gestor_id => "$gestor_id", cod_inep => $INEP }]
+                            => { queue => 'teste_chat_818' });
+  push @JOBS, $id;
+  $minion->perform_jobs({ queues => ['teste_chat_818'] });
+  my $r = $minion->job($id)->info->{result};
+  is $r->{llm}, { provider => 'ollama', model => 'qwen3.5:9b', motivo => 'auto: ollama disponível' }, 'o llm sai como escalares';
+  is $r->{resposta}, 'São **67** escolas.', 'a resposta segue igual';
+};
+
 subtest 'progress: job inexistente -> 404' => sub {
   $t->get_ok('/api/chat/progress?job_id=999999999' => $auth)
     ->status_is(404)

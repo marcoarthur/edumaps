@@ -93,3 +93,25 @@ mais recente?".
 |---|---|---|
 | `granite4.1:8b` | não montou um SQL aceito pelo validador; respondeu que não conseguiu | 66 s |
 | `qwen3.5:9b` (o padrão, decisão do developer) | SQL certo; **127 escolas** (o mesmo do painel da rede) | 68 s |
+
+## A conferência do Assistente (#818)
+
+Perguntas de P1/P2 cuja resposta certa os painéis já mostram. O gabarito sai
+do banco na hora, pela mesma consulta do painel. A resposta acerta se traz
+todos os números do gabarito. O CI não tem modelo de linguagem, então a
+conferência roda à mão, contra o provedor configurado:
+
+```bash
+docker exec edumaps-analytic Rscript /pkg/inst/scripts/conferencia-assistente.R 35211576 /tmp/conferencia.md
+docker exec edumaps-analytic cat /tmp/conferencia.md
+```
+
+São oito perguntas, em `R/chat-conferencia.R`:
+- a pré da escola, na primeira e na última edição;
+- o total da escola;
+- as escolas com pré na cidade;
+- as escolas municipais;
+- a creche da rede;
+- a pré da rede, na primeira e na última edição;
+- as crianças da idade da pré na edição mais recente;
+- as crianças da idade da pré na última edição que já nasceu.
