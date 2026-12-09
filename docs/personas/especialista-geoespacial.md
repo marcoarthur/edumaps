@@ -46,8 +46,8 @@
 
 ## Pendências
 
-- Primeira avaliação (2026-12-10): GE-01 a GE-03 → aguardam a aprovação do
-  developer.
+- Primeira avaliação (2026-12-10): GE-01 → #825, GE-02 → #826, GE-03 →
+  #827 (issues abertas com a aprovação do developer).
 - Conferir com 2 ou 3 núcleos de avaliação reais (estadual e de capital) se
   as perguntas e as escalas acima são as deles.
 
