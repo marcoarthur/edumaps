@@ -76,7 +76,7 @@ my %TREE = (
             type        => 'select',
             options     => [qw(auto ollama gemini openai groq)],   # #815: auto
             sensitive   => 0,
-            enabled     => 0,
+            enabled     => 1,   # #815: o Painel escolhe o provedor (antes "Em breve")
           },
           {
             key         => 'integrations.assistant_censo.model',
@@ -85,7 +85,7 @@ my %TREE = (
             example     => 'gemini-flash-lite-latest',
             type        => 'text',
             sensitive   => 0,
-            enabled     => 0,
+            enabled     => 1,   # #815: o Painel escolhe o provedor (antes "Em breve")
           },
           {
             key         => 'integrations.assistant_censo.url',
@@ -94,7 +94,7 @@ my %TREE = (
             example     => 'https://api.openai.com/v1',
             type        => 'text',
             sensitive   => 0,
-            enabled     => 0,
+            enabled     => 1,   # #815: o Painel escolhe o provedor (antes "Em breve")
           },
         ],
       },
