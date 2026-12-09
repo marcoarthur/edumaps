@@ -8,7 +8,10 @@
   import { rotuloPorte } from "@/features/ranking-recorte/constants.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { variacaoCurta } from "@/shared/utils/matriculasRedes.js";
-  import { FILTROS, MIN_ALUNOS, linhasMatriculas, textoResumoMatriculas, tabelaMatriculas, redesNaEtapa, textoEtapasUf } from "../utils/matriculasRedes.js";
+  import { MIN_ALUNOS, linhasMatriculas, textoResumoMatriculas, tabelaMatriculas, redesNaEtapa, textoEtapasUf,
+    filtrosDa, temGeracao, textoGeracaoUf, textoPp, ALEM_PP } from "../utils/matriculasRedes.js";
+  // #808 (DV-02): na creche e na pré, a geração (crianças da idade) e a
+  // diferença em pontos ao lado da rede, o filtro "além da geração" e a frase.
 
   /** @type {{ matriculas: object, uf: string }} */
   let { matriculas, uf } = $props();
@@ -24,20 +27,29 @@
   const rotuloEtapa = $derived(etapa === "total" ? "" : `${ETAPAS.find((e) => e.etapa === etapa)?.rotulo ?? ""}: `);
 
   const ed = $derived(matriculas?.edicoes ?? []);
-  const linhas = $derived(linhasMatriculas(redesNaEtapa(matriculas?.redes, etapa), { filtro, minAlunos: soGrandes ? MIN_ALUNOS : 0, coluna, sentido })
+  const comGeracao = $derived(temGeracao(matriculas, etapa));
+  const filtros = $derived(filtrosDa(matriculas, etapa));
+  const pp = $derived(matriculas?.nascidos?.alem_pp ?? ALEM_PP);
+  // fora da creche e da pré, o filtro e a coluna da geração voltam ao padrão
+  $effect(() => {
+    if (!comGeracao && filtro === "alem_geracao") filtro = "todas";
+    if (!comGeracao && (coluna === "geracao" || coluna === "alem_geracao_pp")) coluna = "variacao";
+  });
+  const linhas = $derived(linhasMatriculas(redesNaEtapa(matriculas?.redes, etapa), { filtro, minAlunos: soGrandes ? MIN_ALUNOS : 0, coluna, sentido, pp })
     .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim()))));
   const COLS = $derived([
     { id: "municipio", label: "Município", num: false },
     { id: "de", label: `${rotuloEtapa}Matrículas ${ed[0] ?? ""}`, num: true },
     { id: "ate", label: `${rotuloEtapa}Matrículas ${ed[ed.length - 1] ?? ""}`, num: true },
     { id: "variacao", label: "Variação", num: true },
+    ...(comGeracao ? [{ id: "geracao", label: "Crianças da idade", num: true }, { id: "alem_geracao_pp", label: "Além da geração", num: true }] : []),
     { id: "repasse_por_aluno", label: "Repasse federal por aluno", num: true },
     { id: "folha_por_aluno", label: "Folha por aluno (SIOPE)", num: true },
   ]);
 
   function ordenarPor(id) {
     if (coluna === id) sentido = sentido === "asc" ? "desc" : "asc";
-    else { coluna = id; sentido = id === "municipio" || id === "variacao" ? "asc" : "desc"; }
+    else { coluna = id; sentido = id === "municipio" || id === "variacao" || id === "alem_geracao_pp" ? "asc" : "desc"; }
   }
   function exportar() {
     const t = tabelaMatriculas(matriculas, linhas, uf);
@@ -56,6 +68,7 @@
   {:else}
     <p class="text-sm text-gray-800" data-testid="matriculas-redes-resumo">{textoResumoMatriculas(matriculas, etapa)}</p>
     {#if textoEtapasUf(matriculas)}<p class="text-sm text-gray-800" data-testid="matriculas-etapas-uf">{textoEtapasUf(matriculas)}</p>{/if}
+    {#if textoGeracaoUf(matriculas, etapa, uf)}<p class="text-sm text-gray-800" data-testid="matriculas-geracao-uf">{textoGeracaoUf(matriculas, etapa, uf)}</p>{/if}
     {#if matriculas.etapas?.length}
       <div class="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Etapa das matrículas" data-testid="etapa-matriculas">
         <span class="text-gray-600 text-xs">Etapa:</span>
@@ -68,7 +81,7 @@
     <div class="flex flex-wrap items-end gap-2">
       <label class="text-xs text-gray-600 flex flex-col gap-1">Mostrar
         <select bind:value={filtro} class="h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-matriculas">
-          {#each FILTROS as f (f.id)}<option value={f.id}>{f.label}</option>{/each}
+          {#each filtros as f (f.id)}<option value={f.id}>{f.label}</option>{/each}
         </select></label>
       <label class="text-xs text-gray-700 flex items-center gap-1 h-8">
         <input type="checkbox" bind:checked={soGrandes} data-testid="filtro-min-alunos" />
@@ -97,11 +110,15 @@
               <td class="text-right tabular-nums">{r.de == null ? "—" : int(r.de)}</td>
               <td class="text-right tabular-nums">{r.ate == null ? "—" : int(r.ate)}</td>
               <td class="text-right whitespace-nowrap {r.variacao?.n < 0 ? 'text-red-800' : ''}">{variacaoCurta(r.variacao, r.variacao_motivo)}</td>
+              {#if comGeracao}
+                <td class="text-right whitespace-nowrap" data-testid="geracao">{r.geracao?.variacao ? variacaoCurta(r.geracao.variacao) : "—"}</td>
+                <td class="text-right whitespace-nowrap {r.alem_geracao_pp < -pp ? 'text-red-800 font-semibold' : ''}" data-testid="alem-geracao">{textoPp(r.alem_geracao_pp)}</td>
+              {/if}
               <td class="text-right">{r.repasse_por_aluno == null ? "—" : brl(r.repasse_por_aluno)}</td>
               <td class="text-right">{r.folha_por_aluno == null ? "—" : brl(r.folha_por_aluno)}</td>
             </tr>
           {:else}
-            <tr><td colspan="6" class="py-3 text-sm text-gray-600" data-testid="matriculas-redes-vazia">Nenhuma rede com este filtro.</td></tr>
+            <tr><td colspan={COLS.length} class="py-3 text-sm text-gray-600" data-testid="matriculas-redes-vazia">Nenhuma rede com este filtro.</td></tr>
           {/each}
         </tbody>
       </table>
@@ -113,5 +130,12 @@
       SIOPE quando a rede está na base. Com uma etapa escolhida, as colunas, a variação e o filtro "perdeu mais de X%" são os da etapa; o
       mínimo de alunos continua olhando a rede inteira, e o CSV traz todas as etapas. A coincidência entre perder alunos e receber menos por aluno não diz o que causou o quê.
     </p>
+    {#if comGeracao}
+      <p class="text-xs text-gray-600" role="note" data-testid="matriculas-geracao-aviso">
+        ⚠️ "Crianças da idade" é a variação dos nascidos no município na idade da etapa, na coorte de cada edição (a idade em 31 de março);
+        "Além da geração" é a variação da rede menos essa, em pontos. A rede divide as crianças com as outras redes do município, e
+        {matriculas.nascidos.aviso.charAt(0).toLowerCase() + matriculas.nascidos.aviso.slice(1)} Fonte: {matriculas.nascidos.fonte}.
+      </p>
+    {/if}
   {/if}
 </section>

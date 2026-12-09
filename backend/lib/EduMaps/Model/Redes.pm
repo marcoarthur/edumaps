@@ -671,6 +671,9 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
 
 # #790: quantas redes perderam e ganharam alunos (as com a variação) e a
 # variação da soma (das redes com a primeira e a última edição).
+# #808: o mínimo de alunos da rede inteira (o filtro "pelo menos 1.000" da tela)
+our $MIN_ALUNOS_MATRICULAS = 1000;
+
 sub resumo_matriculas ($class, $redes, $ms) {
   my @com = grep { $_->{variacao} } @$redes;
   my ($de, $ate) = (0, 0);
@@ -687,6 +690,18 @@ sub resumo_matriculas ($class, $redes, $ms) {
     my ($ve) = @$eds ? EduMaps::Model::MatriculasSerie->variacao($d || undef, $a, $eds->[0], $eds->[-1]) : ();
     $et{$e} = { com_variacao => scalar @cv, perderam => scalar(grep { $_->{variacao}{n} < 0 } @cv),
                 ganharam => scalar(grep { $_->{variacao}{n} > 0 } @cv), total => $ve };
+    # #808 (DV-02): a geração somada e as redes que perdem além dela (entre as
+    # de mil alunos ou mais na rede inteira, a regra do filtro da tela)
+    my @g = grep { $_->{geracao} && defined $_->{geracao}{de} && defined $_->{geracao}{ate} } @x;
+    next unless @g;
+    my ($gd, $ga) = (0, 0);
+    for (@g) { $gd += $_->{geracao}{de}; $ga += $_->{geracao}{ate} }
+    my ($vg) = EduMaps::Model::MatriculasSerie->variacao($gd || undef, $ga, $eds->[0], $eds->[-1]);
+    my @grandes = grep { (($_->{de} // $_->{ate} // 0) >= $MIN_ALUNOS_MATRICULAS) && $_->{etapas} && defined $_->{etapas}{$e}{alem_geracao_pp} } @$redes;
+    $et{$e}{geracao} = $vg;
+    $et{$e}{alem_geracao} = { redes => scalar @grandes, min_alunos => $MIN_ALUNOS_MATRICULAS,
+      pp => $EduMaps::Model::MatriculasSerie::ALEM_GERACAO_PP,
+      perdem => scalar(grep { $_->{etapas}{$e}{alem_geracao_pp} < -$EduMaps::Model::MatriculasSerie::ALEM_GERACAO_PP } @grandes) };
   }
   return { redes => scalar @$redes, com_variacao => scalar @com,
            perderam => scalar(grep { $_->{variacao}{n} < 0 } @com), ganharam => scalar(grep { $_->{variacao}{n} > 0 } @com),

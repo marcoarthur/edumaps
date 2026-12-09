@@ -8,15 +8,25 @@ export const FILTROS = [
   { id: "perdeu5", label: "Perderam mais de 5%" },
   { id: "perdeu10", label: "Perderam mais de 10%" },
   { id: "ganhou", label: "Ganharam alunos" },
+  // #808 (DV-02): só na creche e na pré, com a geração carregada
+  { id: "alem_geracao", label: "Perderam mais de 5 pontos além da geração", geracao: true },
 ];
+/** As etapas com a geração ao lado (#808). */
+export const ETAPAS_GERACAO = ["creche", "pre_escola"];
+export const ALEM_PP = 5;
+/** O bloco mostra a geração nesta etapa? */
+export const temGeracao = (m, etapa) => !!m?.nascidos && ETAPAS_GERACAO.includes(etapa);
+/** Os filtros da etapa (o da geração só onde há geração). */
+export const filtrosDa = (m, etapa) => FILTROS.filter((f) => !f.geracao || temGeracao(m, etapa));
 export const MIN_ALUNOS = 1000;
 
 /** A rede passa no filtro? (o % só vale com a variação em %, sem base pequena) */
-export function passa(r, filtro, minAlunos = 0) {
+export function passa(r, filtro, minAlunos = 0, pp = ALEM_PP) {
   // #799: o mínimo olha o tamanho da rede (o total), qualquer que seja a etapa
   if (minAlunos && !((r.de_rede ?? r.de ?? r.ate ?? 0) >= minAlunos)) return false;
   const v = r.variacao;
   if (filtro === "todas") return true;
+  if (filtro === "alem_geracao") return r.alem_geracao_pp != null && r.alem_geracao_pp < -pp;
   if (!v) return false;
   if (filtro === "perdeu") return v.n < 0;
   if (filtro === "ganhou") return v.n > 0;
@@ -30,13 +40,14 @@ const VAL = {
   de: (r) => r.de, ate: (r) => r.ate,
   variacao: (r) => r.variacao?.pct ?? null,
   repasse_por_aluno: (r) => r.repasse_por_aluno, folha_por_aluno: (r) => r.folha_por_aluno,
+  geracao: (r) => r.geracao?.variacao?.pct ?? null, alem_geracao_pp: (r) => r.alem_geracao_pp ?? null,   // #808
 };
 
 /** Filtra e ordena; vazios sempre no fim. */
-export function linhasMatriculas(redes, { filtro = "todas", minAlunos = 0, coluna = "variacao", sentido = "asc" } = {}) {
+export function linhasMatriculas(redes, { filtro = "todas", minAlunos = 0, coluna = "variacao", sentido = "asc", pp = ALEM_PP } = {}) {
   const v = VAL[coluna] ?? VAL.variacao;
   const s = sentido === "asc" ? 1 : -1;
-  return (redes ?? []).filter((r) => passa(r, filtro, minAlunos)).sort((a, b) => {
+  return (redes ?? []).filter((r) => passa(r, filtro, minAlunos, pp)).sort((a, b) => {
     const x = v(a), y = v(b);
     if (x == null && y == null) return (a.municipio ?? "").localeCompare(b.municipio ?? "", "pt-BR");
     if (x == null) return 1;
@@ -77,7 +88,8 @@ export function redesNaEtapa(redes, etapa) {
   return (redes ?? []).map((r) => {
     const e = r.etapas?.[etapa] ?? {};
     return { ...r, de: e.de ?? null, ate: e.ate ?? null, variacao: e.variacao ?? null,
-      variacao_motivo: e.variacao ? undefined : (e.variacao_motivo ?? "sem_etapa"), de_rede: r.de ?? r.ate ?? null, _rede: r };
+      variacao_motivo: e.variacao ? undefined : (e.variacao_motivo ?? "sem_etapa"), de_rede: r.de ?? r.ate ?? null, _rede: r,
+      geracao: e.geracao ?? null, alem_geracao_pp: e.alem_geracao_pp ?? null };   // #808
   });
 }
 
@@ -119,13 +131,42 @@ export function tabelaMatriculas(m, linhas, uf) {
   const ed = m?.edicoes ?? [];
   // #799: todas as etapas, qualquer que seja a da tela (a linha volta à rede inteira)
   const ets = (m?.etapas ?? []).map((e) => e.etapa);
+  const gets = m?.nascidos ? ets.filter((e) => ETAPAS_GERACAO.includes(e)) : [];
   const cabecalho = ["uf", "codigo_ibge", "municipio", "porte", `matriculas_${ed[0] ?? ""}`, `matriculas_${ed[ed.length - 1] ?? ""}`,
     "variacao_alunos", "variacao_pct", "base_pequena", "sem_variacao", "repasse_federal_por_aluno", "folha_por_aluno",
-    ...ets.flatMap((e) => [`${e}_${ed[0] ?? ""}`, `${e}_${ed[ed.length - 1] ?? ""}`, `${e}_variacao_alunos`, `${e}_variacao_pct`])];
+    ...ets.flatMap((e) => [`${e}_${ed[0] ?? ""}`, `${e}_${ed[ed.length - 1] ?? ""}`, `${e}_variacao_alunos`, `${e}_variacao_pct`]),
+    // #808: a geração (crianças da idade) e a diferença, na creche e na pré
+    ...gets.flatMap((e) => [`${e}_criancas_idade_${ed[0] ?? ""}`, `${e}_criancas_idade_${ed[ed.length - 1] ?? ""}`, `${e}_criancas_idade_variacao_pct`, `${e}_alem_geracao_pp`])];
   const out = (linhas ?? []).map((x) => x._rede ?? x).map((r) => [uf, r.codigo_ibge, r.municipio, r.porte ?? "", r.de ?? "", r.ate ?? "",
     r.variacao?.n ?? "", r.variacao?.pct ?? "", r.variacao?.base_pequena ? "sim" : "não",
     r.variacao ? "" : variacaoCurta(null, r.variacao_motivo), r.repasse_por_aluno ?? "", r.folha_por_aluno ?? "",
-    ...ets.flatMap((e) => { const x = r.etapas?.[e] ?? {}; return [x.de ?? "", x.ate ?? "", x.variacao?.n ?? "", x.variacao?.pct ?? ""]; })]);
+    ...ets.flatMap((e) => { const x = r.etapas?.[e] ?? {}; return [x.de ?? "", x.ate ?? "", x.variacao?.n ?? "", x.variacao?.pct ?? ""]; }),
+    ...gets.flatMap((e) => { const g = r.etapas?.[e]?.geracao ?? {}; return [g.de ?? "", g.ate ?? "", g.variacao?.pct ?? "", r.etapas?.[e]?.alem_geracao_pp ?? ""]; })]);
   out.push([], [`Fonte: ${m?.fonte ?? "Censo Escolar (INEP)"}, edições ${ed.join(", ")}. A rede municipal de cada edição: a escola conta na rede e no município em que estava naquela edição. Sem a edição anterior, sem variação; com menos de ${m?.base_min ?? 30} alunos na primeira, só a diferença em alunos.`]);
+  if (gets.length) out.push([`Crianças da idade: ${m.nascidos.fonte}, na coorte da idade em 31 de março de cada edição; vazias sem todas as UFs carregadas. "alem_geracao_pp" é a variação da rede menos a das crianças da idade, em pontos. ${m.nascidos.aviso}`]);
   return { cabecalho, linhas: out };
 }
+
+// #808 (DV-02): a geração ao lado das redes. "Na pré-escola, as redes
+// municipais de SP perdem 7,9%, e as crianças da idade caíram 8,1%. 45 das
+// 398 redes com mil alunos ou mais perdem mais de 5 pontos além da geração."
+export function textoGeracaoUf(m, etapa, uf) {
+  if (!temGeracao(m, etapa)) return "";
+  const r = m?.resumo?.etapas?.[etapa];
+  const v = r?.total, g = r?.geracao;
+  if (!v || !g || v.pct == null || g.pct == null) return "";
+  const num = (x) => Math.abs(x).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const vr = v.n < 0 ? `perdem ${num(v.pct)}%` : v.n > 0 ? `ganham ${num(v.pct)}%` : "ficam estáveis";
+  const vg = g.n < 0 ? `caíram ${num(g.pct)}%` : g.n > 0 ? `cresceram ${num(g.pct)}%` : "ficaram estáveis";
+  const cap = NA_ETAPA[etapa][0].toUpperCase() + NA_ETAPA[etapa].slice(1);
+  let txt = `${cap}, as redes municipais${uf ? ` de ${uf}` : ""} ${vr}, e as crianças da idade ${vg}.`;
+  const a = r.alem_geracao;
+  if (a?.redes) {
+    const vb = a.perdem === 1 ? "perde" : "perdem";
+    txt += ` ${a.perdem.toLocaleString("pt-BR")} das ${a.redes.toLocaleString("pt-BR")} redes com ${a.min_alunos.toLocaleString("pt-BR")} alunos ou mais ${vb} mais de ${a.pp} pontos além da geração.`;
+  }
+  return txt;
+}
+
+/** "−8,6 p.p." */
+export const textoPp = (x) => (x == null ? "—" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`);

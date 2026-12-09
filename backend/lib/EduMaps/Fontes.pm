@@ -133,7 +133,7 @@ our @CATALOGO = (
     metodologia => 'ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Doc/Estrutura_SINASC_para_CD.pdf',
     tabelas   => [qw(clean.sinasc_nascidos)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.sinasc_nascidos',
-    telas     => [qw(matriculas_rede mercado)],   # #807: a geração no mercado
+    telas     => [qw(matriculas_rede mercado comparacao_redes)],   # #807 mercado; #808 comparação
   },
   {
     # #429 (AN-10 da P3): a população por setor censitário, para o mercado

@@ -128,6 +128,21 @@ sub por_municipio ($class, $dbh, $codigos, $tp = 3) {
     my %et = map { my $e = $_; ($e => $class->_etapa_rede($r0, $r1, $e, $eds)) } @ETAPAS_REDES;
     $out{redes}{$c} = { de_total => $ini, ate_total => $fim, ($v ? (variacao => $v) : (variacao_motivo => $motivo)), etapas => \%et };
   }
+  # #808 (DV-02): na creche e na pré, a geração do município ao lado da rede
+  my $g = $class->_geracao_por_municipio($dbh, \@cod, $eds);
+  if (%$g) {
+    for my $c (keys %$g) {
+      my $r = $out{redes}{$c} or next;
+      for my $e (keys %{ $g->{$c} }) {
+        my $x = $r->{etapas}{$e} or next;
+        $x->{geracao} = $g->{$c}{$e};
+        my ($vr, $vg) = ($x->{variacao}, $g->{$c}{$e}{variacao});
+        $x->{alem_geracao_pp} = 0 + sprintf('%.1f', $vr->{pct} - $vg->{pct}) if $vr && $vg && defined $vr->{pct} && defined $vg->{pct};
+      }
+    }
+    our ($FONTE_NASCIDOS, $AVISO_NASCIDOS, $ALEM_GERACAO_PP);   # declaradas adiante
+    $out{nascidos} = { fonte => $FONTE_NASCIDOS, aviso => $AVISO_NASCIDOS, alem_pp => $ALEM_GERACAO_PP };
+  }
   return { %out, etapas => [ map { +{ etapa => $_, rotulo => $ROTULO{$_} } } @ETAPAS_REDES ], disponivel => \1 };
 }
 
@@ -172,14 +187,55 @@ our $FONTE_NASCIDOS = 'SINASC (DATASUS): nascidos vivos por município de resid�
 our $AVISO_NASCIDOS = 'O nascido vivo é contado no município de residência da mãe no nascimento; não é o morador de hoje: '
   . 'as crianças mudam de cidade, e algumas morrem. É a ordem de grandeza da geração, não a população da idade.';
 our $UFS_SINASC = 27;
+our $ALEM_GERACAO_PP = 5;   # #808: "perde mais de 5 pontos além da geração"
 
-sub nascidos ($class, $dbh, $municipios, $eds) {
-  return undef unless @$eds && @$municipios && $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
+# #808 (DV-02): a variação das crianças da idade (creche e pré-escola) de
+# cada município entre a primeira e a última edição, numa consulta só.
+# { codigo_ibge => { etapa => {de, ate, variacao | variacao_motivo} } };
+# coorte incompleta: de/ate nulos e sem variação.
+sub _geracao_por_municipio ($class, $dbh, $cod, $eds) {
+  return {} unless @$eds && @$cod;
+  my (undef, $completo) = $class->_cobertura_sinasc($dbh) or return {};
+  my (@cols, @k);
+  for my $e (sort keys %COORTE) {
+    my ($ini, $fim) = @{ $COORTE{$e} };
+    for my $y ($eds->[0], $eds->[-1]) { push @k, [ $e, $completo->($y - $ini, $y - $fim) ]; push @cols, _soma_coorte($y - $ini, $y - $fim) }
+  }
+  my $rows = $dbh->selectall_arrayref('SELECT codigo_ibge, ' . join(', ', @cols)
+    . ' FROM clean.sinasc_nascidos WHERE codigo_ibge = ANY(?::int[]) GROUP BY 1', undef, [ map { 0 + $_ } @$cod ]);
+  my %g;
+  for my $r (@$rows) {
+    my ($c, @v) = @$r;
+    for (my $i = 0; $i < @k; $i += 2) {
+      my $e = $k[$i][0];
+      my ($de, $ate) = map { $k[$_][1] ? ($v[$_] // 0) : undef } $i, $i + 1;
+      my ($v, $m) = $class->variacao($de, $ate, $eds->[0], $eds->[-1]);
+      $g{$c}{$e} = { de => $de, ate => $ate, ($v ? (variacao => $v) : (variacao_motivo => $m)) };
+    }
+  }
+  return \%g;
+}
+
+# A cobertura do SINASC por ano de nascimento: { ano => {arquivos,
+# preliminar} } e "a coorte de a0 a a1 está completa?" (todas as UFs). ()
+# sem a tabela ou vazia.
+sub _cobertura_sinasc ($class, $dbh) {
+  return () unless $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
   my %anos = map { ($_->[0] => { arquivos => $_->[1], preliminar => $_->[2] }) } @{ $dbh->selectall_arrayref(
     q{SELECT substring(arquivo from 5 for 4)::int, count(DISTINCT arquivo)::int, bool_or(preliminar)
         FROM clean.sinasc_nascidos GROUP BY 1}) };
-  return undef unless %anos;
-  my $completo = sub ($a0, $a1) { !grep { ($anos{$_}{arquivos} // 0) < $UFS_SINASC } $a0 .. $a1 };
+  return () unless %anos;
+  return (\%anos, sub ($a0, $a1) { !grep { ($anos{$_}{arquivos} // 0) < $UFS_SINASC } $a0 .. $a1 });
+}
+
+sub _soma_coorte ($a0, $a1) {
+  sprintf('sum(nascidos) FILTER (WHERE make_date(ano, mes, 1) BETWEEN make_date(%d, 4, 1) AND make_date(%d, 3, 1))::int', $a0, $a1);
+}
+
+sub nascidos ($class, $dbh, $municipios, $eds) {
+  return undef unless @$eds && @$municipios;
+  my ($cob, $completo) = $class->_cobertura_sinasc($dbh) or return undef;
+  my %anos = %$cob;
   my (@cols, @chaves);
   for my $e (sort keys %COORTE) {
     my ($ini, $fim) = @{ $COORTE{$e} };
@@ -190,8 +246,7 @@ sub nascidos ($class, $dbh, $municipios, $eds) {
     for (my $y = $eds->[-1] + 1; @fut < 10 && $completo->($y - $ini, $y - $fim); $y++) { push @fut, $y }
     for my $y (@$eds, @fut) {
       push @chaves, [ $e, $y, $y - $ini, $y - $fim, $y > $eds->[-1] ];
-      push @cols, sprintf('sum(nascidos) FILTER (WHERE make_date(ano, mes, 1) BETWEEN make_date(%d, 4, 1) AND make_date(%d, 3, 1))::int',
-                          $y - $ini, $y - $fim);
+      push @cols, _soma_coorte($y - $ini, $y - $fim);
     }
   }
   my @v = $dbh->selectrow_array(
