@@ -167,6 +167,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-07 — a rodada DT, do PDDE retido às redes que perdem alunos](ciclos/2026-12-07-rodada-dt.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 - [2026-12-09 — a rodada DU, das prefeituras que seguram o PDDE às crianças da idade](ciclos/2026-12-09-rodada-du.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 - [2026-12-09 — a rodada DV, a geração que vem e o atrasado que some](ciclos/2026-12-09-rodada-dv.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto.
+- [2026-12-10 — a rodada DW, o Assistente que confere e a geração que vem](ciclos/2026-12-10-rodada-dw.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 
 ## Pendências
 
@@ -192,7 +193,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → entregues (#792–#795, 2026-12-07).
 - As crianças da pré foram para a EMEI do lado? (2026-12-08, **adotaria**): DU-02 (as públicas vizinhas sem as matrículas da mesma etapa) → issues abertas em 2026-12-08 (DU-02 → #798, entregue (#804)).
 - A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → issues abertas em 2026-12-09 (DV-03 → #809, entregue (#813), DV-01 → #807, entregue (#811)).
-- O Assistente acerta a pré da minha escola? (2026-12-09, **adotaria**): DW-01 (o Assistente sem a série e sem os nascidos, e confunde infantil com pré) → issue aberta em 2026-12-09 (#818).
+- O Assistente acerta a pré da minha escola? (2026-12-09, **adotaria**): DW-01 (o Assistente sem a série e sem os nascidos, e confunde infantil com pré) → issue aberta em 2026-12-09 (#818), entregue (#821).
 
 ## Entradas
 

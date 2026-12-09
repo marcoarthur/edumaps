@@ -48,6 +48,20 @@
 
 ## Entradas
 
+### 2026-12-10 — Fim do ciclo DW: a v2.6
+
+- **Gatilho:** fim do ciclo DW (#818 e #819, e os defeitos #817, #820 e #822
+  do teste do developer; nota técnica 331; ciclo
+  `docs/personas/publicos/ciclos/2026-12-10-rodada-dw.md`).
+- **v2.6 (tag `v2.6`):** #818 e #819 saíram do "o que falta" e entraram no
+  "o que a tela responde" (P1, P2, P4, P6). O risco "Assistente com número
+  errado" (§9) foi revisto com o número da conferência: o modelo local acerta
+  4 de 8.
+- **Proposta (não decisão):** escolher o provedor do piloto da P2 pela
+  conferência (medir o Gemini com as mesmas oito perguntas).
+- **Conferência:** 2.380 + 1.796 + 2.487 testes; 157 itens no roteiro; 135
+  ciclos; vereditos mantidos.
+
 ### 2026-12-09 — Rodada DW: a v2.5
 
 - **Gatilho:** a rodada com todas as personas depois do ciclo DV e do Ollama

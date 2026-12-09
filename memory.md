@@ -4,6 +4,47 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09/10 (ia) — #818, #820, #822 e #819: o Assistente, o Painel do LLM e a geração até 2029
+
+- **#820 (PR #820, mergeado f8dd0ca1):** as tabelas no markdown do
+  Assistente. O `markdownSimples` (o "markdown simples" do consentimento,
+  #214, usado no chat e nos relatórios) só tinha parágrafo, título, lista e
+  negrito; agora tem tabelas GFM (com alinhamento) e os escapes `\*`, `\_`,
+  `\|`, `\#`, `\\`, sem `{@html}`.
+- **#818 (PR #821, mergeado 045eec74):** a MV `analytics.mv_criancas_idade`
+  (change `analytics_mv_criancas_idade`; a regra do painel; refrescada por
+  `refresh_views_ingestao()`); a série e a MV no dicionário do Assistente,
+  com a regra pré × infantil; "Respondido por …" e a nota do painel; o toast
+  (warning, 8 s) quando o `auto` escolhe o provedor, pedido do developer; a
+  conferência (`R/chat-conferencia.R`, `inst/scripts/conferencia-assistente.R`).
+  - **Conferência com o `qwen3.5:9b` local: 4 de 8** (acertou a pré da
+    escola 133 → 99, o total, as 127 escolas e as crianças de 2029; errou as
+    escolas com pré, a creche da rede, a pré da rede e as crianças de 2025).
+  - **Armadilha:** o `count`/`sum` do RPostgres vem como `integer64`, e o
+    `as.numeric()` vira lixo (6e-322): usar `::int` no SQL ou
+    `as.numeric(as.character(x))`.
+- **#822 (PR #822, mergeado b023a0f3):** o Painel mostrava Provedor, Modelo e
+  URL como "Em breve" (`enabled => 0`); agora editáveis. E o bug do 404 do
+  Gemini: o Painel com só `provider=gemini` mantinha o modelo e a URL do
+  provedor do ambiente (auto → Ollama); o `chat_config` agora usa os padrões
+  do provedor novo.
+- **#819 (PR #823, mergeado 2d69a40e):** a geração até 2029 na comparação de redes (a coluna, o
+  filtro de 15%, a frase da UF com a contagem, o CSV); a geração da
+  comparação (#808 também) vem da MV. SP, pré: −14,1% até 2029; 130 de 398
+  redes de mil alunos perdem 15% ou mais.
+  - **Teste com a MV:** ela só marca `completo` com 27 arquivos por ano;
+    o teste cria `YM01..YM27` por ano e dá `REFRESH`.
+- **Minion admin:** `http://127.0.0.1:3010/minion` (a 3000 do container sai
+  na 3010 do host; a 3000 do host é do WhatsApp bridge). Só no 127.0.0.1;
+  pela 8080, `/minion` cai na SPA. Logs: `docker logs edumaps-minion-analytics`
+  e `docker logs edumaps-analytic | grep "LLM:"`.
+- O developer configurou o Gemini pelo Painel (provedor `gemini`), como
+  "Arthur Silva" (admin).
+- Main: backend com 253 arquivos e 2.380 testes; R com 2.487; vitest com 204
+  arquivos e 1.796 testes. Imagens conferidas.
+- Rodada DW entregue (#818, #819). Falta o fechamento do ciclo (a nota 331,
+  o ciclo P1–P6 e o plano de negócios).
+
 ## Sessão 2026-12-09 (hz) — fechamento do ciclo DV, a chave mestra no Docker, a rodada DW
 
 - **Ciclo DV fechado:** a nota 330, o ciclo

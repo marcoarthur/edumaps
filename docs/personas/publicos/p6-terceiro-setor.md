@@ -160,6 +160,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-07 — a rodada DT, do PDDE retido às redes que perdem alunos](ciclos/2026-12-07-rodada-dt.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 - [2026-12-09 — a rodada DU, das prefeituras que seguram o PDDE às crianças da idade](ciclos/2026-12-09-rodada-du.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 - [2026-12-09 — a rodada DV, a geração que vem e o atrasado que some](ciclos/2026-12-09-rodada-dv.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
+- [2026-12-10 — a rodada DW, o Assistente que confere e a geração que vem](ciclos/2026-12-10-rodada-dw.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 
 ## Pendências
 
@@ -188,7 +189,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
 - As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), DU-03 → #799, entregue (#803), e DU-05 → #801, entregue (#806)).
 - Há menos crianças ou menos alunos? (2026-12-09, **adotaria**): DV-02, DV-04 e DV-03 → issues abertas em 2026-12-09 (DV-02 → #808, entregue (#812), DV-04 → #810, entregue (#814), DV-03 → #809, entregue (#813)).
-- Onde a pré vai encolher mais? (2026-12-09, **adotaria**): DW-02 → issue aberta em 2026-12-09 (#819).
+- Onde a pré vai encolher mais? (2026-12-09, **adotaria**): DW-02 → issue aberta em 2026-12-09 (#819), entregue (#823).
 
 ## Entradas
 
