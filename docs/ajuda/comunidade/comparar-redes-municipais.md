@@ -224,6 +224,15 @@ alunos recebe menos por aluno.
   geração acompanha a natalidade; a que perde muito mais perdeu alunos para
   outras redes ou para fora da escola. O nascido é contado onde a mãe morava,
   e as crianças mudam de cidade: é a ordem de grandeza.
+- **A geração que vem.** Na pré-escola, a coluna **Crianças até 2029** dá a
+  variação das crianças da idade da última edição do Censo até a última cujas
+  crianças já nasceram (#819). Uma frase dá a conta da UF: "Até 2029, as
+  crianças da idade da pré-escola em SP caem 14,1% (já nasceram). 130 das 398
+  redes com 1.000 alunos ou mais perdem 15% ou mais". O filtro **Vão perder
+  15% ou mais das crianças da idade** mostra essas redes.
+  - É a geração, não a matrícula prevista.
+  - Na creche, a coluna diz "ainda nascendo": a coorte da creche inclui o
+    ano corrente.
 - **Mostrar:** todas, as que perderam, as que perderam mais de 5% ou de 10%,
   as que ganharam ou, na creche e na pré, as que perderam mais de 5 pontos
   além da geração. Por padrão, só as redes com pelo menos 1.000 alunos na

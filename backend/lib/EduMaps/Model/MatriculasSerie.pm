@@ -189,28 +189,43 @@ our $AVISO_NASCIDOS = 'O nascido vivo é contado no município de residência da
 our $UFS_SINASC = 27;
 our $ALEM_GERACAO_PP = 5;   # #808: "perde mais de 5 pontos além da geração"
 
-# #808 (DV-02): a variação das crianças da idade (creche e pré-escola) de
-# cada município entre a primeira e a última edição, numa consulta só.
-# { codigo_ibge => { etapa => {de, ate, variacao | variacao_motivo} } };
-# coorte incompleta: de/ate nulos e sem variação.
+# #808 (DV-02) e #819 (DW-02): a geração (creche e pré-escola) de cada
+# município, lida da analytics.mv_criancas_idade (#818: a mesma regra do
+# painel e do Assistente; só as coortes completas):
+#   * a variação entre a primeira e a última edição do Censo (#808);
+#   * `futura` (#819): da última edição do Censo à última edição cujas
+#     crianças já nasceram (`ja_nascida`), com o ano e o preliminar. Na
+#     creche quase nunca há (a coorte inclui o ano corrente):
+#     `futura_motivo = 'nascendo'`.
+# { codigo_ibge => { etapa => {de, ate, variacao | variacao_motivo, futura
+# | futura_motivo} } }; sem a MV, {}.
 sub _geracao_por_municipio ($class, $dbh, $cod, $eds) {
-  return {} unless @$eds && @$cod;
-  my (undef, $completo) = $class->_cobertura_sinasc($dbh) or return {};
-  my (@cols, @k);
-  for my $e (sort keys %COORTE) {
-    my ($ini, $fim) = @{ $COORTE{$e} };
-    for my $y ($eds->[0], $eds->[-1]) { push @k, [ $e, $completo->($y - $ini, $y - $fim) ]; push @cols, _soma_coorte($y - $ini, $y - $fim) }
-  }
-  my $rows = $dbh->selectall_arrayref('SELECT codigo_ibge, ' . join(', ', @cols)
-    . ' FROM clean.sinasc_nascidos WHERE codigo_ibge = ANY(?::int[]) GROUP BY 1', undef, [ map { 0 + $_ } @$cod ]);
+  return {} unless @$eds && @$cod && $dbh->selectrow_array("SELECT to_regclass('analytics.mv_criancas_idade')");
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, [ map { 0 + $_ } @$cod ], $eds->[0], $eds->[-1]);
+    SELECT codigo_ibge, etapa, edicao, total, preliminar, ja_nascida
+      FROM analytics.mv_criancas_idade
+     WHERE codigo_ibge = ANY(?::int[]) AND completo AND (edicao IN (?, ?) OR ja_nascida)
+    SQL
+  my %t;
+  $t{ $_->{codigo_ibge} }{ $_->{etapa} }{ $_->{edicao} } = $_ for @$rows;
   my %g;
-  for my $r (@$rows) {
-    my ($c, @v) = @$r;
-    for (my $i = 0; $i < @k; $i += 2) {
-      my $e = $k[$i][0];
-      my ($de, $ate) = map { $k[$_][1] ? ($v[$_] // 0) : undef } $i, $i + 1;
+  for my $c (keys %t) {
+    for my $e (keys %{ $t{$c} }) {
+      my $x = $t{$c}{$e};
+      my ($r0, $r1) = ($x->{ $eds->[0] }, $x->{ $eds->[-1] });
+      my ($de, $ate) = map { $_ ? 0 + $_->{total} : undef } $r0, $r1;
       my ($v, $m) = $class->variacao($de, $ate, $eds->[0], $eds->[-1]);
-      $g{$c}{$e} = { de => $de, ate => $ate, ($v ? (variacao => $v) : (variacao_motivo => $m)) };
+      my %o = (de => $de, ate => $ate, ($v ? (variacao => $v) : (variacao_motivo => $m)));
+      my ($fut) = sort { $b <=> $a } grep { $x->{$_}{ja_nascida} } keys %$x;
+      if ($fut && defined $ate) {
+        my ($vf, $mf) = $class->variacao($ate, $x->{$fut}{total}, $eds->[-1], $fut);
+        $o{futura} = { de => $ate, ate => 0 + $x->{$fut}{total}, ano => 0 + $fut,
+                       ($vf ? (variacao => $vf) : (variacao_motivo => $mf)),
+                       ($x->{$fut}{preliminar} ? (preliminar => \1) : ()) };
+      } else {
+        $o{futura_motivo} = 'nascendo';
+      }
+      $g{$c}{$e} = \%o;
     }
   }
   return \%g;

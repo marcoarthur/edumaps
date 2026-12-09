@@ -9,7 +9,8 @@
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { variacaoCurta } from "@/shared/utils/matriculasRedes.js";
   import { MIN_ALUNOS, linhasMatriculas, textoResumoMatriculas, tabelaMatriculas, redesNaEtapa, textoEtapasUf,
-    filtrosDa, temGeracao, textoGeracaoUf, textoPp, ALEM_PP } from "../utils/matriculasRedes.js";
+    filtrosDa, temGeracao, textoGeracaoUf, textoPp, ALEM_PP, temFutura, textoGeracaoFuturaUf } from "../utils/matriculasRedes.js";
+  // #819 (DW-02): a geração até a última edição já nascida, na pré
   // #808 (DV-02): na creche e na pré, a geração (crianças da idade) e a
   // diferença em pontos ao lado da rede, o filtro "além da geração" e a frase.
 
@@ -28,11 +29,14 @@
 
   const ed = $derived(matriculas?.edicoes ?? []);
   const comGeracao = $derived(temGeracao(matriculas, etapa));
+  const anoFutura = $derived(matriculas?.resumo?.etapas?.[etapa]?.perde_futura?.ano ?? null);
   const filtros = $derived(filtrosDa(matriculas, etapa));
   const pp = $derived(matriculas?.nascidos?.alem_pp ?? ALEM_PP);
   // fora da creche e da pré, o filtro e a coluna da geração voltam ao padrão
   $effect(() => {
     if (!comGeracao && filtro === "alem_geracao") filtro = "todas";
+    if (!temFutura(matriculas, etapa) && filtro === "perde_futura") filtro = "todas";
+    if (!comGeracao && coluna === "futura") coluna = "variacao";
     if (!comGeracao && (coluna === "geracao" || coluna === "alem_geracao_pp")) coluna = "variacao";
   });
   const linhas = $derived(linhasMatriculas(redesNaEtapa(matriculas?.redes, etapa), { filtro, minAlunos: soGrandes ? MIN_ALUNOS : 0, coluna, sentido, pp })
@@ -42,14 +46,15 @@
     { id: "de", label: `${rotuloEtapa}Matrículas ${ed[0] ?? ""}`, num: true },
     { id: "ate", label: `${rotuloEtapa}Matrículas ${ed[ed.length - 1] ?? ""}`, num: true },
     { id: "variacao", label: "Variação", num: true },
-    ...(comGeracao ? [{ id: "geracao", label: "Crianças da idade", num: true }, { id: "alem_geracao_pp", label: "Além da geração", num: true }] : []),
+    ...(comGeracao ? [{ id: "geracao", label: "Crianças da idade", num: true }, { id: "alem_geracao_pp", label: "Além da geração", num: true },
+                      { id: "futura", label: anoFutura ? `Crianças até ${anoFutura}` : "Crianças nos próximos anos", num: true }] : []),
     { id: "repasse_por_aluno", label: "Repasse federal por aluno", num: true },
     { id: "folha_por_aluno", label: "Folha por aluno (SIOPE)", num: true },
   ]);
 
   function ordenarPor(id) {
     if (coluna === id) sentido = sentido === "asc" ? "desc" : "asc";
-    else { coluna = id; sentido = id === "municipio" || id === "variacao" || id === "alem_geracao_pp" ? "asc" : "desc"; }
+    else { coluna = id; sentido = id === "municipio" || id === "variacao" || id === "alem_geracao_pp" || id === "futura" ? "asc" : "desc"; }
   }
   function exportar() {
     const t = tabelaMatriculas(matriculas, linhas, uf);
@@ -69,6 +74,7 @@
     <p class="text-sm text-gray-800" data-testid="matriculas-redes-resumo">{textoResumoMatriculas(matriculas, etapa)}</p>
     {#if textoEtapasUf(matriculas)}<p class="text-sm text-gray-800" data-testid="matriculas-etapas-uf">{textoEtapasUf(matriculas)}</p>{/if}
     {#if textoGeracaoUf(matriculas, etapa, uf)}<p class="text-sm text-gray-800" data-testid="matriculas-geracao-uf">{textoGeracaoUf(matriculas, etapa, uf)}</p>{/if}
+    {#if textoGeracaoFuturaUf(matriculas, etapa, uf)}<p class="text-sm text-gray-800" data-testid="matriculas-geracao-futura-uf">{textoGeracaoFuturaUf(matriculas, etapa, uf)}</p>{/if}
     {#if matriculas.etapas?.length}
       <div class="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Etapa das matrículas" data-testid="etapa-matriculas">
         <span class="text-gray-600 text-xs">Etapa:</span>
@@ -113,6 +119,8 @@
               {#if comGeracao}
                 <td class="text-right whitespace-nowrap" data-testid="geracao">{r.geracao?.variacao ? variacaoCurta(r.geracao.variacao) : "—"}</td>
                 <td class="text-right whitespace-nowrap {r.alem_geracao_pp < -pp ? 'text-red-800 font-semibold' : ''}" data-testid="alem-geracao">{textoPp(r.alem_geracao_pp)}</td>
+                <td class="text-right whitespace-nowrap {r.futura?.variacao?.pct <= -15 ? 'text-red-800 font-semibold' : ''}" data-testid="geracao-futura">
+                  {r.futura?.variacao ? variacaoCurta(r.futura.variacao) : r.futura_motivo === "nascendo" ? "ainda nascendo" : "—"}</td>
               {/if}
               <td class="text-right">{r.repasse_por_aluno == null ? "—" : brl(r.repasse_por_aluno)}</td>
               <td class="text-right">{r.folha_por_aluno == null ? "—" : brl(r.folha_por_aluno)}</td>
@@ -133,7 +141,9 @@
     {#if comGeracao}
       <p class="text-xs text-gray-600" role="note" data-testid="matriculas-geracao-aviso">
         ⚠️ "Crianças da idade" é a variação dos nascidos no município na idade da etapa, na coorte de cada edição (a idade em 31 de março);
-        "Além da geração" é a variação da rede menos essa, em pontos. A rede divide as crianças com as outras redes do município, e
+        "Além da geração" é a variação da rede menos essa, em pontos. "Crianças até {anoFutura ?? "…"}" é a geração das edições seguintes, que
+        já nasceram (da última edição do Censo até a última com a coorte completa; na creche, ainda nascendo): é a geração, não a
+        matrícula prevista. A rede divide as crianças com as outras redes do município, e
         {matriculas.nascidos.aviso.charAt(0).toLowerCase() + matriculas.nascidos.aviso.slice(1)} Fonte: {matriculas.nascidos.fonte}.
       </p>
     {/if}

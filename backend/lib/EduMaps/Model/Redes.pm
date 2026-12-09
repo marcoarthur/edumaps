@@ -673,6 +673,8 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
 # variação da soma (das redes com a primeira e a última edição).
 # #808: o mínimo de alunos da rede inteira (o filtro "pelo menos 1.000" da tela)
 our $MIN_ALUNOS_MATRICULAS = 1000;
+# #819: "vai perder 15% ou mais das crianças até a última edição já nascida"
+our $PERDE_FUTURA_PCT = 15;
 
 sub resumo_matriculas ($class, $redes, $ms) {
   my @com = grep { $_->{variacao} } @$redes;
@@ -702,6 +704,20 @@ sub resumo_matriculas ($class, $redes, $ms) {
     $et{$e}{alem_geracao} = { redes => scalar @grandes, min_alunos => $MIN_ALUNOS_MATRICULAS,
       pp => $EduMaps::Model::MatriculasSerie::ALEM_GERACAO_PP,
       perdem => scalar(grep { $_->{etapas}{$e}{alem_geracao_pp} < -$EduMaps::Model::MatriculasSerie::ALEM_GERACAO_PP } @grandes) };
+    # #819 (DW-02): a geração até a última edição já nascida (a soma da UF) e
+    # as redes de mil alunos que perdem $PERDE_FUTURA_PCT% ou mais dela
+    my @f = grep { $_->{geracao}{futura} } @g;
+    if (@f) {
+      my ($fd, $fa) = (0, 0);
+      for (@f) { $fd += $_->{geracao}{futura}{de}; $fa += $_->{geracao}{futura}{ate} }
+      my $ano = $f[0]{geracao}{futura}{ano};
+      my ($vf) = EduMaps::Model::MatriculasSerie->variacao($fd || undef, $fa, $eds->[-1], $ano);
+      my @gf = grep { (($_->{de} // $_->{ate} // 0) >= $MIN_ALUNOS_MATRICULAS) && $_->{etapas}{$e}{geracao}
+                      && $_->{etapas}{$e}{geracao}{futura} && defined $_->{etapas}{$e}{geracao}{futura}{variacao}{pct} } @$redes;
+      $et{$e}{geracao_futura} = $vf;
+      $et{$e}{perde_futura} = { redes => scalar @gf, min_alunos => $MIN_ALUNOS_MATRICULAS, pct => $PERDE_FUTURA_PCT, ano => 0 + $ano,
+        perdem => scalar(grep { $_->{etapas}{$e}{geracao}{futura}{variacao}{pct} <= -$PERDE_FUTURA_PCT } @gf) };
+    }
   }
   return { redes => scalar @$redes, com_variacao => scalar @com,
            perderam => scalar(grep { $_->{variacao}{n} < 0 } @com), ganharam => scalar(grep { $_->{variacao}{n} > 0 } @com),

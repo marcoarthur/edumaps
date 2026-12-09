@@ -22,8 +22,10 @@ my $limpar = sub {
   $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE co_entidade = ANY(?)', {}, [ values %I ]);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [ values %I ]);
   $dbh->do('DELETE FROM clean.populacao_municipal WHERE codigo_ibge = ANY(?)', {}, [ map {"$_"} values %M ]);
-  $dbh->do(q{DELETE FROM clean.sinasc_nascidos WHERE arquivo LIKE 'DNYM%'})   # #808
-    if $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
+  if ($dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')")) {   # #808/#819
+    $dbh->do(q{DELETE FROM clean.sinasc_nascidos WHERE arquivo ~ '^YM[0-9]{2}[0-9]{4}[.]dbc$'});
+    $dbh->do('REFRESH MATERIALIZED VIEW analytics.mv_criancas_idade') if $dbh->selectrow_array("SELECT to_regclass('analytics.mv_criancas_idade')");
+  }
 };
 $limpar->();
 END { $limpar->() }
@@ -83,27 +85,44 @@ subtest '#799: as etapas de cada rede e o resumo da UF por etapa' => sub {
   is $et->{medio}{total}, undef, 'nenhuma rede com médio: sem variação';
 };
 
-subtest '#808: a geração ao lado da rede, na creche e na pré' => sub {
-  plan skip_all => 'clean.sinasc_nascidos ausente' unless $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
-  local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 1;   # os arquivos DNYM* bastam como "todas as UFs"
-  # A: 10 nascidos por mês em todos os anos da coorte (a geração estável); B: nenhum
-  my $ins = $dbh->prepare(q{INSERT INTO clean.sinasc_nascidos (arquivo, codigo_ibge, ano, mes, nascidos) VALUES (?, ?, ?, ?, 10)});
-  for my $ano ($e1 - 6 .. $e3) { $ins->execute("DNYM$ano.dbc", $M{A}, $ano, $_) for 1 .. 12 }
+subtest '#808 e #819: a geração (pela MV) ao lado da rede, e a geração até a última edição já nascida' => sub {
+  plan skip_all => 'analytics.mv_criancas_idade ausente' unless $dbh->selectrow_array("SELECT to_regclass('analytics.mv_criancas_idade')");
+  # A MV só dá a coorte completa com 27 arquivos (UFs) por ano de nascimento:
+  # 27 arquivos YM01..YM27 por ano (só este teste usa), os nascidos de A no
+  # YM01 e uma linha zerada nos outros. A: 10 por mês até e3-2; 6 por mês
+  # depois (a geração futura cai). B: nenhum.
+  my $ins = $dbh->prepare(q{INSERT INTO clean.sinasc_nascidos (arquivo, codigo_ibge, ano, mes, nascidos) VALUES (?, ?, ?, ?, ?)});
+  for my $ano ($e1 - 6 .. $e3) {
+    $ins->execute("YM01$ano.dbc", $M{A}, $ano, $_, ($ano >= $e3 - 1 ? 6 : 10)) for 1 .. 12;
+    $ins->execute(sprintf('YM%02d%d.dbc', $_, $ano), $M{A}, $ano, 1, 0) for 2 .. 27;
+  }
+  $dbh->do('REFRESH MATERIALIZED VIEW analytics.mv_criancas_idade');
   my $m = EduMaps::Model::Redes->comparar($dbh, uf => 'YM')->{matriculas};
   my %R = map { ($_->{codigo_ibge} => $_->{etapas}) } @{ $m->{redes} };
-  is $R{ $M{A} }{pre_escola}{geracao}, { de => 240, ate => 240, variacao => { de => $e1, ate => $e3, n => 0, pct => 0 } }, 'A: a geração da pré estável';
+  my $g = $R{ $M{A} }{pre_escola}{geracao};
+  is [ @$g{qw(de ate)}, $g->{variacao}{pct} ], [240, 240, 0], 'A: a geração da pré estável de e1 a e3';
   is $R{ $M{A} }{pre_escola}{alem_geracao_pp}, -25, 'A: −25% na rede, 0% na geração: −25 pontos';
-  is $R{ $M{A} }{creche}{alem_geracao_pp}, 20, 'A: a creche +20 pontos além da geração';
+  # a creche de e3 pega os anos de 6 por mês: 420 contra 480 (−12,5%); a rede +20%
+  is $R{ $M{A} }{creche}{alem_geracao_pp}, 32.5, 'A: a creche +32,5 pontos além da geração';
   ok !exists $R{ $M{A} }{anos_iniciais}{geracao}, 'só creche e pré';
   ok !exists $R{ $M{B} }{pre_escola}{alem_geracao_pp}, 'B: sem nascidos, sem a diferença';
+  # #819: a pré de e3+4 (abril de e3-2 a março de e3): 9×10 + 12×6 + 3×6 = 180
+  is $g->{futura}, { de => 240, ate => 180, ano => $e3 + 4, variacao => { de => $e3, ate => $e3 + 4, n => -60, pct => -25 } },
+     'A: a geração futura da pré, até a última edição já nascida';
+  is $R{ $M{A} }{creche}{geracao}{futura_motivo}, 'nascendo', 'a creche: ainda nascendo';
   my $pre = $m->{resumo}{etapas}{pre_escola};
   is $pre->{geracao}{pct}, 0, 'a geração somada da UF';
   is $pre->{alem_geracao}, { redes => 1, perdem => 1, pp => 5, min_alunos => 1000 }, 'uma rede de mil alunos, que perde além da geração';
+  is $pre->{geracao_futura}{pct}, -25, 'a geração futura somada da UF';
+  is $pre->{perde_futura}, { redes => 1, perdem => 1, pct => 15, min_alunos => 1000, ano => $e3 + 4 }, 'a rede de mil alunos perde 15% ou mais';
+  ok !$m->{resumo}{etapas}{creche}{perde_futura}, 'a creche sem a contagem futura';
   is $m->{nascidos}{alem_pp}, 5, 'o limite vai na resposta';
-  local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 2;
+  # sem um dos 27 arquivos num ano da coorte de e1: a coorte fica incompleta
+  $dbh->do(q{DELETE FROM clean.sinasc_nascidos WHERE arquivo = ?}, undef, sprintf('YM05%d.dbc', $e1 - 5));
+  $dbh->do('REFRESH MATERIALIZED VIEW analytics.mv_criancas_idade');
   my $m2 = EduMaps::Model::Redes->comparar($dbh, uf => 'YM')->{matriculas};
   my ($a2) = grep { $_->{codigo_ibge} == $M{A} } @{ $m2->{redes} };
-  is [ $a2->{etapas}{pre_escola}{geracao}{de}, $a2->{etapas}{pre_escola}{alem_geracao_pp} ], [undef, undef], 'coorte sem todas as UFs: sem geração';
+  is [ $a2->{etapas}{pre_escola}{geracao}{de}, $a2->{etapas}{pre_escola}{alem_geracao_pp} ], [undef, undef], 'coorte sem todas as UFs: sem a geração de e1';
 };
 
 subtest 'o filtro de porte vale para o bloco' => sub {
