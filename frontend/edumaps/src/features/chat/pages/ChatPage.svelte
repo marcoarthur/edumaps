@@ -1,5 +1,6 @@
 <!-- src/features/chat/pages/ChatPage.svelte -->
 <script>
+  import { addToast } from "@/shared/stores/toastStore.js";   // #815: o aviso do provedor
   // Assistente do Censo. Exige sessão do gestor (#224): sem token, ou com 401
   // em qualquer chamada (me, ask, progress, salvar), mostra o cartão de login.
   // O escopo da consulta (escola, município, UF) é decidido NO SERVIDOR a
@@ -18,7 +19,7 @@
     extractSql,
     extractResposta,
     extractResultado,
-    extractOrigem,
+    extractOrigem, extractLlm, avisoLlm,
     extractMeta,
     extractChart,
   } from "../api/chatApi.js";
@@ -173,6 +174,8 @@
       sql: extractSql(result),
       resultado: extractResultado(result),
       origem: extractOrigem(result),
+      llm: extractLlm(result),   // #818: quem respondeu
+      cod_inep: escopo?.escola?.cod_inep ?? null,   // #818: o link do painel na nota
       ...extractMeta(result),
       chart: extractChart(result),
       timestamp: new Date().toISOString(),
@@ -182,6 +185,9 @@
       ...messages,
       { id: generateId(), role: "assistant", content, meta },
     ];
+    // #815: o provedor escolhido no automático (ou o fallback) vira um aviso
+    const aviso = avisoLlm(meta.llm);
+    if (aviso) addToast(aviso, "warning", 8000);
   }
 
   function clearChat() {

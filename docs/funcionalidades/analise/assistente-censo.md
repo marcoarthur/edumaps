@@ -38,7 +38,14 @@ instalação; visitantes sem conta veem o convite para entrar.
 - Sistema pode apresentar a resposta formatada (destaques, listas, títulos), com
   números concretos e, quando fizer sentido, um gráfico de barras, linhas ou
   pizza, acompanhado de uma descrição em texto e da tabela com os dados.
-- Sistema pode mostrar, para conferência, a consulta usada e o resultado bruto.
+- Sistema pode mostrar, para conferência, a consulta usada e o resultado bruto,
+  as tabelas de onde vieram os números, **qual modelo respondeu** (local ou
+  remoto) e a nota de que os painéis da escola e da rede são a referência,
+  com o link (#818).
+- Sistema pode responder sobre a **evolução das matrículas** (a série de três
+  edições do Censo, por etapa) e sobre as **crianças da idade** da creche e
+  da pré-escola do município, inclusive as dos próximos anos, que já
+  nasceram, com os mesmos números dos painéis (#818).
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas

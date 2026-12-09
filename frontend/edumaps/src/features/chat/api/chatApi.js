@@ -195,6 +195,40 @@ export function extractOrigem(jobResult) {
 }
 
 /**
+ * #818: o modelo que respondeu ({provider, model}) ou null. O Ollama é o
+ * modelo local; os demais, remotos.
+ * @param {object} jobResult
+ * @returns {{provider: string, model: string, local: boolean}|null}
+ */
+export function extractLlm(jobResult) {
+  const l = jobResult?.llm;
+  const um = (v) => (Array.isArray(v) ? v[0] : v);
+  const provider = um(l?.provider), model = um(l?.model), motivo = um(l?.motivo) ?? "";
+  if (!provider || !model || provider === "mock") return null;
+  return { provider, model, local: provider === "ollama", motivo };
+}
+
+const NOME_PROVEDOR = { ollama: "Ollama", gemini: "Gemini", openai: "OpenAI", groq: "Groq" };
+
+/**
+ * O aviso (toast, não erro) quando o provedor foi escolhido no modo automático
+ * (#815): o modelo e o provedor que responderam e por quê. Com o provedor
+ * escolhido no Painel ou no ambiente, nada (é o que o administrador pediu).
+ * @param {{provider: string, model: string, local: boolean, motivo: string}|null} llm
+ * @returns {string|null}
+ */
+export function avisoLlm(llm) {
+  if (!llm || !String(llm.motivo).startsWith("auto:")) return null;
+  const quem = `${llm.model} (${NOME_PROVEDOR[llm.provider] ?? llm.provider}, ${llm.local ? "modelo local" : "modelo remoto"})`;
+  const m = llm.motivo;
+  const porque = /falhou na chamada/.test(m) ? "o modelo local falhou nesta pergunta, e ela foi refeita no provedor remoto."
+    : /fora do ar/.test(m) ? "o modelo local estava fora do ar, e foi usado o provedor remoto."
+    : /ausente/.test(m) ? "o modelo local não tem o modelo configurado, e foi usado o provedor remoto."
+    : "no modo automático, o modelo local é usado quando está disponível; o provedor remoto fica de reserva.";
+  return `Resposta gerada por ${quem}: ${porque}`;
+}
+
+/**
  * Extrai a spec do gráfico (estilo Plotly `{data, layout}`) gerada pelo R,
  * ou null. A validação do formato fica em utils/chatGrafico.js.
  * @param {object} jobResult

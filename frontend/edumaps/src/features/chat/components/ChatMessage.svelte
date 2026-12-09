@@ -83,6 +83,18 @@
       </div>
     {/if}
 
+    {#if !isUser && meta.llm}
+      <!-- #818 (DW-01): quem respondeu e a referência para conferir -->
+      <div class="mt-1 text-xs opacity-60" data-testid="chat-llm">
+        Respondido por {meta.llm.model} ({meta.llm.local ? "modelo local" : "modelo remoto"})
+      </div>
+      <p class="mt-1 text-xs text-gray-600" data-testid="chat-nota-painel">
+        A resposta é gerada por um modelo de linguagem e pode errar. Os números do painel
+        {#if meta.cod_inep}<a class="underline" href={`/escola/panel?inep=${meta.cod_inep}`}>da escola</a>{:else}da escola{/if}
+        e do painel da rede são a referência: confira lá.
+      </p>
+    {/if}
+
     {#if hora}
       <div class="mt-2 text-[10px] opacity-50">{hora}</div>
     {/if}
