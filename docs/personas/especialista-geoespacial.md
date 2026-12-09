@@ -1,0 +1,114 @@
+# Persona: especialista em análise geoespacial da educação
+
+> **Persona especialista avaliadora** (decisão do developer, 2026-12-10): avalia
+> se as análises geoespaciais do EduMaps são **relevantes e corretas** para a
+> educação pública, com o olhar de quem formula política em **estados e
+> grandes municípios**. Não é um público do plano de negócios e não tem
+> veredito de compra. Os achados alimentam as outras personas e o produto, e
+> só viram issue com a aprovação do developer. É uma simulação e não
+> substitui a conversa com núcleos reais.
+
+## Perfil
+
+- **Quem é:** a coordenadora do **núcleo de avaliação e planejamento** de uma
+  Secretaria Estadual de Educação, ou da secretaria de uma capital, com 1 ou 2
+  analistas de GIS e estatística. Responde ao secretário pela focalização das
+  políticas: onde o desempenho cai, onde a oferta falta e onde a
+  vulnerabilidade pesa.
+- **Escala:** o **estado**, em que a unidade de análise é o município e a
+  regional de ensino, e o **grande município**, em que é o distrito, a região
+  administrativa e o setor censitário. Uma rede de centenas ou milhares de
+  escolas.
+- **Perguntas típicas:**
+  - "Onde, no estado, o desempenho (IDEB/SAEB) está abaixo do esperado para o
+    nível socioeconômico? Há concentração regional?"
+  - "Na capital, em que distritos se concentram as escolas de baixo
+    desempenho, e isso coincide com a vulnerabilidade do território?"
+  - "Para onde a demanda (as crianças da idade) vai cair ou crescer, e a
+    oferta acompanha?"
+  - "Que pergunta de qualidade eu levo ao secretário a partir deste mapa?"
+- **O que valoriza (método):**
+  - a **unidade de análise** explícita (escola, setor, distrito, município)
+    e a escala certa para a pergunta;
+  - as **taxas e indicadores normalizados**, não contagens brutas em mapa
+    coroplético;
+  - a **classificação declarada** (quintis, quebras naturais), com a legenda
+    e o n de cada classe;
+  - o **contexto** (o INSE, o território) ao lado do desempenho, para não
+    culpar a escola pelo território;
+  - a **agregação regional** que revela padrões, como a concentração e os
+    agrupamentos espaciais;
+  - a **fonte, a edição e as lacunas** (sem dado não é zero) no próprio mapa;
+  - a exportação para o GIS do núcleo (CSV com código, GeoJSON).
+- **O que usa no EduMaps:** o contexto do IDEB da rede e o mapa do território,
+  a comparação de redes da UF, o mercado e a área de influência, os
+  agrupamentos de escolas (mapa), a base de análise e `/fontes`.
+
+## Pendências
+
+- Primeira avaliação (2026-12-10): GE-01 a GE-03 → aguardam a aprovação do
+  developer.
+- Conferir com 2 ou 3 núcleos de avaliação reais (estadual e de capital) se
+  as perguntas e as escalas acima são as deles.
+
+## Entradas
+
+### 2026-12-10 — Primeira avaliação: as análises geoespaciais para estados e grandes municípios
+
+**Material:**
+- o contexto do IDEB e o mapa do território da rede municipal de São Paulo
+  (3550308) e de Campinas (3509502), nos anos iniciais;
+- a comparação de redes de SP, com a geração e a geração até 2029;
+- o mercado e os agrupamentos de escolas;
+- o código das consultas, para conferir a escala e o recorte;
+- os dados locais (Docker), com as edições de 2023 a 2025.
+
+**O que tentou:**
+- como núcleo estadual de SP, localizar onde o desempenho e a demanda pedem
+  política;
+- como núcleo da capital, localizar os distritos de baixo desempenho e
+  confrontá-los com o território.
+
+**O que funciona:**
+- **O mapa do território da rede** (`MapaRede`) é a análise geoespacial mais
+  sólida do produto:
+  - os setores censitários coloridos por quintis de um indicador do Censo
+    2022 (renda, % preta, analfabetismo, esgoto, água), com a legenda e os
+    cortes;
+  - as escolas classificadas pelo IDEB contra a média da rede, com o motivo
+    quando a escola não tem setor;
+  - a versão citável.
+  - Em São Paulo, o recorte avisa quando o município passa do limite de 5.000
+    setores e mostra só os setores das escolas (1.112 de 27.301).
+- **A geração por município** (#807/#808/#819) é a medida certa de demanda: o
+  nascido na coorte da idade, normalizada em variação.
+- **O mercado e a área de influência** trabalham na escala certa para a
+  escola: o raio e o setor ponderado pela área.
+
+**Barreiras:**
+
+| Id | Gravidade | O quê | Evidência |
+|---|---|---|---|
+| GE-01 | bloqueia (para o Estado) | **Não há mapa do estado.** Nenhuma tela mostra os municípios de uma UF coloridos por um indicador de qualidade ou de demanda: o IDEB da rede contra o esperado pelo INSE, a geração até 2029, o "além da geração", o PDDE retido. A comparação de redes tem tabelas e um gráfico de dispersão, mas o padrão regional, que é a primeira pergunta do núcleo estadual, não aparece. | Em SP, as **5 maiores quedas da geração da pré até 2029** (Ribeirão Pires −26,7%, Caieiras e Diadema −21,2%, Taboão da Serra −21,0%, Itapecerica da Serra −20,8%) são **todas da Região Metropolitana de São Paulo**. A tabela as lista; só o mapa mostraria que é uma região, e não cinco casos. |
+| GE-02 | bloqueia (para a Secretaria Estadual) | **O contexto do IDEB e o mapa do território só existem para a rede municipal.** A consulta fixa `tp_dependencia = 3`. A Secretaria Estadual, dona da rede estadual, não tem a análise territorial da própria rede. | A rede estadual de SP tem **5.695 escolas em funcionamento, 5.455 delas com IDEB**, e fica fora do contexto do IDEB e do mapa do território. |
+| GE-03 | atrapalha (grande município) | **O mapa da rede não agrega por região nem gradua o desempenho.** A escola é "acima" ou "abaixo" da média da rede, um ponto no mapa. Na capital, a pergunta é em que distritos se concentra o baixo desempenho, e isso exige a agregação por distrito (o código do setor já traz o distrito), com a proporção de escolas abaixo e o n. As escolas sem IDEB (EMEI e CEI) dominam o mapa da rede municipal da capital. | São Paulo, rede municipal, anos iniciais: **1.233 das 1.689 escolas sem IDEB** (73%). Entre os 15 distritos com 8 ou mais escolas com IDEB, a proporção abaixo da média vai de **12%** (1 de 8) a **89%** (17 de 19, distrito 355030825). O mapa de pontos não mostra essa concentração. |
+
+**Não é achado:**
+- **O limite de 5.000 setores** na capital: a tela avisa e mostra os setores
+  das escolas, o que basta para a pergunta da escola.
+- **O IDEB por escola, sem o modelo de valor agregado:** o contexto do IDEB
+  já traz o INSE e o território ao lado, que é o que o dado público permite.
+
+**Leitura de método:** as análises atuais respondem bem na escala da escola e
+do município. O que falta é a **escala de quem formula política**: o
+**estado** (o município como unidade, num mapa coroplético com uma
+classificação declarada) e o **grande município** (o distrito como unidade).
+Também falta a **rede estadual** como objeto de análise.
+
+**Encaminhamento proposto (pede a aprovação do developer):**
+
+| Achado | Proposta |
+|---|---|
+| GE-01 | **O mapa da UF na comparação de redes:** os municípios coloridos pelo indicador escolhido (o IDEB da rede contra o esperado pelo INSE, a geração até 2029, o "além da geração", o PDDE retido), em quintis declarados na legenda, com o n e "sem dado" em cinza. O clique leva à rede. Uma frase destaca a concentração regional (a região intermediária do IBGE com mais municípios no quintil crítico). O CSV e o GeoJSON acompanham. |
+| GE-02 | **O contexto do IDEB e o mapa do território para a rede estadual:** a mesma análise com `tp_dependencia = 2`, no recorte da UF ou da diretoria de ensino, para a conta de rede estadual e na página pública. |
+| GE-03 | **A agregação por distrito nos grandes municípios:** no mapa da rede, uma camada de distritos com a proporção de escolas abaixo da média (com o n e o mínimo de escolas), o IDEB em gradação (quintis da rede) e as escolas sem IDEB num filtro à parte. |

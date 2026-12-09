@@ -480,6 +480,7 @@ Uma persona atua sobre **todo o projeto** (não sobre o `eduBR`):
 |---------|---------|------|
 | Tech Lead | `docs/personas/tech-lead.md` | Organiza o acervo (`docs/` + Zotero) e propõe direções/oportunidades técnicas |
 | Estrategista de negócios | `docs/personas/estrategista-de-negocios.md` | Dona do plano de negócios: leva ciclos, rodadas e decisões ao plano, pela skill `plano-de-negocios` |
+| Especialista em análise geoespacial | `docs/personas/especialista-geoespacial.md` | Avaliadora (não é público do plano): a relevância e o método das análises geoespaciais para estados e grandes municípios (escala, unidade, classificação, agregação regional, rede estadual). Achados viram issue só com o OK do developer |
 
 ### Personas de público (plano de negócios)
 
