@@ -1,6 +1,16 @@
 # #818: a conferência do Assistente. O matcher dos números, o runner com um
 # Assistente injetado (sem modelo) e o gabarito contra o banco de fixtures.
 
+test_that("o gabarito integer64 (count/sum do Postgres) vira número certo", {
+  skip_if_not_installed("bit64")
+  gab <- list(g = data.frame(a = bit64::as.integer64(133), b = bit64::as.integer64(99)))
+  ctx <- list(nome_escola = "E", cod_inep = 1, nome_municipio = "M", cod_municipio = 2, sg_uf = "SP")
+  res <- edumapsAnalytics:::conferencia_assistente(NULL, ctx, list(list(id = "x", pergunta = "P?", gabarito = "g")),
+    function(p, c) list(resposta = "De 133 para 99."), consultar = function(sql) gab[[sql]])
+  expect_true(res$acertou)
+  expect_equal(res$esperado, "133 e 99")
+})
+
 test_that("os números do texto: milhar com ponto, decimal com vírgula", {
   n <- edumapsAnalytics:::conferencia_numeros("Em 2025, **6.436** crianças; antes 7295 e 13,6%.")
   expect_true(all(c(2025, 6436, 7295, 13.6) %in% n))
@@ -38,8 +48,11 @@ test_that("as perguntas da escola: o gabarito roda no banco", {
   on.exit(DBI::dbDisconnect(con))
   tem <- DBI::dbGetQuery(con, "SELECT to_regclass('analytics.mv_criancas_idade') IS NOT NULL AS ok")$ok
   skip_if_not(isTRUE(tem), "analytics.mv_criancas_idade ausente")
-  for (q in edumapsAnalytics:::conferencia_perguntas(35211576, 3554102)) {
+  an <- edumapsAnalytics:::conferencia_anos(function(sql) DBI::dbGetQuery(con, sql))
+  nz <- function(x, d) if (is.null(x) || is.na(x)) d else x   # no CI, a MV não tem coorte completa
+  for (q in edumapsAnalytics:::conferencia_perguntas(35211576, 3554102, nz(an$pri, 2023), nz(an$ult, 2025), nz(an$fut, 2029))) {
     expect_no_error(DBI::dbGetQuery(con, q$gabarito))
+    expect_match(q$pergunta, "[0-9]{4}")   # as perguntas dizem o ano
   }
 })
 

@@ -13,39 +13,50 @@ NULL
 #' As perguntas da conferência para uma escola municipal
 #'
 #' Cada uma tem `id`, `pergunta` e `gabarito` (SQL que devolve os números
-#' certos, uma coluna numérica por número esperado).
+#' certos, `::int`, uma coluna por número esperado). As perguntas dizem os
+#' anos (`pri`, `ult`, `fut`): "a edição mais recente" era ambígua para o
+#' modelo (ele tomou 2029, a edição futura, por "a mais recente").
 #' @param inep,mun códigos da escola e do município (inteiros).
+#' @param pri,ult a primeira e a última edição do Censo na série.
+#' @param fut a última edição cuja coorte da pré já nasceu.
 #' @keywords internal
-conferencia_perguntas <- function(inep, mun) {
-  inep <- as.integer(inep); mun <- as.integer(mun)
-  ult <- "(SELECT max(nu_ano_censo) FROM clean.censo_matriculas_serie)"
-  pri <- "(SELECT min(nu_ano_censo) FROM clean.censo_matriculas_serie)"
+conferencia_perguntas <- function(inep, mun, pri, ult, fut) {
+  inep <- as.integer(inep); mun <- as.integer(mun); pri <- as.integer(pri); ult <- as.integer(ult); fut <- as.integer(fut)
   list(
     list(id = "pre_escola_serie",
-         pergunta = "Quantos alunos a minha escola tinha na pré-escola na primeira e na última edição do Censo?",
-         gabarito = sprintf("SELECT sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %s) AS a, sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %s) AS b FROM clean.censo_matriculas_serie WHERE co_entidade = %d", pri, ult, inep)),
+         pergunta = sprintf("Quantos alunos a minha escola tinha na pré-escola em %d e em %d?", pri, ult),
+         gabarito = sprintf("SELECT sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %d)::int AS a, sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %d)::int AS b FROM clean.censo_matriculas_serie WHERE co_entidade = %d", pri, ult, inep)),
     list(id = "total_escola",
-         pergunta = "Quantas matrículas a minha escola tem no Censo mais recente?",
-         gabarito = sprintf("SELECT qt_mat_bas AS a FROM clean.censo_matriculas_serie WHERE co_entidade = %d AND nu_ano_censo = %s", inep, ult)),
+         pergunta = sprintf("Quantas matrículas a minha escola tem no Censo de %d?", ult),
+         gabarito = sprintf("SELECT qt_mat_bas::int AS a FROM clean.censo_matriculas_serie WHERE co_entidade = %d AND nu_ano_censo = %d", inep, ult)),
     list(id = "escolas_com_pre",
-         pergunta = "Quantas escolas municipais da minha cidade têm matrícula na pré-escola no Censo mais recente?",
-         gabarito = sprintf("SELECT count(*) AS a FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3 AND nu_ano_censo = %s AND qt_mat_inf_pre > 0", mun, ult)),
+         pergunta = sprintf("Quantas escolas municipais da minha cidade têm matrícula na pré-escola no Censo de %d?", ult),
+         gabarito = sprintf("SELECT count(*)::int AS a FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3 AND nu_ano_censo = %d AND qt_mat_inf_pre > 0", mun, ult)),
     list(id = "escolas_municipais",
-         pergunta = "Quantas escolas municipais com matrícula há na minha cidade no Censo mais recente?",
-         gabarito = sprintf("SELECT count(*) AS a FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3 AND nu_ano_censo = %s AND qt_mat_bas > 0", mun, ult)),
+         pergunta = sprintf("Quantas escolas municipais em funcionamento há na minha cidade no Censo de %d?", ult),
+         gabarito = sprintf("SELECT count(*)::int AS a FROM clean.censo_escolas WHERE co_municipio::int = %d AND tp_dependencia = 3 AND nu_ano_censo = %d AND tp_situacao_funcionamento = 1", mun, ult)),
     list(id = "creche_rede",
-         pergunta = "Quantas matrículas de creche a rede municipal da minha cidade tem no Censo mais recente?",
-         gabarito = sprintf("SELECT sum(qt_mat_inf_cre) AS a FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3 AND nu_ano_censo = %s", mun, ult)),
+         pergunta = sprintf("Quantas matrículas de creche a rede municipal da minha cidade tem no Censo de %d?", ult),
+         gabarito = sprintf("SELECT sum(qt_mat_inf_cre)::int AS a FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3 AND nu_ano_censo = %d", mun, ult)),
     list(id = "pre_rede_serie",
-         pergunta = "Quantas matrículas de pré-escola a rede municipal da minha cidade tinha na primeira e na última edição do Censo?",
-         gabarito = sprintf("SELECT sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %s) AS a, sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %s) AS b FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3", pri, ult, mun)),
+         pergunta = sprintf("Quantas matrículas de pré-escola a rede municipal da minha cidade tinha em %d e em %d?", pri, ult),
+         gabarito = sprintf("SELECT sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %d)::int AS a, sum(qt_mat_inf_pre) FILTER (WHERE nu_ano_censo = %d)::int AS b FROM clean.censo_matriculas_serie WHERE co_municipio = %d AND tp_dependencia = 3", pri, ult, mun)),
     list(id = "criancas_pre_ultima",
-         pergunta = "Quantas crianças da idade da pré-escola há na minha cidade na edição mais recente do Censo?",
-         gabarito = sprintf("SELECT total AS a FROM analytics.mv_criancas_idade WHERE codigo_ibge = %d AND etapa = 'pre_escola' AND completo AND edicao = %s", mun, ult)),
+         pergunta = sprintf("Quantas crianças da idade da pré-escola havia na minha cidade no Censo de %d?", ult),
+         gabarito = sprintf("SELECT total AS a FROM analytics.mv_criancas_idade WHERE codigo_ibge = %d AND etapa = 'pre_escola' AND completo AND edicao = %d", mun, ult)),
     list(id = "criancas_pre_futuro",
-         pergunta = "Quantas crianças da idade da pré-escola a minha cidade terá na última edição futura cujas crianças já nasceram?",
-         gabarito = sprintf("SELECT total AS a FROM analytics.mv_criancas_idade WHERE codigo_ibge = %d AND etapa = 'pre_escola' AND completo ORDER BY edicao DESC LIMIT 1", mun))
+         pergunta = sprintf("Quantas crianças da idade da pré-escola a minha cidade terá em %d? Elas já nasceram.", fut),
+         gabarito = sprintf("SELECT total AS a FROM analytics.mv_criancas_idade WHERE codigo_ibge = %d AND etapa = 'pre_escola' AND completo AND edicao = %d", mun, fut))
   )
+}
+
+#' Os anos da conferência: a primeira e a última edição da série e a última
+#' edição já nascida da pré
+#' @keywords internal
+conferencia_anos <- function(consultar) {
+  a <- consultar("SELECT min(nu_ano_censo)::int AS pri, max(nu_ano_censo)::int AS ult FROM clean.censo_matriculas_serie")
+  f <- consultar("SELECT max(edicao)::int AS fut FROM analytics.mv_criancas_idade WHERE etapa = 'pre_escola' AND completo")
+  list(pri = a$pri[[1]], ult = a$ult[[1]], fut = f$fut[[1]])
 }
 
 #' Os números de um texto (aceita 1.234, 1234 e 13,6); o gabarito precisa
@@ -80,15 +91,19 @@ conferencia_acertou <- function(texto, esperados) {
 conferencia_assistente <- function(con, contexto, perguntas = NULL,
                                    ask = function(p, ctx) ask_censo(p, ctx),
                                    consultar = function(sql) DBI::dbGetQuery(con, sql)) {
-  perguntas <- perguntas %||% conferencia_perguntas(contexto$cod_inep, contexto$cod_municipio)
+  if (is.null(perguntas)) {
+    an <- conferencia_anos(consultar)
+    perguntas <- conferencia_perguntas(contexto$cod_inep, contexto$cod_municipio, an$pri, an$ult, an$fut)
+  }
   linhas <- lapply(perguntas, function(q) {
-    esp <- unlist(consultar(q$gabarito)[1, , drop = TRUE], use.names = FALSE)
+    # numérico por texto: o integer64 do RPostgres vira lixo com as.numeric()
+    esp <- vapply(as.list(consultar(q$gabarito)[1, , drop = FALSE]), function(v) as.numeric(as.character(v)), 0)
     t0 <- Sys.time()
     r <- tryCatch(ask(q$pergunta, contexto), error = function(e) list(resposta = paste("ERRO:", conditionMessage(e))))
     seg <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1)
     data.frame(
       id = q$id, pergunta = q$pergunta,
-      esperado = paste(format(esp, big.mark = ".", decimal.mark = ",", trim = TRUE), collapse = " e "),
+      esperado = paste(formatC(esp, format = "d", big.mark = ".", decimal.mark = ","), collapse = " e "),
       acertou = conferencia_acertou(r$resposta, as.numeric(esp)),
       resposta = gsub("[[:space:]]+", " ", paste(r$resposta %||% "", collapse = " ")),
       sql = paste(r$sql %||% "", collapse = " "),
