@@ -4,6 +4,39 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hs) — #801 (PR #806), as crianças da idade pelo SINASC
+
+- O plano foi postado na issue com as decisões do developer:
+  - download liberado (DNRES por UF, 2017–2024 consolidado e 2025 PRELIM);
+  - creche e pré-escola;
+  - a coorte escolar pela data de nascimento (idade em 31 de março);
+  - a linha ao lado das outras redes do município.
+  - `read.dbc` não está no CRAN: do GitHub, no commit fixado (escolha do
+    developer), no Dockerfile do `analytic`, no CI e no Rexfile.
+- PR #806 mergeado (58bb0504). Mudanças:
+  - change `sinasc_nascidos` (`clean.sinasc_nascidos`, PK arquivo +
+    município + ano + mês; GRANT ao `edumaps_leitor`); allowlist `datasus_sinasc`;
+  - R: `sinasc_contagens` (timeout de 1800 s, cai para `.DBC` maiúsculo,
+    apaga o arquivo) e `POST /sinasc/contagens` no plumber;
+  - job `SinascNascidos` (`--arg retomar=1` pula os arquivos já carregados;
+    6→7 dígitos pela malha); o watchdog do Runner conta o SINASC;
+  - `MatriculasSerie->nascidos` (`%COORTE`; o ano só conta com as 27 UFs,
+    senão o total da edição fica nulo; marca o preliminar), em
+    `municipio_redes`; cartão `sinasc` em `/fontes`;
+  - frontend: `textoNascidos` em `matriculasRedes.js`, a frase e o aviso em
+    `MatriculasOutrasRedes` (só creche e pré).
+- Carga completa no Docker local: 243 arquivos, ~3h30 no total (a primeira
+  rodada caiu no timeout de 60 s do R e no watchdog; retomada com
+  `retomar=1`). País: 2.923.441 nascidos em 2017, 2.389.271 em 2024.
+- Taubaté 2023→2025: pré-escola, crianças −8,1% (7.939 → 7.295) e matrículas
+  −6,3%; creche, crianças −6,1% (preliminar) e matrículas −1,6%.
+- Conferência visual com a conta temporária `visual.801@edumaps.test`, já
+  removida.
+- Main: backend com 253 arquivos e 2.373 testes; vitest com 198 arquivos e
+  1.762 testes; R com 2.408 testes. Imagens conferidas (sqitch reconstruída).
+- Ciclo DU entregue (DU-01 a DU-05: #797, #798, #799, #800, #801); falta o
+  fechamento (nota 329, ciclo, plano de negócios).
+
 ## Sessão 2026-12-08 (hr) — #797 (PR #805), as prefeituras com o PDDE retido
 
 - O plano foi postado na issue com as decisões do developer:
