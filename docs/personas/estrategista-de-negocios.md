@@ -48,6 +48,22 @@
 
 ## Entradas
 
+### 2026-12-09 — Fim do ciclo DU: a v2.2
+
+- **Gatilho:** fim do ciclo DU (#797 a #801, nota técnica 329, ciclo
+  `docs/personas/publicos/ciclos/2026-12-09-rodada-du.md`).
+- **v2.2 (tag `v2.2`):** as cinco perguntas da rodada de 08/12 saíram do "o
+  que falta" e entraram no "o que a tela responde hoje" de P1 a P6, com os
+  números do dado real (Taubaté: crianças da pré −8,1%, matrículas −6,3%;
+  país: 73 prefeituras e R$ 5,1 mi de PDDE retido). §3.1 e §11 revistos.
+- **Conferência:** `/fontes` passou a 22 cartões (18 fontes, com o SINASC);
+  testes 2.373 + 1.762 + 2.408 (R); roteiro do LXC com 148 itens; 133
+  ciclos. As 46 capacidades (34/10/2) não mudaram. Vereditos mantidos.
+- **Nova ressalva (P2):** a série de crianças vem dos nascidos, não da
+  população de hoje; conferir no piloto se a ordem de grandeza basta.
+- **Pendências:** nenhuma pergunta de rodada em aberto; os bloqueios
+  continuam o deploy, os pilotos reais e o pacote pago (§7.2).
+
 ### 2026-12-08 — Primeira passada: git, skill e a v2.1
 
 - **Gatilho:** pedido do developer de manter o plano sempre atualizado com o
