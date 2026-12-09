@@ -4,6 +4,30 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hu) — #807 (PR #811), as crianças dos próximos anos
+
+- O plano foi postado na issue com as decisões do developer:
+  - só a pré-escola (a creche ainda está nascendo);
+  - frase e série no painel da rede;
+  - no mercado da escola e no do ponto livre;
+  - a variação contra a última edição do Censo.
+- PR #811 mergeado (149bd6b7). Mudanças:
+  - `MatriculasSerie->nascidos` ganha `proximas` por etapa (as edições
+    cuja coorte tem as 27 UFs em cada ano de nascimento, até 10),
+    `variacao_proximas` e `proximas_motivo: nascendo`; `geracao($dbh, $mun)`
+    para o mercado; `Mercado->_leitura` devolve `geracao`; o cartão `sinasc`
+    cita o mercado;
+  - frontend: `GeracaoSerie.svelte` (compartilhado), `serieGeracao`,
+    `textoProximas`, `textoProximasRedes` e `textoGeracao` em
+    `matriculasRedes.js`; o bloco `mercado-geracao` no `MercadoLeitura`.
+- Taubaté, pré: 7.295 (2025) → 6.436 (2029, preliminar), −11,8%. São José
+  dos Campos: 17.531 → 15.198, −13,3%.
+- Conferência visual com a conta temporária `visual.807@edumaps.test`, já
+  removida; o mercado e o ponto livre sem login.
+- Main: backend com 253 arquivos e 2.374 testes; vitest com 199 arquivos e
+  1.769 testes. Imagens conferidas.
+- Falta da rodada DV: #808, #809 e #810.
+
 ## Sessão 2026-12-09 (ht) — rodada com todas as personas (DV)
 
 - Rodada com as seis personas (`docs/personas/publicos/avaliacoes/2026-12-09-todas-as-personas.md`),

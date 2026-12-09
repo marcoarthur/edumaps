@@ -190,7 +190,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas) → #780.
 - Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → entregues (#792–#795, 2026-12-07).
 - As crianças da pré foram para a EMEI do lado? (2026-12-08, **adotaria**): DU-02 (as públicas vizinhas sem as matrículas da mesma etapa) → issues abertas em 2026-12-08 (DU-02 → #798, entregue (#804)).
-- A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → issues abertas em 2026-12-09 (DV-03 → #809, DV-01 → #807).
+- A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → issues abertas em 2026-12-09 (DV-03 → #809, DV-01 → #807, entregue (#811)).
 
 ## Entradas
 
