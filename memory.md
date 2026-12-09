@@ -4,6 +4,44 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hx) — #810 (PR #814), o PDDE retido por exercício
+
+- O plano foi postado na issue com as decisões do developer:
+  - o seletor na lista e na página do município;
+  - a pendência do ano escolhido (`pdde-retido-v2`);
+  - a frase das prefeituras que saíram da lista;
+  - o CSV do exercício da tela.
+- PR #814 mergeado (60eaf518), com o OK do developer; o merge rodou em
+  segundo plano, só depois do CI verde. O primeiro CI falhou no vitest:
+  depois da última suíte completa, troquei o mock da rede para v2, e o
+  `RedePddePrestacao.test.js` esperava v1 (corrigido em af94b036).
+  **Rodar a suíte completa depois de QUALQUER edição, até de mock.**
+- `PddePrestacao`:
+  - `_pendencias($dbh, $ineps, $exercicio)`; sem o exercício, continua a
+    pendência atual (base de análise, painel da rede);
+  - `exercicios_retido`/`exercicio_retido` **por escopo** (ineps, uf ou o
+    país): o padrão é o mais recente do próprio escopo. Com o global, os
+    anos 2094/2095 de um teste mudavam o padrão dos outros com `-j4`;
+  - `_eex_do_ano` (por exercício e UF, cache de 10 min), `saiu_da_lista`
+    e `retido_pais($ex)` com `saiu`;
+  - `?exercicio=` (comparação; 400 sem dado na UF) e `?exercicio_pdde=`
+    (página do município; ano sem dado volta ao mais recente).
+- Desempenho: a linha do país custa ~3 s por exercício sem cache (regex
+  sobre ~470 mil linhas/ano numa tabela de 1,25 GB; pré-filtro `LIKE` não
+  ganhou nada). O bloco leva de 5 a 10 s na primeira carga a cada 10 min.
+  Uma MV seria o próximo passo, se pesar.
+- 2024: 59 prefeituras, 742 escolas, R$ 8,88 mi devidos e R$ 1,28 mi pagos;
+  em 2025, as 59 saíram com R$ 7,6 mi de 2024 sem pagamento. AM: Lábrea.
+- Main: backend com 253 arquivos e 2.378 testes; vitest com 202 arquivos e
+  1.782 testes. Imagens conferidas.
+- **A rodada DV está entregue** (#807 a #810). Falta o fechamento do ciclo:
+  a nota 330, o ciclo P1–P6 e o plano de negócios.
+- **GPU/Ollama (pedido do developer, fora do ciclo):** o script
+  `~/bin/claude/gpu-ollama.sh` faz o Xorg só na Intel (`AutoAddGPU off`) e
+  o drop-in do Ollama (UUID da NVIDIA, flash attention, KV q8_0). O
+  developer roda com sudo e reinicia; a validação vem depois, e as notas
+  vão em `docs/admin/ollama-gpu-nvidia.md`.
+
 ## Sessão 2026-12-09 (hw) — crash do host; #809 (PR #813), as crianças da idade na escola
 
 - **Crash do host:** os contêineres `edumaps-*` saíram com 255. Os outros
