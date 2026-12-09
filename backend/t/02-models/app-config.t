@@ -89,6 +89,12 @@ subtest 'config_tree expõe categorias e folhas' => sub {
   ok $chaves->{sensitive}, 'sensitive';
   ok $chaves->{enabled}, 'habilitada';
   ok !$chaves->{value}{set}, 'ainda não definida';
+  # #815: o provedor, o modelo e a URL saem de "Em breve"; o provedor tem o auto
+  my %llm = map { ($_->{key} => $_) } @{ $assistente->{children} };
+  ok $llm{"integrations.assistant_censo.$_"}{enabled}, "$_ habilitado" for qw(provider model url);
+  is $llm{'integrations.assistant_censo.provider'}{options}, [qw(auto ollama gemini openai groq)], 'as opções do provedor, com o auto';
+  is $model->config_validate('integrations.assistant_censo.provider', 'gemini')->{value}, 'gemini', 'gemini válido';
+  ok $model->config_validate('integrations.assistant_censo.provider', 'claude')->{error}, 'provedor fora da lista recusado';
 };
 
 subtest 'is_config_key' => sub {
