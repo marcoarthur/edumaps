@@ -17,6 +17,7 @@ import {
   CHAT_RESULTADO_FIXTURE,
 } from "../mocks/chatHandlers.js";
 import ChatPage from "./ChatPage.svelte";
+import { toast$, clearAllToasts } from "@/shared/stores/toastStore.js";
 
 vi.mock("@carbon/charts-svelte", async () => {
   const stub = (await import("@/features/network-compare/__tests__/CarbonChartStub.svelte")).default;
@@ -78,6 +79,33 @@ describe("ChatPage", () => {
     expect(within(resposta).getAllByRole("listitem")).toHaveLength(2);
     expect(resposta).not.toHaveTextContent("**");
     expect(screen.getByText("Quantas escolas ativas existem?")).toBeInTheDocument();
+  });
+
+  it("#815: o provedor escolhido no automático vira um aviso (toast), não um erro", async () => {
+    clearAllToasts();
+    const vistos = [];
+    const sub = toast$.subscribe((l) => vistos.push(...l));
+    setChatMockResultado({ ...CHAT_RESULTADO_FIXTURE, llm: { provider: "ollama", model: "qwen3.5:9b", motivo: "auto: ollama disponível" } });
+    render(ChatPage);
+    await perguntar("Quantas escolas?");
+    await screen.findByTestId("chat-resposta");
+    sub.unsubscribe();
+    const aviso = vistos.find((t) => t.message.startsWith("Resposta gerada por qwen3.5:9b"));
+    expect(aviso).toBeTruthy();
+    expect(aviso.type).toBe("warning");
+    expect(screen.getByTestId("chat-llm")).toHaveTextContent("qwen3.5:9b (modelo local)");
+  });
+
+  it("#815: provedor escolhido no Painel, sem aviso", async () => {
+    clearAllToasts();
+    const vistos = [];
+    const sub = toast$.subscribe((l) => vistos.push(...l));
+    setChatMockResultado({ ...CHAT_RESULTADO_FIXTURE, llm: { provider: "gemini", model: "gemini-x", motivo: "painel: gemini" } });
+    render(ChatPage);
+    await perguntar("Quantas escolas?");
+    await screen.findByTestId("chat-resposta");
+    sub.unsubscribe();
+    expect(vistos.some((t) => t.message.startsWith("Resposta gerada por"))).toBe(false);
   });
 
   it("não interpreta HTML na resposta", async () => {

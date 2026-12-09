@@ -34,6 +34,12 @@ da escola, e confira lá antes de usar o número.
    - **a nota**, com o link do painel da escola.
 3. Abra o painel e confira o número antes de levá-lo adiante.
 
+**O aviso amarelo** aparece quando a instalação está no modo automático
+(#815). Ele diz qual modelo e qual provedor responderam e por quê: o modelo
+local estava disponível, ou estava fora do ar e o provedor remoto assumiu.
+Não é um erro. Para usar sempre um provedor, o administrador o escolhe no
+Painel de Configuração (Integrações › Assistente do Censo › Provedor).
+
 ## Entendendo os números
 
 - **Pré-escola** (4 e 5 anos) não é **educação infantil**, que soma a creche

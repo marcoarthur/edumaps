@@ -54,6 +54,12 @@ detecção nem fallback: o erro sobe como antes.
   `ambiente: ollama`.
 - **A resposta do `/ask`** traz `llm = {provider, model, motivo}`, e a do
   relatório, `provedor`.
+- **Na tela do Assistente** (#818): "Respondido por <modelo> (modelo local ou
+  remoto)" em cada resposta. No modo `auto`, um aviso amarelo (toast) diz o
+  modelo, o provedor e o porquê.
+- **Uma chave do Gemini salva no Painel, com o provedor vazio, é o remoto do
+  `auto`:** o Ollama local responde primeiro. Para usar sempre o Gemini,
+  escolha `gemini` em Provedor.
 
 ## Por ambiente
 
