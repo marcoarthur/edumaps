@@ -295,8 +295,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O dinheiro dos municípios do país numa base (2026-12-06, **adotaria**): DS-05 (sem a base municipal do dinheiro) e DS-01 → #778, #782.
 - Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → entregues (#792–#795, 2026-12-07).
 - Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → issues abertas em 2026-12-08 (DU-03 → #799, entregue (#803)).
+- A queda da pré-escola é demográfica, rede a rede? (2026-12-09, **adotaria**): DV-02 (a comparação por etapa sem a geração) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — A queda da pré-escola é demográfica, rede a rede? (rodada com todas as personas)
+
+**Material:** a comparação de redes de SP, com as matrículas por etapa (#799), e `/fontes` com o cartão do SINASC.
+Consolidação em [`avaliacoes/2026-12-09-todas-as-personas.md`](avaliacoes/2026-12-09-todas-as-personas.md).
+
+**O que tentou:** separar, entre as redes municipais de SP, a queda da pré-escola que acompanha a geração da que é perda de alunos para outras redes ou para fora da escola.
+
+**O que funciona:** a etapa na comparação (#799), com o CSV, e o método dos nascidos em `/fontes`, com a coorte em 31 de março e a cobertura das 27 UFs.
+
+**Barreiras:**
+- DV-02 (atrapalha): a comparação por etapa não tem a geração ao lado. As redes municipais de SP perdem 7,9% na pré, e a geração do estado caiu 8,1%. Das 140 redes com mil alunos ou mais na pré, 11 perdem mais de 5 pontos além da geração (Itupeva −7,8% com a geração +0,8%; Mogi das Cruzes −12,0% com −5,3%), e 24 perdem menos. Isso só se calcula fora da tela.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-08 — Em que etapa as redes perdem alunos? (rodada com todas as personas)
 

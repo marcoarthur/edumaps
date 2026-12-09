@@ -208,8 +208,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A rede está perdendo alunos? (2026-12-06, **adotaria em piloto**): DS-03 (a rede sem a evolução das matrículas) → #780.
 - Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município, #789) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
 - Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → issues abertas em 2026-12-08 (DU-05 → #801, entregue (#806), DU-01 → #797, entregue (#805), e DU-02 → #798, entregue (#804)).
+- Quantas turmas de pré vou precisar até 2029? (2026-12-09, **adotaria em piloto**): DV-01 (a geração dos próximos anos, já nascida, fora da tela) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — Quantas turmas de pré vou precisar até 2029? (rodada com todas as personas)
+
+**Material:** o painel da rede de Taubaté (3554102), as outras redes do município por etapa, com as crianças da idade, e a lista das prefeituras com o PDDE retido em SP.
+Consolidação em [`avaliacoes/2026-12-09-todas-as-personas.md`](avaliacoes/2026-12-09-todas-as-personas.md).
+
+**O que tentou:** planejar as turmas de pré-escola e de creche dos próximos anos. A queda de 2023 a 2025 já tem explicação, e a pergunta passou a ser quantas crianças vêm.
+
+**O que funciona:** a pendência DU-05 respondeu na tela (#801). Na pré-escola, as crianças da idade caíram 8,1% (7.939 → 7.295) e as matrículas de todas as redes 6,3%. A queda acompanha a geração, e o aviso diz que nascido não é morador. As vizinhas na mesma etapa (#798) e as prefeituras com o PDDE retido (#797) também respondem.
+
+**Barreiras:**
+- DV-01 (atrapalha): a tela mostra a geração só até a edição de 2025. As crianças da pré de 2026 a 2029 já nasceram: 6.962 em 2026 e 6.436 em 2029 (−11,8% sobre 2025; a de 2029 com dado preliminar). É o número que decide as turmas, e ele está no banco, mas não na tela.
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-08 — Fecho turmas de pré ou os alunos mudaram de escola? (rodada com todas as personas)
 

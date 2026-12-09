@@ -252,8 +252,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Confiar nos mínimos e ver a pendência da prefeitura (2026-12-06, **adotaria em piloto**): DS-01 e DS-02 → #778, #779.
 - A prefeitura custou o PDDE às escolas? (2026-12-07, **adotaria em piloto**): DT-01 (o PDDE retido sem o valor, #788) e DT-03 (#790) → entregues (#792–#795, 2026-12-07).
 - Quais prefeituras deixaram escolas sem PDDE? (2026-12-08, **adotaria em piloto**): DU-01 (sem a lista das prefeituras) e DU-03 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), e DU-03 → #799, entregue (#803)).
+- A prefeitura que segurou o PDDE pagou depois? (2026-12-09, **adotaria em piloto**): DV-04 (a lista só com a pendência mais recente) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — A prefeitura que segurou o PDDE pagou depois? (rodada com todas as personas)
+
+**Material:** a lista das prefeituras com o PDDE retido (#797), em AM e no país, e a página pública do dinheiro.
+Consolidação em [`avaliacoes/2026-12-09-todas-as-personas.md`](avaliacoes/2026-12-09-todas-as-personas.md).
+
+**O que tentou:** escolher onde fiscalizar e conferir se as prefeituras com pendência regularizaram e as escolas receberam.
+
+**O que funciona:** a pendência DU-01 respondeu na tela (#797). No país, 73 prefeituras, 646 escolas e R$ 5,1 milhões em 2025, com o AM em R$ 1,23 milhão em 3 prefeituras, e o exercício de cada escola.
+
+**Barreiras:**
+- DV-04 (atrapalha): a lista mostra só a pendência mais recente de cada escola. Em 2024, 59 prefeituras tinham 780 escolas com pendência da EEx, com R$ 9,12 milhões devidos e R$ 1,30 milhão pagos no exercício. Nenhuma delas tem pendência em 2025, e por isso todas saíram da lista. A tela não diz se o dinheiro de 2024 chegou depois. Pelo dado do FNDE, não chegou, e o conselho perde de vista a prefeitura que já regularizou sem pagar o atrasado.
+
+**Veredito:** **adotaria em piloto** (mantido; orienta produto).
 
 ### 2026-12-08 — Quais prefeituras deixaram escolas sem PDDE? (rodada com todas as personas)
 

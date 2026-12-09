@@ -186,8 +186,25 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Uma reportagem sobre os mínimos de 2025 (2026-12-06, **adotaria**): DS-01 e DS-02 → #778, #779.
 - As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
 - As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), DU-03 → #799, entregue (#803), e DU-05 → #801, entregue (#806)).
+- Há menos crianças ou menos alunos? (2026-12-09, **adotaria**): DV-02, DV-04 e DV-03 → aguardam a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — Há menos crianças ou menos alunos? (rodada com todas as personas)
+
+**Material:** a comparação de redes de SP por etapa, a lista das prefeituras com o PDDE retido, o painel público da EMEI Albertina e `/fontes`.
+Consolidação em [`avaliacoes/2026-12-09-todas-as-personas.md`](avaliacoes/2026-12-09-todas-as-personas.md).
+
+**O que tentou:** escrever a matéria "a pré-escola encolhe em SP" sem atribuir à rede o que é demografia, e a do PDDE retido.
+
+**O que funciona:** as três pautas da rodada DU saem da tela (#797, #799, #801), com fonte e CSV.
+
+**Barreiras:**
+- DV-02 (atrapalha): a comparação por etapa diz "pré-escola −7,9%" sem dizer que a geração caiu 8,1%. Pela tela, a matéria acusaria as redes de uma queda que é da natalidade. A geração só aparece no painel da rede, com login.
+- DV-04 (atrapalha): a pauta "a prefeitura reteve o PDDE e não pagou" perde 2024: R$ 9,12 milhões devidos em 59 prefeituras, que saíram da lista quando a pendência acabou.
+- DV-03 (detalhe para a P6): o painel público da escola não tem a geração; a matéria por escola depende dela.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-08 — As prefeituras que seguram o PDDE e a pré-escola que encolhe (rodada com todas as personas)
 

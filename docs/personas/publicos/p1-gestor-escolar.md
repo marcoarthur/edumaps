@@ -190,8 +190,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A evolução das matrículas da escola (2026-12-06, **adotaria**): DS-03 (a escola sem a evolução das matrículas) → #780.
 - Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → entregues (#792–#795, 2026-12-07).
 - As crianças da pré foram para a EMEI do lado? (2026-12-08, **adotaria**): DU-02 (as públicas vizinhas sem as matrículas da mesma etapa) → issues abertas em 2026-12-08 (DU-02 → #798, entregue (#804)).
+- A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → aguardam a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — A pré-escola encolheu porque há menos crianças? (rodada com todas as personas)
+
+**Material:** o painel público da EMEI Albertina Lindegger (35211576), com as vizinhas a 1 km e a 2 km.
+Consolidação em [`avaliacoes/2026-12-09-todas-as-personas.md`](avaliacoes/2026-12-09-todas-as-personas.md).
+
+**O que tentou:** explicar ao conselho da escola por que a pré-escola perdeu 34 alunos (−25,6%, 133 → 99), e se a escola deve pedir menos turmas no ano que vem.
+
+**O que funciona:** a pendência DU-02 respondeu na tela (#798). A 1 km, três EMEIs vizinhas ganharam 40 alunos na pré, e uma perdeu 33. A diretora vê que parte das crianças está nas escolas ao lado. A rede municipal perde 5,7% na pré, ao lado.
+
+**Barreiras:**
+- DV-03 (atrapalha): o painel da escola não diz quantas crianças da idade há na cidade. O número existe (a geração da pré caiu 8,1% em Taubaté), mas só aparece no painel da rede, com login. A diretora não separa "há menos crianças" de "as crianças foram para outra escola": a escola perde 25,6%, e a geração cai 8,1%.
+- DV-01 (atrapalha): as crianças que vão chegar à pré até 2029 já nasceram, e a tela não diz quantas são.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-08 — As crianças da pré foram para a EMEI do lado? (rodada com todas as personas)
 

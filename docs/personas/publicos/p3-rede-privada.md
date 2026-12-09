@@ -192,8 +192,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O mercado privado do raio cresce? (2026-12-06, **adotaria, em piloto**): DS-04 (o mercado do raio sem o total por edição) → #781.
 - O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas, #791) → entregues (#792–#795, 2026-12-07).
 - Abro educação infantil neste raio? (2026-12-08, **adotaria, em piloto**): DU-04 (a série do raio sem a etapa) → issues abertas em 2026-12-08 (DU-04 → #800, entregue (#802)).
+- A demanda da educação infantil vai cair na cidade? (2026-12-09, **adotaria, em piloto**): DV-01 (o mercado sem a geração da cidade) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — A demanda da educação infantil vai cair na cidade? (rodada com todas as personas)
+
+**Material:** o mercado de 35005466 (São José dos Campos) a 2 km, com a série por etapa.
+Consolidação em [`avaliacoes/2026-12-09-todas-as-personas.md`](avaliacoes/2026-12-09-todas-as-personas.md).
+
+**O que tentou:** decidir se abre turmas de educação infantil na unidade. O quadro por etapa (#800) mostra a pré-escola privada do raio em −13,8% de 2023 a 2025.
+
+**O que funciona:** a pendência DU-04 respondeu na tela (#800). O quadro por etapa e a frase da divergência mostram que o privado cresce no total (+5%) e encolhe na pré-escola.
+
+**Barreiras:**
+- DV-01 (atrapalha): o mercado mostra as crianças do raio só no Censo 2022, sem dizer para onde vai a geração. Em São José dos Campos, as crianças da idade da pré de 2029 já nasceram e são 13,3% menos que as de 2025. O mantenedor não sabe se a queda do raio é a concorrência ou a cidade, nem se ela vai continuar.
+
+**Veredito:** **adotaria, em piloto** (mantido).
 
 ### 2026-12-08 — Abro educação infantil neste raio? (rodada com todas as personas)
 
