@@ -71,10 +71,10 @@ my %TREE = (
           {
             key         => 'integrations.assistant_censo.provider',
             label       => 'Provedor',
-            description => 'Provedor de linguagem (ollama, gemini, openai ou groq).',
-            example     => 'gemini',
+            description => 'Provedor de linguagem: auto (o Ollama local se estiver no ar, senão o remoto), ollama, gemini, openai ou groq.',
+            example     => 'auto',
             type        => 'select',
-            options     => [qw(ollama gemini openai groq)],
+            options     => [qw(auto ollama gemini openai groq)],   # #815: auto
             sensitive   => 0,
             enabled     => 0,
           },

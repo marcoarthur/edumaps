@@ -34,7 +34,9 @@ rede), centralizando ajustes que hoje dependeriam de deploy ou acesso ao servido
 - Sistema pode guardar e gerenciar a chave de API do Assistente do Censo,
   cifrada e nunca exibida em claro, exibindo apenas se ela está ou não definida.
 - Sistema pode aplicar a chave configurada ao Assistente do Censo, que passa a
-  responder às perguntas do gestor usando o provedor da instalação.
+  responder às perguntas do gestor usando o provedor da instalação. No
+  provedor **auto** (#815), o Assistente usa o modelo local (Ollama) quando ele
+  está no ar e, senão, o remoto com essa chave.
 - Sistema pode guardar e gerenciar a configuração do Bot Telegram: token
   (cifrado, nunca exibido), chat de destino, ativação e a lista de ações
   autorizadas a disparar mensagem.

@@ -22,6 +22,7 @@ Imports:
     kernlab,
     RPostgres,
     ellmer,
+    httr2,
     yaml
 Suggests:
     testthat (>= 3.0.0),
@@ -36,6 +37,7 @@ Remotes:
 Config/testthat/edition: 3
 Collate:
     'config.R'
+    'llm-provider.R'
     'utils.R'
     'conditions.R'
     'result-analysis-result.R'

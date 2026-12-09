@@ -78,17 +78,26 @@ chat_llm <- function(cfg) {
     chat_provider_url(cfg$url)
   }
 
-  credentials <- if (nzchar(cfg$api_key)) {
-    function() cfg$api_key
-  } else {
-    NULL
-  }
+  credentials <- chat_llm_credenciais(cfg)
 
   ellmer::chat_openai_compatible(
     model = cfg$model,
     base_url = url,
     credentials = credentials
   )
+}
+
+#' A credencial do cliente OpenAI-compatível
+#'
+#' Com chave, a chave. Sem chave no Ollama (#815), um valor qualquer: o Ollama
+#' ignora a autenticação, mas o `ellmer` sem credencial exige `OPENAI_API_KEY`
+#' (e o Assistente local falhava com "Can't find env var OPENAI_API_KEY").
+#' Sem chave nos demais, `NULL` (o padrão do `ellmer`).
+#' @keywords internal
+chat_llm_credenciais <- function(cfg) {
+  if (nzchar(cfg$api_key %||% "")) return(function() cfg$api_key)
+  if (identical(cfg$provider, "ollama")) return(function() "ollama")
+  NULL
 }
 
 #' Valida SQL gerado pelo modelo
@@ -428,7 +437,8 @@ ask_censo <- function(pergunta, contexto = NULL, config = NULL) {
     chat_invalid("A pergunta não pode passar de 500 caracteres.", "invalid_pergunta")
   }
 
-  cfg <- chat_config(override = config)
+  # #815: o modo auto vira um provedor concreto (o Ollama ou o remoto)
+  cfg <- llm_resolver(chat_config(override = config))
   con <- chat_db_connection(cfg)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
 
@@ -436,16 +446,25 @@ ask_censo <- function(pergunta, contexto = NULL, config = NULL) {
   dicionario <- chat_dictionary(con, glossario)
 
   if (cfg$provider == "mock") {
-    return(chat_translate_mock(pergunta, contexto, con, cfg))
+    out <- chat_translate_mock(pergunta, contexto, con, cfg)
+    out$llm <- llm_info(cfg)   # #815: também no mock (o fallback de demonstração)
+    return(out)
   }
 
-  run <- if (identical(cfg$engine, "single")) chat_run_single else chat_run
+  conversa <- function(c) {
+    run <- if (identical(c$engine, "single")) chat_run_single else chat_run
+    run(pergunta, contexto, dicionario, glossario, con, c)
+  }
 
-  tryCatch(
-    run(pergunta, contexto, dicionario, glossario, con, cfg),
+  # #815: no auto, se o Ollama falhar na chamada, refaz uma vez no remoto
+  r <- tryCatch(
+    llm_chamar(cfg, conversa),
     chat_provider_error = function(e) stop(e),
     error = function(e) chat_provider_failed(conditionMessage(e))
   )
+  out <- r$valor
+  out$llm <- llm_info(r$cfg)
+  out
 }
 
 #' Extrai o SQL de uma resposta em texto do modelo
