@@ -47,6 +47,9 @@ services:
       - DB_HOST=db
       - ANALYTICS_URL=http://analytic:8000
       - EDUMAPS_SENTRY_DSN=${EDUMAPS_SENTRY_DSN:-}
+      # a chave mestra dos segredos do Painel de Configuração (chave de teste
+      # do dev em ~/.config/edumaps/dev_master_key, no .env, fora do git)
+      - EDUMAPS_CONFIG_MASTER_KEY=${EDUMAPS_CONFIG_MASTER_KEY:-}
       - EDUMAPS_SENTRY_RELEASE=${EDUMAPS_SENTRY_RELEASE:-}
       # X-Real-IP só vale vindo do nginx do frontend (IP fixo abaixo). Sem
       # isto, o padrão confia em toda rede privada — inclusive o gateway do
@@ -80,6 +83,9 @@ services:
       - EDUMAPS_DB_URL=postgresql://${DB_USER}:${DB_PASS}@db:5432/${DB_NAME}
       - ANALYTICS_URL=http://analytic:8000
       - EDUMAPS_SENTRY_DSN=${EDUMAPS_SENTRY_DSN:-}
+      # a chave mestra dos segredos do Painel de Configuração (chave de teste
+      # do dev em ~/.config/edumaps/dev_master_key, no .env, fora do git)
+      - EDUMAPS_CONFIG_MASTER_KEY=${EDUMAPS_CONFIG_MASTER_KEY:-}
       - EDUMAPS_SENTRY_RELEASE=${EDUMAPS_SENTRY_RELEASE:-}
     # #231: idem backend — allowlist dos jobs de ingestão (somente leitura).
     volumes:

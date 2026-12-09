@@ -165,6 +165,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-06 — a rodada com todas as personas](ciclos/2026-12-06-todas-as-personas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-12-07 — a rodada DT, do PDDE retido às redes que perdem alunos](ciclos/2026-12-07-rodada-dt.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 - [2026-12-09 — a rodada DU, das prefeituras que seguram o PDDE às crianças da idade](ciclos/2026-12-09-rodada-du.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
+- [2026-12-09 — a rodada DV, a geração que vem e o atrasado que some](ciclos/2026-12-09-rodada-dv.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 
 ## Pendências
 

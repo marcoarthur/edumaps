@@ -48,6 +48,24 @@
 
 ## Entradas
 
+### 2026-12-09 — Fim do ciclo DV e o Ollama local: a v2.4
+
+- **Gatilho:** fim do ciclo DV (#807 a #810, nota técnica 330, ciclo
+  `docs/personas/publicos/ciclos/2026-12-09-rodada-dv.md`) e o Ollama local
+  (#815), pedido do developer.
+- **v2.4 (tag `v2.4`):** as quatro perguntas da rodada DV saíram do "o que
+  falta" e entraram no "o que a tela responde hoje", com os números do dado
+  real (Taubaté, pré: 6.436 crianças da idade em 2029, −11,8%; SP: 45 de 398
+  redes perdem mais de 5 pontos além da geração; 59 prefeituras de 2024 com
+  R$ 7,6 mi sem pagamento). §3.1 menciona o Assistente com o modelo local.
+- **Proposta (não decisão):** §7.3 ganhou o custo do modelo de linguagem: ≈
+  zero com o Ollama local, e a sugestão de oferecer o modelo local à P2 e à
+  P5 pela LGPD. Preço e oferta seguem decisões do developer.
+- **Conferência:** testes 2.378 + 1.782 + 2.464 (R); roteiro com 153 itens;
+  134 ciclos; as 46 capacidades sem mudança de status. Vereditos mantidos.
+- **Pendências:** nenhuma pergunta de rodada em aberto; os bloqueios seguem
+  o deploy, os pilotos reais e o pacote pago (§7.2).
+
 ### 2026-12-09 — Rodada DV: a v2.3
 
 - **Gatilho:** a rodada com todas as personas depois do ciclo DU
