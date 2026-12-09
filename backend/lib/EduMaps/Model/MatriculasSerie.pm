@@ -156,7 +156,55 @@ sub municipio_redes ($class, $dbh, $municipios, $proprias = [], $eds = undef) {
   }
   push @{ $out{redes} }, { rede => 'total', rotulo => 'Total do município', propria => \0, etapas => $class->_etapas($por{total} // {}, $eds) }
     if $por{total};
+  # #801 (DU-05): as crianças da idade da creche e da pré-escola (SINASC)
+  if (my $n = $class->nascidos($dbh, \@mun, $eds)) { $out{nascidos} = $n }
   return { %out, disponivel => \1 };
+}
+
+# #801 (DU-05 da P2/P6): as crianças da idade de cada etapa em cada edição,
+# pelos nascidos vivos do SINASC (clean.sinasc_nascidos) no(s) município(s),
+# na coorte escolar (a idade em 31 de março da edição): a creche (0 a 3
+# anos) de abril de Y-4 a março de Y; a pré-escola (4 e 5) de abril de Y-6 a
+# março de Y-4. Um ano só conta com os 27 arquivos (UFs) carregados; sem
+# algum ano da coorte, o total da edição fica nulo.
+our %COORTE = (creche => [4, 0], pre_escola => [6, 4]);   # [anos antes do início, do fim]
+our $FONTE_NASCIDOS = 'SINASC (DATASUS): nascidos vivos por município de residência da mãe';
+our $AVISO_NASCIDOS = 'O nascido vivo é contado no município de residência da mãe no nascimento; não é o morador de hoje: '
+  . 'as crianças mudam de cidade, e algumas morrem. É a ordem de grandeza da geração, não a população da idade.';
+our $UFS_SINASC = 27;
+
+sub nascidos ($class, $dbh, $municipios, $eds) {
+  return undef unless @$eds && @$municipios && $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
+  my %anos = map { ($_->[0] => { arquivos => $_->[1], preliminar => $_->[2] }) } @{ $dbh->selectall_arrayref(
+    q{SELECT substring(arquivo from 5 for 4)::int, count(DISTINCT arquivo)::int, bool_or(preliminar)
+        FROM clean.sinasc_nascidos GROUP BY 1}) };
+  return undef unless %anos;
+  my (@cols, @chaves);
+  for my $e (sort keys %COORTE) {
+    my ($ini, $fim) = @{ $COORTE{$e} };
+    for my $y (@$eds) {
+      push @chaves, [ $e, $y, $y - $ini, $y - $fim ];
+      push @cols, sprintf('sum(nascidos) FILTER (WHERE make_date(ano, mes, 1) BETWEEN make_date(%d, 4, 1) AND make_date(%d, 3, 1))::int',
+                          $y - $ini, $y - $fim);
+    }
+  }
+  my @v = $dbh->selectrow_array(
+    'SELECT ' . join(', ', @cols) . ' FROM clean.sinasc_nascidos WHERE codigo_ibge = ANY(?::int[])', undef, [ map { 0 + $_ } @$municipios ]);
+  my %et;
+  for my $i (0 .. $#chaves) {
+    my ($e, $y, $a0, $a1) = @{ $chaves[$i] };
+    my @faltam = grep { ($anos{$_}{arquivos} // 0) < $UFS_SINASC } $a0 .. $a1;
+    my $pre = grep { $anos{$_} && $anos{$_}{preliminar} } $a0 .. $a1;
+    push @{ $et{$e}{anos} }, { ano => 0 + $y, total => (@faltam ? undef : ($v[$i] // 0)), nascidos_de => "$a0-04", nascidos_ate => "$a1-03",
+                               ($pre ? (preliminar => \1) : ()) };
+  }
+  for my $e (keys %et) {
+    my $a = $et{$e}{anos};
+    my ($v, $m) = $class->variacao($a->[0]{total}, $a->[-1]{total}, $eds->[0], $eds->[-1]);
+    $v ? ($et{$e}{variacao} = $v) : ($et{$e}{variacao_motivo} = $m);
+    $et{$e}{preliminar} = (grep { $_->{preliminar} } @$a) ? \1 : \0;
+  }
+  return { fonte => $FONTE_NASCIDOS, aviso => $AVISO_NASCIDOS, etapas => \%et };
 }
 
 sub escola ($class, $dbh, $inep) {

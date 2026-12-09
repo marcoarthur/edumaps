@@ -28,6 +28,7 @@
     dinheiro_municipio: "o dinheiro da educação no município",   // #771
     dinheiro_rede: "o dinheiro da rede",
     dinheiro_escola: "o dinheiro da escola",
+    matriculas_rede: "as matrículas da rede e das outras redes do município",   // #801
   };
 
   const tamanho = (b) =>

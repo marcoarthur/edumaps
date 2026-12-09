@@ -188,6 +188,13 @@ sub run_ivet_refresh ($self, $args = {}) {
   }, 'ivet_refresh', { cacheable => 0, inactivity_timeout => 3600 });
 }
 
+# #801 (DU-05): a contagem dos nascidos vivos de UM arquivo .dbc do SINASC.
+# O R baixa, conta por município, ano e mês e apaga o arquivo; a resposta é
+# só a contagem. Um arquivo nacional leva minutos: timeout próprio (30 min).
+sub run_sinasc_contagens ($self, $url) {
+  $self->_run('sinasc/contagens', { url => "$url" }, 'sinasc_contagens', { cacheable => 0, inactivity_timeout => 1800 });
+}
+
 sub run_similarity_db ($self, $args) {
   $self->_run('similarity/db', {
     schema        => $args->{schema},

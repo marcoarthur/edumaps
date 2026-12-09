@@ -416,6 +416,25 @@ sources:
         description: "Municípios com população estimada IBGE 2022 (denominador)"
         license: "CC BY 3.0 (dados abertos SUS)"
 
+  # #801 (DU-05): o SINASC é microdado (um registro por nascimento). Só
+  # entra porque o arquivo é baixado, lido e APAGADO dentro do serviço
+  # analítico (edumapsr::sinasc_contagens), que devolve só a contagem por
+  # município, ano e mês; nada do microdado chega ao banco nem ao raw.
+  # Download autorizado pelo developer em 2026-12-08.
+  - id: datasus_sinasc
+    name: "DATASUS/SINASC - Nascidos vivos (só a contagem por município)"
+    host: ftp.datasus.gov.br
+    base_url: "ftp://ftp.datasus.gov.br"
+    resources:
+      - path: "/dissemin/publicos/SINASC/1996_/Dados/DNRES/DN*.dbc"
+        method: GET
+        description: "Consolidado por UF de residência e ano de nascimento (DN<UF><ANO>.dbc)"
+        license: "Dado público do Ministério da Saúde (DATASUS)"
+      - path: "/dissemin/publicos/SINASC/PRELIM/DNRES/DN*.dbc"
+        method: GET
+        description: "Preliminar por UF de residência e ano de nascimento (DN<UF><ANO>.dbc)"
+        license: "Dado público do Ministério da Saúde (DATASUS)"
+
   - id: cnes_estabelecimentos
     name: "CNES - Estabelecimentos de saúde (sanitizado)"
     host: apidadosabertos.saude.gov.br

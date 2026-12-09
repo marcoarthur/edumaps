@@ -32,6 +32,11 @@ RUN Rscript /tmp/edumapsr/dependencias.R instalar /tmp/edumapsr/DESCRIPTION \
 ARG EDUBR_REF=2dc9af929742896d575e2e147e7e2c253a346ba8
 RUN R -q -e "options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/__linux__/jammy/latest'), Ncpus = max(1L, parallel::detectCores())); install.packages(c('remotes','dplyr','dbplyr','tibble','rlang','bit64','parsnip','broom')); remotes::install_github('marcoarthur/eduBR@${EDUBR_REF}', upgrade = 'never', dependencies = NA); stopifnot(requireNamespace('eduBR', quietly = TRUE))"
 
+# #801: read.dbc (Suggests; leitor dos .dbc do SINASC) em commit FIXO do
+# GitHub: o pacote saiu do CRAN. Tem código C, compilado aqui.
+ARG READDBC_REF=52e0b15e79b8917e7814b0f8c20c14ae25b9f87e
+RUN R -q -e "remotes::install_github('danicat/read.dbc@${READDBC_REF}', upgrade = 'never', dependencies = NA); stopifnot(requireNamespace('read.dbc', quietly = TRUE))"
+
 WORKDIR /pkg
 COPY . /pkg
 RUN R CMD INSTALL --no-multiarch --with-keep.source /pkg

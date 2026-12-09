@@ -190,8 +190,25 @@ escolas privadas +0,5%; o município -5%".
   estava.
 - O Censo conta matrículas por escola e **não segue o aluno**. Uma rede que
   perde ao lado de outra que ganha é uma coincidência no período, não a
-  prova de que os alunos mudaram de rede. A mudança no número de crianças da
-  cidade também não aparece aqui.
+  prova de que os alunos mudaram de rede.
+
+Na **creche** e na **pré-escola**, uma segunda frase responde "há menos
+crianças ou os alunos mudaram de escola?": as crianças da idade da etapa
+nascidas no município, pelos nascidos vivos do SINASC (Ministério da Saúde),
+em cada edição, ao lado das matrículas de todas as redes. Por exemplo:
+"Crianças da idade da pré-escola (4 e 5 anos) nascidas em Taubaté: 7.912 na
+edição de 2023 e 7.300 na de 2025 (-7,7%). As matrículas de todas as redes
+do município na etapa: -6,3%." Se as duas caem juntas, a perda acompanha a
+geração menor; se as matrículas caem mais, os alunos foram para fora das
+redes do município ou deixaram a escola.
+
+- A idade é a de 31 de março, a da matrícula: na pré-escola de 2023 entram
+  os nascidos de abril de 2017 a março de 2019.
+- O nascido vivo é contado no município de **residência da mãe** no
+  nascimento. Não é o morador de hoje: as crianças mudam de cidade, e
+  algumas morrem. É a ordem de grandeza da geração, não a população.
+- O ano mais recente pode vir de dado **preliminar** do Ministério da Saúde;
+  a frase avisa quando entra.
 
 ## Documento da rede para o conselho
 

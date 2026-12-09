@@ -119,6 +119,22 @@ our @CATALOGO = (
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.populacao_idade',
     telas     => [qw(comparacao_redes ranking_atendimento base_analise)],
   },
+  # #801 (DU-05 da P2/P6): os nascidos vivos do SINASC por município, ano e
+  # mês (só a contagem; o microdado é apagado no serviço analítico), para as
+  # crianças da idade da creche e da pré-escola em cada edição do Censo.
+  {
+    id        => 'sinasc',
+    nome      => 'Nascidos vivos (SINASC)',
+    orgao     => 'Ministério da Saúde (DATASUS)',
+    descricao => 'Nascidos vivos por município de residência da mãe e mês de nascimento, usados para contar as crianças '
+      . 'da idade da creche e da pré-escola em cada edição do Censo Escolar (a idade em 31 de março). O EduMaps guarda só '
+      . 'a contagem; o nascido vivo não é o morador de hoje.',
+    url       => 'https://datasus.saude.gov.br/nascidos-vivos-desde-1994',
+    metodologia => 'ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Doc/Estrutura_SINASC_para_CD.pdf',
+    tabelas   => [qw(clean.sinasc_nascidos)],
+    periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.sinasc_nascidos',
+    telas     => [qw(matriculas_rede)],
+  },
   {
     # #429 (AN-10 da P3): a população por setor censitário, para o mercado
     # em volta da escola (crianças por faixa de idade e renda do responsável)
