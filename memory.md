@@ -4,6 +4,26 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ib) — fechamento do ciclo DW, o teste do stall (#824), a persona geoespacial
+
+- **Ciclo DW fechado:** nota técnica 331, `ciclos/2026-12-10-rodada-dw.md`,
+  as linhas de progresso de P1 a P6 e o plano de negócios v2.6 (tag local).
+- **#824 (mergeado e21c3fe9):** o subteste 7 de `t/05-tasks/ingestion_runner.t`
+  ("Detecta stall") falhava de vez em quando no CI. O watchdog conta as
+  linhas de `clean.sinasc_nascidos` como progresso (#801), e com `-j4` um
+  teste gravando nascidos durante o stall de 1 s parecia progresso. Correção:
+  `t/lib/SinascTeste.pm` (advisory lock, mesmo padrão do `ConfigSnapshot`).
+  **Teste novo que grave em `clean.sinasc_nascidos` chama
+  `SinascTeste::travar($dbh)`.**
+- **Persona especialista em análise geoespacial** (decisão do developer):
+  uma avaliadora, não um público do plano. O perfil é o núcleo de avaliação
+  de uma Secretaria Estadual ou de uma capital, em
+  `docs/personas/especialista-geoespacial.md`, registrada no AGENTS.md.
+  Primeira avaliação: GE-01 (o mapa da UF) → #825; GE-02 (o contexto do IDEB
+  para a rede estadual) → #826; GE-03 (a camada de distritos na capital) →
+  #827. As três foram abertas com o OK do developer.
+- **Pendências:** as issues #825 a #827 aguardam o planejamento.
+
 ## Sessão 2026-12-09/10 (ia) — #818, #820, #822 e #819: o Assistente, o Painel do LLM e a geração até 2029
 
 - **#820 (PR #820, mergeado f8dd0ca1):** as tabelas no markdown do
