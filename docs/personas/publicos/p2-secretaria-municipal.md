@@ -164,6 +164,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-06 — a rodada P3 a P6, do dinheiro ao mercado](ciclos/2026-12-06-p3-p6-dinheiro-e-mercado.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo.
 - [2026-12-06 — a rodada com todas as personas](ciclos/2026-12-06-todas-as-personas.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 - [2026-12-07 — a rodada DT, do PDDE retido às redes que perdem alunos](ciclos/2026-12-07-rodada-dt.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
+- [2026-12-09 — a rodada DU, das prefeituras que seguram o PDDE às crianças da idade](ciclos/2026-12-09-rodada-du.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto.
 
 ## Pendências
 
