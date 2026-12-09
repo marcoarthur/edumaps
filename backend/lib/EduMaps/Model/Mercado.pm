@@ -4,6 +4,7 @@ use utf8;
 use List::Util ();
 use Mojo::JSON ();
 use EduMaps::Model::Rank::School ();   # #637: a versão citável dos índices
+use EduMaps::Model::MatriculasSerie ();   # #807: a geração da cidade
 
 =head1 NAME
 
@@ -254,6 +255,8 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
                                  latitude => $_->{latitude}, longitude => $_->{longitude}, distancia_m => $_->{distancia_m} } }
                        grep { ($_->{tp_dependencia} // 0) != 4 && $_->{cod_inep} ne $excluir } @$esc ],
     privadas_sem_coordenada => $sem_coord // 0,
+    # #807 (DV-01): a geração da pré-escola da cidade, com as edições já nascidas
+    geracao       => EduMaps::Model::MatriculasSerie->geracao($dbh, $o{co_municipio}),
   };
 }
 

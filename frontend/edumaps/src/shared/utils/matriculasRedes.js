@@ -69,3 +69,52 @@ export function textoNascidos(o, etapa) {
   if (tot) txt += ` As matrículas de todas as redes do município na etapa: ${variacaoCurta(tot.variacao, tot.variacao_motivo)}.`;
   return txt;
 }
+
+// #807 (DV-01 da P2/P3/P1): as edições seguintes cuja coorte já nasceu (a
+// pré-escola até onde os nascidos cobrem; a creche quase sempre "ainda
+// nascendo"). A variação é contra a última edição do Censo.
+const pctCurto = (v) => `${v.pct > 0 ? "+" : ""}${Number(v.pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+
+/** A série da geração: as edições do Censo e as seguintes ({ano, total, futura, preliminar}). */
+export function serieGeracao(n) {
+  if (!n?.anos?.length) return [];
+  return [...n.anos.map((a) => ({ ...a, futura: false })), ...(n.proximas || []).map((a) => ({ ...a, futura: true }))];
+}
+
+/**
+ * "As crianças da idade da pré-escola de 2029 já nasceram: 6.436 em Taubaté,
+ * -11,8% sobre as 7.295 da edição de 2025 (a de 2029 com dado preliminar)."
+ * Na creche: "A geração da creche dos próximos anos ainda está nascendo: ...".
+ */
+export function textoProximas(n, etapa, onde) {
+  if (!n || !IDADE_DA[etapa]) return "";
+  const p = n.proximas || [];
+  if (!p.length) {
+    if (n.proximas_motivo !== "nascendo") return "";
+    const prox = (n.anos?.[n.anos.length - 1]?.ano ?? 0) + 1;
+    return `A geração ${IDADE_DA[etapa].replace(/ \(.*\)/, "")} dos próximos anos ainda está nascendo: a de ${prox} inclui os bebês nascidos até março de ${prox}.`;
+  }
+  const ult = n.anos?.[n.anos.length - 1], fim = p[p.length - 1];
+  if (fim?.total == null || ult?.total == null) return "";
+  const lugar = onde ? ` em ${onde}` : "";
+  const v = n.variacao_proximas;
+  const comp = v && v.pct != null ? `, ${pctCurto(v)} sobre as ${num(ult.total)} da edição de ${ult.ano}` : "";
+  const pre = fim.preliminar ? ` (a de ${fim.ano} com dado preliminar)` : "";
+  return `As crianças da idade ${IDADE_DA[etapa]} de ${fim.ano} já nasceram: ${num(fim.total)}${lugar}${comp}${pre}.`;
+}
+
+/** As próximas da etapa no painel da rede (o objeto das outras redes). */
+export const textoProximasRedes = (o, etapa) =>
+  textoProximas(nascidosDa(o, etapa), etapa, (o?.municipios || []).map((m) => m.nome).join(", "));
+
+/**
+ * O mercado (#807): "Crianças da idade da pré-escola (4 e 5 anos) nascidas em
+ * São José dos Campos: 16.000 na edição de 2023 e 15.000 na de 2025 (-6,2%)."
+ */
+export function textoGeracao(g) {
+  if (!g?.anos?.length) return "";
+  const a0 = g.anos[0], a1 = g.anos[g.anos.length - 1];
+  const onde = g.municipio?.nome;
+  if (a0.total == null || a1.total == null) return `A série do SINASC ainda não cobre todas as idades da coorte em ${onde || "no município"}.`;
+  return `Crianças da idade ${IDADE_DA[g.etapa]} nascidas ${onde ? `em ${onde}` : "no município"}: ${num(a0.total)} na edição de ${a0.ano} e ${num(a1.total)} na de ${a1.ano} (${variacaoCurta(g.variacao, g.variacao_motivo)}).`;
+}

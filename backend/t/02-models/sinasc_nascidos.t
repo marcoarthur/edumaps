@@ -1,7 +1,7 @@
 # t/02-models/sinasc_nascidos.t
 # #801 (DU-05 da P2/P6): o job SinascNascidos (com a contagem do serviço
 # analítico simulada) e a coorte escolar dos nascidos em
-# MatriculasSerie->nascidos. Municípios 998011x e 998012x (malha de teste), arquivos
+# MatriculasSerie->nascidos (e, #807, as edições seguintes e a geracao). Municípios 998011x e 998012x (malha de teste), arquivos
 # DNYT<ano>.dbc e DNAC209x.dbc: só este teste usa.
 use lib qw(t/lib lib);
 use Imports;
@@ -77,6 +77,19 @@ subtest 'a coorte escolar por edição' => sub {
   ok ${ $cre->{preliminar} } && !${ $pre->{preliminar} }, 'a marca do preliminar';
   is $cre->{variacao}{pct}, -3.1, 'a variação da creche';
   is +(EduMaps::Model::MatriculasSerie->nascidos($dbh, [ $M{A}, $M{B} ], [2023, 2024, 2025])->{etapas}{pre_escola}{anos}[0]{total}), 2640, 'a soma dos municípios';
+  # #807 (DV-01): as edições seguintes já nascidas (de 2017 a 2025 carregados)
+  is [ map { $_->{ano} } @{ $pre->{proximas} } ], [2026 .. 2029], 'a pré até 2029: a coorte de 2030 pede 2026';
+  is $pre->{proximas}[-1]{total}, 21 * 100 + 3 * 50, 'a pré de 2029 (abril de 2023 a março de 2025)';
+  ok $pre->{proximas}[-1]{preliminar} && !$pre->{proximas}[0]{preliminar}, 'o preliminar na de 2029';
+  is $pre->{variacao_proximas}, { de => 2025, ate => 2029, n => -150, pct => -6.2 }, 'a variação contra a última edição';
+  is $cre->{proximas}, [], 'a creche: nenhuma coorte futura completa';
+  is $cre->{proximas_motivo}, 'nascendo', 'o motivo';
+  my $g = EduMaps::Model::MatriculasSerie->geracao($dbh, $M{A});
+  is $g->{municipio}, { codigo_ibge => $M{A}, nome => 'Vila A' }, 'a geração: o município';
+  is [ map { $_->{ano} } @{ $g->{anos} }, @{ $g->{proximas} } ], [ @{ EduMaps::Model::MatriculasSerie->edicoes($dbh) }, 2026 .. 2029 ]
+    if "@{ EduMaps::Model::MatriculasSerie->edicoes($dbh) }" eq '2023 2024 2025';
+  is $g->{etapa}, 'pre_escola', 'só a pré';
+  is +EduMaps::Model::MatriculasSerie->geracao($dbh, undef), undef, 'sem município, sem geração';
   local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 2;
   is +(EduMaps::Model::MatriculasSerie->nascidos($dbh, [ $M{A} ], [2023])->{etapas}{pre_escola}{anos}[0]{total}), undef, 'ano sem todas as UFs: sem total';
   like $n->{aviso}, qr/não é o morador/, 'o aviso';

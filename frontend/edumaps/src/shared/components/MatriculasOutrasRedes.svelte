@@ -6,7 +6,10 @@
   // aluno (a coincidência não prova migração).
   // #801 (DU-05): na creche e na pré-escola, as crianças da idade nascidas no
   // município (SINASC), para separar "menos crianças" de "troca de escola".
-  import { variacaoCurta, etapaDa, etapasDoMunicipio, resumoRedes, nascidosDa, textoNascidos } from "@/shared/utils/matriculasRedes.js";
+  // #807 (DV-01): e as edições seguintes que já nasceram (a pré até onde os
+  // nascidos cobrem; a creche, "ainda nascendo").
+  import { variacaoCurta, etapaDa, etapasDoMunicipio, resumoRedes, nascidosDa, textoNascidos, textoProximasRedes } from "@/shared/utils/matriculasRedes.js";
+  import GeracaoSerie from "./GeracaoSerie.svelte";   // #807
 
   /** @type {{ dados: object }} */
   let { dados } = $props();
@@ -34,6 +37,10 @@
     {#if nascidosDa(dados, etapa)}
       <!-- #801 (DU-05): menos crianças ou troca de escola? -->
       <p class="text-sm text-gray-800" data-testid="outras-redes-nascidos">{textoNascidos(dados, etapa)}</p>
+      {#if textoProximasRedes(dados, etapa)}
+        <p class="text-sm text-gray-800" data-testid="outras-redes-proximas">{textoProximasRedes(dados, etapa)}</p>
+      {/if}
+      <GeracaoSerie dados={nascidosDa(dados, etapa)} />
     {/if}
     <div class="overflow-x-auto">
       <table class="w-full text-sm" aria-label="Matrículas das redes do município por edição">
