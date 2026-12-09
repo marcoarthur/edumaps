@@ -204,3 +204,18 @@ test_that("o remoto mock tem o seu nome de modelo; o erro da sonda vira uma linh
   expect_false(grepl("\n", e))
   expect_lte(nchar(e), 160)
 })
+
+test_that("#822: o Painel troca o provedor sem modelo nem URL: os padrões do provedor novo", {
+  com_env(list(), {   # o ambiente no auto (Ollama, qwen)
+    cfg <- edumapsAnalytics:::chat_config(list(provider = "gemini", api_key = "AIza"))
+    expect_equal(cfg$provider, "gemini")
+    expect_equal(cfg$model, "gemini-flash-lite-latest")
+    expect_equal(cfg$url, "https://generativelanguage.googleapis.com/v1beta/")
+    expect_equal(cfg$origem, "painel")
+    cfg2 <- edumapsAnalytics:::chat_config(list(provider = "gemini", model = "gemini-2.5-flash"))
+    expect_equal(cfg2$model, "gemini-2.5-flash")   # o modelo do Painel vale
+  })
+  com_env(list(EDUMAPS_LLM_PROVIDER = "gemini", EDUMAPS_LLM_MODEL = "gemini-x"), {
+    expect_equal(edumapsAnalytics:::chat_config(list(provider = "gemini"))$model, "gemini-x")   # o mesmo provedor: o ambiente vale
+  })
+})

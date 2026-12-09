@@ -94,6 +94,13 @@ chat_config <- function(override = NULL) {
         if (identical(cfg$provider, "groq")) "single" else "tool"
       )
       cfg$origem <- "painel"
+      # #822: o Painel trocou o provedor sem dizer o modelo nem a URL: os
+      # padrões são os do provedor NOVO (sem isso, o gemini do Painel ia com
+      # o modelo e a URL do auto/Ollama do ambiente e dava HTTP 404)
+      if (!identical(override[["provider"]], provider)) {
+        if (is.null(override[["model"]]) || identical(override[["model"]], "")) cfg$model <- llm_padrao_modelo(cfg$provider)
+        if (is.null(override[["url"]]) || identical(override[["url"]], "")) cfg$url <- llm_padrao_url(cfg$provider)
+      }
     }
   }
 
