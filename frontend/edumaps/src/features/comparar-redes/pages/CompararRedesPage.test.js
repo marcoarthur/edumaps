@@ -304,6 +304,6 @@ describe("CompararRedesPage (#648)", () => {
       resumo: { prefeituras: 1, escolas: 2, devido: 100, pago: 0, sem_pagar: 100 }, pais: null, redes: [] });
     render(CompararRedesPage);
     expect(await screen.findByTestId("retido-resumo")).toHaveTextContent("Em MT, 1 prefeitura tem 2 escolas municipais");
-    expect(mocks.getPddeRetido).toHaveBeenCalledWith({ uf: "MT", porte: null });
+    expect(mocks.getPddeRetido).toHaveBeenCalledWith({ uf: "MT", porte: null, exercicio: null });
   });
 });

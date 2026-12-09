@@ -34,7 +34,8 @@ ao controle social e a quem quer conferir o município sem montar planilha.
 - Sistema pode **mostrar quanto PDDE as escolas municipais deixaram de
   receber** (#788): o devido e o pago no exercício da pendência, pelo dono
   da pendência (sem, só da escola, da prefeitura), com o valor de cada
-  escola e o aviso de que a coincidência não é causa (`pdde-retido-v1`).
+  escola e o aviso de que a coincidência não é causa (`pdde-retido-v2`);
+  por exercício (#810), com o seletor do ano.
 - Sistema pode **mostrar o PDDE das escolas do município por rede**
   (municipal, estadual e outras): o total pago às unidades executoras, quanto
   chegou às escolas de cada rede, o que ficou em unidades executoras sem

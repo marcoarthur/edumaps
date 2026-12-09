@@ -163,13 +163,16 @@ export function getMercadoLonge(codigoIbge, camada) {
 }
 
 /** #722: o dinheiro da educação no município (página pública, só dado público). */
-export function getCityDinheiro(codigoIbge, anoExecucao = null) {
-  return apiClient.get(`/api/city/${codigoIbge}/dinheiro`, anoExecucao ? { ano_execucao: anoExecucao } : {});
+// #810: e o exercício do PDDE retido (exercicio_pdde)
+const paramsDinheiro = (anoExecucao, exercicioPdde) => ({
+  ...(anoExecucao ? { ano_execucao: anoExecucao } : {}), ...(exercicioPdde ? { exercicio_pdde: exercicioPdde } : {}) });
+export function getCityDinheiro(codigoIbge, anoExecucao = null, exercicioPdde = null) {
+  return apiClient.get(`/api/city/${codigoIbge}/dinheiro`, paramsDinheiro(anoExecucao, exercicioPdde));
 }
 
 /** #722: o CSV da página, com o mesmo exercício da execução. */
-export function baixarCityDinheiroCsv(codigoIbge, anoExecucao = null) {
-  return apiClient.download(`/api/city/${codigoIbge}/dinheiro.csv`, anoExecucao ? { ano_execucao: anoExecucao } : {}).then(salvarDownload);
+export function baixarCityDinheiroCsv(codigoIbge, anoExecucao = null, exercicioPdde = null) {
+  return apiClient.download(`/api/city/${codigoIbge}/dinheiro.csv`, paramsDinheiro(anoExecucao, exercicioPdde)).then(salvarDownload);
 }
 
 /** #780 (DS-03): a evolução das matrículas da escola nas edições do Censo. */

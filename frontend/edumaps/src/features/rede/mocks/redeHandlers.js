@@ -165,7 +165,7 @@ export const redeHandlers = [
     return HttpResponse.json({ ano, anos: [2025, 2024], n_escolas: 3, inadimplentes: 1, suspensas: 1, com_pendencia: 2, sem_dado: 1,
       com_pendencia_uex: 1, com_pendencia_eex: 1, exercicios_pendencia_eex: [2025],
       // #788: o PDDE devido e o pago no exercício da pendência, pelo dono
-      retido: { exercicios: [2025], metodo: "pdde-retido-v1",
+      retido: { exercicios: [2025], metodo: "pdde-retido-v2",
         aviso: "O FNDE não publica o motivo de cada pagamento retido: a tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.",
         linhas: [
           { dono: "sem", rotulo: "sem pendência", escolas: 0, devido: 0, pago: 0, sem_pagar: 0, escolas_sem_pagamento: 0 },

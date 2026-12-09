@@ -67,7 +67,7 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
      contra o FNDE;
    - os alertas da execução (ex.: `execucao-v1`);
    - a marca dos mínimos (ex.: `minimos-v3`);
-   - o PDDE devido e o pago pelo dono da pendência (ex.: `pdde-retido-v1`).
+   - o PDDE devido e o pago pelo dono da pendência (ex.: `pdde-retido-v2`).
 
    Veja [O dinheiro da educação](dinheiro-da-educacao.md).
 

@@ -60,7 +60,7 @@ describe("MunicipioDinheiroPage (#722)", () => {
     mocks.getCityDinheiro.mockResolvedValue(COMPLETO);
     render(MunicipioDinheiroPage);
     expect(await screen.findByRole("heading", { name: "O dinheiro da educação em Taubaté (SP)" })).toBeInTheDocument();
-    expect(mocks.getCityDinheiro).toHaveBeenCalledWith("3554102", null);
+    expect(mocks.getCityDinheiro).toHaveBeenCalledWith("3554102", null, null);
     const rep = screen.getByRole("table", { name: "Repasses federais por programa e ano" });
     expect(rep).toHaveTextContent("Complementação da União ao Fundeb");   // #744
     expect(screen.getByTestId("nota-pdde")).toHaveTextContent(/municipais e estaduais/);   // #748
@@ -105,10 +105,10 @@ describe("MunicipioDinheiroPage (#722)", () => {
     render(MunicipioDinheiroPage);
     const sel = await screen.findByLabelText("Exercício");
     await fireEvent.change(sel, { target: { value: "2026" } });
-    expect(mocks.getCityDinheiro).toHaveBeenLastCalledWith("3554102", "2026");
+    expect(mocks.getCityDinheiro).toHaveBeenLastCalledWith("3554102", "2026", null);
     expect(window.location.search).toContain("ano_execucao=2026");
     await fireEvent.click(screen.getByRole("button", { name: "Baixar CSV" }));
-    expect(mocks.baixarCityDinheiroCsv).toHaveBeenCalledWith("3554102", "2026");
+    expect(mocks.baixarCityDinheiroCsv).toHaveBeenCalledWith("3554102", "2026", null);
   });
 
   it("sem código ou município inexistente: a mensagem", async () => {
@@ -145,6 +145,21 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(await screen.findByTestId("fnde-eex")).toHaveTextContent(/47 escola\(s\) municipal\(is\) com pendência de prestação de contas da prefeitura \(EEx\/EM\).*exercício 2025/);
     expect(screen.getByTestId("fnde-resumo")).toHaveTextContent("De 47 escola(s) municipal(is) com dado do FNDE: 47 com pendência da prefeitura (EEx/EM) e 7 com pendência da própria escola");
     expect(screen.getByText(/ESC ANTONIA FERNANDES DE MOURA/).closest("li")).toHaveTextContent("há pendência da rede (EEx/EM), exercício 2025");
+  });
+
+  it("#810: o exercício do PDDE retido vai ao endereço e recarrega", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=1200435");
+    const fnde = (ex) => ({ escolas: 47, com_dado: 47, com_pendencia_eex: ex === 2025 ? 47 : 0, com_pendencia_uex: 0, exercicios: ex === 2025 ? [2025] : [],
+      exercicio: ex, exercicios_disponiveis: [2025, 2024], escolas_com_pendencia: [], fonte: { nome: "FNDE, PDDE Info", data_carga: "2026-12-02" } });
+    mocks.getCityDinheiro.mockResolvedValueOnce({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: fnde(2025) } })
+      .mockResolvedValueOnce({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: fnde(2024) } });
+    render(MunicipioDinheiroPage);
+    const sel = await screen.findByTestId("fnde-exercicio");
+    expect(screen.getByTestId("fnde-publico")).toHaveTextContent("no FNDE, exercício 2025");
+    await fireEvent.change(sel, { target: { value: "2024" } });
+    expect(mocks.getCityDinheiro).toHaveBeenLastCalledWith("1200435", null, "2024");
+    expect(window.location.search).toContain("exercicio_pdde=2024");
+    expect(await screen.findByText(/no FNDE, exercício 2024/)).toBeInTheDocument();
   });
 
   it("#788: o PDDE devido e o pago pelo dono da pendência, com o aviso", async () => {

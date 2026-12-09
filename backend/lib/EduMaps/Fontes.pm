@@ -329,7 +329,7 @@ our @CATALOGO = (
     nome      => 'PDDE devido e pago por dono da pendência, do EduMaps',
     orgao     => 'EduMaps',
     proprio   => 1,
-    descricao => 'Como o PDDE devido e o pago a cada escola municipal (PDDE Info) são somados pelo dono da pendência de prestação de contas: sem pendência, só da escola (UEx) e da prefeitura (EEx/EM), no exercício da pendência. '
+    descricao => 'Como o PDDE devido e o pago a cada escola municipal (PDDE Info) são somados pelo dono da pendência de prestação de contas: sem pendência, só da escola (UEx) e da prefeitura (EEx/EM), com a pendência, o devido e o pago do exercício escolhido (o mais recente, por padrão). '
       . 'O FNDE não publica o motivo de cada retenção: a coincidência não é causa. Para citar, use a versão abaixo.',
     url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/dinheiro-da-educacao.md',
     metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/pdde-info-conferencia.md',

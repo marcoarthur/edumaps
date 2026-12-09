@@ -105,8 +105,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
 - Sistema pode **listar as prefeituras da UF que deixaram escolas sem o
   PDDE por pendência delas** (#797): as redes com escolas municipais com
   pendência da prefeitura (EEx/EM) no PDDE Info, com o PDDE devido, o pago e
-  o sem pagar no exercício da pendência (a mesma regra da página do
-  município), na ordem do valor sem pagar, com a linha do país, a pendência
+  o sem pagar no exercício escolhido (a mesma regra da página do
+  município; #810, `pdde-retido-v2`: um seletor de exercício e as
+  prefeituras do exercício anterior que saíram da lista com o atrasado sem
+  pagamento), na ordem do valor sem pagar, com a linha do país, a pendência
   só da escola (UEx) à parte, o aviso de que a coincidência não prova a
   causa e o CSV.
 - Sistema pode **comparar o repasse federal por aluno de todas as redes

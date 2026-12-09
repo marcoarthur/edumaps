@@ -20,6 +20,7 @@
 
   let ibge = $state(null);
   let anoExec = $state("");
+  let exPdde = $state("");   // #810: o exercício do PDDE retido ("" = o mais recente)
   let d = $state(null);
   let carregando = $state(true);
   let erro = $state(null);
@@ -46,13 +47,14 @@
   function poeNoEndereco() {
     const u = new URL(window.location.href);
     if (anoExec) u.searchParams.set("ano_execucao", anoExec); else u.searchParams.delete("ano_execucao");
+    if (exPdde) u.searchParams.set("exercicio_pdde", exPdde); else u.searchParams.delete("exercicio_pdde");
     window.history.replaceState(window.history.state, "", u.pathname + u.search);
   }
 
   async function carregar() {
     erro = null;
     try {
-      d = await getCityDinheiro(ibge, anoExec || null);
+      d = await getCityDinheiro(ibge, anoExec || null, exPdde || null);
       poeNoEndereco();
     } catch (err) {
       d = null;
@@ -68,7 +70,7 @@
     baixando = true;
     erroCsv = null;
     try {
-      await baixarCityDinheiroCsv(ibge, anoExec || null);
+      await baixarCityDinheiroCsv(ibge, anoExec || null, exPdde || null);
     } catch {
       erroCsv = "Não foi possível baixar o CSV.";
     } finally {
@@ -86,6 +88,8 @@
     }
     const a = p.get("ano_execucao");
     if (a && /^\d{4}$/.test(a)) anoExec = a;
+    const ep = p.get("exercicio_pdde");
+    if (ep && /^\d{4}$/.test(ep)) exPdde = ep;
     carregar();
   });
 </script>
@@ -206,7 +210,17 @@
         {@const f = d.pdde.fnde}
         <!-- #779 (DS-02): a situação das escolas municipais no FNDE, pública -->
         <div class="space-y-2 pt-2" data-testid="fnde-publico">
-          <h3 class="text-sm font-semibold text-gray-900">A prestação de contas do PDDE das escolas municipais no FNDE</h3>
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <h3 class="text-sm font-semibold text-gray-900">A prestação de contas do PDDE das escolas municipais no FNDE{f.exercicio ? `, exercício ${f.exercicio}` : ""}</h3>
+            {#if (f.exercicios_disponiveis ?? []).length > 1}
+              <!-- #810 (DV-04): a pendência e o retido de cada exercício (pdde-retido-v2) -->
+              <label class="text-xs text-gray-600">Exercício
+                <select class="ml-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="fnde-exercicio"
+                  value={String(f.exercicio)} onchange={(e) => { exPdde = e.currentTarget.value; carregar(); }}>
+                  {#each f.exercicios_disponiveis as a (a)}<option value={String(a)}>{a}</option>{/each}
+                </select></label>
+            {/if}
+          </div>
           {#if !f.com_dado}
             <p class="text-sm text-gray-700">Sem dado do PDDE Info para as escolas municipais deste município.</p>
           {:else}
