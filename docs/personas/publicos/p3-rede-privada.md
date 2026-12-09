@@ -194,8 +194,22 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O privado cresce às custas da pública? (2026-12-07, **adotaria, em piloto**): DT-04 (o mercado sem a série das públicas, #791) → entregues (#792–#795, 2026-12-07).
 - Abro educação infantil neste raio? (2026-12-08, **adotaria, em piloto**): DU-04 (a série do raio sem a etapa) → issues abertas em 2026-12-08 (DU-04 → #800, entregue (#802)).
 - A demanda da educação infantil vai cair na cidade? (2026-12-09, **adotaria, em piloto**): DV-01 (o mercado sem a geração da cidade) → issue aberta em 2026-12-09 (#807), entregue (#811).
+- A geração da cidade muda a decisão de abrir a infantil? (2026-12-09, **adotaria, em piloto**): sem achado novo.
 
 ## Entradas
+
+### 2026-12-09 — A geração da cidade muda a decisão de abrir a infantil? (rodada com todas as personas, DW)
+
+**Material:** o mercado de 35005466 (São José dos Campos) a 2 km, com "A geração da pré-escola na cidade" (#807).
+Consolidação em [`avaliacoes/2026-12-09-rodada-dw.md`](avaliacoes/2026-12-09-rodada-dw.md).
+
+**O que tentou:** decidir se abre turmas de infantil, com a geração da cidade ao lado da série do raio.
+
+**O que funciona:** a pendência DV-01 respondeu na tela: a geração da pré da cidade cai 13,3% até 2029, ao lado da pré privada do raio (−13,8% de 2023 a 2025).
+
+**Barreiras:** nenhuma nova. A creche "ainda nascendo" é uma decisão de produto (a coorte da creche inclui o ano corrente), e a tela diz isso.
+
+**Veredito:** **adotaria, em piloto** (mantido).
 
 ### 2026-12-09 — A demanda da educação infantil vai cair na cidade? (rodada com todas as personas)
 

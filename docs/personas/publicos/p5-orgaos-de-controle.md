@@ -254,8 +254,22 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A prefeitura custou o PDDE às escolas? (2026-12-07, **adotaria em piloto**): DT-01 (o PDDE retido sem o valor, #788) e DT-03 (#790) → entregues (#792–#795, 2026-12-07).
 - Quais prefeituras deixaram escolas sem PDDE? (2026-12-08, **adotaria em piloto**): DU-01 (sem a lista das prefeituras) e DU-03 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), e DU-03 → #799, entregue (#803)).
 - A prefeitura que segurou o PDDE pagou depois? (2026-12-09, **adotaria em piloto**): DV-04 (a lista só com a pendência mais recente) → issue aberta em 2026-12-09 (#810), entregue (#814).
+- A prefeitura que regularizou pagou o atrasado? (2026-12-09, **adotaria em piloto**): sem achado novo; DV-04 respondeu na tela.
 
 ## Entradas
+
+### 2026-12-09 — A prefeitura que regularizou pagou o atrasado? (rodada com todas as personas, DW)
+
+**Material:** o PDDE retido por exercício (#810, `pdde-retido-v2`), em AM e no país, e a página de Lábrea.
+Consolidação em [`avaliacoes/2026-12-09-rodada-dw.md`](avaliacoes/2026-12-09-rodada-dw.md).
+
+**O que tentou:** cobrar o atrasado das prefeituras que saíram da lista.
+
+**O que funciona:** a pendência DV-04 respondeu na tela (#810). Em 2024, as 59 prefeituras e o seletor do exercício; em 2025, a frase "saíram da lista … R$ 7,6 mi de 2024 sem pagamento", com o aviso do retroativo. Em AM, Lábrea.
+
+**Barreiras:** nenhuma nova.
+
+**Veredito:** **adotaria em piloto** (mantido; orienta produto).
 
 ### 2026-12-09 — A prefeitura que segurou o PDDE pagou depois? (rodada com todas as personas)
 

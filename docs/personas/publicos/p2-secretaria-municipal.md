@@ -210,8 +210,24 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Para onde foram os alunos da rede? (2026-12-07, **adotaria em piloto**): DT-02 (a rede sem as outras redes do município, #789) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
 - Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → issues abertas em 2026-12-08 (DU-05 → #801, entregue (#806), DU-01 → #797, entregue (#805), e DU-02 → #798, entregue (#804)).
 - Quantas turmas de pré vou precisar até 2029? (2026-12-09, **adotaria em piloto**): DV-01 (a geração dos próximos anos, já nascida, fora da tela) → issue aberta em 2026-12-09 (#807), entregue (#811).
+- Quais escolas e cidades vão perder mais crianças? (2026-12-09, **adotaria em piloto**): DW-02 (a comparação sem a geração até 2029) e DW-01 → aguardam a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — Quais escolas e cidades vão perder mais crianças? (rodada com todas as personas, DW)
+
+**Material:** o painel da rede de Taubaté (as crianças até 2029, #807), a comparação de SP com a geração (#808) e o Assistente com o modelo local.
+Consolidação em [`avaliacoes/2026-12-09-rodada-dw.md`](avaliacoes/2026-12-09-rodada-dw.md).
+
+**O que tentou:** planejar as turmas de pré até 2029 e comparar Taubaté com as redes vizinhas e do mesmo porte.
+
+**O que funciona:** a pendência DV-01 respondeu na tela (#807): 6.436 crianças da idade da pré em 2029 (−11,8%), com a série ano a ano.
+
+**Barreiras:**
+- DW-02 (atrapalha): a comparação mostra a geração só de 2023 a 2025. O secretário não vê quais redes vão perder mais crianças até 2029, que é onde a queda está. Das 136 redes de SP com mil alunos ou mais na pré, 30 perdem 15% ou mais da geração até 2029, e a mediana é −12,2%. Ribeirão Pires tem −26,7%; Diadema e Caieiras, −21,2%.
+- DW-01 (atrapalha): o Assistente contou 75 escolas municipais "com pré-escola" em Taubaté. São 67: ele somou a creche.
+
+**Veredito:** **adotaria em piloto** (mantido).
 
 ### 2026-12-09 — Quantas turmas de pré vou precisar até 2029? (rodada com todas as personas)
 

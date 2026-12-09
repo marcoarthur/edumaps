@@ -192,8 +192,26 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Perco mais alunos que a rede? (2026-12-07, **adotaria**): DT-02 (a escola sem a variação da rede, #789) e DT-01 (o PDDE retido sem o valor, #788) → entregues (#792–#795, 2026-12-07).
 - As crianças da pré foram para a EMEI do lado? (2026-12-08, **adotaria**): DU-02 (as públicas vizinhas sem as matrículas da mesma etapa) → issues abertas em 2026-12-08 (DU-02 → #798, entregue (#804)).
 - A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → issues abertas em 2026-12-09 (DV-03 → #809, entregue (#813), DV-01 → #807, entregue (#811)).
+- O Assistente acerta a pré da minha escola? (2026-12-09, **adotaria**): DW-01 (o Assistente sem a série e sem os nascidos, e confunde infantil com pré) → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — O Assistente acerta a pré da minha escola? (rodada com todas as personas, DW)
+
+**Material:** o painel público da EMEI Albertina (35211576), com a coluna das crianças da idade (#809), e o Assistente do Censo com o modelo local (`qwen3.5:9b`, #815), no contexto da escola.
+Consolidação em [`avaliacoes/2026-12-09-rodada-dw.md`](avaliacoes/2026-12-09-rodada-dw.md).
+
+**O que tentou:** confirmar no Assistente o que o painel mostra e preparar a fala para o conselho.
+
+**O que funciona:** a pendência DV-03 respondeu na tela (#809): a escola −25,6% na pré, a rede −5,7%, a geração −8,1%, e as de 2029, −11,8%.
+
+**Barreiras:**
+- DW-01 (atrapalha): o Assistente respondeu errado, com segurança.
+  - "Quantos alunos a minha escola tinha na pré-escola em 2023 e em 2025?": a resposta foi "registro apenas em 2025, 229 matrículas na pré-escola". O painel mostra 133 → 99 na pré; 229 é a escola inteira.
+  - O Assistente não enxerga a série das três edições nem os nascidos, e misturou a educação infantil com a pré-escola.
+  - A diretora que confiasse levaria ao conselho um número errado.
+
+**Veredito:** **adotaria** (mantido), pelos painéis; o Assistente, só para conferir.
 
 ### 2026-12-09 — A pré-escola encolheu porque há menos crianças? (rodada com todas as personas)
 

@@ -297,8 +297,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Quem perde alunos recebe menos? (2026-12-07, **adotaria**): DT-03 (a comparação sem a evolução das matrículas, #790) → entregues (#792–#795, 2026-12-07).
 - Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → issues abertas em 2026-12-08 (DU-03 → #799, entregue (#803)).
 - A queda da pré-escola é demográfica, rede a rede? (2026-12-09, **adotaria**): DV-02 (a comparação por etapa sem a geração) → issue aberta em 2026-12-09 (#808), entregue (#812).
+- Quais redes vão perder mais crianças? (2026-12-09, **adotaria**): DW-02 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — Quais redes vão perder mais crianças? (rodada com todas as personas, DW)
+
+**Material:** a comparação de SP por etapa, com a geração e a diferença em pontos (#808), e o CSV.
+Consolidação em [`avaliacoes/2026-12-09-rodada-dw.md`](avaliacoes/2026-12-09-rodada-dw.md).
+
+**O que tentou:** estudar a pressão demográfica sobre a pré-escola, rede a rede, para os próximos anos.
+
+**O que funciona:** a pendência DV-02 respondeu na tela (#808): 45 das 398 redes de mil alunos perdem mais de 5 pontos além da geração, com o CSV.
+
+**Barreiras:**
+- DW-02 (atrapalha): a geração da comparação para em 2025. As coortes de 2026 a 2029 já nasceram e estão no banco: SP −14,1%, 30 de 136 redes grandes com −15% ou mais. A tela não ordena as redes por essa queda, que é a pergunta de pesquisa.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-09 — A queda da pré-escola é demográfica, rede a rede? (rodada com todas as personas)
 

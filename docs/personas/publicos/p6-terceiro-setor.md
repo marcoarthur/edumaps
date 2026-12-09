@@ -188,8 +188,23 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - As redes que perdem alunos e o PDDE retido (2026-12-07, **adotaria**): DT-03 (#790) e DT-01 (#788) → entregues (#792–#795, 2026-12-07).
 - As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), DU-03 → #799, entregue (#803), e DU-05 → #801, entregue (#806)).
 - Há menos crianças ou menos alunos? (2026-12-09, **adotaria**): DV-02, DV-04 e DV-03 → issues abertas em 2026-12-09 (DV-02 → #808, entregue (#812), DV-04 → #810, entregue (#814), DV-03 → #809, entregue (#813)).
+- Onde a pré vai encolher mais? (2026-12-09, **adotaria**): DW-02 → aguarda a aprovação do developer.
 
 ## Entradas
+
+### 2026-12-09 — Onde a pré vai encolher mais? (rodada com todas as personas, DW)
+
+**Material:** a comparação de SP com a geração (#808), o painel público da EMEI Albertina (#809) e o PDDE retido por exercício (#810).
+Consolidação em [`avaliacoes/2026-12-09-rodada-dw.md`](avaliacoes/2026-12-09-rodada-dw.md).
+
+**O que tentou:** a pauta "a pré-escola vai encolher: onde mais?", além das três pautas da rodada DV.
+
+**O que funciona:** as pautas da rodada DV saem da tela, com fonte e CSV.
+
+**Barreiras:**
+- DW-02 (atrapalha): a pauta pede as cidades onde a geração mais cai até 2029 (Ribeirão Pires −26,7%; Diadema e Caieiras −21,2%). A tela mostra só o que já aconteceu, de 2023 a 2025.
+
+**Veredito:** **adotaria** (mantido).
 
 ### 2026-12-09 — Há menos crianças ou menos alunos? (rodada com todas as personas)
 
