@@ -10,23 +10,29 @@ export const FILTROS = [
   { id: "ganhou", label: "Ganharam alunos" },
   // #808 (DV-02): só na creche e na pré, com a geração carregada
   { id: "alem_geracao", label: "Perderam mais de 5 pontos além da geração", geracao: true },
+  // #819 (DW-02): só onde há a geração futura (a pré; a creche está nascendo)
+  { id: "perde_futura", label: "Vão perder 15% ou mais das crianças da idade", futura: true },
 ];
 /** As etapas com a geração ao lado (#808). */
 export const ETAPAS_GERACAO = ["creche", "pre_escola"];
 export const ALEM_PP = 5;
 /** O bloco mostra a geração nesta etapa? */
 export const temGeracao = (m, etapa) => !!m?.nascidos && ETAPAS_GERACAO.includes(etapa);
-/** Os filtros da etapa (o da geração só onde há geração). */
-export const filtrosDa = (m, etapa) => FILTROS.filter((f) => !f.geracao || temGeracao(m, etapa));
+/** #819: a etapa tem a geração futura (a soma da UF no resumo)? */
+export const temFutura = (m, etapa) => temGeracao(m, etapa) && !!m?.resumo?.etapas?.[etapa]?.perde_futura;
+/** Os filtros da etapa (o da geração só onde há geração; o do futuro, onde há futuro). */
+export const filtrosDa = (m, etapa) => FILTROS.filter((f) => (!f.geracao || temGeracao(m, etapa)) && (!f.futura || temFutura(m, etapa)));
+export const PERDE_FUTURA_PCT = 15;
 export const MIN_ALUNOS = 1000;
 
 /** A rede passa no filtro? (o % só vale com a variação em %, sem base pequena) */
-export function passa(r, filtro, minAlunos = 0, pp = ALEM_PP) {
+export function passa(r, filtro, minAlunos = 0, pp = ALEM_PP, pctFutura = PERDE_FUTURA_PCT) {
   // #799: o mínimo olha o tamanho da rede (o total), qualquer que seja a etapa
   if (minAlunos && !((r.de_rede ?? r.de ?? r.ate ?? 0) >= minAlunos)) return false;
   const v = r.variacao;
   if (filtro === "todas") return true;
   if (filtro === "alem_geracao") return r.alem_geracao_pp != null && r.alem_geracao_pp < -pp;
+  if (filtro === "perde_futura") return r.futura?.variacao?.pct != null && r.futura.variacao.pct <= -pctFutura;
   if (!v) return false;
   if (filtro === "perdeu") return v.n < 0;
   if (filtro === "ganhou") return v.n > 0;
@@ -41,13 +47,14 @@ const VAL = {
   variacao: (r) => r.variacao?.pct ?? null,
   repasse_por_aluno: (r) => r.repasse_por_aluno, folha_por_aluno: (r) => r.folha_por_aluno,
   geracao: (r) => r.geracao?.variacao?.pct ?? null, alem_geracao_pp: (r) => r.alem_geracao_pp ?? null,   // #808
+  futura: (r) => r.futura?.variacao?.pct ?? null,   // #819
 };
 
 /** Filtra e ordena; vazios sempre no fim. */
-export function linhasMatriculas(redes, { filtro = "todas", minAlunos = 0, coluna = "variacao", sentido = "asc", pp = ALEM_PP } = {}) {
+export function linhasMatriculas(redes, { filtro = "todas", minAlunos = 0, coluna = "variacao", sentido = "asc", pp = ALEM_PP, pctFutura = PERDE_FUTURA_PCT } = {}) {
   const v = VAL[coluna] ?? VAL.variacao;
   const s = sentido === "asc" ? 1 : -1;
-  return (redes ?? []).filter((r) => passa(r, filtro, minAlunos, pp)).sort((a, b) => {
+  return (redes ?? []).filter((r) => passa(r, filtro, minAlunos, pp, pctFutura)).sort((a, b) => {
     const x = v(a), y = v(b);
     if (x == null && y == null) return (a.municipio ?? "").localeCompare(b.municipio ?? "", "pt-BR");
     if (x == null) return 1;
@@ -89,7 +96,8 @@ export function redesNaEtapa(redes, etapa) {
     const e = r.etapas?.[etapa] ?? {};
     return { ...r, de: e.de ?? null, ate: e.ate ?? null, variacao: e.variacao ?? null,
       variacao_motivo: e.variacao ? undefined : (e.variacao_motivo ?? "sem_etapa"), de_rede: r.de ?? r.ate ?? null, _rede: r,
-      geracao: e.geracao ?? null, alem_geracao_pp: e.alem_geracao_pp ?? null };   // #808
+      geracao: e.geracao ?? null, alem_geracao_pp: e.alem_geracao_pp ?? null,   // #808
+      futura: e.geracao?.futura ?? null, futura_motivo: e.geracao?.futura_motivo ?? null };   // #819
   });
 }
 
@@ -132,16 +140,20 @@ export function tabelaMatriculas(m, linhas, uf) {
   // #799: todas as etapas, qualquer que seja a da tela (a linha volta à rede inteira)
   const ets = (m?.etapas ?? []).map((e) => e.etapa);
   const gets = m?.nascidos ? ets.filter((e) => ETAPAS_GERACAO.includes(e)) : [];
+  const fets = gets.filter((e) => temFutura(m, e));
   const cabecalho = ["uf", "codigo_ibge", "municipio", "porte", `matriculas_${ed[0] ?? ""}`, `matriculas_${ed[ed.length - 1] ?? ""}`,
     "variacao_alunos", "variacao_pct", "base_pequena", "sem_variacao", "repasse_federal_por_aluno", "folha_por_aluno",
     ...ets.flatMap((e) => [`${e}_${ed[0] ?? ""}`, `${e}_${ed[ed.length - 1] ?? ""}`, `${e}_variacao_alunos`, `${e}_variacao_pct`]),
     // #808: a geração (crianças da idade) e a diferença, na creche e na pré
-    ...gets.flatMap((e) => [`${e}_criancas_idade_${ed[0] ?? ""}`, `${e}_criancas_idade_${ed[ed.length - 1] ?? ""}`, `${e}_criancas_idade_variacao_pct`, `${e}_alem_geracao_pp`])];
+    ...gets.flatMap((e) => [`${e}_criancas_idade_${ed[0] ?? ""}`, `${e}_criancas_idade_${ed[ed.length - 1] ?? ""}`, `${e}_criancas_idade_variacao_pct`, `${e}_alem_geracao_pp`]),
+    // #819: a geração até a última edição já nascida (só onde há)
+    ...fets.flatMap((e) => [`${e}_criancas_${m.resumo.etapas[e].perde_futura.ano}`, `${e}_criancas_futura_pct`])];
   const out = (linhas ?? []).map((x) => x._rede ?? x).map((r) => [uf, r.codigo_ibge, r.municipio, r.porte ?? "", r.de ?? "", r.ate ?? "",
     r.variacao?.n ?? "", r.variacao?.pct ?? "", r.variacao?.base_pequena ? "sim" : "não",
     r.variacao ? "" : variacaoCurta(null, r.variacao_motivo), r.repasse_por_aluno ?? "", r.folha_por_aluno ?? "",
     ...ets.flatMap((e) => { const x = r.etapas?.[e] ?? {}; return [x.de ?? "", x.ate ?? "", x.variacao?.n ?? "", x.variacao?.pct ?? ""]; }),
-    ...gets.flatMap((e) => { const g = r.etapas?.[e]?.geracao ?? {}; return [g.de ?? "", g.ate ?? "", g.variacao?.pct ?? "", r.etapas?.[e]?.alem_geracao_pp ?? ""]; })]);
+    ...gets.flatMap((e) => { const g = r.etapas?.[e]?.geracao ?? {}; return [g.de ?? "", g.ate ?? "", g.variacao?.pct ?? "", r.etapas?.[e]?.alem_geracao_pp ?? ""]; }),
+    ...fets.flatMap((e) => { const f = r.etapas?.[e]?.geracao?.futura ?? {}; return [f.ate ?? "", f.variacao?.pct ?? ""]; })]);
   out.push([], [`Fonte: ${m?.fonte ?? "Censo Escolar (INEP)"}, edições ${ed.join(", ")}. A rede municipal de cada edição: a escola conta na rede e no município em que estava naquela edição. Sem a edição anterior, sem variação; com menos de ${m?.base_min ?? 30} alunos na primeira, só a diferença em alunos.`]);
   if (gets.length) out.push([`Crianças da idade: ${m.nascidos.fonte}, na coorte da idade em 31 de março de cada edição; vazias sem todas as UFs carregadas. "alem_geracao_pp" é a variação da rede menos a das crianças da idade, em pontos. ${m.nascidos.aviso}`]);
   return { cabecalho, linhas: out };
@@ -170,3 +182,21 @@ export function textoGeracaoUf(m, etapa, uf) {
 
 /** "−8,6 p.p." */
 export const textoPp = (x) => (x == null ? "—" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`);
+
+// #819 (DW-02): a geração até a última edição já nascida. "Até 2029, as
+// crianças da idade da pré-escola em SP caem 14,1% (já nasceram). 130 das
+// 398 redes com 1.000 alunos ou mais perdem 15% ou mais."
+export function textoGeracaoFuturaUf(m, etapa, uf) {
+  if (!temFutura(m, etapa)) return "";
+  const r = m.resumo.etapas[etapa];
+  const v = r.geracao_futura, p = r.perde_futura;
+  if (!v || v.pct == null) return "";
+  const num = (x) => Math.abs(x).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const vb = v.n < 0 ? `caem ${num(v.pct)}%` : v.n > 0 ? `crescem ${num(v.pct)}%` : "ficam estáveis";
+  const rot = { creche: "da creche", pre_escola: "da pré-escola" }[etapa];
+  let txt = `Até ${p.ano}, as crianças da idade ${rot}${uf ? ` em ${uf}` : ""} ${vb} (já nasceram).`;
+  if (p.redes) {
+    txt += ` ${p.perdem.toLocaleString("pt-BR")} das ${p.redes.toLocaleString("pt-BR")} redes com ${p.min_alunos.toLocaleString("pt-BR")} alunos ou mais ${p.perdem === 1 ? "perde" : "perdem"} ${p.pct}% ou mais.`;
+  }
+  return txt;
+}
