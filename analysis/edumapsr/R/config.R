@@ -59,28 +59,13 @@ analytics_db_connection <- function() {
 #'
 #' @keywords internal
 chat_config <- function(override = NULL) {
-  provider <- Sys.getenv("EDUMAPS_LLM_PROVIDER", "ollama")
+  # #815: sem escolha, o padrão é "auto" (o Ollama local, senão o remoto)
+  provider <- Sys.getenv("EDUMAPS_LLM_PROVIDER", "auto")
   cfg <- list(
     db_service = Sys.getenv("EDUMAPS_CHAT_DB_SERVICE", "edumaps_leitor"),
     provider = provider,
-    model = Sys.getenv(
-      "EDUMAPS_LLM_MODEL",
-      switch(provider,
-        gemini = "gemini-flash-lite-latest",
-        groq = "openai/gpt-oss-120b",
-        openai = "gpt-4.1-mini",
-        "qwen2.5:3b"
-      )
-    ),
-    url = Sys.getenv(
-      "EDUMAPS_LLM_URL",
-      switch(provider,
-        gemini = "https://generativelanguage.googleapis.com/v1beta/",
-        groq = "https://api.groq.com/openai/v1",
-        openai = "https://api.openai.com/v1",
-        "http://localhost:11434"
-      )
-    ),
+    model = Sys.getenv("EDUMAPS_LLM_MODEL", llm_padrao_modelo(provider)),
+    url = Sys.getenv("EDUMAPS_LLM_URL", llm_padrao_url(provider)),
     api_key = Sys.getenv("EDUMAPS_LLM_API_KEY", ""),
     max_rows = as.integer(Sys.getenv("EDUMAPS_CHAT_MAX_ROWS", "200")),
     # Motor de conversa: "tool" (tool-calling em 2 turnos; padrão) ou "single"
@@ -89,7 +74,9 @@ chat_config <- function(override = NULL) {
     engine = Sys.getenv(
       "EDUMAPS_CHAT_ENGINE",
       if (identical(provider, "groq")) "single" else "tool"
-    )
+    ),
+    # #815: de onde veio a escolha do provedor (vai no motivo do log)
+    origem = if (nzchar(Sys.getenv("EDUMAPS_LLM_PROVIDER", ""))) "ambiente" else "padrão"
   )
 
   if (is.list(override) && length(override)) {
@@ -106,6 +93,7 @@ chat_config <- function(override = NULL) {
         "EDUMAPS_CHAT_ENGINE",
         if (identical(cfg$provider, "groq")) "single" else "tool"
       )
+      cfg$origem <- "painel"
     }
   }
 

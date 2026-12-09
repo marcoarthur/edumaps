@@ -44,6 +44,11 @@ instalação; visitantes sem conta veem o convite para entrar.
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas
   e registros internos ficam fora do seu alcance, e o próprio banco recusa o
   acesso.
+- Sistema pode usar um modelo de linguagem **local** (Ollama), quando a
+  instalação tem um, e cair sozinho no provedor remoto quando o local está
+  fora do ar ou não tem o modelo (#815). As perguntas e os dados não saem da
+  máquina enquanto o local responde. A administração pode fixar o provedor
+  no Painel de Configuração.
 
 ## Valor
 

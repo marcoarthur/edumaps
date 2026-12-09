@@ -430,6 +430,26 @@ report_write_text <- function(report, cfg, llm = NULL, system = NULL, user = NUL
                               resumo_fn = report_resumo_deterministico) {
   tem_dados <- length(Filter(function(s) !identical(s$tipo, "texto"), report$secoes)) > 0
 
+  # #815: o modo auto vira um provedor concreto; sem nenhum, o resumo
+  # determinístico (a mesma degradação do LLM fora do ar)
+  if (is.null(llm)) {
+    cfg <- tryCatch(llm_resolver(cfg), chat_provider_error = function(e) {
+      cat(sprintf("[edumapsAnalytics] LLM indisponível no /report: %s\n", conditionMessage(e)))
+      NULL
+    })
+    if (is.null(cfg)) {
+      return(list(
+        resumo = resumo_fn(report, NULL),
+        leitura = report$leitura_padrao,
+        llm = "indisponivel",
+        aviso = list(tipo = "llm", mensagem = paste(
+          "O modelo de linguagem não respondeu; o resumo abaixo foi gerado",
+          "automaticamente a partir dos dados."
+        ))
+      ))
+    }
+  }
+
   if (identical(cfg$provider, "mock")) {
     return(list(
       resumo = resumo_fn(
@@ -451,16 +471,22 @@ report_write_text <- function(report, cfg, llm = NULL, system = NULL, user = NUL
     ))
   }
 
-  llm <- llm %||% report_llm_default(cfg)
+  sys_prompt <- system %||% report_system_prompt(
+    report$profundidade %||% "descritiva",
+    report_tem_lista_escolas(report),
+    complemento = report$prompt_complemento
+  )
+  user_prompt <- user %||% report_user_prompt(report)
+  # #815: o padrão passa por llm_chamar (no auto, o fallback para o remoto)
+  chamar <- if (is.null(llm)) {
+    function(s, u) {
+      r <- llm_chamar(cfg, function(c) report_llm_default(c)(s, u))
+      cfg <<- r$cfg
+      r$valor
+    }
+  } else llm
   texto <- tryCatch(
-    llm(
-      system %||% report_system_prompt(
-        report$profundidade %||% "descritiva",
-        report_tem_lista_escolas(report),
-        complemento = report$prompt_complemento
-      ),
-      user %||% report_user_prompt(report)
-    ),
+    chamar(sys_prompt, user_prompt),
     error = function(e) {
       cat(sprintf(
         "[edumapsAnalytics] LLM indisponível no /report: %s\n",
@@ -490,6 +516,7 @@ report_write_text <- function(report, cfg, llm = NULL, system = NULL, user = NUL
     resumo = partes$resumo,
     leitura = partes$leitura %||% report$leitura_padrao,
     llm = "ok",
-    aviso = NULL
+    aviso = NULL,
+    provedor = if (isTRUE(cfg$resolvido)) llm_info(cfg)   # #815
   )
 }

@@ -114,6 +114,16 @@ services:
       - DB_PASS=${DB_PASS}
       - DB_HOST=db
       - EDUMAPS_R_PORT=8000
+      # #815: o LLM no modo auto, pelo Ollama do host (se estiver no ar);
+      # sem ele, o remoto (EDUMAPS_LLM_REMOTE_* no .env, opcional)
+      - EDUMAPS_LLM_PROVIDER=${EDUMAPS_LLM_PROVIDER:-auto}
+      - OLLAMA_HOST=${EDUMAPS_OLLAMA_HOST:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-granite4.1:8b}
+      - EDUMAPS_LLM_REMOTE_PROVIDER=${EDUMAPS_LLM_REMOTE_PROVIDER:-gemini}
+      - EDUMAPS_LLM_REMOTE_API_KEY=${EDUMAPS_LLM_REMOTE_API_KEY:-}
+    extra_hosts:
+      # o host do Docker (onde roda o Ollama) visto de dentro do contêiner
+      - "host.docker.internal:host-gateway"
     # Pilha de 64 MB: o eduBR (escolas_similares) estoura os 8 MB padrão
     # dentro do Plumber (#219).
     ulimits:

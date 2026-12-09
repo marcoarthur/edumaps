@@ -138,6 +138,15 @@ diz qual). No host, o `edu_maps.conf` já usa `http`; basta o contêiner
 local) não é testado: exigiria os pacotes dos scripts de `templates/rscripts`
 no R do host e um serviço `edumaps_local` no `~/.pg_service.conf`.
 
+**O provedor de LLM do serviço analítico** (#815) fica no R
+(`analysis/edumapsr/R/llm-provider.R`). O padrão é `EDUMAPS_LLM_PROVIDER=auto`:
+o Ollama local (`OLLAMA_HOST`, `OLLAMA_MODEL`) se ele responde e tem o modelo;
+senão, o remoto (`EDUMAPS_LLM_REMOTE_*`). A ordem é o Painel de Configuração,
+depois o ambiente, depois a detecção. No Docker local, o `analytic` alcança o
+Ollama do host por `host.docker.internal`. O log do serviço diz o provedor e o
+motivo (`[edumapsAnalytics] LLM: provedor=… motivo=…`). Detalhes e diagnóstico em
+`docs/admin/llm-provedor.md`.
+
 Os jobs desses testes vão para uma fila própria e sem o cache do cliente
 (helpers de `t/lib/Utils.pm`): sem a fila, o minion do Docker local pega o job
 antes do `perform_jobs`; com o cache, o R não regrava a tabela que o teste
