@@ -213,8 +213,20 @@ alunos recebe menos por aluno.
   aparece com "—"; a que abriu a etapa no período, com "abriu a etapa", nunca
   como +100%. O mínimo de 1.000 alunos continua olhando a rede inteira, não a
   etapa.
+- **Perde mais alunos que crianças?** Na **creche** e na **pré-escola**, duas
+  colunas a mais: **Crianças da idade**, a variação dos nascidos no município
+  na idade da etapa (nascidos vivos do SINASC, na coorte de cada edição), e
+  **Além da geração**, a variação da rede menos essa, em pontos. Uma frase
+  dá a conta da UF: "Na pré-escola, as redes municipais de SP perdem 7,9%, e
+  as crianças da idade caíram 8,1%. 45 das 398 redes com 1.000 alunos ou mais
+  perdem mais de 5 pontos além da geração". O filtro **Perderam mais de 5
+  pontos além da geração** mostra só essas. Uma rede que perde junto com a
+  geração acompanha a natalidade; a que perde muito mais perdeu alunos para
+  outras redes ou para fora da escola. O nascido é contado onde a mãe morava,
+  e as crianças mudam de cidade: é a ordem de grandeza.
 - **Mostrar:** todas, as que perderam, as que perderam mais de 5% ou de 10%,
-  ou as que ganharam. Por padrão, só as redes com pelo menos 1.000 alunos na
+  as que ganharam ou, na creche e na pré, as que perderam mais de 5 pontos
+  além da geração. Por padrão, só as redes com pelo menos 1.000 alunos na
   primeira edição (a rede inteira, em qualquer etapa), porque numa rede pequena poucos alunos mudam muito o
   percentual. Desmarque para ver todas.
 - Ordene por qualquer coluna. **Baixar CSV** leva a lista como está na tela.
