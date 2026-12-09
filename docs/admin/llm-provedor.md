@@ -121,3 +121,21 @@ São oito perguntas, em `R/chat-conferencia.R`:
 - a pré da rede, na primeira e na última edição;
 - as crianças da idade da pré na edição mais recente;
 - as crianças da idade da pré na última edição que já nasceu.
+
+### Resultado: `qwen3.5:9b` local (2026-12-09, EMEI Albertina, Taubaté)
+
+**4 de 8.**
+
+Acertou:
+- a pré da escola em 2023 e 2025 (133 → 99; antes do #818, errava);
+- o total da escola (229);
+- as escolas municipais em funcionamento (127);
+- as crianças da idade da pré em 2029 (6.436).
+
+Errou:
+- as escolas com pré: desistiu, com a resposta vazia;
+- a creche da rede municipal: 7.189, a soma de todas as redes, em vez de 5.673;
+- a pré da rede em 2023 e 2025: devolveu um modelo de tabela com "[valor a ser preenchido]";
+- as crianças da idade em 2025: resposta vazia.
+
+O modelo local varia de uma rodada a outra. Por isso a tela diz quem respondeu e que os painéis são a referência. Para comparar com outro provedor, rode o script com `EDUMAPS_LLM_PROVIDER=gemini` e a chave em `EDUMAPS_LLM_API_KEY` no contêiner. O script não lê o Painel.
