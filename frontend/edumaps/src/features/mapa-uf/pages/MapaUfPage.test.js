@@ -1,0 +1,78 @@
+// src/features/mapa-uf/pages/MapaUfPage.test.js
+// #825 (GE-01): a página do mapa da UF: os filtros no endereço, a legenda com
+// o n, a frase da concentração, as regiões, a lista da classe crítica e o
+// cartão do município.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
+import { DADOS, MALHA } from "../utils/mapaUf.fixture.js";
+
+const mocks = vi.hoisted(() => ({ getMapaUf: vi.fn(), getMalhaUf: vi.fn() }));
+vi.mock("../api/mapaUfApi.js", () => ({ getMapaUf: mocks.getMapaUf, getMalhaUf: mocks.getMalhaUf }));
+vi.mock("@/features/map/components/LeafletMap.svelte", async () => {
+  const { default: Stub } = await import("@/features/contexto-ideb/components/__tests__/LeafletMapStub.svelte");
+  return { default: Stub };
+});
+
+vi.mock("@/features/fontes/components/FonteDado.svelte", async () => ({
+  default: (await import("@/features/network-compare/__tests__/CarbonChartStub.svelte")).default,
+}));
+
+import MapaUfPage from "./MapaUfPage.svelte";
+
+describe("MapaUfPage (#825)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getMapaUf.mockResolvedValue(DADOS);
+    mocks.getMalhaUf.mockResolvedValue(MALHA);
+  });
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("sem UF: pede a UF e não chama a API", async () => {
+    render(MapaUfPage);
+    expect(await screen.findByTestId("escolha-uf")).toBeTruthy();
+    expect(mocks.getMapaUf).not.toHaveBeenCalled();
+  });
+
+  it("com a UF no endereço: o título, a legenda com o n, a frase e as regiões", async () => {
+    window.history.replaceState({}, "", "/uf/mapa?uf=sp&indicador=geracao_futura");
+    render(MapaUfPage);
+    expect((await screen.findByTestId("mapa-titulo")).textContent).toContain("até o último ano nascido (2025 a 2029)");
+    expect(mocks.getMapaUf).toHaveBeenCalledWith({ uf: "SP", indicador: "geracao_futura", etapa: null });
+    expect(mocks.getMalhaUf).toHaveBeenCalledWith("SP");
+    const classes = screen.getAllByTestId("legenda-classe");
+    expect(classes).toHaveLength(5);
+    expect(classes[0].textContent).toContain("queda de 15% ou mais");
+    expect(classes[0].textContent).toContain("2");
+    expect(screen.getByTestId("legenda-sem-dado").textContent).toBe("1");
+    expect(screen.getByTestId("mapa-uf-concentracao").textContent).toContain("se concentra na região de São Paulo");
+    expect(screen.getAllByTestId("linha-regiao")).toHaveLength(2);
+    expect(window.location.search).toBe("?uf=SP&indicador=geracao_futura&etapa=pre_escola");
+  });
+
+  it("a lista da classe crítica abre o cartão do município com os links", async () => {
+    window.history.replaceState({}, "", "/uf/mapa?uf=SP");
+    render(MapaUfPage);
+    const itens = await screen.findAllByTestId("critico");
+    expect(itens.map((i) => i.textContent)).toEqual([expect.stringContaining("Diadema"), expect.stringContaining("Santo André")]);
+    expect(itens[0].textContent).toContain("−21,2%");
+    await fireEvent.click(itens[0].querySelector("button"));
+    const cartao = screen.getByTestId("cartao-municipio");
+    expect(cartao.textContent).toContain("Região intermediária de São Paulo");
+    expect([...cartao.querySelectorAll("a")].map((a) => a.getAttribute("href")))
+      .toEqual(["/municipio/comparar-redes?uf=SP&destaque=3513801", "/municipio/perfil?codigo_ibge=3513801"]);
+  });
+
+  it("trocar o indicador recarrega sem a etapa e sem pedir a malha de novo", async () => {
+    window.history.replaceState({}, "", "/uf/mapa?uf=SP");
+    render(MapaUfPage);
+    const sel = await screen.findByTestId("filtro-indicador");
+    mocks.getMapaUf.mockResolvedValue({ ...DADOS, indicador: "ideb", escala: "quintis", etapa: "anos_iniciais", rotulo: "O IDEB da rede municipal",
+      rotulo_etapa: "Anos iniciais", periodo: { edicao: 2023 }, concentracao: null });
+    await fireEvent.change(sel, { target: { value: "ideb" } });
+    await waitFor(() => expect(mocks.getMapaUf).toHaveBeenLastCalledWith({ uf: "SP", indicador: "ideb", etapa: null }));
+    expect(mocks.getMalhaUf).toHaveBeenCalledTimes(1);
+    expect((await screen.findByTestId("mapa-titulo")).textContent).toBe("O IDEB da rede municipal, anos iniciais (IDEB 2023)");
+    expect(screen.getByTestId("filtro-etapa")).toBeTruthy();
+    expect(screen.queryByTestId("mapa-uf-concentracao")).toBeNull();
+  });
+});

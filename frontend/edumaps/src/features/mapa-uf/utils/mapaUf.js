@@ -1,0 +1,132 @@
+// src/features/mapa-uf/utils/mapaUf.js
+// #825 (GE-01): o mapa da UF. As cores das classes, os valores em texto, a
+// frase da concentração regional, a lista da classe crítica e as exportações
+// (CSV e GeoJSON). A classe 1 é sempre a crítica (vermelho).
+
+// Divergente (variações) e quintis (níveis): do vermelho (1, crítica) ao azul (5).
+const DIVERGENTE = ["#ca0020", "#f4a582", "#f7f7f7", "#92c5de", "#0571b0"];
+// PDDE: do vermelho (a maior parte retida) ao claro; 5 é "sem pendência".
+const PDDE = ["#a50f15", "#de2d26", "#fb6a4a", "#fcbba1", "#92c5de"];
+export const COR_SEM_DADO = "#9ca3af";
+
+/** A cor da classe (1 a 5) na escala; sem classe, o cinza do "sem dado". */
+export function corClasse(classe, escala = "divergente") {
+  if (classe == null) return COR_SEM_DADO;
+  return (escala === "pdde" ? PDDE : DIVERGENTE)[classe - 1] ?? COR_SEM_DADO;
+}
+
+const num = (v, casas = 1) => Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const sinal = (v) => (v > 0 ? "+" : v < 0 ? "−" : "");
+
+/** O valor do município em texto, pela unidade do indicador. */
+export function formatarValor(v, unidade) {
+  if (v == null) return "sem dado";
+  if (unidade === "ideb") return num(v, 1);
+  if (unidade === "pp") return `${sinal(v)}${num(v, 1)} pp`;
+  if (unidade === "pdde") return `${num(v, 0)}%`;
+  return `${sinal(v)}${num(v, 1)}%`;
+}
+
+/** O valor do município no mapa (o PDDE é a parte retida, sem sinal). */
+export function textoValor(dados, m) {
+  if (dados?.escala === "pdde" && m?.classe === 5) return "sem pendência da prefeitura";
+  return formatarValor(m?.valor, dados?.escala === "pdde" ? "pdde" : dados?.unidade);
+}
+
+/** O período do indicador ("2023 a 2025", "IDEB 2023", "exercício 2025"). */
+export function textoPeriodo(dados) {
+  const p = dados?.periodo ?? {};
+  if (p.edicao) return `IDEB ${p.edicao}`;
+  if (p.exercicio) return `exercício ${p.exercicio}`;
+  if (p.de && p.ate) return `${p.de} a ${p.ate}`;
+  return "";
+}
+
+/** O título do mapa: o indicador, a etapa e o período. */
+export function tituloMapa(dados) {
+  if (!dados) return "";
+  const partes = [dados.rotulo];
+  if (dados.rotulo_etapa && dados.indicador !== "geracao_futura") partes.push(dados.rotulo_etapa.toLowerCase());
+  const per = textoPeriodo(dados);
+  return partes.join(", ") + (per ? ` (${per})` : "");
+}
+
+const pctBR = (v) => `${num(v, v % 1 ? 1 : 0)}%`;
+
+/**
+ * A frase da concentração regional. A região de destaque tem a parte dos
+ * municípios na classe crítica 1,5 vez a da UF ou mais.
+ */
+export function textoConcentracao(dados) {
+  const c = dados?.concentracao;
+  if (!c) return "";
+  const critica = dados.classes?.[0]?.texto ?? "a classe crítica";
+  if (!c.n_critica) return `Nenhum município na classe crítica (${critica}).`;
+  const d = c.destaque;
+  if (d) {
+    return `A classe crítica (${critica}) se concentra na região de ${d.regiao}: ${d.n_critica} dos ${d.n} municípios da região (${pctBR(d.pct)}), `
+      + `contra ${pctBR(c.pct_uf)} na UF (${num(d.razao, 1)} vezes).`;
+  }
+  return `A classe crítica (${critica}, ${c.n_critica} ${c.n_critica === 1 ? "município" : "municípios"}) está espalhada pela UF: `
+    + `nenhuma região intermediária chega a ${num(c.razao_minima, 1)} vez a parte da UF (${pctBR(c.pct_uf)}).`;
+}
+
+/** A regra da concentração, para a nota. */
+export function textoRegraConcentracao(dados) {
+  const c = dados?.concentracao;
+  if (!c) return "";
+  return `A concentração compara a parte dos municípios de cada região geográfica intermediária do IBGE (2017) na classe crítica com a `
+    + `parte da UF. A região é destacada quando chega a ${num(c.razao_minima, 1)} vez a parte da UF, com ao menos ${c.min_municipios} municípios na classe.`;
+}
+
+/** Os municípios da classe crítica, do pior ao menos pior. */
+export function criticos(dados) {
+  const ms = (dados?.municipios ?? []).filter((m) => m.classe === 1);
+  const desc = dados?.escala === "pdde";
+  return ms.sort((a, b) => (desc ? (b.valor ?? 0) - (a.valor ?? 0) : (a.valor ?? 0) - (b.valor ?? 0)) || a.municipio.localeCompare(b.municipio, "pt-BR"));
+}
+
+/** O texto da classe do município (o da legenda). */
+export function textoClasse(dados, classe) {
+  if (classe == null) return "sem dado";
+  return dados?.classes?.find((c) => c.classe === classe)?.texto ?? "";
+}
+
+/** A tabela do CSV: um município por linha, com a região, o valor e a classe. */
+export function tabelaMapa(dados) {
+  const cabecalho = ["codigo_ibge", "municipio", "regiao_intermediaria", "indicador", "etapa", "periodo", "valor", "classe", "classe_texto", "versao"];
+  const linhas = (dados?.municipios ?? []).map((m) => [
+    m.codigo_ibge, m.municipio, m.nm_rgint ?? "", dados.indicador, dados.etapa ?? "", textoPeriodo(dados),
+    m.valor ?? null, m.classe ?? "", textoClasse(dados, m.classe), dados.versao,
+  ]);
+  return { cabecalho, linhas };
+}
+
+/** O nome do arquivo exportado (sem extensão). */
+export function nomeArquivo(dados) {
+  if (!dados) return "mapa-uf";
+  return ["mapa-uf", dados.uf, dados.indicador, dados.etapa].filter(Boolean).join("-").toLowerCase();
+}
+
+/** O GeoJSON da malha com o valor e a classe nas propriedades. */
+export function geojsonComValores(malha, dados) {
+  const por = new Map((dados?.municipios ?? []).map((m) => [m.codigo_ibge, m]));
+  return {
+    type: "FeatureCollection",
+    features: (malha?.features ?? []).map((f) => {
+      const m = por.get(f.properties?.codigo_ibge ?? f.id) ?? {};
+      return { ...f, properties: { ...f.properties, indicador: dados?.indicador, etapa: dados?.etapa ?? null,
+        valor: m.valor ?? null, classe: m.classe ?? null, classe_texto: textoClasse(dados, m.classe), versao: dados?.versao } };
+    }),
+  };
+}
+
+/** O endereço da tela com os filtros. */
+export function endereco({ uf, indicador, etapa }) {
+  const q = new URLSearchParams();
+  if (uf) q.set("uf", uf);
+  if (indicador) q.set("indicador", indicador);
+  if (etapa) q.set("etapa", etapa);
+  const s = q.toString();
+  return `/uf/mapa${s ? `?${s}` : ""}`;
+}

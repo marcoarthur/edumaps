@@ -62,6 +62,8 @@ describe("CompararRedesPage (#648)", () => {
     expect(linhas[0]).toHaveTextContent("77,8%");
     expect(screen.getByTestId("sem-folha")).toHaveTextContent("Lucas do Rio Verde (14.249)");
     expect(window.location.search).toBe("?uf=MT&ano=2025");
+    // #825: o link para o mapa da UF
+    expect(screen.getByTestId("link-mapa-uf")).toHaveAttribute("href", "/uf/mapa?uf=MT");
   });
 
   it("#790: a variação das matrículas na tabela e o bloco das matrículas das redes", async () => {

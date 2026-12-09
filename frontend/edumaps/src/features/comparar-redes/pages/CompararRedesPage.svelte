@@ -131,6 +131,7 @@
       Quanto cada rede municipal da UF gasta com a folha por aluno, quanto do Fundeb vai para a folha e qual o IDEB da rede,
       lado a lado. A folha é a declarada pelo município ao SIOPE; só entram as redes com folha carregada no ano. Mais abaixo, o repasse
       federal por aluno de todas as redes da UF, com a marca da Amazônia Legal.
+      <a href={uf ? `/uf/mapa?uf=${uf}` : "/uf/mapa"} class="text-blue-700 underline" data-testid="link-mapa-uf">Ver no mapa da UF →</a>
     </p>
   </header>
 

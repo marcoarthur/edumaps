@@ -1,0 +1,311 @@
+package EduMaps::Model::MapaUf;
+use Mojo::Base -strict, -signatures;
+use utf8;
+
+# #825 (GE-01, especialista em análise geoespacial): o mapa da UF. Os
+# municípios coloridos por um indicador de demanda, de desempenho ou de
+# dinheiro, para o núcleo de avaliação de uma Secretaria Estadual ver o padrão
+# regional que a tabela da comparação de redes não mostra.
+#
+# A classificação é declarada e devolvida com os cortes e o n de cada classe:
+#   * as VARIAÇÕES (a geração, a matrícula, o "além da geração") em escala
+#     divergente com quebras FIXAS em torno de zero, para que "perde" e
+#     "ganha" não dependam da UF;
+#   * os NÍVEIS (o IDEB da rede) em quintis da UF;
+#   * o PDDE retido pela parte do devido que ficou sem pagamento, e o
+#     município sem pendência da prefeitura numa classe própria (não é
+#     "sem dado").
+# A classe 1 é sempre a crítica: a maior queda, o quintil mais baixo, a maior
+# parte retida. A concentração regional conta, por região geográfica
+# intermediária do IBGE (2017), os municípios na classe crítica.
+
+use EduMaps::Model::Redes;
+use EduMaps::Model::MatriculasSerie;
+
+our $VERSAO = 'mapa-uf-v1';
+our @HISTORICO = (
+  { versao => 'mapa-uf-v1', data => '2026-12-10', mudou => 'O mapa da UF: as variações em escala divergente com quebras fixas (−15, −5, +5 e +15%; −5, −1, +1 e +5 pp no "além da geração"), o IDEB da rede em quintis da UF, o PDDE retido pela parte do devido sem pagamento (75, 50 e 25%) e o "sem pendência" numa classe própria. A concentração: a região intermediária do IBGE (2017) com a parte dos municípios na classe crítica 1,5 vez a da UF ou mais, com ao menos 3 municípios (#825).' },
+);
+our $MIN_CONCENTRACAO = 3;      # municípios da região na classe crítica para a frase
+our $RAZAO_CONCENTRACAO = 1.5;  # a parte da região contra a da UF
+our $MIN_QUINTIS      = 5;    # municípios com dado para haver quintis
+our @QUEBRAS_PCT  = (-15, -5, 5, 15);
+our @QUEBRAS_PP   = (-5, -1, 1, 5);
+our @QUEBRAS_PDDE = (75, 50, 25);   # % do devido sem pagamento, da classe 1 à 3
+
+our $FONTE_IDEB = 'IDEB (INEP): a média das escolas municipais da rede na edição mais recente da UF';
+our $FONTE_PDDE = 'PDDE Info (FNDE): o devido e o pago às escolas com pendência da prefeitura (pdde-retido-v2)';
+
+my @ETAPAS_MAT = qw(total creche pre_escola anos_iniciais anos_finais);
+our %ROTULO_ETAPA = (total => 'Todas as etapas', creche => 'Creche', pre_escola => 'Pré-escola',
+  anos_iniciais => 'Anos iniciais', anos_finais => 'Anos finais');
+
+# A ordem é a do seletor da tela.
+our @INDICADORES = (
+  { id => 'geracao_futura', rotulo => 'As crianças da pré-escola até o último ano nascido', escala => 'divergente', unidade => 'pct',
+    etapas => ['pre_escola'], fonte => $EduMaps::Model::MatriculasSerie::FONTE_NASCIDOS,
+    explica => 'A variação das crianças da idade da pré-escola (4 e 5 anos) da edição mais recente do Censo até o último ano em que elas já nasceram.' },
+  { id => 'geracao', rotulo => 'As crianças da idade (a geração)', escala => 'divergente', unidade => 'pct',
+    etapas => [qw(creche pre_escola)], fonte => $EduMaps::Model::MatriculasSerie::FONTE_NASCIDOS,
+    explica => 'A variação das crianças da idade da etapa entre a primeira e a última edição do Censo da série.' },
+  { id => 'matriculas', rotulo => 'A matrícula da rede municipal', escala => 'divergente', unidade => 'pct',
+    etapas => [@ETAPAS_MAT], fonte => $EduMaps::Model::MatriculasSerie::FONTE,
+    explica => 'A variação da matrícula da rede municipal entre a primeira e a última edição do Censo da série.' },
+  { id => 'alem_geracao', rotulo => 'A matrícula além da geração', escala => 'divergente', unidade => 'pp',
+    etapas => [qw(creche pre_escola)], fonte => $EduMaps::Model::MatriculasSerie::FONTE,
+    explica => 'A variação da matrícula menos a das crianças da idade, em pontos percentuais: abaixo de zero, a rede perdeu mais alunos do que a geração encolheu.' },
+  { id => 'ideb', rotulo => 'O IDEB da rede municipal', escala => 'quintis', unidade => 'ideb',
+    etapas => [qw(anos_iniciais anos_finais)], fonte => $FONTE_IDEB,
+    explica => 'A média do IDEB das escolas municipais, em quintis das redes da UF. É o resultado, sem o ajuste pelo nível socioeconômico dos alunos.' },
+  { id => 'pdde_retido', rotulo => 'O PDDE retido sem pagamento', escala => 'pdde', unidade => 'pct',
+    etapas => [], fonte => $FONTE_PDDE,
+    explica => 'A parte do PDDE devido às escolas com pendência da prefeitura que ficou sem pagamento no exercício. A tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.' },
+);
+our %INDICADOR = map { ($_->{id} => $_) } @INDICADORES;
+
+sub indicador ($class, $id) { $INDICADOR{ $id // '' } }
+
+# A etapa pedida, a padrão do indicador (a primeira) ou undef se inválida.
+sub etapa ($class, $ind, $etapa = undef) {
+  my @e = @{ $ind->{etapas} };
+  return undef unless @e || !defined $etapa;
+  return $e[0] unless defined $etapa && length $etapa;
+  return (grep { $_ eq $etapa } @e) ? $etapa : undef;
+}
+
+# Os municípios da UF com a região (sem a geometria).
+sub municipios ($class, $dbh, $uf) {
+  $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $uf);
+    SELECT codigo_ibge, municipio, cd_rgint, nm_rgint
+      FROM analytics.mv_malha_uf WHERE sigla_uf = ? ORDER BY municipio
+    SQL
+}
+
+# O GeoJSON dos municípios da UF, em texto (a malha é estática: cache do
+# processo). undef se a UF não tem malha.
+my %MALHA;
+sub malha ($class, $dbh, $uf) {
+  return $MALHA{$uf} if exists $MALHA{$uf};
+  my ($n, $txt) = $dbh->selectrow_array(<<~'SQL', undef, $uf);
+    SELECT count(*),
+           '{"type":"FeatureCollection","features":['
+           || coalesce(string_agg(json_build_object(
+                'type', 'Feature', 'id', codigo_ibge,
+                'properties', json_build_object('codigo_ibge', codigo_ibge, 'municipio', municipio, 'regiao', nm_rgint),
+                'geometry', geojson::json)::text, ',' ORDER BY codigo_ibge), '')
+           || ']}'
+      FROM analytics.mv_malha_uf WHERE sigla_uf = ?
+    SQL
+  return $MALHA{$uf} = $n ? $txt : undef;
+}
+
+# ---------------------------------------------------------------- classes
+
+# Escala divergente: as quebras (q1 < q2 < q3 < q4) dão 5 classes; a 1 é a
+# queda mais forte. As quebras pertencem à classe de fora (−5 é "queda", +5 é
+# "alta").
+sub classe_divergente ($class, $v, $q) {
+  return undef unless defined $v;
+  return 1 if $v <= $q->[0];
+  return 2 if $v <= $q->[1];
+  return 3 if $v <  $q->[2];
+  return 4 if $v <  $q->[3];
+  return 5;
+}
+
+# Quintis: os cortes dos valores; classe 1 até o 1º corte.
+sub cortes_quintis ($class, @v) {
+  return undef if @v < $MIN_QUINTIS;
+  [ map { 0 + sprintf('%.2f', EduMaps::Model::Redes::_quantil($_, @v)) } (0.2, 0.4, 0.6, 0.8) ];
+}
+
+sub classe_quintil ($class, $v, $c) {
+  return undef unless defined $v && $c;
+  my $k = 1;
+  $k++ for grep { $v > $_ } @$c;
+  return $k;
+}
+
+# PDDE: a parte sem pagamento (%); 5 = sem pendência da prefeitura.
+sub classe_pdde ($class, $pct, $tem_pendencia = 1) {
+  return 5 unless $tem_pendencia;
+  return undef unless defined $pct;
+  return 1 if $pct >= $QUEBRAS_PDDE[0];
+  return 2 if $pct >= $QUEBRAS_PDDE[1];
+  return 3 if $pct >= $QUEBRAS_PDDE[2];
+  return 4;
+}
+
+sub _br ($v, $casas = 0) {
+  my $s = sprintf("%.${casas}f", abs $v);
+  $s =~ s/\./,/;
+  return ($v < 0 ? '−' : '') . $s;
+}
+
+# Os textos da legenda, da classe 1 à 5.
+sub textos ($class, $escala, $unidade, $cortes = undef) {
+  if ($escala eq 'divergente') {
+    my ($a, $b) = $unidade eq 'pp' ? (5, 1) : (15, 5);
+    my $u = $unidade eq 'pp' ? ' pp' : '%';
+    return $unidade eq 'pp'
+      ? [ "$a$u ou mais abaixo", "de $b$u a $a$u abaixo", "entre −$b$u e +$b$u", "de $b$u a $a$u acima", "$a$u ou mais acima" ]
+      : [ "queda de $a$u ou mais", "queda de $b$u a $a$u", "entre −$b$u e +$b$u", "alta de $b$u a $a$u", "alta de $a$u ou mais" ];
+  }
+  if ($escala eq 'quintis') {
+    return [ map { "${_}º quintil" } 1 .. 5 ] unless $cortes;
+    my @c = map { _br($_, 1) } @$cortes;
+    return [ "1º quintil (até $c[0])", "2º quintil ($c[0] a $c[1])", "3º quintil ($c[1] a $c[2])",
+             "4º quintil ($c[2] a $c[3])", "5º quintil (acima de $c[3])" ];
+  }
+  return [ "$QUEBRAS_PDDE[0]% ou mais sem pagamento", "de $QUEBRAS_PDDE[1]% a $QUEBRAS_PDDE[0]% sem pagamento",
+           "de $QUEBRAS_PDDE[2]% a $QUEBRAS_PDDE[1]% sem pagamento", "menos de $QUEBRAS_PDDE[2]% sem pagamento",
+           'sem pendência da prefeitura' ];
+}
+
+# A concentração regional, por região geográfica intermediária do IBGE: a
+# parte dos municípios de cada região (com dado) na classe crítica (1),
+# contra a parte da UF. A região de maior parte (com ao menos
+# $MIN_CONCENTRACAO municípios na classe) é a "concentração" se a parte dela
+# chega a $RAZAO_CONCENTRACAO vezes a da UF; abaixo disso, a classe crítica
+# está espalhada. Contar só os municípios favoreceria as regiões grandes: em
+# SP, São José do Rio Preto (100 municípios) tinha o maior número na queda da
+# geração e a mesma parte da UF.
+sub concentracao ($class, $municipios) {
+  my (%crit, %total, %nome);
+  my ($n, $n_crit) = (0, 0);
+  for my $m (@$municipios) {
+    next unless defined $m->{cd_rgint} && defined $m->{classe};
+    $n++;
+    $total{ $m->{cd_rgint} }++;
+    $nome{ $m->{cd_rgint} } = $m->{nm_rgint};
+    next unless $m->{classe} == 1;
+    $crit{ $m->{cd_rgint} }++;
+    $n_crit++;
+  }
+  return undef unless $n;
+  my $pct = sub ($a, $b) { $b ? 0 + sprintf('%.1f', 100 * $a / $b) : undef };
+  my @regioes = sort { $b->{pct} <=> $a->{pct} || $b->{n_critica} <=> $a->{n_critica} || $a->{regiao} cmp $b->{regiao} }
+    map { +{ cd_rgint => $_, regiao => $nome{$_}, n => $total{$_}, n_critica => $crit{$_} // 0,
+             pct => $pct->($crit{$_} // 0, $total{$_}) } } keys %total;
+  my $pct_uf = $pct->($n_crit, $n);
+  my ($top) = grep { $_->{n_critica} >= $MIN_CONCENTRACAO } @regioes;
+  my $razao = $top && $pct_uf ? 0 + sprintf('%.1f', $top->{pct} / $pct_uf) : undef;
+  return {
+    n => $n, n_critica => $n_crit, pct_uf => $pct_uf,
+    regioes => \@regioes,
+    destaque => ($top && $razao >= $RAZAO_CONCENTRACAO ? { %$top, razao => $razao } : undef),
+    espalhada => ($n_crit && !($top && $razao >= $RAZAO_CONCENTRACAO) ? \1 : \0),
+    razao_minima => $RAZAO_CONCENTRACAO, min_municipios => $MIN_CONCENTRACAO,
+  };
+}
+
+# ---------------------------------------------------------------- valores
+
+# { cod => valor } e o período, do indicador na etapa.
+sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods) {
+  my $id = $ind->{id};
+  if ($id eq 'ideb') {
+    my ($ideb, $edicao) = EduMaps::Model::Redes->ideb_redes($dbh, $uf);
+    my %v; my %extra;
+    for my $c (@$cods) {
+      my $x = $ideb->{$c} && $ideb->{$c}{$etapa} or next;
+      $v{$c} = $x->{ideb};
+      $extra{$c} = { escolas => $x->{escolas} };
+    }
+    return (\%v, { edicao => $edicao->{$etapa} }, \%extra);
+  }
+  if ($id eq 'pdde_retido') {
+    require EduMaps::Model::PddePrestacao;
+    my $r = EduMaps::Model::PddePrestacao->retido_uf($dbh, $uf);
+    my (%v, %extra, %pend);
+    for my $l (@{ $r->{redes} // [] }) {
+      $pend{ $l->{codigo_ibge} } = 1;
+      $v{ $l->{codigo_ibge} } = $l->{devido} ? 0 + sprintf('%.1f', 100 * $l->{sem_pagar} / $l->{devido}) : undef;
+      $extra{ $l->{codigo_ibge} } = { sem_pagar => $l->{sem_pagar}, devido => $l->{devido}, escolas => $l->{escolas} };
+    }
+    return (\%v, { exercicio => $r->{exercicio} }, \%extra, \%pend);
+  }
+  my $ms = EduMaps::Model::MatriculasSerie->por_municipio($dbh, $cods);
+  my (%v, %extra, %periodo);
+  for my $c (@$cods) {
+    my $r = $ms->{redes}{ 0 + $c } or next;
+    my $e = $etapa eq 'total' ? undef : ($r->{etapas} // {})->{$etapa};
+    my ($val, $var);
+    if ($id eq 'matriculas') {
+      $var = $etapa eq 'total' ? $r->{variacao} : ($e // {})->{variacao};
+      $val = $var ? $var->{pct} : undef;
+      $extra{$c} = { de => ($etapa eq 'total' ? $r->{de_total} : ($e // {})->{de}),
+                     ate => ($etapa eq 'total' ? $r->{ate_total} : ($e // {})->{ate}) };
+    }
+    elsif ($id eq 'geracao') {
+      my $g = ($e // {})->{geracao} // {};
+      $var = $g->{variacao};
+      $val = $var ? $var->{pct} : undef;
+      $extra{$c} = { de => $g->{de}, ate => $g->{ate} };
+    }
+    elsif ($id eq 'geracao_futura') {
+      my $f = (($e // {})->{geracao} // {})->{futura};
+      $var = $f ? $f->{variacao} : undef;
+      $val = $var ? $var->{pct} : undef;
+      $extra{$c} = { de => $f->{de}, ate => $f->{ate}, preliminar => $f->{preliminar} } if $f;
+    }
+    elsif ($id eq 'alem_geracao') {
+      $val = ($e // {})->{alem_geracao_pp};
+      $var = ($e // {})->{variacao};
+    }
+    $v{$c} = $val;
+    @periodo{qw(de ate)} = @{$var}{qw(de ate)} if $var && defined $var->{de} && !defined $periodo{de};
+  }
+  return (\%v, \%periodo, \%extra);
+}
+
+# O mapa: os municípios da UF com o valor e a classe, a legenda e a
+# concentração. undef se a UF não tem malha.
+sub mapa ($class, $dbh, %o) {
+  my ($uf, $ind) = ($o{uf}, $o{indicador});
+  my $etapa = $o{etapa};
+  my $mun = $class->municipios($dbh, $uf);
+  return undef unless @$mun;
+  my @cods = map { $_->{codigo_ibge} } @$mun;
+  my ($v, $periodo, $extra, $pend) = $class->_valores($dbh, $uf, $ind, $etapa, \@cods);
+
+  my $cortes;
+  if ($ind->{escala} eq 'quintis') {
+    $cortes = $class->cortes_quintis(grep { defined } map { $v->{$_} } @cods);
+  }
+  my $quebras = $ind->{escala} eq 'divergente' ? ($ind->{unidade} eq 'pp' ? \@QUEBRAS_PP : \@QUEBRAS_PCT) : undef;
+
+  my @linhas = map {
+    my $c = $_->{codigo_ibge};
+    my $val = $v->{$c};
+    my $k = $ind->{escala} eq 'divergente' ? $class->classe_divergente($val, $quebras)
+          : $ind->{escala} eq 'quintis'    ? $class->classe_quintil($val, $cortes)
+          :                                  $class->classe_pdde($val, $pend->{$c});
+    +{ %$_, valor => $val, classe => $k, %{ $extra->{$c} // {} } }
+  } @$mun;
+
+  my %n; $n{ $_->{classe} // 'sem' }++ for @linhas;
+  my $txt = $class->textos($ind->{escala}, $ind->{unidade}, $cortes);
+  return {
+    uf => $uf, versao => $VERSAO,
+    indicador => $ind->{id}, rotulo => $ind->{rotulo}, explica => $ind->{explica},
+    escala => $ind->{escala}, unidade => $ind->{unidade}, fonte => $ind->{fonte},
+    etapa => $etapa, rotulo_etapa => (defined $etapa ? $ROTULO_ETAPA{$etapa} : undef),
+    periodo => $periodo,
+    quebras => $quebras, cortes => $cortes,
+    (($ind->{escala} eq 'quintis' && !$cortes) ? (aviso => "Menos de $MIN_QUINTIS municípios com dado: sem quintis.") : ()),
+    classes => [ map { +{ classe => $_, texto => $txt->[ $_ - 1 ], n => $n{$_} // 0 } } 1 .. 5 ],
+    sem_dado => $n{sem} // 0,
+    n_municipios => scalar @linhas,
+    concentracao => $class->concentracao(\@linhas),
+    municipios => \@linhas,
+  };
+}
+
+# O catálogo para o seletor da tela.
+sub catalogo ($class) {
+  [ map { +{ id => $_->{id}, rotulo => $_->{rotulo}, escala => $_->{escala},
+             etapas => [ map { +{ id => $_, rotulo => $ROTULO_ETAPA{$_} } } @{ $_->{etapas} } ] } } @INDICADORES ];
+}
+
+1;

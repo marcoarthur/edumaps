@@ -32,7 +32,7 @@ our @CATALOGO = (
     # #539: ranking_atendimento = o ranking de redes na taxa de atendimento
     # da educação infantil (matrículas do Censo sobre a população por idade).
     # #624 (QV-01 da P6): as matrículas da folha por aluno (#619, #622)
-    telas     => [qw(comparacao_redes perfil_escola ranking ranking_atendimento agrupamento busca base_analise financeiro mercado)],
+    telas     => [qw(comparacao_redes perfil_escola ranking ranking_atendimento agrupamento busca base_analise financeiro mercado mapa_uf)],
   },
   {
     id        => 'ideb',
@@ -43,7 +43,7 @@ our @CATALOGO = (
     metodologia => 'https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados',
     tabelas   => [qw(clean.ideb_notas_escolas)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.ideb_notas_escolas',
-    telas     => [qw(comparacao_redes perfil_escola ranking agrupamento base_analise)],
+    telas     => [qw(comparacao_redes perfil_escola ranking agrupamento base_analise mapa_uf)],
   },
   {
     id        => 'inse',
@@ -90,7 +90,7 @@ our @CATALOGO = (
     metodologia => 'https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais.html',
     tabelas   => [qw(clean.municipios_sp)],
     periodo   => ['2024', '2024'],
-    telas     => [qw(comparacao_redes agrupamento busca)],
+    telas     => [qw(comparacao_redes agrupamento busca mapa_uf)],
   },
   {
     id        => 'ibge_populacao',
@@ -133,7 +133,7 @@ our @CATALOGO = (
     metodologia => 'ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Doc/Estrutura_SINASC_para_CD.pdf',
     tabelas   => [qw(clean.sinasc_nascidos)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.sinasc_nascidos',
-    telas     => [qw(matriculas_rede mercado comparacao_redes painel_escola)],   # #807 mercado; #808 comparação; #809 escola
+    telas     => [qw(matriculas_rede mercado comparacao_redes painel_escola mapa_uf)],   # #807 mercado; #808 comparação; #809 escola
   },
   {
     # #429 (AN-10 da P3): a população por setor censitário, para o mercado
@@ -236,7 +236,7 @@ our @CATALOGO = (
     metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/pdde-info-conferencia.md',
     tabelas   => [qw(clean.pdde_fnde_repasse clean.pdde_fnde_prestacao)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.pdde_fnde_repasse',
-    telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio base_analise)],
+    telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio base_analise mapa_uf)],
   },
   {
     id        => 'siconfi_execucao',
@@ -342,12 +342,29 @@ our @CATALOGO = (
     telas     => [qw(dinheiro_municipio dinheiro_rede)],
     versao_de => 'retido',
   },
+  {
+    id        => 'metodo_mapa_uf',
+    nome      => 'O mapa da UF, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'Como os municípios da UF são classificados no mapa: as variações (as crianças da idade, a matrícula, o "além da geração") em escala divergente com quebras fixas em torno de zero, o IDEB da rede em quintis das redes da UF e o PDDE retido pela parte do devido sem pagamento. '
+      . 'A concentração compara a parte dos municípios de cada região geográfica intermediária do IBGE na classe crítica com a parte da UF. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/mapa-da-uf.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/mapa-uf.md',
+    rotulo_url => 'Como ler',
+    rotulo_metodologia => 'O método do mapa',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(nu_ano_censo)::text, max(nu_ano_censo)::text FROM clean.censo_matriculas_serie},
+    carga_sql => q{SELECT to_char(max(import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.censo_matriculas_serie'},
+    telas     => [qw(mapa_uf)],
+    versao_de => 'mapa_uf',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
-  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao');
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf');
   if (my $m = $modelo{ $de // '' }) {
     my $pkg = "EduMaps::Model::$m";
     eval "require $pkg; 1" or die $@;
