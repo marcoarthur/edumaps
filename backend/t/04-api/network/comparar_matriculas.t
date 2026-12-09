@@ -7,6 +7,7 @@
 use lib qw(t/lib lib);
 use Imports;
 use Test::Mojo;
+use SinascTeste;
 use utf8;
 use EduMaps::Model::Redes;
 use EduMaps::Model::MatriculasSerie;
@@ -14,6 +15,7 @@ use EduMaps::Model::MatriculasSerie;
 my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
 my $dbh = $t->app->schema->storage->dbh;
+SinascTeste::travar($dbh);   # o watchdog conta os nascidos: um de cada vez com o teste do stall
 plan skip_all => 'clean.censo_matriculas_serie ausente' unless $dbh->selectrow_array("SELECT to_regclass('clean.censo_matriculas_serie')");
 
 my %M = (A => 9979001, B => 9979002, C => 9979003, D => 9979004);

@@ -8,6 +8,7 @@ use Mojo::Log;
 use Mojo::File qw(path);
 use File::Temp qw(tempdir);
 use Cwd qw(getcwd);
+use SinascTeste;
 
 use_ok('EduMaps::Ingestion::Runner');
 use_ok('EduMaps::Ingestion::CLI');
@@ -128,6 +129,9 @@ PM
 
 
 subtest '7. Detecta stall (sem progresso) e aborta com exit != 0' => sub {
+  # o watchdog lê contagens do banco (os nascidos, #801): sem a trava, um teste
+  # paralelo gravando nascidos parecia progresso, e o stall não vinha
+  SinascTeste::travar();
   my $tmp = tempdir;
   my $mod = path($tmp, 'EduMaps', 'Ingestion', 'Job');
   $mod->make_path;
@@ -147,6 +151,7 @@ PM
   chdir $cwd if $chdir_ok;
   isnt $exit, 0, "exit != 0 (foi $exit)";
   like $saida, qr/\[STALL\]/, 'mensagem de stall emitida';
+  SinascTeste::soltar();
 };
 
 { package ZZJobOK;
