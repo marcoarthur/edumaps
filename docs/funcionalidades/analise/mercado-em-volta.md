@@ -24,6 +24,10 @@ distância e o mapa.
   Demográfico 2022, cada um pela parte da área dele dentro do raio, com as
   crianças por faixa de idade, a população e a renda do responsável; setores
   com o dado suprimido pelo IBGE são contados como ausentes, não como zero.
+- Sistema pode **mostrar a geração da pré-escola da cidade** (#807): as
+  crianças da idade nascidas no município (SINASC), nas edições do Censo e
+  nas seguintes que já nasceram, para dizer se a demanda da infantil vai
+  cair; no mercado da escola e no do ponto livre.
 - Sistema pode **mostrar a oferta no raio**: as escolas em funcionamento por
   rede (municipal, estadual, federal, privada e privada conveniada) e as
   matrículas por etapa, ao lado das crianças da faixa de idade mais próxima.

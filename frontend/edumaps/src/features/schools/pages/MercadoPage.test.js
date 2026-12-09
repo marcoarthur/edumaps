@@ -244,6 +244,27 @@ describe("MercadoPage (#429)", () => {
     render(MercadoPage);
     expect(await screen.findByTestId("link-explorar")).toHaveAttribute("href", "/mercado?lat=-22.90000&lon=-45.40000&raio=2000");
   });
+  it("#807: a geração da pré-escola da cidade, com as edições que já nasceram", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    mocks.getSchoolMercado.mockResolvedValue({ ...M(), geracao: {
+      municipio: { codigo_ibge: 3538006, nome: "Pindamonhangaba" }, etapa: "pre_escola", fonte: "SINASC (DATASUS)", aviso: "O nascido vivo não é o morador de hoje.",
+      anos: [{ ano: 2023, total: 3000 }, { ano: 2024, total: 2900 }, { ano: 2025, total: 2800 }], variacao: { de: 2023, ate: 2025, n: -200, pct: -6.7 },
+      proximas: [{ ano: 2026, total: 2700 }, { ano: 2027, total: 2600, preliminar: true }], variacao_proximas: { de: 2025, ate: 2027, n: -200, pct: -7.1 } } });
+    render(MercadoPage);
+    expect(await screen.findByTestId("texto-geracao")).toHaveTextContent("nascidas em Pindamonhangaba: 3.000 na edição de 2023 e 2.800 na de 2025 (-6,7%)");
+    expect(screen.getByTestId("texto-geracao-proximas")).toHaveTextContent("de 2027 já nasceram: 2.600 em Pindamonhangaba, -7,1% sobre as 2.800 da edição de 2025");
+    expect(screen.getByTestId("geracao-ano-2027")).toHaveTextContent("2.600");
+    expect(screen.getByTestId("nota-geracao")).toHaveTextContent("É o município inteiro, não o raio.");
+  });
+
+  it("#807: sem a geração, sem o bloco", async () => {
+    window.history.replaceState({}, "", "/escola/mercado?inep=35004681");
+    mocks.getSchoolMercado.mockResolvedValue(M());
+    render(MercadoPage);
+    await screen.findByTestId("texto-demanda");
+    expect(screen.queryByTestId("mercado-geracao")).toBeNull();
+  });
+
   it("#800: o quadro por etapa e o seletor que troca a tabela e as frases", async () => {
     window.history.replaceState({}, "", "/escola/mercado?inep=35005466");
     const base = M(2000);

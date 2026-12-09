@@ -44,6 +44,13 @@ Não precisa de login.
   etapa mais próxima no raio (de todas as redes e só das privadas). As faixas
   do Censo não batem com as idades das etapas, e os alunos atravessam o raio:
   não é uma taxa de atendimento.
+- **A geração da pré-escola na cidade:** as crianças da idade da pré-escola
+  (4 e 5 anos) nascidas no município da escola (ou do ponto), pelos nascidos
+  vivos do SINASC, em cada edição do Censo e nas seguintes que **já
+  nasceram** (marcadas com \*). Responde "a demanda da educação infantil vai
+  cair na cidade?": por exemplo, "As crianças da idade da pré-escola de 2029
+  já nasceram: … -13,3% sobre as da edição de 2025". É o município inteiro,
+  não o raio, e a geração, não a matrícula: as famílias mudam de cidade.
 - **Quem atende no raio:** as escolas em funcionamento, por rede, com as
   matrículas por etapa (Censo Escolar). A conveniada é a escola privada com
   parceria ou convênio com o poder público, como declarado ao Censo.

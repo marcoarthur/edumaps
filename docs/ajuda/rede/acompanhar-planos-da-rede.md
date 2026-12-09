@@ -210,6 +210,16 @@ redes do município ou deixaram a escola.
 - O ano mais recente pode vir de dado **preliminar** do Ministério da Saúde;
   a frase avisa quando entra.
 
+**As crianças dos próximos anos já nasceram.** Na pré-escola, a linha "Crianças
+da idade" continua depois da última edição do Censo, até a edição cuja
+geração já está toda nos nascidos (marcada com \*), e uma frase dá a conta:
+"As crianças da idade da pré-escola (4 e 5 anos) de 2029 já nasceram: 6.436
+em Taubaté, -11,8% sobre as 7.295 da edição de 2025". É o número para
+planejar as turmas: quantas crianças da idade a cidade terá, e não quantas se
+matricularão (as famílias mudam de cidade, e a rede divide as crianças com as
+outras). Na creche, a geração dos próximos anos ainda está nascendo (a
+creche vai até 3 anos), e a tela diz isso em vez de um número pela metade.
+
 ## Documento da rede para o conselho
 
 No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:

@@ -5,6 +5,8 @@
   import MercadoMap from "./MercadoMap.svelte";
   import { linhasDemandaOferta, textoDemanda, textoSetores, textoConcorrentes, textoTotaisSerie, textoPublicasSerie, ROTULO_REDE_PUBLICA, raioTxt, REDE_ROTULO,
     ETAPAS_SERIE, PREFIXO_ETAPA, vistaEtapa, quadroEtapas, textoEtapasSerie } from "../../utils/mercado.js";
+  import GeracaoSerie from "@/shared/components/GeracaoSerie.svelte";   // #807
+  import { textoGeracao, textoProximas } from "@/shared/utils/matriculasRedes.js";
 
   /** @type {{ m: object, comMapa?: boolean, ehPonto?: boolean }} */
   let { m, comMapa = true, ehPonto = false } = $props();
@@ -78,6 +80,21 @@
       de 4 a 5) e os alunos atravessam o raio: crianças e matrículas lado a lado não são uma taxa de atendimento. O raio ignora
       barreiras (rio, rodovia). Matrículas do Censo Escolar {m.ano_matriculas}.
     </p>
+    {#if m.geracao?.anos?.length}
+      <!-- #807 (DV-01 da P3): a geração da cidade, das edições do Censo às que já nasceram -->
+      <div class="mt-4 space-y-2 border-t border-gray-100 pt-3" data-testid="mercado-geracao">
+        <h3 class="text-sm font-semibold text-gray-900">A geração da pré-escola na cidade</h3>
+        <p class="text-sm text-gray-800" data-testid="texto-geracao">{textoGeracao(m.geracao)}</p>
+        {#if textoProximas(m.geracao, "pre_escola", m.geracao.municipio?.nome)}
+          <p class="text-sm text-gray-800" data-testid="texto-geracao-proximas">{textoProximas(m.geracao, "pre_escola", m.geracao.municipio?.nome)}</p>
+        {/if}
+        <GeracaoSerie dados={m.geracao} />
+        <p class="text-xs text-gray-600" role="note" data-testid="nota-geracao">
+          ⚠️ {m.geracao.aviso} É o município inteiro, não o raio. A coorte de cada edição é a idade em 31 de março: na pré-escola
+          de {m.geracao.anos[0].ano}, os nascidos de abril de {m.geracao.anos[0].ano - 6} a março de {m.geracao.anos[0].ano - 4}. Fonte: {m.geracao.fonte}.
+        </p>
+      </div>
+    {/if}
   </section>
 
   <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="mercado-oferta">

@@ -8,6 +8,7 @@ use Imports;
 use Test::Mojo;
 use utf8;
 use open ':std', ':encoding(UTF-8)';
+use EduMaps::Model::MatriculasSerie;
 
 my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
@@ -30,6 +31,8 @@ sub limpar {
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, [values %I]);
   $dbh->do('DELETE FROM clean.censo2022_setor WHERE codigo_setor LIKE ?', {}, "$SETOR%");
   $dbh->do('DELETE FROM clean.malha_setor_censitario WHERE codigo_setor LIKE ?', {}, "$SETOR%");
+  $dbh->do(q{DELETE FROM clean.sinasc_nascidos WHERE arquivo LIKE 'DNXM%'})   # #807
+    if $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $CO_MUN);
 }
 limpar();
@@ -235,6 +238,23 @@ subtest '#634: o mercado em volta de um ponto do mapa' => sub {
   $t->get_ok('/api/mercado?lat=abc&lon=-20')->status_is(400);
   $t->get_ok('/api/mercado?lat=-30&lon=-20&raio=300')->status_is(400);
   $t->get_ok('/api/mercado?lon=-20')->status_is(400);
+};
+
+subtest '#807: a geração da pré-escola da cidade (a escola e o ponto)' => sub {
+  plan skip_all => 'clean.sinasc_nascidos ausente' unless $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
+  local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 1;   # os arquivos DNXM* bastam como "todas as UFs"
+  my $ins = $dbh->prepare(q{INSERT INTO clean.sinasc_nascidos (arquivo, codigo_ibge, ano, mes, nascidos, preliminar) VALUES (?, ?, ?, ?, 10, ?)});
+  for my $ano (2017 .. 2025) { $ins->execute("DNXM$ano.dbc", $CO_MUN, $ano, $_, ($ano == 2025 ? 1 : 0)) for 1 .. 12 }
+  my $eds = EduMaps::Model::MatriculasSerie->edicoes($dbh);
+  for my $url ("/api/school/$I{centro}/mercado?raio=1000", '/api/mercado?lat=-30&lon=-20&raio=1000') {
+    my $g = $t->get_ok($url)->status_is(200)->tx->res->json->{geracao};
+    is $g->{municipio}, { codigo_ibge => 0 + $CO_MUN, nome => 'Teste Mercado' }, "o município da cidade ($url)";
+    is $g->{etapa}, 'pre_escola', 'a pré-escola';
+    ok @{ $g->{proximas} }, 'as edições seguintes já nascidas';
+    is $g->{proximas}[0]{total}, 240, 'a coorte de 24 meses';
+    is $g->{proximas}[0]{ano}, $eds->[-1] + 1, 'a primeira depois da última edição' if @$eds;
+    like $g->{aviso}, qr/não é o morador/, 'o aviso';
+  }
 };
 
 subtest '#634: a camada guia dos setores' => sub {

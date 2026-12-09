@@ -89,7 +89,9 @@ só lê: não altera nada do que a escola cadastra.
   ver para onde foram os alunos, com o aviso de que o Censo não segue o
   aluno (#789). Na creche e na pré-escola, as crianças da idade nascidas no
   município (nascidos vivos do SINASC, na coorte da idade da matrícula), para
-  separar "menos crianças" de "troca de escola" (#801).
+  separar "menos crianças" de "troca de escola" (#801). Na pré-escola, a
+  série continua nas edições seguintes cuja geração já nasceu (até 2029),
+  com a variação contra a última edição, para planejar as turmas (#807).
 - **Documento da rede:** uma folha para imprimir ou salvar em PDF, para o
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
   (por exercício, se escolhido), o dinheiro da educação (os repasses do último

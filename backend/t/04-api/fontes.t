@@ -36,7 +36,8 @@ subtest 'GET /api/fontes: catálogo público' => sub {
   is [ sort @fin ], [qw(censo inse siconfi_fundeb siope)], 'o painel financeiro cita a folha, a receita, o Censo e o INSE';
   # #429: o mercado em volta da escola cita o Censo Escolar e os setores do Censo 2022
   my @merc = map { $_->{id} } grep { grep { $_ eq 'mercado' } @{ $_->{telas} } } @$r;
-  is [ sort @merc ], [qw(censo ibge_setores)], 'o mercado cita o Censo Escolar e os setores';
+  # #807: e os nascidos vivos (a geração da cidade)
+  is [ sort @merc ], [qw(censo ibge_setores sinasc)], 'o mercado cita o Censo Escolar, os setores e o SINASC';
 
   my $corpo = $tx->res->body;
   unlike $corpo, qr{/srv/|/tmp/|/data/|"caminho"|"notes"|Loader}, 'nenhum caminho ou nota interna';

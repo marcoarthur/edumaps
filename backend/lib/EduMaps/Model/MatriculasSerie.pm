@@ -179,11 +179,17 @@ sub nascidos ($class, $dbh, $municipios, $eds) {
     q{SELECT substring(arquivo from 5 for 4)::int, count(DISTINCT arquivo)::int, bool_or(preliminar)
         FROM clean.sinasc_nascidos GROUP BY 1}) };
   return undef unless %anos;
+  my $completo = sub ($a0, $a1) { !grep { ($anos{$_}{arquivos} // 0) < $UFS_SINASC } $a0 .. $a1 };
   my (@cols, @chaves);
   for my $e (sort keys %COORTE) {
     my ($ini, $fim) = @{ $COORTE{$e} };
-    for my $y (@$eds) {
-      push @chaves, [ $e, $y, $y - $ini, $y - $fim ];
+    # #807 (DV-01): as edições seguintes cuja coorte já nasceu (todas as UFs
+    # em cada ano de nascimento). Na creche, a coorte inclui o ano corrente e
+    # quase nunca está completa: a lista sai vazia ("ainda nascendo").
+    my @fut;
+    for (my $y = $eds->[-1] + 1; @fut < 10 && $completo->($y - $ini, $y - $fim); $y++) { push @fut, $y }
+    for my $y (@$eds, @fut) {
+      push @chaves, [ $e, $y, $y - $ini, $y - $fim, $y > $eds->[-1] ];
       push @cols, sprintf('sum(nascidos) FILTER (WHERE make_date(ano, mes, 1) BETWEEN make_date(%d, 4, 1) AND make_date(%d, 3, 1))::int',
                           $y - $ini, $y - $fim);
     }
@@ -192,19 +198,39 @@ sub nascidos ($class, $dbh, $municipios, $eds) {
     'SELECT ' . join(', ', @cols) . ' FROM clean.sinasc_nascidos WHERE codigo_ibge = ANY(?::int[])', undef, [ map { 0 + $_ } @$municipios ]);
   my %et;
   for my $i (0 .. $#chaves) {
-    my ($e, $y, $a0, $a1) = @{ $chaves[$i] };
-    my @faltam = grep { ($anos{$_}{arquivos} // 0) < $UFS_SINASC } $a0 .. $a1;
+    my ($e, $y, $a0, $a1, $fut) = @{ $chaves[$i] };
     my $pre = grep { $anos{$_} && $anos{$_}{preliminar} } $a0 .. $a1;
-    push @{ $et{$e}{anos} }, { ano => 0 + $y, total => (@faltam ? undef : ($v[$i] // 0)), nascidos_de => "$a0-04", nascidos_ate => "$a1-03",
-                               ($pre ? (preliminar => \1) : ()) };
+    push @{ $et{$e}{ $fut ? 'proximas' : 'anos' } }, { ano => 0 + $y, total => ($completo->($a0, $a1) ? ($v[$i] // 0) : undef),
+      nascidos_de => "$a0-04", nascidos_ate => "$a1-03", ($pre ? (preliminar => \1) : ()) };
   }
   for my $e (keys %et) {
     my $a = $et{$e}{anos};
     my ($v, $m) = $class->variacao($a->[0]{total}, $a->[-1]{total}, $eds->[0], $eds->[-1]);
     $v ? ($et{$e}{variacao} = $v) : ($et{$e}{variacao_motivo} = $m);
     $et{$e}{preliminar} = (grep { $_->{preliminar} } @$a) ? \1 : \0;
+    my $p = $et{$e}{proximas} //= [];
+    if (@$p) {
+      my ($vp, $mp) = $class->variacao($a->[-1]{total}, $p->[-1]{total}, $eds->[-1], $p->[-1]{ano});
+      $vp ? ($et{$e}{variacao_proximas} = $vp) : ($et{$e}{variacao_proximas_motivo} = $mp);
+    } else {
+      $et{$e}{proximas_motivo} = 'nascendo';
+    }
   }
   return { fonte => $FONTE_NASCIDOS, aviso => $AVISO_NASCIDOS, etapas => \%et };
+}
+
+# #807 (DV-01): a geração da pré-escola da cidade (o município da escola ou
+# do ponto), para o mercado: as edições do Censo e as seguintes já nascidas.
+# undef sem o SINASC carregado. { municipio, fonte, aviso, etapa, anos,
+# proximas, variacao, variacao_proximas, preliminar }
+sub geracao ($class, $dbh, $municipio) {
+  return undef unless $municipio;
+  my $eds = $class->edicoes($dbh);
+  my $n = $class->nascidos($dbh, [ 0 + $municipio ], $eds) or return undef;
+  my $e = $n->{etapas}{pre_escola} or return undef;
+  my ($nome) = $dbh->selectrow_array('SELECT nome_municipio FROM clean.malha_municipio WHERE codigo_ibge::int = ?', undef, 0 + $municipio);
+  return { municipio => { codigo_ibge => 0 + $municipio, nome => $nome }, fonte => $n->{fonte}, aviso => $n->{aviso},
+           etapa => 'pre_escola', %$e };
 }
 
 sub escola ($class, $dbh, $inep) {
