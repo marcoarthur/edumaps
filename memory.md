@@ -4,6 +4,42 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-09 (hy) — GPU para o Ollama; #815 (PR #816), o Ollama local no modo auto
+
+- **GPU (pedido do developer):** o Xorg ficou só na Intel (`AutoAddGPU off`
+  em `/etc/X11/xorg.conf.d/20-intel-somente.conf`). O drop-in do Ollama tem
+  o UUID da NVIDIA, flash attention e o KV cache q8_0. Os quatro critérios
+  passaram depois do reboot, e o `granite4.1:8b` foi de 10/34 a 41/41
+  camadas na GPU. O script está em `~/bin/claude/gpu-ollama.sh`
+  (`--reverter`); as notas, em `docs/admin/ollama-gpu-nvidia.md`. HDMI e
+  mini-DP (da NVIDIA) deixam de funcionar no X11: aceito pelo developer.
+- **Depois de um reboot, a stack local não volta sozinha:** `docker start`
+  nos contêineres e `EDUMAPS_CI_PORT=55432 db/fixtures/ci_db.sh up` (o
+  certificado do CI vive em `/tmp`).
+- **#815 (PR #816, mergeado 88ce18c2), com o OK do developer.** Plano na
+  issue, com as decisões:
+  - o `auto` como padrão;
+  - a ordem Painel > ambiente > detecção > remoto;
+  - o fallback uma vez na chamada;
+  - o modelo, depois da validação: `qwen3.5:9b` (acertou as 127 escolas
+    de Taubaté; o `granite4.1:8b` não gerou SQL aceito).
+  - A camada de provedores já existia no R (`chat_config` + `chat_llm`,
+    com o `ellmer`). Novo: `R/llm-provider.R`, com `llm_sonda_ollama` (`GET
+    /api/tags`, 500 ms), `llm_ollama_disponivel` (cache de 60 s),
+    `llm_resolver` (o motivo), `llm_chamar` (o fallback) e o log
+    `[edumapsAnalytics] LLM: …`. `/ask` devolve `llm`; o relatório, `provedor`.
+  - **Bug antigo corrigido:** o Ollama sem chave fazia o `ellmer` exigir
+    `OPENAI_API_KEY`, e o Assistente local nunca funcionou.
+  - **Armadilha de R:** num `tryCatch` com dois handlers, o `stop(e)` do
+    primeiro é pego pelo segundo. Usar um handler só, com `inherits()`.
+  - Docker local: `analytic` com `extra_hosts host.docker.internal`,
+    `EDUMAPS_LLM_PROVIDER=auto`, `OLLAMA_MODEL=qwen3.5:9b`. O LXC segue em
+    `gemini`.
+- Main: backend com 253 arquivos e 2.378 testes; R com 2.464; vitest com
+  202 arquivos e 1.782. Imagens conferidas.
+- Pendente: o fechamento do ciclo DV (a nota 330, o ciclo P1–P6 e o plano
+  de negócios).
+
 ## Sessão 2026-12-09 (hx) — #810 (PR #814), o PDDE retido por exercício
 
 - O plano foi postado na issue com as decisões do developer:
