@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.9 | 10/12/2026 | ciclo das normas do PDDE (#843 a #847): o método `diretrizes-v2` no "o que falta" de P1, P2 e P5; estado atual em dia; risco da resposta normativa errada |
 
 ## Pendências
 
@@ -47,6 +48,23 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-10 — Fim do ciclo das normas do PDDE: a v2.9
+
+- **Gatilho:** fim do ciclo de #838 e #839 e do gate da #840 (PRs #843 a #847;
+  nota técnica 334; ciclo `docs/personas/publicos/ciclos/2026-12-10-normas-pdde.md`).
+  O épico #837 veio de um caso de uso do developer, revisto pelas personas.
+- **v2.9 (tag `v2.9`):** o método `diretrizes-v2` e o gate cumprido (zero
+  "há base" quando a norma veda, em 30 vedações) no "o que falta" de P1
+  (#840), P2 (#842) e P5 (#841): ainda sem tela, então nada muda no "o que a
+  tela responde". O estado atual foi posto em dia: 49 capacidades (3 ⚪),
+  26 cartões em `/fontes`, testes 2.432/1.835/2.597, 168 itens no roteiro e
+  138 ciclos. A tabela "Estado atual" do sumário estava em 09/12. Vereditos
+  mantidos.
+- **Risco novo (§9):** a resposta normativa errada, com a mitigação do gate. O
+  conjunto de teste é escrito à mão: medir de novo com ações reais do piloto.
+- **Pendências:** o "congelar features novas" (§11) segue sem cumprir; a
+  Secretaria Estadual como público segue proposta.
 
 ### 2026-12-10 — Fim do ciclo das divisões e do IDEB contra o INSE: a v2.8
 
