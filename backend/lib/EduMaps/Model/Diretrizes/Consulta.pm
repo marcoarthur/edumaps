@@ -2,6 +2,8 @@ package EduMaps::Model::Diretrizes::Consulta;
 use Mojo::Base -strict, -signatures;
 use utf8;
 use Mojo::JSON qw(to_json from_json);
+use Mojo::Util ();
+use Digest::SHA qw(sha256_hex);
 use EduMaps::Model::Normas;
 use EduMaps::Model::Diretrizes;
 
@@ -20,6 +22,7 @@ use EduMaps::Model::Diretrizes;
 #   por_acao     a última consulta de cada ação (a linha da ação no plano)
 #   por_necessidade  idem, da necessidade do plano de manutenção
 #   ligar_acao   a necessidade virou ação: a consulta vai junto
+#   relatorio    #841: as normas indicadas por ação, para a prestação de contas
 
 package EduMaps::Model::Diretrizes::Consulta::Erro {
   sub new ($class, $status, $msg) { bless { status => $status, mensagem => $msg }, $class }
@@ -93,6 +96,8 @@ sub processar ($class, $deps, $id) {
       undef, substr($msg, 0, 500), $id + 0);
     return 'erro';
   }
+  # #841 (DN-10): a procedência de cada trecho, como estava na hora da leitura
+  _procedencia($dbh, $r->{citados} // [], 'consulta');
   my %res = map { exists $r->{$_} ? ($_ => $r->{$_}) : () }
     qw(citados justificativa regra estado_modelo modo_busca propria normas motivo aviso n_candidatos);
   $res{llm} = { map { ($_ => $r->{llm}{$_}) } grep { defined $r->{llm}{$_} } qw(provider model origem) } if ref $r->{llm} eq 'HASH';
@@ -195,6 +200,74 @@ sub por_necessidade ($class, $dbh, $ids) { $class->_ultima($dbh, necessidade => 
 sub ligar_acao ($class, $dbh, $necessidade_id, $acao_id) {
   $dbh->do('UPDATE clean.diretrizes_consultas SET acao_id = ? WHERE necessidade_id = ? AND acao_id IS NULL',
     undef, 0 + $acao_id, 0 + $necessidade_id);
+}
+
+
+# #841 (DN-10): completa cada trecho citado com a procedência da norma (o
+# número e a data do ato, a situação, quando foi lida, o sha256 do PDF) e o
+# sha256 do texto do trecho. $origem: 'consulta' (gravada com a consulta) ou
+# 'acervo_atual' (consulta antiga, completada na hora do relatório).
+sub _procedencia ($dbh, $citados, $origem) {
+  my %ids = map { ($_->{norma_id} => 1) } grep { defined $_->{norma_id} } @$citados;
+  return $citados unless %ids;
+  my $n = $dbh->selectall_hashref(<<~'SQL', 'id', undef, [ keys %ids ]);
+    SELECT id, tipo, numero, ano, to_char(data_ato, 'YYYY-MM-DD') AS data_ato, situacao, arquivo_sha256, url_oficial,
+           to_char(lida_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS lida_em
+      FROM clean.norma WHERE id = ANY(?)
+    SQL
+  for my $c (@$citados) {
+    my $x = $n->{ $c->{norma_id} // '' };
+    if ($x) {
+      $c->{norma_nome}      = "$x->{tipo} nº $x->{numero}/$x->{ano}";
+      $c->{data_ato}        = $x->{data_ato};
+      $c->{norma_situacao}  = $x->{situacao};
+      $c->{lida_em}         = $x->{lida_em};
+      $c->{arquivo_sha256}  = $x->{arquivo_sha256};
+      $c->{url_oficial}   //= $x->{url_oficial};
+    }
+    $c->{texto_sha256} = sha256_hex(Mojo::Util::encode('UTF-8', $c->{texto} // ''));
+    $c->{procedencia}  = $origem;
+  }
+  return $citados;
+}
+
+# #841: as normas indicadas de cada ação do relatório, na ordem das ações.
+# A última consulta respondida da ação; sem ela, "não consultada". A
+# consulta antiga, sem a procedência gravada, é completada com o acervo
+# atual e marcada (procedencia = 'acervo_atual').
+sub relatorio ($class, $dbh, $acoes) {
+  return [] unless $acoes && @$acoes;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, [ map { 0 + $_->{id} } @$acoes ]);
+    SELECT DISTINCT ON (c.acao_id) c.*, r.titulo AS reuniao_titulo,
+           to_char(r.quando AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS reuniao_em,
+           to_char(c.criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS consultada_em
+      FROM clean.diretrizes_consultas c LEFT JOIN clean.reunioes r ON r.id = c.reuniao_id
+     WHERE c.acao_id = ANY(?) AND c.situacao = 'pronta'
+     ORDER BY c.acao_id, c.criado_em DESC, c.id DESC
+    SQL
+  my %por = map { ($_->{acao_id} => $_) } @$rows;
+  return [ map {
+    my $a = $_;
+    my $row = $por{ $a->{id} };
+    if (!$row) {
+      +{ acao_id => 0 + $a->{id}, acao => $a->{descricao}, situacao => 'nao_consultada', citados => [] };
+    }
+    else {
+      my $o = _out($row);
+      my $cit = $o->{citados};
+      my @antigos = grep { !defined $_->{texto_sha256} } @$cit;
+      _procedencia($dbh, \@antigos, 'acervo_atual') if @antigos;
+      +{
+        acao_id => 0 + $a->{id}, acao => $a->{descricao},
+        situacao => $o->{motivo_sem_norma} ? 'sem_norma' : 'consultada',
+        estado => $o->{estado}, citados => $cit, versao => $o->{versao},
+        destinacao => $o->{destinacao}, exercicio => $o->{exercicio}, consultada_em => $row->{consultada_em},
+        texto_mudou => ($o->{acao} ne $a->{descricao}) ? Mojo::JSON::true : Mojo::JSON::false,
+        decisao => $o->{decisao}, motivo => $o->{motivo},
+        ($row->{reuniao_titulo} ? (reuniao => { titulo => $row->{reuniao_titulo}, em => $row->{reuniao_em} }) : ()),
+      }
+    }
+  } @$acoes ];
 }
 
 1;

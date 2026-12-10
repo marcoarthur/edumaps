@@ -30,6 +30,8 @@ Na ação do plano com a fonte **PDDE**, o painel "O que as normas do PDDE dizem
    - Se a decisão saiu de uma reunião, escolha a reunião: a ata fica ligada.
 6. **Como saber que deu certo:** depois de salvar, a linha da ação mostra "Normas: …" com a decisão.
 
+Na **prestação de contas**, o relatório traz, por ação, o trecho indicado, o que o sistema apontou e a sua decisão, com a norma, a data do ato, o link e quando a norma foi lida (ver [Prestar contas do PDDE](prestar-contas-pdde.md)).
+
 No **plano de manutenção**, o painel aparece em **Custo e fonte** quando a fonte é o PDDE, com o ano corrente. A decisão fica na necessidade e vai junto quando ela vira ação do plano.
 
 ## Entendendo a resposta

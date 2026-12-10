@@ -59,6 +59,13 @@ a prestação de contas no sistema oficial.
 - **"A preencher"** no relatório é o que o EduMaps não tem: o saldo do ano
   anterior, os rendimentos da aplicação financeira e os dados do pagamento que
   não foram informados na ação.
+- **Normas indicadas:** para cada ação PDDE do ano, o relatório traz a última
+  consulta às normas feita na ação (ver
+  [O que as normas do PDDE dizem](normas-do-pdde.md)): o que o sistema apontou
+  (trecho de base, vedação ou nada claro), o trecho com a norma, a data do ato,
+  o link oficial, quando a norma foi lida e uma impressão digital (sha256) do
+  texto, e a sua decisão, com o motivo e a reunião. A ação sem consulta aparece
+  como "não consultada". O CSV traz uma linha por ação e trecho.
 - **A situação do exercício e a pendência de hoje** podem não bater. O FNDE mostra
   as duas, em consultas diferentes, e cada uma aparece com o seu rótulo.
 
@@ -68,6 +75,11 @@ a prestação de contas no sistema oficial.
   é o documento oficial**.
 - A situação no FNDE vem da última carga do PDDE Info, não é consultada em tempo
   real.
+- As normas indicadas são **trechos apontados por um método automático** e
+  confirmados ou não por você. Não são parecer: não substituem o da prefeitura
+  ou secretaria (EEx) nem a análise do FNDE. A norma revogada depois aparece
+  marcada. A consulta feita antes de 10/12/2026 mostra a procedência do acervo
+  atual, e o relatório diz isso.
 
 ## Privacidade
 
@@ -78,5 +90,6 @@ abre para o gestor da própria escola.
 
 - [O dinheiro da escola](dinheiro-da-escola.md)
 - [Planos de gestão](planos-de-gestao.md)
+- [O que as normas do PDDE dizem](normas-do-pdde.md)
 - [Reuniões e atas](reunioes-e-atas.md)
 - Ficha da funcionalidade: [O dinheiro da escola](../../funcionalidades/gestor/dinheiro-da-escola.md)
