@@ -1,0 +1,50 @@
+---
+titulo: Assessor do gestor
+modulo: gestor
+status: planejado
+audiencia: [gestor, secretaria]
+relacionadas: [dinheiro-da-escola, normas-do-pdde, plano-de-manutencao, painel]
+---
+
+# Assessor do gestor
+
+> Módulo: `gestor` · Status: ⚪ planejado (a base está pronta; a tela vem na #856) · Público: `gestor`, `secretaria`
+
+## Resumo
+
+O sistema lê o perfil da escola (o dinheiro do PDDE, o plano, a manutenção, a
+prestação de contas e a pendência no FNDE) e aponta o que merece atenção, com o
+dado e o ano que dispararam cada apontamento. Aponta, não prescreve.
+
+## Para quem
+
+O gestor da escola (P1), que hoje precisa juntar o que está espalhado em várias
+telas; e, no agregado, a secretaria (P2).
+
+## O que o sistema permite
+
+- Ler o perfil da escola numa visão só, com a fonte e o ano de cada dado (Censo,
+  IVET, INSE, IDEB, matrículas, PDDE, manutenção e prestação de contas).
+- Apontar o dinheiro do PDDE sem gasto registrado: "parado" só para a escola
+  que registra o PDDE no plano; para a que não registra, o convite a registrar.
+- Apontar as necessidades essenciais de manutenção sem fonte de recurso quando
+  a escola recebeu PDDE de custeio ou de capital.
+- Avisar, a até 60 dias do prazo da prestação de contas (o da rede ou, sem ele,
+  o fim do exercício), das ações do PDDE sem consulta às normas ou com a vedação
+  ainda sem a escolha do gestor.
+- Avisar da pendência no FNDE, dizendo se é da escola ou da rede.
+- Guardar o rastro de cada apontamento: a versão das regras, os dados que o
+  dispararam e a data; o que deixa de valer é encerrado, não apagado.
+- Publicar as regras e a versão citável no catálogo de fontes.
+
+## Valor
+
+As dificuldades do PDDE nas escolas (Evangelista, 2018) são o saldo sem uso, a
+falta de planejamento e a prestação de contas fora do prazo. O assessor leva
+esses sinais ao gestor antes do prazo, com o dado para conferir, sem nota
+composta e sem decidir no lugar dele.
+
+## Relacionadas
+
+- [O dinheiro da escola](dinheiro-da-escola.md)
+- [O que as normas do PDDE dizem sobre a ação](normas-do-pdde.md)

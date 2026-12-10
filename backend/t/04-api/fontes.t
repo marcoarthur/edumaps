@@ -25,7 +25,7 @@ subtest 'GET /api/fontes: catálogo público' => sub {
     ->header_like('Cache-Control' => qr/max-age=600/)->tx;
   my $r = $tx->res->json;
   is [map { $_->{id} } @$r], [qw(censo ideb inse siope siconfi_fundeb ibge_malha ibge_populacao ibge_populacao_idade sinasc ibge_setores indices_edumaps ivet_edumaps contexto_ideb_edumaps
-            cgu_transferencias pdde_info normas_pdde siconfi_execucao siconfi_minimos ibge_amazonia_legal metodo_uex_escola metodo_execucao metodo_minimos metodo_pdde_retido metodo_mapa_uf metodo_ideb_inse metodo_diretrizes)], 'bases e ordem';
+            cgu_transferencias pdde_info normas_pdde siconfi_execucao siconfi_minimos ibge_amazonia_legal metodo_uex_escola metodo_execucao metodo_minimos metodo_pdde_retido metodo_mapa_uf metodo_ideb_inse metodo_diretrizes metodo_assessor)], 'bases e ordem';
 
   my ($censo) = grep { $_->{id} eq 'censo' } @$r;
   my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo)::text FROM clean.censo_escolas');

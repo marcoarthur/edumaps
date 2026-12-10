@@ -1,0 +1,149 @@
+package EduMaps::Model::Assessor::Perfil;
+use Mojo::Base -strict, -signatures;
+use utf8;
+use EduMaps::Model::PddeEscola;
+use EduMaps::Model::PddePrestacao;
+use EduMaps::Model::Diretrizes::Consulta;
+
+# #855 (épico #854): o perfil da escola numa leitura só, para o assessor do
+# gestor. Junta o que já existe (AS-12: reaproveita, não recalcula) e diz,
+# em cada bloco, de onde veio o dado (a fonte, o ano e a data da carga).
+# Não tem tela própria: é a base dos apontes e, depois, do Assistente.
+# Só dado da escola e público; nada pessoal.
+
+sub _existe ($dbh, $tabela) { scalar $dbh->selectrow_array('SELECT to_regclass(?) IS NOT NULL', undef, $tabela) }
+
+sub _hoje ($o) {
+  return $o->{hoje} if $o->{hoje};
+  my @t = localtime;
+  return sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3];
+}
+
+# $o: hoje (AAAA-MM-DD, para os testes) e saldo_parado_dias (o do Painel).
+sub ler ($class, $dbh, $inep, %o) {
+  $inep = 0 + $inep;
+  my $hoje = _hoje(\%o);
+  my $dias = $o{saldo_parado_dias} // $EduMaps::Model::PddeEscola::SALDO_PARADO_DIAS;
+  my $esc = $dbh->selectrow_hashref(<<~'SQL', undef, $inep) or return undef;
+    SELECT co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, nu_ano_censo
+      FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1
+    SQL
+  return {
+    hoje       => $hoje,
+    escola     => {
+      cod_inep => $inep, nome => $esc->{no_entidade}, municipio => $esc->{no_municipio}, uf => $esc->{sg_uf},
+      tp_dependencia => 0 + $esc->{tp_dependencia}, co_municipio => 0 + $esc->{co_municipio},
+      procedencia => { fonte => 'Censo Escolar (INEP)', ano => 0 + $esc->{nu_ano_censo} },
+    },
+    ivet       => $class->_ivet($dbh, $inep),
+    inse       => $class->_inse($dbh, $inep),
+    ideb       => $class->_ideb($dbh, $inep),
+    matriculas => $class->_matriculas($dbh, $inep),
+    pdde       => $class->_pdde($dbh, $inep, $dias, $hoje),
+    manutencao => $class->_manutencao($dbh, $inep),
+    prestacao  => $class->_prestacao($dbh, $inep, $esc, $hoje),
+  };
+}
+
+sub _ivet ($class, $dbh, $inep) {
+  return undef unless _existe($dbh, 'analytics.ivet_escola');
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, $inep) or return undef;
+    SELECT ivet::float8 AS valor, nu_ano_censo, dt_snapshot::text AS dt_snapshot
+      FROM analytics.ivet_escola WHERE co_entidade = ? ORDER BY dt_snapshot DESC LIMIT 1
+    SQL
+  return { valor => $r->{valor}, procedencia => { fonte => 'IVET do EduMaps', ano => $r->{nu_ano_censo}, carga => $r->{dt_snapshot} } };
+}
+
+sub _inse ($class, $dbh, $inep) {
+  return undef unless _existe($dbh, 'clean.inse');
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, $inep) or return undef;
+    SELECT nu_ano_saeb, media_inse::float8 AS media, inse_classificacao FROM clean.inse
+     WHERE id_escola = ? ORDER BY nu_ano_saeb DESC LIMIT 1
+    SQL
+  return { media => $r->{media}, classificacao => $r->{inse_classificacao},
+           procedencia => { fonte => 'INSE (INEP)', ano => 0 + $r->{nu_ano_saeb} } };
+}
+
+sub _ideb ($class, $dbh, $inep) {
+  return [] unless _existe($dbh, 'clean.ideb_notas_escolas');
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep);
+    SELECT DISTINCT ON (etapa) etapa, ano, ideb_observado::float8 AS observado, ideb_projecao::float8 AS projecao
+      FROM clean.ideb_notas_escolas WHERE id_escola = ? AND ideb_observado IS NOT NULL
+     ORDER BY etapa, ano DESC
+    SQL
+  return [ map { { %$_, ano => 0 + $_->{ano}, procedencia => { fonte => 'IDEB (INEP)', ano => 0 + $_->{ano} } } } @$rows ];
+}
+
+sub _matriculas ($class, $dbh, $inep) {
+  my $m = EduMaps::Model::PddeEscola->_matriculas($dbh, [$inep])->{$inep} or return undef;
+  return { total => 0 + $m->{matriculas}, procedencia => { fonte => 'Censo Escolar (INEP)', ano => 0 + $m->{ano_censo} } };
+}
+
+# O PDDE: o último ano com repasse, as destinações com o custeio e o capital
+# pagos, se a escola acompanha o PDDE no plano, o saldo parado e a pendência.
+sub _pdde ($class, $dbh, $inep, $dias, $hoje) {
+  my $P = 'EduMaps::Model::PddeEscola';
+  my ($ano, $carga) = $dbh->selectrow_array(<<~'SQL', undef, $inep);
+    SELECT max(ano), to_char(max(carregado_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')
+      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?
+    SQL
+  my $dest = defined $ano ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, $ano) : [];
+    SELECT destinacao, coalesce(sum(pago_custeio), 0)::float8 AS custeio, coalesce(sum(pago_capital), 0)::float8 AS capital,
+           coalesce(sum(pago_total), 0)::float8 AS total, max(data_pagamento)::text AS ultimo_pagamento
+      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ? AND ano = ?
+     GROUP BY destinacao ORDER BY destinacao
+    SQL
+  my %s = (custeio => 0, capital => 0, total => 0);
+  for my $d (@$dest) { $s{$_} += $d->{$_} for keys %s }
+  my ($ult) = sort { $b cmp $a } grep { defined } map { $_->{ultimo_pagamento} } @$dest;
+  my $pend = EduMaps::Model::PddePrestacao->_pendencias($dbh, [$inep])->{$inep};
+  return {
+    ano              => defined $ano ? 0 + $ano : undef,
+    destinacoes      => $dest,
+    recebido         => { map { ($_ => 0 + sprintf('%.2f', $s{$_})) } keys %s },
+    ultimo_pagamento => $ult,
+    acompanha        => $P->acompanham_pdde($dbh, [$inep])->{$inep} ? 1 : 0,
+    saldo_parado     => $P->saldo_parado($dbh, [$inep], $dias, $hoje)->{$inep},
+    saldo_parado_dias => 0 + $dias,
+    pendencia        => $pend && $pend->{alguma} ? { uex => $pend->{uex} ? 1 : 0, eex => $pend->{eex} ? 1 : 0, exercicio => $pend->{exercicio} } : undef,
+    procedencia      => { fonte => 'PDDE Info (FNDE)', ano => defined $ano ? 0 + $ano : undef, carga => $carga },
+  };
+}
+
+sub _manutencao ($class, $dbh, $inep) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep);
+    SELECT id, descricao, origem, fonte_recurso, natureza FROM clean.manutencao_necessidades
+     WHERE cod_inep = ? AND categoria = 'essencial' AND situacao = 'aberta' ORDER BY id
+    SQL
+  $_->{id} += 0 for @$rows;
+  return { essenciais_abertas => $rows, procedencia => { fonte => 'Plano de manutenção da escola (Censo, inventário e gestor)' } };
+}
+
+# A prestação de contas do exercício passado e do corrente: o prazo (o da
+# rede; sem ele, o fim do exercício, AS-05) e as ações PDDE do exercício sem
+# consulta às normas ou com a vedação sem decisão (a última consulta).
+sub _prestacao ($class, $dbh, $inep, $esc, $hoje) {
+  my $E = 0 + substr($hoje, 0, 4);
+  my @out;
+  for my $ex ($E - 1, $E) {
+    my $acoes = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, "$ex", "$ex");
+      SELECT a.id, a.descricao FROM clean.planos_gestao p
+        JOIN clean.planos_objetivos o ON o.plano_id = p.id
+        JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+       WHERE p.cod_inep = ? AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada' AND a.fonte_recurso = 'pdde'
+         AND (to_char(a.prazo, 'YYYY') = ? OR to_char(a.executado_em, 'YYYY') = ?)
+       ORDER BY a.id
+      SQL
+    my $n = EduMaps::Model::Diretrizes::Consulta->relatorio($dbh, $acoes);
+    my $sem = grep { $_->{situacao} eq 'nao_consultada' } @$n;
+    my $ved = grep { $_->{situacao} eq 'consultada' && ($_->{estado} // '') eq 'ha_vedacao' && !$_->{decisao} } @$n;
+    my $pz = EduMaps::Model::PddePrestacao->prazos($dbh, $esc->{tp_dependencia}, $esc->{co_municipio}, $ex);
+    my ($prazo, $fonte) = $pz && $pz->{prazo_prestacao} ? ($pz->{prazo_prestacao}, 'rede') : ("$ex-12-31", 'fim_do_exercicio');
+    my ($dias) = $dbh->selectrow_array('SELECT (?::date - ?::date)', undef, $prazo, $hoje);
+    push @out, { exercicio => $ex, acoes => scalar(@$acoes), sem_consulta => 0 + $sem, vedacao_sem_decisao => 0 + $ved,
+                 prazo => $prazo, prazo_fonte => $fonte, dias => 0 + $dias };
+  }
+  return \@out;
+}
+
+1;
