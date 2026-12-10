@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ie) — a dispersão no Assistente do Censo (#832)
+
+- **Origem:** testando o Assistente na conta "Arthur silva", o developer viu a recusa ("só barra, linha ou pizza").
+- **PR #833 (mergeado e8edd60a):** o tipo `dispersao`.
+  - No R: x e y numéricos, o `rotulo` opcional, a recusa do x não numérico, a regra do prompt "associação, não causa".
+  - No contrato (`api.json`): o tipo e o `rotulo`.
+  - No frontend: o wrapper `ScatterChart` (Carbon), o nome no tooltip, o r de Pearson calculado no navegador e a tabela com o ponto, o x e o y.
+  - Na spec Plotly, é o `mode` que separa a linha (`lines+markers`) da dispersão (`markers`).
+- **Validação ponta a ponta** no `analytic` local com o Ollama (`qwen3.5:9b`, modo `auto`, sem gastar a chave do Gemini): 176 escolas de São José dos Campos. A consulta do modelo local juntou os anos iniciais e os finais e não filtrou a rede; a ajuda passou a pedir para conferir a consulta.
+- **Pendências:** #826 PR 2 (contexto e território da rede estadual), #827, #825 PR 2.
+
 ## Sessão 2026-12-10 (id) — a rede estadual no mapa da UF (#826, PR 1)
 
 - **Prioridade do backlog geoespacial** (comentada na #826): #826 → #827 → #825 PR 2. A #826 abre a Secretaria Estadual com o que já existe. A #827 serve só às capitais. O IDEB contra o INSE é o único método novo e, feito depois, já nasce para as duas redes.
