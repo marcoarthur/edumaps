@@ -1,0 +1,62 @@
+---
+titulo: "O que merece atenção (o assessor do gestor)"
+publico: [gestor]
+modulo: gestor
+nivel: basico
+status: ativo
+relacionadas: [painel-do-gestor.md, dinheiro-da-escola.md, prestar-contas-pdde.md, plano-de-manutencao.md, normas-do-pdde.md]
+funcionalidade: ../../funcionalidades/gestor/assessor-do-gestor.md
+ultima_revisao: 2026-12-10
+---
+
+# O que merece atenção (o assessor do gestor)
+
+> **Para quem:** a gestora que quer saber, sem abrir cada tela, o que pede cuidado na escola.
+> **Tempo de leitura:** ~3 min
+
+## Em 30 segundos
+
+No painel da escola, o cartão **O que merece atenção** lê os dados da escola (o PDDE recebido, o plano, a manutenção e a prestação de contas) e mostra até **três apontes**, do prazo mais próximo para o mais distante. Cada aponte diz o dado e de onde ele veio. Você escolhe o que fazer: **virar ação** do plano, **virar necessidade** de manutenção ou **dispensar** com o motivo.
+
+## Passo a passo
+
+1. **Onde ir:** `Gestor > Painel da escola`. O cartão fica logo abaixo do resumo.
+2. **Leia o aponte:** a frase, o prazo (quando há) e a **fonte** do dado, com o ano. O link **abrir** leva à tela do assunto.
+3. **Escolha o que fazer:**
+   - **Virar ação:** escolha o plano. A descrição, a fonte e a natureza já vêm sugeridas; mude o que quiser e clique em **Criar a ação**. A ação entra no objetivo "O que o assessor apontou".
+   - **Virar necessidade:** a descrição vem sugerida; escolha essencial ou desejável e clique em **Criar a necessidade**. Ela entra no plano de manutenção.
+   - **Dispensar:** diga o motivo numa linha (obrigatório) e confirme.
+4. **Ver todos:** se houver mais de três, clique em **Ver todos**.
+5. **Como saber que deu certo:** o aponte sai do cartão, e a ação ou a necessidade aparece no plano.
+
+## Entendendo os apontes
+
+| Aponte | Quando aparece |
+|---|---|
+| **Saldo do PDDE sem gasto registrado** | A escola registra o PDDE no plano e há repasse sem execução registrada há mais tempo que o limite do administrador (por padrão, 120 dias). |
+| **A escola recebeu o PDDE e o plano não registra gasto** | A escola ainda não registra as ações pagas com o PDDE no plano. Não quer dizer que o dinheiro está parado: sem o registro, o EduMaps não sabe. |
+| **Necessidades essenciais sem fonte** | Há necessidades essenciais abertas no plano de manutenção sem a fonte do recurso, e a escola recebeu PDDE de custeio ou capital. |
+| **A prestação de contas está chegando** | Faltam até 60 dias para o prazo e há ações do PDDE sem consulta às normas ou com a vedação sem a sua escolha. O prazo é o da rede; sem ele, o fim do exercício. |
+| **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas, da escola (UEx) ou da prefeitura (EEx/EM). |
+
+- O aponte **dispensado não volta** enquanto o dado for o mesmo. Se o dado mudar (um repasse novo, outra necessidade), ele volta.
+- Quando o dado deixa de valer (você registrou o gasto, a pendência saiu), o aponte some sozinho.
+
+## O resumo das 07:00
+
+Os apontes **novos** entram no **mesmo e-mail** dos prazos do plano, uma vez só. O e-mail vai para a conta do gestor quando a escola tem um plano vigente com os alertas ligados.
+
+## Limitações conhecidas
+
+- As regras são automáticas e simples (versão `assessor-vN`, publicada em `/fontes`). O aponte aponta; **não é justificativa de despesa**: na prestação de contas, o que vale é a norma consultada e a sua decisão.
+- Os dados vêm das cargas do PDDE Info, do Censo e do que a escola registra; um dado atrasado atrasa o aponte.
+
+## Privacidade
+
+Os apontes são da escola: só a conta da escola os vê. O desfecho (a ação, a necessidade ou o motivo da dispensa) fica registrado com o seu nome e a data. A origem da ação (o aponte) fica no histórico do plano, não no relatório da prestação de contas.
+
+## Perguntas frequentes
+
+**Por que só três?** Para o painel não virar mais uma lista. Os outros estão em "Ver todos".
+
+**Por que não há nota ou ranking?** Os apontes seguem o prazo. Uma nota esconderia o porquê.

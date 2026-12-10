@@ -1,14 +1,14 @@
 ---
 titulo: Assessor do gestor
 modulo: gestor
-status: planejado
+status: ativo
 audiencia: [gestor, secretaria]
 relacionadas: [dinheiro-da-escola, normas-do-pdde, plano-de-manutencao, painel]
 ---
 
 # Assessor do gestor
 
-> Módulo: `gestor` · Status: ⚪ planejado (a base está pronta; a tela vem na #856) · Público: `gestor`, `secretaria`
+> Módulo: `gestor` · Status: 🟢 ativo · Público: `gestor`, `secretaria` (o agregado da rede vem na #859)
 
 ## Resumo
 
@@ -35,6 +35,14 @@ telas; e, no agregado, a secretaria (P2).
 - Avisar da pendência no FNDE, dizendo se é da escola ou da rede.
 - Guardar o rastro de cada apontamento: a versão das regras, os dados que o
   dispararam e a data; o que deixa de valer é encerrado, não apagado.
+- Mostrar no painel da escola, em "O que merece atenção", no máximo três
+  apontamentos pelo prazo (sem nota), e os demais em "ver todos".
+- Transformar o apontamento em ação do plano (com a fonte e a natureza
+  sugeridas e a origem no histórico da ação), em necessidade de manutenção, ou
+  dispensá-lo com o motivo; o dispensado não volta enquanto o dado não mudar.
+- Levar os apontamentos novos ao resumo diário, no mesmo e-mail dos prazos do
+  plano, sem repetir o que já foi enviado.
+- Manter o apontamento fora da prestação de contas como fundamento da despesa.
 - Publicar as regras e a versão citável no catálogo de fontes.
 
 ## Valor

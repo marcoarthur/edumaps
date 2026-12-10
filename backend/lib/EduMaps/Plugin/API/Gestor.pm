@@ -324,6 +324,13 @@ sub register($self, $app, @args) {
   # --- o assessor do gestor: o perfil e os apontes (#855, épico #854) ------
   $auth->get('/:cod_inep/assessor' => $check)
     ->to('gestor_assessor#mostrar')->name('gestor_assessor');
+  my $as_check = [ @$check, id => qr/\d{1,18}/ ];
+  $auth->put('/:cod_inep/assessor/apontes/:id/desfecho' => $as_check)
+    ->to('gestor_assessor#dispensar')->name('gestor_assessor_dispensar');
+  $auth->post('/:cod_inep/assessor/apontes/:id/acao' => $as_check)
+    ->to('gestor_assessor#virar_acao')->name('gestor_assessor_acao');
+  $auth->post('/:cod_inep/assessor/apontes/:id/necessidade' => $as_check)
+    ->to('gestor_assessor#virar_necessidade')->name('gestor_assessor_necessidade');
 
   # --- o que as normas do PDDE dizem sobre a ação (#840) -------------------
   my $dz_check = [ @$check, id => qr/\d{1,18}/ ];

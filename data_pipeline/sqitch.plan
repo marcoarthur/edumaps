@@ -217,3 +217,4 @@ clean_normas_trecho_base [clean_normas_trecho_busca] 2026-12-11T01:00:00Z Marco 
 diretrizes_consultas [clean_normas_trecho_base planos_gestao gestor_reunioes] 2026-12-11T02:00:00Z Marco Arthur <arthurpbs@gmail.com> # #840: as consultas da escola as normas do PDDE e a decisao do gestor
 manutencao_natureza_diretrizes [manutencao_escola diretrizes_consultas] 2026-12-11T03:00:00Z Marco Arthur <arthurpbs@gmail.com> # #840 parte 2: natureza da necessidade de manutencao e a consulta as normas ligada a ela
 assessor_apontes [manutencao_natureza_diretrizes] 2026-12-11T04:00:00Z Marco Arthur <arthurpbs@gmail.com> # #855: os apontes do assessor do gestor, com o rastro (metodo assessor-v1)
+assessor_desfecho [assessor_apontes] 2026-12-11T05:00:00Z Marco Arthur <arthurpbs@gmail.com> # #856: o desfecho do aponte do assessor, o hash dos dados e o envio no resumo

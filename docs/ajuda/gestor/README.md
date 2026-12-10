@@ -36,6 +36,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 | ver quanto a escola recebeu do PDDE e quando | [O dinheiro da escola](dinheiro-da-escola.md) |
 | prestar contas do PDDE (prazo, checklist, relatório) | [Prestar contas do PDDE](prestar-contas-pdde.md) |
 | saber se a ação pode ser paga com o PDDE (o que as normas dizem) | [O que as normas do PDDE dizem sobre a ação](normas-do-pdde.md) |
+| ver o que merece atenção na escola (o assessor) | [O que merece atenção](o-que-merece-atencao.md) |
 | comparar as redes do município | [Redes do município](rede-municipal.md) |
 | agrupar escolas parecidas no mapa | [Agrupamentos de escolas](agrupamentos-de-escolas.md) |
 | rever perguntas feitas ao Assistente do Censo | [Histórico do Assistente](historico-do-assistente.md) |

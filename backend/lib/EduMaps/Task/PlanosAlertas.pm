@@ -5,6 +5,7 @@ use DateTime;
 use EduMaps::Channel::Email;
 use EduMaps::Model::PddeEscola;
 use EduMaps::Model::PddePrestacao;
+use EduMaps::Model::Assessor;
 use EduMaps::Util::MinionFila qw(minion_fila);
 
 # ============================================================================
@@ -133,6 +134,8 @@ sub enviar_resumos ($app, %o) {
   $resumos = eval { EduMaps::Model::PddeEscola->anexar_saldo_parado($model->schema->storage->dbh, $resumos, $dias, $o{hoje}) } // $resumos;
   # #717: o prazo da prestação de contas do PDDE, quando a rede informou e falta algo.
   $resumos = eval { EduMaps::Model::PddePrestacao->anexar_prazos($model->schema->storage->dbh, $resumos, $o{hoje}) } // $resumos;
+  # #856 (AS-04): os apontes novos do assessor, no mesmo e-mail.
+  $resumos = eval { EduMaps::Model::Assessor->anexar_resumos($model->schema->storage->dbh, $resumos, hoje => $o{hoje}, saldo_parado_dias => $dias) } // $resumos;
   for my $g (@$resumos) {
     if (my $motivo = $model->planos_alerta_pular($g->{gestor_id}, $hoje, $g->{assinatura})) {
       $n{$motivo}++;
@@ -147,6 +150,8 @@ sub enviar_resumos ($app, %o) {
       });
     } // { ok => 0, error => ($@ || 'falha desconhecida') };
     $model->planos_alerta_registrar($g, $hoje, $res->{ok}, $res->{ok} ? undef : "$res->{error}");
+    EduMaps::Model::Assessor->marcar_notificados($model->schema->storage->dbh, [ map { $_->{id} } @{ $g->{assessor} } ])
+      if $res->{ok} && $g->{assessor};
     $res->{ok} ? $n{enviados}++ : $n{falhas}++;
   }
   return \%n;
@@ -160,6 +165,7 @@ sub assunto ($g) {
   push @partes, $ven == 1 ? '1 ação vence em 7 dias' : "$ven ações vencem em 7 dias" if $ven;
   push @partes, 'saldo do PDDE sem execução registrada' if $g->{saldo_parado};   # #716
   push @partes, 'prazo da prestação de contas do PDDE' if $g->{prestacao_pdde};   # #717
+  push @partes, (@{ $g->{assessor} } == 1 ? '1 aponte novo do assessor' : scalar(@{ $g->{assessor} }) . ' apontes novos do assessor') if $g->{assessor};   # #856
   return 'Planos da escola: ' . join(' e ', @partes);
 }
 
@@ -195,6 +201,11 @@ sub corpo ($g, $base, $hoje) {
     push @l, '', "Prestação de contas do PDDE ($p->{ano}): o prazo informado pela rede (" . _data_br($p->{prazo}) . ") $quando,"
       . " e faltam $p->{faltam} " . ($p->{faltam} == 1 ? 'item' : 'itens') . ' do checklist.',
       "Confira: $base/gestor/dinheiro";
+  }
+  if (my $as = $g->{assessor}) {   # #856
+    push @l, '', 'O que merece atenção (o assessor do EduMaps aponta; quem escolhe é você):',
+      (map { "  • $_->{frase}" . ($_->{fonte} ? " (fonte: $_->{fonte})" : '') } @$as),
+      "Virar ação, virar necessidade ou dispensar: $base/gestor/painel?inep=$g->{cod_inep}";
   }
   push @l, '',
     'Você só recebe este resumo quando há novidade, no máximo uma vez por dia.',
