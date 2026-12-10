@@ -84,11 +84,11 @@ Na base local (`edumaps_dev`, 2026-12-10):
 - **A peça 3** (o que a norma permite) espera a AS-10: o acervo das destinações mais comuns, com o OK do developer para cada download.
 - **A peça 5** (a rede) traz o desfecho (AS-06) e o aviso de prazo não informado (AS-05).
 
-## 4. O encaminhamento (issues só com a aprovação do developer)
+## 4. O encaminhamento (abertas com a aprovação do developer: #855 a #859)
 
-Proposta de issues filhas da #854:
-1. **O perfil da escola e os sinais de regra** (peças 1 e 2, com AS-02, AS-05, AS-09 e AS-12).
-2. **Os apontes no painel e no resumo diário** (peça 4, com AS-01, AS-04 e AS-08).
-3. **O acervo das destinações mais comuns** (AS-10): Educação Conectada, Escola e Comunidade, Cantinho da Leitura e os do Equidade, com o OK do developer para cada download.
-4. **O que a norma permite para cada aponte** (peça 3, depois da 3, com AS-11).
-5. **Os apontes na visão da rede** (peça 5, com AS-05 e AS-06).
+Issues filhas da #854:
+1. **O perfil da escola e os sinais de regra** (peças 1 e 2, com AS-02, AS-05, AS-09 e AS-12) → #855.
+2. **Os apontes no painel e no resumo diário** (peça 4, com AS-01, AS-04 e AS-08) → #856.
+3. **O acervo das destinações mais comuns** (AS-10): Educação Conectada, Escola e Comunidade, Cantinho da Leitura e os do Equidade, com o OK do developer para cada download → #857.
+4. **O que a norma permite para cada aponte** (peça 3, depois da #857, com AS-11) → #858.
+5. **Os apontes na visão da rede** (peça 5, com AS-05 e AS-06) → #859.

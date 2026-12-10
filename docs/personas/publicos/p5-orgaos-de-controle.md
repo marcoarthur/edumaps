@@ -261,7 +261,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Quais prefeituras deixaram escolas sem PDDE? (2026-12-08, **adotaria em piloto**): DU-01 (sem a lista das prefeituras) e DU-03 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), e DU-03 → #799, entregue (#803)).
 - A prefeitura que segurou o PDDE pagou depois? (2026-12-09, **adotaria em piloto**): DV-04 (a lista só com a pendência mais recente) → issue aberta em 2026-12-09 (#810), entregue (#814).
 - A prefeitura que regularizou pagou o atrasado? (2026-12-09, **adotaria em piloto**): sem achado novo; DV-04 respondeu na tela.
-- O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-08 (o aponte fora da prestação como fundamento) e AS-09 (o rastro) → aguardando a aprovação do developer para as issues.
+- O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-08 (o aponte fora da prestação como fundamento) e AS-09 (o rastro) → issues abertas em 2026-12-10 (AS-08 → #856, AS-09 → #855).
 
 ## Entradas
 

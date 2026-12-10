@@ -217,7 +217,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → issues abertas em 2026-12-08 (DU-05 → #801, entregue (#806), DU-01 → #797, entregue (#805), e DU-02 → #798, entregue (#804)).
 - Quantas turmas de pré vou precisar até 2029? (2026-12-09, **adotaria em piloto**): DV-01 (a geração dos próximos anos, já nascida, fora da tela) → issue aberta em 2026-12-09 (#807), entregue (#811).
 - Quais escolas e cidades vão perder mais crianças? (2026-12-09, **adotaria em piloto**): DW-02 (a comparação sem a geração até 2029) e DW-01 → issues abertas em 2026-12-09 (DW-02 → #819, entregue (#823), DW-01 → #818, entregue (#821)).
-- O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-05 (o aviso sem o prazo da rede) e AS-06 (o desfecho dos apontes) → aguardando a aprovação do developer para as issues.
+- O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-05 (o aviso sem o prazo da rede) e AS-06 (o desfecho dos apontes) → issues abertas em 2026-12-10 (AS-05 → #855 e #859, AS-06 → #859).
 
 ## Entradas
 
