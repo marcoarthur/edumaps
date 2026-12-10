@@ -1,0 +1,63 @@
+# As normas do PDDE (o acervo, #838)
+
+Épico #837, peça 1. O acervo de onde o painel "O que as normas dizem" (#840) vai tirar os trechos: as resoluções do Conselho Deliberativo do FNDE que regem o PDDE e as ações integradas, com o texto recortado por dispositivo.
+
+## De onde vem o texto
+
+- **Só dos PDFs oficiais do FNDE** (gov.br), um por norma. As páginas trazem a ementa e o link do PDF.
+- **O MEC Normas** (`mecnormas.mec.gov.br`) é montado no navegador, sem API documentada e sem a vigência das normas: não serve de fonte do texto.
+- **O link e o arquivo:** o link publicado nas páginas do MEC e do FNDE devolve a página HTML do arquivo; o PDF em si fica em `<link>/@@download/file`. O job recusa o que não começa com `%PDF`.
+- **O acervo é curado à mão** no manifesto `data_pipeline/normas/pdde.yml` (versão `normas-pdde-v1`). Cada norma tem:
+  - a URL oficial (vista como link numa página do MEC ou do FNDE, nunca montada);
+  - o que ela altera e revoga;
+  - as destinações do PDDE Info que ela rege (padrão sobre o texto da destinação), ou "geral";
+  - os exercícios em que vale.
+- **A procedência gravada** em cada norma: a URL, o sha256 do PDF, a data da leitura e a versão do manifesto. O PDF fica preservado no bruto da ingestão.
+
+## A situação
+
+Vem do próprio acervo: uma norma é **alterada** quando outra do acervo a altera, e **revogada** quando outra a revoga. A norma revogada **fica** no acervo, marcada: a ação de um exercício antigo segue ligada à norma dele.
+
+## O recorte
+
+O texto do PDF (pdftotext) vira um trecho por dispositivo:
+- **O preâmbulo** (a ementa) e cada **artigo**, com o caput.
+- **Cada parágrafo, inciso e alínea**, com o contexto na frente: o caput do artigo; e, quando o inciso é de um parágrafo, o parágrafo. Assim "Art. 4º, § 2º, II" leva "É vedada a aplicação dos recursos … em: … II - gastos com pessoal", e não se confunde com o inciso II do caput, que é uma permissão.
+- **Cada anexo** é um trecho só.
+- **Ficam de fora** o cabeçalho e o rodapé do DOU, o título repetido em cada página da impressão, a data e a hora da impressão, e os números de página.
+- **A página do DOU com outros atos** é cortada do título da norma até o título do ato seguinte.
+
+**A conferência:** os artigos têm de sair em ordem (1º, 2º, 3º…, o "3º-A" depois do 3º) e sem buraco. A norma que falha **é recusada** e sai do acervo; a carga diz por quê. É o caso do PDF da página de jornal do DOU (impresso em colunas), que sai do pdftotext com o texto embaralhado.
+
+## O que está no acervo (2026-12-10)
+
+| Norma | O que é | Trechos | Situação |
+|---|---|---|---|
+| Res. CD/FNDE nº 15/2021 | A norma geral do PDDE e das ações integradas | 368 (50 artigos) | alterada pelas 6/2022, 5/2023, 3/2024 e 11/2024 |
+| nº 6/2022 | O Anexo I da 15/2021 (os valores de referência do PDDE Básico) | 4 | alterada pela 5/2023 |
+| nº 5/2023 | O reajuste do valor fixo e as ações de segurança | 5 | vigente |
+| nº 6/2023 | A proteção do ambiente escolar (geral) | 19 | vigente |
+| nº 3/2024 | O valor fixo das escolas indígenas, quilombolas e do campo | 3 | vigente |
+| nº 7/2024 | O BB Gestão Ágil na comprovação (geral) | 70 | vigente |
+| nº 11/2024 | O repasse às escolas com pendência, após representação ao MPF | 4 | vigente |
+| nº 24/2025 | O Toda Matemática | 67 (18 artigos) | vigente |
+
+**Recusada:** a nº 22/2023 (Criança Alfabetizada, o Cantinho da Leitura). O PDF oficial é a página de jornal do DOU, em colunas, com outros atos; o texto sai embaralhado. Precisa de outra versão do texto.
+
+## A cobertura
+
+Das 39 destinações do PDDE Info de 2025, **6 têm norma ligada** (o PDDE Básico e as variantes dele, pela 15/2021 e as que a alteram). Sem norma, entre as maiores:
+- a Educação Conectada (103.979 escolas);
+- o Escola e Comunidade (28.771);
+- o Cantinho da Leitura (17.540);
+- as Diversidades (16.598);
+- o Escola das Adolescências;
+- o PDDE Equidade (SRM, Água e Campo).
+
+As resoluções delas não foram localizadas com link oficial em 2026-12-10. A tela da #840 diz "não há norma carregada para esta destinação" em vez de buscar em outra.
+
+## Limites
+
+- **A alteração não é aplicada ao texto.** A 15/2021 fica com o texto original, e as que a alteram ficam como normas próprias, ligadas pela situação. O texto consolidado não existe nos PDFs.
+- **A alteração citada entre aspas** (ex.: a 11/2024 reescreve o art. 38 da 15/2021) fica dentro do artigo que a faz. O "§ 4º" citado vira um parágrafo dele.
+- **O exercício da 24/2025** (Toda Matemática) começa em 2026, pela adesão de dezembro de 2025 a março de 2026; a destinação ainda não aparece no PDDE Info.

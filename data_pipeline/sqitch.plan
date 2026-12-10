@@ -211,3 +211,4 @@ sinasc_nascidos [censo_matriculas_serie_rede] 2026-12-08T22:00:00Z Marco Arthur 
 analytics_mv_criancas_idade [sinasc_nascidos censo_matriculas_serie analytics_views_materializadas] 2026-12-09T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #818: as criancas da idade por municipio e edicao, para o Assistente do Censo
 analytics_mv_malha_uf [malha_municipio raw_municipios_sp analytics_views_materializadas] 2026-12-10T12:00:00Z Marco Arthur <arthurpbs@gmail.com> # #825: os municipios de cada UF simplificados e com a regiao do IBGE, para o mapa da UF
 clean_setor_divisao [malha_setor_censitario analytics_views_materializadas] 2026-12-10T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #827: o distrito, o subdistrito e o bairro de cada setor, e as areas de cada divisao
+clean_normas_pdde [school_embedding] 2026-12-10T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #838: as normas do PDDE com a procedencia, os trechos por dispositivo e as destinacoes

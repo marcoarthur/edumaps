@@ -228,6 +228,21 @@ sources:
         description: "PDDE — URL + dicionário (e-SIC protocolado ______)"
         license: "Não verificada (e-SIC protocolado ______)"
 
+  - id: fnde_normas_pdde
+    name: "FNDE - Resoluções do PDDE, os PDFs oficiais (#838)"
+    host: www.gov.br
+    base_url: "https://www.gov.br/fnde/pt-br/acesso-a-informacao"
+    resources:
+      - path: "/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/"
+        method: GET
+        description: "PDFs das resoluções do PDDE ligados na página de legislação do PDDE (MEC/FNDE); só as URLs do manifesto data_pipeline/normas/pdde.yml"
+        license: "Texto oficial (domínio público, Lei 9.610/98 art. 8º, IV)"
+      - path: "/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/"
+        method: GET
+        description: "PDFs das resoluções do CD/FNDE por ano; só as URLs do manifesto data_pipeline/normas/pdde.yml"
+        license: "Texto oficial (domínio público, Lei 9.610/98 art. 8º, IV)"
+    # Verificado 2026-12-10 (#838): páginas públicas, sem login e sem CAPTCHA. Cada PDF é baixado só com a permissão do developer.
+
   - id: secretarias_educacao
     name: "Secretarias Municipais de Educação - Transporte Escolar"
     host: variado

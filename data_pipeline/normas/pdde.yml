@@ -1,0 +1,129 @@
+# #838 (épico #837): o acervo curado das normas do PDDE.
+#
+# Cada norma entra com a URL OFICIAL do PDF (vista como link numa página do
+# MEC ou do FNDE, nunca montada à mão; no gov.br o arquivo em si fica em
+# `<link>/@@download/file`: o link sozinho devolve a página HTML), o que ela altera e revoga, e as
+# destinações do PDDE Info que ela rege (padrão LIKE sobre o texto da
+# destinação em clean.pdde_fnde_repasse) ou `geral: true` (vale para todo o
+# PDDE e as ações integradas). `vigencia_de`/`vigencia_ate` são exercícios.
+#
+# Sobe `versao` a cada mudança: a versão vai para clean.norma e para /fontes.
+# Fontes da curadoria (2026-12-10): https://www.gov.br/mec/pt-br/pdde/legislacao
+# (atualizada em 25/08/2025) e as páginas das resoluções no FNDE.
+#
+# Faltam (não localizadas com link oficial em 2026-12-10): Educação
+# Conectada (PDDE-PIEC), Escola e Comunidade (16/2024 e a de 2025), Primeira
+# Infância (10/2022 sem PDF; 2024-2025), PDDE Equidade (Diversidades, SRM,
+# Água e Campo) de 2024-2025, Escola das Adolescências (23/2024), Ensino
+# Médio Noturno Mais. A carga relata as destinações sem norma.
+versao: normas-pdde-v1
+normas:
+  - id: res-cd-fnde-15-2021
+    tipo: Resolução CD/FNDE
+    numero: 15
+    ano: 2021
+    data_ato: 2021-09-16
+    orgao: FNDE
+    ementa: Orientações para o apoio técnico e financeiro, a fiscalização e o monitoramento da execução do Programa Dinheiro Direto na Escola (PDDE).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/media-pdde/area-para-gestores/2021/Resoluo15PDDE.pdf/@@download/file
+    pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2021/resolucao-no-15-de-16-de-setembro-de-2021
+    geral: true
+    vigencia_de: 2021
+    destinacoes: ["PDDE / %"]
+
+  - id: res-cd-fnde-6-2022
+    tipo: Resolução CD/FNDE
+    numero: 6
+    ano: 2022
+    data_ato: 2022-06-27
+    orgao: FNDE
+    ementa: Altera o Anexo I da Resolução CD/FNDE nº 15/2021 (os valores de referência do PDDE Básico).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/RESOLUON06DE27DEJUNHODE2022.pdf/@@download/file
+    pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2022/resolucao-no-6-de-27-de-junho-de-2022
+    altera: [res-cd-fnde-15-2021]
+    vigencia_de: 2022
+    destinacoes: ["PDDE / %"]
+
+  - id: res-cd-fnde-5-2023
+    tipo: Resolução CD/FNDE
+    numero: 5
+    ano: 2023
+    data_ato: 2023-04-18
+    orgao: FNDE
+    ementa: Reajusta o valor fixo anual do PDDE Básico e permite o uso em ações de segurança nas escolas.
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/legislacao/RESOLUON5DE18DEABRILDE2023.pdf/@@download/file
+    altera: [res-cd-fnde-15-2021, res-cd-fnde-6-2022]
+    vigencia_de: 2023
+    destinacoes: ["PDDE / %"]
+
+  - id: res-cd-fnde-6-2023
+    tipo: Resolução CD/FNDE
+    numero: 6
+    ano: 2023
+    data_ato: 2023-05-04
+    orgao: FNDE
+    ementa: Autoriza o uso dos recursos do PDDE e das ações integradas em ações de proteção do ambiente escolar.
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/legislacao/RESOLUON6DE4DEMAIODE2023.pdf/@@download/file
+    geral: true
+    vigencia_de: 2023
+    destinacoes: []
+
+  - id: res-cd-fnde-3-2024
+    tipo: Resolução CD/FNDE
+    numero: 3
+    ano: 2024
+    data_ato: 2024-03-07
+    orgao: FNDE
+    ementa: Altera o Anexo I da Resolução CD/FNDE nº 15/2021 (o valor fixo anual das escolas indígenas, quilombolas e do campo).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/media-pdde/RESOLUON3DE7DEMARODE2024DOUImprensaNacional.pdf/@@download/file
+    altera: [res-cd-fnde-15-2021]
+    vigencia_de: 2024
+    destinacoes: ["PDDE / %"]
+
+  - id: res-cd-fnde-7-2024
+    tipo: Resolução CD/FNDE
+    numero: 7
+    ano: 2024
+    data_ato: 2024-05-02
+    orgao: FNDE
+    ementa: Institui a solução BB Gestão Ágil para a comprovação do uso dos recursos do FNDE.
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/media-pdde/RESOLUOCD_FNDEN7DE2DEMAIODE2024RESOLUOCD_FNDEN7DE2DEMAIODE2024DOUImprensaNacional.pdf/@@download/file
+    geral: true
+    vigencia_de: 2024
+    destinacoes: []
+
+  - id: res-cd-fnde-11-2024
+    tipo: Resolução CD/FNDE
+    numero: 11
+    ano: 2024
+    data_ato: 2024-07-03
+    orgao: FNDE
+    ementa: Altera a Resolução CD/FNDE nº 15/2021 (o repasse às escolas com pendência de prestação de contas, após representação ao Ministério Público Federal).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/acoes-e-programas/programas/pdde/media-pdde/RESOLUON11DE3DEJULHODE2024RESOLUON11DE3DEJULHODE2024DOUImprensaNacional.pdf/@@download/file
+    altera: [res-cd-fnde-15-2021]
+    geral: true
+    vigencia_de: 2024
+    destinacoes: []
+
+  - id: res-cd-fnde-22-2023
+    tipo: Resolução CD/FNDE
+    numero: 22
+    ano: 2023
+    data_ato: 2023-10-24
+    orgao: FNDE
+    ementa: Transferência, execução e prestação de contas dos recursos do PDDE às escolas participantes do Compromisso Nacional Criança Alfabetizada (o Cantinho da Leitura).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2023/publicacao-da-resolucao-22-de-24-de-outubro-de-2023.pdf/@@download/file
+    vigencia_de: 2023
+    destinacoes: ["PDDE QUALIDADE / %Cantinho da Leitura%"]
+
+  - id: res-cd-fnde-24-2025
+    tipo: Resolução CD/FNDE
+    numero: 24
+    ano: 2025
+    data_ato: 2025-12-19
+    orgao: FNDE
+    ementa: Transferência, execução e prestação de contas dos recursos do PDDE às escolas participantes do Compromisso Nacional Toda Matemática (Decreto nº 12.641/2025).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2025/resolucoes-cd-fnde-no-24-de-19-de-dezembro-de-2025/@@display-file/file
+    pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2025/resolucoes-cd-fnde-no-24-de-19-de-dezembro-de-2025
+    vigencia_de: 2026
+    destinacoes: ["%Toda Matem%"]
