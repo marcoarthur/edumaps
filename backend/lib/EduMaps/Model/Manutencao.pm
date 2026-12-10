@@ -2,6 +2,8 @@ package EduMaps::Model::Manutencao;
 use Mojo::Base -strict, -signatures;
 use utf8;
 use EduMaps::Model::PddeEscola;
+use Mojo::JSON ();
+use EduMaps::Model::Diretrizes::Consulta ();
 use List::Util qw(sum0 any);
 
 # #718 (épico #712): o plano de manutenção da escola.
@@ -140,7 +142,7 @@ sub _out ($r) {
            acao_id => defined $r->{acao_id} ? $r->{acao_id} + 0 : undef };
 }
 
-my $COLS = q{n.id, n.origem, n.chave, n.descricao, n.categoria, n.custo_estimado::float8 AS custo_estimado, n.fonte_recurso,
+my $COLS = q{n.id, n.origem, n.chave, n.descricao, n.categoria, n.custo_estimado::float8 AS custo_estimado, n.fonte_recurso, n.natureza,
              n.situacao, n.resolvida_por, n.motivo_descarte, n.acao_id, n.versao,
              a.situacao AS acao_situacao, o.plano_id AS acao_plano_id,
              to_char(n.atualizado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS atualizado_em};
@@ -164,6 +166,12 @@ sub listar ($class, $dbh, $inep) {
               CASE n.categoria WHEN 'essencial' THEN 0 ELSE 1 END, n.origem, n.descricao
     SQL
   my @n = map { _out($_) } @$rows;
+  # #840: a última consulta às normas do PDDE de cada necessidade
+  my $dz = EduMaps::Model::Diretrizes::Consulta->por_necessidade($dbh, [ map { $_->{id} } @n ]);
+  for my $x (@n) {
+    my $d = $dz->{ $x->{id} } or next;
+    $x->{diretrizes} = { %$d, texto_mudou => $d->{acao} ne $x->{descricao} ? Mojo::JSON::true : Mojo::JSON::false };
+  }
   my @abertas = grep { $_->{situacao} eq 'aberta' || $_->{situacao} eq 'no_plano' } @n;
   return {
     codigo_inep => 0 + $inep,
@@ -182,9 +190,9 @@ sub listar ($class, $dbh, $inep) {
 }
 
 sub criar ($class, $dbh, $inep, $gestor_id, $in) {
-  my ($id) = $dbh->selectrow_array(<<~'SQL', undef, 0 + $inep, 'g:' . time . ':' . int(rand(1e6)), @{$in}{qw(descricao categoria custo_estimado fonte_recurso)}, $gestor_id);
-    INSERT INTO clean.manutencao_necessidades (cod_inep, origem, chave, descricao, categoria, custo_estimado, fonte_recurso, gestor_id)
-    VALUES (?, 'gestor', ?, ?, ?, ?, ?, ?) RETURNING id
+  my ($id) = $dbh->selectrow_array(<<~'SQL', undef, 0 + $inep, 'g:' . time . ':' . int(rand(1e6)), @{$in}{qw(descricao categoria custo_estimado fonte_recurso natureza)}, $gestor_id);
+    INSERT INTO clean.manutencao_necessidades (cod_inep, origem, chave, descricao, categoria, custo_estimado, fonte_recurso, natureza, gestor_id)
+    VALUES (?, 'gestor', ?, ?, ?, ?, ?, ?, ?) RETURNING id
     SQL
   return $class->necessidade($dbh, $inep, $id);
 }
@@ -195,6 +203,7 @@ sub atualizar ($class, $dbh, $inep, $gestor_id, $id, $in) {
   my %set;
   $set{custo_estimado} = $in->{custo_estimado} if exists $in->{custo_estimado};
   $set{fonte_recurso}  = $in->{fonte_recurso}  if exists $in->{fonte_recurso};
+  $set{natureza}       = $in->{natureza}       if exists $in->{natureza};
   $set{descricao}      = $in->{descricao}      if exists $in->{descricao} && $n->{origem} eq 'gestor';
   if (exists $in->{descartar}) {
     if ($in->{descartar}) { @set{qw(situacao motivo_descarte)} = ('descartada', $in->{motivo_descarte}) }
@@ -221,7 +230,10 @@ sub virar_acao ($class, $dbh, $planos, $inep, $gestor_id, $id, $plano_id, $prazo
   my $acao = $planos->acao_criar($inep, $gestor_id, $plano_id, {
     objetivo_id => $oid, descricao => substr($n->{descricao}, 0, 500), prazo => $prazo,
     custo_previsto => $n->{custo_estimado}, fonte_recurso => $n->{fonte_recurso},
+    # a natureza é campo do pagamento do PDDE na ação (#840)
+    (($n->{fonte_recurso} // '') eq 'pdde' && $n->{natureza} ? (natureza => $n->{natureza}) : ()),
   });
+  EduMaps::Model::Diretrizes::Consulta->ligar_acao($dbh, $id, $acao->{id});
   $dbh->do(q{UPDATE clean.manutencao_necessidades SET situacao = 'no_plano', acao_id = ?, gestor_id = ?, atualizado_em = now()
               WHERE id = ? AND cod_inep = ?}, undef, $acao->{id}, $gestor_id, 0 + $id, 0 + $inep);
   return { necessidade => $class->necessidade($dbh, $inep, $id), acao => $acao };

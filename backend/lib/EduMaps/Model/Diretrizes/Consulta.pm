@@ -18,6 +18,8 @@ use EduMaps::Model::Diretrizes;
 #   decidir      confirmar, ou seguir apesar da vedação com o motivo (DN-03),
 #                a ação e a ata ligadas (DN-11)
 #   por_acao     a última consulta de cada ação (a linha da ação no plano)
+#   por_necessidade  idem, da necessidade do plano de manutenção
+#   ligar_acao   a necessidade virou ação: a consulta vai junto
 
 package EduMaps::Model::Diretrizes::Consulta::Erro {
   sub new ($class, $status, $msg) { bless { status => $status, mensagem => $msg }, $class }
@@ -111,6 +113,7 @@ sub _out ($row) {
     propria => $res->{propria} ? Mojo::JSON::true : Mojo::JSON::false,
     normas => $res->{normas} // [], modo_busca => $res->{modo_busca}, ($res->{aviso} ? (aviso => $res->{aviso}) : ()),
     acao_id => $row->{acao_id} ? 0 + $row->{acao_id} : undef,
+    necessidade_id => $row->{necessidade_id} ? 0 + $row->{necessidade_id} : undef,
     decisao => $row->{decisao}, motivo => $row->{motivo},
     reuniao_id => $row->{reuniao_id} ? 0 + $row->{reuniao_id} : undef,
     decidido_em => $row->{decidido_em}, criado_em => $row->{criado_em},
@@ -144,6 +147,13 @@ sub decidir ($class, $dbh, $cod_inep, $gestor_id, $id, $d) {
          JOIN clean.planos_gestao p ON p.id = o.plano_id WHERE a.id = ? AND p.cod_inep = ?', undef, $acao_id + 0, $cod_inep + 0);
     _erro(404, 'Ação não encontrada nesta escola.') unless $ok;
   }
+  my $nec_id = $d->{necessidade_id};
+  if (defined $nec_id) {
+    _erro(400, 'Necessidade inválida.') unless $nec_id =~ /^\d{1,18}$/;
+    my ($ok) = $dbh->selectrow_array('SELECT 1 FROM clean.manutencao_necessidades WHERE id = ? AND cod_inep = ?',
+      undef, $nec_id + 0, $cod_inep + 0);
+    _erro(404, 'Necessidade não encontrada nesta escola.') unless $ok;
+  }
   my $reuniao_id = $d->{reuniao_id};
   if (defined $reuniao_id) {
     _erro(400, 'Reunião inválida.') unless $reuniao_id =~ /^\d{1,18}$/;
@@ -151,26 +161,40 @@ sub decidir ($class, $dbh, $cod_inep, $gestor_id, $id, $d) {
     _erro(404, 'Reunião não encontrada nesta escola.') unless $ok;
   }
   $dbh->do(q{UPDATE clean.diretrizes_consultas
-                SET decisao = ?, motivo = ?, acao_id = COALESCE(?, acao_id), reuniao_id = ?,
+                SET decisao = ?, motivo = ?, acao_id = COALESCE(?, acao_id),
+                    necessidade_id = COALESCE(?, necessidade_id), reuniao_id = ?,
                     decidido_por = ?, decidido_em = now()
               WHERE id = ?}, undef, $decisao, $motivo, (defined $acao_id ? $acao_id + 0 : undef),
-           (defined $reuniao_id ? $reuniao_id + 0 : undef), $gestor_id, $id + 0);
+           (defined $nec_id ? $nec_id + 0 : undef), (defined $reuniao_id ? $reuniao_id + 0 : undef), $gestor_id, $id + 0);
   return $class->mostrar($dbh, $cod_inep, $id);
 }
 
-# A última consulta de cada ação: { acao_id => {id, estado, decisao, ...} }
-sub por_acao ($class, $dbh, $ids) {
+# A última consulta respondida de cada ação (ou necessidade):
+# { id => {id, estado, decisao, ...} }
+my %COL = (acao => 'acao_id', necessidade => 'necessidade_id');
+
+sub _ultima ($class, $dbh, $dono, $ids) {
   return {} unless $ids && @$ids;
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, [ map { 0 + $_ } @$ids ]);
-    SELECT DISTINCT ON (acao_id) *
+  my $col = $COL{$dono} or die "dono inválido: $dono\n";
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, [ map { 0 + $_ } @$ids ]);
+    SELECT DISTINCT ON ($col) *
       FROM clean.diretrizes_consultas
-     WHERE acao_id = ANY(?) AND situacao = 'pronta'
-     ORDER BY acao_id, criado_em DESC, id DESC
+     WHERE $col = ANY(?) AND situacao = 'pronta'
+     ORDER BY $col, criado_em DESC, id DESC
     SQL
   return { map {
     my $o = _out($_);
-    ($_->{acao_id} => { map { ($_ => $o->{$_}) } qw(id estado decisao motivo versao destinacao exercicio acao reuniao_id decidido_em citados) })
+    ($_->{$col} => { map { ($_ => $o->{$_}) } qw(id estado decisao motivo versao destinacao exercicio acao reuniao_id decidido_em citados) })
   } @$rows };
+}
+
+sub por_acao ($class, $dbh, $ids)        { $class->_ultima($dbh, acao => $ids) }
+sub por_necessidade ($class, $dbh, $ids) { $class->_ultima($dbh, necessidade => $ids) }
+
+# A necessidade virou ação: as consultas dela passam a valer para a ação.
+sub ligar_acao ($class, $dbh, $necessidade_id, $acao_id) {
+  $dbh->do('UPDATE clean.diretrizes_consultas SET acao_id = ? WHERE necessidade_id = ? AND acao_id IS NULL',
+    undef, 0 + $acao_id, 0 + $necessidade_id);
 }
 
 1;

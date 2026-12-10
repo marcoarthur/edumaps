@@ -43,6 +43,11 @@ Faz parte do épico "O dinheiro da escola" (#712).
   ou inservível.
 - O sistema pode **registrar o custo e a fonte** que o gestor informa. Ele não
   estima preço: a necessidade sem custo é contada à parte, nunca como R$ 0.
+- Com o PDDE como fonte, o sistema pode **registrar a natureza da despesa**
+  (custeio ou capital) e **mostrar o que as normas do PDDE dizem** sobre a
+  necessidade, com a decisão da escola (ver
+  [O que as normas do PDDE dizem sobre a ação](normas-do-pdde.md)). A natureza e
+  a decisão seguem para a ação do plano.
 - O sistema pode **transformar uma necessidade em ação do plano de gestão**, no
   objetivo "Manutenção e infraestrutura", com o custo e a fonte. A necessidade
   acompanha a ação: quando a ação é concluída, ela aparece resolvida.
