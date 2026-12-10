@@ -7,7 +7,7 @@
 ## Sessão 2026-12-10 (iv) — o conjunto v2 e o método diretrizes-v2 (gate da #840)
 
 - **PR #846 (mergeado e9021a6c):** o conjunto `avaliacao-diretrizes-v2` (as 31 da v1 sem mudança e 18 vedações novas: 30 no total). Com o método v1: 1 erro grave (V19, "doação de cobertores", citando o Termo de Doação). O gate reprovou.
-- **O método `diretrizes-v2` (PR a seguir, aprovado pelo developer):**
+- **O método `diretrizes-v2` (PR #847, mergeado 471389d4):**
   - a marca `base` dos trechos que autorizam despesa, **curada no manifesto** (`base:` em `pdde.yml`, `normas-pdde-v2`); a change `clean_normas_trecho_base`; o rótulo sem trecho recusa a carga da norma;
   - a regra 4: "há base" sem trecho de base vira "não encontrei";
   - a checagem de vedação: a resposta que não é vedação passa por uma segunda pergunta, só com as vedações.
