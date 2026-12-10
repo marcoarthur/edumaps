@@ -117,7 +117,9 @@ A escola do exemplo recebeu, em 2024 e 2025, o PDDE Básico (em 2025, R$ 2.455 d
 - os outros recursos além do PDDE (Fundeb, programas sem PDDE);
 - o acervo inteiro do MEC Normas.
 
-## 4. O épico proposto (a abrir só com a aprovação do developer)
+## 4. O épico (aberto com a aprovação do developer: #837, peças #838 a #842)
+
+**Decisões do developer (2026-12-10):** o acervo só do PDDE; o `bge-m3` local ou remoto (o download com o OK dele); a classificação em três estados com o trecho obrigatório e o gate de avaliação.
 
 **Épico: o que as normas dizem sobre as ações da escola (PDDE).**
 
