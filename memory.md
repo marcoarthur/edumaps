@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ig) — as divisões do IBGE no mapa da rede (#827, GE-03)
+
+- **Achado que mudou a issue:** só São Paulo tem distritos de verdade (96). O `BR_setores_CD2022.gpkg` traz o distrito, o subdistrito e o bairro com o nome. O Rio tem 1 distrito, 33 subdistritos e 162 bairros; Porto Alegre, só 94 bairros.
+- **Decisões do developer:** o seletor de níveis (o padrão é o nível com mais áreas com cor), o mínimo de 8 escolas com IDEB e os pontos em quintis do IDEB da rede.
+- **PR #835 (mergeado d1f8920b):**
+  - a change `clean_setor_divisao` (a tabela e a MV `analytics.mv_divisao_municipio`, criada com dados);
+  - o loader `SetoresCenso2022 so=divisao` (só os atributos; o país em 2 min 34 s);
+  - no `/territorio`: `divisoes`, `quintil`, `area` e `?nivel=`;
+  - no `MapaRede`: as camadas, a tabela das concentrações e o CSV.
+- **Armadilha:** o job no host quer gravar o bruto em `/srv/edumaps/raw` ou em `raw/` (do root). Para a carga local, aponte `EDUMAPS_RAW_DIR` para o scratchpad com um symlink do GPKG em `<fonte>/<data>/`: o `preservar_raw` reaproveita o arquivo e não copia 1,5 GB.
+- **Números:** São Paulo, municipal, anos iniciais: Cidade Tiradentes 17 de 19; Rio, subdistritos: Maré 13 de 14.
+- **Pendência:** a #825 parte 2 (o IDEB contra o esperado pelo INSE), a última do backlog geoespacial.
+
 ## Sessão 2026-12-10 (if) — o contexto do IDEB da rede estadual (#826, PR 2)
 
 - **PR #834 (mergeado 73f69ea7, fecha a #826): `contexto-v4`.**
