@@ -167,6 +167,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-10 — o painel "O que as normas do PDDE dizem" na ação e na manutenção](ciclos/2026-12-10-painel-normas-pdde.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-10 — as normas do PDDE na prestação de contas e na visão da rede](ciclos/2026-12-10-normas-prestacao-e-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-10 — o assessor do gestor, v1](ciclos/2026-12-10-assessor-v1.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
+- [2026-12-10 — os apontes do assessor na visão da rede](ciclos/2026-12-10-assessor-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 
 ## Pendências
 

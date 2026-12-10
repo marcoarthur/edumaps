@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.15 | 10/12/2026 | ciclo do assessor na visão da rede (#859): a visão agregada dos apontes no piloto da P2 (impacto alto), a P1 com impacto pequeno |
 | v2.14 | 10/12/2026 | ciclo do assessor do gestor, v1 (#855, #856): "O que merece atenção" na P1, a v1 pronta para o piloto da P2, AS-08 cumprida na P5 |
 | v2.9 | 10/12/2026 | ciclo das normas do PDDE (#843 a #847): o método `diretrizes-v2` no "o que falta" de P1, P2 e P5; estado atual em dia; risco da resposta normativa errada |
 
@@ -49,6 +50,15 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-10 — Ciclo do assessor na visão da rede: a v2.15
+
+- **Gatilho:** fim do ciclo da #859 (PR #862, nota técnica 338, `ciclos/2026-12-10-assessor-rede.md`), no modo autônomo autorizado pelo developer.
+- **v2.15 (tag `v2.15`):**
+  - P2: o "o que as escolas poderiam fazer antes do prazo" passa a respondido na rede (o desfecho de cada aponte, "ainda não viu" separado de "sem resposta", o aviso do prazo não informado); falta ver, no piloto, se a secretaria age a partir disso;
+  - estado atual: testes 2.525 / 1.863 / 2.611; 142 ciclos; as capacidades seguem 50 (a visão da rede ampliou a do assessor e a da rede);
+  - próximos passos: o que vem depois do assessor (#857, #858) espera o OK de cada download.
+- **Sem decisão nova do developer.** O rodapé do `business-plan.md` ainda diz "Plano v2.0": ficou de fora de versões anteriores; não corrigido nesta passada, fica como pendência pequena.
 
 ### 2026-12-10 — Ciclo do assessor do gestor, v1: a v2.14
 
