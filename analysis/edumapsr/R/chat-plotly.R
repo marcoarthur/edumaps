@@ -8,7 +8,9 @@
 # leve: quem consome é o plotly.js no frontend, que espera exatamente
 # `{data: [...], layout: {...}}`.
 
-CHAT_CHART_TYPES <- c("barra", "linha", "pizza")
+# #832: "dispersao" é a relação entre duas colunas numéricas (um ponto por
+# escola ou município, com o nome no `rotulo`).
+CHAT_CHART_TYPES <- c("barra", "linha", "pizza", "dispersao")
 
 #' Valida a configuração de gráfico do chat
 #'
@@ -26,12 +28,13 @@ chat_chart_tipo_valid <- function(tipo) {
 #' inexistente no resultado) — nesse caso o chat responde sem gráfico.
 #'
 #' @param resultados data.frame com as linhas do resultado da consulta.
-#' @param tipo tipo do gráfico: "barra", "linha" ou "pizza".
+#' @param tipo tipo do gráfico: "barra", "linha", "pizza" ou "dispersao".
 #' @param x nome da coluna do eixo x (ou rótulos/categorias).
 #' @param y nome da coluna de valores (ou counts, na pizza).
 #' @param titulo título do gráfico.
+#' @param rotulo (dispersão) coluna que nomeia cada ponto; opcional.
 #' @keywords internal
-chat_chart_plotly_json <- function(resultados, tipo, x, y, titulo = NULL) {
+chat_chart_plotly_json <- function(resultados, tipo, x, y, titulo = NULL, rotulo = NULL) {
   if (!chat_chart_tipo_valid(tipo)) {
     return(NULL)
   }
@@ -49,6 +52,10 @@ chat_chart_plotly_json <- function(resultados, tipo, x, y, titulo = NULL) {
   valores_y <- suppressWarnings(as.numeric(resultados[[y]]))
   if (all(is.na(valores_y))) {
     return(NULL)
+  }
+
+  if (tipo == "dispersao") {
+    return(chat_chart_dispersao(resultados, x, y, valores_y, titulo, rotulo))
   }
 
   dados <- switch(tipo,
@@ -74,4 +81,26 @@ chat_chart_plotly_json <- function(resultados, tipo, x, y, titulo = NULL) {
   )
 
   list(data = dados, layout = layout)
+}
+
+#' Dispersão: os pontos com x e y numéricos (os incompletos saem), com o
+#' nome de cada ponto no `text` quando há `rotulo`. NULL se o x não é
+#' numérico ou se nenhum ponto tem os dois valores.
+#' @keywords internal
+chat_chart_dispersao <- function(resultados, x, y, valores_y, titulo, rotulo) {
+  valores_x <- suppressWarnings(as.numeric(resultados[[x]]))
+  ok <- !is.na(valores_x) & !is.na(valores_y)
+  if (!any(ok)) {
+    return(NULL)
+  }
+  traco <- list(x = valores_x[ok], y = valores_y[ok], type = "scatter", mode = "markers")
+  if (!is.null(rotulo) && length(rotulo) == 1 && !is.na(rotulo) && nzchar(rotulo) && rotulo %in% names(resultados)) {
+    traco$text <- as.character(resultados[[rotulo]][ok])
+  }
+  layout <- list(
+    title = list(text = titulo %||% "", font = list(size = 14)),
+    xaxis = list(title = x),
+    yaxis = list(title = y)
+  )
+  list(data = list(traco), layout = layout)
 }

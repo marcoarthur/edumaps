@@ -1524,7 +1524,7 @@
         "properties": {
           "tipo": {
             "type": "string",
-            "enum": ["barra", "linha", "pizza"]
+            "enum": ["barra", "linha", "pizza", "dispersao"]
           },
           "x": {
             "type": "string"
@@ -1534,6 +1534,10 @@
           },
           "titulo": {
             "type": "string"
+          },
+          "rotulo": {
+            "type": "string",
+            "description": "Dispersão (#832): a coluna que nomeia cada ponto."
           },
           "dados": {
             "type": "object",

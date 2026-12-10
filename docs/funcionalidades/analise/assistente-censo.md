@@ -36,8 +36,11 @@ instalação; visitantes sem conta veem o convite para entrar.
   trocar o escopo — a tela apenas mostra qual escola e município estão valendo.
 - Sistema pode garantir que cada gestor só acompanhe as próprias perguntas.
 - Sistema pode apresentar a resposta formatada (destaques, listas, títulos), com
-  números concretos e, quando fizer sentido, um gráfico de barras, linhas ou
-  pizza, acompanhado de uma descrição em texto e da tabela com os dados.
+  números concretos e, quando fizer sentido, um gráfico de barras, linhas,
+  pizza ou dispersão, acompanhado de uma descrição em texto e da tabela com
+  os dados. A dispersão mostra a relação entre duas medidas (o IDEB contra o
+  INSE das escolas, por exemplo), com o nome de cada ponto e o r de Pearson,
+  e avisa que associação não é causa (#832).
 - Sistema pode mostrar, para conferência, a consulta usada e o resultado bruto,
   as tabelas de onde vieram os números, **qual modelo respondeu** (local ou
   remoto) e a nota de que os painéis da escola e da rede são a referência,

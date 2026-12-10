@@ -51,6 +51,12 @@ Painel de Configuração (Integrações › Assistente do Censo › Provedor).
 - **As crianças da idade** são os nascidos vivos do município na idade da
   etapa (SINASC), os mesmos números do painel da rede, inclusive os dos
   próximos anos, que já nasceram. É a geração, não a matrícula prevista.
+- **O gráfico de dispersão** (peça "um gráfico de dispersão do IDEB contra o
+  INSE das escolas") põe um ponto por escola ou município. Passe o mouse no
+  ponto para ver o nome. Abaixo do gráfico, o **r de Pearson** vai de −1 a 1:
+  perto de 1, as duas medidas sobem juntas; perto de 0, não andam juntas.
+  É associação, não causa. A tabela "Ver os dados do gráfico" traz cada
+  ponto com os dois valores.
 
 ## Limitações conhecidas
 
@@ -58,6 +64,8 @@ Painel de Configuração (Integrações › Assistente do Censo › Provedor).
   conferência da instalação mede quantas perguntas de referência ele acerta
   (`docs/admin/llm-provedor.md`).
 - O modelo local é mais lento (de 30 s a 1 min por pergunta) que o remoto.
+- Na dispersão, confira na consulta se as escolas e a etapa são as pedidas:
+  o modelo pode juntar etapas ou redes que você não pediu.
 
 ## Veja também
 

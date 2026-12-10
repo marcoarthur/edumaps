@@ -9,6 +9,7 @@ import RadarChart from "./RadarChart.svelte";
 import LineChart from "./LineChart.svelte";
 import BarChartGrouped from "./BarChartGrouped.svelte";
 import DonutChart from "./DonutChart.svelte";
+import ScatterChart from "./ScatterChart.svelte";
 import { comLocale } from "./localeCarbon.js";
 
 vi.mock("@carbon/charts-svelte", async () => {
@@ -20,6 +21,7 @@ vi.mock("@carbon/charts-svelte", async () => {
     BarChartGrouped: stub,
     DonutChart: stub,
     LineChart: stub,
+    ScatterChart: stub,
   };
 });
 
@@ -31,6 +33,7 @@ describe("wrappers de gráfico (Carbon)", () => {
     ["LineChart", LineChart],
     ["BarChartGrouped", BarChartGrouped],
     ["DonutChart", DonutChart],
+    ["ScatterChart", ScatterChart],
   ])("%s renderiza título e injeta height nas options", (name, Component) => {
     render(Component, {
       props: { data: DATA, options: { title: `Título ${name}` } },
@@ -48,6 +51,7 @@ describe("wrappers de gráfico (Carbon)", () => {
     ["LineChart", LineChart],
     ["BarChartGrouped", BarChartGrouped],
     ["DonutChart", DonutChart],
+    ["ScatterChart", ScatterChart],
   ])("%s passa o menu do Carbon em PT-BR (#431)", (name, Component) => {
     render(Component, { props: { data: DATA, options: { title: name } } });
     const stub = document.querySelector('[data-testid="carbon-chart-stub"]');
