@@ -49,6 +49,20 @@
 
 ## Entradas
 
+### 2026-12-10 — Fim do ciclo do painel das normas do PDDE: a v2.10
+
+- **Gatilho:** fim do ciclo da #840 (PRs #848 e #849; nota técnica 335; ciclo
+  `docs/personas/publicos/ciclos/2026-12-10-painel-normas-pdde.md`).
+- **v2.10 (tag `v2.10`):** "posso gastar o PDDE nisso?" passou do "o que
+  falta" ao "o que a tela responde" da P1, na ação do plano e no plano de
+  manutenção, com a decisão da escola registrada. Na P2 (#842) e na P5 (#841),
+  o "o que falta" agora diz que a decisão já fica registrada. A capacidade
+  passou de ⚪ a 🟡 (49: 36 🟢, 11 🟡, 2 ⚪); testes 2.444/1.846/2.597; 139
+  ciclos. A mitigação do risco "resposta normativa errada" (§9) ganhou a
+  decisão registrada. Vereditos mantidos.
+- **Pendências:** medir o método com ações reais do piloto; #841, #842 e #850
+  (o rótulo interno na justificativa).
+
 ### 2026-12-10 — Fim do ciclo das normas do PDDE: a v2.9
 
 - **Gatilho:** fim do ciclo de #838 e #839 e do gate da #840 (PRs #843 a #847;
