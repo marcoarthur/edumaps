@@ -163,6 +163,33 @@ export const redeHandlers = [
       ],
     });
   }),
+  // #859: os apontes do assessor nas escolas da rede
+  http.get("/api/rede/assessor", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const est = { virou_acao: 0, virou_necessidade: 0, dispensado: 0, sem_resposta: 0, nao_vista: 0, resolvido: 0 };
+    return HttpResponse.json({
+      ano: 2026, versao: "assessor-v1", n_escolas: 2,
+      aviso: "Apontes das regras assessor-v1 sobre os dados de cada escola. A rede só lê: o desfecho e o motivo são da escola.",
+      sem_prazo: [{ tp_dependencia: 3, co_municipio: 1100205, municipio: "Porto Velho", dependencia: "Municipal" }],
+      totais: { apontes: 3, ...est, dispensado: 1, sem_resposta: 1, nao_vista: 1 },
+      linhas: [
+        { cod_inep: 11000023, escola: "EMEF Rede Um", sinal: "pdde_sem_registro", rotulo: "PDDE sem gasto registrado no plano", apontes: 1, ...est, dispensado: 1, pendente: false },
+        { cod_inep: 11000023, escola: "EMEF Rede Um", sinal: "pendencia_fnde", rotulo: "Pendência no FNDE", apontes: 1, ...est, sem_resposta: 1, pendente: true },
+        { cod_inep: 11000031, escola: "EMEF Rede Dois", sinal: "pdde_sem_registro", rotulo: "PDDE sem gasto registrado no plano", apontes: 1, ...est, nao_vista: 1, pendente: true },
+      ],
+      apontes: [
+        { id: 1, cod_inep: 11000023, escola: "EMEF Rede Um", sinal: "pdde_sem_registro", rotulo: "PDDE sem gasto registrado no plano",
+          frase: "A escola recebeu R$ 1.000,00 do PDDE em 2025 e o plano não registra gasto: registre as ações pagas com o PDDE para acompanhar o saldo.",
+          prazo: null, estado: "dispensado", motivo: "Os gastos estão no caderno da APM", desde: "2026-12-10", desfecho_em: "2026-12-10", versao: "assessor-v1" },
+        { id: 2, cod_inep: 11000023, escola: "EMEF Rede Um", sinal: "pendencia_fnde", rotulo: "Pendência no FNDE",
+          frase: "Há pendência da escola (UEx) na prestação de contas do PDDE no FNDE, exercício 2025. Confira no PDDE Info o que falta.",
+          prazo: null, estado: "sem_resposta", motivo: null, desde: "2026-12-10", desfecho_em: null, versao: "assessor-v1" },
+        { id: 3, cod_inep: 11000031, escola: "EMEF Rede Dois", sinal: "pdde_sem_registro", rotulo: "PDDE sem gasto registrado no plano",
+          frase: "A escola recebeu R$ 500,00 do PDDE em 2025 e o plano não registra gasto: registre as ações pagas com o PDDE para acompanhar o saldo.",
+          prazo: null, estado: "nao_vista", motivo: null, desde: "2026-12-10", desfecho_em: null, versao: "assessor-v1" },
+      ],
+    });
+  }),
   // #718: a manutenção das escolas da rede
   http.get("/api/rede/manutencao", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

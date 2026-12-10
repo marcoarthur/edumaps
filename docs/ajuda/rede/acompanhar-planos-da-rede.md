@@ -183,6 +183,22 @@ rede** abre a página com tudo:
   o motivo são da escola. A rede não consulta pela escola: só lê o que ela
   consultou. Saiba mais em
   [O que as normas do PDDE dizem](../gestor/normas-do-pdde.md).
+
+- **O que o assessor apontou nas escolas:** os apontes do painel de cada
+  escola ("O que merece atenção": o PDDE sem gasto registrado, as
+  necessidades essenciais sem fonte, a prestação de contas chegando, a
+  pendência no FNDE) e o que a escola fez com eles. Por escola e sinal:
+  - **a escola ainda não viu** (não abriu o painel nem recebeu o resumo) e
+    **sem resposta** (viu e não fez nada ainda): por onde começar a conversa;
+  - **virou ação** do plano (com o link para o relatório do plano) ou
+    **virou necessidade** de manutenção;
+  - **dispensado**, com o motivo que a escola escreveu;
+  - **resolvido**: o sinal deixou de valer no ano.
+
+  Sem prazo da prestação de contas informado para o exercício, um aviso diz
+  que o aviso às escolas usa o fim do exercício, com o link **Informar o
+  prazo**. Filtre por sinal ou só os sem resposta e não vistos; o CSV traz
+  cada aponte com o desfecho.
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
   custo informado, o PDDE por aluno e o saldo estimado (só de quem acompanha o
   PDDE no plano; das outras, "não acompanhado"). A tabela ordena por
@@ -286,11 +302,17 @@ o documento em A4, com a data de emissão e o seu **cargo** (sem o nome).
 - **Normas do PDDE:** só entram as ações que a escola consultou no plano; a
   ação não consultada aparece só como contagem. A consulta é a última da
   ação: se a escola mudou a descrição depois, o detalhe no plano avisa.
+- **Assessor:** as regras rodam para as escolas da rede quando a seção abre,
+  as mesmas do painel da escola (versão em `/fontes`); a rede não decide nada,
+  e o desfecho é da escola. Os apontes são do dia; o que deixou de valer conta
+  como "resolvido" só no ano corrente.
 
 ## Privacidade
 
 O relatório traz o **responsável** de cada ação, como a escola escreveu (texto
-livre). A rede vê só as escolas das redes ligadas à sua conta.
+livre). A rede vê só as escolas das redes ligadas à sua conta. Dos apontes do
+assessor, a rede vê o desfecho e, no dispensado, o motivo que a escola
+escreveu; não vê quem da escola respondeu.
 
 ## Perguntas frequentes
 

@@ -81,6 +81,10 @@ só lê: não altera nada do que a escola cadastra.
     motivo da escola) e as sem base encontrada, com o detalhe da ação, o
     link para o relatório do plano e CSV. A rede só lê a consulta que a
     escola fez;
+  - o que o assessor apontou nas escolas (#859): por escola e sinal, o
+    desfecho que a escola deu (virou ação, virou necessidade, dispensado com
+    o motivo, sem resposta, ainda não viu, resolvido), o aviso quando a rede
+    não informou o prazo da prestação de contas, o detalhe e CSV;
   - a manutenção das escolas;
   - as UEx sem escola ligada.
 

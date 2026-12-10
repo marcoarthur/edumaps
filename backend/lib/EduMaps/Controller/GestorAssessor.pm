@@ -33,7 +33,9 @@ sub mostrar($self) {
   return unless $self->_gestor_inep_ok;
   my $dias = eval { $self->instantiate_model(model => 'AppConfig')->dinheiro_config->{saldo_parado_dias} };
   $self->_executar(sub {
-    $M->atualizar($self->_dbh, $self->param('cod_inep'), (defined $dias ? (saldo_parado_dias => $dias) : ()));
+    my $out = $M->atualizar($self->_dbh, $self->param('cod_inep'), (defined $dias ? (saldo_parado_dias => $dias) : ()));
+    $M->marcar_vistos($self->_dbh, [ map { $_->{id} } @{ $out->{apontes} } ]);   # #859
+    $out;
   });
 }
 

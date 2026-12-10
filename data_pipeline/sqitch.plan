@@ -218,3 +218,5 @@ diretrizes_consultas [clean_normas_trecho_base planos_gestao gestor_reunioes] 20
 manutencao_natureza_diretrizes [manutencao_escola diretrizes_consultas] 2026-12-11T03:00:00Z Marco Arthur <arthurpbs@gmail.com> # #840 parte 2: natureza da necessidade de manutencao e a consulta as normas ligada a ela
 assessor_apontes [manutencao_natureza_diretrizes] 2026-12-11T04:00:00Z Marco Arthur <arthurpbs@gmail.com> # #855: os apontes do assessor do gestor, com o rastro (metodo assessor-v1)
 assessor_desfecho [assessor_apontes] 2026-12-11T05:00:00Z Marco Arthur <arthurpbs@gmail.com> # #856: o desfecho do aponte do assessor, o hash dos dados e o envio no resumo
+assessor_visto [assessor_desfecho] 2026-12-11T06:00:00Z Marco Arthur <arthurpbs@gmail.com> # #859: quando a escola viu o aponte do assessor
+pdde_fnde_repasse_inep_idx [assessor_visto] 2026-12-11T07:00:00Z Marco Arthur <arthurpbs@gmail.com> # #859: indice por escola do PDDE Info (a leitura por escola da visao da rede)

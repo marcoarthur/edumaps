@@ -113,6 +113,7 @@ sub atualizar ($class, $dbh, $inep, %o) {
            acao_id        = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.acao_id END,
            necessidade_id = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.necessidade_id END,
            notificado_em  = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.notificado_em END,
+           visto_em       = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.visto_em END,
            dados_sha = EXCLUDED.dados_sha
     SQL
   for my $x (@$sinais) {
@@ -283,6 +284,15 @@ sub anexar_resumos ($class, $dbh, $resumos, %o) {
 
 sub marcar_notificados ($class, $dbh, $ids) {
   return unless $ids && @$ids;
-  $dbh->do(q{UPDATE clean.assessor_apontes SET notificado_em = now() WHERE id = ANY(?)}, undef, [ map { 0 + $_ } @$ids ]);
+  $dbh->do(q{UPDATE clean.assessor_apontes SET notificado_em = now(), visto_em = coalesce(visto_em, now()) WHERE id = ANY(?)},
+    undef, [ map { 0 + $_ } @$ids ]);
+}
+
+# A escola viu os apontes no painel (#859, AS-06): a rede separa "sem
+# resposta" de "a escola ainda não viu".
+sub marcar_vistos ($class, $dbh, $ids) {
+  return unless $ids && @$ids;
+  $dbh->do(q{UPDATE clean.assessor_apontes SET visto_em = now() WHERE id = ANY(?) AND visto_em IS NULL},
+    undef, [ map { 0 + $_ } @$ids ]);
 }
 1;

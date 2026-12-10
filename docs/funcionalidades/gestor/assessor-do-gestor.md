@@ -8,7 +8,7 @@ relacionadas: [dinheiro-da-escola, normas-do-pdde, plano-de-manutencao, painel]
 
 # Assessor do gestor
 
-> Módulo: `gestor` · Status: 🟢 ativo · Público: `gestor`, `secretaria` (o agregado da rede vem na #859)
+> Módulo: `gestor` · Status: 🟢 ativo · Público: `gestor`, `secretaria`
 
 ## Resumo
 
@@ -43,6 +43,9 @@ telas; e, no agregado, a secretaria (P2).
 - Levar os apontamentos novos ao resumo diário, no mesmo e-mail dos prazos do
   plano, sem repetir o que já foi enviado.
 - Manter o apontamento fora da prestação de contas como fundamento da despesa.
+- Mostrar à secretaria, na visão da rede, os apontamentos de cada escola e o
+  desfecho que a escola deu (inclusive "ainda não viu" e "sem resposta"),
+  com o aviso quando a rede não informou o prazo da prestação de contas.
 - Publicar as regras e a versão citável no catálogo de fontes.
 
 ## Valor

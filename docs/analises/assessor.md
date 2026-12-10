@@ -49,6 +49,19 @@ O desfecho (#856) é do gestor: **virou ação** (a origem vai ao histórico da 
 - No painel da escola, no máximo três apontes, pelo prazo; o resto em "ver todos" (AS-01).
 - No resumo das 07:00, no mesmo e-mail dos prazos do plano (AS-04), só os apontes ainda não enviados, para os gestores com plano vigente e os alertas ligados. Dado novo torna o aponte novidade de novo.
 
+## Na visão da rede (#859)
+
+A secretaria vê os apontes das escolas do vínculo, por escola e sinal, com o estado de cada um. As regras rodam para essas escolas quando a seção abre, as mesmas do painel; a rede não decide nada.
+
+| Estado | Quando |
+|---|---|
+| virou ação / virou necessidade / dispensado | o desfecho que a escola deu (o dispensado com o motivo) |
+| sem resposta | a escola viu o aponte (no painel ou no resumo diário) e não deu desfecho |
+| a escola ainda não viu | o aponte está aberto e a escola não o viu |
+| resolvido | o sinal deixou de valer no ano corrente |
+
+"Viu" zera quando o dado muda, como o desfecho. Sem prazo da prestação de contas informado para o exercício (AS-05), a rede é avisada de que o aviso às escolas usa o fim do exercício.
+
 ## Versões
 
 | Versão | Data | O que mudou |
