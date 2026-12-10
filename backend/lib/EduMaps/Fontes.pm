@@ -407,12 +407,27 @@ our @CATALOGO = (
     telas     => [],
     versao_de => 'diretrizes',
   },
+  {
+    # #855 (épico #854): o assessor do gestor, as regras sobre o perfil da escola
+    id        => 'metodo_assessor',
+    nome      => 'O assessor do gestor: os apontes sobre o perfil da escola, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'Regras que leem o perfil da escola (o PDDE recebido e registrado no plano, as necessidades de manutenção, a prestação de contas e a pendência no FNDE) e apontam o que merece atenção, com o dado e o ano que dispararam cada aponte. '
+      . 'Sem modelo de linguagem e sem nota composta. O aponte aponta, não prescreve: quem escolhe é o gestor, e o aponte não é fundamento de despesa na prestação de contas. '
+      . 'Os apontes são privados da escola; este cartão publica as regras e os limiares. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/assessor.md',
+    rotulo_url => 'As regras',
+    tabelas   => [],
+    telas     => [],
+    versao_de => 'assessor',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
-  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse', diretrizes => 'Diretrizes::Versao');
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse', diretrizes => 'Diretrizes::Versao', assessor => 'Assessor::Versao');
   if (my $m = $modelo{ $de // '' }) {
     my $pkg = "EduMaps::Model::$m";
     eval "require $pkg; 1" or die $@;

@@ -1,0 +1,51 @@
+# O assessor do gestor: os apontes sobre o perfil da escola (#855)
+
+**Versão do método**: `assessor-v1` (2026-12-10)
+
+Épico #854, peças 1 e 2. O gestor da escola não precisa caçar o que merece atenção em seis telas: o assessor lê o **perfil da escola** e aponta, com o dado e o ano que dispararam cada aponte. Público: P1 (a escola); a rede vê o agregado na #859.
+
+**Embasamento.** Evangelista (2018), *Dificuldades na efetivação do Programa Dinheiro Direto nas Escolas…* (Zotero `Z:17800`): a falta de planejamento, o saldo sem uso e a prestação de contas fora do prazo estão entre as dificuldades do PDDE nas escolas. A rodada de personas que desenhou as regras está em `docs/personas/publicos/avaliacoes/2026-12-10-assessor-perfil.md` (AS-01 a AS-12).
+
+## O que não é
+
+- **Não prescreve.** O aponte aponta ("há R$ X sem gasto registrado"), nunca "compre X" (DN-05).
+- **Não é fundamento de despesa** na prestação de contas: o fundamento é a norma (ver `diretrizes.md`).
+- **Sem modelo de linguagem e sem nota composta:** cada aponte é uma regra que se pode conferir à mão.
+- **Privado da escola:** os apontes só aparecem para a conta da escola; o `/fontes` publica as regras, não os apontes.
+
+## O perfil
+
+Uma leitura só, que reaproveita o que já existe. Cada bloco diz a fonte, o ano e, quando há, a data da carga.
+
+| Bloco | Fonte |
+|---|---|
+| A escola | Censo Escolar (INEP), o ano mais recente |
+| IVET | IVET do EduMaps (`ivet.md`) |
+| INSE | INSE (INEP), a edição mais recente |
+| IDEB | IDEB (INEP), a última edição de cada etapa |
+| Matrículas | Censo Escolar (INEP) |
+| PDDE | PDDE Info (FNDE), com estes dados: o último ano com repasse; o custeio e o capital pagos por destinação; se a escola registra o PDDE no plano; o saldo parado; a pendência na prestação de contas |
+| Manutenção | O plano de manutenção da escola: as necessidades essenciais abertas |
+| Prestação | Para o exercício passado e o corrente: as ações PDDE do plano; as sem consulta às normas e as com a vedação sem decisão; o prazo |
+
+## As regras (assessor-v1)
+
+| Aponte | Dispara quando | Não dispara quando |
+|---|---|---|
+| **Saldo parado** | A escola **registra** o PDDE no plano (alguma ação com fonte PDDE) e tem repasse sem gasto registrado há mais de N dias. N vem do Painel (`dinheiro.pdde.saldo_parado_dias`) e por padrão é 120. | A escola registra a execução; ou o FNDE já a dá como adimplente no ano. |
+| **PDDE sem gasto registrado** | A escola **não registra** o PDDE no plano e recebeu repasse no último ano. A frase nunca diz "parado" (AS-02): sem registro, o EduMaps não sabe se o dinheiro foi gasto. | Não houve repasse. |
+| **Necessidades essenciais sem fonte** | Há necessidade essencial aberta no plano de manutenção sem fonte de recurso, e a escola recebeu PDDE (custeio ou capital) no último ano. É **um aponte só**, com a lista (AS-01). | Todas têm fonte; ou não há PDDE. |
+| **Prestação de contas chegando** | Faltam de 0 a 60 dias para o prazo e há ação PDDE do exercício sem consulta às normas ou com a vedação apontada e sem decisão. O prazo é o da rede; sem ele, o fim do exercício, e a frase diz que a rede não informou (AS-05). | Está longe do prazo; o prazo passou; ou tudo foi consultado e decidido. |
+| **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas. A frase diz de quem é: da escola (UEx) ou da rede (EEx/EM). | Não há pendência. |
+
+## O rastro
+
+Cada aponte guarda a versão das regras, os dados que o dispararam e a data (AS-09), e é único por escola, regra e ocorrência (o ano, o exercício). O aponte que deixa de valer é **encerrado**, não apagado. O desfecho (dispensar, virar ação) e o resumo diário são da #856.
+
+## Versões
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| `assessor-v1` | 2026-12-10 | Primeira versão: as cinco regras acima. |
+
+Mudou uma regra, um limiar ou o sentido de uma frase → no mesmo PR, o topo de `@HISTORICO` (`EduMaps::Model::Assessor::Versao`) e o cabeçalho deste documento. O `t/02-models/assessor.t` falha se divergirem.

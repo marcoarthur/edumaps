@@ -321,6 +321,10 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/pdde/prestacao/relatorio' => $check)
     ->to('gestor_pdde#prestacao_relatorio')->name('gestor_pdde_prestacao_relatorio');
 
+  # --- o assessor do gestor: o perfil e os apontes (#855, épico #854) ------
+  $auth->get('/:cod_inep/assessor' => $check)
+    ->to('gestor_assessor#mostrar')->name('gestor_assessor');
+
   # --- o que as normas do PDDE dizem sobre a ação (#840) -------------------
   my $dz_check = [ @$check, id => qr/\d{1,18}/ ];
   $auth->get('/:cod_inep/diretrizes/destinacoes' => $check)
