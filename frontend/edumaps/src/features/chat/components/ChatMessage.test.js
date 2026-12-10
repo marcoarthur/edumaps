@@ -5,7 +5,7 @@ import ChatMessage from "./ChatMessage.svelte";
 
 vi.mock("@carbon/charts-svelte", async () => {
   const stub = (await import("@/features/network-compare/__tests__/CarbonChartStub.svelte")).default;
-  return { BarChartGrouped: stub, LineChart: stub, RadarChart: stub, DonutChart: stub };
+  return { BarChartGrouped: stub, LineChart: stub, RadarChart: stub, DonutChart: stub, ScatterChart: stub };
 });
 
 describe("ChatMessage", () => {
@@ -41,6 +41,23 @@ describe("ChatMessage", () => {
     });
     expect(screen.getByTestId("chat-grafico")).toHaveAttribute("data-grafico", "pizza");
     expect(screen.getByTestId("carbon-chart-stub")).toHaveAttribute("data-rows", "2");
+  });
+
+  it("dispersão (#832): ScatterChart, o r e a tabela com o ponto, o x e o y", () => {
+    render(ChatMessage, {
+      props: {
+        role: "assistant",
+        content: "ok",
+        meta: { chart: { data: [{ x: [4, 5, 6], y: [4.4, 5.6, 6.1], text: ["A", "B", "C"], type: "scatter", mode: "markers" }],
+          layout: { xaxis: { title: "inse" }, yaxis: { title: "ideb" } } } },
+      },
+    });
+    expect(screen.getByTestId("chat-grafico")).toHaveAttribute("data-grafico", "dispersao");
+    expect(screen.getByTestId("carbon-chart-stub")).toHaveAttribute("data-rows", "3");
+    expect(screen.getByTestId("chat-grafico-r")).toHaveTextContent("r de Pearson = 0,97 em 3 pontos: mostra associação, não causa.");
+    const tabela = screen.getByRole("table");
+    expect(within(tabela).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["Ponto", "inse", "ideb"]);
+    expect(within(tabela).getAllByRole("row")).toHaveLength(4);
   });
 
   it("chart irreconhecível não quebra a mensagem", () => {

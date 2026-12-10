@@ -251,7 +251,10 @@ chat_system_prompt <- function(dicionario, glossario, contexto) {
     "- Resposta em markdown, até ~8 linhas, com os números principais; se vazio, diga.",
     "- Fora do tema educacional/censo, explique que não pode ajudar.",
     "- Se um gráfico ajudar (comparação/tendência), chame registrar_grafico",
-    "  (tipo barra/linha/pizza)."
+    "  (tipo barra/linha/pizza). Para a relação entre duas medidas numéricas",
+    "  (ex.: o IDEB contra o INSE das escolas), use tipo dispersao: x e y",
+    "  numéricos, uma linha por escola ou município, e rotulo = a coluna do nome.",
+    "  Na resposta, a dispersão mostra associação, não causa."
   )
 
   c(regras, "", chat_dictionary_text(dicionario, glossario))
@@ -337,7 +340,7 @@ chat_tool_run_sql <- function(con, cfg, glossario, estado) {
 #' @keywords internal
 chat_tool_chart <- function(estado) {
   ellmer::tool(
-    function(tipo, x, y, titulo) {
+    function(tipo, x, y, titulo, rotulo = NULL) {
       if (!chat_chart_tipo_valid(tipo)) {
         return(sprintf(
           "Tipo de gráfico inválido: %s. Use: %s.",
@@ -354,15 +357,33 @@ chat_tool_chart <- function(estado) {
         return(sprintf("Coluna '%s' não existe no último resultado.", y))
       }
 
-      estado$chart <- list(tipo = tipo, x = x, y = y, titulo = titulo %||% "")
+      if (tipo == "dispersao" &&
+          all(is.na(suppressWarnings(as.numeric(estado$resultado[[x]]))))) {
+        return(sprintf(
+          "Na dispersao, o x tem de ser numérico; '%s' não é. Use duas colunas numéricas.", x
+        ))
+      }
+      tem_rotulo <- !is.null(rotulo) && length(rotulo) == 1 && !is.na(rotulo) && nzchar(rotulo)
+      if (tem_rotulo && !(rotulo %in% names(estado$resultado))) {
+        return(sprintf("Coluna '%s' não existe no último resultado.", rotulo))
+      }
+
+      estado$chart <- list(
+        tipo = tipo, x = x, y = y, titulo = titulo %||% "",
+        rotulo = if (tem_rotulo) rotulo else NULL
+      )
       "Gráfico registrado. Finalize a resposta com a análise."
     },
-    "Registra um gráfico (barra, linha ou pizza) sobre o último resultado de run_sql.",
+    paste(
+      "Registra um gráfico (barra, linha, pizza ou dispersao) sobre o último resultado de run_sql.",
+      "dispersao: a relação entre duas colunas numéricas, um ponto por linha."
+    ),
     arguments = list(
-      tipo = ellmer::type_enum("barra|linha|pizza", values = CHAT_CHART_TYPES),
-      x = ellmer::type_string("Coluna categórica (eixo x / rótulos)"),
+      tipo = ellmer::type_enum("barra|linha|pizza|dispersao", values = CHAT_CHART_TYPES),
+      x = ellmer::type_string("Coluna do eixo x: categórica (rótulos) ou, na dispersao, numérica"),
       y = ellmer::type_string("Coluna numérica (eixo y / valores)"),
-      titulo = ellmer::type_string("Título do gráfico")
+      titulo = ellmer::type_string("Título do gráfico"),
+      rotulo = ellmer::type_string("Dispersao: coluna que nomeia cada ponto (a escola, o município)", required = FALSE)
     )
   )
 }
@@ -628,7 +649,8 @@ chat_run <- function(pergunta, contexto, dicionario, glossario, con, cfg) {
       estado$chart$tipo,
       estado$chart$x,
       estado$chart$y,
-      estado$chart$titulo
+      estado$chart$titulo,
+      estado$chart$rotulo
     )
   }
 
