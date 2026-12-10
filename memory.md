@@ -19,7 +19,7 @@
   - São Paulo, estadual, médio: 432 escolas, a distorção com ρ −0,76.
 - **Pendências:**
   - #827 (os distritos nos grandes municípios), #825 PR 2 (o IDEB contra o INSE);
-  - o fechamento do ciclo: #828, #830, #831, #833, #834 (nota técnica, ciclos, plano de negócios).
+- **Ciclo fechado (8dedf4f2):** nota técnica 332, `ciclos/2026-12-10-mapa-da-uf.md`, as linhas de P1 a P6 e o plano de negócios v2.7 (tag local). Proposta no plano: a Secretaria Estadual como público (decisão do developer).
 
 ## Sessão 2026-12-10 (ie) — a dispersão no Assistente do Censo (#832)
 
