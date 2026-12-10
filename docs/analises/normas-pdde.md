@@ -23,7 +23,8 @@ Vem do próprio acervo: uma norma é **alterada** quando outra do acervo a alter
 O texto do PDF (pdftotext) vira um trecho por dispositivo:
 - **O preâmbulo** (a ementa) e cada **artigo**, com o caput.
 - **Cada parágrafo, inciso e alínea**, com o contexto na frente: o caput do artigo; e, quando o inciso é de um parágrafo, o parágrafo. Assim "Art. 4º, § 2º, II" leva "É vedada a aplicação dos recursos … em: … II - gastos com pessoal", e não se confunde com o inciso II do caput, que é uma permissão.
-- **Cada anexo** é um trecho só.
+- **Cada anexo** é um trecho só, a não ser que seja numerado (ex.: o rol da 6/2023). Nesse caso, há um trecho por item folha, com o título do anexo e os itens pais na frente: "Anexo, 2.1" leva "ROL TAXATIVO DAS PROIBIÇÕES". O anexo inteiro num trecho só respondia a qualquer pergunta e não se citava.
+- **A vedação** fica marcada em cada trecho (#839): o texto dele, ou o do dispositivo pai, fala em "vedada" ou "proibições". O inciso "II - gastos com pessoal" é vedação porque o § 2º diz "É vedada a aplicação … em:". O rol de itens permitidos não é vedação, mesmo com o título do anexo falando dos dois. São 18 trechos no acervo.
 - **Ficam de fora** o cabeçalho e o rodapé do DOU, o título repetido em cada página da impressão, a data e a hora da impressão, e os números de página.
 - **A página do DOU com outros atos** é cortada do título da norma até o título do ato seguinte.
 
@@ -36,13 +37,20 @@ O texto do PDF (pdftotext) vira um trecho por dispositivo:
 | Res. CD/FNDE nº 15/2021 | A norma geral do PDDE e das ações integradas | 368 (50 artigos) | alterada pelas 6/2022, 5/2023, 3/2024 e 11/2024 |
 | nº 6/2022 | O Anexo I da 15/2021 (os valores de referência do PDDE Básico) | 4 | alterada pela 5/2023 |
 | nº 5/2023 | O reajuste do valor fixo e as ações de segurança | 5 | vigente |
-| nº 6/2023 | A proteção do ambiente escolar (geral) | 19 | vigente |
+| nº 6/2023 | A proteção do ambiente escolar (geral) | 27 (o rol do anexo por item) | vigente |
 | nº 3/2024 | O valor fixo das escolas indígenas, quilombolas e do campo | 3 | vigente |
 | nº 7/2024 | O BB Gestão Ágil na comprovação (geral) | 70 | vigente |
 | nº 11/2024 | O repasse às escolas com pendência, após representação ao MPF | 4 | vigente |
 | nº 24/2025 | O Toda Matemática | 67 (18 artigos) | vigente |
 
 **Recusada:** a nº 22/2023 (Criança Alfabetizada, o Cantinho da Leitura). O PDF oficial é a página de jornal do DOU, em colunas, com outros atos; o texto sai embaralhado. Precisa de outra versão do texto.
+
+## O embedding (#839)
+
+- **O modelo:** cada trecho tem o vetor do `bge-m3` (1024 dimensões) e o nome do modelo ao lado. O vetor de um modelo não se compara com o de outro.
+- **O provedor:** o Ollama local, se responde e tem o modelo; senão, um remoto compatível com a API de embeddings da OpenAI (`EDUMAPS_EMBED_REMOTE_*`). Detalhes em `docs/admin/llm-provedor.md`.
+- **O job:** o `NormasPddeEmbed` roda depois do `NormasPdde`. São 548 trechos em cerca de 10 s com o Ollama local.
+- **A carga guarda o vetor** do trecho cujo texto não mudou: só o trecho novo ou mudado volta sem vetor.
 
 ## A cobertura
 

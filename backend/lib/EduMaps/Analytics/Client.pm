@@ -195,6 +195,13 @@ sub run_sinasc_contagens ($self, $url) {
   $self->_run('sinasc/contagens', { url => "$url" }, 'sinasc_contagens', { cacheable => 0, inactivity_timeout => 1800 });
 }
 
+# #839: os embeddings (bge-m3) de uma lista de textos. Devolve
+# {modelo, provider, motivo, dim, vetores}; sem provedor, o serviço responde
+# 503 com o motivo.
+sub run_normas_embed ($self, $textos) {
+  $self->_run('normas/embed', { textos => [ map {"$_"} @$textos ] }, 'normas_embed', { cacheable => 0, inactivity_timeout => 900 });
+}
+
 sub run_similarity_db ($self, $args) {
   $self->_run('similarity/db', {
     schema        => $args->{schema},

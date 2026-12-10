@@ -552,6 +552,41 @@ function(req, res) {
   )
 }
 
+#* @post /normas/embed
+function(req, res) {
+  payload <- req$body %||% list()
+
+  res$serializer <- plumber::serializer_json(auto_unbox = TRUE, na = "null", null = "null", digits = NA)
+
+  # #839: os embeddings (bge-m3) de uma lista de textos: os trechos das
+  # normas, no job NormasPddeEmbed, ou a descrição da ação, na busca. O
+  # provedor sai do ambiente (o Ollama local ou o remoto); o modelo vai na
+  # resposta, para ser gravado ao lado do vetor.
+  tryCatch(
+    {
+      textos <- payload$textos
+      if (is.null(textos) || !length(textos)) stop_invalid_parameter("textos é obrigatório (lista de textos)")
+      if (length(textos) > 256L) stop_invalid_parameter("no máximo 256 textos por chamada")
+      r <- normas_embed(unlist(textos))
+      r$vetores <- lapply(r$vetores, function(v) I(v))
+      r
+    },
+    edumaps_client_error = function(e) {
+      res$status <- 400
+      list(error = conditionMessage(e))
+    },
+    chat_provider_error = function(e) {
+      res$status <- 503
+      list(error = conditionMessage(e))
+    },
+    error = function(e) {
+      cat(sprintf("[edumapsAnalytics] erro interno em /normas/embed: %s\n", conditionMessage(e)))
+      res$status <- 500
+      list(error = paste("Erro no embedding:", conditionMessage(e)))
+    }
+  )
+}
+
 #* @post /school_evolution
 function(req, res) {
   payload <- req$body

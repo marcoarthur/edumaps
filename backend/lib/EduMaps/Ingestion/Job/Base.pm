@@ -31,7 +31,6 @@ has ua => sub ($self) {
   return $ua;
 };
 
-has log => sub ($self) { $self->log // Mojo::Log->new };
 has max_retries => 3;
 has backoff_base => 5;  # seconds
 
