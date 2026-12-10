@@ -8,7 +8,7 @@ relacionadas: [planos-gestao, dinheiro-da-escola, visao-da-rede]
 
 # O que as normas do PDDE dizem sobre a ação
 
-> Módulo: `gestor` · Status: 🟡 parcial (a consulta na ação do plano; o plano de manutenção, o relatório da prestação de contas e a visão da rede a seguir) · Público: `gestor`, `secretaria`, `conselhos`
+> Módulo: `gestor` · Status: 🟡 parcial (a consulta na ação do plano e no plano de manutenção; o relatório da prestação de contas e a visão da rede a seguir) · Público: `gestor`, `secretaria`, `conselhos`
 
 ## Resumo
 
@@ -26,6 +26,7 @@ Para cada ação do plano paga com o PDDE, o sistema aponta o que as resoluçõe
 - Achar os artigos que tratam da ação, só nas normas da destinação e do ano do repasse que paga a ação.
 - Responder "há base", "há vedação" ou "não encontrei" com o trecho. A resposta prefere errar para o lado de "confira" a dizer "pode" quando a norma proíbe.
 - Consultar as normas na própria ação do plano paga com o PDDE, só nas destinações que a escola recebeu no ano da ação, segundo o PDDE Info.
+- Consultar também na necessidade do plano de manutenção paga com o PDDE, com a natureza da despesa (custeio ou capital). A natureza e a decisão seguem para a ação quando a necessidade vira ação do plano.
 - Registrar a decisão da escola junto com a ação: confirmar, ou seguir apesar da vedação com o motivo, e a reunião em que se decidiu. A linha da ação mostra a última consulta e avisa quando a descrição mudou depois dela.
 - Manter a descrição da ação dentro do servidor, a não ser que o administrador libere o provedor remoto no Painel.
 - Medir o método num conjunto de avaliação público, com versão citável em `/fontes`.

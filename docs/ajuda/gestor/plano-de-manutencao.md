@@ -35,9 +35,12 @@ a necessidade em **ação do plano de gestão** com um clique.
      "informada por você") e a situação.
 3. **O que fazer:**
    - **Custo e fonte:** informe quanto deve custar e com qual recurso (PDDE,
-     FUNDEB, próprio…);
+     FUNDEB, próprio…). Com o PDDE, informe também a natureza (custeio ou
+     capital) e veja o que as normas do PDDE dizem sobre a necessidade (ver
+     [O que as normas do PDDE dizem](normas-do-pdde.md));
    - **Virar ação do plano:** escolha o plano. A ação entra no objetivo
-     "Manutenção e infraestrutura", com o custo e a fonte;
+     "Manutenção e infraestrutura", com o custo, a fonte, a natureza e a
+     consulta às normas;
    - **Não se aplica:** descarte, dizendo por quê. Por exemplo, rampas numa
      escola térrea;
    - **Nova necessidade:** registre o que o Censo e o inventário não mostram.

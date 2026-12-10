@@ -8,7 +8,10 @@
   // gestão no objetivo "Manutenção e infraestrutura".
   import { onMount } from "svelte";
   import { getManutencao, criarNecessidade, atualizarNecessidade, virarAcao } from "../api/gestorManutencaoApi.js";
-  import { listPlanos } from "../api/gestorPlanosApi.js";
+  import { listPlanos, getEvidenciaOrigens } from "../api/gestorPlanosApi.js";
+  import { decidirConsulta } from "../api/gestorDiretrizesApi.js";
+  import { resumoDiretriz } from "../constants/diretrizes.js";
+  import DiretrizesPainel from "../components/planos/DiretrizesPainel.svelte";
   import { fetchMe } from "../api/gestorPesquisasApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { restaurarSessao } from "../utils/gestorAuth.js";
@@ -23,7 +26,11 @@
   let carregando = $state(true);
   let precisaLogin = $state(false);
   let error = $state(null);
-  let editando = $state(null);     // { id, custo, fonte }
+  let editando = $state(null);     // { id, custo, fonte, natureza, descricao, diretrizes }
+  // #840: a decisão do painel das normas (gravada depois de salvar) e as reuniões para a ata
+  let decisaoDz = $state(null);
+  let reunioes = $state(null);
+  const EXERCICIO = new Date().getFullYear();
   let descartando = $state(null);  // { id, motivo }
   let virando = $state(null);      // { id, plano_id, prazo }
   let nova = $state(null);         // { descricao, categoria, custo }
@@ -66,9 +73,30 @@
     }
   }
 
-  const salvarCusto = () =>
-    acao(() => atualizarNecessidade(inep, editando.id, { custo_estimado: editando.custo === "" ? null : editando.custo,
-      fonte_recurso: editando.fonte || null }), "Custo e fonte salvos.");
+  function editar(n) {
+    decisaoDz = null;
+    editando = { id: n.id, custo: n.custo_estimado ?? "", fonte: n.fonte_recurso ?? "", natureza: n.natureza ?? "",
+                 descricao: n.descricao, diretrizes: n.diretrizes ?? null };
+  }
+
+  // as reuniões (para ligar a ata à decisão) quando o painel das normas abre
+  $effect(() => {
+    if (editando?.fonte !== "pdde" || reunioes || !inep) return;
+    reunioes = [];
+    getEvidenciaOrigens(inep).then((o) => (reunioes = o.reunioes ?? [])).catch(() => {});
+  });
+
+  const salvarCusto = () => {
+    const pdde = editando.fonte === "pdde";
+    const dz = pdde ? decisaoDz : null;
+    if (dz?.decisao === "seguir_apesar" && !dz.motivo) return addToast("Diga por que a necessidade segue apesar da vedação.", "warning");
+    const id = editando.id;
+    return acao(async () => {
+      await atualizarNecessidade(inep, id, { custo_estimado: editando.custo === "" ? null : editando.custo,
+        fonte_recurso: editando.fonte || null, natureza: pdde ? editando.natureza || null : null });
+      if (dz) await decidirConsulta(inep, dz.consulta_id, { decisao: dz.decisao, motivo: dz.motivo, reuniao_id: dz.reuniao_id, necessidade_id: id });
+    }, "Custo e fonte salvos.");
+  };
   const salvarDescarte = () => {
     if (!descartando.motivo.trim()) return addToast("Diga por que não se aplica.", "warning");
     return acao(() => atualizarNecessidade(inep, descartando.id, { descartar: true, motivo_descarte: descartando.motivo.trim() }),
@@ -159,7 +187,13 @@
                   {n.categoria === "essencial" ? "Essencial" : "Desejável"} · {ORIGEM(n)} · {SITUACAO[n.situacao]}
                   · {n.custo_estimado == null ? "sem custo informado" : fmtMoeda(n.custo_estimado)}
                   {#if n.fonte_recurso} · {FONTES_RECURSO.find((f) => f.valor === n.fonte_recurso)?.rotulo ?? n.fonte_recurso}{/if}
+                  {#if n.natureza} · {n.natureza === "capital" ? "capital" : "custeio"}{/if}
                 </p>
+                {#if n.diretrizes}
+                  <p class={`text-xs ${n.diretrizes.estado === "ha_vedacao" ? "text-red-700" : "text-gray-600"}`} data-testid="necessidade-diretriz">
+                    {resumoDiretriz(n.diretrizes)}{#if n.diretrizes.texto_mudou}<span class="text-amber-800">{" · a descrição mudou: consulte de novo"}</span>{/if}
+                  </p>
+                {/if}
               </div>
               <div class="flex flex-wrap gap-2">
                 {#if n.situacao === "aberta"}
@@ -167,7 +201,7 @@
                 {:else if n.acao_plano_id}
                   <a class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-md" href={`/gestor/planos/${n.acao_plano_id}`}>Ver no plano</a>
                 {/if}
-                <button type="button" class="px-2 py-1 bg-gray-200 text-gray-800 text-xs rounded-md" onclick={() => (editando = { id: n.id, custo: n.custo_estimado ?? "", fonte: n.fonte_recurso ?? "" })}>Custo e fonte</button>
+                <button type="button" class="px-2 py-1 bg-gray-200 text-gray-800 text-xs rounded-md" onclick={() => editar(n)}>Custo e fonte</button>
                 {#if n.situacao === "aberta"}
                   <button type="button" class="px-2 py-1 bg-gray-200 text-gray-800 text-xs rounded-md" onclick={() => (descartando = { id: n.id, motivo: "" })}>Não se aplica</button>
                 {/if}
@@ -181,8 +215,17 @@
                 <label class="text-xs text-gray-600"><span class="block">Fonte</span>
                   <select bind:value={editando.fonte} class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white">
                     <option value="">—</option>{#each FONTES_RECURSO as f (f.valor)}<option value={f.valor}>{f.rotulo}</option>{/each}</select></label>
+                {#if editando.fonte === "pdde"}
+                  <label class="text-xs text-gray-600"><span class="block">Natureza</span>
+                    <select bind:value={editando.natureza} class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white">
+                      <option value="">—</option><option value="custeio">Custeio</option><option value="capital">Capital</option></select></label>
+                {/if}
                 <button type="submit" class="h-8 px-3 bg-emerald-600 text-white text-sm rounded-md">Salvar</button>
               </form>
+              {#if editando.fonte === "pdde"}
+                <DiretrizesPainel {inep} acao={editando.descricao} exercicio={EXERCICIO} reunioes={reunioes ?? []}
+                  anterior={editando.diretrizes} onDecisao={(d) => (decisaoDz = d)} />
+              {/if}
             {/if}
             {#if descartando?.id === n.id}
               <form class="flex flex-wrap items-end gap-2" onsubmit={(e) => { e.preventDefault(); salvarDescarte(); }}>

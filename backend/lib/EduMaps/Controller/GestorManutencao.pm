@@ -49,6 +49,12 @@ sub _campos($self, $in, $criando) {
     return $self->_erro(400, 'Fonte: ' . join(', ', @FONTES) . '.') if defined $f && !grep { $_ eq $f } @FONTES;
     $o{fonte_recurso} = $f;
   }
+  if (exists $in->{natureza}) {
+    my $n = $in->{natureza};
+    $n = undef if defined $n && $n eq '';
+    return $self->_erro(400, 'Natureza: custeio ou capital.') if defined $n && $n !~ /^(custeio|capital)$/;
+    $o{natureza} = $n;
+  }
   if (exists $in->{descartar}) {
     $o{descartar} = $in->{descartar} ? 1 : 0;
     if ($o{descartar}) {

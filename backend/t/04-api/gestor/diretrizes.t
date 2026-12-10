@@ -27,6 +27,7 @@ my $C     = 'EduMaps::Model::Diretrizes::Consulta';
 
 my $limpar = sub {
   $dbh->do('DELETE FROM clean.diretrizes_consultas WHERE cod_inep = ANY(?)', {}, [ $A, $B ]);
+  $dbh->do('DELETE FROM clean.manutencao_necessidades WHERE cod_inep = ANY(?)', {}, [ $A, $B ]);
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ANY(?)', {}, [ $A, $B ]);
   $dbh->do('DELETE FROM clean.reunioes WHERE cod_inep = ANY(?)', {}, [ $A, $B ]);
   $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?)', {}, [ $A, $B ]);
@@ -167,6 +168,40 @@ subtest 'a última consulta na linha da ação do plano' => sub {
   my $u = $t->put_ok("/api/gestor/$A/planos/$plano/acoes/$acao", $auth, json => { descricao => 'Pagar o vigia noturno' })
     ->status_is(200)->tx->res->json;
   is $u->{diretrizes}{texto_mudou}, Mojo::JSON::true, 'a descrição mudou: consultar de novo';
+};
+
+subtest 'o plano de manutenção: a natureza, a consulta e a ação (parte 2)' => sub {
+  my $m = "/api/gestor/$A/manutencao";
+  $t->post_ok($m, $auth, json => { descricao => 'Pagar o salário do vigia noturno', natureza => 'obra' })->status_is(400)
+    ->json_like('/error' => qr/custeio ou capital/);
+  my $nec = $t->post_ok($m, $auth, json => { descricao => 'Pagar o salário do vigia noturno', natureza => 'custeio' })
+    ->status_is(201)->json_is('/natureza' => 'custeio')->tx->res->json->{id};
+  $t->put_ok("$m/$nec", $auth, json => { fonte_recurso => 'pdde', natureza => 'capital' })->status_is(200)
+    ->json_is('/natureza' => 'capital')->json_is('/fonte_recurso' => 'pdde');
+  my ($outra) = $dbh->selectrow_array(q{INSERT INTO clean.manutencao_necessidades (cod_inep, origem, chave, descricao, categoria)
+    VALUES (?, 'gestor', 'g:840', 'De outra escola', 'essencial') RETURNING id}, {}, $B);
+
+  my $c = $t->post_ok("$base/consultas", $auth, json => { acao => 'Pagar o salário do vigia noturno', destinacao => $DEST, exercicio => $EX })
+    ->status_is(202)->tx->res->json->{id};
+  $C->processar($deps, $c);
+  $t->put_ok("$base/consultas/$c/decisao", $auth, json => { decisao => 'confirmada', necessidade_id => $outra })->status_is(404)
+    ->json_like('/error' => qr/Necessidade/, 'a necessidade de outra escola');
+  $t->put_ok("$base/consultas/$c/decisao", $auth, json => { decisao => 'seguir_apesar', motivo => 'Verba própria.', necessidade_id => $nec })
+    ->status_is(200)->json_is('/necessidade_id' => $nec)->json_is('/acao_id' => undef);
+
+  my $l = $t->get_ok($m, $auth)->status_is(200)->tx->res->json;
+  my ($n) = grep { $_->{id} == $nec } @{ $l->{necessidades} };
+  is $n->{diretrizes}{estado}, 'ha_vedacao', 'a última consulta na necessidade';
+  is $n->{diretrizes}{decisao}, 'seguir_apesar', 'com a decisão';
+  is $n->{diretrizes}{texto_mudou}, Mojo::JSON::false, 'o texto é o consultado';
+
+  my $v = $t->post_ok("$m/$nec/acao", $auth, json => { plano_id => $plano })->status_is(201)->tx->res->json;
+  is $v->{acao}{natureza}, 'capital', 'a natureza vai para a ação (fonte PDDE)';
+  is $dbh->selectrow_array('SELECT acao_id FROM clean.diretrizes_consultas WHERE id = ?', {}, $c), $v->{acao}{id},
+    'a consulta passa a valer para a ação';
+  my $p = $t->get_ok("/api/gestor/$A/planos/$plano", $auth)->tx->res->json;
+  my ($a) = grep { $_->{id} == $v->{acao}{id} } map { @{ $_->{acoes} // [] } } @{ $p->{objetivos} };
+  is $a->{diretrizes}{decisao}, 'seguir_apesar', 'a linha da ação no plano mostra a decisão';
 };
 
 done_testing;
