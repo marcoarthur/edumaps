@@ -26,10 +26,11 @@ my @GRANDE = map { sprintf '600691%02d', $_ } 1 .. 16;
 my @PEQUENA = map { sprintf '600692%02d', $_ } 1 .. 3;
 my $OPO = '6006940';           # #695: rede com a renda no sentido oposto
 my @OPOSTA = map { sprintf '600694%02d', $_ } 1 .. 16;
+my @ESTADUAL = map { sprintf '600695%02d', $_ } 1 .. 16;   # #826: a rede estadual de $MUN
 
 sub limpar {
   $dbh->do('DELETE FROM analytics.contexto_ideb_redes WHERE codigo_ibge = ANY(?)', {}, [$MUN, $PEQ, $OPO]);
-  for my $i (@GRANDE, @PEQUENA, @OPOSTA) {
+  for my $i (@GRANDE, @PEQUENA, @OPOSTA, @ESTADUAL) {
     $dbh->do("DELETE FROM $_ WHERE co_entidade = ?", {}, $i) for qw(analytics.escola_territorio clean.censo_escolas);
     $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $i);
     $dbh->do('DELETE FROM clean.inse WHERE id_escola = ?', {}, $i);
@@ -61,6 +62,19 @@ for my $k (0 .. $#OPOSTA) {
   $ideb->execute($inep, $UF, $OPO, $ED, 4 + $i / 10);
   $ter->execute($inep, $CENSO, $OPO, 3000 - 100 * $i, 0.1 + 0.01 * $i);
 }
+# #826: a rede estadual do mesmo município, no ensino médio: o IDEB cai com
+# a renda (negativa perfeita), e a distorção do médio sobe com o IDEB.
+my $esc_est = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, sg_uf, tp_situacao_funcionamento)
+                              VALUES (?, ?, ?, 2, ?, ?, 1)});
+my $ideb_est = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, co_municipio, rede, ano, etapa, ideb_observado) VALUES (?, ?, ?, 'Estadual', ?, 'ensino_medio', ?)});
+my $dis_em = $dbh->prepare(q{INSERT INTO clean.inep_distorcao_escola (cod_inep, ano, etapa, distorcao, carregado_em) VALUES (?, ?, 'em', ?, now())});
+for my $k (0 .. $#ESTADUAL) {
+  my ($i, $inep) = ($k + 1, $ESTADUAL[$k]);
+  $esc_est->execute($CENSO, $inep, "Escola Estadual $i", $MUN, $UF);
+  $ideb_est->execute($inep, $UF, $MUN, $ED, 3 + $i / 10);
+  $ter->execute($inep, $CENSO, $MUN, 3000 - 100 * $i, 0.2);
+  $dis_em->execute($inep, $ED, 10 + $i);
+}
 for my $k (0 .. $#PEQUENA) {
   $esc->execute($CENSO, $PEQUENA[$k], "Escola P$k", $PEQ, $UF);
   $ideb->execute($PEQUENA[$k], $UF, $PEQ, $ED, 5 + $k / 10);
@@ -76,7 +90,7 @@ subtest 'estatística' => sub {
 
 subtest 'a síntese da rede' => sub {
   my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb?etapa=anos_iniciais")->status_is(200)->tx->res->json;
-  is [ @$j{qw(n_escolas min_escolas versao)} ], [16, 15, 'contexto-v3'], 'as 16 escolas, o mínimo e a versão';
+  is [ @$j{qw(n_escolas min_escolas versao rede)} ], [16, 15, 'contexto-v4', 'municipal'], 'as 16 escolas, o mínimo, a versão e a rede';
   is ${ $j->{rede_pequena} }, 0, 'não é rede pequena';
   is $j->{anos}{ideb}, $ED, 'a edição do IDEB';
   my %f = map { ($_->{id} => $_) } @{ $j->{fatores} };
@@ -198,6 +212,33 @@ subtest 'rede pequena, etapa inválida e 404' => sub {
   $t->get_ok("/api/redes/$MUN/territorio?etapa=medio")->status_is(400)->json_is('/erro', 'etapa_invalida');
   $t->get_ok('/api/redes/6006999/territorio')->status_is(404);
   $t->get_ok("/api/redes/$MUN/territorio")->status_is(200)->json_is('/resumo/media_ou_acima', 8)->json_is('/resumo/abaixo', 8);
+};
+
+subtest '#826: a rede estadual do município, com o ensino médio' => sub {
+  $t->get_ok("/api/redes/$MUN/contexto-ideb?rede=xx")->status_is(400)->json_is('/erro', 'rede_invalida');
+  $t->get_ok("/api/redes/$MUN/contexto-ideb?rede=estadual&etapa=creche")->status_is(400)->json_is('/erro', 'etapa_invalida')
+    ->json_is('/etapas/2', 'medio');
+  my $j = $t->get_ok("/api/redes/$MUN/contexto-ideb?rede=estadual&etapa=medio")->status_is(200)->tx->res->json;
+  is [ @$j{qw(rede rotulo_rede etapa rotulo_etapa n_escolas versao)} ],
+     ['estadual', 'rede estadual', 'medio', 'Ensino médio', 16, 'contexto-v4'], 'as 16 escolas estaduais no ensino médio';
+  my %f = map { ($_->{id} => $_) } @{ $j->{fatores} };
+  is [ @{ $f{renda_media} }{qw(tipo rho)} ], ['negativa', -1], 'a renda, ao contrário do esperado nesta rede de teste';
+  is [ @{ $f{distorcao} }{qw(n tipo rho)} ], [16, 'positiva', 1], 'a distorção do médio (etapa em)';
+  # a municipal não muda: as escolas estaduais não entram
+  $t->get_ok("/api/redes/$MUN/contexto-ideb")->status_is(200)->json_is('/n_escolas', 16)->json_is('/rede', 'municipal');
+  # sem escola estadual com IDEB nos anos iniciais: a rede pequena (0), como na municipal
+  $t->get_ok("/api/redes/$MUN/contexto-ideb?rede=estadual")->status_is(200)
+    ->json_is('/n_escolas', 0)->json_is('/rede_pequena', 1)->json_like('/leitura', qr/0 escolas/);
+
+  # o mapa do território da rede estadual
+  my $m = $t->get_ok("/api/redes/$MUN/territorio?rede=estadual&etapa=medio")->status_is(200)->tx->res->json;
+  is [ $m->{rede}, scalar @{ $m->{escolas} } ], ['estadual', 16], 'as 16 escolas estaduais no mapa';
+  is [ @{ $m->{resumo} }{qw(abaixo media_ou_acima sem_ideb)} ], [8, 8, 0], 'metade abaixo da média da rede estadual';
+  $t->get_ok("/api/redes/$MUN/territorio?rede=xx")->status_is(400)->json_is('/erro', 'rede_invalida');
+
+  # a comparação entre as redes segue municipal
+  $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes?rede=estadual")->status_is(400)->json_is('/erro', 'so_rede_municipal');
+  $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes")->status_is(200)->json_is('/versao', 'contexto-v3')->json_is('/rede', 'municipal');
 };
 
 done_testing;

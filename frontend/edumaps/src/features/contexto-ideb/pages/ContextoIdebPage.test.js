@@ -113,6 +113,27 @@ describe("ContextoIdebPage (#692)", () => {
     await waitFor(() => expect(screen.getByTestId("entre-contagem")).toHaveTextContent("2 redes no grupo"));
   });
 
+  it("#826: a rede estadual no endereço: o médio, as escolas estaduais, o mapa e a comparação só municipal", async () => {
+    abrir("?codigo_ibge=3549904&rede=estadual&etapa=medio");
+    expect(await screen.findByTestId("contagem")).toHaveTextContent("16 escolas estaduais com IDEB nesta etapa");
+    expect(screen.getByTestId("filtro-rede").value).toBe("estadual");
+    expect(screen.getByTestId("filtro-etapa").value).toBe("medio");
+    expect([...screen.getByTestId("filtro-etapa").querySelectorAll("option")].map((o) => o.value)).toEqual(["anos_iniciais", "anos_finais", "medio"]);
+    expect(window.location.search).toBe("?codigo_ibge=3549904&rede=estadual&etapa=medio");
+    expect(screen.getByTestId("entre-so-municipal")).toHaveTextContent("é a das redes municipais");
+    expect(screen.getByTestId("entre-so-municipal").querySelector("a").getAttribute("href")).toBe("/uf/mapa?uf=SP&rede=estadual&indicador=ideb&etapa=medio");
+    expect(screen.queryByTestId("filtro-porte")).toBeNull();
+  });
+
+  it("#826: trocar para a rede municipal no médio volta aos anos iniciais", async () => {
+    abrir("?codigo_ibge=3549904&rede=estadual&etapa=medio");
+    await screen.findByTestId("contagem");
+    await fireEvent.change(screen.getByTestId("filtro-rede"), { target: { value: "municipal" } });
+    await waitFor(() => expect(window.location.search).toBe("?codigo_ibge=3549904"));
+    expect(await screen.findByTestId("entre-contagem")).toBeInTheDocument();
+    expect([...screen.getByTestId("filtro-etapa").querySelectorAll("option")].map((o) => o.value)).toEqual(["anos_iniciais", "anos_finais"]);
+  });
+
   it("#695: UF ainda não calculada", async () => {
     abrir("?codigo_ibge=1100015");
     expect(await screen.findByTestId("entre-nao-calculado")).toHaveTextContent("ainda não foi calculada");

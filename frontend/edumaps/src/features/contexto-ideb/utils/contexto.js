@@ -4,7 +4,27 @@
 export const ETAPAS = [
   { id: "anos_iniciais", label: "Anos iniciais" },
   { id: "anos_finais", label: "Anos finais" },
+  { id: "medio", label: "Ensino médio" },
 ];
+
+// #826: as redes e as etapas de cada uma (o ensino médio é da estadual).
+export const REDES = [
+  { id: "municipal", label: "Rede municipal", escolas: ["escola municipal", "escolas municipais"] },
+  { id: "estadual", label: "Rede estadual", escolas: ["escola estadual", "escolas estaduais"] },
+];
+const ETAPAS_REDE = { municipal: ["anos_iniciais", "anos_finais"], estadual: ["anos_iniciais", "anos_finais", "medio"] };
+
+/** As etapas da rede, na ordem do seletor. */
+export function etapasDaRede(rede = "municipal") {
+  const ids = ETAPAS_REDE[rede] ?? ETAPAS_REDE.municipal;
+  return ETAPAS.filter((e) => ids.includes(e.id));
+}
+
+/** "16 escolas estaduais" / "1 escola municipal". */
+export function textoEscolasRede(n, rede = "municipal") {
+  const r = REDES.find((x) => x.id === rede) ?? REDES[0];
+  return `${n} ${n === 1 ? r.escolas[0] : r.escolas[1]}`;
+}
 
 const dec2 = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -81,10 +101,11 @@ export function textoAnos(anos) {
     .join(" · ");
 }
 
-/** O endereço da página, para compartilhar. */
-export function endereco({ codigoIbge, etapa }) {
+/** O endereço da página, para compartilhar (a rede municipal fica de fora). */
+export function endereco({ codigoIbge, etapa, rede = "municipal" }) {
   const q = new URLSearchParams();
   if (codigoIbge) q.set("codigo_ibge", String(codigoIbge));
+  if (rede && rede !== "municipal") q.set("rede", rede);
   if (etapa && etapa !== "anos_iniciais") q.set("etapa", etapa);
   const s = q.toString();
   return `/municipio/contexto-ideb${s ? `?${s}` : ""}`;
@@ -207,8 +228,10 @@ export function tabelaExtremos(dados) {
 
 /** O nome do arquivo do CSV dos extremos. */
 export function nomeCsvExtremos(dados) {
-  return `extremos-ideb-${dados?.codigo_ibge ?? "rede"}-${dados?.etapa ?? ""}.csv`;
+  return `extremos-ideb-${dados?.codigo_ibge ?? "rede"}${sufixoRede(dados)}-${dados?.etapa ?? ""}.csv`;
 }
+
+const sufixoRede = (dados) => (dados?.rede && dados.rede !== "municipal" ? `-${dados.rede}` : "");
 
 // --- #695: a rede entre as redes --------------------------------------------
 
@@ -252,12 +275,14 @@ export function tabelaSintese(dados) {
   if (dados?.aviso_cor) {
     linhas.push([dados.codigo_ibge, dados.etapa, "", "nota", dados.aviso_cor, ...Array(cabecalho.length - 6).fill(""), dados.versao]);
   }
-  return { cabecalho, linhas };
+  // #826: a rede, na última coluna (as de antes não mudam de lugar)
+  const rede = dados?.rede ?? "municipal";
+  return { cabecalho: [...cabecalho, "rede"], linhas: linhas.map((l) => [...l, rede]) };
 }
 
 /** O nome do arquivo do CSV da síntese. */
 export function nomeCsvSintese(dados) {
-  return `contexto-ideb-${dados?.codigo_ibge ?? "rede"}-${dados?.etapa ?? ""}.csv`;
+  return `contexto-ideb-${dados?.codigo_ibge ?? "rede"}${sufixoRede(dados)}-${dados?.etapa ?? ""}.csv`;
 }
 
 /** As fontes da tela do contexto do IDEB. */

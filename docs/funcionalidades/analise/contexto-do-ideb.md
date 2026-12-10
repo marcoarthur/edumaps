@@ -12,8 +12,9 @@ relacionadas: [rede-municipal, comparar-redes-municipais, base-de-analise]
 
 ## O que é
 
-Uma tela pública que responde, para qualquer rede municipal, "o que pesa no
-IDEB das escolas desta rede?". A plataforma compara o IDEB das escolas com
+Uma tela pública que responde, para qualquer rede municipal ou para a rede
+estadual dentro de um município, "o que pesa no IDEB das escolas desta
+rede?". A plataforma compara o IDEB das escolas com
 três grupos de forças:
 - **o território em volta de cada escola:** renda, perfil racial,
   analfabetismo e saneamento do setor censitário;
@@ -37,6 +38,10 @@ FFLCH-USP, 2025).
   - com a classificação em positiva, negativa ou nula;
   - dizendo se a direção confirma a literatura;
   - com o ano de cada dado.
+- Sistema pode **fazer a mesma leitura para a rede estadual no município**,
+  com o ensino médio como etapa, para a Secretaria Estadual ver o
+  território das escolas dela. A comparação entre as redes continua a das
+  redes municipais (#826).
 - Sistema pode **separar o que pesa além do nível socioeconômico dos
   alunos**: cada fator traz a correlação controlando o INSE da escola, e a
   frase diz o que resiste ao INSE e o que some com ele.

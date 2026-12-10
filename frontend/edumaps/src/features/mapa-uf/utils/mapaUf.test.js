@@ -2,7 +2,7 @@
 // #825 (GE-01): as cores, os textos, a concentração e as exportações do mapa da UF.
 import { describe, it, expect } from "vitest";
 import { corClasse, COR_SEM_DADO, formatarValor, textoValor, textoPeriodo, tituloMapa, textoConcentracao, textoRegraConcentracao,
-  criticos, tabelaMapa, nomeArquivo, geojsonComValores, endereco } from "./mapaUf.js";
+  criticos, tabelaMapa, nomeArquivo, geojsonComValores, endereco, enderecoContexto } from "./mapaUf.js";
 import { DADOS, MALHA } from "./mapaUf.fixture.js";
 
 describe("mapaUf (#825)", () => {
@@ -61,6 +61,13 @@ describe("mapaUf (#825)", () => {
     expect(g.features[0].geometry).toEqual(MALHA.features[0].geometry);
     expect(endereco({ uf: "SP", indicador: "ideb", etapa: "anos_finais" })).toBe("/uf/mapa?uf=SP&indicador=ideb&etapa=anos_finais");
     expect(endereco({})).toBe("/uf/mapa");
+  });
+
+  it("#826: o endereço do contexto do IDEB na rede e na etapa do mapa", () => {
+    expect(enderecoContexto({ rede: "estadual", etapa: "medio" }, "3549904")).toBe("/municipio/contexto-ideb?codigo_ibge=3549904&rede=estadual&etapa=medio");
+    expect(enderecoContexto({ rede: "municipal", etapa: "anos_finais" }, 3549904)).toBe("/municipio/contexto-ideb?codigo_ibge=3549904&etapa=anos_finais");
+    expect(enderecoContexto({ rede: "municipal", etapa: "pre_escola" }, "1")).toBe("/municipio/contexto-ideb?codigo_ibge=1");
+    expect(enderecoContexto({ rede: "municipal", etapa: "medio" }, "1")).toBe("/municipio/contexto-ideb?codigo_ibge=1");
   });
 
   it("a rede estadual (#826) no CSV, no nome do arquivo, no GeoJSON e no endereço", () => {

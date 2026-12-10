@@ -68,4 +68,4 @@ A contagem simples favorece as regiões grandes. Em SP, São José do Rio Preto 
 - **O IDEB:** sem ajuste pelo nível socioeconômico. O IDEB contra o esperado pelo INSE é o PR 2 do #825.
 - **Os empates nos quintis:** o IDEB da rede vai com uma casa decimal, e os municípios no corte ficam na classe de baixo. Com poucos municípios com dado (a rede estadual de SP nos anos iniciais: 102), as classes ficam desiguais (35, 9, 22, 17 e 19).
 - **A matrícula do ensino médio na rede estadual:** em SP, cai de 1.514.428 (2024) para 1.257.489 (2025), enquanto a educação profissional da rede sobe de 270.979 para 359.127 e os anos finais ficam estáveis. No país, a queda é de 6,6%. O mapa mostra a variação do Censo como ela é; a causa (classificação da etapa, oferta integrada ou perda real) não está apurada.
-- **A rede estadual no município** (o contexto do IDEB e o mapa do território) é o PR 2 do #826.
+- **A rede estadual no município:** o cartão do município leva ao contexto do IDEB e ao mapa do território da rede estadual (#826, `contexto-v4`).

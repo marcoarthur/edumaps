@@ -1230,7 +1230,7 @@ our @CONTEXTO_REDES_COLUNAS = (
 );
 
 sub contexto_redes ($class, $dbh, $uf) {
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $uf, $EduMaps::Model::ContextoIdeb::VERSAO);
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $uf, $EduMaps::Model::ContextoIdeb::VERSAO_REDES);
     SELECT codigo_ibge, municipio, uf, porte, etapa, fator, n, rho::float8, pearson::float8, ic_inf::float8, ic_sup::float8,
            tipo, esperado, edicao_ideb, rho_parcial::float8, ic_parcial_inf::float8, ic_parcial_sup::float8, n_parcial, tipo_parcial,
            CASE WHEN no_limite THEN 'sim' WHEN no_limite IS NOT NULL THEN 'não' END,
@@ -1471,7 +1471,7 @@ sub colunas ($class, $blocos, $anos, $ano_ideb, $ano_siope = undef) {
   if ($quer{contexto}) {   # #696
     push @versao, ['ano_setores', 2022, 'Ano do Censo Demográfico dos setores censitários', 'ibge_setores'];
     push @versao, ['ano_distorcao', $anos->{distorcao_para}{ $ano_ideb // '' } // $anos->{distorcao}, 'Ano da distorção idade-série (o mais próximo da edição do IDEB)', 'censo'];
-    push @versao, ['versao_contexto', $EduMaps::Model::ContextoIdeb::VERSAO, 'Versão do método do contexto do IDEB (o histórico está em Fontes e metodologia)', 'contexto_ideb_edumaps'];
+    push @versao, ['versao_contexto', $EduMaps::Model::ContextoIdeb::VERSAO_REDES, 'Versão do método do contexto do IDEB (o histórico está em Fontes e metodologia)', 'contexto_ideb_edumaps'];
   }
   return (\@b, \@versao);
 }
@@ -1580,7 +1580,7 @@ sub dicionario ($class, $dbh, $blocos, $ano_ideb = undef, $ano_siope = undef) {
   my %ano = (censo => $anos->{censo}, ideb => $ano_ideb, inse => $anos->{inse}, ibge_populacao => $anos->{populacao},
              ibge_populacao_idade => $anos->{populacao_idade},
              indices_edumaps => $anos->{censo}, siope => $ano_siope,
-             ibge_setores => 2022, contexto_ideb_edumaps => $EduMaps::Model::ContextoIdeb::VERSAO);   # #696
+             ibge_setores => 2022, contexto_ideb_edumaps => $EduMaps::Model::ContextoIdeb::VERSAO_REDES);   # #696
   my @linhas;
   for my $b (@$bl) {
     for my $c (@{ $b->{colunas} }) {

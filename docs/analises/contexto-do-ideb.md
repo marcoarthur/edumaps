@@ -1,4 +1,4 @@
-# O contexto do IDEB: a escola no território e a síntese da rede (`contexto-v3`)
+# O contexto do IDEB: a escola no território e a síntese da rede (`contexto-v4`)
 
 Método da base do épico #689. A versão `contexto-v1` cobre a ligação de cada escola
 ao setor censitário (#690). A síntese de correlações (#691) e as telas
@@ -284,4 +284,42 @@ parcial (§8).
 
 **Para citar:** o tipo de um fator no limite deve ser citado com o
 intervalo, e não sozinho.
+
+## 11. A rede estadual e o ensino médio (`contexto-v4`, #826)
+
+**A pergunta:** a Secretaria Estadual não tinha a leitura territorial da
+própria rede. A consulta fixava a rede municipal.
+
+**O que muda:** a rede é um parâmetro (`rede=estadual`). Para a rede
+estadual do município, valem:
+- a mesma síntese (§6), a parcial (§8), os extremos e o mapa do território,
+  com as escolas estaduais;
+- o **ensino médio** como etapa, com o IDEB `ensino_medio` e a distorção
+  idade-série da etapa `em` do INEP.
+
+**O que não muda:**
+- a rede municipal: as mesmas escolas, as mesmas etapas e a mesma semente do
+  bootstrap, logo os mesmos números;
+- a **comparação entre as redes** (§7) segue a das redes municipais. A tabela
+  pré-calculada (`analytics.contexto_ideb_redes`) não tem a rede, e as linhas
+  dela continuam com a versão da conta que as fez (`contexto-v3`, a
+  `versao_contexto` dos CSVs da base de análise). Comparar a rede estadual
+  entre os municípios pede outra tabela; até lá, o mapa da UF com a rede
+  estadual mostra o IDEB dela por município.
+
+**O mínimo é o mesmo:** 15 escolas com IDEB na etapa. Em SP, nos anos finais,
+51 municípios passam do mínimo com a rede estadual, e somam 62% das escolas
+estaduais com IDEB. O mapa do território vale para todos.
+
+**Semente:** a da rede estadual leva a rede na chave
+(`código|etapa|estadual|fator`), e a resposta se repete.
+
+**Exemplos (2026-12-10, base local):**
+
+| Rede | Etapa | Escolas | A relação mais forte | Com o INSE na conta |
+|---|---|---|---|---|
+| São José dos Campos, estadual | ensino médio | 43 | distorção, ρ −0,65 | resiste |
+| São José dos Campos, estadual | anos finais | 42 | INSE, ρ +0,68 | a distorção some |
+| São Paulo, estadual | ensino médio | 432 | distorção, ρ −0,76 | resiste |
+| São Paulo, estadual | anos finais | 520 | distorção, ρ −0,68 | resiste |
 

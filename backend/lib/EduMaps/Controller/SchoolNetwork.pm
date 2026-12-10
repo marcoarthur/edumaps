@@ -125,13 +125,29 @@ sub mapa_uf_malha($self) {
   $self->render(text => $g, format => 'json');
 }
 
-# #691 (épico #689): a síntese de correlações da rede municipal na etapa.
+# #826: a rede (municipal, sem pedir, ou estadual) e a etapa dela, ou o 400.
+sub _rede_etapa($self) {
+  my $C = 'EduMaps::Model::ContextoIdeb';
+  my $rede = $C->rede($self->param('rede'));
+  unless ($rede) {
+    $self->render(status => 400, json => { erro => 'rede_invalida', redes => [ sort keys %EduMaps::Model::ContextoIdeb::REDE ] });
+    return;
+  }
+  my $etapa = $C->etapa_da_rede($rede, $self->param('etapa') // 'anos_iniciais');
+  unless ($etapa) {
+    $self->render(status => 400, json => { erro => 'etapa_invalida', etapas => $EduMaps::Model::ContextoIdeb::REDE{$rede}{etapas} });
+    return;
+  }
+  return ($rede, $etapa);
+}
+
+# #691 (épico #689): a síntese de correlações da rede na etapa. #826: a rede
+# estadual (?rede=estadual), com o ensino médio.
 sub contexto_ideb($self) {
-  my $etapa = $self->param('etapa') // 'anos_iniciais';
-  return $self->render(status => 400, json => { erro => 'etapa_invalida' })
-    unless $EduMaps::Model::ContextoIdeb::ETAPA{$etapa};
-  my $r = EduMaps::Model::ContextoIdeb->sintese($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa);
-  return $self->render(status => 404, json => { erro => 'rede_sem_ideb', error => 'Sem escolas municipais com IDEB nesta rede' })
+  my ($rede, $etapa) = $self->_rede_etapa or return;
+  my $r = EduMaps::Model::ContextoIdeb->sintese($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, rede => $rede);
+  return $self->render(status => 404, json => { erro => 'rede_sem_ideb',
+      error => "Sem $EduMaps::Model::ContextoIdeb::REDE{$rede}{escolas} com IDEB nesta rede" })
     unless $r;
   $self->render(json => $r);
 }
@@ -142,26 +158,29 @@ sub pdde_uex_nao_ligadas($self) {
   $self->render(json => EduMaps::Model::UexEscola->nao_ligadas($self->app->schema->storage->dbh, $self->param('codigo_ibge')));
 }
 
-# #693 (épico #689): o mapa da rede no território.
+# #693 (épico #689): o mapa da rede no território. #826: a rede estadual.
 sub territorio($self) {
-  my $etapa = $self->param('etapa') // 'anos_iniciais';
+  my ($rede, $etapa) = $self->_rede_etapa or return;
   my $ind   = $self->param('indicador') // 'renda_media';
-  return $self->render(status => 400, json => { erro => 'etapa_invalida' })
-    unless $EduMaps::Model::Territorio::ETAPA_IDEB{$etapa};
   return $self->render(status => 400, json => { erro => 'indicador_invalido' })
     unless $EduMaps::Model::Territorio::INDICADOR_SQL{$ind};
-  my $r = EduMaps::Model::Territorio->mapa($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, $ind);
-  return $self->render(status => 404, json => { erro => 'rede_sem_escolas', error => 'Sem escolas municipais nesta rede' })
+  my $r = EduMaps::Model::Territorio->mapa($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, $ind, $rede);
+  return $self->render(status => 404, json => { erro => 'rede_sem_escolas',
+      error => "Sem $EduMaps::Model::ContextoIdeb::REDE{$rede}{escolas} nesta rede" })
     unless $r;
   $self->render(json => $r);
 }
 
-# #695 (épico #689): a rede entre as redes da UF (ou do mesmo porte).
+# #695 (épico #689): a rede entre as redes da UF (ou do mesmo porte). Só as
+# redes municipais (#826: a tabela pré-calculada não tem a rede estadual).
 sub contexto_ideb_entre_redes($self) {
   my $etapa = $self->param('etapa') // 'anos_iniciais';
   my $porte = $self->param('porte') // 'todos';
+  return $self->render(status => 400, json => { erro => 'so_rede_municipal',
+      error => 'A comparação entre as redes é a das redes municipais.' })
+    if ($self->param('rede') // 'municipal') ne 'municipal';
   return $self->render(status => 400, json => { erro => 'etapa_invalida' })
-    unless $EduMaps::Model::ContextoIdeb::ETAPA{$etapa};
+    unless EduMaps::Model::ContextoIdeb->etapa_da_rede('municipal', $etapa);
   return $self->render(status => 400, json => { erro => 'porte_invalido' })
     unless $porte eq 'todos' || $porte eq 'mesmo';
   my $r = EduMaps::Model::ContextoIdeb->entre_redes($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa,

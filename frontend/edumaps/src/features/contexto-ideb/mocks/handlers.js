@@ -14,12 +14,16 @@ export const contextoIdebHandlers = [
     const recorte = params.codigo_ibge === "3550308"
       ? { recorte: "setores_das_escolas", n_setores_municipio: 27301 } : {};
     return HttpResponse.json({ ...TERRITORIO_SJC, ...recorte, codigo_ibge: params.codigo_ibge,
-      etapa: u.get("etapa") ?? "anos_iniciais", indicador: u.get("indicador") ?? "renda_media" });
+      etapa: u.get("etapa") ?? "anos_iniciais", indicador: u.get("indicador") ?? "renda_media", rede: u.get("rede") ?? "municipal" });
   }),
   http.get("/api/redes/:codigo_ibge/contexto-ideb", ({ params, request }) => {
-    const etapa = new URL(request.url).searchParams.get("etapa") ?? "anos_iniciais";
+    const u = new URL(request.url).searchParams;
+    const etapa = u.get("etapa") ?? "anos_iniciais";
+    const rede = u.get("rede") ?? "municipal";
     if (params.codigo_ibge === "1100015") return HttpResponse.json(CONTEXTO_PEQUENA);
     if (params.codigo_ibge === "9999999") return HttpResponse.json({ erro: "rede_sem_ideb" }, { status: 404 });
+    // #826: a rede estadual (com o médio), 16 escolas
+    if (rede === "estadual") return HttpResponse.json({ ...CONTEXTO_SJC, codigo_ibge: params.codigo_ibge, etapa, rede, rotulo_rede: "rede estadual", n_escolas: 16 });
     return HttpResponse.json({ ...CONTEXTO_SJC, codigo_ibge: params.codigo_ibge, etapa });
   }),
 ];

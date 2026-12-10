@@ -59,7 +59,7 @@ describe("MapaUfPage (#825)", () => {
     const cartao = screen.getByTestId("cartao-municipio");
     expect(cartao.textContent).toContain("Região intermediária de São Paulo");
     expect([...cartao.querySelectorAll("a")].map((a) => a.getAttribute("href")))
-      .toEqual(["/municipio/comparar-redes?uf=SP&destaque=3513801", "/municipio/perfil?codigo_ibge=3513801"]);
+      .toEqual(["/municipio/comparar-redes?uf=SP&destaque=3513801", "/municipio/perfil?codigo_ibge=3513801", "/municipio/contexto-ideb?codigo_ibge=3513801"]);
   });
 
   it("trocar o indicador recarrega sem a etapa e sem pedir a malha de novo", async () => {
@@ -76,7 +76,7 @@ describe("MapaUfPage (#825)", () => {
     expect(screen.queryByTestId("mapa-uf-concentracao")).toBeNull();
   });
 
-  it("a rede estadual (#826): o seletor recarrega sem indicador, o endereço leva a rede e o cartão não abre a rede municipal", async () => {
+  it("a rede estadual (#826): o seletor recarrega sem indicador, o endereço leva a rede e o cartão abre só o contexto da rede estadual", async () => {
     window.history.replaceState({}, "", "/uf/mapa?uf=SP&indicador=geracao_futura");
     render(MapaUfPage);
     const sel = await screen.findByTestId("filtro-rede");
@@ -94,7 +94,8 @@ describe("MapaUfPage (#825)", () => {
     await fireEvent.click(screen.getAllByTestId("critico")[0].querySelector("button"));
     const cartao = await screen.findByTestId("cartao-municipio");
     expect(cartao.textContent).toContain("média de 3 escolas estaduais com IDEB");
-    expect(cartao.querySelectorAll("a")).toHaveLength(0);
+    expect([...cartao.querySelectorAll("a")].map((x) => x.getAttribute("href")))
+      .toEqual(["/municipio/contexto-ideb?codigo_ibge=3513801&rede=estadual"]);
   });
 
   it("a rede estadual vem do endereço", async () => {
