@@ -7,7 +7,7 @@ import { router } from "./router.svelte.js";
 const LINKS = [
   { to: "/", label: "Home" },
   { to: "/escola/search", label: "Busca Escola", tour: "menu-busca" },
-  { to: "/cluster/geotag", label: "Análises", tour: "menu-analises" },
+  { to: "/analises", label: "Análises", tour: "menu-analises", tambem: ["/cluster/geotag", "/uf/mapa"] },
   { to: "/chat/censo", label: "Assistente do Censo", tour: "menu-assistente" },
   { to: "/config", label: "Configurações" },
   { to: "/admin", label: "Administração" },
@@ -65,5 +65,14 @@ describe("NavPrincipal (#734)", () => {
     render(NavPrincipal, { links: [...LINKS, { to: "/rede", label: "Rede" }] });
     const lista = document.getElementById("menu-principal");
     expect(within(lista).getByRole("link", { name: "Rede" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("#829: \"Análises\" fica marcado dentro de uma análise do catálogo", () => {
+    window.history.pushState({}, "", "/uf/mapa");
+    router.navigate("/uf/mapa");
+    render(NavPrincipal, { links: LINKS });
+    const lista = document.getElementById("menu-principal");
+    expect(within(lista).getByRole("link", { name: "Análises" })).toHaveAttribute("aria-current", "page");
+    expect(within(lista).getByRole("link", { name: "Busca Escola" })).not.toHaveAttribute("aria-current");
   });
 });

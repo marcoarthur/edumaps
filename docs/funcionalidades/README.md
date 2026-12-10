@@ -87,6 +87,7 @@
 ### plataforma
 | Capacidade | Resumo | Status |
 |------------|--------|--------|
+| [A página de análises](plataforma/pagina-de-analises.md) | O menu "Análises" abre as análises agrupadas por tema em cards (mapas e território, agrupamentos, comparações e rankings), cada um com a pergunta que responde e o público; o menu segue marcado dentro de cada análise. | 🟢 |
 | [Fontes de dados](plataforma/fontes-de-dados.md) | Bases públicas em uso (Censo, IDEB, SIOPE, SICONFI, transferências federais, IBGE e Censo 2022 por setor, segurança, trânsito (com os acidentes das rodovias federais concedidas situados por município), saúde (CNES, Mais Médicos), uso da terra), carga com estado e arquivo bruto preservado, versão fixada por hashes (dados e cálculo) com vigência declarada, e catálogo curado de fontes candidatas, com prioridade avaliada e justificativa registrada. | 🟢 |
 | [Privacidade e LGPD](plataforma/privacidade-lgpd.md) | Tratamento de dados pessoais: termo de consentimento versionado, exclusão a pedido pelo titular (inclusive do histórico de envios), saída das comunicações por lista em um clique, sem rastreio de e-mails, e retenção com expurgo automático. | 🟢 |
 | [Canais de comunicação](plataforma/canais-de-comunicacao.md) | Alcançar a comunidade por e-mail, WhatsApp e Telegram, validando endereços, confirmando posse (Telegram e WhatsApp nas listas por QR), enviando e-mail em massa em fila com ritmo e cota, limites e suspensão pela administração, e registrando o histórico e o resultado de cada envio. | 🟡 |

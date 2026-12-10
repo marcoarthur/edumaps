@@ -5,6 +5,7 @@
   import { eventBus, EVENTS } from "@/shared/events";
   import Toast from '@/shared/ui/components/Toast.svelte';
   import NavPrincipal from './NavPrincipal.svelte';
+  import { ROTAS_ANALISES } from '@/features/analises';
   import NovaVersaoAviso from '@/shared/ui/components/NovaVersaoAviso.svelte';
   import { untrack } from "svelte";
   import { tourManager, BotaoAjuda } from "@/shared/tour";
@@ -13,7 +14,7 @@
   const NAV_LINKS = [
     { to: "/", label: "Home" },
     { to: "/escola/search", label: "Busca Escola", tour: "menu-busca" },
-    { to: "/cluster/geotag", label: "Análises", tour: "menu-analises" },
+    { to: "/analises", label: "Análises", tour: "menu-analises", tambem: ROTAS_ANALISES },   // #829
     { to: "/chat/censo", label: "Assistente do Censo", tour: "menu-assistente" },
     { to: "/config", label: "Configurações" },
     { to: "/admin", label: "Administração" },
