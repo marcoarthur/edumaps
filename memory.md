@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (id) — a rede estadual no mapa da UF (#826, PR 1)
+
+- **Prioridade do backlog geoespacial** (comentada na #826): #826 → #827 → #825 PR 2. A #826 abre a Secretaria Estadual com o que já existe. A #827 serve só às capitais. O IDEB contra o INSE é o único método novo e, feito depois, já nasce para as duas redes.
+- **Decisões do developer (#826):** os dois níveis (o mapa da UF e o contexto no município), um seletor Rede (`?rede=estadual`) e, no mapa da UF, o IDEB e a matrícula.
+- **PR #831 (mergeado 01acfb36): `mapa-uf-v2`.**
+  - A rede estadual tem o IDEB (com o ensino médio) e a matrícula por etapa.
+  - A geração, o "além da geração" e o PDDE respondem 400 `indicador_fora_da_rede`.
+  - `Redes->ideb_redes($dbh, $uf, $rede)`.
+  - Na estadual, o cartão do município não leva à comparação nem ao perfil, porque eles são municipais.
+- **Achado registrado no método (não apurado):** o ensino médio estadual de SP cai de 1.514.428 (2024) para 1.257.489 (2025). A educação profissional da rede sobe para 359.127 e os anos finais ficam estáveis; no país, a queda é de 6,6%. Pode ser a classificação da etapa ou a oferta integrada, além de perda real.
+- **Pendências:**
+  - #826 PR 2: o contexto do IDEB e o território da rede estadual no município, com o ensino médio (`contexto-v4`). O "entre redes" fica municipal.
+  - Depois, #827 e #825 PR 2.
+
 ## Sessão 2026-12-10 (ic) — o mapa da UF (#825, PR 1) e a página de Análises (#829)
 
 - **#825 PR 1 (PR #828, mergeado 09b47279):** o mapa da UF em `/uf/mapa`.
