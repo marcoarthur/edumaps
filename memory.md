@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ih) — o IDEB contra o esperado pelo INSE (#825 PR 2, GE-01)
+
+- **PR #836 (mergeado 635a973f, fecha a #825):** o indicador `ideb_inse` no mapa da UF (`mapa-uf-v3`), nas duas redes (com o ensino médio na estadual).
+  - Método `ideb-inse-uf-v1` (`EduMaps::Model::IdebInse`, cartão `metodo_ideb_inse` em `/fontes`): por UF, etapa e rede, a reta de mínimos quadrados do IDEB médio contra o INSE médio das **mesmas escolas**; cada rede é um ponto, sem peso. Rede com ≥3 escolas com IDEB e INSE; reta com ≥10 redes (senão, aviso e sem cor). Cache de 10 min por UF/etapa/rede.
+  - O resíduo em pontos do IDEB, divergente com quebras −0,6, −0,2, +0,2, +0,6 (`@QUEBRAS_IDEB`, unidade `ideb`).
+  - Tela: a caixa da reta (`mapa-reta`) com o n e o R², e o aviso de que o resíduo não é efeito da gestão; o cartão com IDEB, INSE e esperado; o CSV com os termos e `versao_metodo`.
+- **Números (IDEB 2023):** SP municipal anos iniciais: 334 redes, R² 0,18, Campinas −0,85 (39 escolas); SP estadual médio: 213 redes, R² 0,12; MG municipal anos iniciais: 302 redes, R² 0,37, Juiz de Fora −1,17.
+- **Armadilha:** o valor esperado da inclinação no teste foi calculado à mão errado; conferir conjuntos conhecidos fora (Python) antes de fixar o número.
+- **Pendência:** fechar o ciclo (nota técnica 333, ciclos, P1–P6, plano de negócios v2.8). O backlog geoespacial (GE-01 a GE-03) está entregue.
+
 ## Sessão 2026-12-10 (ig) — as divisões do IBGE no mapa da rede (#827, GE-03)
 
 - **Achado que mudou a issue:** só São Paulo tem distritos de verdade (96). O `BR_setores_CD2022.gpkg` traz o distrito, o subdistrito e o bairro com o nome. O Rio tem 1 distrito, 33 subdistritos e 162 bairros; Porto Alegre, só 94 bairros.
@@ -15,7 +25,7 @@
   - no `MapaRede`: as camadas, a tabela das concentrações e o CSV.
 - **Armadilha:** o job no host quer gravar o bruto em `/srv/edumaps/raw` ou em `raw/` (do root). Para a carga local, aponte `EDUMAPS_RAW_DIR` para o scratchpad com um symlink do GPKG em `<fonte>/<data>/`: o `preservar_raw` reaproveita o arquivo e não copia 1,5 GB.
 - **Números:** São Paulo, municipal, anos iniciais: Cidade Tiradentes 17 de 19; Rio, subdistritos: Maré 13 de 14.
-- **Pendência:** a #825 parte 2 (o IDEB contra o esperado pelo INSE), a última do backlog geoespacial.
+- **Pendência:** a #825 parte 2 (o IDEB contra o esperado pelo INSE), a última do backlog geoespacial. Entregue na sessão (ih).
 
 ## Sessão 2026-12-10 (if) — o contexto do IDEB da rede estadual (#826, PR 2)
 
