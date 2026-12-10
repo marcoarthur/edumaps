@@ -47,7 +47,8 @@
 ## Pendências
 
 - Primeira avaliação (2026-12-10): GE-01 → #825, GE-02 → #826, GE-03 →
-  #827 (issues abertas com a aprovação do developer).
+  #827 (issues abertas com a aprovação do developer). GE-01: o mapa da UF
+  entregue (PR #828); falta o IDEB contra o esperado pelo INSE (PR 2 do #825).
 - Conferir com 2 ou 3 núcleos de avaliação reais (estadual e de capital) se
   as perguntas e as escalas acima são as deles.
 

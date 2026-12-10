@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ic) — o mapa da UF (#825, PR 1) e a página de Análises (#829)
+
+- **#825 PR 1 (PR #828, mergeado 09b47279):** o mapa da UF em `/uf/mapa`.
+  - **Change nova** `analytics_mv_malha_uf`: simplificação por município (`ST_SimplifyPreserveTopology` 0,005°). O `ST_CoverageSimplify` pede GEOS 3.12 (o banco tem 3.11), e a reconstrução pelas arestas passou de 7 min só para SP.
+  - `EduMaps::Model::MapaUf` (`mapa-uf-v1`, com cartão em `/fontes`).
+  - As classes: as variações divergentes com quebras fixas, o IDEB em quintis da UF, o PDDE com "sem pendência" numa classe própria.
+  - **A concentração mudou no meio:** pela parte da região intermediária, contra a da UF (1,5 vez, com ao menos 3 municípios), e não pela contagem, que favorecia as regiões grandes (Rio Preto).
+  - `Redes->ideb_redes` foi extraído do `_uf`.
+  - **A issue #825 segue aberta:** o PR 2 é o IDEB contra o esperado pelo INSE.
+- **#829 (PR #830, mergeado 3dfbb7f8):** a página `/analises`, para onde o menu "Análises" aponta.
+  - Três temas (Mapas e território, Agrupamentos, Comparações e rankings) e um card por análise, com uma ilustração SVG própria (pedido do developer).
+  - O catálogo fica em `features/analises/utils/catalogo.js`: **análise nova entra ali e ganha um desenho em `IlustracaoAnalise.svelte`** (o teste cobra).
+  - O menu ganhou `tambem` (as rotas que também o marcam).
+- **Validação:** o developer aprovou ("ficou perfeito"). O main ficou com backend 2.390, vitest 1.815, e as imagens conferidas.
+- **Pendências:** #825 PR 2 (o IDEB contra o INSE), #826 (a rede estadual), #827 (os distritos).
+
 ## Sessão 2026-12-10 (ib) — fechamento do ciclo DW, o teste do stall (#824), a persona geoespacial
 
 - **Ciclo DW fechado:** nota técnica 331, `ciclos/2026-12-10-rodada-dw.md`,
