@@ -49,6 +49,23 @@
 
 ## Entradas
 
+### 2026-12-10 — Decisões do developer: o assessor no piloto da P2 e a regra de escopo (v2.13)
+
+- **Gatilho:** decisão de negócio do developer, sobre a proposta da v2.12.
+- **Decisões (developer, 2026-12-10):**
+  1. A v1 do assessor do gestor (#855, #856) **entra no piloto da P2**, como parte da oferta do município.
+  2. **A regra de escopo muda.** O crescimento planejado de features não prejudica o piloto desde que cada feature:
+     - enfoque os públicos P1 a P6;
+     - tenha embasamento na literatura, lida antes da proposta.
+
+     O caso atual é o exemplo: o trabalho "Dificuldades na efetivação do Programa Dinheiro Direto na Escola nas instituições de ensino básico do Brasil" foi lido antes de propor as normas do PDDE e o assessor.
+- **v2.13 (tag `v2.13`):**
+  - "Congelar features novas até os pilotos" saiu da mitigação do risco de escopo, do passo 4 da §11 e dos próximos passos do sumário. No lugar entrou a regra acima.
+  - A P2 registra o assessor no piloto.
+- **Pendências:**
+  - o trabalho citado não está na coleção Zotero `EduMaps` nem em `docs/`: registrá-lo dá o rastro que a própria regra exige (o Zotero é só leitura para o agente; a inclusão é do developer);
+  - a escolha da secretaria do piloto.
+
 ### 2026-12-10 — Rodada do assessor do gestor: a v2.12
 
 - **Gatilho:** a rodada de personas sobre a #854 (avaliação

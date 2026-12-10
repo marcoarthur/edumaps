@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (x) — o assessor do gestor (#854) e a regra de escopo
+
+- **#854** (o assessor do gestor: o perfil da escola e os apontes proativos, a extensão da DN-05).
+  - A rodada de personas está em `docs/personas/publicos/avaliacoes/2026-12-10-assessor-perfil.md`, com os achados AS-01 a AS-12.
+  - As issues filhas são #855 a #859.
+  - O épico #837 foi reaberto para acompanhá-la.
+- **Decisões do developer (2026-12-10):**
+  - a v1 do assessor (#855, #856) entra no **piloto da P2**;
+  - feature nova não prejudica o piloto se enfocar P1 a P6 e tiver **embasamento na literatura** lido antes da proposta. Exemplo: o trabalho "Dificuldades na efetivação do Programa Dinheiro Direto na Escola nas instituições de ensino básico do Brasil", lido antes das normas e do assessor.
+
+  O plano de negócios está na v2.13.
+- **Pendente:** registrar o trabalho citado no Zotero `EduMaps` (feito pelo developer).
+
 ## Sessão 2026-12-10 (ix) — a justificativa sem os rótulos T1, T2 (#850)
 
 - **PR #853 (mergeado 2c8b9b40, fecha a #850):** `diretrizes_justificativa(texto, candidatos)` no `edumapsr`. Depois da resposta do modelo, cada rótulo `T<n>` vira "<dispositivo> da <norma>", e "trecho(s)" antes dele sai. Um rótulo inválido descarta a justificativa. Vale em `diretrizes_validar` e na checagem. Só o texto muda: o método segue `diretrizes-v2`, e o passo 2 (o prompt) ficou fora.
