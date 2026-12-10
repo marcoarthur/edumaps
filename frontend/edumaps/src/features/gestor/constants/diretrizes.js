@@ -16,6 +16,7 @@ export function exercicioDaAcao({ prazo, inicio } = {}, hoje = new Date()) {
 export function resumoDiretriz(d) {
   if (!d) return null;
   const base = ESTADO_DIRETRIZ[d.estado]?.rotulo ?? d.estado;
-  const decisao = d.decisao === "seguir_apesar" ? " · segue apesar da vedação" : d.decisao === "confirmada" ? " · confirmada" : "";
+  const decisao = d.decisao === "seguir_apesar" ? " · segue apesar da vedação" : d.decisao === "confirmada" ? " · confirmada"
+    : d.estado === "ha_vedacao" ? " · sem decisão" : "";
   return `Normas: ${base}${decisao}`;
 }

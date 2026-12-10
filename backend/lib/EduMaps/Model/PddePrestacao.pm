@@ -286,7 +286,7 @@ my %ESTADO_APONTADO = (ha_base => 'o sistema apontou trecho de base', ha_vedacao
 my %DECISAO = (confirmada => 'confirmou a ação', seguir_apesar => 'seguiu apesar da vedação');
 my %SITUACAO_NORMA = (vigente => 'vigente', alterada => 'alterada', revogada => 'revogada');
 
-my %ROTULO_PROGRAMA = (PDDE => 'PDDE Básico', 'PDDE EQUIDADE' => 'PDDE Equidade', 'PDDE QUALIDADE' => 'PDDE Qualidade');
+our %ROTULO_PROGRAMA = (PDDE => 'PDDE Básico', 'PDDE EQUIDADE' => 'PDDE Equidade', 'PDDE QUALIDADE' => 'PDDE Qualidade');
 
 sub _escola ($class, $dbh, $inep) {
   return $dbh->selectrow_hashref(<<~'SQL', undef, 0 + $inep);

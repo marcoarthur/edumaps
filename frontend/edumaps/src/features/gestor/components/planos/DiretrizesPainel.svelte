@@ -60,15 +60,17 @@
       .finally(() => { if (vivo) carregando = false; });
   });
 
-  // a decisão sobe para a página a cada mudança
+  // a decisão sobe para a página a cada mudança. Sem escolha, a consulta
+  // pronta sobe mesmo assim (decisao null), para a página a ligar à ação:
+  // a rede vê a vedação ainda não decidida (#842).
   $effect(() => {
     const c = consulta;
-    if (!c || c.situacao !== "pronta" || textoMudou || !escolha) { onDecisao?.(null); return; }
+    if (!c || c.situacao !== "pronta" || textoMudou) { onDecisao?.(null); return; }
     onDecisao?.({
       consulta_id: c.id,
-      decisao: escolha,
+      decisao: escolha || null,
       motivo: escolha === "seguir_apesar" ? motivo.trim() : null,
-      reuniao_id: reuniaoId === "" ? null : Number(reuniaoId),
+      reuniao_id: escolha && reuniaoId !== "" ? Number(reuniaoId) : null,
     });
   });
 

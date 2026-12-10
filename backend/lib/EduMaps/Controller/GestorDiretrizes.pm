@@ -10,7 +10,7 @@ use EduMaps::Model::Diretrizes::Consulta;
 #   GET  .../diretrizes/destinacoes?exercicio=AAAA   as destinações que a escola recebeu
 #   POST .../diretrizes/consultas                    {acao, destinacao, exercicio} -> 202 {id}
 #   GET  .../diretrizes/consultas/:id                a consulta (pendente, pronta ou erro)
-#   PUT  .../diretrizes/consultas/:id/decisao        {decisao, motivo?, acao_id?, reuniao_id?}
+#   PUT  .../diretrizes/consultas/:id/decisao        {decisao?, motivo?, acao_id?, reuniao_id?} (sem decisão: só liga)
 
 my $C = 'EduMaps::Model::Diretrizes::Consulta';
 

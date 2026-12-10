@@ -19,7 +19,7 @@ my $has = $dbh->selectrow_array("SELECT to_regclass('clean.diretrizes_consultas'
 skip_all('clean.diretrizes_consultas ausente (migration nao aplicada)') unless $has;
 
 my $INEP  = '60841001';
-my $EX    = 2097;
+my $EX    = 2086;   # um exercício só deste arquivo: as normas gerais dele não vazam para t/05-tasks/normas_busca.t com -j4
 my $DEST  = 'TESTE841 / PDDE Basico - 1 Parcela';
 my $EMAIL = sprintf 'diretrizes.prest.%d@edumaps.test', $$;
 my $SENHA = 'senha123';
@@ -42,8 +42,8 @@ $dbh->do(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao
 my $norma = sub ($id, $num, $sit) {
   $dbh->do(q{INSERT INTO clean.norma (id, tipo, numero, ano, data_ato, orgao, ementa, url_oficial, geral, vigencia_de, vigencia_ate,
              n_trechos, manifesto_versao, situacao, lida_em, arquivo_sha256)
-             VALUES (?, 'Resolução CD/FNDE', ?, 2097, '2097-01-15', 'FNDE', 'teste', ?, true, 2097, 2097, 2, 'teste', ?,
-                     '2097-02-01 10:00-03', 'abc123')}, {}, $id, $num, "https://www.gov.br/fnde/$id.pdf", $sit);
+             VALUES (?, 'Resolução CD/FNDE', ?, 2086, '2086-01-15', 'FNDE', 'teste', ?, true, 2086, 2086, 2, 'teste', ?,
+                     '2086-02-01 10:00-03', 'abc123')}, {}, $id, $num, "https://www.gov.br/fnde/$id.pdf", $sit);
 };
 $norma->('teste841-geral', 96, 'vigente');
 $norma->('teste841-rev', 97, 'revogada');
@@ -89,7 +89,7 @@ my $c1 = $consultar->('Compra de papel e material de consumo');
 $t->put_ok("$dz/consultas/$c1/decisao", $auth, json => { decisao => 'confirmada', acao_id => $A{papel} })->status_is(200);
 # 2. seguiu apesar, com a ata
 my ($rid) = $dbh->selectrow_array(q{INSERT INTO clean.reunioes (cod_inep, gestor_id, titulo, quando, status)
-  VALUES (?, ?, 'Conselho escolar', '2097-03-10 15:00-03', 'realizada') RETURNING id}, {}, $INEP, $gid);
+  VALUES (?, ?, 'Conselho escolar', '2086-03-10 15:00-03', 'realizada') RETURNING id}, {}, $INEP, $gid);
 my $c2 = $consultar->('Pagar o vigia noturno');
 $t->put_ok("$dz/consultas/$c2/decisao", $auth, json => { decisao => 'seguir_apesar', motivo => 'O conselho aprovou com verba própria.',
   acao_id => $A{vigia}, reuniao_id => $rid })->status_is(200);
@@ -101,7 +101,7 @@ $dbh->do(q{INSERT INTO clean.diretrizes_consultas (cod_inep, gestor_id, acao_tex
 my $TXT = 'Os recursos podem ser usados em material escolar.';
 $dbh->do(q{INSERT INTO clean.diretrizes_consultas (cod_inep, gestor_id, acao_texto, destinacao, exercicio, situacao, versao, estado, resultado, acao_id, respondido_em)
            VALUES (?, ?, 'Compra de giz', ?, ?, 'pronta', 'diretrizes-v2', 'ha_base', ?::jsonb, ?, now())},
-  {}, $INEP, $gid, $DEST, $EX, to_json({ citados => [ { norma => 'Resolução CD/FNDE nº 97/2097', norma_id => 'teste841-rev',
+  {}, $INEP, $gid, $DEST, $EX, to_json({ citados => [ { norma => 'Resolução CD/FNDE nº 97/2086', norma_id => 'teste841-rev',
     dispositivo => 'Art. 2º', texto => $TXT, vedacao => 0, base => 1, url_oficial => 'https://www.gov.br/fnde/teste841-rev.pdf' } ] }), $A{antiga});
 
 my $rel = $t->get_ok("/api/gestor/$INEP/pdde/prestacao/relatorio?ano=$EX", $auth)->status_is(200)->tx->res->json;
@@ -119,9 +119,9 @@ subtest 'confirmada: o trecho com a procedência gravada na consulta (DN-10)' =>
   is $n->{decisao}, 'confirmada';
   my $c = $n->{citados}[0];
   is $c->{dispositivo}, 'Art. 4º, III';
-  is $c->{norma_nome}, 'Resolução CD/FNDE nº 96/2097', 'o número';
-  is $c->{data_ato}, '2097-01-15', 'a data do ato';
-  is $c->{lida_em}, '2097-02-01', 'quando foi lida';
+  is $c->{norma_nome}, 'Resolução CD/FNDE nº 96/2086', 'o número';
+  is $c->{data_ato}, '2086-01-15', 'a data do ato';
+  is $c->{lida_em}, '2086-02-01', 'quando foi lida';
   is $c->{norma_situacao}, 'vigente';
   is $c->{texto_sha256}, sha256_hex(Mojo::Util::encode('UTF-8', $c->{texto})), 'o hash do texto do trecho';
   is $c->{procedencia}, 'consulta', 'gravada na hora da consulta';
@@ -134,7 +134,7 @@ subtest 'seguiu apesar: o motivo e a ata (DN-09, DN-11)' => sub {
   is $n->{estado}, 'ha_vedacao';
   is $n->{decisao}, 'seguir_apesar';
   is $n->{motivo}, 'O conselho aprovou com verba própria.';
-  is $n->{reuniao}, { titulo => 'Conselho escolar', em => '2097-03-10' }, 'a reunião';
+  is $n->{reuniao}, { titulo => 'Conselho escolar', em => '2086-03-10' }, 'a reunião';
 };
 
 subtest 'sem norma, não consultada e a consulta antiga' => sub {
@@ -152,7 +152,7 @@ subtest 'o CSV com a procedência de cada trecho' => sub {
   like $csv, qr/\n"Normas indicadas"\r\n/, 'a seção';
   like $csv, qr/Não substituem o parecer da EEx nem a análise do FNDE/, 'a frase';
   like $csv, qr/Ação;"Estado apontado";"Decisão do gestor";Motivo;Reunião;Norma;"Data do ato";Dispositivo;"Situação da norma";"Link oficial";"Lida em";"sha256 do trecho";"Versão do método";"Consulta em";Procedência/, 'as colunas';
-  like $csv, qr/"Pagar o vigia noturno";"o sistema apontou vedação";"seguiu apesar da vedação";"O conselho aprovou com verba própria.";"Conselho escolar \(2097-03-10\)";"Resolução CD\/FNDE nº 96\/2097";2097-01-15;"Art. 4º, § 2º, II";vigente;https:\/\/www.gov.br\/fnde\/teste841-geral.pdf;2097-02-01;[0-9a-f]{64};diretrizes-v\d+;\d{4}-\d\d-\d\d;"gravada na consulta"/,
+  like $csv, qr/"Pagar o vigia noturno";"o sistema apontou vedação";"seguiu apesar da vedação";"O conselho aprovou com verba própria.";"Conselho escolar \(2086-03-10\)";"Resolução CD\/FNDE nº 96\/2086";2086-01-15;"Art. 4º, § 2º, II";vigente;https:\/\/www.gov.br\/fnde\/teste841-geral.pdf;2086-02-01;[0-9a-f]{64};diretrizes-v\d+;\d{4}-\d\d-\d\d;"gravada na consulta"/,
     'a linha da vedação com a procedência';
   like $csv, qr/"Compra de livros";"não consultada"/, 'a não consultada';
   like $csv, qr/"Reforma da quadra";"sem norma vigente para a destinação no exercício"/, 'a sem norma';

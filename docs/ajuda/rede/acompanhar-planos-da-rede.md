@@ -161,6 +161,28 @@ rede** abre a página com tudo:
 
   Em **Mostrar**, escolha só as pendências da escola ou só as da rede. O CSV do
   dinheiro da rede traz as duas colunas e o exercício.
+- **Normas do PDDE nas ações das escolas:** antes do prazo da prestação de
+  contas, as ações PDDE dos planos das escolas em que o sistema **apontou
+  vedação** ou **não encontrou base** nas resoluções do FNDE, pela consulta que
+  a própria escola fez na ação. A tabela mostra, por escola e programa:
+  - as vedações **sem decisão** (em vermelho: são as primeiras a conversar com
+    a escola);
+  - as vedações em que a escola **seguiu apesar**, com o motivo dela;
+  - as **sem base encontrada**, inclusive quando não há norma vigente para a
+    destinação no exercício;
+  - as ações **não consultadas** e o total de ações PDDE.
+
+  Por padrão aparecem **só as ações com alerta**; desmarque para ver todas as
+  escolas. Filtre por **Programa** (PDDE Básico, Qualidade, Equidade…) e
+  escolha o **Exercício**. **Ver ações** abre, para a escola, cada ação com o
+  trecho principal e o link **Ver no plano**, para o relatório do plano dela.
+  O título mostra o prazo da prestação de contas que a rede informou. O
+  **Baixar CSV** traz uma linha por ação sinalizada.
+
+  São trechos indicados por um método automático: não é parecer, e a decisão e
+  o motivo são da escola. A rede não consulta pela escola: só lê o que ela
+  consultou. Saiba mais em
+  [O que as normas do PDDE dizem](../gestor/normas-do-pdde.md).
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
   custo informado, o PDDE por aluno e o saldo estimado (só de quem acompanha o
   PDDE no plano; das outras, "não acompanhado"). A tabela ordena por
@@ -261,6 +283,9 @@ o documento em A4, com a data de emissão e o seu **cargo** (sem o nome).
 - A conta de rede **só lê**: quem edita o plano é a escola.
 - Só os planos **vigentes** entram no painel, na comparação e no total dos
   custos (os encerrados vêm à parte, só nos custos).
+- **Normas do PDDE:** só entram as ações que a escola consultou no plano; a
+  ação não consultada aparece só como contagem. A consulta é a última da
+  ação: se a escola mudou a descrição depois, o detalhe no plano avisa.
 
 ## Privacidade
 
@@ -278,3 +303,4 @@ livre). A rede vê só as escolas das redes ligadas à sua conta.
 
 - [Primeiros passos na conta de rede](primeiros-passos.md)
 - Ficha da funcionalidade: [Visão da rede (secretaria)](../../funcionalidades/gestor/visao-da-rede.md)
+- [O que as normas do PDDE dizem](../gestor/normas-do-pdde.md)

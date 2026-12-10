@@ -137,6 +137,32 @@ export const redeHandlers = [
       { ente: "11", esfera: "E", nome: "Estado (RO)", anos: [], execucao: null, minimos: null },
     ] });
   }),
+  // #842: as normas do PDDE nas ações das escolas
+  http.get("/api/rede/diretrizes", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const ano = Number(new URL(request.url).searchParams.get("ano"));
+    const linha = (o) => ({ acoes: 0, vedacao_seguida: 0, vedacao_sem_decisao: 0, sem_base: 0, nao_consultada: 0, alerta: true, ...o });
+    return HttpResponse.json({
+      ano, prazo_prestacao: `${ano}-03-31`, n_escolas: 2,
+      aviso: "Trechos indicados por um método automático (diretrizes-v2). Não é parecer: a decisão e o motivo são da escola.",
+      totais: { acoes: 5, vedacao_seguida: 1, vedacao_sem_decisao: 1, sem_base: 1, nao_consultada: 1 },
+      linhas: [
+        linha({ cod_inep: 11000023, escola: "EMEF Rede Um", programa: "PDDE Básico", acoes: 2, vedacao_seguida: 1, sem_base: 1 }),
+        linha({ cod_inep: 11000023, escola: "EMEF Rede Um", programa: "PDDE Qualidade", acoes: 1, vedacao_sem_decisao: 1 }),
+        linha({ cod_inep: 11000031, escola: "EMEF Rede Dois", programa: "Sem programa", acoes: 1, nao_consultada: 1, alerta: false }),
+        linha({ cod_inep: 11000031, escola: "EMEF Rede Dois", programa: "PDDE Básico", acoes: 1, alerta: false }),
+      ],
+      acoes: [
+        { cod_inep: 11000023, escola: "EMEF Rede Um", programa: "PDDE Básico", categoria: "vedacao_seguida", acao_id: 1, acao: "Pagar o vigia",
+          plano_id: 5, plano: "Plano 2026", estado: "ha_vedacao", sem_norma: false, decisao: "seguir_apesar", motivo: "Verba própria",
+          versao: "diretrizes-v2", consultada_em: `${ano}-02-01`, trecho: { norma: "Resolução CD/FNDE nº 15/2021", dispositivo: "Art. 4º, § 2º, II" } },
+        { cod_inep: 11000023, escola: "EMEF Rede Um", programa: "PDDE Básico", categoria: "sem_base", acao_id: 2, acao: "Reforma da quadra",
+          plano_id: 5, plano: "Plano 2026", estado: "nao_encontrei", sem_norma: true, versao: "diretrizes-v2", consultada_em: `${ano}-02-02` },
+        { cod_inep: 11000023, escola: "EMEF Rede Um", programa: "PDDE Qualidade", categoria: "vedacao_sem_decisao", acao_id: 3, acao: "Pagar a oficineira",
+          plano_id: 5, plano: "Plano 2026", estado: "ha_vedacao", sem_norma: false, versao: "diretrizes-v2", consultada_em: `${ano}-02-03` },
+      ],
+    });
+  }),
   // #718: a manutenção das escolas da rede
   http.get("/api/rede/manutencao", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

@@ -230,4 +230,16 @@ describe("PlanoDetailPage", () => {
     const linha = await screen.findByText("Normas: A norma veda · segue apesar da vedação");
     expect(linha).toBeInTheDocument();
   }, 10000);
+
+  it("#842: sem decisão, a consulta fica ligada à ação (a rede vê a vedação não decidida)", async () => {
+    window.history.pushState({}, "", "/gestor/planos/1?nova_acao=pdde");
+    render(PlanoDetailPage);
+    const form = await screen.findByTestId("form-acao");
+    const painel = within(form).getByTestId("painel-diretrizes");
+    await fireEvent.input(within(form).getByPlaceholderText(/Reforço de leitura/), { target: { value: "Pagar o vigia noturno" } });
+    await fireEvent.click(await within(painel).findByRole("button", { name: "Consultar as normas" }));
+    expect(await within(painel).findByText("A norma veda", {}, { timeout: 5000 })).toBeInTheDocument();
+    await fireEvent.click(within(form).getByRole("button", { name: "Salvar ação" }));
+    expect(await screen.findByText("Normas: A norma veda · sem decisão")).toBeInTheDocument();
+  }, 10000);
 });

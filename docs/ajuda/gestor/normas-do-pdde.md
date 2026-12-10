@@ -28,7 +28,7 @@ Na ação do plano com a fonte **PDDE**, o painel "O que as normas do PDDE dizem
    - **Há base** ou **não encontrei**: marque "Li o que as normas dizem e confirmo a ação".
    - **A norma veda**: mude a descrição da ação e consulte de novo, ou marque **Seguir apesar da vedação** e diga por quê numa linha (obrigatório).
    - Se a decisão saiu de uma reunião, escolha a reunião: a ata fica ligada.
-6. **Como saber que deu certo:** depois de salvar, a linha da ação mostra "Normas: …" com a decisão.
+6. **Como saber que deu certo:** depois de salvar, a linha da ação mostra "Normas: …" com a decisão. Se você salvar sem decidir, a consulta fica com a ação do mesmo jeito; quando a norma veda, a linha diz "sem decisão".
 
 Na **prestação de contas**, o relatório traz, por ação, o trecho indicado, o que o sistema apontou e a sua decisão, com a norma, a data do ato, o link e quando a norma foi lida (ver [Prestar contas do PDDE](prestar-contas-pdde.md)).
 
@@ -50,7 +50,7 @@ No **plano de manutenção**, o painel aparece em **Custo e fonte** quando a fon
 
 ## Privacidade
 
-A descrição da ação é lida por um modelo de linguagem **dentro do servidor**. Ela só vai a um provedor externo se o administrador liberar isso no Painel de Configuração. A consulta e a decisão ficam registradas para a escola e não entram nos relatórios públicos.
+A descrição da ação é lida por um modelo de linguagem **dentro do servidor**. Ela só vai a um provedor externo se o administrador liberar isso no Painel de Configuração. A consulta e a decisão ficam registradas para a escola e não entram nos relatórios públicos. A secretaria da rede, com a conta de rede, vê as ações em que a norma veda ou em que não se encontrou base, com a sua decisão e o motivo (ver [Acompanhar os planos da rede](../rede/acompanhar-planos-da-rede.md)).
 
 ## Perguntas frequentes
 
