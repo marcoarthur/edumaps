@@ -168,6 +168,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-09 — a rodada DV, a geração que vem e o atrasado que some](ciclos/2026-12-09-rodada-dv.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-12-10 — a rodada DW, o Assistente que confere e a geração que vem](ciclos/2026-12-10-rodada-dw.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 - [2026-12-10 — o mapa da UF, a rede estadual e a porta das análises](ciclos/2026-12-10-mapa-da-uf.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
+- [2026-12-10 — as divisões do IBGE no mapa da rede e o IDEB contra o esperado pelo INSE](ciclos/2026-12-10-divisoes-e-ideb-inse.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto.
 
 ## Pendências
 

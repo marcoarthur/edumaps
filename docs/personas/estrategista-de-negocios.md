@@ -48,6 +48,21 @@
 
 ## Entradas
 
+### 2026-12-10 — Fim do ciclo das divisões e do IDEB contra o INSE: a v2.8
+
+- **Gatilho:** fim do ciclo de #827 e #825 parte 2 (PRs #835 e #836; nota
+  técnica 333; ciclo `docs/personas/publicos/ciclos/2026-12-10-divisoes-e-ideb-inse.md`).
+  Fecha o backlog da persona especialista em análise geoespacial (GE-01 a GE-03).
+- **v2.8 (tag `v2.8`):** as áreas da cidade no contexto do IDEB e o IDEB
+  contra o esperado pelo INSE no "o que a tela responde" de P2, P4, P5 e P6;
+  24 cartões em `/fontes`; 164 itens no roteiro; 137 ciclos; as 48
+  capacidades (36 ativas) não mudaram. Vereditos mantidos.
+- **Ressalva:** o INSE explica pouco das diferenças entre as redes (18% em
+  SP). O plano apresenta o resíduo como triagem, não como ranking de gestão.
+- **Pendências:** a Secretaria Estadual como público segue proposta; o risco
+  do escopo sem pilotos (§9) e o "congelar features novas" (§11) seguem sem
+  cumprir.
+
 ### 2026-12-10 — Fim do ciclo do mapa da UF: a v2.7
 
 - **Gatilho:** fim do ciclo do mapa da UF (#828, #830, #831, #833, #834;
