@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (vii) — as normas indicadas na prestação de contas (#841)
+
+- **PR #851 (mergeado ba51121c, fecha a #841):**
+  - a consulta grava a procedência de cada trecho no `resultado` (sem migração): `norma_nome`, `data_ato`, `norma_situacao`, `lida_em`, `arquivo_sha256`, `texto_sha256`, `procedencia = consulta`; a consulta antiga é completada na hora com o acervo atual (`procedencia = acervo_atual`);
+  - `Consulta->relatorio($dbh, $acoes)`: a última consulta respondida de cada ação PDDE do exercício, ou "não consultada" / "sem norma";
+  - `PddePrestacao->relatorio` ganha `normas {aviso, acoes}`; o CSV, a seção "Normas indicadas" (uma linha por ação e trecho, 15 colunas);
+  - a seção na `PrestacaoRelatorioPage`; a frase "Não substituem o parecer da EEx nem a análise do FNDE"; nunca "base que autoriza".
+- **Validação real:** Res. 15/2021 aparece "alterada" (correto). Dados de teste apagados.
+- **Pendente:** a #842 (visão da rede, a última peça do épico #837); a #850; o fechamento deste ciclo (nota técnica, ciclo por público, plano de negócios); o deploy no LXC.
+
 ## Sessão 2026-12-10 (vi) — as normas no plano de manutenção (#840, parte 2; fecha a #840)
 
 - **PR #849 (mergeado f7c24cc0, fecha a #840):**
