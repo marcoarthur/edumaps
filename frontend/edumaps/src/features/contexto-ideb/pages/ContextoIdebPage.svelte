@@ -40,6 +40,9 @@
   // #693: o mapa da rede no território
   let indicador = $state("renda_media");
   let mapa = $state(null);
+  // #827: a divisão do IBGE (sem ela, a padrão) e a camada de fundo
+  let nivel = $state(null);
+  let camada = $state("areas");
   let erroMapa = $state("");
 
   // #694: o CSV dos extremos, com as fontes do IDEB, do Censo Escolar, do INSE e dos setores
@@ -77,7 +80,7 @@
   async function carregarMapa() {
     if (!codigoIbge) return;
     erroMapa = ""; mapa = null;
-    try { mapa = await getTerritorioRede(codigoIbge, etapa, indicador, rede); }
+    try { mapa = await getTerritorioRede(codigoIbge, etapa, indicador, rede, nivel); }
     catch { erroMapa = "Não foi possível carregar o mapa desta rede."; }
   }
 
@@ -112,6 +115,7 @@
   function escolher(m) {
     codigoIbge = String(m.co_municipio);
     nomeMunicipio = m.no_municipio;
+    nivel = null;
     termo = "";
     carregar();
   }
@@ -256,20 +260,21 @@
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 class="text-base font-bold text-gray-900">O mapa da rede</h3>
-          <p class="text-xs text-gray-600">Os setores censitários coloridos pelo indicador escolhido (mais escuro, valor maior) e as escolas da rede
-            por cima, pela média do IDEB da rede nesta etapa. Clique numa escola para ver o cartão e a área de influência de 1 km.</p>
+          <p class="text-xs text-gray-600">As escolas da rede no quintil do IDEB da rede nesta etapa (mais escuro, IDEB maior). Por baixo,
+            nos municípios que o IBGE divide, os distritos, subdistritos ou bairros pela parte das escolas abaixo da média; ou os setores
+            censitários pelo indicador escolhido. Clique numa escola para ver o cartão e a área de influência de 1 km.</p>
         </div>
         <label class="text-sm text-gray-700">Colorir os setores por
-          <select bind:value={indicador} onchange={carregarMapa} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-indicador">
+          <select bind:value={indicador} onchange={() => { camada = "setores"; carregarMapa(); }} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-indicador">
             {#each INDICADORES as i (i.id)}<option value={i.id}>{i.label}</option>{/each}
           </select>
         </label>
       </div>
-      {#if textoRecorte(mapa)}<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-2" data-testid="aviso-recorte">{textoRecorte(mapa)}</p>{/if}
+      {#if textoRecorte(mapa) && (camada === "setores" || !mapa?.divisoes)}<p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-2" data-testid="aviso-recorte">{textoRecorte(mapa)}</p>{/if}
       {#if erroMapa}
         <p class="text-sm text-gray-700">{erroMapa}</p>
       {:else if mapa}
-        <MapaRede {mapa} />
+        <MapaRede {mapa} bind:camada onNivel={(n) => { nivel = n; camada = "areas"; carregarMapa(); }} />
       {:else}
         <p class="text-sm text-gray-500">Carregando o mapa…</p>
       {/if}

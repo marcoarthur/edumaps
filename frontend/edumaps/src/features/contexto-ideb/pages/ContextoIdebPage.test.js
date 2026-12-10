@@ -74,8 +74,20 @@ describe("ContextoIdebPage (#692)", () => {
     await waitFor(() => expect(screen.getByTestId("legenda-setores")).toHaveTextContent("% de pessoas pretas no setor"));
   });
 
+  it("#827: as áreas por padrão; a troca do nível pede o mapa de novo", async () => {
+    abrir("?codigo_ibge=3549904");
+    expect(await screen.findByTestId("legenda-areas")).toHaveTextContent("Distritos");
+    await fireEvent.change(screen.getByTestId("filtro-nivel"), { target: { value: "bairro" } });
+    expect(await screen.findByTestId("sem-areas-coloridas")).toBeInTheDocument();
+    expect(screen.getByTestId("camada-areas")).toBeChecked();
+  });
+
   it("#693: a capital grande, com o recorte dos setores das escolas", async () => {
     abrir("?codigo_ibge=3550308");
+    // #827: com as áreas na tela, o aviso dos setores some; volta na camada dos setores
+    expect(await screen.findByTestId("legenda-areas")).toBeInTheDocument();
+    expect(screen.queryByTestId("aviso-recorte")).toBeNull();
+    await fireEvent.click(screen.getByTestId("camada-setores"));
     expect(await screen.findByTestId("aviso-recorte")).toHaveTextContent("27.301 setores censitários");
   });
 

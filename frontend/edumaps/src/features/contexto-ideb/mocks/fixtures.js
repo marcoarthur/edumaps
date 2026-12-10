@@ -54,11 +54,28 @@ export const TERRITORIO_SJC = {
   codigo_ibge: "3549904", etapa: "anos_iniciais", indicador: "renda_media", versao: "contexto-v3",
   edicao_ideb: 2023, media_ideb: 6.86, recorte: "municipio", n_setores_municipio: 2, limite_setores: 5000,
   cortes: [2133.53, 2682.41, 3561.32, 5910.44],
-  resumo: { abaixo: 1, media_ou_acima: 1, sem_ideb: 0, sem_setor: 0 },
+  cortes_ideb: [6.3, 6.7, 7.1, 7.4],
+  resumo: { abaixo: 1, media_ou_acima: 1, sem_ideb: 4, sem_setor: 0 },
+  // #827: dois níveis; os distritos, o padrão
+  divisoes: {
+    nivel: "distrito", padrao: "distrito", minimo: 8,
+    niveis: [
+      { nivel: "distrito", rotulo: "Distritos", n_areas: 3, n_coloridas: 2, cobertura: 1 },
+      { nivel: "bairro", rotulo: "Bairros", n_areas: 35, n_coloridas: 1, cobertura: 0.958 },
+    ],
+    areas: { type: "FeatureCollection", features: [
+      { type: "Feature", properties: { codigo: "D1", nome: "Distrito Norte", n_escolas: 20, n_ideb: 10, abaixo: 5, prop_abaixo: 0.5, colorida: true, classe: 3 },
+        geometry: { type: "Polygon", coordinates: [[[-45.89, -23.2], [-45.87, -23.2], [-45.87, -23.18], [-45.89, -23.2]]] } },
+      { type: "Feature", properties: { codigo: "D2", nome: "Distrito Sul", n_escolas: 70, n_ideb: 54, abaixo: 25, prop_abaixo: 0.463, colorida: true, classe: 3 },
+        geometry: { type: "Polygon", coordinates: [[[-45.91, -23.26], [-45.89, -23.26], [-45.89, -23.24], [-45.91, -23.26]]] } },
+      { type: "Feature", properties: { codigo: "D3", nome: "Distrito Leste", n_escolas: 3, n_ideb: 1, abaixo: 1, prop_abaixo: 1, colorida: false, classe: null },
+        geometry: { type: "Polygon", coordinates: [[[-45.8, -23.2], [-45.79, -23.2], [-45.79, -23.19], [-45.8, -23.2]]] } },
+    ] },
+  },
   escolas: [
-    { co_entidade: "35000001", escola: "EMEF Alta", lat: -23.19, lon: -45.88, ideb: 7.2, classe: "media_ou_acima", codigo_setor: "A",
+    { co_entidade: "35000001", escola: "EMEF Alta", lat: -23.19, lon: -45.88, ideb: 7.2, classe: "media_ou_acima", quintil: 5, area: "Distrito Norte", codigo_setor: "A",
       renda_media: 6000, pct_preta: 0.03, pct_analfabeto_15mais: 0.01, pct_esgoto_inadequado: 0, pct_agua_sem_rede: 0, area_1km: true },
-    { co_entidade: "35000002", escola: "EMEF Baixa", lat: -23.25, lon: -45.9, ideb: 6.1, classe: "abaixo", codigo_setor: "B",
+    { co_entidade: "35000002", escola: "EMEF Baixa", lat: -23.25, lon: -45.9, ideb: 6.1, classe: "abaixo", quintil: 1, area: "Distrito Sul", codigo_setor: "B",
       renda_media: 1800, pct_preta: 0.12, pct_analfabeto_15mais: 0.05, pct_esgoto_inadequado: null, pct_agua_sem_rede: 0.02, area_1km: false },
   ],
   setores: { type: "FeatureCollection", features: [

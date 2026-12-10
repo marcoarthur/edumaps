@@ -13,7 +13,11 @@ export const contextoIdebHandlers = [
     const u = new URL(request.url).searchParams;
     const recorte = params.codigo_ibge === "3550308"
       ? { recorte: "setores_das_escolas", n_setores_municipio: 27301 } : {};
-    return HttpResponse.json({ ...TERRITORIO_SJC, ...recorte, codigo_ibge: params.codigo_ibge,
+    // #827: o nível pedido (bairro: nenhuma área com cor)
+    const nivel = u.get("nivel");
+    const divisoes = nivel === "bairro"
+      ? { ...TERRITORIO_SJC.divisoes, nivel: "bairro", areas: { type: "FeatureCollection", features: [] } } : TERRITORIO_SJC.divisoes;
+    return HttpResponse.json({ ...TERRITORIO_SJC, ...recorte, divisoes, codigo_ibge: params.codigo_ibge,
       etapa: u.get("etapa") ?? "anos_iniciais", indicador: u.get("indicador") ?? "renda_media", rede: u.get("rede") ?? "municipal" });
   }),
   http.get("/api/redes/:codigo_ibge/contexto-ideb", ({ params, request }) => {

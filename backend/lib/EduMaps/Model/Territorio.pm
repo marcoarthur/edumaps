@@ -107,6 +107,14 @@ our %INDICADOR_SQL = (
 );
 my %CACHE_MAPA;
 
+# #827 (GE-03): as divisões do IBGE no mapa da rede (analytics.mv_divisao_municipio).
+# A área ganha cor com $MINIMO_AREA escolas com IDEB ou mais; a cor é a parte
+# delas abaixo da média da rede, em quebras fixas de 20 pontos.
+our $MINIMO_AREA = 8;
+our @NIVEIS = qw(distrito subdistrito bairro);
+our %ROTULO_NIVEL = (distrito => 'Distritos', subdistrito => 'Subdistritos', bairro => 'Bairros');
+our %COLUNA_NIVEL = (distrito => 'cd_dist', subdistrito => 'cd_subdist', bairro => 'cd_bairro');
+
 # O quantil p (interpolação linear) de uma lista ordenada.
 sub _quantil ($p, @v) {
   return undef unless @v;
@@ -115,8 +123,8 @@ sub _quantil ($p, @v) {
   return $v[$f] + ($v[$c] - $v[$f]) * ($k - $f);
 }
 
-sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal') {
-  my $k = join '|', $codigo_ibge, $etapa, $indicador, $LIMITE_SETORES, $rede;
+sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal', $nivel = undef) {
+  my $k = join '|', $codigo_ibge, $etapa, $indicador, $LIMITE_SETORES, $rede, $nivel // '', $MINIMO_AREA;
   my $c = $CACHE_MAPA{$k};
   return $c->[1] if $c && time - $c->[0] < 600;
 
@@ -132,11 +140,13 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal') {
            i.ideb, t.codigo_setor, t.motivo_sem_setor, t.renda_media::float AS renda_media, t.pct_preta::float AS pct_preta,
            t.pct_analfabeto_15mais::float AS pct_analfabeto_15mais, t.pct_esgoto_inadequado::float AS pct_esgoto_inadequado,
            t.pct_agua_sem_rede::float AS pct_agua_sem_rede,
-           EXISTS (SELECT 1 FROM clean.escola_influencia b WHERE b.co_entidade = e.co_entidade AND b.raio_m = 1000) AS area_1km
+           EXISTS (SELECT 1 FROM clean.escola_influencia b WHERE b.co_entidade = e.co_entidade AND b.raio_m = 1000) AS area_1km,
+           d.cd_dist, d.cd_subdist, d.cd_bairro
       FROM clean.censo_escolas e
       LEFT JOIN LATERAL (SELECT avg(ideb_observado)::float AS ideb FROM clean.ideb_notas_escolas
                           WHERE id_escola = e.co_entidade AND etapa = ? AND ano = ? AND ideb_observado IS NOT NULL) i ON true
       LEFT JOIN analytics.escola_territorio t ON t.co_entidade = e.co_entidade AND t.nu_ano_censo = e.nu_ano_censo
+      LEFT JOIN clean.setor_divisao d ON d.codigo_setor = t.codigo_setor
      WHERE e.nu_ano_censo = ? AND e.co_municipio = ? AND e.tp_dependencia = ? AND e.tp_situacao_funcionamento = 1
      ORDER BY e.co_entidade
     SQL
@@ -148,6 +158,16 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal') {
     $e->{ideb} = defined $e->{ideb} ? 0 + sprintf('%.1f', $e->{ideb}) : undef;
     $e->{area_1km} = $e->{area_1km} ? \1 : \0;
   }
+  # #827: o IDEB em quintis da rede (1 = o quinto mais baixo); no corte, a
+  # escola fica na classe de baixo.
+  my @ideb_ord = sort { $a <=> $b } map { $_->{ideb} } @com;
+  my @cortes_ideb = map { _quantil($_, @ideb_ord) } (0.2, 0.4, 0.6, 0.8);
+  for my $e (@$escolas) {
+    next unless defined $e->{ideb};
+    my $i = 1; $i++ while $i <= 4 && $e->{ideb} > $cortes_ideb[$i - 1];
+    $e->{quintil} = $i;
+  }
+  my $divisoes = _divisoes($dbh, $codigo_ibge, $escolas, $nivel);
 
   my ($n_setores) = $dbh->selectrow_array(
     'SELECT count(*) FROM clean.malha_setor_censitario WHERE codigo_ibge = ?', undef, "$codigo_ibge");
@@ -173,6 +193,8 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal') {
     edicao_ideb => (defined $edicao ? 0 + $edicao : undef), media_ideb => (defined $media ? 0 + sprintf('%.2f', $media) : undef),
     recorte => $recorte, n_setores_municipio => 0 + $n_setores, limite_setores => $LIMITE_SETORES,
     cortes => [ map { defined $_ ? 0 + sprintf('%.4f', $_) : undef } @cortes ],
+    cortes_ideb => [ map { defined $_ ? 0 + sprintf('%.2f', $_) : undef } @cortes_ideb ],
+    divisoes => $divisoes,
     escolas => $escolas,
     resumo => {
       abaixo => scalar(grep { $_->{classe} eq 'abaixo' } @$escolas),
@@ -186,8 +208,68 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal') {
                       classe => $classe->($_->{valor}) },
     } } @$setores ] },
   };
+  delete @{$_}{qw(cd_dist cd_subdist cd_bairro)} for @$escolas;
   $CACHE_MAPA{$k} = [time, $r];
   return $r;
+}
+
+# #827: os níveis de divisão do município, com as contagens, e as áreas do
+# nível escolhido (ou do padrão: o que tem mais áreas com cor; no empate, o
+# de menos áreas). undef quando o município não se divide.
+sub _divisoes ($dbh, $codigo_ibge, $escolas, $pedido) {
+  my $areas = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$codigo_ibge");
+    SELECT nivel, codigo, nome, n_setores, setores_municipio, geojson
+      FROM analytics.mv_divisao_municipio WHERE codigo_ibge = ? ORDER BY nivel, nome
+    SQL
+  return divisoes_das_areas($areas, $escolas, $pedido);
+}
+
+# A conta, sem banco (os testes chamam direto): $areas são as linhas da MV;
+# cada escola traz cd_dist, cd_subdist e cd_bairro, o ideb e a classe.
+sub divisoes_das_areas ($areas, $escolas, $pedido = undef) {
+  return undef unless @$areas;
+  my (%por_nivel, @niveis);
+  push @{ $por_nivel{$_->{nivel}} }, $_ for @$areas;
+  for my $nv (grep { $por_nivel{$_} } @NIVEIS) {
+    my $col = $COLUNA_NIVEL{$nv};
+    my %conta;
+    for my $e (@$escolas) {
+      my $cod = $e->{$col} // next;
+      my $c = $conta{$cod} //= { n_escolas => 0, n_ideb => 0, abaixo => 0 };
+      $c->{n_escolas}++;
+      next unless defined $e->{ideb};
+      $c->{n_ideb}++;
+      $c->{abaixo}++ if $e->{classe} eq 'abaixo';
+    }
+    my @lista;
+    for my $ar (@{ $por_nivel{$nv} }) {
+      my $c = $conta{$ar->{codigo}} // { n_escolas => 0, n_ideb => 0, abaixo => 0 };
+      my $cor = $c->{n_ideb} >= $MINIMO_AREA;
+      my $prop = $c->{n_ideb} ? $c->{abaixo} / $c->{n_ideb} : undef;
+      push @lista, { %$ar, %$c, prop_abaixo => (defined $prop ? 0 + sprintf('%.4f', $prop) : undef),
+                     colorida => $cor ? \1 : \0,
+                     classe => ($cor ? List::Util::min(5, 1 + int($prop * 5)) : undef) };
+    }
+    my $cobertos = List::Util::sum0(map { $_->{n_setores} } @lista);
+    push @niveis, { nivel => $nv, rotulo => $ROTULO_NIVEL{$nv}, n_areas => scalar(@lista),
+                    n_coloridas => scalar(grep { ${ $_->{colorida} } } @lista),
+                    cobertura => 0 + sprintf('%.3f', $cobertos / ($lista[0]{setores_municipio} || 1)),
+                    _areas => \@lista };
+  }
+  my ($padrao) = sort { $b->{n_coloridas} <=> $a->{n_coloridas} || $a->{n_areas} <=> $b->{n_areas} } @niveis;
+  my ($escolhido) = grep { defined $pedido && $_->{nivel} eq $pedido } @niveis;
+  $escolhido //= $padrao;
+  my $col = $COLUNA_NIVEL{ $escolhido->{nivel} };
+  my %nome = map { $_->{codigo} => $_->{nome} } @{ $escolhido->{_areas} };
+  $_->{area} = defined $_->{$col} ? $nome{ $_->{$col} } : undef for @$escolas;
+  my $features = [ map { {
+    type => 'Feature', geometry => decode_json($_->{geojson}),
+    properties => { codigo => $_->{codigo}, nome => $_->{nome}, n_escolas => $_->{n_escolas}, n_ideb => $_->{n_ideb},
+                    abaixo => $_->{abaixo}, prop_abaixo => $_->{prop_abaixo}, colorida => $_->{colorida}, classe => $_->{classe} },
+  } } @{ $escolhido->{_areas} } ];
+  delete $_->{_areas} for @niveis;
+  return { nivel => $escolhido->{nivel}, padrao => $padrao->{nivel}, minimo => $MINIMO_AREA,
+           niveis => \@niveis, areas => { type => 'FeatureCollection', features => $features } };
 }
 
 1;

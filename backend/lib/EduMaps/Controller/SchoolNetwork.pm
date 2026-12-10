@@ -164,7 +164,10 @@ sub territorio($self) {
   my $ind   = $self->param('indicador') // 'renda_media';
   return $self->render(status => 400, json => { erro => 'indicador_invalido' })
     unless $EduMaps::Model::Territorio::INDICADOR_SQL{$ind};
-  my $r = EduMaps::Model::Territorio->mapa($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, $ind, $rede);
+  my $nivel = $self->param('nivel');
+  return $self->render(status => 400, json => { erro => 'nivel_invalido', niveis => [@EduMaps::Model::Territorio::NIVEIS] })
+    if defined $nivel && !grep { $_ eq $nivel } @EduMaps::Model::Territorio::NIVEIS;
+  my $r = EduMaps::Model::Territorio->mapa($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, $ind, $rede, $nivel);
   return $self->render(status => 404, json => { erro => 'rede_sem_escolas',
       error => "Sem $EduMaps::Model::ContextoIdeb::REDE{$rede}{escolas} nesta rede" })
     unless $r;
