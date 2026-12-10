@@ -47,6 +47,9 @@
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
   import MetaHistorico from "../components/planos/MetaHistorico.svelte";
   import EvidenciaPicker from "../components/planos/EvidenciaPicker.svelte";
+  import DiretrizesPainel from "../components/planos/DiretrizesPainel.svelte";
+  import { decidirConsulta } from "../api/gestorDiretrizesApi.js";
+  import { exercicioDaAcao, resumoDiretriz } from "../constants/diretrizes.js";
 
   const planoId = Number(new URL(location.href).pathname.match(/\/(\d+)$/)?.[1]);
 
@@ -68,6 +71,8 @@
   let docEscolhido = $state("");
   let metaForm = $state(null);
   let acaoForm = $state(null);
+  // #840: a decisão do painel das normas, gravada depois de salvar a ação
+  let decisaoDz = $state(null);
   let medicaoForm = $state(null);
   // { dono: "acao"|"meta", id } — onde o seletor de evidência está aberto
   let evidenciaPara = $state(null);
@@ -302,6 +307,7 @@
 
   // --- ações ---------------------------------------------------------------------
   function novaAcao(o) {
+    decisaoDz = null;
     acaoForm = { objetivo_id: o.id, meta_id: "", descricao: "", responsavel: "", inicio: "", prazo: "",
                  custo_previsto: "", fonte_recurso: "", custo_executado: "", executado_em: "",
                  documento_fiscal: "", fornecedor_cnpj: "", fornecedor_nome: "", natureza: "" };
@@ -309,6 +315,7 @@
 
   function editarAcao(a) {
     metaForm = null;
+    decisaoDz = null;
     acaoForm = { id: a.id, objetivo_id: a.objetivo_id, meta_id: a.meta_id ? String(a.meta_id) : "", descricao: a.descricao,
                  responsavel: txt(a.responsavel), inicio: a.inicio ?? "", prazo: a.prazo ?? "",
                  custo_previsto: txt(a.custo_previsto), fonte_recurso: a.fonte_recurso ?? "",
@@ -337,6 +344,14 @@
       return;
     }
     const pdde = acaoForm.fonte_recurso === "pdde";
+    const dz = pdde ? decisaoDz : null;
+    if (dz?.decisao === "seguir_apesar" && !dz.motivo) {
+      addToast("Diga por que a ação segue apesar da vedação.", "warning");
+      return;
+    }
+    // #840: a decisão sobre as normas vai junto, ligada à ação salva
+    const decidir = (acao) =>
+      dz ? decidirConsulta(inep, dz.consulta_id, { decisao: dz.decisao, motivo: dz.motivo, reuniao_id: dz.reuniao_id, acao_id: acao.id }) : null;
     const campos = {
       meta_id: acaoForm.meta_id === "" ? null : Number(acaoForm.meta_id),
       descricao: acaoForm.descricao.trim(),
@@ -357,12 +372,23 @@
         : {}),
     };
     const ok = acaoForm.id
-      ? await mudar(() => acaoApi.update(inep, planoId, acaoForm.id, campos), "Ação atualizada.",
+      ? await mudar(async () => decidir(await acaoApi.update(inep, planoId, acaoForm.id, campos)), "Ação atualizada.",
           "Não foi possível atualizar a ação.")
-      : await mudar(() => acaoApi.create(inep, planoId, { objetivo_id: acaoForm.objetivo_id, ...campos }),
+      : await mudar(async () => decidir(await acaoApi.create(inep, planoId, { objetivo_id: acaoForm.objetivo_id, ...campos })),
           "Ação adicionada.", "Não foi possível adicionar a ação.");
-    if (ok) acaoForm = null;
+    if (ok) {
+      acaoForm = null;
+      decisaoDz = null;
+    }
   }
+
+  // #840: as reuniões (para a ata da decisão) quando o painel das normas abre
+  $effect(() => {
+    if (acaoForm?.fonte_recurso !== "pdde" || origens || !inep) return;
+    getEvidenciaOrigens(inep).then((o) => (origens = o)).catch(() => {});
+  });
+
+  const acaoEmEdicao = (id) => plano?.objetivos.flatMap((o) => o.acoes ?? []).find((a) => a.id === id) ?? null;
 
   const mudarSituacaoAcao = (a, nova) =>
     mudar(() => acaoApi.update(inep, planoId, a.id, { situacao: nova }), null, "Não foi possível mudar a ação.");
@@ -626,6 +652,9 @@
             <option value="">—</option><option value="custeio">Custeio</option><option value="capital">Capital</option>
           </select></label>
       </fieldset>
+      <DiretrizesPainel {inep} acao={acaoForm.descricao} exercicio={exercicioDaAcao(acaoForm)}
+        reunioes={origens?.reunioes ?? []} anterior={acaoForm.id ? acaoEmEdicao(acaoForm.id)?.diretrizes ?? null : null}
+        onDecisao={(d) => (decisaoDz = d)} />
     {/if}
     <div class="flex justify-end gap-2">
       <button type="button" onclick={() => (acaoForm = null)} class="px-3 py-1.5 rounded-md bg-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-300">Cancelar</button>
@@ -937,6 +966,11 @@
                       {#if a.custo_executado !== null && a.custo_executado !== undefined}{" · executado R$ "}{fmtNum(a.custo_executado)}{#if a.executado_em}{" em "}{fmtData(a.executado_em)}{/if}{/if}
                       {#if a.meta_id}{" · meta: "}{metaDescricao(o.id, a.meta_id)}{/if}
                     </p>
+                    {#if a.diretrizes}
+                      <p class={`text-xs ${a.diretrizes.estado === "ha_vedacao" ? "text-red-700" : "text-gray-600"}`} data-testid="acao-diretriz">
+                        {resumoDiretriz(a.diretrizes)}{#if a.diretrizes.texto_mudou}<span class="text-amber-800">{" · a descrição mudou: consulte de novo"}</span>{/if}
+                      </p>
+                    {/if}
                     {#if editavel && aberta(a) && a.executado_em}
                       <!-- #760: execução registrada, mas a ação segue aberta -->
                       <p class="mt-1 text-xs text-emerald-800" data-testid="executada-concluir">
