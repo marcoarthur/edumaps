@@ -239,6 +239,18 @@ our @CATALOGO = (
     telas     => [qw(dinheiro_escola dinheiro_rede dinheiro_municipio base_analise mapa_uf)],
   },
   {
+    id        => 'normas_pdde',
+    nome      => 'As normas do PDDE',
+    orgao     => 'FNDE',
+    descricao => 'O texto das resoluções do Conselho Deliberativo do FNDE que regem o PDDE e as ações integradas, lido dos PDFs oficiais e recortado por artigo, parágrafo, inciso e alínea. '
+      . 'O acervo é curado: cada norma tem a URL oficial, o que altera e revoga, as destinações do PDDE que rege e os exercícios. A norma revogada fica no acervo, marcada.',
+    url       => 'https://www.gov.br/mec/pt-br/pdde/legislacao',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/normas-pdde.md',
+    tabelas   => [qw(clean.norma clean.norma_trecho clean.norma_destinacao)],
+    periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.norma',
+    telas     => [],
+  },
+  {
     id        => 'siconfi_execucao',
     nome      => 'Execução do orçamento da educação (SICONFI: RREO Anexo 02 e DCA)',
     orgao     => 'Tesouro Nacional',
