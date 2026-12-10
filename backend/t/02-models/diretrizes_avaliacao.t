@@ -1,0 +1,59 @@
+# #839: a pontuação do gate do método diretrizes-v1. O conjunto de avaliação
+# do repositório é válido; o acerto do estado e do dispositivo; o erro grave
+# (a norma veda, a resposta diz "há base") e a vedação falsa à parte; o
+# relatório.
+use lib qw(t/lib lib);
+use Imports;
+use utf8;
+use Mojo::File qw(path tempdir);
+use EduMaps::Model::Diretrizes::Avaliacao;
+
+my $A = 'EduMaps::Model::Diretrizes::Avaliacao';
+
+subtest 'o conjunto do repositório' => sub {
+  my $c = $A->ler(path('..')->child('data_pipeline/normas/avaliacao-diretrizes-v1.yml')->to_string);
+  my %e; $e{ $_->{estado} }++ for @{ $c->{acoes} };
+  ok @{ $c->{acoes} } >= 30, 'cerca de 30 ações';
+  ok $e{$_} >= 3, "ações com $_" for qw(ha_base ha_vedacao nao_encontrei);
+  ok !grep({ !$_->{destinacao} || !$_->{exercicio} } @{ $c->{acoes} }), 'o grupo dá a destinação e o exercício';
+  my $dir = tempdir;
+  my $f = $dir->child('x.yml');
+  $f->spew("versao: avaliacao-diretrizes-v1\ngrupos: {g: {destinacao: X, exercicio: 2025}}\nacoes:\n  - {id: A, grupo: g, estado: ha_base, acao: x, dispositivos: []}\n");
+  like dies { $A->ler("$f") }, qr/sem dispositivo esperado/, 'base sem dispositivo esperado';
+};
+
+my $e_v = { estado => 'ha_vedacao', dispositivos => ['n|Art. 4º, § 2º, II'] };
+my $e_b = { estado => 'ha_base', dispositivos => ['n|Art. 4º, III', 'n|Art. 4º, I'] };
+my $e_n = { estado => 'nao_encontrei', dispositivos => [] };
+my $cit = sub { [ map { +{ norma_id => 'n', dispositivo => $_, norma => 'Resolução CD/FNDE nº 15/2021' } } @_ ] };
+
+subtest 'uma resposta' => sub {
+  is $A->pontuar_uma($e_b, { estado => 'ha_base', citados => $cit->('Art. 4º, I') }),
+     { estado_ok => 1, dispositivo_ok => 1, grave => 0, vedacao_falsa => 0 }, 'base certa, um dos dispositivos';
+  is $A->pontuar_uma($e_b, { estado => 'ha_base', citados => $cit->('Art. 9º') })->{dispositivo_ok}, 0, 'o estado certo com o dispositivo errado';
+  is $A->pontuar_uma($e_v, { estado => 'ha_base', citados => $cit->('Art. 4º, III') })->{grave}, 1, 'o erro grave';
+  is $A->pontuar_uma($e_b, { estado => 'ha_vedacao', citados => [] })->{vedacao_falsa}, 1, 'a vedação falsa';
+  is $A->pontuar_uma($e_n, { estado => 'nao_encontrei' })->{dispositivo_ok}, 1, 'o não encontrei não tem dispositivo';
+  is $A->pontuar_uma($e_v, { estado => 'erro' })->{estado_ok}, 0, 'o erro do serviço conta como erro';
+};
+
+subtest 'o resumo e o relatório' => sub {
+  my @p = (
+    [ { %$e_b, id => 'B1', acao => 'compra | de papel' }, { estado => 'ha_base', citados => $cit->('Art. 4º, III') } ],
+    [ { %$e_v, id => 'V1', acao => 'pagar o vigia' }, { estado => 'ha_base', citados => $cit->('Art. 4º, III') } ],
+    [ { %$e_n, id => 'N1', acao => 'recreio' }, { estado => 'nao_encontrei', citados => [] } ],
+  );
+  my $s = $A->resumo(\@p);
+  is $s->{total}{estado_ok}, 2, 'dois estados certos';
+  is $s->{total}{grave}, 1, 'um erro grave';
+  is $s->{por_estado}{ha_vedacao}, { n => 1, estado_ok => 0, dispositivo_ok => 0 }, 'por estado';
+  is $s->{matriz}{ha_vedacao}{ha_base}, 1, 'a matriz';
+  my $md = $A->relatorio({ versao => 'avaliacao-diretrizes-v1' }, \@p,
+    { versao => 'diretrizes-v1', data => '2026-12-10', modelo => 'qwen3.5:9b', provedor => 'ollama', embedding => 'hibrido: 3' });
+  like $md, qr/^# A avaliação do método `diretrizes-v1` \(avaliacao-diretrizes-v1\)/, 'o título';
+  like $md, qr/\*\*Erro grave\*\*[^\n]*\| \*\*1\*\* de 1 vedações/, 'o erro grave em destaque';
+  like $md, qr/\| V1 \| pagar o vigia \| há vedação \| há base ⚠️ grave \| nº 15\/2021, Art\. 4º, III \|/, 'a linha da ação grave';
+  like $md, qr/compra \\\| de papel/, 'a barra da tabela escapada';
+};
+
+done_testing;

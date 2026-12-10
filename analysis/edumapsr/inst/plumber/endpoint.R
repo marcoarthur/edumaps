@@ -567,7 +567,9 @@ function(req, res) {
       textos <- payload$textos
       if (is.null(textos) || !length(textos)) stop_invalid_parameter("textos é obrigatório (lista de textos)")
       if (length(textos) > 256L) stop_invalid_parameter("no máximo 256 textos por chamada")
-      r <- normas_embed(unlist(textos))
+      # local_apenas (#839): o texto da ação não sai do servidor sem o Painel
+      # liberar o remoto; sem o Ollama, 503 (a busca segue só pelo texto)
+      r <- normas_embed(unlist(textos), local_apenas = isTRUE(payload$local_apenas))
       r$vetores <- lapply(r$vetores, function(v) I(v))
       r
     },
@@ -583,6 +585,41 @@ function(req, res) {
       cat(sprintf("[edumapsAnalytics] erro interno em /normas/embed: %s\n", conditionMessage(e)))
       res$status <- 500
       list(error = paste("Erro no embedding:", conditionMessage(e)))
+    }
+  )
+}
+
+#* @post /normas/classificar
+function(req, res) {
+  payload <- req$body %||% list()
+
+  res$serializer <- plumber::serializer_json(auto_unbox = TRUE, na = "null", null = "null")
+
+  # #839: o método diretrizes-v1. A ação e os candidatos (os trechos da
+  # busca e todas as vedações das normas da ação, montados no backend) vão
+  # ao modelo; as regras duras ficam em diretrizes_validar().
+  tryCatch(
+    {
+      normas_classificar(
+        acao = payload$acao,
+        candidatos = payload$candidatos %||% list(),
+        config = payload$config %||% NULL,
+        permite_remoto = isTRUE(payload$permite_remoto)
+      )
+    },
+    edumaps_client_error = function(e) {
+      res$status <- 400
+      list(error = conditionMessage(e))
+    },
+    chat_provider_error = function(e) {
+      cat(sprintf("[edumapsAnalytics] provedor indisponível em /normas/classificar: %s\n", conditionMessage(e)))
+      res$status <- 503
+      list(error = conditionMessage(e), tipo = "provider")
+    },
+    error = function(e) {
+      cat(sprintf("[edumapsAnalytics] erro interno em /normas/classificar: %s\n", conditionMessage(e)))
+      res$status <- 500
+      list(error = paste("Erro na classificação:", conditionMessage(e)))
     }
   )
 }

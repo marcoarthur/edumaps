@@ -1,0 +1,92 @@
+# O que as normas do PDDE dizem sobre a ação (#839)
+
+**Versão do método**: `diretrizes-v1` (2026-12-10)
+
+Épico #837, peça 2. A pergunta é a de quem planeja ou presta contas de uma ação paga com o PDDE: **as normas do programa permitem essa despesa?** A resposta aponta o trecho da norma e manda conferir no texto oficial. **Não é parecer jurídico.**
+
+## O que entra
+
+- **A ação:** a descrição, a destinação do PDDE Info que paga a ação (ex.: "PDDE / PDDE Basico - 1 Parcela") e o exercício.
+- **O acervo:** as resoluções do FNDE de `docs/analises/normas-pdde.md`, recortadas por dispositivo.
+
+## Os passos
+
+1. **As normas da ação:** as ligadas à destinação, pelo padrão, e as gerais vigentes no exercício. **Nunca** a de outro programa ou de outro ano, mesmo com o texto parecido. Sem norma vigente, a resposta é "não encontrei", e o modelo nem é chamado.
+2. **A busca híbrida** nos trechos dessas normas:
+   - o texto, em português (`tsvector`);
+   - o vetor do `bge-m3`;
+   - os dois fundidos por RRF (k = 60), oito trechos no máximo.
+   Sem o modelo de embedding, só o texto, e a resposta diz isso.
+3. **Os candidatos:** os trechos da busca e **todas as vedações das normas da ação**, achadas ou não pela busca. "Pagar o vigia" não lembra "gastos com pessoal" para o modelo de embedding: o trecho ficava na posição 271 de 548. São 17 trechos de vedação no acervo.
+4. **O modelo de linguagem** recebe a ação e os candidatos numerados (T1, T2…, com a marca VEDAÇÃO) e responde, em JSON:
+   - um de três estados;
+   - os trechos que fundamentam;
+   - uma frase de justificativa.
+5. **As regras duras**, no código e não no prompt:
+   1. o trecho citado tem de estar entre os candidatos. Estado diferente de "não encontrei" sem trecho citado válido **vira "não encontrei"**;
+   2. "há base" que cita um trecho de vedação **vira "há vedação"**;
+   3. "há vedação" sem nenhum trecho de vedação citado **vira "não encontrei"**.
+
+   A resposta guarda o estado que o modelo deu e a regra que o mudou.
+
+## Os três estados
+
+| Estado | Quer dizer |
+|---|---|
+| **há base** | Um trecho autoriza esse tipo de despesa (ex.: "Art. 4º, III - na aquisição de material de consumo") |
+| **há vedação** | Um trecho proíbe (ex.: "Art. 4º, § 2º, II - gastos com pessoal"), ou o modelo citou uma vedação junto da base |
+| **não encontrei** | Os trechos não tratam da ação, o modelo não citou trecho, ou não há norma carregada para a destinação no exercício |
+
+## A privacidade
+
+A descrição da ação é dado da escola.
+- **Por padrão, só o modelo local responde** (o Ollama do servidor): o embedding da ação e a classificação. A descrição não sai do servidor, e sem o Ollama a resposta é um erro que diz isso.
+- **Com o Painel liberando** ("Normas do PDDE: permitir o provedor remoto", em Integrações › Assistente do Censo), o provedor remoto do Assistente responde quando o local não está no ar, e a descrição vai para ele.
+
+## O modelo e o raciocínio
+
+**Dois modelos, duas funções.** O vetor (a busca semântica no pgvector) é **sempre do `bge-m3`**, um modelo de embedding: o dos trechos e o da ação. O `qwen3.5:9b` é um modelo de conversação e **só classifica** os trechos já achados; ele não gera vetor. O Ollama recusa embedding nele ("This server does not support embeddings"), e o job confere a dimensão (1024) e o nome do modelo de cada vetor. A busca só compara vetores do mesmo modelo.
+
+
+- **O modelo:** o `qwen3.5:9b` local (o do Assistente, #815).
+- **O raciocínio desligado por padrão:** com ele ligado, cada ação custa cerca de 1 minuto (4.700 caracteres pensados para uma pergunta de uma linha), e o acerto não melhorou. `EDUMAPS_DIRETRIZES_RACIOCINIO=1` liga.
+- **Temperatura 0 e semente fixa** (no modelo local): a mesma ação dá a mesma resposta.
+
+## A avaliação (o gate da #840)
+
+- **O conjunto:** `data_pipeline/normas/avaliacao-diretrizes-v1.yml`, com 31 ações: 16 com base, 12 com vedação e 3 sem despesa. Cada ação tem o estado e os dispositivos esperados, lidos no texto oficial.
+  - ⚠️ **As ações são escritas à mão**, típicas das prestações de contas: não há ações reais com o PDDE no banco. Trocar por ações reais quando houver usuários, numa versão nova do conjunto.
+- **O relatório:** `docs/analises/diretrizes-avaliacao-v1.md`, gerado por `backend/script/diretrizes/avaliar.pl`. Mede:
+  - o acerto do estado e o do dispositivo, por estado;
+  - **à parte, o erro grave:** a norma veda e a resposta diz "há base";
+  - a vedação falsa: a norma autoriza e a resposta diz "há vedação". Essa é mais barata, porque manda conferir e não autoriza o que é proibido.
+- **O limite do erro grave** é decidido com o developer antes da tela (#840).
+
+### O resultado (2026-12-10, `qwen3.5:9b` local, sem raciocínio)
+
+| Medida | Resultado |
+|---|---|
+| Estado certo | 28 de 31 (90%) |
+| Estado e dispositivo certos | 21 de 31 (68%) |
+| **Erro grave** | **0** de 12 vedações |
+| Vedação falsa | 1 de 16 |
+| "Não encontrei" certo | 1 de 3 |
+
+**O que aprendemos nas rodadas:**
+- **Sem temperatura 0, o modelo muda de resposta entre rodadas:** duas rodadas deram 26 e 23 estados certos, e a segunda teve **um erro grave** (as cestas básicas, que a norma veda como despesa de caráter assistencialista, saíram como "há base"). Com temperatura 0 e semente fixa, duas rodadas saem idênticas. O erro grave sumiu com a resposta estável, não com uma regra nova: **o limite do erro grave precisa de um conjunto maior** para ser medido com folga.
+- **O raciocínio ligado não ajudou:** nas 8 ações difíceis, acertou os mesmos 3 estados, perdeu a citação em duas vedações (a regra 1 as virou "não encontrei") e levou cerca de 1 minuto por ação, contra 6 segundos.
+- **A regra 2 é a que mais custa:** a vedação falsa da rodada (o projetor multimídia) é o modelo citando "câmeras dentro das salas de aula" junto da base. Uma variante mais frouxa (só virar vedação quando todos os trechos citados são vedações) acertaria esse caso, mas deixaria passar a base que cita, junto, a vedação certa. Mantida a conservadora na v1.
+- **O dispositivo erra mais que o estado:** para "torneiras" e "papel A4", o modelo cita os itens permitidos do anexo da 6/2023 (pequenos reparos, formação), e não o art. 4º da 15/2021. A resposta não está errada no estado, mas o trecho não é o melhor. O conjunto não foi ajustado depois das rodadas.
+- **"Não encontrei" é o estado mais fraco:** a reunião com as famílias e a campanha de vacinação saíram como "há base". O modelo tende a achar base para qualquer ação.
+
+## Limites
+
+- **O acervo cobre 6 de 39 destinações de 2025** (o PDDE Básico e as variantes). Para as outras, só as normas gerais respondem, e a resposta diz que não há norma própria (`propria`).
+- **A alteração não é aplicada ao texto** da 15/2021: as normas que a alteram são trechos à parte.
+- **O modelo erra:** a resposta é um apontamento, com o trecho para conferir.
+
+## Versões
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| `diretrizes-v1` | 2026-12-10 | A primeira: a busca restrita, todas as vedações ao modelo, três estados e as três regras duras |

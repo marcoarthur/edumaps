@@ -68,6 +68,7 @@ requires "Mojo::Log" => "0";
 requires "Mojo::Parameters" => "0";
 requires "Mojo::Pg" => "0";
 requires "Mojo::Promise" => "0";
+requires "Mojo::Server" => "0";
 requires "Mojo::Template" => "0";
 requires "Mojo::URL" => "0";
 requires "Mojo::UserAgent" => "0";

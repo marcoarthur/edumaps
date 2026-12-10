@@ -76,3 +76,17 @@ test_that("o mock: determinístico, de norma 1, e as palavras em comum aproximam
     expect_equal(normas_embed("gastos com pessoal", resolver(fora))$vetores[[1]], v[[1]])
   })
 })
+
+test_that("local_apenas: só o Ollama, mesmo com o remoto configurado (#839)", {
+  com_env_embed(list(EDUMAPS_EMBED_REMOTE_URL = "https://exemplo.test/v1", EDUMAPS_EMBED_REMOTE_API_KEY = "k"), {
+    capture.output(r <- edumapsAnalytics:::embed_resolver(sonda("bge-m3:latest"), local_apenas = TRUE))
+    expect_equal(r$provider, "ollama")
+    expect_match(r$motivo, "local_apenas")
+    edumapsAnalytics:::llm_limpar_cache()
+    expect_error(capture.output(edumapsAnalytics:::embed_resolver(fora, local_apenas = TRUE)),
+                 "não sai do servidor", class = "chat_provider_error")
+    edumapsAnalytics:::llm_limpar_cache()
+    capture.output(r2 <- edumapsAnalytics:::embed_resolver(fora))
+    expect_equal(r2$provider, "remote", info = "sem a trava, o remoto")
+  })
+})

@@ -87,6 +87,8 @@ subtest 'o recorte por dispositivo' => sub {
   like $a{'Anexo, 2.2'}, qr/reconhecimento facial\.$/, 'o item de duas linhas';
   my %v = map { ($_->{dispositivo} => $_->{vedacao}) } @{ $J->recortar($rol) };
   is [ grep { $v{$_} } sort keys %v ], [ 'Anexo, 2.1', 'Anexo, 2.2' ], 'a vedação no anexo: o rol de proibições, não o de itens (o título fala dos dois)';
+  ok !$J->recortar(qq{Art. 1º Fica aprovado o Anexo contendo o "Rol Taxativo das Proibições".\n})->[0]{vedacao}, 'o nome do anexo entre aspas não é vedação';
+  ok $J->recortar(qq{Art. 1º É vedado o pagamento de "consultoria".\n})->[0]{vedacao}, 'a vedação com aspas no resto do texto continua';
   is [ map { $_->{ordem} } @$t ], [ 1 .. 17 ], 'a ordem';
 };
 
