@@ -4,6 +4,12 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ix) — a justificativa sem os rótulos T1, T2 (#850)
+
+- **PR #853 (mergeado 2c8b9b40, fecha a #850):** `diretrizes_justificativa(texto, candidatos)` no `edumapsr`. Depois da resposta do modelo, cada rótulo `T<n>` vira "<dispositivo> da <norma>", e "trecho(s)" antes dele sai. Um rótulo inválido descarta a justificativa. Vale em `diretrizes_validar` e na checagem. Só o texto muda: o método segue `diretrizes-v2`, e o passo 2 (o prompt) ficou fora.
+- **Validação:** três consultas reais no Docker local sem rótulo; apagadas depois. O contêiner `analytic` não tem o fonte (só o pacote instalado): conferir com `exists("diretrizes_justificativa", envir = asNamespace("edumapsAnalytics"))`, não com md5.
+- **Pendente:** o deploy no LXC (inclui a imagem do R); DN-08. Ciclo curto, de um PR de fix: a nota técnica e o plano entram no fechamento do próximo ciclo.
+
 ## Sessão 2026-12-10 (viii) — as normas na visão da rede (#842); épico #837 fechado
 
 - **PR #852 (mergeado 47ed7c26, fecha a #842; o épico #837 foi fechado com comentário):**
