@@ -19,7 +19,7 @@ use utf8;
 # As VEDAÇÕES das normas da ação vêm todas, à parte (`vedacoes`), achadas
 # ou não pela busca: "pagar o vigia" não lembra "gastos com pessoal" para o
 # modelo (o trecho fica na posição 271 de 548), e o erro "há base" quando
-# a norma veda é o mais grave do método. São poucas (18 no acervo de
+# a norma veda é o mais grave do método. São poucas (17 no acervo de
 # 2026-12-10) e vão inteiras ao classificador.
 
 our $RRF_K       = 60;

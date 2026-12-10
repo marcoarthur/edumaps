@@ -278,7 +278,11 @@ sub _romano_valido ($r) { return $r =~ /^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(
 # direto: o título do anexo ("… E ROL TAXATIVO DAS PROIBIÇÕES") não faz do
 # rol de itens permitidos uma vedação.
 my $RE_VEDA = qr/\bvedad[oa]s?\b|\bvedaç(?:ão|ões)\b|\bproibid[oa]s?\b|\bproibiç(?:ão|ões)\b/i;
-sub _veda (@textos) { return (grep { defined && $_ =~ $RE_VEDA } @textos) ? 1 : 0 }
+# O nome entre aspas não proíbe ("Fica aprovado o Anexo contendo o 'Rol
+# Taxativo das Proibições'" só aprova o anexo).
+sub _veda (@textos) {
+  return (grep { defined && (s/["“”][^"“”]*["“”]//gr) =~ $RE_VEDA } @textos) ? 1 : 0;
+}
 
 sub _com_contexto ($ctx, $txt) { return (defined $ctx && length $ctx) ? "$ctx … $txt" : $txt }
 

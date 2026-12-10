@@ -39,6 +39,7 @@ Collate:
     'config.R'
     'llm-provider.R'
     'normas-embed.R'
+    'diretrizes.R'
     'utils.R'
     'conditions.R'
     'result-analysis-result.R'

@@ -24,7 +24,7 @@ O texto do PDF (pdftotext) vira um trecho por dispositivo:
 - **O preâmbulo** (a ementa) e cada **artigo**, com o caput.
 - **Cada parágrafo, inciso e alínea**, com o contexto na frente: o caput do artigo; e, quando o inciso é de um parágrafo, o parágrafo. Assim "Art. 4º, § 2º, II" leva "É vedada a aplicação dos recursos … em: … II - gastos com pessoal", e não se confunde com o inciso II do caput, que é uma permissão.
 - **Cada anexo** é um trecho só, a não ser que seja numerado (ex.: o rol da 6/2023). Nesse caso, há um trecho por item folha, com o título do anexo e os itens pais na frente: "Anexo, 2.1" leva "ROL TAXATIVO DAS PROIBIÇÕES". O anexo inteiro num trecho só respondia a qualquer pergunta e não se citava.
-- **A vedação** fica marcada em cada trecho (#839): o texto dele, ou o do dispositivo pai, fala em "vedada" ou "proibições". O inciso "II - gastos com pessoal" é vedação porque o § 2º diz "É vedada a aplicação … em:". O rol de itens permitidos não é vedação, mesmo com o título do anexo falando dos dois. São 18 trechos no acervo.
+- **A vedação** fica marcada em cada trecho (#839): o texto dele, ou o do dispositivo pai, fala em "vedada" ou "proibições". O inciso "II - gastos com pessoal" é vedação porque o § 2º diz "É vedada a aplicação … em:". O rol de itens permitidos não é vedação, mesmo com o título do anexo falando dos dois. O nome do anexo entre aspas ("Fica aprovado o Anexo contendo o 'Rol … das Proibições'") não conta. São 17 trechos no acervo.
 - **Ficam de fora** o cabeçalho e o rodapé do DOU, o título repetido em cada página da impressão, a data e a hora da impressão, e os números de página.
 - **A página do DOU com outros atos** é cortada do título da norma até o título do ato seguinte.
 

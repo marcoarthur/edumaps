@@ -35,8 +35,11 @@ embed_nome_modelo <- function(modelo) {
 #' @param sonda a sonda do Ollama (injetada nos testes); a mesma do LLM.
 #' @return `list(provider, model, url, api_key, nome, motivo)`.
 #' @keywords internal
-embed_resolver <- function(sonda = llm_sonda_ollama) {
+embed_resolver <- function(sonda = llm_sonda_ollama, local_apenas = FALSE) {
   pedido <- Sys.getenv("EDUMAPS_EMBED_PROVIDER", "auto")
+  # #839: o texto da ação sem o Painel liberar o remoto: só o Ollama (o mock
+  # dos testes passa)
+  if (isTRUE(local_apenas) && !identical(pedido, "mock")) pedido <- "ollama_apenas"
   modelo <- Sys.getenv("EDUMAPS_EMBED_MODEL", EMBED_MODELO_PADRAO)
   host <- llm_ollama_host()
   remoto <- function(motivo) {
@@ -58,6 +61,14 @@ embed_resolver <- function(sonda = llm_sonda_ollama) {
     mock = list(provider = "mock", model = "mock", url = "", api_key = "",
                 nome = embed_nome_modelo(modelo), motivo = "ambiente: mock"),
     ollama = local("ambiente: ollama"),
+    ollama_apenas = {
+      d <- llm_ollama_disponivel(host, sonda)
+      if (!isTRUE(d$ok) || !llm_tem_modelo(d$modelos, modelo)) {
+        llm_sem_provedor(sprintf("Embedding só local (o texto da ação não sai do servidor), e o Ollama em %s %s.",
+          host, if (!isTRUE(d$ok)) "não responde" else paste("não tem o modelo", modelo)))
+      }
+      local("local_apenas: o texto não sai do servidor")
+    },
     remote = remoto("ambiente: remoto"),
     {
       d <- llm_ollama_disponivel(host, sonda)
@@ -120,7 +131,8 @@ embed_mock <- function(textos) {
 #' @param chamada a função `(cfg, textos) -> list(vetores)`.
 #' @return `list(modelo, provider, motivo, dim, vetores)`.
 #' @export
-normas_embed <- function(textos, cfg = embed_resolver(), chamada = embed_http, lote = 32L) {
+normas_embed <- function(textos, cfg = embed_resolver(local_apenas = local_apenas), chamada = embed_http,
+                         lote = 32L, local_apenas = FALSE) {
   textos <- as.character(unlist(textos))
   if (!length(textos)) stop_invalid_parameter("textos vazio")
   if (any(is.na(textos) | !nzchar(trimws(textos)))) stop_invalid_parameter("texto vazio na lista")

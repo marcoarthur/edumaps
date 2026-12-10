@@ -198,8 +198,22 @@ sub run_sinasc_contagens ($self, $url) {
 # #839: os embeddings (bge-m3) de uma lista de textos. Devolve
 # {modelo, provider, motivo, dim, vetores}; sem provedor, o serviço responde
 # 503 com o motivo.
-sub run_normas_embed ($self, $textos) {
-  $self->_run('normas/embed', { textos => [ map {"$_"} @$textos ] }, 'normas_embed', { cacheable => 0, inactivity_timeout => 900 });
+# `local_apenas`: só o Ollama local (o texto da ação sem o Painel liberar).
+sub run_normas_embed ($self, $textos, $opts = {}) {
+  $self->_run('normas/embed', { textos => [ map {"$_"} @$textos ], ($opts->{local_apenas} ? (local_apenas => Mojo::JSON::true) : ()) },
+    'normas_embed', { cacheable => 0, inactivity_timeout => 900 });
+}
+
+# #839: o método diretrizes-v1. {acao, candidatos, config, permite_remoto}
+# -> {estado, citados, justificativa, estado_modelo, regra, versao, llm}.
+# Sem cache: a config (com a chave) vai só no corpo.
+sub run_normas_classificar ($self, $args) {
+  $self->_run('normas/classificar', {
+    acao           => $args->{acao},
+    candidatos     => $args->{candidatos},
+    config         => $args->{config} // {},
+    permite_remoto => $args->{permite_remoto} ? Mojo::JSON::true : Mojo::JSON::false,
+  }, 'normas_classificar', { cacheable => 0, inactivity_timeout => 900 });
 }
 
 sub run_similarity_db ($self, $args) {

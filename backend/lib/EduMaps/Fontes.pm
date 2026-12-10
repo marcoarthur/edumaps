@@ -388,12 +388,31 @@ our @CATALOGO = (
     telas     => [qw(mapa_uf)],
     versao_de => 'ideb_inse',
   },
+  {
+    # #839 (épico #837): o que as normas do PDDE dizem sobre a ação
+    id        => 'metodo_diretrizes',
+    nome      => 'O que as normas do PDDE dizem sobre a ação, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'Para uma ação paga com o PDDE, a busca nos trechos das normas da destinação e do exercício (as resoluções do FNDE do acervo) e a resposta de um modelo de linguagem em três estados: há base, há vedação ou não encontrei, sempre com o trecho citado. '
+      . 'As vedações das normas da ação vão todas ao modelo, e a base que cita uma vedação vira vedação. Sem o Painel liberar, só o modelo local responde, e a descrição da ação não sai do servidor. '
+      . 'Não é parecer jurídico: é um apontamento para conferir no texto da norma. A taxa de acerto está no relatório de avaliação. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/diretrizes.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/diretrizes-avaliacao-v1.md',
+    rotulo_url => 'O método',
+    rotulo_metodologia => 'A avaliação (a taxa de acerto)',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(vigencia_de)::text, max(vigencia_de)::text FROM clean.norma},
+    carga_sql => q{SELECT to_char(max(lida_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.norma},
+    telas     => [],
+    versao_de => 'diretrizes',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
-  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse');
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse', diretrizes => 'Diretrizes::Versao');
   if (my $m = $modelo{ $de // '' }) {
     my $pkg = "EduMaps::Model::$m";
     eval "require $pkg; 1" or die $@;

@@ -96,6 +96,17 @@ my %TREE = (
             sensitive   => 0,
             enabled     => 1,   # #815: o Painel escolhe o provedor (antes "Em breve")
           },
+          {
+            # #839: a descrição da ação da escola é dado da escola; sem esta
+            # chave ligada, a busca e a classificação nas normas do PDDE só
+            # usam o modelo local (o Ollama), e o texto não sai do servidor
+            key         => 'integrations.assistant_censo.diretrizes_remoto',
+            label       => 'Normas do PDDE: permitir o provedor remoto',
+            description => 'Desligado (o padrão), a conferência das ações com as normas do PDDE só roda no modelo local, e a descrição da ação não sai do servidor. Ligado, usa o provedor acima quando o local não está no ar, e a descrição vai para ele.',
+            type        => 'boolean',
+            sensitive   => 0,
+            enabled     => 1,
+          },
         ],
       },
       {
@@ -757,6 +768,15 @@ sub chat_llm_config ($self) {
     $cfg{$sub} = $value if defined $value;
   }
   return \%cfg;
+}
+
+# #839: o Painel libera o provedor remoto para as normas do PDDE? (0 sem a
+# chave: a descrição da ação não sai do servidor)
+sub diretrizes_permite_remoto ($self) {
+  my $row = $self->_config_row('integrations.assistant_censo.diretrizes_remoto') or return 0;
+  return 0 unless defined $row->{value};
+  my $v = eval { decode_json($row->{value}) };
+  return $v ? 1 : 0;
 }
 
 # Monta a config efetiva do Bot Telegram para o EduMaps::Bots::Telegram.

@@ -163,6 +163,14 @@ Sem Ollama com o modelo e sem remoto, a rota `normas/embed` responde 503 com
 o motivo, e a busca nas normas segue só pelo texto (o `modo` da resposta diz
 `texto`).
 
-Se o remoto for um serviço de fora, a descrição da ação sai do servidor.
-A classificação (#839, PR 2) terá a escolha no Painel.
+Se o remoto for um serviço de fora, a descrição da ação sai do servidor. Por
+isso a busca e a classificação nas normas (#839) usam **só o local** enquanto
+o Painel não liga "Normas do PDDE: permitir o provedor remoto" (Integrações ›
+Assistente do Censo). Sem o Ollama, o embedding da ação falha e a busca segue
+só pelo texto; a classificação responde 503 e diz por quê.
+
+A classificação desliga o raciocínio ("thinking") do modelo local
+(`reasoning_effort: none`): com ele, o `qwen3.5:9b` leva minutos por ação.
+`EDUMAPS_DIRETRIZES_RACIOCINIO=1` liga (detalhes em
+`docs/analises/diretrizes.md`).
 
