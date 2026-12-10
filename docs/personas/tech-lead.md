@@ -339,7 +339,7 @@ que **não** usar. Agora tem.
 
 ## Pendências
 
-- (2026-12-10) **O trabalho "Dificuldades na efetivação do Programa Dinheiro Direto na Escola nas instituições de ensino básico do Brasil"** embasou as normas do PDDE e o assessor (#854), mas não está na coleção Zotero `EduMaps` nem em `docs/`. A regra de escopo do developer (feature com embasamento na literatura) pede o rastro: incluir na coleção (o developer) e citar `Z:<itemID>` na #854.
+- (2026-12-10) **O trabalho "Dificuldades na efetivação do Programa Dinheiro Direto na Escola nas instituições de ensino básico do Brasil"** embasou as normas do PDDE e o assessor (#854), com rastro em `Z:17800` (Evangelista, S. R., 2018; coleção Zotero **Literatura**). Resolvido: citado na #854. Nota do inventário: está na coleção **Literatura**, não na `EduMaps` que o loop varre; a varredura do acervo deve incluir as duas.
 
 - [ ] Regra de "promoção" brainstorm (Zotero) → doc/nota técnica.
 - [ ] **e-SIC/Fala.BR ao INEP** — licença de uso do Censo Escolar, IDEB, ENEM e

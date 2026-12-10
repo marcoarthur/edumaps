@@ -15,7 +15,7 @@
   - feature nova não prejudica o piloto se enfocar P1 a P6 e tiver **embasamento na literatura** lido antes da proposta. Exemplo: o trabalho "Dificuldades na efetivação do Programa Dinheiro Direto na Escola nas instituições de ensino básico do Brasil", lido antes das normas e do assessor.
 
   O plano de negócios está na v2.13.
-- **Pendente:** registrar o trabalho citado no Zotero `EduMaps` (feito pelo developer).
+- **Rastro do trabalho:** `Z:17800` (Evangelista, S. R., 2018; coleção Zotero **Literatura**).
 
 ## Sessão 2026-12-10 (ix) — a justificativa sem os rótulos T1, T2 (#850)
 

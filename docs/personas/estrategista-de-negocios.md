@@ -63,7 +63,7 @@
   - "Congelar features novas até os pilotos" saiu da mitigação do risco de escopo, do passo 4 da §11 e dos próximos passos do sumário. No lugar entrou a regra acima.
   - A P2 registra o assessor no piloto.
 - **Pendências:**
-  - o trabalho citado não está na coleção Zotero `EduMaps` nem em `docs/`: registrá-lo dá o rastro que a própria regra exige (o Zotero é só leitura para o agente; a inclusão é do developer);
+  - o trabalho citado tem rastro: `Z:17800` (Evangelista, S. R., 2018; coleção Zotero **Literatura**) (resolvido no mesmo dia; a primeira busca do agente não o achou);
   - a escolha da secretaria do piloto.
 
 ### 2026-12-10 — Rodada do assessor do gestor: a v2.12
