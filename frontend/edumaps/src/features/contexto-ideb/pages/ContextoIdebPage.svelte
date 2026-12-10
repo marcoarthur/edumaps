@@ -5,6 +5,8 @@
   // estrutura contra o IDEB das escolas da rede, com o intervalo de 95%, o
   // tipo e a direção esperada. A ideia vem do TGI de Epifânio (2025, São José
   // dos Campos). Rota: /municipio/contexto-ideb?codigo_ibge=…&etapa=…
+  // #826 (GE-02): a rede estadual do município (&rede=estadual), com o ensino
+  // médio; a comparação entre as redes segue a das redes municipais.
   import { onMount } from "svelte";
   import { ApiError } from "@/shared/api/client.js";
   import { UFS, UF_POR_CODIGO, ufDoMunicipio } from "@/features/ranking-recorte/constants.js";
@@ -19,7 +21,7 @@
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getTerritorioRede } from "../api/territorioApi.js";
-  import { ETAPAS, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, textoParcial, rotuloTipoParcial } from "../utils/contexto.js";
+  import { ETAPAS, REDES, etapasDaRede, textoEscolasRede, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, textoParcial, rotuloTipoParcial } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
 
@@ -27,6 +29,9 @@
   let codigoIbge = $state("");
   let nomeMunicipio = $state("");
   let etapa = $state("anos_iniciais");
+  let rede = $state("municipal");
+  const etapas = $derived(etapasDaRede(rede));
+  const escolasRede = $derived(REDES.find((r) => r.id === rede)?.escolas[1] ?? "escolas municipais");
   let municipios = $state([]);
   let termo = $state("");
   let dados = $state(null);
@@ -59,6 +64,7 @@
   async function carregarEntre() {
     if (!codigoIbge) return;
     entre = null;
+    if (rede !== "municipal") return;   // #826: só as redes municipais
     try { entre = await getEntreRedes(codigoIbge, etapa, porteFiltro); } catch { entre = { erro: true }; }
   }
   const fatoresEntre = $derived((entre?.fatores ?? []).filter((f) => f.n_redes > 0));
@@ -71,7 +77,7 @@
   async function carregarMapa() {
     if (!codigoIbge) return;
     erroMapa = ""; mapa = null;
-    try { mapa = await getTerritorioRede(codigoIbge, etapa, indicador); }
+    try { mapa = await getTerritorioRede(codigoIbge, etapa, indicador, rede); }
     catch { erroMapa = "Não foi possível carregar o mapa desta rede."; }
   }
 
@@ -88,15 +94,15 @@
 
   async function carregar() {
     if (!codigoIbge) return;
-    window.history.replaceState(window.history.state, "", endereco({ codigoIbge, etapa }));
+    window.history.replaceState(window.history.state, "", endereco({ codigoIbge, etapa, rede }));
     carregando = true; erro = ""; dados = null;
     carregarMapa();
     carregarEntre();
     try {
-      dados = await getContextoIdeb(codigoIbge, etapa);
+      dados = await getContextoIdeb(codigoIbge, etapa, rede);
     } catch (e) {
       erro = e instanceof ApiError && e.status === 404
-        ? "Esta rede não tem escolas municipais com IDEB nesta etapa."
+        ? `Esta rede não tem ${escolasRede} com IDEB nesta etapa.`
         : "Não foi possível carregar a síntese desta rede.";
     } finally {
       carregando = false;
@@ -114,7 +120,8 @@
     const p = new URLSearchParams(window.location.search);
     const c = p.get("codigo_ibge");
     const e = p.get("etapa");
-    if (e && ETAPAS.some((x) => x.id === e)) etapa = e;
+    if (p.get("rede") === "estadual") rede = "estadual";
+    if (e && etapasDaRede(rede).some((x) => x.id === e)) etapa = e;
     if (c && /^\d{7}$/.test(c)) {
       codigoIbge = c;
       uf = ufDoMunicipio(c) ?? "";
@@ -132,7 +139,7 @@
   <header>
     <h1 class="text-2xl font-bold text-gray-900">O que pesa no IDEB da rede</h1>
     <p class="text-sm text-gray-600 mt-1">
-      Quanto o IDEB das escolas de uma rede municipal acompanha o território em volta delas, o perfil dos alunos e a gestão e a
+      Quanto o IDEB das escolas de uma rede, municipal ou estadual, acompanha o território em volta delas, o perfil dos alunos e a gestão e a
       estrutura da escola. A conta é feita entre as escolas da própria rede.
     </p>
   </header>
@@ -158,15 +165,21 @@
         </ul>
       {/if}
     </div>
+    <label class="text-sm text-gray-700">Rede
+      <select bind:value={rede} onchange={() => { if (!etapasDaRede(rede).some((e) => e.id === etapa)) etapa = "anos_iniciais"; carregar(); }}
+        class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-rede">
+        {#each REDES as r (r.id)}<option value={r.id}>{r.label}</option>{/each}
+      </select>
+    </label>
     <label class="text-sm text-gray-700">Etapa
       <select bind:value={etapa} onchange={carregar} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-etapa">
-        {#each ETAPAS as e (e.id)}<option value={e.id}>{e.label}</option>{/each}
+        {#each etapas as e (e.id)}<option value={e.id}>{e.label}</option>{/each}
       </select>
     </label>
   </section>
 
   {#if !codigoIbge}
-    <p class="text-sm text-gray-600" data-testid="sem-rede">Escolha a UF e o município para ver o que pesa no IDEB da rede municipal.</p>
+    <p class="text-sm text-gray-600" data-testid="sem-rede">Escolha a UF e o município para ver o que pesa no IDEB da rede municipal ou da estadual.</p>
   {:else if carregando}
     <p class="text-sm text-gray-500">Calculando a síntese da rede…</p>
   {:else if erro}
@@ -174,7 +187,7 @@
   {:else if dados}
     <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" data-testid="sintese">
       <h2 class="text-lg font-bold text-gray-900">
-        {nomeMunicipio || `Rede ${dados.codigo_ibge}`} · {ETAPAS.find((e) => e.id === dados.etapa)?.label.toLowerCase()}
+        {nomeMunicipio || `Rede ${dados.codigo_ibge}`}{dados.rede === "estadual" ? " · rede estadual" : ""} · {ETAPAS.find((e) => e.id === dados.etapa)?.label.toLowerCase()}
       </h2>
       <p class="text-base text-gray-900" data-testid="leitura">{dados.leitura}</p>
       <!-- #706 (CX-01 da P2): o que a variável racial mede, quando a cor entra na frase -->
@@ -186,7 +199,7 @@
         </p>
       {/if}
       <p class="text-xs text-gray-600" data-testid="contagem">
-        {dados.n_escolas} {dados.n_escolas === 1 ? "escola municipal" : "escolas municipais"} com IDEB nesta etapa · {textoAnos(dados.anos)} · versão {dados.versao}
+        {textoEscolasRede(dados.n_escolas, dados.rede ?? "municipal")} com IDEB nesta etapa · {textoAnos(dados.anos)} · versão {dados.versao}
       </p>
       <ul class="text-xs text-gray-600 list-disc pl-5" data-testid="avisos">
         {#each dados.avisos ?? [] as a (a)}<li>{a}</li>{/each}
@@ -296,17 +309,24 @@
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 class="text-base font-bold text-gray-900">A rede entre as redes{entre?.uf ? ` de ${entre.uf}` : ""}</h3>
+          {#if rede === "municipal"}
           <p class="text-xs text-gray-600">Cada ponto é uma rede municipal com 15 escolas ou mais com IDEB nesta etapa, no seu ρ; o ponto
             grande e escuro é esta rede; a linha tracejada é a mediana. Ponto vazado: relação nula (o intervalo cruza o zero).</p>
+          {/if}
         </div>
+        {#if rede === "municipal"}
         <label class="text-sm text-gray-700">Comparar com
           <select bind:value={porteFiltro} onchange={carregarEntre} class="block h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-porte">
             <option value="todos">todas as redes da UF</option>
             <option value="mesmo">só as do mesmo porte</option>
           </select>
         </label>
+        {/if}
       </div>
-      {#if !entre}
+      {#if rede !== "municipal"}
+        <p class="text-sm text-gray-700" data-testid="entre-so-municipal">A comparação entre as redes é a das redes municipais da UF.
+          Para ver esta rede entre as outras redes estaduais, use o <a class="text-blue-700 underline" href={`/uf/mapa?uf=${uf}&rede=estadual&indicador=ideb${etapa !== "anos_iniciais" ? `&etapa=${etapa}` : ""}`}>mapa da UF</a>.</p>
+      {:else if !entre}
         <p class="text-sm text-gray-500">Carregando a comparação…</p>
       {:else if entre.erro}
         <p class="text-sm text-gray-700">Não foi possível carregar a comparação entre as redes.</p>

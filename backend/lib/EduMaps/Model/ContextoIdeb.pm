@@ -20,18 +20,34 @@ use EduMaps::Porte;
 # * Mínimo de 15 escolas com IDEB na etapa; abaixo, sem coeficiente.
 # * Associação não é causa; a correlação é entre escolas, não entre alunos.
 
-our $VERSAO     = 'contexto-v3';
+our $VERSAO     = 'contexto-v4';
+# #826: a comparação entre as redes (analytics.contexto_ideb_redes) é só das
+# redes municipais e não mudou na v4: as linhas gravadas seguem com a versão
+# da conta que as fez. A v4 acrescenta a rede estadual e o ensino médio.
+our $VERSAO_REDES = 'contexto-v3';
 # #696: o histórico da versão citável (o mais recente primeiro), em Fontes.
 our @HISTORICO = (
+  { versao => 'contexto-v4', data => '2026-12-10', mudou => 'A rede estadual no município, com o ensino médio (o IDEB e a distorção da etapa): a mesma síntese, os mesmos extremos e o mesmo mapa do território, com as escolas estaduais. A rede municipal não muda, e a comparação entre as redes segue a das redes municipais (contexto-v3) (#826).' },
   { versao => 'contexto-v3', data => '2026-12-01', mudou => 'A correlação parcial de cada fator controlando o INSE da escola ("além do INSE"), com intervalo e o tipo resiste/some; a frase de leitura diz o que resiste ao INSE (#707).' },
   { versao => 'contexto-v2', data => '2026-12-01', mudou => 'A síntese de correlações por rede e etapa (Spearman, intervalo de 95% por bootstrap, tipo e direção esperada), os extremos e a comparação entre as redes da UF (#691, #694, #695).' },
   { versao => 'contexto-v1', data => '2026-12-01', mudou => 'A escola no setor censitário do Censo 2022, com os indicadores do setor e a supressão por variável (#690).' },
 );
 our $MIN_ESCOLAS = 15;
 our $REPS       = 1000;
-our %ETAPA      = (anos_iniciais => ['fundamental_i', 'ai'], anos_finais => ['fundamental_ii', 'af']);
+our %ETAPA      = (anos_iniciais => ['fundamental_i', 'ai'], anos_finais => ['fundamental_ii', 'af'], medio => ['ensino_medio', 'em']);
+# #826: a rede (a dependência do Censo) e as etapas dela; o ensino médio é da
+# rede estadual.
+our %REDE = (
+  municipal => { tp => 3, rotulo => 'rede municipal', escolas => 'escolas municipais', etapas => [qw(anos_iniciais anos_finais)] },
+  estadual  => { tp => 2, rotulo => 'rede estadual',  escolas => 'escolas estaduais',  etapas => [qw(anos_iniciais anos_finais medio)] },
+);
+our %ROTULO_ETAPA = (anos_iniciais => 'Anos iniciais', anos_finais => 'Anos finais', medio => 'Ensino médio');
+
+# A rede pedida (municipal sem pedir) ou undef; a etapa da rede ou undef.
+sub rede ($class, $r = undef) { defined $r && length $r ? ($REDE{$r} ? $r : undef) : 'municipal' }
+sub etapa_da_rede ($class, $rede, $etapa) { (grep { $_ eq ($etapa // '') } @{ $REDE{$rede}{etapas} }) ? $etapa : undef }
 our @INFRA      = qw(infra_quadra infra_biblioteca infra_lab_informatica infra_lab_ciencias infra_internet_alunos);
-my %CACHE;   # "ibge|etapa" => [epoch, dados]
+my %CACHE;   # "ibge|etapa|rede" => [epoch, dados]
 
 # Os fatores, na ordem da tela: grupo, rótulo, direção esperada pela
 # literatura (+1/−1) e a chave na linha da escola. Os do INEP que faltam
@@ -184,7 +200,7 @@ sub _r2 ($v) { defined $v ? 0 + sprintf('%.2f', $v) : undef }
 
 # As escolas da rede municipal com IDEB na edição mais recente da etapa na UF,
 # com os fatores. Devolve (edição, anos, [linhas]).
-sub escolas ($class, $dbh, $codigo_ibge, $etapa) {
+sub escolas ($class, $dbh, $codigo_ibge, $etapa, $rede = 'municipal') {
   my ($etapa_ideb, $etapa_dist) = @{ $ETAPA{$etapa} };
   my ($uf) = $dbh->selectrow_array(
     'SELECT sg_uf FROM clean.censo_escolas WHERE co_municipio = ? ORDER BY nu_ano_censo DESC LIMIT 1', undef, $codigo_ibge);
@@ -203,7 +219,7 @@ sub escolas ($class, $dbh, $codigo_ibge, $etapa) {
     'SELECT max(nu_ano_censo) FROM analytics.escola_territorio WHERE codigo_ibge = ?', undef, "$codigo_ibge");
   my $infra_in = join ',', map { $dbh->quote($_) } @INFRA;
 
-  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $ano_terr, $etapa_dist, $ano_dist, $censo, $censo, $etapa_ideb, $edicao, $censo, $codigo_ibge);
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $ano_terr, $etapa_dist, $ano_dist, $censo, $censo, $etapa_ideb, $edicao, $censo, $codigo_ibge, $REDE{$rede}{tp});
     SELECT e.co_entidade, max(e.no_entidade) AS escola, avg(i.ideb_observado)::float AS ideb,
            max(t.renda_media)::float AS renda_media, max(t.pct_preta)::float AS pct_preta,
            max(t.pct_analfabeto_15mais)::float AS pct_analfabeto_15mais,
@@ -226,7 +242,7 @@ sub escolas ($class, $dbh, $codigo_ibge, $etapa) {
                           WHERE cod_inep = e.co_entidade AND codigo IN ($infra_in)
                          HAVING count(*) = ${\ scalar @INFRA }) f ON true
      WHERE i.etapa = ? AND i.ano = ? AND i.ideb_observado IS NOT NULL
-       AND e.nu_ano_censo = ? AND e.co_municipio = ? AND e.tp_dependencia = 3
+       AND e.nu_ano_censo = ? AND e.co_municipio = ? AND e.tp_dependencia = ?
      GROUP BY e.co_entidade
      ORDER BY e.co_entidade
     SQL
@@ -240,14 +256,18 @@ sub escolas ($class, $dbh, $codigo_ibge, $etapa) {
 # --- síntese --------------------------------------------------------------------
 
 sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
-  my $k = "$codigo_ibge|$etapa";
+  my $rede = $o{rede} // 'municipal';
+  my $k = "$codigo_ibge|$etapa|$rede";
   my $c = $o{sem_cache} ? undef : $CACHE{$k};
   return $c->[1] if $c && time - $c->[0] < 600;
-  my ($edicao, $anos, $rows) = $class->escolas($dbh, $codigo_ibge, $etapa);
+  my ($edicao, $anos, $rows) = $class->escolas($dbh, $codigo_ibge, $etapa, $rede);
   return undef unless defined $edicao;
   my $n = @$rows;
+  # a semente da rede municipal é a de antes da #826 (a resposta se repete)
+  my $sem = $rede eq 'municipal' ? "$codigo_ibge|$etapa" : "$codigo_ibge|$etapa|$rede";
   my $base = {
-    codigo_ibge => "$codigo_ibge", etapa => $etapa, versao => $VERSAO, anos => $anos,
+    codigo_ibge => "$codigo_ibge", etapa => $etapa, rotulo_etapa => $ROTULO_ETAPA{$etapa},
+    rede => $rede, rotulo_rede => $REDE{$rede}{rotulo}, versao => $VERSAO, anos => $anos,
     n_escolas => $n, min_escolas => $MIN_ESCOLAS,
     grupos => [ map { { id => $_, rotulo => $GRUPOS{$_} } } qw(territorio alunos gestao) ],
     avisos => [
@@ -285,7 +305,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
       push @fatores, { %o, tipo => 'sem_variacao', rho => undef, pearson => undef, ic95 => [undef, undef] };
       next;
     }
-    my $ic = intervalo(\@rx, \@ry, _semente("$codigo_ibge|$etapa|$f->{id}"));
+    my $ic = intervalo(\@rx, \@ry, _semente("$sem|$f->{id}"));
     my $tipo = (!defined $ic->[0] || ($ic->[0] <= 0 && $ic->[1] >= 0)) ? 'nula' : $rho > 0 ? 'positiva' : 'negativa';
     push @fatores, {
       %o, tipo => $tipo, rho => _r2($rho), pearson => _r2(pearson(\@x, \@y)), ic95 => [ _r2($ic->[0]), _r2($ic->[1]) ],
@@ -293,7 +313,7 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
       confirma => ($tipo eq 'nula' ? undef : (($rho > 0 ? 1 : -1) == $f->{esperado} ? \1 : \0)),
       no_limite => no_limite([ _r2($ic->[0]), _r2($ic->[1]) ]),   # #708
       # #707: além do INSE (o próprio INSE não tem)
-      ($f->{id} eq 'inse' ? () : (parcial => _parcial_fator(\@par, $f->{id}, $tipo, $rho, _semente("$codigo_ibge|$etapa|$f->{id}|parcial")))),
+      ($f->{id} eq 'inse' ? () : (parcial => _parcial_fator(\@par, $f->{id}, $tipo, $rho, _semente("$sem|$f->{id}|parcial")))),
     };
   }
   push @fatores, map { { %$_, tipo => 'a_carregar', n => 0, rho => undef, pearson => undef, ic95 => [undef, undef] } } @A_CARREGAR;
@@ -469,16 +489,16 @@ sub calcular_uf ($class, $dbh, $uf) {
     SQL
   my $n = 0;
   for my $r (@$redes) {
-    for my $etapa (sort keys %ETAPA) {
+    for my $etapa (@{ $REDE{municipal}{etapas} }) {
       my $s = $class->sintese($dbh, $r->{codigo_ibge}, $etapa, sem_cache => 1);
       if (!$s || ${ $s->{rede_pequena} }) {
         $dbh->do('DELETE FROM analytics.contexto_ideb_redes WHERE codigo_ibge = ? AND etapa = ? AND versao = ?',
-          undef, $r->{codigo_ibge}, $etapa, $VERSAO);
+          undef, $r->{codigo_ibge}, $etapa, $VERSAO_REDES);
         next;
       }
       for my $f (grep { $_->{tipo} ne 'a_carregar' } @{ $s->{fatores} }) {
         $ins->execute($r->{codigo_ibge}, $uf, $r->{porte}, $r->{municipio}, $etapa, $f->{id}, $f->{n},
-          $f->{rho}, $f->{pearson}, $f->{ic95}[0], $f->{ic95}[1], $f->{tipo}, $f->{esperado}, $s->{anos}{ideb}, $VERSAO,
+          $f->{rho}, $f->{pearson}, $f->{ic95}[0], $f->{ic95}[1], $f->{tipo}, $f->{esperado}, $s->{anos}{ideb}, $VERSAO_REDES,
           ($f->{parcial} ? (@{ $f->{parcial} }{qw(rho)}, @{ $f->{parcial}{ic95} }, @{ $f->{parcial} }{qw(n tipo)}) : (undef) x 5),
           (${ $f->{no_limite} // \0 } ? 1 : 0), ($f->{parcial} && ${ $f->{parcial}{no_limite} // \0 } ? 1 : 0));
         $n++;
@@ -499,13 +519,13 @@ sub entre_redes ($class, $dbh, $codigo_ibge, $etapa, %o) {
      WHERE e.co_municipio = ? ORDER BY e.nu_ano_censo DESC LIMIT 1
     SQL
   return undef unless $uf;
-  my $base = { codigo_ibge => "$codigo_ibge", municipio => $municipio, uf => $uf, etapa => $etapa, versao => $VERSAO,
+  my $base = { codigo_ibge => "$codigo_ibge", municipio => $municipio, uf => $uf, etapa => $etapa, versao => $VERSAO_REDES, rede => 'municipal',
                porte_rede => $porte_rede, filtro_porte => ($o{mesmo_porte} ? \1 : \0), min_escolas => $MIN_ESCOLAS };
   my ($calc) = $dbh->selectrow_array(
     'SELECT max(computado_em)::text FROM analytics.contexto_ideb_redes WHERE uf = ? AND etapa = ? AND versao = ?',
-    undef, $uf, $etapa, $VERSAO);
+    undef, $uf, $etapa, $VERSAO_REDES);
   return { %$base, calculado => \0, motivo => "A comparação entre as redes de $uf ainda não foi calculada." } unless $calc;
-  my @filtro = ($uf, $etapa, $VERSAO);
+  my @filtro = ($uf, $etapa, $VERSAO_REDES);
   my $sql_porte = '';
   if ($o{mesmo_porte}) { $sql_porte = ' AND porte IS NOT DISTINCT FROM ?'; push @filtro, $porte_rede }
   my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, @filtro);

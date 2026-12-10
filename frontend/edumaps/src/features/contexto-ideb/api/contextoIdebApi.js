@@ -4,10 +4,11 @@
 import { apiClient } from "@/shared/api/client.js";
 
 /**
- * O que pesa no IDEB da rede municipal na etapa.
+ * O que pesa no IDEB da rede na etapa. #826: a rede estadual (com o médio).
  * @param {string|number} codigoIbge
  * @param {string} [etapa]
+ * @param {string} [rede] municipal (sem pedir) ou estadual
  */
-export function getContextoIdeb(codigoIbge, etapa = "anos_iniciais") {
-  return apiClient.get(`/api/redes/${codigoIbge}/contexto-ideb`, { etapa });
+export function getContextoIdeb(codigoIbge, etapa = "anos_iniciais", rede = "municipal") {
+  return apiClient.get(`/api/redes/${codigoIbge}/contexto-ideb`, rede === "estadual" ? { etapa, rede } : { etapa });
 }

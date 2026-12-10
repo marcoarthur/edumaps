@@ -18,7 +18,7 @@
   import { getMapaUf, getMalhaUf } from "../api/mapaUfApi.js";
   import MapaUf from "../components/MapaUf.svelte";
   import { corClasse, COR_SEM_DADO, textoValor, tituloMapa, textoConcentracao, textoRegraConcentracao, criticos, textoClasse,
-    tabelaMapa, nomeArquivo, geojsonComValores, endereco } from "../utils/mapaUf.js";
+    tabelaMapa, nomeArquivo, geojsonComValores, endereco, enderecoContexto } from "../utils/mapaUf.js";
 
   const MOSTRA_CRITICOS = 15;
 
@@ -199,12 +199,14 @@
               {#if escolhido.nm_rgint}<p class="text-xs text-gray-500">Região intermediária de {escolhido.nm_rgint}</p>{/if}
               <p class="text-gray-800 mt-1">{textoValor(dados, escolhido)} · {textoClasse(dados, escolhido.classe)}</p>
               {#if extra(escolhido)}<p class="text-xs text-gray-600">{extra(escolhido)}</p>{/if}
-              {#if dados.rede !== "estadual"}
-                <div class="flex flex-col gap-0.5 mt-2 text-xs">
+              <div class="flex flex-col gap-0.5 mt-2 text-xs">
+                {#if dados.rede !== "estadual"}
                   <a href={`/municipio/comparar-redes?uf=${dados.uf}&destaque=${escolhido.codigo_ibge}`} class="text-blue-700 underline">A rede na comparação da UF →</a>
                   <a href={`/municipio/perfil?codigo_ibge=${escolhido.codigo_ibge}`} class="text-blue-700 underline">O perfil da rede →</a>
-                </div>
-              {/if}
+                {/if}
+                <!-- #826: o que pesa no IDEB da rede no município, na mesma rede e etapa -->
+                <a href={enderecoContexto(dados, escolhido.codigo_ibge)} class="text-blue-700 underline" data-testid="link-contexto">O que pesa no IDEB da rede →</a>
+              </div>
             </div>
           {:else}
             <p class="text-xs text-gray-500">{dados.rede === "estadual" ? "Clique num município para ver o valor." : "Clique num município para ver o valor e abrir a rede."}</p>

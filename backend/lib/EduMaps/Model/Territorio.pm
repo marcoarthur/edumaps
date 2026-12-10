@@ -91,7 +91,9 @@ sub rede ($class, $dbh, $codigo_ibge, $ano = undef) {
 # mapas do TGI. Acima de $LIMITE_SETORES setores (as capitais grandes), só os
 # setores onde há escola da rede, com `recorte = setores_das_escolas`.
 our $LIMITE_SETORES = 5000;
-our %ETAPA_IDEB = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental_ii');
+our %ETAPA_IDEB = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental_ii', medio => 'ensino_medio');
+# #826: a dependência da rede do mapa (a municipal, sem pedir, ou a estadual).
+our %TP_REDE = (municipal => 3, estadual => 2);
 my $COR_TOTAL = 'c.cor_branca + c.cor_preta + c.cor_amarela + c.cor_parda + c.cor_indigena';
 my $AGUA_TOTAL = 'c.dom_agua_rede + c.dom_agua_poco_profundo + c.dom_agua_poco_raso + c.dom_agua_nascente + c.dom_agua_carro_pipa + c.dom_agua_chuva + c.dom_agua_rio + c.dom_agua_outra';
 our %INDICADOR_SQL = (
@@ -113,8 +115,8 @@ sub _quantil ($p, @v) {
   return $v[$f] + ($v[$c] - $v[$f]) * ($k - $f);
 }
 
-sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador) {
-  my $k = join '|', $codigo_ibge, $etapa, $indicador, $LIMITE_SETORES;
+sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador, $rede = 'municipal') {
+  my $k = join '|', $codigo_ibge, $etapa, $indicador, $LIMITE_SETORES, $rede;
   my $c = $CACHE_MAPA{$k};
   return $c->[1] if $c && time - $c->[0] < 600;
 
@@ -125,7 +127,7 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador) {
     'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND sg_uf = ? AND ideb_observado IS NOT NULL',
     undef, $ETAPA_IDEB{$etapa}, $uf);
 
-  my $escolas = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ETAPA_IDEB{$etapa}, $edicao, $censo, $codigo_ibge);
+  my $escolas = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ETAPA_IDEB{$etapa}, $edicao, $censo, $codigo_ibge, $TP_REDE{$rede});
     SELECT e.co_entidade::text AS co_entidade, e.no_entidade AS escola, e.latitude::float AS lat, e.longitude::float AS lon,
            i.ideb, t.codigo_setor, t.motivo_sem_setor, t.renda_media::float AS renda_media, t.pct_preta::float AS pct_preta,
            t.pct_analfabeto_15mais::float AS pct_analfabeto_15mais, t.pct_esgoto_inadequado::float AS pct_esgoto_inadequado,
@@ -135,7 +137,7 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador) {
       LEFT JOIN LATERAL (SELECT avg(ideb_observado)::float AS ideb FROM clean.ideb_notas_escolas
                           WHERE id_escola = e.co_entidade AND etapa = ? AND ano = ? AND ideb_observado IS NOT NULL) i ON true
       LEFT JOIN analytics.escola_territorio t ON t.co_entidade = e.co_entidade AND t.nu_ano_censo = e.nu_ano_censo
-     WHERE e.nu_ano_censo = ? AND e.co_municipio = ? AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1
+     WHERE e.nu_ano_censo = ? AND e.co_municipio = ? AND e.tp_dependencia = ? AND e.tp_situacao_funcionamento = 1
      ORDER BY e.co_entidade
     SQL
   my @com = grep { defined $_->{ideb} } @$escolas;
@@ -167,7 +169,7 @@ sub mapa ($class, $dbh, $codigo_ibge, $etapa, $indicador) {
     my $i = 1; $i++ while $i <= 4 && $v > $cortes[$i - 1]; return $i;
   };
   my $r = {
-    codigo_ibge => "$codigo_ibge", etapa => $etapa, indicador => $indicador, versao => $VERSAO,
+    codigo_ibge => "$codigo_ibge", etapa => $etapa, indicador => $indicador, rede => $rede, versao => $VERSAO,
     edicao_ideb => (defined $edicao ? 0 + $edicao : undef), media_ideb => (defined $media ? 0 + sprintf('%.2f', $media) : undef),
     recorte => $recorte, n_setores_municipio => 0 + $n_setores, limite_setores => $LIMITE_SETORES,
     cortes => [ map { defined $_ ? 0 + sprintf('%.4f', $_) : undef } @cortes ],

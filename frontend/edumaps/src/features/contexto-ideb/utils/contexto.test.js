@@ -1,6 +1,6 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, temParcial, textoParcial, rotuloTipoParcial } from "./contexto.js";
+import { etapasDaRede, textoEscolasRede, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, temParcial, textoParcial, rotuloTipoParcial } from "./contexto.js";
 import { CONTEXTO_SJC, ENTRE_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
@@ -91,6 +91,22 @@ describe("contexto do IDEB (#692)", () => {
     expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
     expect(nomeCsvSintese(d)).toBe("contexto-ideb-3549904-anos_finais.csv");
     expect(fontesContexto([{ id: "a", telas: ["contexto_ideb"] }, { id: "b", telas: ["mercado"] }]).map((f) => f.id)).toEqual(["a"]);
+  });
+
+  it("#826: as etapas da rede, as escolas, o endereço, os nomes e a rede no CSV", () => {
+    expect(etapasDaRede("municipal").map((e) => e.id)).toEqual(["anos_iniciais", "anos_finais"]);
+    expect(etapasDaRede("estadual").map((e) => e.id)).toEqual(["anos_iniciais", "anos_finais", "medio"]);
+    expect(textoEscolasRede(16, "estadual")).toBe("16 escolas estaduais");
+    expect(textoEscolasRede(1)).toBe("1 escola municipal");
+    expect(endereco({ codigoIbge: "3549904", etapa: "medio", rede: "estadual" })).toBe("/municipio/contexto-ideb?codigo_ibge=3549904&rede=estadual&etapa=medio");
+    expect(endereco({ codigoIbge: "3549904", rede: "municipal" })).toBe("/municipio/contexto-ideb?codigo_ibge=3549904");
+    const est = { ...CONTEXTO_SJC, rede: "estadual", etapa: "medio" };
+    expect(nomeCsvSintese(est)).toBe("contexto-ideb-3549904-estadual-medio.csv");
+    expect(nomeCsvExtremos(est)).toBe("extremos-ideb-3549904-estadual-medio.csv");
+    const t = tabelaSintese(est);
+    expect(t.cabecalho.at(-1)).toBe("rede");
+    expect(t.linhas.every((l) => l.at(-1) === "estadual" && l.length === t.cabecalho.length)).toBe(true);
+    expect(tabelaSintese(CONTEXTO_SJC).linhas[0].at(-1)).toBe("municipal");
   });
 
   it("#707: além do INSE (a parcial)", () => {

@@ -18,8 +18,9 @@ ultima_revisao: 2026-12-01
 
 ## Em 30 segundos
 
-Escolha a UF, o município e a etapa. A tela mede, entre as escolas
-municipais da rede, o quanto o IDEB acompanha três grupos de forças:
+Escolha a UF, o município, a rede (municipal ou estadual) e a etapa. A tela
+mede, entre as escolas da rede no município, o quanto o IDEB acompanha três
+grupos de forças:
 - **o território em volta da escola:** renda, % de pessoas pretas,
   analfabetismo e esgoto do setor censitário;
 - **os alunos:** nível socioeconômico, % de brancos na matrícula e distorção
@@ -34,9 +35,11 @@ municipais da rede, o quanto o IDEB acompanha três grupos de forças:
    - pelo cartão "O que pesa no IDEB desta rede" no perfil da rede
      municipal;
    - pelo link de cada rede marcada na
-     [comparação das redes municipais](comparar-redes-municipais.md).
-2. **O que escolher:** a UF, o município (digite o nome) e a etapa (anos
-   iniciais ou finais). O endereço guarda a escolha, então dá para
+     [comparação das redes municipais](comparar-redes-municipais.md);
+   - pelo cartão do município no [mapa da UF](mapa-da-uf.md), na mesma rede.
+2. **O que escolher:** a UF, o município (digite o nome), a rede e a etapa.
+   A rede municipal tem os anos iniciais e os finais; a rede estadual tem
+   também o **ensino médio**. O endereço guarda a escolha, então dá para
    compartilhar o link.
 3. **O que ver:**
    - **a frase de leitura:** o resumo da rede, por exemplo "o IDEB das
@@ -117,6 +120,8 @@ mede.
 
 No fim da página, **A rede entre as redes** compara a rede escolhida com as
 outras redes municipais da UF que têm 15 escolas ou mais com IDEB na etapa.
+Na rede estadual, a seção não compara: ela leva ao mapa da UF, que mostra o
+IDEB da rede estadual em cada município.
 Também dá para comparar só com as do mesmo porte (classe de população).
 
 - **A faixa de cada fator:** cada rede é um ponto no seu coeficiente, de −1

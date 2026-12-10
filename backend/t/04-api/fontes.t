@@ -151,8 +151,8 @@ subtest 'carga não registrada não é inventada' => sub {
 subtest '#696: o contexto do IDEB do EduMaps' => sub {
   my ($c) = grep { $_->{id} eq 'contexto_ideb_edumaps' } @{ $t->get_ok('/api/fontes')->tx->res->json };
   ok $c, 'o cartão';
-  is [ @$c{qw(nome versao)} ], ['Contexto do IDEB do EduMaps', 'contexto-v3'], 'o nome e a versão citável';
-  is $c->{historico}[0]{versao}, 'contexto-v3', 'o histórico, o mais recente primeiro';
+  is [ @$c{qw(nome versao)} ], ['Contexto do IDEB do EduMaps', 'contexto-v4'], 'o nome e a versão citável';
+  is $c->{historico}[0]{versao}, 'contexto-v4', 'o histórico, o mais recente primeiro';
   like $c->{descricao}, qr/Epifânio/, 'a referência ao TGI';
   like $c->{metodologia}, qr/contexto-do-ideb\.md/, 'o método';
   is $c->{telas}, [qw(contexto_ideb base_analise)], 'as telas';

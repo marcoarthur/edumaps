@@ -86,7 +86,7 @@
       </ul>
     </div>
     <div data-testid="legenda-escolas">
-      <p class="font-semibold mb-1">Escolas da rede municipal</p>
+      <p class="font-semibold mb-1">Escolas da {mapa?.rede === "estadual" ? "rede estadual" : "rede municipal"}</p>
       <ul class="space-y-0.5">
         <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-full border-2" style:background-color={COR_ESCOLA} style:border-color={COR_ESCOLA}></span>{textoClasseEscola("media_ou_acima")} ({mapa.resumo?.media_ou_acima ?? 0})</li>
         <li class="flex items-center gap-2"><span class="inline-block w-3 h-3 rounded-full border-2 bg-white" style:border-color={COR_ESCOLA}></span>{textoClasseEscola("abaixo")} ({mapa.resumo?.abaixo ?? 0})</li>

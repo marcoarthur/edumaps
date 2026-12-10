@@ -132,3 +132,19 @@ export function endereco({ uf, rede = null, indicador, etapa }) {
   const s = q.toString();
   return `/uf/mapa${s ? `?${s}` : ""}`;
 }
+
+// #826: as etapas do contexto do IDEB (o médio é da rede estadual).
+const ETAPAS_CONTEXTO = { municipal: ["anos_iniciais", "anos_finais"], estadual: ["anos_iniciais", "anos_finais", "medio"] };
+
+/**
+ * O endereço do contexto do IDEB do município, na rede do mapa e, se o
+ * indicador tem uma etapa do contexto, nela.
+ */
+export function enderecoContexto(dados, codigoIbge) {
+  const rede = dados?.rede === "estadual" ? "estadual" : "municipal";
+  const q = new URLSearchParams({ codigo_ibge: String(codigoIbge) });
+  if (rede === "estadual") q.set("rede", rede);
+  const e = dados?.etapa;
+  if (e && e !== "anos_iniciais" && ETAPAS_CONTEXTO[rede].includes(e)) q.set("etapa", e);
+  return `/municipio/contexto-ideb?${q}`;
+}

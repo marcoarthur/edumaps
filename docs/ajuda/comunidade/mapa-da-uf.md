@@ -49,7 +49,7 @@ Escolha a UF, a rede (municipal ou estadual) e o indicador. Cada município da U
 ## Limitações conhecidas
 
 - Os contornos dos municípios são simplificados (cerca de 500 m) para o mapa abrir rápido. Servem para ver o padrão, não para medir área.
-- Na rede estadual, a comparação em tabela e o perfil da rede ainda não existem: o cartão do município mostra só o valor.
+- Na rede estadual, a comparação em tabela e o perfil da rede ainda não existem: o cartão do município leva só ao [contexto do IDEB](contexto-do-ideb.md) da rede estadual no município.
 - A matrícula do ensino médio da rede estadual cai muito de 2024 para 2025 em algumas UFs (em SP, de 1,51 para 1,26 milhão), enquanto a educação profissional sobe. Antes de ler a queda como perda de alunos, confira a etapa e a educação profissional.
 - Município pequeno tem variação percentual instável: poucas crianças a menos dão uma queda grande. O cartão mostra a base.
 
