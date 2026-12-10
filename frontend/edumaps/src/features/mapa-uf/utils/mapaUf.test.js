@@ -52,14 +52,24 @@ describe("mapaUf (#825)", () => {
   it("o CSV, o GeoJSON e o endereço", () => {
     const t = tabelaMapa(DADOS);
     expect(t.cabecalho).toContain("regiao_intermediaria");
-    expect(t.linhas[0]).toEqual(["3513801", "Diadema", "São Paulo", "geracao_futura", "pre_escola", "2025 a 2029", -21.2, 1, "queda de 15% ou mais", "mapa-uf-v1"]);
-    expect(t.linhas.at(-1)[6]).toBeNull();
-    expect(t.linhas.at(-1)[8]).toBe("sem dado");
+    expect(t.linhas[0]).toEqual(["3513801", "Diadema", "São Paulo", "municipal", "geracao_futura", "pre_escola", "2025 a 2029", -21.2, 1, "queda de 15% ou mais", "mapa-uf-v1"]);
+    expect(t.linhas.at(-1)[7]).toBeNull();
+    expect(t.linhas.at(-1)[9]).toBe("sem dado");
     expect(nomeArquivo(DADOS)).toBe("mapa-uf-sp-geracao_futura-pre_escola");
     const g = geojsonComValores(MALHA, DADOS);
     expect(g.features[0].properties).toMatchObject({ codigo_ibge: "3513801", valor: -21.2, classe: 1, indicador: "geracao_futura" });
     expect(g.features[0].geometry).toEqual(MALHA.features[0].geometry);
     expect(endereco({ uf: "SP", indicador: "ideb", etapa: "anos_finais" })).toBe("/uf/mapa?uf=SP&indicador=ideb&etapa=anos_finais");
     expect(endereco({})).toBe("/uf/mapa");
+  });
+
+  it("a rede estadual (#826) no CSV, no nome do arquivo, no GeoJSON e no endereço", () => {
+    const est = { ...DADOS, rede: "estadual", indicador: "ideb", etapa: "medio" };
+    expect(tabelaMapa(est).linhas[0][3]).toBe("estadual");
+    expect(nomeArquivo(est)).toBe("mapa-uf-sp-estadual-ideb-medio");
+    expect(nomeArquivo({ ...DADOS, rede: "municipal" })).toBe("mapa-uf-sp-geracao_futura-pre_escola");
+    expect(geojsonComValores(MALHA, est).features[0].properties.rede).toBe("estadual");
+    expect(endereco({ uf: "SP", rede: "estadual", indicador: "ideb", etapa: "medio" })).toBe("/uf/mapa?uf=SP&rede=estadual&indicador=ideb&etapa=medio");
+    expect(endereco({ uf: "SP", rede: "municipal", indicador: "ideb" })).toBe("/uf/mapa?uf=SP&indicador=ideb");
   });
 });

@@ -7,6 +7,9 @@
   // concentração por região intermediária do IBGE, a tabela das regiões, a
   // lista da classe crítica (a alternativa ao mapa) e as exportações. Os
   // filtros ficam no endereço (/uf/mapa?uf=SP&indicador=ideb&etapa=…).
+  // #826 (GE-02): a rede estadual (?rede=estadual), com o IDEB (e o ensino
+  // médio) e a matrícula; o indicador sem pedir é o padrão da rede.
+  const REDES = [{ id: "municipal", rotulo: "Rede municipal" }, { id: "estadual", rotulo: "Rede estadual" }];
   import { onMount } from "svelte";
   import { ApiError } from "@/shared/api/client.js";
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
@@ -20,7 +23,8 @@
   const MOSTRA_CRITICOS = 15;
 
   let uf = $state("");
-  let indicador = $state("geracao_futura");
+  let rede = $state("municipal");
+  let indicador = $state("");
   let etapa = $state("");
   let dados = $state(null);
   let malha = $state(null);
@@ -38,7 +42,7 @@
   const frase = $derived(textoConcentracao(dados));
 
   function atualizaEndereco() {
-    window.history.replaceState(window.history.state, "", endereco({ uf, indicador, etapa: etapa || null }));
+    window.history.replaceState(window.history.state, "", endereco({ uf, rede, indicador, etapa: etapa || null }));
   }
 
   async function carregar() {
@@ -47,11 +51,12 @@
     error = null;
     try {
       const [d, g] = await Promise.all([
-        getMapaUf({ uf, indicador, etapa: etapa || null }),
+        getMapaUf({ uf, rede, indicador: indicador || null, etapa: etapa || null }),
         malhaUf === uf && malha ? Promise.resolve(malha) : getMalhaUf(uf),
       ]);
       dados = d;
       malha = g;
+      rede = d.rede ?? "municipal";
       malhaUf = uf;
       indicador = d.indicador;
       etapa = d.etapa ?? "";
@@ -88,7 +93,10 @@
       return m.devido ? `${(m.sem_pagar ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} sem pagamento de `
         + `${m.devido.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} devidos (${m.escolas} escolas)` : "";
     }
-    if (dados?.indicador === "ideb") return m.escolas ? `média de ${m.escolas} ${m.escolas === 1 ? "escola" : "escolas"} municipais com IDEB` : "";
+    if (dados?.indicador === "ideb") {
+      const tipo = dados.rede === "estadual" ? (m.escolas === 1 ? "estadual" : "estaduais") : (m.escolas === 1 ? "municipal" : "municipais");
+      return m.escolas ? `média de ${m.escolas} ${m.escolas === 1 ? "escola" : "escolas"} ${tipo} com IDEB` : "";
+    }
     if (m.de != null && m.ate != null) return `${m.de.toLocaleString("pt-BR")} → ${m.ate.toLocaleString("pt-BR")}${m.preliminar ? " (último ano preliminar)" : ""}`;
     return "";
   };
@@ -97,6 +105,7 @@
     const p = new URLSearchParams(window.location.search);
     const u = (p.get("uf") ?? "").toUpperCase();
     uf = UFS.includes(u) ? u : "";
+    rede = p.get("rede") === "estadual" ? "estadual" : "municipal";
     const i = p.get("indicador");
     if (i && /^[a-z_]+$/.test(i)) indicador = i;
     const e = p.get("etapa");
@@ -109,7 +118,8 @@
   <header>
     <h1 class="text-2xl font-bold text-gray-900">O mapa da UF</h1>
     <p class="text-sm text-gray-600 mt-1">
-      Os municípios da UF coloridos por um indicador da rede municipal: as crianças da idade, a matrícula, o IDEB e o PDDE retido.
+      Os municípios da UF coloridos por um indicador da rede municipal (as crianças da idade, a matrícula, o IDEB e o PDDE retido)
+      ou da rede estadual (o IDEB, com o ensino médio, e a matrícula).
       O mapa mostra onde o problema se concentra; a frase abaixo dele diz se há uma região que se destaca.
       <a href={uf ? `/municipio/comparar-redes?uf=${uf}` : "/municipio/comparar-redes"} class="text-blue-700 underline">Comparar as redes em tabela →</a>
     </p>
@@ -122,6 +132,13 @@
         {#each UFS as u (u)}<option value={u}>{u}</option>{/each}
       </select>
     </label>
+    {#if uf}
+      <label class="text-sm text-gray-600 flex flex-col gap-1">Rede
+        <select bind:value={rede} onchange={() => { indicador = ""; etapa = ""; escolhido = null; todosCriticos = false; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-rede">
+          {#each REDES as r (r.id)}<option value={r.id}>{r.rotulo}</option>{/each}
+        </select>
+      </label>
+    {/if}
     {#if catalogo.length}
       <label class="text-sm text-gray-600 flex flex-col gap-1">Indicador
         <select bind:value={indicador} onchange={() => { etapa = ""; todosCriticos = false; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-indicador">
@@ -160,7 +177,7 @@
         <MapaUf {malha} {dados} escolhido={escolhido?.codigo_ibge ?? null} onEscolher={(m) => { escolhido = m; }} />
         <div class="space-y-4">
           <div class="text-xs text-gray-700" data-testid="legenda-mapa-uf">
-            <p class="font-semibold mb-1">Classes ({dados.escala === "quintis" ? "quintis das redes da UF" : dados.escala === "divergente" ? "quebras fixas" : "parte do devido"})</p>
+            <p class="font-semibold mb-1">Classes ({dados.escala === "quintis" ? (dados.rede === "estadual" ? "quintis dos municípios da UF" : "quintis das redes da UF") : dados.escala === "divergente" ? "quebras fixas" : "parte do devido"})</p>
             <ul class="space-y-0.5">
               {#each dados.classes as c (c.classe)}
                 <li class="flex items-center gap-2" data-testid="legenda-classe">
@@ -182,13 +199,15 @@
               {#if escolhido.nm_rgint}<p class="text-xs text-gray-500">Região intermediária de {escolhido.nm_rgint}</p>{/if}
               <p class="text-gray-800 mt-1">{textoValor(dados, escolhido)} · {textoClasse(dados, escolhido.classe)}</p>
               {#if extra(escolhido)}<p class="text-xs text-gray-600">{extra(escolhido)}</p>{/if}
-              <div class="flex flex-col gap-0.5 mt-2 text-xs">
-                <a href={`/municipio/comparar-redes?uf=${dados.uf}&destaque=${escolhido.codigo_ibge}`} class="text-blue-700 underline">A rede na comparação da UF →</a>
-                <a href={`/municipio/perfil?codigo_ibge=${escolhido.codigo_ibge}`} class="text-blue-700 underline">O perfil da rede →</a>
-              </div>
+              {#if dados.rede !== "estadual"}
+                <div class="flex flex-col gap-0.5 mt-2 text-xs">
+                  <a href={`/municipio/comparar-redes?uf=${dados.uf}&destaque=${escolhido.codigo_ibge}`} class="text-blue-700 underline">A rede na comparação da UF →</a>
+                  <a href={`/municipio/perfil?codigo_ibge=${escolhido.codigo_ibge}`} class="text-blue-700 underline">O perfil da rede →</a>
+                </div>
+              {/if}
             </div>
           {:else}
-            <p class="text-xs text-gray-500">Clique num município para ver o valor e abrir a rede.</p>
+            <p class="text-xs text-gray-500">{dados.rede === "estadual" ? "Clique num município para ver o valor." : "Clique num município para ver o valor e abrir a rede."}</p>
           {/if}
 
           <div class="flex flex-wrap gap-2">

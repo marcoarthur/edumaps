@@ -12,7 +12,7 @@ relacionadas: [comparar-redes-municipais, contexto-do-ideb, dinheiro-da-educacao
 
 ## Resumo
 
-Sem login, os municípios de uma UF coloridos por um indicador da rede municipal. O mapa mostra **onde** um problema se concentra no estado, e diz se uma região se destaca. A tabela da comparação de redes mostra cada município; o mapa mostra o padrão regional.
+Sem login, os municípios de uma UF coloridos por um indicador da rede municipal ou da rede estadual. O mapa mostra **onde** um problema se concentra no estado, e diz se uma região se destaca. A tabela da comparação de redes mostra cada município; o mapa mostra o padrão regional.
 
 ## Para quem
 
@@ -29,6 +29,7 @@ Sem login, os municípios de uma UF coloridos por um indicador da rede municipal
   - a matrícula "além da geração";
   - o IDEB da rede, nos anos iniciais e finais;
   - a parte do PDDE retida sem pagamento.
+- **Ver a rede estadual:** o IDEB das escolas estaduais de cada município (anos iniciais, anos finais e ensino médio) e a variação da matrícula da rede estadual. A geração, o "além da geração" e o PDDE são do município e da prefeitura, e ficam na rede municipal.
 - **Ler a classificação declarada:**
   - as variações têm quebras fixas em torno de zero, e "perde" e "ganha" não dependem da UF;
   - o IDEB fica em quintis das redes da UF;
@@ -36,9 +37,9 @@ Sem login, os municípios de uma UF coloridos por um indicador da rede municipal
   - a legenda mostra o n de cada classe e o "sem dado".
 - **Ver a concentração regional:** a frase diz se a classe crítica se concentra numa região geográfica intermediária do IBGE, quando a parte dos municípios da região chega a 1,5 vez a da UF, ou se está espalhada. A tabela mostra todas as regiões.
 - **Usar sem depender das cores:** a lista dos municípios da classe crítica, do pior ao menos pior.
-- **Abrir a rede:** o clique no município mostra o valor e a base, e leva à rede na comparação e ao perfil da rede.
+- **Abrir a rede:** o clique no município mostra o valor e a base; na rede municipal, leva à rede na comparação e ao perfil da rede.
 - **Exportar:** o CSV (com o código do IBGE e a região) e o GeoJSON (os valores e as classes nas propriedades).
-- **Citar** a versão do método (`mapa-uf-v1`) em `/fontes`.
+- **Citar** a versão do método (`mapa-uf-v2`) em `/fontes`.
 
 ## Valor
 

@@ -347,7 +347,7 @@ our @CATALOGO = (
     nome      => 'O mapa da UF, do EduMaps',
     orgao     => 'EduMaps',
     proprio   => 1,
-    descricao => 'Como os municípios da UF são classificados no mapa: as variações (as crianças da idade, a matrícula, o "além da geração") em escala divergente com quebras fixas em torno de zero, o IDEB da rede em quintis das redes da UF e o PDDE retido pela parte do devido sem pagamento. '
+    descricao => 'Como os municípios da UF são classificados no mapa: as variações (as crianças da idade, a matrícula, o "além da geração") em escala divergente com quebras fixas em torno de zero, o IDEB da rede em quintis das redes da UF e o PDDE retido pela parte do devido sem pagamento. A rede estadual tem o IDEB (com o ensino médio) e a matrícula. '
       . 'A concentração compara a parte dos municípios de cada região geográfica intermediária do IBGE na classe crítica com a parte da UF. Para citar, use a versão abaixo.',
     url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/mapa-da-uf.md',
     metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/mapa-uf.md',

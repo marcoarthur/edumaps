@@ -94,18 +94,24 @@ sub pdde_retido($self) {
 # #825 (GE-01): o mapa da UF, os municípios por um indicador com a classe,
 # a legenda e a concentração regional. Sem indicador: o catálogo.
 sub mapa_uf($self) {
+  my $M = 'EduMaps::Model::MapaUf';
   my $uf = uc($self->param('uf') // '');
   return $self->render(status => 400, json => { erro => 'uf_invalida' })
     unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
-  my $ind = EduMaps::Model::MapaUf->indicador($self->param('indicador') // 'geracao_futura')
-    or return $self->render(status => 400, json => { erro => 'indicador_invalido', indicadores => EduMaps::Model::MapaUf->catalogo });
+  # #826: a rede (municipal, a padrão, ou estadual)
+  my $rede = $M->rede($self->param('rede'))
+    or return $self->render(status => 400, json => { erro => 'rede_invalida', redes => $M->redes });
+  my $ind = $M->indicador($self->param('indicador') // $EduMaps::Model::MapaUf::REDE{$rede}{padrao}, $rede)
+    or return $self->render(status => 400, json => { erro => 'indicador_invalido', indicadores => $M->catalogo($rede) });
+  return $self->render(status => 400, json => { erro => 'indicador_fora_da_rede', rede => $rede, indicadores => $M->catalogo($rede) })
+    unless $M->na_rede($ind, $rede);
   my $pedida = $self->param('etapa');
-  my $etapa = EduMaps::Model::MapaUf->etapa($ind, $pedida);
+  my $etapa = $M->etapa($ind, $pedida, $rede);
   return $self->render(status => 400, json => { erro => 'etapa_invalida' })
     if defined $pedida && length $pedida && !defined $etapa;
-  my $r = EduMaps::Model::MapaUf->mapa($self->app->schema->storage->dbh, uf => $uf, indicador => $ind, etapa => $etapa)
+  my $r = $M->mapa($self->app->schema->storage->dbh, uf => $uf, indicador => $ind, etapa => $etapa, rede => $rede)
     or return $self->render(status => 404, json => { erro => 'uf_sem_malha' });
-  $self->render(json => { %$r, indicadores => EduMaps::Model::MapaUf->catalogo });
+  $self->render(json => { %$r, indicadores => $M->catalogo($rede), redes => $M->redes });
 }
 
 # #825: o GeoJSON dos municípios da UF (estático; o navegador guarda um dia).

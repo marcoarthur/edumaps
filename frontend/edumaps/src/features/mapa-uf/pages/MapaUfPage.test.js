@@ -37,7 +37,7 @@ describe("MapaUfPage (#825)", () => {
     window.history.replaceState({}, "", "/uf/mapa?uf=sp&indicador=geracao_futura");
     render(MapaUfPage);
     expect((await screen.findByTestId("mapa-titulo")).textContent).toContain("até o último ano nascido (2025 a 2029)");
-    expect(mocks.getMapaUf).toHaveBeenCalledWith({ uf: "SP", indicador: "geracao_futura", etapa: null });
+    expect(mocks.getMapaUf).toHaveBeenCalledWith({ uf: "SP", rede: "municipal", indicador: "geracao_futura", etapa: null });
     expect(mocks.getMalhaUf).toHaveBeenCalledWith("SP");
     const classes = screen.getAllByTestId("legenda-classe");
     expect(classes).toHaveLength(5);
@@ -69,10 +69,37 @@ describe("MapaUfPage (#825)", () => {
     mocks.getMapaUf.mockResolvedValue({ ...DADOS, indicador: "ideb", escala: "quintis", etapa: "anos_iniciais", rotulo: "O IDEB da rede municipal",
       rotulo_etapa: "Anos iniciais", periodo: { edicao: 2023 }, concentracao: null });
     await fireEvent.change(sel, { target: { value: "ideb" } });
-    await waitFor(() => expect(mocks.getMapaUf).toHaveBeenLastCalledWith({ uf: "SP", indicador: "ideb", etapa: null }));
+    await waitFor(() => expect(mocks.getMapaUf).toHaveBeenLastCalledWith({ uf: "SP", rede: "municipal", indicador: "ideb", etapa: null }));
     expect(mocks.getMalhaUf).toHaveBeenCalledTimes(1);
     expect((await screen.findByTestId("mapa-titulo")).textContent).toBe("O IDEB da rede municipal, anos iniciais (IDEB 2023)");
     expect(screen.getByTestId("filtro-etapa")).toBeTruthy();
     expect(screen.queryByTestId("mapa-uf-concentracao")).toBeNull();
+  });
+
+  it("a rede estadual (#826): o seletor recarrega sem indicador, o endereço leva a rede e o cartão não abre a rede municipal", async () => {
+    window.history.replaceState({}, "", "/uf/mapa?uf=SP&indicador=geracao_futura");
+    render(MapaUfPage);
+    const sel = await screen.findByTestId("filtro-rede");
+    const EST = { ...DADOS, rede: "estadual", rotulo_rede: "Rede estadual", indicador: "ideb", escala: "quintis", etapa: "anos_iniciais",
+      rotulo: "O IDEB da rede estadual", rotulo_etapa: "Anos iniciais", periodo: { edicao: 2023 },
+      municipios: DADOS.municipios.map((m) => ({ ...m, escolas: 3 })),
+      indicadores: [{ id: "matriculas", rotulo: "A matrícula da rede estadual", etapas: [] },
+        { id: "ideb", rotulo: "O IDEB da rede estadual", etapas: [{ id: "anos_iniciais", rotulo: "Anos iniciais" }, { id: "medio", rotulo: "Ensino médio" }] }] };
+    mocks.getMapaUf.mockResolvedValue(EST);
+    await fireEvent.change(sel, { target: { value: "estadual" } });
+    await waitFor(() => expect(mocks.getMapaUf).toHaveBeenLastCalledWith({ uf: "SP", rede: "estadual", indicador: null, etapa: null }));
+    expect((await screen.findByTestId("mapa-titulo")).textContent).toBe("O IDEB da rede estadual, anos iniciais (IDEB 2023)");
+    expect(window.location.search).toBe("?uf=SP&rede=estadual&indicador=ideb&etapa=anos_iniciais");
+    expect([...screen.getByTestId("filtro-indicador").querySelectorAll("option")].map((o) => o.value)).toEqual(["matriculas", "ideb"]);
+    await fireEvent.click(screen.getAllByTestId("critico")[0].querySelector("button"));
+    const cartao = await screen.findByTestId("cartao-municipio");
+    expect(cartao.textContent).toContain("média de 3 escolas estaduais com IDEB");
+    expect(cartao.querySelectorAll("a")).toHaveLength(0);
+  });
+
+  it("a rede estadual vem do endereço", async () => {
+    window.history.replaceState({}, "", "/uf/mapa?uf=SP&rede=estadual");
+    render(MapaUfPage);
+    await waitFor(() => expect(mocks.getMapaUf).toHaveBeenCalledWith({ uf: "SP", rede: "estadual", indicador: null, etapa: null }));
   });
 });

@@ -391,19 +391,23 @@ sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
 
 # O IDEB da rede municipal: média das escolas municipais na edição mais
 # recente de cada etapa na UF. Devolve ({ cod => { etapa => { ideb, escolas } } },
-# { etapa => edição }). Também o mapa da UF (#825).
-sub ideb_redes ($class, $dbh, $uf) {
+# { etapa => edição }). Também o mapa da UF (#825); com a rede estadual
+# (#826), as escolas estaduais do município, com o ensino médio.
+my %IDEB_REDE = (municipal => 'municipal%', estadual => 'estadual%');
+sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
+  my $filtro = $IDEB_REDE{$rede} or die "rede inválida: $rede";
+  my %etapas = (%ETAPA_IDEB, ($rede eq 'estadual' ? (medio => 'ensino_medio') : ()));
   my (%ideb, %edicao);
-  for my $etapa (sort keys %ETAPA_IDEB) {
+  for my $etapa (sort keys %etapas) {
     my ($ed) = $dbh->selectrow_array(
       'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND sg_uf = ? AND ideb_observado IS NOT NULL',
-      undef, $ETAPA_IDEB{$etapa}, $uf);
+      undef, $etapas{$etapa}, $uf);
     next unless $ed;
     $edicao{$etapa} = 0 + $ed;
-    my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ETAPA_IDEB{$etapa}, $ed, $uf);
+    my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $etapas{$etapa}, $ed, $uf, $filtro);
       SELECT co_municipio::text, avg(ideb_observado)::float, count(*)::int
         FROM clean.ideb_notas_escolas
-       WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE 'municipal%' AND ideb_observado IS NOT NULL
+       WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE ? AND ideb_observado IS NOT NULL
        GROUP BY 1
       SQL
     $ideb{ $_->[0] }{$etapa} = { ideb => _num($_->[1], 1), escolas => $_->[2] } for @$rows;

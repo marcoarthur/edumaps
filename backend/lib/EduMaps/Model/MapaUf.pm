@@ -18,12 +18,17 @@ use utf8;
 # A classe 1 é sempre a crítica: a maior queda, o quintil mais baixo, a maior
 # parte retida. A concentração regional conta, por região geográfica
 # intermediária do IBGE (2017), os municípios na classe crítica.
+#
+# #826 (GE-02): a rede é uma dimensão do mapa. A estadual tem o IDEB (com o
+# ensino médio, a etapa dela) e a matrícula; a geração, o "além da geração" e
+# o PDDE são do município e da prefeitura, e ficam só na rede municipal.
 
 use EduMaps::Model::Redes;
 use EduMaps::Model::MatriculasSerie;
 
-our $VERSAO = 'mapa-uf-v1';
+our $VERSAO = 'mapa-uf-v2';
 our @HISTORICO = (
+  { versao => 'mapa-uf-v2', data => '2026-12-10', mudou => 'A rede estadual: o IDEB das escolas estaduais (anos iniciais, anos finais e ensino médio) e a matrícula da rede estadual por município, com as mesmas classes e a mesma regra de concentração. A geração, o "além da geração" e o PDDE seguem só na rede municipal (#826).' },
   { versao => 'mapa-uf-v1', data => '2026-12-10', mudou => 'O mapa da UF: as variações em escala divergente com quebras fixas (−15, −5, +5 e +15%; −5, −1, +1 e +5 pp no "além da geração"), o IDEB da rede em quintis da UF, o PDDE retido pela parte do devido sem pagamento (75, 50 e 25%) e o "sem pendência" numa classe própria. A concentração: a região intermediária do IBGE (2017) com a parte dos municípios na classe crítica 1,5 vez a da UF ou mais, com ao menos 3 municípios (#825).' },
 );
 our $MIN_CONCENTRACAO = 3;      # municípios da região na classe crítica para a frase
@@ -34,11 +39,18 @@ our @QUEBRAS_PP   = (-5, -1, 1, 5);
 our @QUEBRAS_PDDE = (75, 50, 25);   # % do devido sem pagamento, da classe 1 à 3
 
 our $FONTE_IDEB = 'IDEB (INEP): a média das escolas municipais da rede na edição mais recente da UF';
+
+# As redes do mapa; a municipal é a padrão. `padrao` é o indicador sem pedir.
+our @REDES = qw(municipal estadual);
+our %REDE = (
+  municipal => { tp => 3, rotulo => 'Rede municipal', padrao => 'geracao_futura' },
+  estadual  => { tp => 2,     rotulo => 'Rede estadual',  padrao => 'ideb' },
+);
 our $FONTE_PDDE = 'PDDE Info (FNDE): o devido e o pago às escolas com pendência da prefeitura (pdde-retido-v2)';
 
 my @ETAPAS_MAT = qw(total creche pre_escola anos_iniciais anos_finais);
 our %ROTULO_ETAPA = (total => 'Todas as etapas', creche => 'Creche', pre_escola => 'Pré-escola',
-  anos_iniciais => 'Anos iniciais', anos_finais => 'Anos finais');
+  anos_iniciais => 'Anos iniciais', anos_finais => 'Anos finais', medio => 'Ensino médio');
 
 # A ordem é a do seletor da tela.
 our @INDICADORES = (
@@ -50,24 +62,46 @@ our @INDICADORES = (
     explica => 'A variação das crianças da idade da etapa entre a primeira e a última edição do Censo da série.' },
   { id => 'matriculas', rotulo => 'A matrícula da rede municipal', escala => 'divergente', unidade => 'pct',
     etapas => [@ETAPAS_MAT], fonte => $EduMaps::Model::MatriculasSerie::FONTE,
+    redes => [@REDES], etapas_rede => { estadual => [qw(total anos_iniciais anos_finais medio)] },
     explica => 'A variação da matrícula da rede municipal entre a primeira e a última edição do Censo da série.' },
   { id => 'alem_geracao', rotulo => 'A matrícula além da geração', escala => 'divergente', unidade => 'pp',
     etapas => [qw(creche pre_escola)], fonte => $EduMaps::Model::MatriculasSerie::FONTE,
     explica => 'A variação da matrícula menos a das crianças da idade, em pontos percentuais: abaixo de zero, a rede perdeu mais alunos do que a geração encolheu.' },
   { id => 'ideb', rotulo => 'O IDEB da rede municipal', escala => 'quintis', unidade => 'ideb',
     etapas => [qw(anos_iniciais anos_finais)], fonte => $FONTE_IDEB,
+    redes => [@REDES], etapas_rede => { estadual => [qw(anos_iniciais anos_finais medio)] },
     explica => 'A média do IDEB das escolas municipais, em quintis das redes da UF. É o resultado, sem o ajuste pelo nível socioeconômico dos alunos.' },
   { id => 'pdde_retido', rotulo => 'O PDDE retido sem pagamento', escala => 'pdde', unidade => 'pct',
     etapas => [], fonte => $FONTE_PDDE,
     explica => 'A parte do PDDE devido às escolas com pendência da prefeitura que ficou sem pagamento no exercício. A tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.' },
 );
+$_->{redes} //= ['municipal'] for @INDICADORES;
 our %INDICADOR = map { ($_->{id} => $_) } @INDICADORES;
 
-sub indicador ($class, $id) { $INDICADOR{ $id // '' } }
+sub rede ($class, $r = undef) { defined $r && length $r ? ($REDE{$r} ? $r : undef) : 'municipal' }
+
+# O indicador, na rede: os textos da rede municipal viram os da estadual.
+sub indicador ($class, $id, $rede = 'municipal') {
+  my $ind = $INDICADOR{ $id // '' } or return undef;
+  return $ind if $rede eq 'municipal';
+  return { %$ind, map { my $t = $ind->{$_}; ($_ => _na_rede($t, $rede)) } qw(rotulo explica fonte) };
+}
+
+sub _na_rede ($t, $rede) {
+  return $t if $rede eq 'municipal';
+  $t =~ s/rede municipal/rede estadual/g;
+  $t =~ s/escolas municipais/escolas estaduais/g;
+  $t =~ s/das redes da UF/das redes estaduais nos municípios da UF/g;
+  return $t;
+}
+
+sub na_rede ($class, $ind, $rede) { scalar grep { $_ eq $rede } @{ $ind->{redes} } }
+
+sub etapas ($class, $ind, $rede = 'municipal') { ($ind->{etapas_rede} // {})->{$rede} // $ind->{etapas} }
 
 # A etapa pedida, a padrão do indicador (a primeira) ou undef se inválida.
-sub etapa ($class, $ind, $etapa = undef) {
-  my @e = @{ $ind->{etapas} };
+sub etapa ($class, $ind, $etapa = undef, $rede = 'municipal') {
+  my @e = @{ $class->etapas($ind, $rede) };
   return undef unless @e || !defined $etapa;
   return $e[0] unless defined $etapa && length $etapa;
   return (grep { $_ eq $etapa } @e) ? $etapa : undef;
@@ -202,10 +236,10 @@ sub concentracao ($class, $municipios) {
 # ---------------------------------------------------------------- valores
 
 # { cod => valor } e o período, do indicador na etapa.
-sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods) {
+sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods, $rede = 'municipal') {
   my $id = $ind->{id};
   if ($id eq 'ideb') {
-    my ($ideb, $edicao) = EduMaps::Model::Redes->ideb_redes($dbh, $uf);
+    my ($ideb, $edicao) = EduMaps::Model::Redes->ideb_redes($dbh, $uf, $rede);
     my %v; my %extra;
     for my $c (@$cods) {
       my $x = $ideb->{$c} && $ideb->{$c}{$etapa} or next;
@@ -225,7 +259,7 @@ sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods) {
     }
     return (\%v, { exercicio => $r->{exercicio} }, \%extra, \%pend);
   }
-  my $ms = EduMaps::Model::MatriculasSerie->por_municipio($dbh, $cods);
+  my $ms = EduMaps::Model::MatriculasSerie->por_municipio($dbh, $cods, $REDE{$rede}{tp});
   my (%v, %extra, %periodo);
   for my $c (@$cods) {
     my $r = $ms->{redes}{ 0 + $c } or next;
@@ -264,10 +298,11 @@ sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods) {
 sub mapa ($class, $dbh, %o) {
   my ($uf, $ind) = ($o{uf}, $o{indicador});
   my $etapa = $o{etapa};
+  my $rede = $o{rede} // 'municipal';
   my $mun = $class->municipios($dbh, $uf);
   return undef unless @$mun;
   my @cods = map { $_->{codigo_ibge} } @$mun;
-  my ($v, $periodo, $extra, $pend) = $class->_valores($dbh, $uf, $ind, $etapa, \@cods);
+  my ($v, $periodo, $extra, $pend) = $class->_valores($dbh, $uf, $ind, $etapa, \@cods, $rede);
 
   my $cortes;
   if ($ind->{escala} eq 'quintis') {
@@ -287,7 +322,7 @@ sub mapa ($class, $dbh, %o) {
   my %n; $n{ $_->{classe} // 'sem' }++ for @linhas;
   my $txt = $class->textos($ind->{escala}, $ind->{unidade}, $cortes);
   return {
-    uf => $uf, versao => $VERSAO,
+    uf => $uf, versao => $VERSAO, rede => $rede, rotulo_rede => $REDE{$rede}{rotulo},
     indicador => $ind->{id}, rotulo => $ind->{rotulo}, explica => $ind->{explica},
     escala => $ind->{escala}, unidade => $ind->{unidade}, fonte => $ind->{fonte},
     etapa => $etapa, rotulo_etapa => (defined $etapa ? $ROTULO_ETAPA{$etapa} : undef),
@@ -302,10 +337,15 @@ sub mapa ($class, $dbh, %o) {
   };
 }
 
-# O catálogo para o seletor da tela.
-sub catalogo ($class) {
-  [ map { +{ id => $_->{id}, rotulo => $_->{rotulo}, escala => $_->{escala},
-             etapas => [ map { +{ id => $_, rotulo => $ROTULO_ETAPA{$_} } } @{ $_->{etapas} } ] } } @INDICADORES ];
+# O catálogo da rede para o seletor da tela.
+sub catalogo ($class, $rede = 'municipal') {
+  [ map { my $i = $class->indicador($_->{id}, $rede);
+          +{ id => $i->{id}, rotulo => $i->{rotulo}, escala => $i->{escala},
+             etapas => [ map { +{ id => $_, rotulo => $ROTULO_ETAPA{$_} } } @{ $class->etapas($i, $rede) } ] } }
+    grep { $class->na_rede($_, $rede) } @INDICADORES ];
 }
+
+# As redes para o seletor da tela.
+sub redes ($class) { [ map { +{ id => $_, rotulo => $REDE{$_}{rotulo} } } @REDES ] }
 
 1;
