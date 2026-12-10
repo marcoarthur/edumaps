@@ -178,6 +178,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-10 — o mapa da UF, a rede estadual e a porta das análises](ciclos/2026-12-10-mapa-da-uf.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto médio.
 - [2026-12-10 — as divisões do IBGE no mapa da rede e o IDEB contra o esperado pelo INSE](ciclos/2026-12-10-divisoes-e-ideb-inse.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; orienta produto). Impacto médio.
 - [2026-12-10 — as normas do PDDE e o método que diz se a despesa tem base](ciclos/2026-12-10-normas-pdde.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto pequeno por ora; médio com o relatório (#841).
+- [2026-12-10 — o painel "O que as normas do PDDE dizem" na ação e na manutenção](ciclos/2026-12-10-painel-normas-pdde.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto pequeno por ora; alto com o relatório (#841).
 
 ## Pendências
 

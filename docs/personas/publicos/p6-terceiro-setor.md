@@ -164,6 +164,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-10 — o mapa da UF, a rede estadual e a porta das análises](ciclos/2026-12-10-mapa-da-uf.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 - [2026-12-10 — as divisões do IBGE no mapa da rede e o IDEB contra o esperado pelo INSE](ciclos/2026-12-10-divisoes-e-ideb-inse.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto.
 - [2026-12-10 — as normas do PDDE e o método que diz se a despesa tem base](ciclos/2026-12-10-normas-pdde.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
+- [2026-12-10 — o painel "O que as normas do PDDE dizem" na ação e na manutenção](ciclos/2026-12-10-painel-normas-pdde.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 
 ## Pendências
 
