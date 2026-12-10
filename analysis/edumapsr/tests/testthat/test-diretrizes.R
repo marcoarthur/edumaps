@@ -72,6 +72,27 @@ test_that("a checagem de vedação vira a resposta (v2)", {
   expect_equal(ap(v("nao_encontrei", list()), list("T2"))$estado, "ha_vedacao", info = "o não encontrei também passa pela checagem")
 })
 
+test_that("a justificativa sem os rótulos internos (#850)", {
+  j <- function(t) diretrizes_justificativa(t, cand)
+  expect_equal(j("O trecho T2 veda gastos com pessoal."),
+               "O Art. 4º, § 2º, II da Resolução CD/FNDE nº 15/2021 veda gastos com pessoal.")
+  expect_equal(j("Vedado por [T2]."), "Vedado por Art. 4º, § 2º, II da Resolução CD/FNDE nº 15/2021.")
+  expect_equal(j("Os trechos T1 e t4 tratam disso."),
+               "Os Art. 4º, III da Resolução CD/FNDE nº 15/2021 e Art. 4º, § 2º, III, d da Resolução CD/FNDE nº 15/2021 tratam disso.")
+  expect_equal(j("Segundo T9, pode."), "", info = "rótulo que não é de candidato: descartada")
+  expect_equal(j("O T0 diz."), "")
+  expect_equal(j("O Art. 4º, III autoriza material de consumo."), "O Art. 4º, III autoriza material de consumo.", info = "sem rótulo, intacta")
+  expect_equal(j("Uso de TV e T-shirt."), "Uso de TV e T-shirt.", info = "palavra com T não é rótulo")
+  expect_equal(j(NULL), "")
+  expect_equal(j(NA), "")
+  # nos dois lugares em que a justificativa sai
+  expect_equal(v("ha_vedacao", list("T2"), "O trecho T2 veda.")$justificativa,
+               "O Art. 4º, § 2º, II da Resolução CD/FNDE nº 15/2021 veda.")
+  r <- edumapsAnalytics:::diretrizes_aplicar_checagem(v("ha_base", list("T1")), list(trechos = list("T4"), justificativa = "T4: assistencialista"), cand)
+  expect_equal(r$justificativa, "Art. 4º, § 2º, III, d da Resolução CD/FNDE nº 15/2021: assistencialista")
+  expect_false(grepl("\\bT\\d+\\b", r$justificativa, perl = TRUE))
+})
+
 test_that("estado fora dos três e não encontrei sem citação", {
   expect_equal(v("talvez", list("T1"))$estado, "nao_encontrei")
   r <- v("nao_encontrei", list("T1"))

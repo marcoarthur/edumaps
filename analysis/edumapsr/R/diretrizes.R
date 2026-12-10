@@ -101,6 +101,36 @@ diretrizes_indices <- function(trechos, candidatos) {
   unique(idx[!is.na(idx) & idx >= 1L & idx <= length(candidatos)])
 }
 
+#' A justificativa sem os rótulos internos (T1, T2…)
+#'
+#' O modelo às vezes escreve "o trecho T2" em vez do dispositivo (#850). Cada
+#' rótulo vira "<dispositivo> da <norma>" do candidato; "trecho(s)" antes do
+#' rótulo sai, para a frase ficar "o Art. 4º, III da Resolução…". Se sobrar
+#' um rótulo que não é de nenhum candidato, a justificativa é descartada: o
+#' gestor nunca lê um T9. Só o texto muda; o estado e os citados, não.
+#'
+#' @param texto a justificativa do modelo.
+#' @param candidatos a lista dos candidatos (com `norma` e `dispositivo`).
+#' @return o texto sem rótulos, ou "".
+#' @export
+diretrizes_justificativa <- function(texto, candidatos) {
+  texto <- as.character(texto %||% "")
+  if (!length(texto) || is.na(texto[1]) || !nzchar(texto[1])) return("")
+  texto <- texto[1]
+  rotulo <- "\\[?\\b[Tt](\\d+)\\b\\]?"
+  if (!grepl(rotulo, texto, perl = TRUE)) return(texto)
+  achados <- regmatches(texto, gregexpr(rotulo, texto, perl = TRUE))[[1]]
+  idx <- as.integer(sub("^\\[?[Tt](\\d+)\\]?$", "\\1", achados))
+  if (any(is.na(idx) | idx < 1L | idx > length(candidatos))) return("")
+  texto <- gsub("\\b[Tt]rechos?\\s+(?=\\[?\\b[Tt]\\d+\\b)", "", texto, perl = TRUE)
+  m <- gregexpr(rotulo, texto, perl = TRUE)
+  regmatches(texto, m) <- list(vapply(idx, function(i) {
+    c0 <- candidatos[[i]]
+    sprintf("%s da %s", c0$dispositivo, c0$norma)
+  }, ""))
+  texto
+}
+
 #' As regras duras sobre a resposta do modelo
 #'
 #' @param resposta `list(estado, trechos, justificativa)` do modelo; `trechos`
@@ -133,7 +163,7 @@ diretrizes_validar <- function(resposta, candidatos) {
   list(
     estado = estado,
     citados = vapply(citados, function(c0) as.character(c0$id), ""),
-    justificativa = if (estado == estado_modelo) as.character(resposta$justificativa %||% "") else "",
+    justificativa = if (estado == estado_modelo) diretrizes_justificativa(resposta$justificativa, candidatos) else "",
     estado_modelo = estado_modelo,
     regra = regra
   )
@@ -155,7 +185,7 @@ diretrizes_aplicar_checagem <- function(out, resposta, candidatos) {
     out$estado <- "ha_vedacao"
     out$citados <- ids
     out$regra <- "checagem_de_vedacao"
-    out$justificativa <- as.character(resposta$justificativa %||% "")
+    out$justificativa <- diretrizes_justificativa(resposta$justificativa, candidatos)
   }
   out
 }
