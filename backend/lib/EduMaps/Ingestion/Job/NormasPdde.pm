@@ -163,17 +163,17 @@ sub recortar ($class, $texto, %norma) {
     my $txt = _juntar($b->{partes});
     next if $b->{tipo} eq 'titulo';
     if ($b->{tipo} eq 'preambulo') {
-      push @trechos, { dispositivo => 'Preâmbulo', artigo => undef, texto => $txt } if length $txt;
+      push @trechos, { dispositivo => 'Preâmbulo', artigo => undef, texto => $txt, vedacao => 0 } if length $txt;
       next;
     }
     if ($b->{tipo} eq 'anexo') {
       ($art, $caput, $par, $par_txt, $inc, $inc_txt) = ();
-      push @trechos, { dispositivo => $b->{rotulo}, artigo => undef, texto => $txt } if length $txt;
+      push @trechos, _itens_do_anexo($b->{rotulo}, $b->{partes}, $txt);
       next;
     }
     if ($b->{tipo} eq 'art') {
       ($art, $caput, $par, $par_txt, $inc, $inc_txt) = ($b->{rotulo}, $txt);
-      push @trechos, { dispositivo => $art, artigo => $art, texto => $txt } if length $txt;
+      push @trechos, { dispositivo => $art, artigo => $art, texto => $txt, vedacao => _veda($txt) } if length $txt;
       next;
     }
     next unless $art;                      # dispositivo solto antes do Art. 1º
@@ -184,21 +184,55 @@ sub recortar ($class, $texto, %norma) {
     my $pai_txt = $par ? "$par. $par_txt" : $caput;
     if ($b->{tipo} eq 'par') {
       ($par, $par_txt, $inc, $inc_txt) = ($b->{rotulo}, $txt);
-      push @trechos, { dispositivo => "$art, $par", artigo => $art, texto => _com_contexto($caput, "$par. $txt") };
+      push @trechos, { dispositivo => "$art, $par", artigo => $art, texto => _com_contexto($caput, "$par. $txt"), vedacao => _veda($txt) };
     }
     elsif ($b->{tipo} eq 'inc') {
       ($inc, $inc_txt) = ($b->{rotulo}, $txt);
-      push @trechos, { dispositivo => "$pai, $inc", artigo => $art, texto => _com_contexto($pai_txt, "$inc - $txt") };
+      push @trechos, { dispositivo => "$pai, $inc", artigo => $art, texto => _com_contexto($pai_txt, "$inc - $txt"),
+                       vedacao => _veda($txt, $par ? $par_txt : $caput) };
     }
     elsif ($b->{tipo} eq 'ali') {
       my $rot = $inc ? "$pai, $inc, $b->{rotulo}" : "$pai, $b->{rotulo}";
       my $ctx = $inc ? _com_contexto($pai_txt, "$inc - $inc_txt") : $pai_txt;
-      push @trechos, { dispositivo => $rot, artigo => $art, texto => _com_contexto($ctx, "$b->{rotulo}) $txt") };
+      push @trechos, { dispositivo => $rot, artigo => $art, texto => _com_contexto($ctx, "$b->{rotulo}) $txt"),
+                       vedacao => _veda($txt, $inc ? $inc_txt : (), $par ? $par_txt : $caput) };
     }
   }
   my $i = 0;
   $_->{ordem} = ++$i for @trechos;
   return \@trechos;
+}
+
+# O anexo numerado (ex.: "1. ROL EXEMPLIFICATIVO …", "1.1.1. Melhoria de
+# tecnologia: a) …", "2.1. Aquisição de arame farpado …") vira um trecho por
+# item folha, com o título do anexo e os itens pais na frente: "Anexo, 2.1"
+# leva "ROL TAXATIVO DAS PROIBIÇÕES". O anexo inteiro num trecho só (o rol
+# de proibições junto do rol de itens permitidos) responde a qualquer
+# pergunta e não se cita. Sem itens numerados (tabela de valores,
+# formulário), o anexo fica um trecho só, como antes.
+my $RE_ITEM = qr/^(\d{1,2}(?:\.\d{1,2}){0,4})\.\s+(\S.*)$/;
+sub _itens_do_anexo ($rotulo, $partes, $inteiro) {
+  my (@cab, @itens);
+  for my $l (@$partes) {
+    if ($l =~ $RE_ITEM) { push @itens, { num => $1, partes => [$2] }; next }
+    if (@itens) { push @{ $itens[-1]{partes} }, $l } else { push @cab, $l }
+  }
+  return length $inteiro ? ({ dispositivo => $rotulo, artigo => undef, texto => $inteiro, vedacao => 0 }) : () unless @itens;
+  my %texto = map { ($_->{num} => _juntar($_->{partes})) } @itens;
+  my $titulo = _juntar(\@cab);
+  my @t;
+  push @t, { dispositivo => $rotulo, artigo => undef, texto => $titulo, vedacao => 0 } if length $titulo;
+  for my $i (0 .. $#itens) {
+    my $num = $itens[$i]{num};
+    next if $i < $#itens && index($itens[$i + 1]{num}, "$num.") == 0;   # tem filhos: vai como contexto deles
+    my @nums = map { join '.', (split /\./, $num)[0 .. $_] } 0 .. (split(/\./, $num) - 2);
+    my @pais = map { exists $texto{$_} ? "$_. $texto{$_}" : () } @nums;
+    my $ctx = $titulo;
+    $ctx = _com_contexto($ctx, $_) for @pais;
+    push @t, { dispositivo => "$rotulo, $num", artigo => undef, texto => _com_contexto($ctx, "$num. $texto{$num}"),
+               vedacao => _veda($texto{$num}, map { $texto{$_} } grep { exists $texto{$_} } @nums) };
+  }
+  return @t;
 }
 
 # O PDF do DOU pode trazer a página inteira, com outros atos antes e depois
@@ -238,6 +272,13 @@ sub conferir_ordem ($class, $trechos) {
 }
 
 sub _romano_valido ($r) { return $r =~ /^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/ && length $r }
+
+# O texto proíbe? ("É vedada a aplicação …", "sendo vedada …", "ROL
+# TAXATIVO DAS PROIBIÇÕES"). Só o texto do próprio dispositivo e o do pai
+# direto: o título do anexo ("… E ROL TAXATIVO DAS PROIBIÇÕES") não faz do
+# rol de itens permitidos uma vedação.
+my $RE_VEDA = qr/\bvedad[oa]s?\b|\bvedaç(?:ão|ões)\b|\bproibid[oa]s?\b|\bproibiç(?:ão|ões)\b/i;
+sub _veda (@textos) { return (grep { defined && $_ =~ $RE_VEDA } @textos) ? 1 : 0 }
 
 sub _com_contexto ($ctx, $txt) { return (defined $ctx && length $ctx) ? "$ctx … $txt" : $txt }
 
@@ -301,6 +342,10 @@ sub run ($self, $args = {}) {
     }
     $dbh->begin_work;
     eval {
+      # o vetor do trecho de texto igual fica (o embedding custa, e no
+      # provedor remoto custa dinheiro): só o trecho novo ou mudado volta sem
+      my %vetor = map { ($_->[0] => [ $_->[1], $_->[2] ]) } @{ $dbh->selectall_arrayref(
+        'SELECT texto, embedding::text, embedding_modelo FROM clean.norma_trecho WHERE norma_id = ? AND embedding IS NOT NULL', undef, $n->{id}) };
       $dbh->do('DELETE FROM clean.norma WHERE id = ?', undef, $n->{id});
       $dbh->do(<<~'SQL', undef,
         INSERT INTO clean.norma (id, tipo, numero, ano, data_ato, orgao, ementa, url_oficial, pagina_oficial, geral,
@@ -310,8 +355,9 @@ sub run ($self, $args = {}) {
         $n->{id}, $n->{tipo}, $n->{numero}, $n->{ano}, $n->{data_ato}, $n->{orgao}, $n->{ementa}, $n->{url}, $n->{pagina},
         ($n->{geral} ? 1 : 0), $n->{vigencia_de}, $n->{vigencia_ate}, $n->{altera}, $n->{revoga},
         ($raw ? $raw->{sha256} : undef), scalar @$trechos, $m->{versao});
-      my $ins = $dbh->prepare('INSERT INTO clean.norma_trecho (norma_id, ordem, dispositivo, artigo, texto) VALUES (?,?,?,?,?)');
-      $ins->execute($n->{id}, @{$_}{qw(ordem dispositivo artigo texto)}) for @$trechos;
+      my $ins = $dbh->prepare(q{INSERT INTO clean.norma_trecho (norma_id, ordem, dispositivo, artigo, texto, vedacao, embedding, embedding_modelo)
+                                VALUES (?,?,?,?,?,?,?::vector,?)});
+      $ins->execute($n->{id}, @{$_}{qw(ordem dispositivo artigo texto)}, ($_->{vedacao} ? 1 : 0), @{ $vetor{ $_->{texto} } // [undef, undef] }) for @$trechos;
       my $d = $dbh->prepare('INSERT INTO clean.norma_destinacao (norma_id, padrao, exercicio_de, exercicio_ate) VALUES (?,?,?,?)');
       $d->execute($n->{id}, $_, $n->{vigencia_de}, $n->{vigencia_ate}) for @{ $n->{destinacoes} };
       $dbh->commit;
@@ -326,6 +372,9 @@ sub run ($self, $args = {}) {
 
   die sprintf("%d norma(s) recusada(s): %s\n", scalar @recusadas, join('; ', @recusadas)) if @recusadas && @recusadas == @normas;
   $self->log_error(sprintf('normas recusadas (fora da carga): %s', join('; ', @recusadas))) if @recusadas;
+  # a carga troca os trechos: o embedding (#839) é refeito à parte
+  my ($sem_vetor) = $dbh->selectrow_array('SELECT count(*) FROM clean.norma_trecho WHERE embedding IS NULL');
+  $self->log_info("$sem_vetor trechos sem embedding: rode --job=NormasPddeEmbed") if $sem_vetor;
   my $cob = $self->cobertura($dbh);
   $self->log_info(sprintf('cobertura %s: %d de %d destinações com norma; sem norma: %s',
     $cob->{exercicio} // '—', $cob->{com_norma}, $cob->{n}, join('; ', map { "$_->{destinacao} ($_->{escolas} escolas)" } @{ $cob->{sem_norma} }) || 'nenhuma'));

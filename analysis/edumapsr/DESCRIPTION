@@ -38,6 +38,7 @@ Config/testthat/edition: 3
 Collate:
     'config.R'
     'llm-provider.R'
+    'normas-embed.R'
     'utils.R'
     'conditions.R'
     'result-analysis-result.R'

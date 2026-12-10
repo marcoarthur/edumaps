@@ -139,3 +139,30 @@ Errou:
 - as crianças da idade em 2025: resposta vazia.
 
 O modelo local varia de uma rodada a outra. Por isso a tela diz quem respondeu e que os painéis são a referência. Para comparar com outro provedor, rode o script com `EDUMAPS_LLM_PROVIDER=gemini` e a chave em `EDUMAPS_LLM_API_KEY` no contêiner. O script não lê o Painel.
+
+## O embedding das normas (#839)
+
+O embedding dos trechos das normas do PDDE e da descrição da ação usa o
+**`bge-m3`** (1024 dimensões), pela mesma escolha do provedor: o Ollama local
+se ele responde e tem o modelo; senão, um remoto **compatível com a API de
+embeddings da OpenAI** (`POST <url>/embeddings`). O provedor de chat (Gemini,
+Groq) não entra: o modelo do vetor é um só, e o vetor de um modelo não se
+compara com o de outro.
+
+| Variável | Padrão | O que faz |
+|---|---|---|
+| `EDUMAPS_EMBED_PROVIDER` | `auto` | `auto`, `ollama`, `remote` ou `mock` (testes) |
+| `EDUMAPS_EMBED_MODEL` | `bge-m3` | o modelo no Ollama (`ollama pull bge-m3`, cerca de 1,2 GB) |
+| `EDUMAPS_EMBED_REMOTE_URL` | — | a base do remoto (ex.: `https://…/v1`) |
+| `EDUMAPS_EMBED_REMOTE_MODEL` | `BAAI/bge-m3` | o nome do modelo no remoto |
+| `EDUMAPS_EMBED_REMOTE_API_KEY` | — | a chave do remoto |
+
+O log diz quem respondeu:
+`[edumapsAnalytics] embedding: provedor=ollama modelo=bge-m3 motivo=auto: ollama disponível`.
+Sem Ollama com o modelo e sem remoto, a rota `normas/embed` responde 503 com
+o motivo, e a busca nas normas segue só pelo texto (o `modo` da resposta diz
+`texto`).
+
+Se o remoto for um serviço de fora, a descrição da ação sai do servidor.
+A classificação (#839, PR 2) terá a escolha no Painel.
+

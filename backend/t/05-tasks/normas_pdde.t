@@ -69,10 +69,24 @@ subtest 'o recorte por dispositivo' => sub {
     'o inciso de um parágrafo leva o parágrafo (a vedação), não o caput';
   is $d{'Art. 3º-A, § 2º, II, a'}{texto}, '§ 2º. É vedada a aplicação dos recursos em: … II - pagamento, a qualquer título, a: … a) agente público da ativa;',
     'e a alínea, o parágrafo e o inciso';
+  is [ grep { $d{$_}{vedacao} } sort keys %d ], [ 'Art. 2º, Parágrafo único', 'Art. 3º-A, § 2º', 'Art. 3º-A, § 2º, I', 'Art. 3º-A, § 2º, II', 'Art. 3º-A, § 2º, II, a' ],
+    'a vedação: o parágrafo que veda e o que está debaixo dele, e nada mais';
   is $d{'Art. 4º'}{texto}, 'Esta Resolução entra em vigor na data de sua publicação.', 'o último artigo';
   is $J->recortar("Art. 10. Dez.\n")->[0]{dispositivo}, 'Art. 10', 'artigo de dois dígitos, sem o º';
   like $d{'Anexo I'}{texto}, qr/^ANEXO I VALORES DE REFERÊNCIA Escola urbana R\$ 1\.000,00$/, 'o anexo num trecho só';
   ok !defined $d{'Anexo I'}{artigo}, 'o anexo sem artigo';
+
+  my $rol = "Art. 1º Um.\nANEXO\nROL DE ITENS E DAS PROIBIÇÕES\n1. ROL EXEMPLIFICATIVO\n1.1. Infraestrutura.\n1.1.1. Melhoria de tecnologia:\na) internet;\nb) alarme.\n"
+    . "1.1.2. Pequenas reformas:\na) janelas.\n2. ROL TAXATIVO DAS PROIBIÇÕES\n2.1. Aquisição de arame farpado;\n2.2. Câmeras com reconhecimento\nfacial.\n";
+  my %a = map { ($_->{dispositivo} => $_->{texto}) } @{ $J->recortar($rol) };
+  is [ grep { /^Anexo/ } sort keys %a ], [ 'Anexo', 'Anexo, 1.1.1', 'Anexo, 1.1.2', 'Anexo, 2.1', 'Anexo, 2.2' ], 'o anexo numerado: um trecho por item folha, e o título';
+  is $a{'Anexo, 2.1'}, 'ANEXO ROL DE ITENS E DAS PROIBIÇÕES … 2. ROL TAXATIVO DAS PROIBIÇÕES … 2.1. Aquisição de arame farpado;',
+    'o item leva o título e o item pai (a proibição)';
+  is $a{'Anexo, 1.1.1'}, 'ANEXO ROL DE ITENS E DAS PROIBIÇÕES … 1. ROL EXEMPLIFICATIVO … 1.1. Infraestrutura. … 1.1.1. Melhoria de tecnologia: a) internet; b) alarme.',
+    'os pais em ordem, e as alíneas dentro do item';
+  like $a{'Anexo, 2.2'}, qr/reconhecimento facial\.$/, 'o item de duas linhas';
+  my %v = map { ($_->{dispositivo} => $_->{vedacao}) } @{ $J->recortar($rol) };
+  is [ grep { $v{$_} } sort keys %v ], [ 'Anexo, 2.1', 'Anexo, 2.2' ], 'a vedação no anexo: o rol de proibições, não o de itens (o título fala dos dois)';
   is [ map { $_->{ordem} } @$t ], [ 1 .. 17 ], 'a ordem';
 };
 
@@ -190,8 +204,13 @@ YML
   like dies { $job->run({ manifesto => $f, so => 'teste-geral' }) }, qr/1 norma\(s\) recusada\(s\): teste-geral \(o primeiro artigo é o 4\)/,
     'todas recusadas: a carga falha';
 
-  # de novo: idempotente
+  # de novo: idempotente, e o vetor do trecho de texto igual fica
+  $dbh->do(q{UPDATE clean.norma_trecho SET embedding = array_fill(0.5, ARRAY[1024])::vector, embedding_modelo = 'bge-m3'
+              WHERE norma_id = 'teste-programa' AND ordem = 3});
   $job->run({ manifesto => $f, so => 'teste-programa' });
+  is $dbh->selectrow_array(q{SELECT embedding_modelo FROM clean.norma_trecho WHERE norma_id = 'teste-programa' AND ordem = 3}), 'bge-m3',
+    'recarregar guarda o vetor do trecho igual';
+  is $dbh->selectrow_array(q{SELECT count(*) FROM clean.norma_trecho WHERE norma_id = 'teste-programa' AND vedacao}), 5, 'a vedação gravada';
   is $dbh->selectrow_array(q{SELECT count(*) FROM clean.norma_trecho WHERE norma_id = 'teste-programa'}), 17, 'recarregar não duplica';
 
   # a cobertura do exercício: a destinação com norma e a sem

@@ -217,6 +217,8 @@ Args por job:
                   baixa e conta cada .dbc, só a contagem fica)
   NormasPdde  so=<id da norma>,… pdf_dir=<PDFs já baixados, <id>.pdf> manifesto=<yml> (#838; o acervo
               curado em data_pipeline/normas/pdde.yml; precisa do pdftotext)
+  NormasPddeEmbed  so=<id da norma>,… refazer=1 (#839; o embedding bge-m3 dos
+              trechos sem vetor, pelo serviço analítico; rodar depois do NormasPdde)
 
 Os downloads ficam preservados em <raw_dir>/<fonte>/<AAAA-MM-DD>/
 (raw_dir: --config raw_dir, ou EDUMAPS_RAW_DIR, ou /srv/edumaps/raw).
