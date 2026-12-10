@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (iv) — o conjunto v2 e o método diretrizes-v2 (gate da #840)
+
+- **PR #846 (mergeado e9021a6c):** o conjunto `avaliacao-diretrizes-v2` (as 31 da v1 sem mudança e 18 vedações novas: 30 no total). Com o método v1: 1 erro grave (V19, "doação de cobertores", citando o Termo de Doação). O gate reprovou.
+- **O método `diretrizes-v2` (PR a seguir, aprovado pelo developer):**
+  - a marca `base` dos trechos que autorizam despesa, **curada no manifesto** (`base:` em `pdde.yml`, `normas-pdde-v2`); a change `clean_normas_trecho_base`; o rótulo sem trecho recusa a carga da norma;
+  - a regra 4: "há base" sem trecho de base vira "não encontrei";
+  - a checagem de vedação: a resposta que não é vedação passa por uma segunda pergunta, só com as vedações.
+- **Resultado:** 46 de 49 estados, **0 erro grave em 30 vedações, 0 vedação falsa**; duas rodadas idênticas. O gate passa.
+  - **O custo:** B09 (cartório da UEx) virou "não encontrei", porque o modelo citou o art. 8º e não o art. 4º, § 1º.
+  - **"Não encontrei" segue fraco:** 1 de 3.
+- **A #840 (a tela) fica destravada pelo gate.**
+
 ## Sessão 2026-12-10 (iii) — o método diretrizes-v1 e o gate (#839 PR 2)
 
 - **PR #845 (mergeado 8437133e, fecha a #839):**

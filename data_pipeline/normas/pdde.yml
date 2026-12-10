@@ -7,6 +7,13 @@
 # destinação em clean.pdde_fnde_repasse) ou `geral: true` (vale para todo o
 # PDDE e as ações integradas). `vigencia_de`/`vigencia_ate` são exercícios.
 #
+# `base:` (#840, método diretrizes-v2): os dispositivos que AUTORIZAM um tipo
+# de despesa, curados aqui e não adivinhados pelo texto. Cada item vale para
+# o dispositivo e os de dentro dele ("Art. 4º" marca o caput, os incisos e
+# os parágrafos; "Anexo, 1" marca os itens 1.x), fora as vedações. A
+# resposta "há base" só vale citando um trecho `base`. Item que não acha
+# trecho nenhum é erro da carga (rótulo digitado errado).
+#
 # Sobe `versao` a cada mudança: a versão vai para clean.norma e para /fontes.
 # Fontes da curadoria (2026-12-10): https://www.gov.br/mec/pt-br/pdde/legislacao
 # (atualizada em 25/08/2025) e as páginas das resoluções no FNDE.
@@ -16,7 +23,7 @@
 # Infância (10/2022 sem PDF; 2024-2025), PDDE Equidade (Diversidades, SRM,
 # Água e Campo) de 2024-2025, Escola das Adolescências (23/2024), Ensino
 # Médio Noturno Mais. A carga relata as destinações sem norma.
-versao: normas-pdde-v1
+versao: normas-pdde-v2
 normas:
   - id: res-cd-fnde-15-2021
     tipo: Resolução CD/FNDE
@@ -30,6 +37,7 @@ normas:
     geral: true
     vigencia_de: 2021
     destinacoes: ["PDDE / %"]
+    base: ["Art. 4º"]          # caput, incisos I a VI e § 1º; o § 2º é vedação
 
   - id: res-cd-fnde-6-2022
     tipo: Resolução CD/FNDE
@@ -67,6 +75,7 @@ normas:
     geral: true
     vigencia_de: 2023
     destinacoes: []
+    base: ["Art. 1º", "Art. 2º", "Anexo, 1"]   # a finalidade (proteção no ambiente escolar) e o rol exemplificativo
 
   - id: res-cd-fnde-3-2024
     tipo: Resolução CD/FNDE
@@ -127,3 +136,4 @@ normas:
     pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2025/resolucoes-cd-fnde-no-24-de-19-de-dezembro-de-2025
     vigencia_de: 2026
     destinacoes: ["%Toda Matem%"]
+    base: ["Art. 5º", "Art. 7º"]   # custeio e capital do eixo orientação curricular; o que comprar

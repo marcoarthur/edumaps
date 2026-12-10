@@ -60,17 +60,18 @@ sub classificar ($class, $q, $deps) {
     next if $visto{$id}++;
     push @cand, { id => $id, norma => $t->{norma}, dispositivo => $t->{dispositivo}, texto => $t->{texto},
                   vedacao => $t->{vedacao} ? Mojo::JSON::true : Mojo::JSON::false,
+                  base => $t->{base} ? Mojo::JSON::true : Mojo::JSON::false,
                   url_oficial => $t->{url_oficial}, norma_id => $t->{norma_id}, ordem => $t->{ordem} };
   }
   my $r = $deps->{analytics}->run_normas_classificar({
-    acao => $acao, candidatos => [ map { +{ %$_{qw(id norma dispositivo texto vedacao)} } } @cand ],
+    acao => $acao, candidatos => [ map { +{ %$_{qw(id norma dispositivo texto vedacao base)} } } @cand ],
     config => $deps->{config} // {}, permite_remoto => $remoto,
   });
   my %por_id = map { ($_->{id} => $_) } @cand;
   my @citados = map {
     my $c = $por_id{$_};
     +{ norma => $c->{norma}, norma_id => $c->{norma_id}, dispositivo => $c->{dispositivo}, texto => $c->{texto},
-       vedacao => $c->{vedacao} ? 1 : 0, url_oficial => $c->{url_oficial} }
+       vedacao => $c->{vedacao} ? 1 : 0, base => $c->{base} ? 1 : 0, url_oficial => $c->{url_oficial} }
   } grep { $por_id{$_} } (ref $r->{citados} ? @{ $r->{citados} } : grep { defined } $r->{citados});
   return {
     %base,

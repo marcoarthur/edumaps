@@ -59,7 +59,7 @@ sub rrf ($class, @listas) {
 # A busca. $q: {texto, destinacao, exercicio, embedding => [..] | undef,
 # modelo => 'bge-m3' | undef, limite}.
 # Devolve {modo, normas, propria, trechos => [ {norma_id, ordem, dispositivo,
-# texto, vedacao, norma, url_oficial, situacao, score, pos_texto, pos_vetor} ],
+# texto, vedacao, base, norma, url_oficial, situacao, score, pos_texto, pos_vetor} ],
 # vedacoes => [ os mesmos campos, sem score ]}.
 sub buscar ($class, $dbh, $q) {
   my ($texto, $dest, $ex) = @{$q}{qw(texto destinacao exercicio)};
@@ -74,12 +74,12 @@ sub buscar ($class, $dbh, $q) {
   my %norma = map { ($_->{id} => $_) } @$normas;
   my $fmt = sub ($l, %extra) {
     my $n = $norma{ $l->{norma_id} };
-    +{ %$l, ordem => 0 + $l->{ordem}, vedacao => $l->{vedacao} ? 1 : 0,
+    +{ %$l, ordem => 0 + $l->{ordem}, vedacao => $l->{vedacao} ? 1 : 0, base => $l->{base} ? 1 : 0,
        norma => sprintf('%s nº %s/%s', $n->{tipo}, $n->{numero}, $n->{ano}),
        url_oficial => $n->{url_oficial}, situacao => $n->{situacao}, propria => $n->{propria} ? 1 : 0, %extra }
   };
   my @vedacoes = map { $fmt->($_) } @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ids) };
-    SELECT norma_id, ordem, dispositivo, artigo, texto, vedacao
+    SELECT norma_id, ordem, dispositivo, artigo, texto, vedacao, base
       FROM clean.norma_trecho
      WHERE norma_id = ANY(?) AND vedacao
      ORDER BY norma_id, ordem
@@ -123,7 +123,7 @@ sub buscar ($class, $dbh, $q) {
   return { %$base, modo => $modo, trechos => [] } unless @top;
 
   my %linha = map { ("$_->{norma_id}#$_->{ordem}" => $_) } @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, [ map { $_->[0] } @top ]) };
-    SELECT norma_id, ordem, dispositivo, artigo, texto, vedacao
+    SELECT norma_id, ordem, dispositivo, artigo, texto, vedacao, base
       FROM clean.norma_trecho
      WHERE norma_id || '#' || ordem = ANY(?)
     SQL

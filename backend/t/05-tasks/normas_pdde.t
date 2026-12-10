@@ -135,11 +135,26 @@ subtest 'o manifesto' => sub {
   require EduMaps::Data::Allowlist;
   my $al = EduMaps::Data::Allowlist->new;
   ok !(grep { !$al->validate_url($_->{url}) } @{ $m->{normas} }), 'todas as URLs dentro da allowlist';
-  my $base = "versao: normas-pdde-v1\nnormas:\n";
+  my $base = "versao: normas-pdde-v2\nnormas:\n";
   my $n = "  - {id: X, tipo: R, numero: 1, ano: 2099, data_ato: 2099-01-01, orgao: FNDE, ementa: e, url: 'https://www.gov.br/x.pdf', vigencia_de: 2099, destinacoes: ['P%%']%s}\n";
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, '') . sprintf($n, ''))) }, qr/id repetido: X/, 'id repetido';
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', altera: [Y]'))) }, qr/referência fora do acervo: Y/, 'referência fora do acervo';
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', url: "http://exemplo.com/x.pdf"'))) }, qr/url não é/, 'URL fora do gov.br';
+  like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', base: "Art. 4º"'))) }, qr/base não é lista/, 'base em texto, não lista';
+  is [ map { $_->{id} } grep { @{ $_->{base} } } @{ $m->{normas} } ], [qw(res-cd-fnde-15-2021 res-cd-fnde-6-2023 res-cd-fnde-24-2025)],
+    'as normas com dispositivos de base';
+};
+
+subtest 'a marca base (diretrizes-v2)' => sub {
+  my $tr = $J->recortar($TEXTO, numero => 99, ano => 2099);
+  is $J->marcar_base($tr, ['Art. 2º', 'Art. 9º']), ['Art. 9º'], 'o rótulo sem trecho volta (erro de digitação)';
+  my %b = map { ($_->{dispositivo} => $_->{base}) } @$tr;
+  ok $b{'Art. 2º'} && $b{'Art. 2º, I'} && $b{'Art. 2º, II, a'}, 'o dispositivo e os de dentro dele';
+  ok !$b{'Art. 2º, Parágrafo único'}, 'a vedação de dentro não é base';
+  ok !$b{'Art. 1º'} && !$b{'Art. 3º-A'}, 'os de fora, não';
+  my $t1 = [ { dispositivo => 'Art. 1º', vedacao => 0 }, { dispositivo => 'Art. 10', vedacao => 0 }, { dispositivo => 'Anexo, 1.2', vedacao => 0 }, { dispositivo => 'Anexo, 10.1', vedacao => 0 } ];
+  $J->marcar_base($t1, ['Art. 1º', 'Anexo, 1']);
+  is [ map { $_->{base} } @$t1 ], [1, 0, 1, 0], 'o prefixo para no separador: "Art. 1º" não marca o art. 10';
 };
 
 my $t = Test::Mojo->new('EduMaps');
@@ -178,6 +193,7 @@ normas:
     ementa: O programa de teste.
     url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2099/teste-programa.pdf
     revoga: [teste-geral]
+    base: ["Art. 1º", "Art. 2º"]
     vigencia_de: 2099
     destinacoes: ["TESTE PDDE / Programa de Teste%"]
 YML
@@ -214,6 +230,15 @@ YML
     'recarregar guarda o vetor do trecho igual';
   is $dbh->selectrow_array(q{SELECT count(*) FROM clean.norma_trecho WHERE norma_id = 'teste-programa' AND vedacao}), 5, 'a vedação gravada';
   is $dbh->selectrow_array(q{SELECT count(*) FROM clean.norma_trecho WHERE norma_id = 'teste-programa'}), 17, 'recarregar não duplica';
+  is $dbh->selectrow_array(q{SELECT count(*) FROM clean.norma_trecho WHERE norma_id = 'teste-programa' AND base}), 7,
+    'a base gravada: os arts. 1º e 2º e os de dentro, fora o parágrafo que veda';
+
+  # o rótulo de base errado recusa a norma (sem a marca, o "há base" sumiria calado)
+  my $orig = Mojo::File::path($f)->slurp('UTF-8');
+  (my $f2 = $orig) =~ s/base: \["Art\. 1º", "Art\. 2º"\]/base: ["Art. 1º", "Art. 22"]/;
+  like dies { $job->run({ manifesto => $manifesto->($f2), so => 'teste-programa' }) }, qr/teste-programa \(base sem trecho: Art\. 22\)/,
+    'o rótulo de base sem trecho recusa a norma';
+  $job->run({ manifesto => $manifesto->($orig), so => 'teste-programa' });
 
   # a cobertura do exercício: a destinação com norma e a sem
   $dbh->do(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, destinacao, programa) VALUES (?, ?, ?, 'TESTE')}, undef, @$_)
