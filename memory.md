@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (vi) — as normas no plano de manutenção (#840, parte 2; fecha a #840)
+
+- **PR #849 (mergeado f7c24cc0, fecha a #840):**
+  - a change `manutencao_natureza_diretrizes`: `clean.manutencao_necessidades.natureza` e `clean.diretrizes_consultas.necessidade_id`;
+  - a decisão aceita `necessidade_id`; a lista da manutenção traz a última consulta (`por_necessidade`, com `texto_mudou`);
+  - ao virar ação, a natureza (fonte PDDE) e as consultas vão para a ação (`Consulta->ligar_acao`);
+  - o painel em "Custo e fonte" da `ManutencaoPage` (exercício: o ano corrente).
+- **Validação real:** "troca das lâmpadas" → há base (Res. 6/2023, Anexo 1.1.2); ao virar ação, a ação ficou custeio/PDDE com a decisão.
+- **Achado (sem issue ainda, depende do OK):** a justificativa do modelo às vezes cita o rótulo interno do candidato ("O trecho T2"); a correção é no prompt do R.
+- **Pendente:** o fechamento do ciclo (#840: nota técnica, ciclo por público, plano de negócios); a #841 (relatório da prestação de contas) e a #842 (visão da rede); os dados de teste do gestor `e2e840@edumaps.test` (escola 11000368) no `edumaps_dev`; o deploy no LXC.
+
 ## Sessão 2026-12-10 (v) — o painel das normas na ação do plano (#840, parte 1)
 
 - **PR #848 (mergeado 28a62aca, "Refs #840": a issue segue aberta para a parte 2):**
