@@ -4,7 +4,7 @@
 #
 #   cd backend
 #   EDUMAPS_DB_HOST=127.0.0.1 ANALYTICS_URL=http://127.0.0.1:8000 \
-#     perl -Ilib script/diretrizes/avaliar.pl [--so V01,B02] [--saida ../docs/analises/diretrizes-avaliacao-v1.md]
+#     perl -Ilib script/diretrizes/avaliar.pl [--so V01,B02] [--saida ../docs/analises/diretrizes-avaliacao-v2.md]
 #
 # Usa a config do Painel (o provedor e a trava do remoto), como a tela usará.
 use Mojo::Base -strict, -signatures;
@@ -21,7 +21,7 @@ use EduMaps::Model::Diretrizes::Avaliacao;
 
 my $raiz = path($FindBin::Bin)->dirname->dirname->dirname;
 GetOptions(
-  'conjunto=s' => \(my $conjunto = $raiz->child('data_pipeline/normas/avaliacao-diretrizes-v1.yml')->to_string),
+  'conjunto=s' => \(my $conjunto = $raiz->child('data_pipeline/normas/avaliacao-diretrizes-v2.yml')->to_string),
   'saida=s'    => \(my $saida),
   'so=s'       => \(my $so),
 ) or die "uso: avaliar.pl [--conjunto yml] [--saida md] [--so id,id]\n";

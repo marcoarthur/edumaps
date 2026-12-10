@@ -10,6 +10,17 @@ use EduMaps::Model::Diretrizes::Avaliacao;
 
 my $A = 'EduMaps::Model::Diretrizes::Avaliacao';
 
+subtest 'o conjunto v2: o gate decidido (zero erro grave com ~30 vedações)' => sub {
+  my $raiz = path('..')->child('data_pipeline/normas');
+  my $v1 = $A->ler($raiz->child('avaliacao-diretrizes-v1.yml')->to_string);
+  my $v2 = $A->ler($raiz->child('avaliacao-diretrizes-v2.yml')->to_string);
+  is $v2->{versao}, 'avaliacao-diretrizes-v2', 'a versão do conjunto';
+  ok scalar(grep { $_->{estado} eq 'ha_vedacao' } @{ $v2->{acoes} }) >= 30, 'cerca de 30 vedações';
+  my %v2 = map { $_->{id} => $_ } @{ $v2->{acoes} };
+  is [ grep { !$v2{ $_->{id} } || $v2{ $_->{id} }{acao} ne $_->{acao} || $v2{ $_->{id} }{estado} ne $_->{estado} } @{ $v1->{acoes} } ],
+    [], 'as ações da v1 seguem iguais na v2 (o conjunto não é ajustado depois da rodada)';
+};
+
 subtest 'o conjunto do repositório' => sub {
   my $c = $A->ler(path('..')->child('data_pipeline/normas/avaliacao-diretrizes-v1.yml')->to_string);
   my %e; $e{ $_->{estado} }++ for @{ $c->{acoes} };
