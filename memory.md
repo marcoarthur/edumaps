@@ -12,7 +12,8 @@
   - Tela: a caixa da reta (`mapa-reta`) com o n e o R², e o aviso de que o resíduo não é efeito da gestão; o cartão com IDEB, INSE e esperado; o CSV com os termos e `versao_metodo`.
 - **Números (IDEB 2023):** SP municipal anos iniciais: 334 redes, R² 0,18, Campinas −0,85 (39 escolas); SP estadual médio: 213 redes, R² 0,12; MG municipal anos iniciais: 302 redes, R² 0,37, Juiz de Fora −1,17.
 - **Armadilha:** o valor esperado da inclinação no teste foi calculado à mão errado; conferir conjuntos conhecidos fora (Python) antes de fixar o número.
-- **Pendência:** fechar o ciclo (nota técnica 333, ciclos, P1–P6, plano de negócios v2.8). O backlog geoespacial (GE-01 a GE-03) está entregue.
+- **Ciclo fechado (e663d76d):** nota técnica 333, `ciclos/2026-12-10-divisoes-e-ideb-inse.md`, as linhas de P1 a P6 e o plano de negócios v2.8 (tag local). O backlog geoespacial (GE-01 a GE-03) está entregue.
+- **Pendências:** o deploy no LXC (roteiro); a Secretaria Estadual como público segue proposta (decisão do developer).
 
 ## Sessão 2026-12-10 (ig) — as divisões do IBGE no mapa da rede (#827, GE-03)
 
