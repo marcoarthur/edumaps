@@ -22,6 +22,9 @@ sub register ($self, $app, @args) {
   $r->get('/api/redes/comparar')->to('school_network#comparar')->name('redes_comparar');
   # #797 (DU-01): as prefeituras da UF com o PDDE retido pela pendência da prefeitura
   $r->get('/api/redes/pdde-retido')->to('school_network#pdde_retido')->name('redes_pdde_retido');
+  # #825 (GE-01): o mapa da UF (os municípios por um indicador) e a malha dela
+  $r->get('/api/redes/mapa-uf')->to('school_network#mapa_uf')->name('redes_mapa_uf');
+  $r->get('/api/redes/mapa-uf/malha')->to('school_network#mapa_uf_malha')->name('redes_mapa_uf_malha');
   # #714: as UEx do município sem escola ligada (dado público da CGU).
   $r->get('/api/redes/:codigo_ibge/pdde/uex-nao-ligadas' => $check)->to('school_network#pdde_uex_nao_ligadas')->name('redes_pdde_uex_nao_ligadas');
   # #691 (épico #689): o que pesa no IDEB da rede

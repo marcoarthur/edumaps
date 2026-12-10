@@ -1,0 +1,65 @@
+// src/features/mapa-uf/utils/mapaUf.test.js
+// #825 (GE-01): as cores, os textos, a concentração e as exportações do mapa da UF.
+import { describe, it, expect } from "vitest";
+import { corClasse, COR_SEM_DADO, formatarValor, textoValor, textoPeriodo, tituloMapa, textoConcentracao, textoRegraConcentracao,
+  criticos, tabelaMapa, nomeArquivo, geojsonComValores, endereco } from "./mapaUf.js";
+import { DADOS, MALHA } from "./mapaUf.fixture.js";
+
+describe("mapaUf (#825)", () => {
+  it("a classe 1 é vermelha e o sem dado é cinza", () => {
+    expect(corClasse(1)).toBe("#ca0020");
+    expect(corClasse(5)).toBe("#0571b0");
+    expect(corClasse(null)).toBe(COR_SEM_DADO);
+    expect(corClasse(5, "pdde")).toBe("#92c5de");
+  });
+
+  it("os valores pela unidade", () => {
+    expect(formatarValor(-11.8, "pct")).toBe("−11,8%");
+    expect(formatarValor(3, "pct")).toBe("+3,0%");
+    expect(formatarValor(2.4, "pp")).toBe("+2,4 pp");
+    expect(formatarValor(5.6, "ideb")).toBe("5,6");
+    expect(formatarValor(null, "pct")).toBe("sem dado");
+    expect(textoValor({ escala: "pdde", unidade: "pct" }, { classe: 5, valor: null })).toBe("sem pendência da prefeitura");
+    expect(textoValor({ escala: "pdde", unidade: "pct" }, { classe: 1, valor: 100 })).toBe("100%");
+  });
+
+  it("o período e o título", () => {
+    expect(textoPeriodo(DADOS)).toBe("2025 a 2029");
+    expect(textoPeriodo({ periodo: { edicao: 2023 } })).toBe("IDEB 2023");
+    expect(textoPeriodo({ periodo: { exercicio: 2025 } })).toBe("exercício 2025");
+    expect(tituloMapa(DADOS)).toBe("As crianças da pré-escola até o último ano nascido (2025 a 2029)");
+    expect(tituloMapa({ ...DADOS, indicador: "matriculas", rotulo: "A matrícula", rotulo_etapa: "Creche" })).toBe("A matrícula, creche (2025 a 2029)");
+  });
+
+  it("a frase da concentração: o destaque, espalhada e nenhuma", () => {
+    expect(textoConcentracao(DADOS)).toBe(
+      "A classe crítica (queda de 15% ou mais) se concentra na região de São Paulo: 2 dos 3 municípios da região (66,7%), contra 40% na UF (1,7 vezes).");
+    const esp = { ...DADOS, concentracao: { ...DADOS.concentracao, destaque: null, espalhada: true } };
+    expect(textoConcentracao(esp)).toBe(
+      "A classe crítica (queda de 15% ou mais, 2 municípios) está espalhada pela UF: nenhuma região intermediária chega a 1,5 vez a parte da UF (40%).");
+    expect(textoConcentracao({ ...DADOS, concentracao: { ...DADOS.concentracao, n_critica: 0, destaque: null } }))
+      .toBe("Nenhum município na classe crítica (queda de 15% ou mais).");
+    expect(textoConcentracao({ ...DADOS, concentracao: null })).toBe("");
+    expect(textoRegraConcentracao(DADOS)).toContain("1,5 vez a parte da UF, com ao menos 3 municípios");
+  });
+
+  it("os críticos do pior ao menos pior (no PDDE, a maior parte retida primeiro)", () => {
+    expect(criticos(DADOS).map((m) => m.municipio)).toEqual(["Diadema", "Santo André"]);
+    const pdde = { escala: "pdde", municipios: [{ municipio: "A", valor: 80, classe: 1 }, { municipio: "B", valor: 100, classe: 1 }, { municipio: "C", classe: 5 }] };
+    expect(criticos(pdde).map((m) => m.municipio)).toEqual(["B", "A"]);
+  });
+
+  it("o CSV, o GeoJSON e o endereço", () => {
+    const t = tabelaMapa(DADOS);
+    expect(t.cabecalho).toContain("regiao_intermediaria");
+    expect(t.linhas[0]).toEqual(["3513801", "Diadema", "São Paulo", "geracao_futura", "pre_escola", "2025 a 2029", -21.2, 1, "queda de 15% ou mais", "mapa-uf-v1"]);
+    expect(t.linhas.at(-1)[6]).toBeNull();
+    expect(t.linhas.at(-1)[8]).toBe("sem dado");
+    expect(nomeArquivo(DADOS)).toBe("mapa-uf-sp-geracao_futura-pre_escola");
+    const g = geojsonComValores(MALHA, DADOS);
+    expect(g.features[0].properties).toMatchObject({ codigo_ibge: "3513801", valor: -21.2, classe: 1, indicador: "geracao_futura" });
+    expect(g.features[0].geometry).toEqual(MALHA.features[0].geometry);
+    expect(endereco({ uf: "SP", indicador: "ideb", etapa: "anos_finais" })).toBe("/uf/mapa?uf=SP&indicador=ideb&etapa=anos_finais");
+    expect(endereco({})).toBe("/uf/mapa");
+  });
+});

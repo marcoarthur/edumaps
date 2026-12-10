@@ -6,6 +6,7 @@ use EduMaps::Porte;
 use EduMaps::Model::Redes;
 use EduMaps::Model::ContextoIdeb;
 use EduMaps::Model::Territorio;
+use EduMaps::Model::MapaUf;
 
 has default_limit => 100;
 
@@ -88,6 +89,34 @@ sub pdde_retido($self) {
   return $self->render(status => 400, json => { erro => 'exercicio_invalido' })
     if defined $ex && !($ex =~ /^\d{4}$/ && defined EduMaps::Model::PddePrestacao->exercicio_retido($dbh, $ex, uf => $uf));
   $self->render(json => EduMaps::Model::PddePrestacao->retido_uf($dbh, $uf, porte => $porte, exercicio => $ex));
+}
+
+# #825 (GE-01): o mapa da UF, os municípios por um indicador com a classe,
+# a legenda e a concentração regional. Sem indicador: o catálogo.
+sub mapa_uf($self) {
+  my $uf = uc($self->param('uf') // '');
+  return $self->render(status => 400, json => { erro => 'uf_invalida' })
+    unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
+  my $ind = EduMaps::Model::MapaUf->indicador($self->param('indicador') // 'geracao_futura')
+    or return $self->render(status => 400, json => { erro => 'indicador_invalido', indicadores => EduMaps::Model::MapaUf->catalogo });
+  my $pedida = $self->param('etapa');
+  my $etapa = EduMaps::Model::MapaUf->etapa($ind, $pedida);
+  return $self->render(status => 400, json => { erro => 'etapa_invalida' })
+    if defined $pedida && length $pedida && !defined $etapa;
+  my $r = EduMaps::Model::MapaUf->mapa($self->app->schema->storage->dbh, uf => $uf, indicador => $ind, etapa => $etapa)
+    or return $self->render(status => 404, json => { erro => 'uf_sem_malha' });
+  $self->render(json => { %$r, indicadores => EduMaps::Model::MapaUf->catalogo });
+}
+
+# #825: o GeoJSON dos municípios da UF (estático; o navegador guarda um dia).
+sub mapa_uf_malha($self) {
+  my $uf = uc($self->param('uf') // '');
+  return $self->render(status => 400, json => { erro => 'uf_invalida' })
+    unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
+  my $g = EduMaps::Model::MapaUf->malha($self->app->schema->storage->dbh, $uf)
+    or return $self->render(status => 404, json => { erro => 'uf_sem_malha' });
+  $self->res->headers->cache_control('public, max-age=86400');
+  $self->render(text => $g, format => 'json');
 }
 
 # #691 (épico #689): a síntese de correlações da rede municipal na etapa.
