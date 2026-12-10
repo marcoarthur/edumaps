@@ -53,7 +53,7 @@ Os apontes **novos** entram no **mesmo e-mail** dos prazos do plano, uma vez só
 
 ## Privacidade
 
-Os apontes são da escola: só a conta da escola os vê. O desfecho (a ação, a necessidade ou o motivo da dispensa) fica registrado com o seu nome e a data. A origem da ação (o aponte) fica no histórico do plano, não no relatório da prestação de contas.
+Os apontes são da escola. A secretaria da rede, com a conta de rede, vê os apontes das escolas da rede e o que a escola fez com cada um (inclusive o motivo da dispensa), sem o nome de quem respondeu (ver [Acompanhar os planos da rede](../rede/acompanhar-planos-da-rede.md)). O desfecho (a ação, a necessidade ou o motivo da dispensa) fica registrado com o seu nome e a data. A origem da ação (o aponte) fica no histórico do plano, não no relatório da prestação de contas.
 
 ## Perguntas frequentes
 

@@ -18,6 +18,7 @@
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
   import RedeManutencao from "../components/RedeManutencao.svelte";
   import RedeDiretrizes from "../components/RedeDiretrizes.svelte";   // #842
+  import RedeAssessor from "../components/RedeAssessor.svelte";   // #859
   import RedeExecucao from "../components/RedeExecucao.svelte";
 
   let dados = $state(null);
@@ -239,6 +240,8 @@
     <RedePddePrestacao />
 
     <RedeDiretrizes />
+
+    <RedeAssessor />
 
     <RedeManutencao />
 

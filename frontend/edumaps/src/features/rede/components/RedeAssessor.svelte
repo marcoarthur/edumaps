@@ -1,0 +1,143 @@
+<!-- src/features/rede/components/RedeAssessor.svelte -->
+<script>
+  // #859 (épico #854, AS-05, AS-06): os apontes do assessor nas escolas da
+  // rede, por escola e por sinal, com o desfecho que a escola deu: virou ação,
+  // virou necessidade, dispensado (com o motivo), sem resposta, a escola ainda
+  // não viu, resolvido. Sem nota composta. A rede só lê: o desfecho é da
+  // escola. O aviso de prazo não informado leva à seção dos prazos.
+  import { onMount } from "svelte";
+  import { getRedeAssessor, baixarRedeAssessorCsv } from "../api/redeApi.js";
+
+  let dados = $state(null);
+  let erro = $state(false);
+  let soPendentes = $state(false);
+  let sinal = $state("");
+  let aberta = $state(null);
+  let baixando = $state(false);
+
+  const ESTADO = {
+    virou_acao: "virou ação",
+    virou_necessidade: "virou necessidade",
+    dispensado: "dispensado",
+    sem_resposta: "sem resposta",
+    nao_vista: "a escola ainda não viu",
+    resolvido: "resolvido (o sinal deixou de valer)",
+  };
+  const data = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+  const chave = (l) => `${l.cod_inep}|${l.sinal}`;
+
+  const sinais = $derived(
+    [...new Map((dados?.linhas ?? []).map((l) => [l.sinal, l.rotulo])).entries()].sort((a, b) => a[1].localeCompare(b[1])),
+  );
+  const linhas = $derived(
+    (dados?.linhas ?? []).filter((l) => (!soPendentes || l.pendente) && (!sinal || l.sinal === sinal)),
+  );
+  const apontesDe = (l) => (dados?.apontes ?? []).filter((a) => a.cod_inep === l.cod_inep && a.sinal === l.sinal);
+  const nomeVinculo = (v) => [v.dependencia, v.municipio].filter(Boolean).join(" de ") || `município ${v.co_municipio}`;
+
+  async function carregar() {
+    erro = false;
+    aberta = null;
+    try {
+      dados = await getRedeAssessor();
+    } catch {
+      erro = true;
+    }
+  }
+  async function csv() {
+    baixando = true;
+    try { await baixarRedeAssessorCsv(); } catch { erro = true; } finally { baixando = false; }
+  }
+  onMount(carregar);
+</script>
+
+<section class="space-y-2" aria-labelledby="rede-assessor" data-testid="rede-assessor">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 id="rede-assessor" class="text-lg font-semibold text-gray-900">O que o assessor apontou nas escolas</h2>
+      <p class="text-sm text-gray-600">
+        Os apontes do painel de cada escola (o PDDE sem gasto registrado, as necessidades sem fonte, a prestação de contas
+        chegando, a pendência no FNDE) e o que a escola fez com eles.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="text-xs text-gray-600"><span class="block">Sinal</span>
+        <select class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white" bind:value={sinal}>
+          <option value="">Todos</option>
+          {#each sinais as [s, rotulo] (s)}<option value={s}>{rotulo}</option>{/each}
+        </select></label>
+      <label class="flex items-center gap-1 text-xs text-gray-700 h-8"><input type="checkbox" bind:checked={soPendentes} /> Só sem resposta ou não vistos</label>
+      <button type="button" disabled={baixando || !dados} onclick={csv}
+        class="h-8 px-3 bg-gray-200 text-gray-800 text-sm rounded-md hover:bg-gray-300 disabled:opacity-50">Baixar CSV</button>
+    </div>
+  </div>
+
+  {#if erro}
+    <p class="text-sm text-red-700">Não foi possível carregar os apontes das escolas.</p>
+  {:else if dados}
+    {#each dados.sem_prazo ?? [] as v (`${v.tp_dependencia}:${v.co_municipio}`)}
+      <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded p-2" data-testid="assessor-sem-prazo">
+        Sem prazo da prestação de contas de {dados.ano} informado para a rede {nomeVinculo(v)}: o aviso às escolas usa o fim do
+        exercício. <a class="underline" href="#rede-pdde-prestacao">Informar o prazo</a>
+      </p>
+    {/each}
+    <p class="text-xs text-gray-700 border border-gray-200 rounded p-2 bg-white">{dados.aviso}</p>
+    <p class="text-sm text-gray-700">
+      {dados.totais.apontes} aponte(s) em {dados.n_escolas} escola(s): {dados.totais.nao_vista} que a escola ainda não viu,
+      {dados.totais.sem_resposta} sem resposta, {dados.totais.virou_acao} viraram ação, {dados.totais.virou_necessidade} viraram
+      necessidade, {dados.totais.dispensado} dispensado(s) e {dados.totais.resolvido} resolvido(s).
+    </p>
+    {#if linhas.length === 0}
+      <p class="text-sm text-gray-700">{soPendentes ? "Nenhum aponte sem resposta." : "Nenhum aponte nas escolas da rede."}</p>
+    {:else}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm bg-white border border-gray-200" aria-label="Apontes do assessor nas escolas da rede">
+          <thead class="bg-gray-50 text-xs text-gray-600">
+            <tr>
+              <th class="text-left px-3 py-2">Escola</th><th class="text-left px-3">Sinal</th>
+              <th class="text-right px-3">Não viu</th><th class="text-right px-3">Sem resposta</th>
+              <th class="text-right px-3">Virou ação</th><th class="text-right px-3">Virou necessidade</th>
+              <th class="text-right px-3">Dispensado</th><th class="text-right px-3">Resolvido</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each linhas as l (chave(l))}
+              <tr class="border-t">
+                <th scope="row" class="text-left font-normal px-3 py-2">{l.escola}</th>
+                <td class="px-3">{l.rotulo}</td>
+                <td class={`px-3 text-right tabular-nums ${l.nao_vista ? "text-amber-800 font-semibold" : ""}`}>{l.nao_vista}</td>
+                <td class={`px-3 text-right tabular-nums ${l.sem_resposta ? "text-amber-800 font-semibold" : ""}`}>{l.sem_resposta}</td>
+                <td class="px-3 text-right tabular-nums">{l.virou_acao}</td>
+                <td class="px-3 text-right tabular-nums">{l.virou_necessidade}</td>
+                <td class="px-3 text-right tabular-nums">{l.dispensado}</td>
+                <td class="px-3 text-right tabular-nums">{l.resolvido}</td>
+                <td class="px-3 text-right">
+                  <button type="button" class="text-xs underline" aria-expanded={aberta === chave(l)}
+                    onclick={() => (aberta = aberta === chave(l) ? null : chave(l))}>Ver apontes</button>
+                </td>
+              </tr>
+              {#if aberta === chave(l)}
+                <tr><td colspan="9" class="px-3 pb-3">
+                  <ul class="space-y-2 text-xs" aria-label={`Apontes de ${l.escola}`}>
+                    {#each apontesDe(l) as a (a.id)}
+                      <li class="border-l-2 border-gray-300 pl-2">
+                        <p class="text-gray-900">{a.frase}</p>
+                        <p class="text-gray-700">
+                          {ESTADO[a.estado]}{#if a.motivo}: “{a.motivo}”{/if}
+                          · desde {data(a.desde)}{#if a.desfecho_em} · em {data(a.desfecho_em)}{/if} ({a.versao})
+                        </p>
+                        {#if a.plano_id}
+                          <a class="text-blue-700 underline" href={`/rede/escolas/${a.cod_inep}/planos/${a.plano_id}/relatorio`}>Ver a ação no plano</a>
+                        {/if}
+                      </li>
+                    {/each}
+                  </ul>
+                </td></tr>
+              {/if}
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  {/if}
+</section>

@@ -248,6 +248,25 @@ sub diretrizes_csv($self) {
   $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . EduMaps::Model::Diretrizes::Rede->csv($r)), format => 'csv');
 }
 
+# #859 (épico #854): os apontes do assessor nas escolas da rede, com o desfecho.
+sub _assessor($self) {
+  require EduMaps::Model::Assessor::Rede;
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  my $gid = $self->stash('gestor')->{id};
+  my $dias = eval { $self->instantiate_model(model => 'AppConfig')->dinheiro_config->{saldo_parado_dias} };
+  return EduMaps::Model::Assessor::Rede->resumo($self->app->schema->storage->dbh, $pm->rede_escolas($gid),
+    $pm->rede_vinculos_ativos($gid), (defined $dias ? (saldo_parado_dias => $dias) : ()));
+}
+
+sub assessor($self) { $self->render(json => $self->_assessor) }
+
+sub assessor_csv($self) {
+  require Encode;
+  my $r = $self->_assessor;
+  $self->res->headers->content_disposition(sprintf 'attachment; filename="assessor-rede-%s.csv"', $r->{ano});
+  $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . EduMaps::Model::Assessor::Rede->csv($r)), format => 'csv');
+}
+
 sub escola_planos($self) {
   my $e = $self->_escola_ok or return;
   $self->render(json => { planos => $self->model('Gestor')->planos_listar($e->{co_entidade}) });

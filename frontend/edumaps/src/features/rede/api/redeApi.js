@@ -104,3 +104,13 @@ export function getRedeDiretrizes(ano) {
 export function baixarRedeDiretrizesCsv(ano) {
   return apiClient.download(`${BASE}/diretrizes.csv`, { ano }).then(salvarDownload);
 }
+
+/** #859: os apontes do assessor nas escolas da rede, com o desfecho da escola. */
+export function getRedeAssessor() {
+  return apiClient.get(`${BASE}/assessor`);
+}
+
+/** #859: o CSV dos apontes. */
+export function baixarRedeAssessorCsv() {
+  return apiClient.download(`${BASE}/assessor.csv`).then(salvarDownload);
+}
