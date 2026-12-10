@@ -64,6 +64,24 @@ subtest 'a etapa do indicador' => sub {
   is $M->indicador('nada'), undef, 'indicador desconhecido';
 };
 
+subtest 'a rede (#826)' => sub {
+  is $M->rede(undef), 'municipal', 'sem pedir: a municipal';
+  is $M->rede('estadual'), 'estadual', 'a estadual';
+  is $M->rede('federal'), undef, 'outra: inválida';
+  my $ideb = $M->indicador('ideb', 'estadual');
+  like $ideb->{rotulo}, qr/rede estadual/, 'o rótulo da rede estadual';
+  like $ideb->{explica}, qr/escolas estaduais/, 'e a explicação';
+  unlike $M->indicador('ideb')->{rotulo}, qr/estadual/, 'o indicador da municipal não muda';
+  is $M->etapa($ideb, 'medio', 'estadual'), 'medio', 'o ensino médio na estadual';
+  is $M->etapa($M->indicador('ideb'), 'medio'), undef, 'e não na municipal';
+  is $M->etapa($M->indicador('matriculas'), 'creche', 'estadual'), undef, 'sem creche na estadual';
+  ok !$M->na_rede($M->indicador('pdde_retido'), 'estadual'), 'o PDDE é da prefeitura';
+  ok !$M->na_rede($M->indicador('geracao'), 'estadual'), 'a geração é do município';
+  is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual') } ], [qw(matriculas ideb)], 'o catálogo da estadual';
+  is scalar @{ $M->catalogo }, 6, 'e o da municipal';
+  is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual')->[1]{etapas} } ], [qw(anos_iniciais anos_finais medio)], 'as etapas do IDEB na estadual';
+};
+
 subtest 'a concentração: pela parte da região, não pela contagem' => sub {
   my @m;
   my $n = 0;

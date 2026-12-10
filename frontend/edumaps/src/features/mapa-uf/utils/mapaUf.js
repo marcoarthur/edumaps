@@ -94,9 +94,9 @@ export function textoClasse(dados, classe) {
 
 /** A tabela do CSV: um município por linha, com a região, o valor e a classe. */
 export function tabelaMapa(dados) {
-  const cabecalho = ["codigo_ibge", "municipio", "regiao_intermediaria", "indicador", "etapa", "periodo", "valor", "classe", "classe_texto", "versao"];
+  const cabecalho = ["codigo_ibge", "municipio", "regiao_intermediaria", "rede", "indicador", "etapa", "periodo", "valor", "classe", "classe_texto", "versao"];
   const linhas = (dados?.municipios ?? []).map((m) => [
-    m.codigo_ibge, m.municipio, m.nm_rgint ?? "", dados.indicador, dados.etapa ?? "", textoPeriodo(dados),
+    m.codigo_ibge, m.municipio, m.nm_rgint ?? "", dados.rede ?? "municipal", dados.indicador, dados.etapa ?? "", textoPeriodo(dados),
     m.valor ?? null, m.classe ?? "", textoClasse(dados, m.classe), dados.versao,
   ]);
   return { cabecalho, linhas };
@@ -105,7 +105,8 @@ export function tabelaMapa(dados) {
 /** O nome do arquivo exportado (sem extensão). */
 export function nomeArquivo(dados) {
   if (!dados) return "mapa-uf";
-  return ["mapa-uf", dados.uf, dados.indicador, dados.etapa].filter(Boolean).join("-").toLowerCase();
+  const rede = dados.rede && dados.rede !== "municipal" ? dados.rede : null;
+  return ["mapa-uf", dados.uf, rede, dados.indicador, dados.etapa].filter(Boolean).join("-").toLowerCase();
 }
 
 /** O GeoJSON da malha com o valor e a classe nas propriedades. */
@@ -115,16 +116,17 @@ export function geojsonComValores(malha, dados) {
     type: "FeatureCollection",
     features: (malha?.features ?? []).map((f) => {
       const m = por.get(f.properties?.codigo_ibge ?? f.id) ?? {};
-      return { ...f, properties: { ...f.properties, indicador: dados?.indicador, etapa: dados?.etapa ?? null,
+      return { ...f, properties: { ...f.properties, rede: dados?.rede ?? "municipal", indicador: dados?.indicador, etapa: dados?.etapa ?? null,
         valor: m.valor ?? null, classe: m.classe ?? null, classe_texto: textoClasse(dados, m.classe), versao: dados?.versao } };
     }),
   };
 }
 
-/** O endereço da tela com os filtros. */
-export function endereco({ uf, indicador, etapa }) {
+/** O endereço da tela com os filtros (a rede municipal, a padrão, fica de fora). */
+export function endereco({ uf, rede = null, indicador, etapa }) {
   const q = new URLSearchParams();
   if (uf) q.set("uf", uf);
+  if (rede && rede !== "municipal") q.set("rede", rede);
   if (indicador) q.set("indicador", indicador);
   if (etapa) q.set("etapa", etapa);
   const s = q.toString();

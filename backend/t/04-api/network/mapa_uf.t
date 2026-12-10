@@ -42,7 +42,8 @@ subtest 'o mapa de cada indicador' => sub {
     my ($ind, $etapa, $escala) = @$p;
     my $url = "/api/redes/mapa-uf?uf=SP&indicador=$ind" . ($etapa ? "&etapa=$etapa" : '');
     $t->get_ok($url)->status_is(200)->json_is('/indicador', $ind)->json_is('/escala', $escala)
-      ->json_is('/versao', 'mapa-uf-v1')->json_has('/fonte')->json_has('/indicadores/5');
+      ->json_is('/versao', 'mapa-uf-v2')->json_is('/rede', 'municipal')->json_has('/fonte')->json_has('/indicadores/5')
+      ->json_is('/redes/1/id', 'estadual');
     my $r = $t->tx->res->json;
     is $r->{n_municipios}, $n_sp, "$ind: todos os municípios da UF";
     is scalar @{ $r->{classes} }, 5, "$ind: 5 classes na legenda";
@@ -58,6 +59,41 @@ subtest 'o mapa de cada indicador' => sub {
   my $r = $t->tx->res->json;
   ok !(grep { !defined $_->{classe} && !defined $_->{valor} && !$_->{devido} } @{ $r->{municipios} }),
     'PDDE: sem pendência não vira sem dado';
+};
+
+subtest 'a rede estadual (#826)' => sub {
+  $t->get_ok('/api/redes/mapa-uf?uf=SP&rede=nada')->status_is(400)->json_is('/erro', 'rede_invalida')->json_is('/redes/0/id', 'municipal');
+  for my $ind (qw(geracao_futura geracao alem_geracao pdde_retido)) {
+    $t->get_ok("/api/redes/mapa-uf?uf=SP&rede=estadual&indicador=$ind")->status_is(400)
+      ->json_is('/erro', 'indicador_fora_da_rede')->json_is('/rede', 'estadual');
+    is [ map { $_->{id} } @{ $t->tx->res->json->{indicadores} } ], [qw(matriculas ideb)], "$ind: o catálogo é o da rede";
+  }
+  $t->get_ok('/api/redes/mapa-uf?uf=SP&rede=estadual&indicador=ideb&etapa=creche')->status_is(400)->json_is('/erro', 'etapa_invalida');
+
+  # sem indicador: o IDEB dos anos iniciais
+  $t->get_ok('/api/redes/mapa-uf?uf=SP&rede=estadual')->status_is(200)
+    ->json_is('/rede', 'estadual')->json_is('/rotulo_rede', 'Rede estadual')
+    ->json_is('/indicador', 'ideb')->json_is('/etapa', 'anos_iniciais')
+    ->json_like('/rotulo', qr/rede estadual/)->json_like('/fonte', qr/escolas estaduais/);
+
+  for my $p (['ideb', 'medio', 'quintis'], ['ideb', 'anos_finais', 'quintis'], ['matriculas', 'medio', 'divergente'], ['matriculas', 'total', 'divergente']) {
+    my ($ind, $etapa, $escala) = @$p;
+    $t->get_ok("/api/redes/mapa-uf?uf=SP&rede=estadual&indicador=$ind&etapa=$etapa")->status_is(200)
+      ->json_is('/escala', $escala)->json_is('/etapa', $etapa)->json_is('/rede', 'estadual');
+    my $r = $t->tx->res->json;
+    is $r->{n_municipios}, $n_sp, "$ind/$etapa: todos os municípios";
+    my $soma = $r->{sem_dado}; $soma += $_->{n} for @{ $r->{classes} };
+    is $soma, $n_sp, "$ind/$etapa: as classes e o sem dado somam os municípios";
+  }
+  $t->get_ok('/api/redes/mapa-uf?uf=SP&rede=estadual&indicador=ideb&etapa=medio')->status_is(200)
+    ->json_is('/rotulo_etapa', 'Ensino médio');
+
+  # a rede estadual não é a municipal: o IDEB do mesmo município difere
+  my $est = { map { ($_->{codigo_ibge} => $_->{valor}) } @{ $t->get_ok('/api/redes/mapa-uf?uf=SP&rede=estadual&indicador=ideb&etapa=anos_finais')->tx->res->json->{municipios} } };
+  my $mun = { map { ($_->{codigo_ibge} => $_->{valor}) } @{ $t->get_ok('/api/redes/mapa-uf?uf=SP&indicador=ideb&etapa=anos_finais')->tx->res->json->{municipios} } };
+  my @dois = grep { defined $est->{$_} && defined $mun->{$_} } keys %$est;
+  ok !@dois || grep({ $est->{$_} != $mun->{$_} } @dois), 'os valores das duas redes não são os mesmos';
+  ok scalar(grep { defined } values %$est), 'a rede estadual tem IDEB nos municípios de SP';
 };
 
 subtest 'sem indicador: a geração da pré até o último ano nascido' => sub {

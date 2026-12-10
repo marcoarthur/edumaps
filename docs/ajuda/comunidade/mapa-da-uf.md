@@ -16,12 +16,12 @@ ultima_revisao: 2026-12-10
 
 ## Em 30 segundos
 
-Escolha a UF e o indicador. Cada município da UF ganha uma cor pela classe do valor da rede municipal; o vermelho é sempre a classe crítica. Abaixo do título, uma frase diz se a classe crítica se concentra numa região do estado ou está espalhada. A lista dos municípios críticos e a tabela das regiões dizem o mesmo sem depender das cores.
+Escolha a UF, a rede (municipal ou estadual) e o indicador. Cada município da UF ganha uma cor pela classe do valor da rede; o vermelho é sempre a classe crítica. Abaixo do título, uma frase diz se a classe crítica se concentra numa região do estado ou está espalhada. A lista dos municípios críticos e a tabela das regiões dizem o mesmo sem depender das cores.
 
 ## Passo a passo
 
 1. **Onde ir:** `/uf/mapa`, ou "Ver no mapa da UF" na comparação das redes municipais.
-2. **O que escolher:** a UF, o indicador e, quando houver, a etapa. Os filtros ficam no endereço, e o link leva ao mesmo mapa.
+2. **O que escolher:** a UF, a rede, o indicador e, quando houver, a etapa. Na rede estadual, o IDEB tem o ensino médio, e a matrícula vai por etapa; a geração e o PDDE ficam só na rede municipal, porque são do município e da prefeitura. Os filtros ficam no endereço, e o link leva ao mesmo mapa.
 3. **O que ver:**
    - o mapa;
    - a legenda, com o número de municípios em cada classe e o "sem dado";
@@ -29,7 +29,7 @@ Escolha a UF e o indicador. Cada município da UF ganha uma cor pela classe do v
    - a tabela das regiões intermediárias;
    - a lista da classe crítica.
 4. **O que fazer:**
-   - clique num município (no mapa ou na lista) para ver o valor, a base e os links para a rede na comparação e para o perfil da rede;
+   - clique num município (no mapa ou na lista) para ver o valor e a base; na rede municipal, o cartão também leva à rede na comparação e ao perfil da rede;
    - "Baixar CSV" e "Baixar GeoJSON" levam os dados para a planilha ou para o seu SIG.
 5. **Como saber que deu certo:** o título mostra o indicador, a etapa e o período, e a legenda soma os municípios da UF.
 
@@ -49,13 +49,14 @@ Escolha a UF e o indicador. Cada município da UF ganha uma cor pela classe do v
 ## Limitações conhecidas
 
 - Os contornos dos municípios são simplificados (cerca de 500 m) para o mapa abrir rápido. Servem para ver o padrão, não para medir área.
-- Só a rede municipal. A rede estadual no mapa é outra issue (#826).
+- Na rede estadual, a comparação em tabela e o perfil da rede ainda não existem: o cartão do município mostra só o valor.
+- A matrícula do ensino médio da rede estadual cai muito de 2024 para 2025 em algumas UFs (em SP, de 1,51 para 1,26 milhão), enquanto a educação profissional sobe. Antes de ler a queda como perda de alunos, confira a etapa e a educação profissional.
 - Município pequeno tem variação percentual instável: poucas crianças a menos dão uma queda grande. O cartão mostra a base.
 
 ## Perguntas frequentes
 
 - **Por que o IDEB usa quintis e a matrícula usa quebras fixas?** O IDEB é um nível, e o que importa é a posição entre as redes da UF. A variação tem um zero com sentido (perde ou ganha), e as quebras fixas o preservam.
-- **Como cito o mapa?** Pela versão do método (`mapa-uf-v1`), que está na legenda e em `/fontes`.
+- **Como cito o mapa?** Pela versão do método (`mapa-uf-v2`), que está na legenda e em `/fontes`.
 
 ## Veja também
 
