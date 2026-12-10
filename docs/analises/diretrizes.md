@@ -45,6 +45,9 @@ A descrição da ação é dado da escola.
 
 ## O modelo e o raciocínio
 
+**Dois modelos, duas funções.** O vetor (a busca semântica no pgvector) é **sempre do `bge-m3`**, um modelo de embedding: o dos trechos e o da ação. O `qwen3.5:9b` é um modelo de conversação e **só classifica** os trechos já achados; ele não gera vetor. O Ollama recusa embedding nele ("This server does not support embeddings"), e o job confere a dimensão (1024) e o nome do modelo de cada vetor. A busca só compara vetores do mesmo modelo.
+
+
 - **O modelo:** o `qwen3.5:9b` local (o do Assistente, #815).
 - **O raciocínio desligado por padrão:** com ele ligado, cada ação custa cerca de 1 minuto (4.700 caracteres pensados para uma pergunta de uma linha), e o acerto não melhorou. `EDUMAPS_DIRETRIZES_RACIOCINIO=1` liga.
 - **Temperatura 0 e semente fixa** (no modelo local): a mesma ação dá a mesma resposta.
