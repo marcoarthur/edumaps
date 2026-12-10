@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (v) — o painel das normas na ação do plano (#840, parte 1)
+
+- **PR #848 (mergeado 28a62aca, "Refs #840": a issue segue aberta para a parte 2):**
+  - a change `diretrizes_consultas` (`clean.diretrizes_consultas`, sem GRANT ao `edumaps_leitor`, na lista de sensíveis): a consulta, o resultado do método e a decisão (`confirmada` | `seguir_apesar` com motivo obrigatório), ligada à ação e à reunião;
+  - o job `diretrizes_consultar` (fila `analytics`, `EduMaps::Task::Diretrizes`), o modelo `EduMaps::Model::Diretrizes::Consulta` e as rotas `/api/gestor/:inep/diretrizes/{destinacoes,consultas,consultas/:id,consultas/:id/decisao}`;
+  - as destinações vêm do PDDE Info da escola no exercício da ação (ano do prazo, senão do início, senão o corrente); além do último ano carregado, usa o último e avisa;
+  - o `DiretrizesPainel.svelte` no formulário da ação com fonte PDDE; a decisão é gravada depois de salvar a ação; a linha da ação mostra a última consulta e `texto_mudou`.
+- **Validação real:** escola 11000368, "salário do vigia" → vedação (Res. 15/2021, Art. 4º, § 2º, II); "material de limpeza" → há base (Art. 4º, III). Gestor de teste `e2e840@edumaps.test` e o plano 9 ficaram no `edumaps_dev`.
+- **Armadilha:** o GitHub deu 500 na criação de PR por alguns minutos (GraphQL e REST); um laço de reenvio por minuto resolveu.
+- **Pendente:** a parte 2 da #840 (plano de manutenção: a coluna `natureza` e o painel); o deploy no LXC (fora do ar).
+
 ## Sessão 2026-12-10 (iv) — o conjunto v2 e o método diretrizes-v2 (gate da #840)
 
 - **PR #846 (mergeado e9021a6c):** o conjunto `avaliacao-diretrizes-v2` (as 31 da v1 sem mudança e 18 vedações novas: 30 no total). Com o método v1: 1 erro grave (V19, "doação de cobertores", citando o Termo de Doação). O gate reprovou.
