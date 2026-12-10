@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (iii) — o método diretrizes-v1 e o gate (#839 PR 2)
+
+- **PR #845 (mergeado 8437133e, fecha a #839):**
+  - a classificação em três estados no R (`normas_classificar`, rota `normas/classificar`), com as três regras duras no código;
+  - o orquestrador `EduMaps::Model::Diretrizes`: a busca e **todas as vedações** como candidatas;
+  - a chave do Painel `integrations.assistant_censo.diretrizes_remoto`, desligada: só o Ollama local;
+  - o método versionado `diretrizes-v1` (cartão `metodo_diretrizes` em `/fontes`, `docs/analises/diretrizes.md`);
+  - o conjunto `avaliacao-diretrizes-v1` (31 ações escritas à mão) e o runner `backend/script/diretrizes/avaliar.pl`.
+- **Os dois modelos:** o vetor é sempre do `bge-m3` (o developer reforçou: modelo de embedding); o `qwen3.5:9b` só classifica.
+- **Armadilhas:**
+  - sem temperatura 0, as rodadas variavam (26 e 23 de 31, uma com erro grave): agora temperatura 0 e semente 839;
+  - o raciocínio do qwen leva ~1 min por ação e não melhorou o acerto: desligado (`EDUMAPS_DIRETRIZES_RACIOCINIO=1` liga);
+  - o nome do anexo entre aspas ("Rol … das Proibições") marcava vedação: 17 vedações no acervo;
+  - o inventário de dependências do CI exige `Mojo::Server` no cpanfile.
+- **Resultado v1:** 28 de 31 estados, 0 erro grave, 1 vedação falsa.
+- **Decisão do developer (2026-12-10): o gate da #840 é zero erro grave com ~30 vedações.** Com o conjunto ampliado a 30 vedações (v2, a abrir), o método v1 **reprova**: 1 erro grave (V19, "doação de cobertores": o modelo citou o Termo de Doação, Anexo IV, e o Art. 47, § 1º, da 15/2021).
+
 ## Sessão 2026-12-10 (ii) — as normas do PDDE: o acervo (#838) e a busca (#839 PR 1)
 
 - **O épico #837** (o que as normas do PDDE dizem sobre a ação da escola) saiu do caso de uso do developer, corrigido pelas personas (`docs/personas/publicos/avaliacoes/2026-12-10-diretrizes-normativas.md`). **Decisões do developer:**
