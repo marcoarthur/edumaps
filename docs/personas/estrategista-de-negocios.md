@@ -48,6 +48,21 @@
 
 ## Entradas
 
+### 2026-12-10 — Fim do ciclo do mapa da UF: a v2.7
+
+- **Gatilho:** fim do ciclo do mapa da UF (#828, #830, #831, #833, #834;
+  nota técnica 332; ciclo `docs/personas/publicos/ciclos/2026-12-10-mapa-da-uf.md`).
+  O ciclo veio da persona especialista em análise geoespacial, que é
+  avaliadora, não público.
+- **v2.7 (tag `v2.7`):** o mapa da UF e o contexto da rede estadual no "o que
+  a tela responde" de P2, P4, P5 e P6; 48 capacidades (36 ativas); 23 cartões
+  em `/fontes`; 162 itens no roteiro; 136 ciclos. Vereditos mantidos.
+- **Proposta (não decisão):** a Secretaria Estadual como público. A entrega
+  abre a porta (o IDEB estadual por município e o contexto das escolas), mas
+  o plano não a lista entre os seis públicos nem no §4.4.
+- **Risco (§9) reforçado:** o escopo cresce sem pilotos; o próximo passo
+  imediato "congelar features novas" segue sem cumprir.
+
 ### 2026-12-10 — Fim do ciclo DW: a v2.6
 
 - **Gatilho:** fim do ciclo DW (#818 e #819, e os defeitos #817, #820 e #822

@@ -168,6 +168,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-09 — a rodada DU, das prefeituras que seguram o PDDE às crianças da idade](ciclos/2026-12-09-rodada-du.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 - [2026-12-09 — a rodada DV, a geração que vem e o atrasado que some](ciclos/2026-12-09-rodada-dv.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto.
 - [2026-12-10 — a rodada DW, o Assistente que confere e a geração que vem](ciclos/2026-12-10-rodada-dw.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
+- [2026-12-10 — o mapa da UF, a rede estadual e a porta das análises](ciclos/2026-12-10-mapa-da-uf.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
 
 ## Pendências
 
