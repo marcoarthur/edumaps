@@ -170,6 +170,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-10 — a rodada DW, o Assistente que confere e a geração que vem](ciclos/2026-12-10-rodada-dw.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 - [2026-12-10 — o mapa da UF, a rede estadual e a porta das análises](ciclos/2026-12-10-mapa-da-uf.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
 - [2026-12-10 — as divisões do IBGE no mapa da rede e o IDEB contra o esperado pelo INSE](ciclos/2026-12-10-divisoes-e-ideb-inse.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno.
+- [2026-12-10 — as normas do PDDE e o método que diz se a despesa tem base](ciclos/2026-12-10-normas-pdde.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto pequeno por ora; alto com a tela (#840).
 
 ## Pendências
 
