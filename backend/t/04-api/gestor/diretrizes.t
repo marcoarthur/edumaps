@@ -151,12 +151,20 @@ subtest 'a decisão, a ação e a ata (DN-03, DN-11)' => sub {
     ->json_like('/error' => qr/Reunião/, 'a ata de outra escola');
   $t->put_ok("$base/consultas/$c_base/decisao", $auth, json => { decisao => 'seguir_apesar', motivo => 'x' })->status_is(400)
     ->json_like('/error' => qr/só vale quando a norma veda/);
+  # #842: sem decisão, só liga a consulta à ação (a vedação não decidida aparece para a rede)
+  $t->put_ok($d, $auth, json => {})->status_is(400)->json_like('/error' => qr/Sem decisão, diga a ação/);
+  $t->put_ok($d, $auth, json => { decisao => undef, acao_id => $acao })->status_is(200)
+    ->json_is('/acao_id' => $acao)->json_is('/decisao' => undef);
+  ok !$dbh->selectrow_array('SELECT decidido_em IS NOT NULL FROM clean.diretrizes_consultas WHERE id = ?', {}, $c_veda),
+    'ligar não é decidir';
   $t->put_ok($d, $auth, json => { decisao => 'seguir_apesar', motivo => '  O conselho aprovou com a verba própria.  ',
                                   acao_id => $acao, reuniao_id => $reuniao })->status_is(200)
     ->json_is('/decisao' => 'seguir_apesar')->json_is('/motivo' => 'O conselho aprovou com a verba própria.')
     ->json_is('/acao_id' => $acao)->json_is('/reuniao_id' => $reuniao);
   ok $dbh->selectrow_array('SELECT decidido_em IS NOT NULL AND decidido_por IS NOT NULL FROM clean.diretrizes_consultas WHERE id = ?', {}, $c_veda),
     'quem decidiu e quando';
+  $t->put_ok($d, $auth, json => { acao_id => $acao })->status_is(200)->json_is('/decisao' => 'seguir_apesar')
+    ->json_is('/motivo' => 'O conselho aprovou com a verba própria.');   # ligar de novo não apaga a decisão
 };
 
 subtest 'a última consulta na linha da ação do plano' => sub {

@@ -1,14 +1,14 @@
 ---
 titulo: O que as normas do PDDE dizem sobre a ação
 modulo: gestor
-status: parcial
+status: ativo
 audiencia: [gestor, secretaria, conselhos]
 relacionadas: [planos-gestao, dinheiro-da-escola, visao-da-rede]
 ---
 
 # O que as normas do PDDE dizem sobre a ação
 
-> Módulo: `gestor` · Status: 🟡 parcial (a consulta na ação do plano e no plano de manutenção, e as normas indicadas no relatório da prestação de contas; a visão da rede a seguir) · Público: `gestor`, `secretaria`, `conselhos`
+> Módulo: `gestor` · Status: 🟢 ativo · Público: `gestor`, `secretaria`, `conselhos`
 
 ## Resumo
 
@@ -29,6 +29,7 @@ Para cada ação do plano paga com o PDDE, o sistema aponta o que as resoluçõe
 - Consultar também na necessidade do plano de manutenção paga com o PDDE, com a natureza da despesa (custeio ou capital). A natureza e a decisão seguem para a ação quando a necessidade vira ação do plano.
 - Registrar a decisão da escola junto com a ação: confirmar, ou seguir apesar da vedação com o motivo, e a reunião em que se decidiu. A linha da ação mostra a última consulta e avisa quando a descrição mudou depois dela.
 - Levar ao relatório da prestação de contas (página para PDF e CSV), por ação, o trecho indicado, o que o sistema apontou e a decisão da escola, com a procedência de cada trecho: a norma, a data do ato, o link oficial, quando foi lida e o hash do texto. A norma revogada aparece marcada. O relatório diz que não é parecer e não substitui a análise da EEx nem a do FNDE.
+- Dar à secretaria, na visão da rede, por escola e programa, as ações com vedação apontada (sem decisão ou seguidas apesar dela) e as sem base encontrada, antes do prazo da prestação de contas, com o link para o plano da escola. A rede só lê o que a escola consultou.
 - Manter a descrição da ação dentro do servidor, a não ser que o administrador libere o provedor remoto no Painel.
 - Medir o método num conjunto de avaliação público, com versão citável em `/fontes`.
 

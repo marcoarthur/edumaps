@@ -135,7 +135,13 @@ sub decidir ($class, $dbh, $cod_inep, $gestor_id, $id, $d) {
   my $c = $class->mostrar($dbh, $cod_inep, $id) // _erro(404, 'Consulta não encontrada nesta escola.');
   _erro(409, 'A consulta ainda não tem resposta.') unless $c->{situacao} eq 'pronta';
   my $decisao = $d->{decisao} // '';
-  _erro(400, 'Decisão: confirmada ou seguir_apesar.') unless grep { $_ eq $decisao } @DECISOES;
+  # #842: sem decisão, a consulta só é ligada à ação (ou à necessidade). Sem
+  # isso, a vedação apontada e ainda não decidida ficava solta e a rede a via
+  # como "não consultada".
+  my $so_ligar = $decisao eq '';
+  _erro(400, 'Decisão: confirmada ou seguir_apesar.') unless $so_ligar || grep { $_ eq $decisao } @DECISOES;
+  _erro(400, 'Sem decisão, diga a ação ou a necessidade da consulta.')
+    if $so_ligar && !defined $d->{acao_id} && !defined $d->{necessidade_id};
   my $motivo = $d->{motivo};
   $motivo =~ s/^\s+|\s+$//g if defined $motivo;
   $motivo = undef if defined $motivo && !length $motivo;
@@ -164,6 +170,12 @@ sub decidir ($class, $dbh, $cod_inep, $gestor_id, $id, $d) {
     _erro(400, 'Reunião inválida.') unless $reuniao_id =~ /^\d{1,18}$/;
     my ($ok) = $dbh->selectrow_array('SELECT 1 FROM clean.reunioes WHERE id = ? AND cod_inep = ?', undef, $reuniao_id + 0, $cod_inep + 0);
     _erro(404, 'Reunião não encontrada nesta escola.') unless $ok;
+  }
+  if ($so_ligar) {
+    $dbh->do(q{UPDATE clean.diretrizes_consultas
+                  SET acao_id = COALESCE(?, acao_id), necessidade_id = COALESCE(?, necessidade_id)
+                WHERE id = ?}, undef, (defined $acao_id ? $acao_id + 0 : undef), (defined $nec_id ? $nec_id + 0 : undef), $id + 0);
+    return $class->mostrar($dbh, $cod_inep, $id);
   }
   $dbh->do(q{UPDATE clean.diretrizes_consultas
                 SET decisao = ?, motivo = ?, acao_id = COALESCE(?, acao_id),

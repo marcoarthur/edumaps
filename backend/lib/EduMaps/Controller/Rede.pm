@@ -226,6 +226,28 @@ sub dinheiro_csv($self) {
   $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . $M->csv($out->{escolas}, $out->{ano} // '')), format => 'csv');
 }
 
+# #842: as normas do PDDE nas ações das escolas (a rede só lê)
+sub _diretrizes($self) {
+  require EduMaps::Model::Diretrizes::Rede;
+  my $ano = $self->_ano_param // return;
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  my $gid = $self->stash('gestor')->{id};
+  return EduMaps::Model::Diretrizes::Rede->resumo($self->app->schema->storage->dbh, $pm->rede_escolas($gid),
+    $pm->rede_vinculos_ativos($gid), $ano);
+}
+
+sub diretrizes($self) {
+  my $r = $self->_diretrizes // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
+  $self->render(json => $r);
+}
+
+sub diretrizes_csv($self) {
+  require Encode;
+  my $r = $self->_diretrizes // return $self->render(json => { error => 'Ano inválido.' }, status => 400);
+  $self->res->headers->content_disposition(sprintf 'attachment; filename="normas-pdde-rede-%s.csv"', $r->{ano});
+  $self->render(data => Encode::encode('UTF-8', "\x{FEFF}" . EduMaps::Model::Diretrizes::Rede->csv($r)), format => 'csv');
+}
+
 sub escola_planos($self) {
   my $e = $self->_escola_ok or return;
   $self->render(json => { planos => $self->model('Gestor')->planos_listar($e->{co_entidade}) });

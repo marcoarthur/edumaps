@@ -94,3 +94,13 @@ export function baixarRedeExecucaoCsv(ano) {
 export function getRedeMatriculas() {
   return apiClient.get(`${BASE}/matriculas`);
 }
+
+/** #842: as ações PDDE das escolas com vedação apontada ou sem base, por escola e programa. */
+export function getRedeDiretrizes(ano) {
+  return apiClient.get(`${BASE}/diretrizes`, { ano });
+}
+
+/** #842: o CSV das ações sinalizadas. */
+export function baixarRedeDiretrizesCsv(ano) {
+  return apiClient.download(`${BASE}/diretrizes.csv`, { ano }).then(salvarDownload);
+}

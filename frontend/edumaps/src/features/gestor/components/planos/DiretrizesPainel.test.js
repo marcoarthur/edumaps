@@ -62,6 +62,8 @@ describe("DiretrizesPainel", () => {
     expect(screen.getByText(/Art\. 4º, § 2º, II/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ler na norma oficial" })).toBeInTheDocument();
     expect(screen.queryByText(/score|similaridade/i)).not.toBeInTheDocument();
+    // #842: pronta e sem escolha, a consulta sobe mesmo assim, para ser ligada à ação
+    await waitFor(() => expect(onDecisao).toHaveBeenLastCalledWith({ consulta_id: 7, decisao: null, motivo: null, reuniao_id: null }));
     await fireEvent.click(screen.getByLabelText("Seguir apesar da vedação"));
     await fireEvent.input(screen.getByLabelText(/Por quê/), { target: { value: "O conselho aprovou" } });
     await waitFor(() => expect(onDecisao).toHaveBeenLastCalledWith({ consulta_id: 7, decisao: "seguir_apesar", motivo: "O conselho aprovou", reuniao_id: null }));
@@ -102,6 +104,8 @@ describe("constantes das diretrizes", () => {
   });
   it("o resumo na linha da ação", () => {
     expect(resumoDiretriz({ estado: "ha_vedacao", decisao: "seguir_apesar" })).toBe("Normas: A norma veda · segue apesar da vedação");
+    expect(resumoDiretriz({ estado: "ha_vedacao", decisao: null })).toBe("Normas: A norma veda · sem decisão");
+    expect(resumoDiretriz({ estado: "nao_encontrei", decisao: null })).toBe("Normas: Não encontrei base clara");
     expect(resumoDiretriz(null)).toBeNull();
   });
 });

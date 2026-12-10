@@ -31,6 +31,8 @@ sub register ($self, $app, @args) {
   $auth->get('/dinheiro.csv')->to('rede#dinheiro_csv')->name('rede_dinheiro_csv');
   $auth->get('/dinheiro/execucao')->to('rede#dinheiro_execucao')->name('rede_dinheiro_execucao');          # #720
   $auth->get('/dinheiro/execucao.csv')->to('rede#dinheiro_execucao_csv')->name('rede_dinheiro_execucao_csv');   # #720
+  $auth->get('/diretrizes')->to('rede#diretrizes')->name('rede_diretrizes');                        # #842
+  $auth->get('/diretrizes.csv')->to('rede#diretrizes_csv')->name('rede_diretrizes_csv');
   $auth->get('/escolas/:cod_inep/planos' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_planos')->name('rede_escola_planos');
   $auth->get('/escolas/:cod_inep/planos/:id/relatorio' => [ cod_inep => qr/\d{8}/, id => qr/\d{1,18}/ ])
     ->to('rede#relatorio')->name('rede_relatorio');

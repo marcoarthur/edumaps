@@ -17,6 +17,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
   import RedeManutencao from "../components/RedeManutencao.svelte";
+  import RedeDiretrizes from "../components/RedeDiretrizes.svelte";   // #842
   import RedeExecucao from "../components/RedeExecucao.svelte";
 
   let dados = $state(null);
@@ -236,6 +237,8 @@
     </section>
 
     <RedePddePrestacao />
+
+    <RedeDiretrizes />
 
     <RedeManutencao />
 
