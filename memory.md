@@ -4,6 +4,42 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (ii) — as normas do PDDE: o acervo (#838) e a busca (#839 PR 1)
+
+- **O épico #837** (o que as normas do PDDE dizem sobre a ação da escola) saiu do caso de uso do developer, corrigido pelas personas (`docs/personas/publicos/avaliacoes/2026-12-10-diretrizes-normativas.md`). **Decisões do developer:**
+  - o corpus é só o PDDE;
+  - o embedding é o `bge-m3`, local ou remoto;
+  - a classificação tem três estados, com o trecho obrigatório e um gate de avaliação;
+  - as issues #838 a #842.
+- **PR #843 (mergeado 5ff259f6, fecha a #838):**
+  - a change `clean_normas_pdde`;
+  - o manifesto curado `data_pipeline/normas/pdde.yml` (`normas-pdde-v1`, 9 resoluções);
+  - o job `NormasPdde` (pdftotext, um trecho por dispositivo com o contexto, a página do DOU cortada na norma, a conferência da ordem dos artigos);
+  - o cartão `normas_pdde` em `/fontes`;
+  - o `poppler-utils` nas imagens.
+  - Carga local: 8 normas e 548 trechos.
+- **Armadilhas:**
+  - o link do PDF no gov.br (Plone) devolve a página HTML; o arquivo fica em `<link>/@@download/file`;
+  - a 22/2023 (Cantinho da Leitura) é a página de jornal do DOU, em colunas, e o texto sai embaralhado: o job a recusa (a ordem dos artigos);
+  - a destinação do PDDE Info tem o caractere U+0096 ("Compromisso\x96Cantinho"): o padrão usa `%Cantinho da Leitura%`.
+- **Cobertura 2025:** 6 de 39 destinações com norma (o PDDE Básico). Sem norma: a Educação Conectada, o Escola e Comunidade, o Cantinho e as Diversidades, sem link oficial localizado.
+- **O `bge-m3` foi baixado no Ollama do host** (OK do developer).
+- **PR #844 (#839 PR 1, aberto):**
+  - o embedding no R (`normas/embed`) e o job `NormasPddeEmbed`;
+  - a change `clean_normas_trecho_busca` (o modelo do vetor, a `vedacao`, o HNSW);
+  - a busca híbrida por RRF, restrita à destinação e ao exercício, com todas as vedações à parte;
+  - o anexo numerado por item.
+  - **Achado:** "pagar o vigia" deixa "gastos com pessoal" na posição 271, por isso as vedações vão sempre ao classificador.
+  - Corrigiu o `has log` recursivo do `Ingestion::Job::Base`.
+- **Armadilhas:**
+  - `docker exec` no `minion` precisa de `-e PERL5LIB=/opt/edumaps/backend/local/lib/perl5`;
+  - arquivo novo em `analysis/edumapsr/R/` entra no `Collate` do `DESCRIPTION`, senão o build do `analytic` falha;
+  - o verify `column_descriptions` falha no dev_docker antes desta mudança (3 colunas sem descrição).
+- **Pendências:**
+  - o PR 2 da #839 (a classificação, o `diretrizes-v1` e o conjunto de avaliação; não há ações reais do PDDE no banco, então as ações serão escritas à mão);
+  - o limite do erro "há base quando veda", a decidir com o developer;
+  - o LXC precisa de Ollama com o `bge-m3` ou do remoto (roteiro).
+
 ## Sessão 2026-12-10 (ih) — o IDEB contra o esperado pelo INSE (#825 PR 2, GE-01)
 
 - **PR #836 (mergeado 635a973f, fecha a #825):** o indicador `ideb_inse` no mapa da UF (`mapa-uf-v3`), nas duas redes (com o ensino médio na estadual).
