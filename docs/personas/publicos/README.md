@@ -83,6 +83,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | Visão da rede (#375) | ✅ parcial | ✅ | — | — | — | — | [2026-11-13](avaliacoes/2026-11-13-visao-da-rede.md) |
 | Análises públicas (busca, painel e perfil da escola, semelhantes, ranking, agrupamento, comparação de redes, financeiro, folha) | — | — | ✅ | ✅ | ✅ registro | ✅ | [2026-11-14](avaliacoes/2026-11-14-analises-publicas.md), [reavaliação P4/P6](avaliacoes/2026-11-15-analises-publicas-reavaliacao.md), [P4 com a base de análise](avaliacoes/2026-11-16-p4-base-analise.md) |
 | As normas do PDDE ao lado das ações da escola (proposta de épico, 2026-12-10) | ✅ | ✅ | — rede privada sem PDDE | — não usa o plano de uma escola | ✅ (CACS) | — plano privado da escola | [2026-12-10](avaliacoes/2026-12-10-diretrizes-normativas.md) |
+| O assessor do gestor: o perfil da escola e os apontes proativos (proposta da #854, 2026-12-10) | ✅ | ✅ | — rede privada sem PDDE | — o plano e o dinheiro de uma escola não são dado de pesquisa | ✅ (o aponte fora da prestação) | — apontes privados da escola e da rede | [2026-12-10](avaliacoes/2026-12-10-assessor-perfil.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 

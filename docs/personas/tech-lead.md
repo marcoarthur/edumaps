@@ -98,6 +98,17 @@ PY
 
 ## Entradas
 
+### 2026-12-10 — Proposta: o assessor do gestor, com o perfil da escola e os apontes proativos (#854)
+
+- **Gatilho:** a peça 0 da #854 (a DN-05 pediu "com as personas de novo").
+- **Verificação na base local:** 136.070 escolas com PDDE em 2025, 3,6 destinações em média; o acervo tem 8 normas e 548 trechos (20 de base, 17 de vedação), com norma própria só para o PDDE Básico e o Toda Matemática; nenhuma rede informou o prazo da prestação; 23,6% das escolas públicas declaram nenhuma acessibilidade.
+- **Achados:**
+  - AS-10 (**bloqueia a peça 3**): o acervo não cobre as destinações mais comuns (Educação Conectada, Escola e Comunidade, Cantinho da Leitura, Equidade);
+  - AS-11 (**atrapalha**): 20 trechos de base são pouco para a busca reversa; medir no conjunto de avaliação;
+  - AS-12 (**detalhe**): o perfil reaproveita os modelos que já existem e é guardado por dia.
+- **Direção:** as peças 1, 2 e 4 (determinísticas) antes; a 3 depois do acervo. Consolidação em [`publicos/avaliacoes/2026-12-10-assessor-perfil.md`](publicos/avaliacoes/2026-12-10-assessor-perfil.md).
+- **Veredito:** viável, na ordem acima.
+
 ### 2026-12-10 — Proposta: as normas do MEC e do FNDE ao lado das ações da escola
 
 - **Gatilho:** caso de uso do developer para o próximo épico (pgvector e as normas do MEC cruzadas com o plano de gestão).

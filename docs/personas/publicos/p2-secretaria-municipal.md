@@ -217,8 +217,19 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Fecho turmas de pré ou os alunos mudaram de escola? (2026-12-08, **adotaria em piloto**): DU-05 (sem série de crianças), DU-01 e DU-02 → issues abertas em 2026-12-08 (DU-05 → #801, entregue (#806), DU-01 → #797, entregue (#805), e DU-02 → #798, entregue (#804)).
 - Quantas turmas de pré vou precisar até 2029? (2026-12-09, **adotaria em piloto**): DV-01 (a geração dos próximos anos, já nascida, fora da tela) → issue aberta em 2026-12-09 (#807), entregue (#811).
 - Quais escolas e cidades vão perder mais crianças? (2026-12-09, **adotaria em piloto**): DW-02 (a comparação sem a geração até 2029) e DW-01 → issues abertas em 2026-12-09 (DW-02 → #819, entregue (#823), DW-01 → #818, entregue (#821)).
+- O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-05 (o aviso sem o prazo da rede) e AS-06 (o desfecho dos apontes) → aguardando a aprovação do developer para as issues.
 
 ## Entradas
+
+### 2026-12-10 — O que as escolas poderiam fazer antes do prazo? (proposta: o assessor do gestor, #854)
+
+- **O que tentei:** ler a proposta pela pergunta da rede: "quais escolas têm dinheiro sem uso ou uma prestação chegando com ações sem conferir?".
+- **O que funciona:** completa a visão das normas (#842): passo de "o que está errado" a "o que poderia ser feito antes do prazo".
+- **Barreiras:**
+  - AS-05 (**bloqueia**): o aviso da prestação depende do prazo que a rede informa, e nenhuma informou na base; a tela da rede diz que, sem o prazo, as escolas não recebem o aviso;
+  - AS-06 (**atrapalha**): o agregado com o desfecho (virou ação, dispensado, parado), não só a contagem;
+  - AS-07 (**detalhe**, fora da v1): o limiar do saldo parado por rede.
+- **Veredito sobre a proposta:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-10-assessor-perfil.md`](avaliacoes/2026-12-10-assessor-perfil.md).
 
 ### 2026-12-10 — As ações das escolas se sustentam nas normas do PDDE? (proposta: as normas ao lado das ações)
 

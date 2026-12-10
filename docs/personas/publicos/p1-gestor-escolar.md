@@ -199,8 +199,20 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - As crianças da pré foram para a EMEI do lado? (2026-12-08, **adotaria**): DU-02 (as públicas vizinhas sem as matrículas da mesma etapa) → issues abertas em 2026-12-08 (DU-02 → #798, entregue (#804)).
 - A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → issues abertas em 2026-12-09 (DV-03 → #809, entregue (#813), DV-01 → #807, entregue (#811)).
 - O Assistente acerta a pré da minha escola? (2026-12-09, **adotaria**): DW-01 (o Assistente sem a série e sem os nascidos, e confunde infantil com pré) → issue aberta em 2026-12-09 (#818), entregue (#821).
+- O assessor do gestor (2026-12-10, proposta da #854, **adotaria com ressalvas**): AS-01 (poucos apontes, com o que fazer) e AS-02 (o dinheiro sem registro não é "parado") → aguardando a aprovação do developer para as issues.
 
 ## Entradas
+
+### 2026-12-10 — O que eu deveria olhar esta semana? (proposta: o assessor do gestor, #854)
+
+- **O que tentei:** ler a proposta pelas perguntas da semana: "o que eu deveria olhar?", "o dinheiro do PDDE está parado?" e "o que posso fazer com ele?".
+- **O que funciona:** o assessor junta o que hoje está em quatro telas (o dinheiro, a manutenção, o plano e as normas) e me avisa antes do prazo.
+- **Barreiras:**
+  - AS-01 (**bloqueia**): poucos apontes, pelo prazo, cada um com o que fazer (virar ação, virar necessidade, dispensar);
+  - AS-02 (**bloqueia**): "saldo parado" sem eu registrar o gasto me coloca mal; para mim, o aponte é "registre para acompanhar";
+  - AS-03 (**atrapalha**): a acessibilidade do Censo pode estar atrás da escola; o ano do Censo e "já resolvido";
+  - AS-04 (**detalhe**): um e-mail só, o resumo diário.
+- **Veredito sobre a proposta:** adotaria com ressalvas. Consolidação em [`avaliacoes/2026-12-10-assessor-perfil.md`](avaliacoes/2026-12-10-assessor-perfil.md).
 
 ### 2026-12-10 — Posso gastar o PDDE nisso? (proposta: as normas ao lado das ações)
 
