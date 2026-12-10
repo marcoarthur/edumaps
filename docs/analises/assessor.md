@@ -38,9 +38,16 @@ Uma leitura só, que reaproveita o que já existe. Cada bloco diz a fonte, o ano
 | **Prestação de contas chegando** | Faltam de 0 a 60 dias para o prazo e há ação PDDE do exercício sem consulta às normas ou com a vedação apontada e sem decisão. O prazo é o da rede; sem ele, o fim do exercício, e a frase diz que a rede não informou (AS-05). | Está longe do prazo; o prazo passou; ou tudo foi consultado e decidido. |
 | **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas. A frase diz de quem é: da escola (UEx) ou da rede (EEx/EM). | Não há pendência. |
 
-## O rastro
+## O rastro e o desfecho
 
-Cada aponte guarda a versão das regras, os dados que o dispararam e a data (AS-09), e é único por escola, regra e ocorrência (o ano, o exercício). O aponte que deixa de valer é **encerrado**, não apagado. O desfecho (dispensar, virar ação) e o resumo diário são da #856.
+Cada aponte guarda a versão das regras, os dados que o dispararam e a data (AS-09), e é único por escola, regra e ocorrência (o ano, o exercício). O aponte que deixa de valer é **encerrado**, não apagado.
+
+O desfecho (#856) é do gestor: **virou ação** (a origem vai ao histórico da ação, não ao relatório da prestação de contas, AS-08), **virou necessidade** ou **dispensado** com o motivo, com quem e quando. O desfecho vale enquanto a **parte estável** dos dados não muda (o valor e o mês do saldo; o ano e o recebido; as necessidades; o prazo e as contagens; o exercício e o dono da pendência). Os dias que passam não contam. Dado novo reabre o aponte.
+
+## No painel e no resumo (#856)
+
+- No painel da escola, no máximo três apontes, pelo prazo; o resto em "ver todos" (AS-01).
+- No resumo das 07:00, no mesmo e-mail dos prazos do plano (AS-04), só os apontes ainda não enviados, para os gestores com plano vigente e os alertas ligados. Dado novo torna o aponte novidade de novo.
 
 ## Versões
 

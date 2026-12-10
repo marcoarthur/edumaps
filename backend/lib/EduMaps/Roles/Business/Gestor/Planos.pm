@@ -622,8 +622,9 @@ sub acao_criar ($self, $cod_inep, $gestor_id, $plano_id, $p) {
       $p->{custo_executado}, $p->{executado_em},
       @{$p}{qw(documento_fiscal fornecedor_cnpj fornecedor_nome natureza)});
     $self->_pl_tocar($plano_id);
+    # #856 (AS-08): a origem (o aponte do assessor) fica no histórico da ação.
     $self->_pl_auditar($plano_id, $cod_inep, $gestor_id, 'acao', $row->{id}, 'criado',
-      { descricao => $p->{descricao} });
+      { descricao => $p->{descricao}, ($p->{origem} ? (origem => $p->{origem}) : ()) });
   });
   return $self->_acao_por_id($plano_id, $row->{id});
 }

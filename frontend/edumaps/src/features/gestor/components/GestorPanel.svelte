@@ -9,6 +9,7 @@
   import OsmPoisPanel from "./OsmPoisPanel.svelte";
   import InfluenciaPanel from "./InfluenciaPanel.svelte";
   import UexEscolaCard from "./UexEscolaCard.svelte";
+  import AssessorCard from "./AssessorCard.svelte";
   import { resumoCards, formatInt } from "../utils/transformGestorData.js";
 
   /**
@@ -100,6 +101,9 @@
       </a>
     {/each}
   </nav>
+
+  <!-- #856: o que merece atenção (o assessor), logo depois do resumo -->
+  <AssessorCard {inep} />
 
   <section id="matriculas" class="space-y-4 scroll-mt-4" data-tour="gestor-matriculas">
     <h2 class="text-lg font-bold text-gray-900">Matrículas</h2>

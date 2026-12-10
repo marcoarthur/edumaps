@@ -2,6 +2,7 @@ package EduMaps::Model::Assessor;
 use Mojo::Base -strict, -signatures;
 use utf8;
 use Mojo::JSON qw(to_json);
+use Digest::SHA qw(sha256_hex);
 use EduMaps::Model::Assessor::Perfil;
 use EduMaps::Model::Assessor::Versao;
 
@@ -38,13 +39,14 @@ sub sinais ($class, $p, %o) {
     push @s, { sinal => 'saldo_parado', chave => "desde:$sp->{desde}",
       frase => sprintf('%s do PDDE sem gasto registrado no plano desde %s (há %d dias). Registre a execução das ações pagas com o PDDE ou planeje o uso do saldo.',
                        _brl($sp->{valor}), _mes($sp->{desde}), $sp->{dias}),
-      dados => { %$sp, limiar_dias => $pd->{saldo_parado_dias} } };
+      dados => { %$sp, limiar_dias => $pd->{saldo_parado_dias} }, estavel => [ $sp->{desde}, $sp->{valor} ] };
   }
   elsif (!$pd->{acompanha} && $pd->{ano} && ($rec->{total} // 0) > 0) {
     push @s, { sinal => 'pdde_sem_registro', chave => "ano:$pd->{ano}",
       frase => sprintf('A escola recebeu %s do PDDE em %d%s e o plano não registra gasto: registre as ações pagas com o PDDE para acompanhar o saldo.',
                        _brl($rec->{total}), $pd->{ano}, $pd->{ultimo_pagamento} ? ' (último pagamento em ' . _data($pd->{ultimo_pagamento}) . ')' : ''),
-      dados => { ano => $pd->{ano}, recebido => $rec->{total}, ultimo_pagamento => $pd->{ultimo_pagamento} } };
+      dados => { ano => $pd->{ano}, recebido => $rec->{total}, ultimo_pagamento => $pd->{ultimo_pagamento} },
+      estavel => [ $pd->{ano}, $rec->{total} ] };
   }
 
   # As necessidades essenciais abertas sem fonte, num aponte só (AS-01).
@@ -56,7 +58,8 @@ sub sinais ($class, $p, %o) {
       frase => sprintf('%d necessidade(s) essencial(is) aberta(s) no plano de manutenção sem fonte de recurso (%s). Em %d a escola recebeu do PDDE %s de custeio e %s de capital.',
                        scalar(@nec), $lista, $pd->{ano}, _brl($rec->{custeio}), _brl($rec->{capital})),
       dados => { ano => $pd->{ano}, necessidades => [ map { { id => $_->{id}, descricao => $_->{descricao} } } @nec ],
-                 custeio => $rec->{custeio}, capital => $rec->{capital} } };
+                 custeio => $rec->{custeio}, capital => $rec->{capital} },
+      estavel => [ $pd->{ano}, map { $_->{id} } @nec ] };
   }
 
   # A prestação de contas chegando, com ações sem consulta às normas ou com a
@@ -70,7 +73,8 @@ sub sinais ($class, $p, %o) {
       ? sprintf('A prestação de contas do PDDE de %d vence em %s (prazo da rede)', $x->{exercicio}, _data($x->{prazo}))
       : sprintf('O exercício de %d termina em %s (a rede não informou o prazo da prestação de contas)', $x->{exercicio}, _data($x->{prazo}));
     push @s, { sinal => 'prestacao_chegando', chave => "exercicio:$x->{exercicio}", prazo => $x->{prazo},
-      frase => "$quando: " . join(' e ', @falta) . '.', dados => { %$x } };
+      frase => "$quando: " . join(' e ', @falta) . '.', dados => { %$x },
+      estavel => [ @$x{qw(prazo prazo_fonte sem_consulta vedacao_sem_decisao)} ] };
   }
 
   # A pendência no FNDE: de quem é e de que exercício (#762).
@@ -81,7 +85,7 @@ sub sinais ($class, $p, %o) {
     my $o_que = $pe->{eex} && !$pe->{uex} ? ' A pendência é da prefeitura ou secretaria: converse com a rede.' : ' Confira no PDDE Info o que falta.';
     push @s, { sinal => 'pendencia_fnde', chave => "exercicio:$pe->{exercicio}:$dono",
       frase => sprintf('Há pendência%s na prestação de contas do PDDE no FNDE, exercício %d.%s', $quem, $pe->{exercicio}, $o_que),
-      dados => { %$pe } };
+      dados => { %$pe }, estavel => [ $pe->{exercicio}, $dono ] };
   }
   return \@s;
 }
@@ -94,14 +98,27 @@ sub atualizar ($class, $dbh, $inep, %o) {
   my $perfil = EduMaps::Model::Assessor::Perfil->ler($dbh, $inep, %o)
     or return { versao => $V, perfil => undef, apontes => [] };
   my $sinais = $class->sinais($perfil, %o);
+  # O desfecho e o envio ficam enquanto a parte estável dos dados é a mesma;
+  # dado novo reabre o aponte e o torna novidade (#856, AS-01).
   my $up = $dbh->prepare(<<~'SQL');
-    INSERT INTO clean.assessor_apontes (cod_inep, sinal, chave, versao, frase, dados, prazo)
-    VALUES (?, ?, ?, ?, ?, ?::jsonb, ?)
+    INSERT INTO clean.assessor_apontes (cod_inep, sinal, chave, versao, frase, dados, prazo, dados_sha)
+    VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)
     ON CONFLICT (cod_inep, sinal, chave) DO UPDATE
        SET versao = EXCLUDED.versao, frase = EXCLUDED.frase, dados = EXCLUDED.dados, prazo = EXCLUDED.prazo,
-           situacao = 'aberto', encerrado_em = NULL, atualizado_em = now()
+           situacao = 'aberto', encerrado_em = NULL, atualizado_em = now(),
+           desfecho       = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.desfecho END,
+           motivo         = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.motivo END,
+           desfecho_em    = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.desfecho_em END,
+           gestor_id      = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.gestor_id END,
+           acao_id        = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.acao_id END,
+           necessidade_id = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.necessidade_id END,
+           notificado_em  = CASE WHEN assessor_apontes.dados_sha = EXCLUDED.dados_sha THEN assessor_apontes.notificado_em END,
+           dados_sha = EXCLUDED.dados_sha
     SQL
-  $up->execute(0 + $inep, $_->{sinal}, $_->{chave}, $V, $_->{frase}, to_json($_->{dados} // {}), $_->{prazo}) for @$sinais;
+  for my $x (@$sinais) {
+    my $sha = sha256_hex(join "\x1f", $x->{sinal}, map { $_ // '' } @{ $x->{estavel} // [] });
+    $up->execute(0 + $inep, $x->{sinal}, $x->{chave}, $V, $x->{frase}, to_json($x->{dados} // {}), $x->{prazo}, $sha);
+  }
   $dbh->do(<<~'SQL', undef, 0 + $inep, [ map { "$_->{sinal}|$_->{chave}" } @$sinais ]);
     UPDATE clean.assessor_apontes SET situacao = 'encerrado', encerrado_em = now(), atualizado_em = now()
      WHERE cod_inep = ? AND situacao = 'aberto' AND NOT ((sinal || '|' || chave) = ANY(?::text[]))
@@ -109,15 +126,163 @@ sub atualizar ($class, $dbh, $inep, %o) {
   return { versao => $V, perfil => $perfil, apontes => $class->abertos($dbh, $inep) };
 }
 
-sub abertos ($class, $dbh, $inep) {
+# Os apontes abertos e sem desfecho, pelo prazo; cada um com a fonte e o ano,
+# a sugestão (o que fazer) e a tela onde se age.
+sub abertos ($class, $dbh, $inep, %o) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $inep);
-    SELECT id, sinal, chave, versao, frase, dados, prazo::text AS prazo,
+    SELECT id, sinal, chave, versao, frase, dados, prazo::text AS prazo, notificado_em IS NOT NULL AS notificado,
            to_char(criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS desde
-      FROM clean.assessor_apontes WHERE cod_inep = ? AND situacao = 'aberto'
+      FROM clean.assessor_apontes WHERE cod_inep = ? AND situacao = 'aberto' AND desfecho IS NULL
      ORDER BY prazo NULLS LAST, id
     SQL
-  for (@$rows) { $_->{id} += 0; $_->{dados} = Mojo::JSON::from_json($_->{dados}) }
+  for my $r (@$rows) {
+    $r->{id} += 0;
+    $r->{dados} = Mojo::JSON::from_json($r->{dados});
+    $r->{notificado} = $r->{notificado} ? 1 : 0;
+    my $g = $class->guia($r->{sinal}, $r->{dados});
+    @$r{qw(fonte sugestao link)} = @$g{qw(fonte sugestao link)};
+  }
   return $rows;
 }
 
+# Para cada regra: a fonte e o ano do dado, o que o aponte sugere (a ação, com
+# a fonte e a natureza; a necessidade, quando faz sentido) e a tela onde se
+# age. Sugere, não prescreve: o gestor edita a descrição antes de criar.
+sub guia ($class, $sinal, $d) {
+  my %g;
+  if ($sinal eq 'saldo_parado') {
+    %g = (fonte => 'PDDE Info (FNDE) e o plano da escola', link => '/gestor/dinheiro',
+          acao => { descricao => sprintf('Planejar o uso do saldo do PDDE (%s sem gasto registrado desde %s)', _brl($d->{valor}), _mes($d->{desde})), fonte_recurso => 'pdde' });
+  }
+  elsif ($sinal eq 'pdde_sem_registro') {
+    %g = (fonte => "PDDE Info (FNDE), $d->{ano}", link => '/gestor/dinheiro',
+          acao => { descricao => sprintf('Registrar no plano as ações pagas com o PDDE de %d (%s recebidos)', $d->{ano}, _brl($d->{recebido})), fonte_recurso => 'pdde' });
+  }
+  elsif ($sinal eq 'necessidade_sem_fonte') {
+    my $nat = ($d->{capital} // 0) > 0 && !($d->{custeio} // 0) ? 'capital' : ($d->{custeio} // 0) > 0 && !($d->{capital} // 0) ? 'custeio' : undef;
+    %g = (fonte => "Plano de manutenção da escola e PDDE Info (FNDE), $d->{ano}", link => '/gestor/manutencao', sem_necessidade => 1,
+          acao => { descricao => 'Planejar com o PDDE: ' . join(', ', map { $_->{descricao} } @{ $d->{necessidades} // [] }), fonte_recurso => 'pdde', ($nat ? (natureza => $nat) : ()) });
+  }
+  elsif ($sinal eq 'prestacao_chegando') {
+    %g = (fonte => $d->{prazo_fonte} eq 'rede' ? "Plano da escola; prazo informado pela rede, $d->{exercicio}" : "Plano da escola; fim do exercício de $d->{exercicio}",
+          link => '/gestor/dinheiro',
+          acao => { descricao => "Consultar as normas das ações do PDDE de $d->{exercicio} antes da prestação de contas", prazo => $d->{prazo} });
+  }
+  elsif ($sinal eq 'pendencia_fnde') {
+    %g = (fonte => "PDDE Info (FNDE), exercício $d->{exercicio}", link => '/gestor/dinheiro',
+          acao => { descricao => "Regularizar a pendência da prestação de contas do PDDE (exercício $d->{exercicio})" });
+  }
+  return { fonte => $g{fonte}, link => $g{link},
+           sugestao => { acao => $g{acao}, necessidade => $g{sem_necessidade} ? undef : { descricao => $g{acao}{descricao} } } };
+}
+
+sub _aponte ($class, $dbh, $inep, $id) {
+  my $r = $dbh->selectrow_hashref(q{SELECT * FROM clean.assessor_apontes WHERE id = ? AND cod_inep = ?}, undef, 0 + $id, 0 + $inep)
+    or die { status => 404, error => 'Aponte não encontrado nesta escola.' };
+  die { status => 409, error => 'Este aponte já tem desfecho.' } if $r->{desfecho};
+  die { status => 409, error => 'Este aponte não vale mais (o dado mudou).' } if $r->{situacao} ne 'aberto';
+  $r->{dados} = Mojo::JSON::from_json($r->{dados});
+  return $r;
+}
+
+sub _desfecho ($class, $dbh, $id, $gestor_id, %c) {
+  $dbh->do(q{UPDATE clean.assessor_apontes SET desfecho = ?, motivo = ?, acao_id = ?, necessidade_id = ?, gestor_id = ?,
+                    desfecho_em = now(), atualizado_em = now() WHERE id = ?},
+    undef, $c{desfecho}, $c{motivo}, $c{acao_id}, $c{necessidade_id}, $gestor_id, 0 + $id);
+}
+
+# Dispensar com o motivo: o aponte não volta enquanto o dado não mudar.
+sub dispensar ($class, $dbh, $inep, $gestor_id, $id, $motivo) {
+  $motivo = defined $motivo ? $motivo =~ s/^\s+|\s+$//gr : '';
+  die { status => 400, error => 'Diga o motivo (até 300 caracteres).' } unless length($motivo) && length($motivo) <= 300;
+  $class->_aponte($dbh, $inep, $id);
+  $class->_desfecho($dbh, $id, $gestor_id, desfecho => 'dispensado', motivo => $motivo);
+  return { id => 0 + $id, desfecho => 'dispensado' };
+}
+
+our $OBJETIVO = 'O que o assessor apontou';
+
+# Virar ação do plano: no objetivo "O que o assessor apontou" (criado se
+# faltar), com a fonte e a natureza sugeridas. A origem (o aponte, a regra e a
+# versão) vai à auditoria do plano, no histórico da ação; não vai ao
+# relatório da prestação de contas (AS-08).
+# $planos: o model Gestor (as regras e a auditoria dos planos).
+sub virar_acao ($class, $dbh, $planos, $inep, $gestor_id, $id, $in) {
+  my $a = $class->_aponte($dbh, $inep, $id);
+  my $sug = $class->guia($a->{sinal}, $a->{dados})->{sugestao}{acao};
+  my $desc = $in->{descricao} // $sug->{descricao};
+  $desc =~ s/^\s+|\s+$//g;
+  die { status => 400, error => 'Descreva a ação (até 500 caracteres).' } unless length($desc) && length($desc) <= 500;
+  my $plano_id = $in->{plano_id};
+  die { status => 400, error => 'Escolha o plano.' } unless ($plano_id // '') =~ /^\d{1,18}$/;
+  my $fonte = exists $in->{fonte_recurso} ? $in->{fonte_recurso} : $sug->{fonte_recurso};
+  my $nat   = exists $in->{natureza} ? $in->{natureza} : $sug->{natureza};
+  my $prazo = exists $in->{prazo} ? $in->{prazo} : $sug->{prazo};
+  $prazo = undef if defined $prazo && $prazo eq '';
+  die { status => 400, error => 'Prazo: AAAA-MM-DD.' } if defined $prazo && $prazo !~ /^\d{4}-\d{2}-\d{2}$/;
+  my ($oid) = $dbh->selectrow_array('SELECT id FROM clean.planos_objetivos WHERE plano_id = ? AND titulo = ? ORDER BY id LIMIT 1',
+    undef, 0 + $plano_id, $OBJETIVO);
+  $oid //= $planos->objetivo_criar($inep, $gestor_id, $plano_id,
+    { titulo => $OBJETIVO, descricao => 'Ações criadas a partir dos apontes do assessor do gestor (o dinheiro, a manutenção e a prestação de contas).' })->{id};
+  my $acao = $planos->acao_criar($inep, $gestor_id, $plano_id, {
+    objetivo_id => $oid, descricao => $desc, prazo => $prazo, fonte_recurso => $fonte,
+    (($fonte // '') eq 'pdde' && $nat ? (natureza => $nat) : ()),
+    origem => { assessor_aponte => 0 + $id, sinal => $a->{sinal}, versao => $a->{versao} },
+  });
+  $class->_desfecho($dbh, $id, $gestor_id, desfecho => 'virou_acao', acao_id => $acao->{id});
+  return { id => 0 + $id, desfecho => 'virou_acao', acao => $acao, plano_id => 0 + $plano_id };
+}
+
+# Virar necessidade do plano de manutenção (do gestor).
+sub virar_necessidade ($class, $dbh, $inep, $gestor_id, $id, $in) {
+  my $a = $class->_aponte($dbh, $inep, $id);
+  my $sug = $class->guia($a->{sinal}, $a->{dados})->{sugestao}{necessidade}
+    or die { status => 409, error => 'Este aponte já é do plano de manutenção: abra o plano de manutenção.' };
+  my $desc = $in->{descricao} // $sug->{descricao};
+  $desc =~ s/^\s+|\s+$//g;
+  die { status => 400, error => 'Descreva a necessidade (até 300 caracteres).' } unless length($desc) && length($desc) <= 300;
+  my $cat = $in->{categoria} // 'essencial';
+  die { status => 400, error => 'Categoria: essencial ou desejável.' } unless $cat =~ /^(essencial|desejavel)$/;
+  require EduMaps::Model::Manutencao;
+  my $n = EduMaps::Model::Manutencao->criar($dbh, $inep, $gestor_id, { descricao => $desc, categoria => $cat });
+  $class->_desfecho($dbh, $id, $gestor_id, desfecho => 'virou_necessidade', necessidade_id => $n->{id});
+  return { id => 0 + $id, desfecho => 'virou_necessidade', necessidade => $n };
+}
+
+# O resumo diário (AS-04): os apontes abertos ainda não enviados, por escola.
+sub novos ($class, $dbh, $inep, %o) {
+  $class->atualizar($dbh, $inep, %o);
+  return [ grep { !$_->{notificado} } @{ $class->abertos($dbh, $inep) } ];
+}
+
+# Anexa aos resumos do dia os apontes novos de cada escola, para os mesmos
+# gestores dos alertas dos planos (plano vigente com os alertas ligados). A
+# assinatura leva os ids: um aponte novo é novidade; um já enviado, não.
+sub anexar_resumos ($class, $dbh, $resumos, %o) {
+  my $cand = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} });
+    SELECT DISTINCT g.id AS gestor_id, g.nome, g.email, p.cod_inep
+      FROM clean.planos_gestao p
+      JOIN clean.gestores g ON g.cod_inep::bigint = p.cod_inep
+     WHERE p.situacao = 'vigente' AND p.arquivado_em IS NULL AND p.alertas_ativos AND g.email IS NOT NULL
+    SQL
+  my %por_gestor = map { $_->{gestor_id} => $_ } @$resumos;
+  my %novos;
+  for my $c (@$cand) {
+    my $n = $novos{ $c->{cod_inep} } //= eval { $class->novos($dbh, $c->{cod_inep}, %o) } // [];
+    next unless @$n;
+    my $g = $por_gestor{ $c->{gestor_id} } //= do {
+      push @$resumos, { gestor_id => $c->{gestor_id} + 0, nome => $c->{nome}, email => $c->{email},
+                        cod_inep => $c->{cod_inep} + 0, planos => [], n_acoes => 0, assinatura => '' };
+      $resumos->[-1];
+    };
+    $g->{assessor} = $n;
+    $g->{assinatura} = sha256_hex(join "\n", $g->{assinatura}, 'assessor:' . join(',', map { $_->{id} } @$n));
+  }
+  return $resumos;
+}
+
+sub marcar_notificados ($class, $dbh, $ids) {
+  return unless $ids && @$ids;
+  $dbh->do(q{UPDATE clean.assessor_apontes SET notificado_em = now() WHERE id = ANY(?)}, undef, [ map { 0 + $_ } @$ids ]);
+}
 1;
