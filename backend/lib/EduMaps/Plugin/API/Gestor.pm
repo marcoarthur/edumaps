@@ -321,6 +321,17 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/pdde/prestacao/relatorio' => $check)
     ->to('gestor_pdde#prestacao_relatorio')->name('gestor_pdde_prestacao_relatorio');
 
+  # --- o que as normas do PDDE dizem sobre a ação (#840) -------------------
+  my $dz_check = [ @$check, id => qr/\d{1,18}/ ];
+  $auth->get('/:cod_inep/diretrizes/destinacoes' => $check)
+    ->to('gestor_diretrizes#destinacoes')->name('gestor_diretrizes_destinacoes');
+  $auth->post('/:cod_inep/diretrizes/consultas' => $check)
+    ->to('gestor_diretrizes#criar')->name('gestor_diretrizes_criar');
+  $auth->get('/:cod_inep/diretrizes/consultas/:id' => $dz_check)
+    ->to('gestor_diretrizes#mostrar')->name('gestor_diretrizes_mostrar');
+  $auth->put('/:cod_inep/diretrizes/consultas/:id/decisao' => $dz_check)
+    ->to('gestor_diretrizes#decidir')->name('gestor_diretrizes_decidir');
+
   # --- planos de gestão (#369): plano -> objetivos -> metas e ações ----------
   my $pl_check  = [ @$check, id => qr/\d{1,18}/ ];
   my $pl_filho  = sub ($nome) { [ @$pl_check, $nome => qr/\d{1,18}/ ] };

@@ -21,10 +21,12 @@ function okAuth(request) {
 }
 
 let estado = null;
+let consultasDz = new Map();
 let proximo = 5000;
 export function resetPlanosMock() {
   estado = clone(PLANOS_PLANOS);
   proximo = 5000;
+  consultasDz = new Map();
 }
 resetPlanosMock();
 
@@ -180,7 +182,55 @@ export function relatorioMock(p, cargo, exercicio = null) {
 /** Plano do mock por id (para a rede ler sem a sessão do gestor). */
 export const planoMockPorId = (id) => estado.find((p) => p.id === Number(id) && !p.arquivado) ?? null;
 
+// #840: as consultas às normas do PDDE (o job responde na primeira leitura)
+const DZ = "/api/gestor/:cod_inep/diretrizes";
+const CIT_DZ = (veda) => ({
+  norma: "Resolução CD/FNDE nº 15/2021", norma_id: "pdde-15-2021", url_oficial: "https://www.gov.br/fnde/r15.pdf",
+  dispositivo: veda ? "Art. 4º, § 2º, II" : "Art. 4º, III", vedacao: veda ? 1 : 0,
+  texto: veda ? "É vedada a aplicação dos recursos em gastos com pessoal." : "Aquisição de material de consumo.",
+});
+
 export const gestorPlanosHandlers = [
+  http.get(`${DZ}/destinacoes`, ({ request, params }) => {
+    const denied = okAuth(request);
+    if (denied) return denied;
+    const ex = Number(new URL(request.url).searchParams.get("exercicio"));
+    if (params.cod_inep !== INEP_PLANOS) return HttpResponse.json({ error: "Acesso negado" }, { status: 403 });
+    return HttpResponse.json({ exercicio: ex, ano_pdde: ex, destinacoes: [{ destinacao: "PDDE Basico - 1 Parcela", propria: true,
+      normas: [{ id: "pdde-15-2021", nome: "Resolução CD/FNDE nº 15/2021", url_oficial: "https://www.gov.br/fnde/r15.pdf", propria: false }] }] });
+  }),
+  http.post(`${DZ}/consultas`, async ({ request }) => {
+    const denied = okAuth(request);
+    if (denied) return denied;
+    const b = await request.json();
+    const c = { id: consultasDz.size + 1, situacao: "pendente", ...b };
+    consultasDz.set(c.id, c);
+    return HttpResponse.json(c, { status: 202 });
+  }),
+  http.get(`${DZ}/consultas/:id`, ({ request, params }) => {
+    const denied = okAuth(request);
+    if (denied) return denied;
+    const c = consultasDz.get(Number(params.id));
+    if (!c) return NAO_ACHOU("Consulta");
+    const veda = /vigia|salário/i.test(c.acao);
+    Object.assign(c, { situacao: "pronta", estado: veda ? "ha_vedacao" : "ha_base", versao: "diretrizes-v2",
+      citados: [CIT_DZ(veda)], justificativa: "" });
+    return HttpResponse.json(c);
+  }),
+  http.put(`${DZ}/consultas/:id/decisao`, async ({ request, params }) => {
+    const denied = okAuth(request);
+    if (denied) return denied;
+    const c = consultasDz.get(Number(params.id));
+    if (!c) return NAO_ACHOU("Consulta");
+    Object.assign(c, await request.json());
+    const p = estado.find((x) => x.objetivos.some((o) => o.acoes.some((a) => a.id === c.acao_id)));
+    const a = p && acaoDe(p, c.acao_id);
+    if (a) a.diretrizes = { id: c.id, estado: c.estado, decisao: c.decisao, motivo: c.motivo, destinacao: c.destinacao,
+                            exercicio: c.exercicio, acao: c.acao, texto_mudou: false };
+    return HttpResponse.json(c);
+  }),
+
+
   http.get(`${BASE}/indicadores`, ({ request, params }) => {
     const denied = okAuth(request);
     if (denied) return denied;

@@ -2,6 +2,7 @@ package EduMaps::Roles::Business::Gestor::Planos;
 use Mojo::Base -role, -signatures;
 use Mojo::JSON ();
 use Digest::SHA ();
+use EduMaps::Model::Diretrizes::Consulta ();
 use utf8;
 
 # Planos de gestão da escola acompanháveis (#369, épico #368).
@@ -118,9 +119,11 @@ sub plano_detalhe ($self, $cod_inep, $id, $opt = {}) {
   my %por_obj;
   push @{ $por_obj{ $_->{objetivo_id} }{metas} }, $_ for @$metas_out;
   my $ev_acoes = $self->_evidencias_de('acao_id', [ map { $_->{id} } @$acoes ]);
+  my $dz_acoes = $self->_diretrizes_de([ map { $_->{id} } @$acoes ]);
   for my $a (@$acoes) {
     my $o = $self->_acao_out($a);
     $o->{evidencias} = $ev_acoes->{ $a->{id} } // [];
+    $o->{diretrizes} = _diretrizes_da_acao($dz_acoes->{ $a->{id} }, $a);
     push @{ $por_obj{ $a->{objetivo_id} }{acoes} }, $o;
   }
 
@@ -1099,6 +1102,7 @@ sub _acao_por_id ($self, $plano_id, $aid) {
        WHERE  a.id = ? AND o.plano_id = ?}, $aid + 0, $plano_id + 0);
   my $out = $self->_acao_out($a);
   $out->{evidencias} = $self->_evidencias_de('acao_id', [$aid])->{$aid} // [];
+  $out->{diretrizes} = _diretrizes_da_acao($self->_diretrizes_de([$aid])->{$aid}, $a);
   return $out;
 }
 
@@ -1231,6 +1235,21 @@ sub _pl_txn ($self, $code) {
   my $ok = eval { $self->schema->storage->txn_do(sub { $code->() }); 1 };
   return 1 if $ok;
   die $@ || 'Erro de transação';
+}
+
+# #840: a última consulta às normas do PDDE de cada ação, com a decisão.
+# `texto_mudou`: a descrição da ação não é mais a consultada (consultar de novo).
+sub _diretrizes_de ($self, $ids) {
+  my $out = {};
+  $self->schema->storage->dbh_do(sub ($me, $dbh) {
+    $out = EduMaps::Model::Diretrizes::Consulta->por_acao($dbh, $ids);
+  });
+  return $out;
+}
+
+sub _diretrizes_da_acao ($dz, $a) {
+  return undef unless $dz;
+  return { %$dz, texto_mudou => ($dz->{acao} ne $a->{descricao}) ? Mojo::JSON::true : Mojo::JSON::false };
 }
 
 sub _pl_rows ($self, $sql, @binds) {

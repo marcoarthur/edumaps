@@ -214,3 +214,4 @@ clean_setor_divisao [malha_setor_censitario analytics_views_materializadas] 2026
 clean_normas_pdde [school_embedding] 2026-12-10T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #838: as normas do PDDE com a procedencia, os trechos por dispositivo e as destinacoes
 clean_normas_trecho_busca [clean_normas_pdde] 2026-12-10T23:30:00Z Marco Arthur <arthurpbs@gmail.com> # #839: o modelo do embedding, a marca de vedacao e o indice HNSW dos trechos das normas
 clean_normas_trecho_base [clean_normas_trecho_busca] 2026-12-11T01:00:00Z Marco Arthur <arthurpbs@gmail.com> # #840: a marca base dos trechos que autorizam despesa (metodo diretrizes-v2)
+diretrizes_consultas [clean_normas_trecho_base planos_gestao gestor_reunioes] 2026-12-11T02:00:00Z Marco Arthur <arthurpbs@gmail.com> # #840: as consultas da escola as normas do PDDE e a decisao do gestor
