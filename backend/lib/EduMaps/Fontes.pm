@@ -359,12 +359,29 @@ our @CATALOGO = (
     telas     => [qw(mapa_uf)],
     versao_de => 'mapa_uf',
   },
+  {
+    id        => 'metodo_ideb_inse',
+    nome      => 'O IDEB contra o esperado pelo INSE, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => 'A reta de mínimos quadrados do IDEB médio das redes da UF (municipais ou estaduais) contra o INSE médio das mesmas escolas, por etapa. O resíduo, em pontos do IDEB, diz quanto a rede está acima ou abaixo do que o nível socioeconômico dos alunos sugere. '
+      . 'Não é efeito da gestão: o INSE é um controle só. A tela mostra o n e o R² da reta. Para citar, use a versão abaixo.',
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/mapa-da-uf.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/mapa-uf.md',
+    rotulo_url => 'Como ler',
+    rotulo_metodologia => 'O método (a seção do IDEB contra o INSE)',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(ano)::text, max(ano)::text FROM clean.ideb_notas_escolas},
+    carga_sql => q{SELECT to_char(max(import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') FROM clean.import_metadata WHERE table_name = 'clean.inse'},
+    telas     => [qw(mapa_uf)],
+    versao_de => 'ideb_inse',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
-  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf');
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse');
   if (my $m = $modelo{ $de // '' }) {
     my $pkg = "EduMaps::Model::$m";
     eval "require $pkg; 1" or die $@;

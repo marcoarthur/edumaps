@@ -51,6 +51,9 @@ subtest 'os textos da legenda' => sub {
   is $M->textos('quintis', 'ideb', [5.2, 5.6, 6, 6.4])->[0], '1º quintil (até 5,2)', 'quintil com o corte';
   is $M->textos('quintis', 'ideb', [5.2, 5.6, 6, 6.4])->[4], '5º quintil (acima de 6,4)', '5º quintil';
   is $M->textos('pdde', 'pct')->[4], 'sem pendência da prefeitura', 'PDDE, classe 5';
+  is $M->textos('divergente', 'ideb')->[0], '0,6 ponto ou mais abaixo do esperado', '#825: o resíduo do IDEB, classe 1';
+  is $M->classe_divergente(-0.6, \@EduMaps::Model::MapaUf::QUEBRAS_IDEB), 1, '−0,6 é a classe 1';
+  is $M->classe_divergente(0.19, \@EduMaps::Model::MapaUf::QUEBRAS_IDEB), 3, '+0,19 é a do meio';
 };
 
 subtest 'a etapa do indicador' => sub {
@@ -77,8 +80,9 @@ subtest 'a rede (#826)' => sub {
   is $M->etapa($M->indicador('matriculas'), 'creche', 'estadual'), undef, 'sem creche na estadual';
   ok !$M->na_rede($M->indicador('pdde_retido'), 'estadual'), 'o PDDE é da prefeitura';
   ok !$M->na_rede($M->indicador('geracao'), 'estadual'), 'a geração é do município';
-  is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual') } ], [qw(matriculas ideb)], 'o catálogo da estadual';
-  is scalar @{ $M->catalogo }, 6, 'e o da municipal';
+  is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual') } ], [qw(matriculas ideb ideb_inse)], 'o catálogo da estadual';
+  is scalar @{ $M->catalogo }, 7, 'e o da municipal';
+  is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual')->[2]{etapas} } ], [qw(anos_iniciais anos_finais medio)], '#825: o IDEB contra o INSE com o médio na estadual';
   is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual')->[1]{etapas} } ], [qw(anos_iniciais anos_finais medio)], 'as etapas do IDEB na estadual';
 };
 

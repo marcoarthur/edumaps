@@ -39,6 +39,7 @@ Escolha a UF, a rede (municipal ou estadual) e o indicador. Cada município da U
 - **A geração e a matrícula:** a variação entre a primeira e a última edição do Censo da série.
 - **O "além da geração":** a variação da matrícula menos a das crianças da idade, em pontos percentuais. Abaixo de zero, a rede perdeu mais alunos do que a geração encolheu.
 - **O IDEB da rede:** a média do IDEB das escolas municipais na edição mais recente, sem ajuste pelo nível socioeconômico dos alunos. Uma rede com poucas escolas tem uma média frágil; o cartão diz quantas escolas entram.
+- **O IDEB contra o esperado pelo INSE:** quanto o IDEB da rede está acima ou abaixo do que o nível socioeconômico (INSE) dos seus alunos sugere, em pontos do IDEB. A plataforma traça a reta do IDEB contra o INSE entre as redes da UF e mede a distância de cada rede até ela. A caixa cinza diz quantas redes entram e o R² (quanto o INSE explica das diferenças). **Não é efeito da gestão:** o INSE é um controle só, e o que sobra mistura a gestão com tudo o que ele não mede. A rede precisa de 3 escolas com IDEB e INSE; com poucas escolas, o valor é instável, e o cartão diz quantas entram.
 - **O PDDE retido:** a parte do PDDE devido às escolas com pendência da prefeitura que ficou sem pagamento no exercício. O município sem pendência tem uma classe própria (azul), que não é "sem dado". O FNDE não publica o motivo de cada retenção: a tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.
 - **As classes:**
   - as variações têm quebras fixas (−15, −5, +5 e +15%; no "além da geração", −5, −1, +1 e +5 pp), e a mesma cor quer dizer o mesmo em todas as UFs;
@@ -56,7 +57,7 @@ Escolha a UF, a rede (municipal ou estadual) e o indicador. Cada município da U
 ## Perguntas frequentes
 
 - **Por que o IDEB usa quintis e a matrícula usa quebras fixas?** O IDEB é um nível, e o que importa é a posição entre as redes da UF. A variação tem um zero com sentido (perde ou ganha), e as quebras fixas o preservam.
-- **Como cito o mapa?** Pela versão do método (`mapa-uf-v2`), que está na legenda e em `/fontes`.
+- **Como cito o mapa?** Pela versão do método (`mapa-uf-v3`), que está na legenda e em `/fontes`. O IDEB contra o INSE tem a versão própria (`ideb-inse-uf-v1`), na caixa da reta e em `/fontes`.
 
 ## Veja também
 
