@@ -4,6 +4,24 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (xii) — "O que merece atenção" e o fim do ciclo do assessor v1 (#856)
+
+- **PR #861 (mergeado 2bb83eab, fecha a #856):**
+  - o `AssessorCard` no painel da escola: até três apontes pelo prazo, "ver todos", virar ação, virar necessidade e dispensar (com o motivo);
+  - a change `assessor_desfecho`: `desfecho`, `motivo`, `desfecho_em`, `gestor_id`, `acao_id`, `necessidade_id`, `dados_sha` e `notificado_em`. O upsert mantém o desfecho e o envio enquanto o `dados_sha` (a parte `estavel` de cada sinal, sem os dias) não muda;
+  - as rotas `PUT .../assessor/apontes/:id/desfecho`, `POST .../acao` (objetivo "O que o assessor apontou"; a `origem` vai aos detalhes da auditoria, pelo `acao_criar`, e a API dos planos não a aceita pela whitelist) e `POST .../necessidade`;
+  - `Assessor->anexar_resumos` no `PlanosAlertas`: os mesmos gestores (plano vigente com os alertas ligados); `marcar_notificados` só depois do envio bem-sucedido;
+  - o teste `t/04-api/gestor/assessor_desfecho.t` (INEPs 60856001 e 60856002, ano 2086; usa o `ConfigSnapshot`) cobre o relatório da prestação sem o aponte (AS-08).
+- **O fim do ciclo #855 + #856:**
+  - a nota técnica 337;
+  - `ciclos/2026-12-10-assessor-v1.md` e as linhas de P1 a P6;
+  - o plano de negócios (ver o estrategista).
+- **Próximo:**
+  - a #857 (o acervo; cada download pede o OK), que destrava a #858;
+  - a #859 (a rede);
+  - a AS-03 depois;
+  - o deploy no LXC (a partir de 18/12), com as changes `assessor_apontes` e `assessor_desfecho` e a imagem do frontend.
+
 ## Sessão 2026-12-10 (xi) — o perfil da escola e os sinais do assessor (#855)
 
 - **PR #860 (mergeado 6c5a0c3c, fecha a #855):**

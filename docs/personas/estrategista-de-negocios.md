@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.14 | 10/12/2026 | ciclo do assessor do gestor, v1 (#855, #856): "O que merece atenção" na P1, a v1 pronta para o piloto da P2, AS-08 cumprida na P5 |
 | v2.9 | 10/12/2026 | ciclo das normas do PDDE (#843 a #847): o método `diretrizes-v2` no "o que falta" de P1, P2 e P5; estado atual em dia; risco da resposta normativa errada |
 
 ## Pendências
@@ -48,6 +49,18 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-10 — Ciclo do assessor do gestor, v1: a v2.14
+
+- **Gatilho:** o fechamento do ciclo #855 + #856 (PRs #860 e #861; nota técnica 337; `ciclos/2026-12-10-assessor-v1.md`).
+- **v2.14 (tag `v2.14`):**
+  - P1: "o que eu deveria olhar esta semana?" passa a respondido, com a linha nova em "o que a tela responde" (impacto alto). Falta ver a diretora agir a partir dos apontes no piloto, e a #858.
+  - P2: a v1 está pronta para o piloto; a visão da rede (#859) segue no "o que falta".
+  - P5: a condição AS-08 está cumprida; a origem fica no histórico, e um teste garante que a prestação não cita o aponte.
+  - Estado atual: 50 capacidades (38 🟢), 27 cartões em `/fontes` (o `metodo_assessor`), testes 2.514 / 1.858 / 2.597, 141 ciclos.
+- **Pendências:**
+  - a escolha da secretaria do piloto (decisão do developer);
+  - o ambiente hospedado, quando o LXC voltar (18/12).
 
 ### 2026-12-10 — Decisões do developer: o assessor no piloto da P2 e a regra de escopo (v2.13)
 
