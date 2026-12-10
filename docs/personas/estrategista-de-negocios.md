@@ -49,6 +49,22 @@
 
 ## Entradas
 
+### 2026-12-10 — Rodada do assessor do gestor: a v2.12
+
+- **Gatilho:** a rodada de personas sobre a #854 (avaliação
+  `docs/personas/publicos/avaliacoes/2026-12-10-assessor-perfil.md`), a
+  extensão da DN-05 pedida pelo developer antes de fechar o épico #837.
+- **v2.12 (tag `v2.12`):**
+  - O "o que falta" da P1, da P2 e da P5 ganhou o assessor, com as condições
+    de cada uma (AS-01 e AS-02; AS-05 e AS-06; AS-08) e as issues #855 a #859.
+  - O risco "escopo que cresce sem pilotos" registra o assessor como escopo
+    novo antes dos pilotos. **Proposta** (não decisão): levar a v1 (#855,
+    #856), que só usa dados que já existem, ao piloto da P2 como parte da
+    oferta.
+  - Vereditos gerais mantidos; contagens sem mudança (rodada, não ciclo).
+- **Pendências:** a decisão do developer sobre a proposta do piloto; o
+  acervo das destinações (#857) antes da peça 3.
+
 ### 2026-12-10 — Fim do ciclo das normas na prestação e na rede: a v2.11
 
 - **Gatilho:** fim do ciclo da #841 e da #842 (PRs #851 e #852; nota técnica
