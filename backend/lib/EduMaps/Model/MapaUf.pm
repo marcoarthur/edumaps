@@ -25,9 +25,11 @@ use utf8;
 
 use EduMaps::Model::Redes;
 use EduMaps::Model::MatriculasSerie;
+use EduMaps::Model::IdebInse;
 
-our $VERSAO = 'mapa-uf-v2';
+our $VERSAO = 'mapa-uf-v3';
 our @HISTORICO = (
+  { versao => 'mapa-uf-v3', data => '2026-12-10', mudou => 'O IDEB da rede contra o esperado pelo INSE (método ideb-inse-uf-v1), nas duas redes: o resíduo em pontos do IDEB, em escala divergente com quebras fixas de −0,6, −0,2, +0,2 e +0,6 (#825).' },
   { versao => 'mapa-uf-v2', data => '2026-12-10', mudou => 'A rede estadual: o IDEB das escolas estaduais (anos iniciais, anos finais e ensino médio) e a matrícula da rede estadual por município, com as mesmas classes e a mesma regra de concentração. A geração, o "além da geração" e o PDDE seguem só na rede municipal (#826).' },
   { versao => 'mapa-uf-v1', data => '2026-12-10', mudou => 'O mapa da UF: as variações em escala divergente com quebras fixas (−15, −5, +5 e +15%; −5, −1, +1 e +5 pp no "além da geração"), o IDEB da rede em quintis da UF, o PDDE retido pela parte do devido sem pagamento (75, 50 e 25%) e o "sem pendência" numa classe própria. A concentração: a região intermediária do IBGE (2017) com a parte dos municípios na classe crítica 1,5 vez a da UF ou mais, com ao menos 3 municípios (#825).' },
 );
@@ -36,7 +38,8 @@ our $RAZAO_CONCENTRACAO = 1.5;  # a parte da região contra a da UF
 our $MIN_QUINTIS      = 5;    # municípios com dado para haver quintis
 our @QUEBRAS_PCT  = (-15, -5, 5, 15);
 our @QUEBRAS_PP   = (-5, -1, 1, 5);
-our @QUEBRAS_PDDE = (75, 50, 25);   # % do devido sem pagamento, da classe 1 à 3
+our @QUEBRAS_PDDE = (75, 50, 25);
+our @QUEBRAS_IDEB = (-0.6, -0.2, 0.2, 0.6);   # o resíduo do IDEB contra o INSE, em pontos   # % do devido sem pagamento, da classe 1 à 3
 
 our $FONTE_IDEB = 'IDEB (INEP): a média das escolas municipais da rede na edição mais recente da UF';
 
@@ -71,6 +74,10 @@ our @INDICADORES = (
     etapas => [qw(anos_iniciais anos_finais)], fonte => $FONTE_IDEB,
     redes => [@REDES], etapas_rede => { estadual => [qw(anos_iniciais anos_finais medio)] },
     explica => 'A média do IDEB das escolas municipais, em quintis das redes da UF. É o resultado, sem o ajuste pelo nível socioeconômico dos alunos.' },
+  { id => 'ideb_inse', rotulo => 'O IDEB da rede municipal contra o esperado pelo INSE', escala => 'divergente', unidade => 'ideb',
+    etapas => [qw(anos_iniciais anos_finais)], fonte => "IDEB e INSE (INEP), na reta das redes da UF ($EduMaps::Model::IdebInse::VERSAO)",
+    redes => [@REDES], etapas_rede => { estadual => [qw(anos_iniciais anos_finais medio)] },
+    explica => 'Quanto o IDEB médio das escolas municipais está acima ou abaixo do que o nível socioeconômico (INSE) delas sugere, em pontos do IDEB, pela reta das redes da UF. Não é efeito da gestão: o INSE é um controle só, e o resíduo mistura a gestão com tudo o que o INSE não mede.' },
   { id => 'pdde_retido', rotulo => 'O PDDE retido sem pagamento', escala => 'pdde', unidade => 'pct',
     etapas => [], fonte => $FONTE_PDDE,
     explica => 'A parte do PDDE devido às escolas com pendência da prefeitura que ficou sem pagamento no exercício. A tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.' },
@@ -180,6 +187,8 @@ sub _br ($v, $casas = 0) {
 sub textos ($class, $escala, $unidade, $cortes = undef) {
   if ($escala eq 'divergente') {
     my ($a, $b) = $unidade eq 'pp' ? (5, 1) : (15, 5);
+    return [ '0,6 ponto ou mais abaixo do esperado', 'de 0,2 a 0,6 ponto abaixo', 'entre −0,2 e +0,2 ponto',
+             'de 0,2 a 0,6 ponto acima', '0,6 ponto ou mais acima do esperado' ] if $unidade eq 'ideb';
     my $u = $unidade eq 'pp' ? ' pp' : '%';
     return $unidade eq 'pp'
       ? [ "$a$u ou mais abaixo", "de $b$u a $a$u abaixo", "entre −$b$u e +$b$u", "de $b$u a $a$u acima", "$a$u ou mais acima" ]
@@ -248,6 +257,17 @@ sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods, $rede = 'municipal') {
     }
     return (\%v, { edicao => $edicao->{$etapa} }, \%extra);
   }
+  if ($id eq 'ideb_inse') {
+    my $r = EduMaps::Model::IdebInse->calcular($dbh, $uf, $etapa, $rede);
+    my (%v, %extra);
+    for my $c (@$cods) {
+      my $m = $r->{municipios}{$c} or next;
+      $v{$c} = $m->{residuo};
+      $extra{$c} = { %$m };
+    }
+    my %reta = map { ($_ => $r->{$_}) } qw(versao n a b r2 min_escolas min_redes edicao);
+    return (\%v, { edicao => $r->{edicao}, reta => \%reta }, \%extra);
+  }
   if ($id eq 'pdde_retido') {
     require EduMaps::Model::PddePrestacao;
     my $r = EduMaps::Model::PddePrestacao->retido_uf($dbh, $uf);
@@ -308,7 +328,11 @@ sub mapa ($class, $dbh, %o) {
   if ($ind->{escala} eq 'quintis') {
     $cortes = $class->cortes_quintis(grep { defined } map { $v->{$_} } @cods);
   }
-  my $quebras = $ind->{escala} eq 'divergente' ? ($ind->{unidade} eq 'pp' ? \@QUEBRAS_PP : \@QUEBRAS_PCT) : undef;
+  my $quebras = $ind->{escala} ne 'divergente' ? undef
+              : $ind->{unidade} eq 'pp'   ? \@QUEBRAS_PP
+              : $ind->{unidade} eq 'ideb' ? \@QUEBRAS_IDEB
+              :                             \@QUEBRAS_PCT;
+  my $reta = delete $periodo->{reta};
 
   my @linhas = map {
     my $c = $_->{codigo_ibge};
@@ -328,6 +352,8 @@ sub mapa ($class, $dbh, %o) {
     etapa => $etapa, rotulo_etapa => (defined $etapa ? $ROTULO_ETAPA{$etapa} : undef),
     periodo => $periodo,
     quebras => $quebras, cortes => $cortes,
+    ($reta ? (reta => $reta) : ()),
+    (($reta && !defined $reta->{r2}) ? (aviso => "Menos de $reta->{min_redes} redes com $reta->{min_escolas} escolas com IDEB e INSE: sem a reta.") : ()),
     (($ind->{escala} eq 'quintis' && !$cortes) ? (aviso => "Menos de $MIN_QUINTIS municípios com dado: sem quintis.") : ()),
     classes => [ map { +{ classe => $_, texto => $txt->[ $_ - 1 ], n => $n{$_} // 0 } } 1 .. 5 ],
     sem_dado => $n{sem} // 0,

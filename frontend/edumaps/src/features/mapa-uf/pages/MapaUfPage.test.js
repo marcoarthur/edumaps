@@ -49,6 +49,25 @@ describe("MapaUfPage (#825)", () => {
     expect(window.location.search).toBe("?uf=SP&indicador=geracao_futura&etapa=pre_escola");
   });
 
+  it("#825: o IDEB contra o INSE: a reta com o n e o R², o resíduo com sinal e o esperado no cartão", async () => {
+    const m = (cod, nome, valor, classe, ideb, inse, esperado, escolas) => ({ codigo_ibge: cod, municipio: nome, cd_rgint: "3510", nm_rgint: "Campinas", valor, classe, ideb, inse, esperado, escolas });
+    mocks.getMapaUf.mockResolvedValue({
+      ...DADOS, indicador: "ideb_inse", rotulo: "O IDEB da rede municipal contra o esperado pelo INSE", unidade: "ideb", etapa: "anos_iniciais",
+      rotulo_etapa: "Anos iniciais", periodo: { edicao: 2023 }, quebras: [-0.6, -0.2, 0.2, 0.6],
+      explica: "Não é efeito da gestão.",
+      reta: { versao: "ideb-inse-uf-v1", n: 334, a: -0.2732, b: 1.2542, r2: 0.18, min_escolas: 3, min_redes: 10, edicao: 2023 },
+      municipios: [m("3509502", "Campinas", -0.85, 1, 5.7, 5.44, 6.55, 39)],
+      concentracao: null,
+    });
+    window.history.replaceState({}, "", "/uf/mapa?uf=SP&indicador=ideb_inse");
+    render(MapaUfPage);
+    expect(await screen.findByTestId("mapa-reta")).toHaveTextContent("A reta das 334 redes da UF com 3 escolas ou mais com IDEB e INSE: R² 0,18. O INSE explica 18%");
+    const itens = await screen.findAllByTestId("critico");
+    expect(itens[0].textContent).toContain("−0,85 ponto do IDEB");
+    await fireEvent.click(itens[0].querySelector("button"));
+    expect(screen.getByTestId("cartao-municipio")).toHaveTextContent("IDEB 5,70; o esperado pelo INSE 5,44 seria 6,55 (39 escolas)");
+  });
+
   it("a lista da classe crítica abre o cartão do município com os links", async () => {
     window.history.replaceState({}, "", "/uf/mapa?uf=SP");
     render(MapaUfPage);

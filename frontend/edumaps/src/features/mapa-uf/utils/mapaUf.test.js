@@ -1,7 +1,7 @@
 // src/features/mapa-uf/utils/mapaUf.test.js
 // #825 (GE-01): as cores, os textos, a concentração e as exportações do mapa da UF.
 import { describe, it, expect } from "vitest";
-import { corClasse, COR_SEM_DADO, formatarValor, textoValor, textoPeriodo, tituloMapa, textoConcentracao, textoRegraConcentracao,
+import { textoReta, textoEsperado, corClasse, COR_SEM_DADO, formatarValor, textoValor, textoPeriodo, tituloMapa, textoConcentracao, textoRegraConcentracao,
   criticos, tabelaMapa, nomeArquivo, geojsonComValores, endereco, enderecoContexto } from "./mapaUf.js";
 import { DADOS, MALHA } from "./mapaUf.fixture.js";
 
@@ -78,5 +78,22 @@ describe("mapaUf (#825)", () => {
     expect(geojsonComValores(MALHA, est).features[0].properties.rede).toBe("estadual");
     expect(endereco({ uf: "SP", rede: "estadual", indicador: "ideb", etapa: "medio" })).toBe("/uf/mapa?uf=SP&rede=estadual&indicador=ideb&etapa=medio");
     expect(endereco({ uf: "SP", rede: "municipal", indicador: "ideb" })).toBe("/uf/mapa?uf=SP&indicador=ideb");
+  });
+
+  it("#825: o IDEB contra o INSE: o resíduo, a reta, o cartão e as colunas do CSV", () => {
+    const d = { ...DADOS, indicador: "ideb_inse", unidade: "ideb", etapa: "anos_iniciais",
+      reta: { versao: "ideb-inse-uf-v1", n: 334, r2: 0.18, min_escolas: 3 },
+      municipios: [{ codigo_ibge: "3509502", municipio: "Campinas", nm_rgint: "Campinas", valor: -0.85, classe: 1, ideb: 5.7, inse: 5.44, esperado: 6.55, escolas: 39 }] };
+    expect(textoValor(d, { valor: -0.85 })).toBe("−0,85 ponto do IDEB");
+    expect(textoValor(d, { valor: 1.08 })).toBe("+1,08 ponto do IDEB");
+    expect(textoValor(d, { valor: null })).toBe("sem dado");
+    expect(textoReta(d)).toContain("R² 0,18");
+    expect(textoReta({ ...d, reta: { ...d.reta, r2: null } })).toBe("");
+    expect(textoReta(DADOS)).toBe("");
+    expect(textoEsperado({ ideb: 5.7, inse: 5.44, esperado: 6.55, escolas: 1 })).toBe("IDEB 5,70; o esperado pelo INSE 5,44 seria 6,55 (1 escola)");
+    const t = tabelaMapa(d);
+    expect(t.cabecalho.slice(-5)).toEqual(["ideb", "inse", "ideb_esperado", "escolas", "versao_metodo"]);
+    expect(t.linhas[0].slice(-5)).toEqual([5.7, 5.44, 6.55, 39, "ideb-inse-uf-v1"]);
+    expect(tabelaMapa(DADOS).cabecalho).not.toContain("ideb_esperado");
   });
 });

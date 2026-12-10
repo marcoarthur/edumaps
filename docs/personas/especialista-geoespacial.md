@@ -48,7 +48,8 @@
 
 - Primeira avaliação (2026-12-10): GE-01 → #825, GE-02 → #826, GE-03 →
   #827 (issues abertas com a aprovação do developer). GE-01: o mapa da UF
-  entregue (PR #828); falta o IDEB contra o esperado pelo INSE (PR 2 do #825).
+  entregue (PR #828) e o IDEB contra o esperado pelo INSE, nas duas redes
+  (`ideb-inse-uf-v1`, PR 2 do #825).
   GE-02: entregue: a rede estadual no mapa da UF (PR #831) e o contexto do
   IDEB e o território dela no município, com o ensino médio (PR #834).
   GE-03: entregue com o PR do #827, com o distrito, o subdistrito ou o bairro

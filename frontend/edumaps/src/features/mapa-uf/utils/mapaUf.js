@@ -30,6 +30,8 @@ export function formatarValor(v, unidade) {
 /** O valor do município no mapa (o PDDE é a parte retida, sem sinal). */
 export function textoValor(dados, m) {
   if (dados?.escala === "pdde" && m?.classe === 5) return "sem pendência da prefeitura";
+  // #825: o resíduo do IDEB contra o INSE, com sinal e em pontos
+  if (dados?.indicador === "ideb_inse") return m?.valor == null ? "sem dado" : `${sinal(m.valor)}${num(m.valor, 2)} ponto do IDEB`;
   return formatarValor(m?.valor, dados?.escala === "pdde" ? "pdde" : dados?.unidade);
 }
 
@@ -95,11 +97,32 @@ export function textoClasse(dados, classe) {
 /** A tabela do CSV: um município por linha, com a região, o valor e a classe. */
 export function tabelaMapa(dados) {
   const cabecalho = ["codigo_ibge", "municipio", "regiao_intermediaria", "rede", "indicador", "etapa", "periodo", "valor", "classe", "classe_texto", "versao"];
+  // #825: o IDEB contra o INSE leva os termos da conta e a versão do método
+  const comReta = dados?.indicador === "ideb_inse";
+  if (comReta) cabecalho.push("ideb", "inse", "ideb_esperado", "escolas", "versao_metodo");
   const linhas = (dados?.municipios ?? []).map((m) => [
     m.codigo_ibge, m.municipio, m.nm_rgint ?? "", dados.rede ?? "municipal", dados.indicador, dados.etapa ?? "", textoPeriodo(dados),
     m.valor ?? null, m.classe ?? "", textoClasse(dados, m.classe), dados.versao,
+    ...(comReta ? [m.ideb ?? null, m.inse ?? null, m.esperado ?? null, m.escolas ?? null, dados.reta?.versao ?? ""] : []),
   ]);
   return { cabecalho, linhas };
+}
+
+/** #825: a reta do IDEB contra o INSE, em texto (o n, o R² e o que ele quer dizer). */
+export function textoReta(dados) {
+  const r = dados?.reta;
+  if (!r || r.r2 == null) return "";
+  const r2 = r.r2.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `A reta das ${r.n} redes da UF com ${r.min_escolas} escolas ou mais com IDEB e INSE: R² ${r2}. O INSE explica `
+    + `${Math.round(r.r2 * 100)}% das diferenças de IDEB entre as redes; o resto, o resíduo, mistura a gestão com tudo o que o INSE não mede. `
+    + `Rede com poucas escolas tem resíduo instável. Método ${r.versao}.`;
+}
+
+/** #825: o IDEB, o esperado e o INSE do município, para o cartão. */
+export function textoEsperado(m) {
+  if (m?.esperado == null) return "";
+  const f = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `IDEB ${f(m.ideb)}; o esperado pelo INSE ${f(m.inse)} seria ${f(m.esperado)} (${m.escolas} ${m.escolas === 1 ? "escola" : "escolas"})`;
 }
 
 /** O nome do arquivo exportado (sem extensão). */

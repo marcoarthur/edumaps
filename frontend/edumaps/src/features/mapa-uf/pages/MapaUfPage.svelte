@@ -18,7 +18,7 @@
   import { getMapaUf, getMalhaUf } from "../api/mapaUfApi.js";
   import MapaUf from "../components/MapaUf.svelte";
   import { corClasse, COR_SEM_DADO, textoValor, tituloMapa, textoConcentracao, textoRegraConcentracao, criticos, textoClasse,
-    tabelaMapa, nomeArquivo, geojsonComValores, endereco, enderecoContexto } from "../utils/mapaUf.js";
+    tabelaMapa, nomeArquivo, geojsonComValores, endereco, enderecoContexto, textoReta, textoEsperado } from "../utils/mapaUf.js";
 
   const MOSTRA_CRITICOS = 15;
 
@@ -93,6 +93,7 @@
       return m.devido ? `${(m.sem_pagar ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} sem pagamento de `
         + `${m.devido.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} devidos (${m.escolas} escolas)` : "";
     }
+    if (dados?.indicador === "ideb_inse") return textoEsperado(m);
     if (dados?.indicador === "ideb") {
       const tipo = dados.rede === "estadual" ? (m.escolas === 1 ? "estadual" : "estaduais") : (m.escolas === 1 ? "municipal" : "municipais");
       return m.escolas ? `média de ${m.escolas} ${m.escolas === 1 ? "escola" : "escolas"} ${tipo} com IDEB` : "";
@@ -118,8 +119,8 @@
   <header>
     <h1 class="text-2xl font-bold text-gray-900">O mapa da UF</h1>
     <p class="text-sm text-gray-600 mt-1">
-      Os municípios da UF coloridos por um indicador da rede municipal (as crianças da idade, a matrícula, o IDEB e o PDDE retido)
-      ou da rede estadual (o IDEB, com o ensino médio, e a matrícula).
+      Os municípios da UF coloridos por um indicador da rede municipal (as crianças da idade, a matrícula, o IDEB, o IDEB contra o esperado pelo INSE e o PDDE retido)
+      ou da rede estadual (o IDEB, com o ensino médio, o IDEB contra o INSE e a matrícula).
       O mapa mostra onde o problema se concentra; a frase abaixo dele diz se há uma região que se destaca.
       <a href={uf ? `/municipio/comparar-redes?uf=${uf}` : "/municipio/comparar-redes"} class="text-blue-700 underline">Comparar as redes em tabela →</a>
     </p>
@@ -167,6 +168,7 @@
         <h2 class="text-lg font-semibold text-gray-900" data-testid="mapa-titulo">{tituloMapa(dados)}</h2>
         <p class="text-sm text-gray-600" data-testid="mapa-explica">{dados.explica}</p>
         {#if dados.aviso}<p class="text-sm text-amber-700" data-testid="mapa-aviso">{dados.aviso}</p>{/if}
+        {#if textoReta(dados)}<p class="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-card px-3 py-2" data-testid="mapa-reta">{textoReta(dados)}</p>{/if}
       </div>
 
       {#if frase}
