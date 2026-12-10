@@ -81,10 +81,24 @@ Embaixo da síntese, **O mapa da rede** mostra o território e as escolas:
   mais escuro, maior o valor. As cinco faixas são os quintis do município. O
   setor em cinza não tem o dado, porque o IBGE suprime a informação quando
   há poucas pessoas.
-- **As escolas da rede municipal** ficam por cima. O círculo é **cheio**
-  quando o IDEB está na média da rede ou acima, **vazado** quando está
-  abaixo, e **cinza** quando a escola não tem IDEB na etapa. A legenda conta
-  quantas escolas há em cada caso.
+- **Os distritos, subdistritos ou bairros** (nos municípios que o IBGE
+  divide) são a outra opção de fundo, e a que abre primeiro. Cada área ganha
+  a cor da parte das suas escolas com IDEB que estão **abaixo da média da
+  rede**: quanto mais escuro, mais concentrado o problema. A área só ganha cor
+  com **8 escolas com IDEB ou mais**; abaixo disso ela fica cinza, porque uma
+  escola a mais mudaria muito a parte. O seletor **Divisão do IBGE** troca o
+  nível; o que abre é o que tem mais áreas com cor. Cada município se divide
+  de um jeito: São Paulo em 96 distritos, o Rio de Janeiro em 33 subdistritos
+  e 162 bairros, Porto Alegre só em bairros.
+- **Onde se concentram as escolas abaixo da média:** embaixo do mapa, a
+  tabela das áreas com cor, da maior parte para a menor, com o botão para
+  baixar todas as áreas em CSV.
+- **As escolas da rede** ficam por cima, no **quintil do IDEB da rede**: do
+  tom mais claro (o quinto mais baixo) ao mais escuro (o mais alto). A legenda
+  mostra as faixas e quantas escolas há em cada uma. **As escolas sem IDEB**
+  na etapa (na rede municipal, quase sempre as creches e pré-escolas) ficam
+  escondidas; a caixa "Mostrar as escolas sem IDEB" as põe no mapa, em
+  cinza.
 - **Ao clicar numa escola**, abre um cartão com o IDEB e os indicadores do
   setor dela. O mapa também desenha a **área de influência de 1 km**, um
   círculo tracejado.

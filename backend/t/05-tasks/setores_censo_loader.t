@@ -35,10 +35,11 @@ sub fh_de {
 use Encode ();
 
 # ---------------------------------------------------------------- tabelas
-subtest 'tabelas: as duas, ou só a parte pedida' => sub {
-  is_deeply([job()->tabelas({})], ['clean.malha_setor_censitario', 'clean.censo2022_setor'], 'malha antes do censo (FK)');
-  is_deeply([job()->tabelas({ so => 'malha' })], ['clean.malha_setor_censitario'], 'so=malha');
+subtest 'tabelas: todas, ou só a parte pedida' => sub {
+  is_deeply([job()->tabelas({})], ['clean.malha_setor_censitario', 'clean.setor_divisao', 'clean.censo2022_setor'], 'malha antes do censo (FK)');
+  is_deeply([job()->tabelas({ so => 'malha' })], ['clean.malha_setor_censitario', 'clean.setor_divisao'], 'so=malha (com as divisões, #827)');
   is_deeply([job()->tabelas({ so => 'censo' })], ['clean.censo2022_setor'], 'so=censo');
+  is_deeply([job()->tabelas({ so => 'divisao' })], ['clean.setor_divisao'], 'so=divisao');
 };
 
 # ---------------------------------------------------------------- conversão
@@ -170,6 +171,11 @@ subtest 'comando_ogr2ogr: senha só no ambiente, nunca na linha de comando' => s
   like($s, qr/-nlt PROMOTE_TO_MULTI/, 'multipolígono');
   like($s, qr/-t_srs EPSG:4674/, 'SIRGAS 2000');
   like($s, qr/-where CD_UF = '35'/, 'recorte de UF');
+  like($s, qr/-select \S*CD_DIST,NM_DIST,CD_SUBDIST,NM_SUBDIST,CD_BAIRRO,NM_BAIRRO/, '#827: as divisões na mesma passada');
+  my ($attr) = $j->comando_ogr2ogr('/x.gpkg', undef, 1);
+  my $sa = join ' ', @$attr;
+  like($sa, qr/-nlt NONE/, '#827: so=divisao lê só os atributos');
+  unlike($sa, qr/PROMOTE_TO_MULTI|-t_srs/, 'sem a geometria');
   ok(!(grep { /^PG:.+/ } @$argv), 'string PG: vazia (conexão pelo ambiente)');
 
   my $h = job(app => app_com_dsn({ dsn => 'dbi:Pg:dbname=x', user => 'u', password => 'p' }));
@@ -201,20 +207,26 @@ subtest 'integração: malha + censo no banco do CI' => sub {
   my $tmp = tempdir(CLEANUP => 1);
   my @setores = ("${mun}00000001", "${mun}00000002", "990000100000001");
   my $meta_antes = $dbh->selectall_arrayref(
-    q{SELECT * FROM clean.import_metadata WHERE table_name IN ('clean.malha_setor_censitario','clean.censo2022_setor')},
+    q{SELECT * FROM clean.import_metadata WHERE table_name IN ('clean.malha_setor_censitario','clean.censo2022_setor','clean.setor_divisao')},
     { Slice => {} });
 
   my $limpar = sub {
     $dbh->do('DELETE FROM clean.censo2022_setor WHERE codigo_setor = ANY(?)', undef, \@setores);
     $dbh->do('DELETE FROM clean.malha_setor_censitario WHERE codigo_setor = ANY(?)', undef, \@setores);
     $dbh->do('DROP TABLE IF EXISTS raw.stage_setores_cd2022');
+    # as divisões saem em cascata com a malha; as áreas, pelo refresh
+    $dbh->do('REFRESH MATERIALIZED VIEW analytics.mv_divisao_municipio') if $dbh->selectrow_array(q{SELECT to_regclass('analytics.mv_divisao_municipio')});
   };
   $limpar->();
 
   # GPKG sintético
+  # #827: o setor 1 no distrito 01 (bairro Centro), o 2 no distrito 02 (sem bairro)
+  my %div = ($setores[0] => ['01', 'Distrito Um', 'Centro'], $setores[1] => ['02', 'Distrito Dois', '']);
   my $feat = sub {
     my ($cd, $cdmun, $coords) = @_;
-    return qq({"type":"Feature","properties":{"CD_SETOR":"$cd","SITUACAO":"Urbana","CD_SIT":"1","CD_UF":"$cd_uf","NM_UF":"X","CD_MUN":"$cdmun","NM_MUN":"$nome"},"geometry":{"type":"Polygon","coordinates":[$coords]}});
+    my ($d, $nd, $b) = @{ $div{$cd} // ['01', 'X', ''] };
+    my $cdb = $b ? qq("${cdmun}${d}00001") : 'null';
+    return qq({"type":"Feature","properties":{"CD_SETOR":"$cd","SITUACAO":"Urbana","CD_SIT":"1","CD_UF":"$cd_uf","NM_UF":"X","CD_MUN":"$cdmun","NM_MUN":"$nome","CD_DIST":"${cdmun}${d}","NM_DIST":"$nd","CD_SUBDIST":"${cdmun}${d}00","NM_SUBDIST":null,"CD_BAIRRO":$cdb,"NM_BAIRRO":"$b"},"geometry":{"type":"Polygon","coordinates":[$coords]}});
   };
   my $quadrado = '[[-47,-15],[-47,-14.9],[-46.9,-14.9],[-46.9,-15],[-47,-15]]';
   my $laco     = '[[-47,-15],[-46.9,-14.9],[-46.9,-15],[-47,-14.9],[-47,-15]]';   # auto-interseção
@@ -289,6 +301,18 @@ subtest 'integração: malha + censo no banco do CI' => sub {
     like($notas, qr/1 setores fora por município ausente/, 'órfão contado nas notas');
     like($manif // '', qr/sha256/, 'GPKG no manifesto');
 
+    # #827: as divisões gravadas com a malha, e as áreas na MV
+    my $dv = $dbh->selectall_arrayref(q{SELECT codigo_setor, cd_dist, nm_dist, cd_bairro, nm_bairro FROM clean.setor_divisao
+                                         WHERE codigo_setor = ANY(?) ORDER BY 1}, undef, \@setores);
+    is_deeply($dv, [[$setores[0], "${mun}01", 'Distrito Um', "${mun}0100001", 'Centro'], [$setores[1], "${mun}02", 'Distrito Dois', undef, undef]],
+      'as divisões dos dois setores (o órfão fora; vazio vira NULL)');
+    is_deeply($dbh->selectall_arrayref(q{SELECT nivel, nome, n_setores FROM analytics.mv_divisao_municipio WHERE codigo_ibge = ? ORDER BY nome},
+      undef, $mun), [['distrito', 'Distrito Dois', 1], ['distrito', 'Distrito Um', 1]], 'as áreas: dois distritos; o bairro único e o subdistrito igual ao distrito ficam fora');
+    $dbh->do('DELETE FROM clean.setor_divisao WHERE codigo_setor = ANY(?)', undef, \@setores);
+    is($j->carregar_divisao({ gpkg => $gpkg }), 2, 'so=divisao: relê só os atributos');
+    is($dbh->selectrow_array(q{SELECT count(*) FROM clean.setor_divisao WHERE codigo_setor = ANY(?)}, undef, \@setores), 2, 'as divisões de volta');
+    ok(!$dbh->selectrow_array(q{SELECT to_regclass('raw.stage_setores_cd2022')}), 'staging apagada também no so=divisao');
+
     is($j->carregar_censo({ dir_zips => $tmp }), 2, 'censo: 2 setores da malha (o órfão fica fora pela FK)');
     my $r = $dbh->selectrow_hashref(
       q{SELECT * FROM clean.censo2022_setor WHERE codigo_setor = ?}, undef, $setores[0]);
@@ -325,7 +349,7 @@ subtest 'integração: malha + censo no banco do CI' => sub {
   };
   my $err = $@;
   $limpar->();
-  $dbh->do(q{DELETE FROM clean.import_metadata WHERE table_name IN ('clean.malha_setor_censitario','clean.censo2022_setor')});
+  $dbh->do(q{DELETE FROM clean.import_metadata WHERE table_name IN ('clean.malha_setor_censitario','clean.censo2022_setor','clean.setor_divisao')});
   for my $m (@$meta_antes) {
     my @c = sort keys %$m;
     $dbh->do(sprintf('INSERT INTO clean.import_metadata (%s) VALUES (%s)', join(',', @c), join(',', ('?') x @c)),

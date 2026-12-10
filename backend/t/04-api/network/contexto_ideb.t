@@ -211,6 +211,8 @@ subtest 'rede pequena, etapa inválida e 404' => sub {
   $t->get_ok("/api/redes/$MUN/territorio?indicador=xx")->status_is(400)->json_is('/erro', 'indicador_invalido');
   $t->get_ok("/api/redes/$MUN/territorio?etapa=medio")->status_is(400)->json_is('/erro', 'etapa_invalida');
   $t->get_ok('/api/redes/6006999/territorio')->status_is(404);
+  $t->get_ok("/api/redes/$MUN/territorio?nivel=quarteirao")->status_is(400)->json_is('/erro', 'nivel_invalido')->json_is('/niveis/2', 'bairro');
+  $t->get_ok("/api/redes/$MUN/territorio?nivel=bairro")->status_is(200)->json_is('/divisoes', undef);   # #827: sem divisões no município
   $t->get_ok("/api/redes/$MUN/territorio")->status_is(200)->json_is('/resumo/media_ou_acima', 8)->json_is('/resumo/abaixo', 8);
 };
 

@@ -1,7 +1,7 @@
 // src/features/contexto-ideb/utils/contexto.test.js
 import { describe, it, expect } from "vitest";
-import { etapasDaRede, textoEscolasRede, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, temParcial, textoParcial, rotuloTipoParcial } from "./contexto.js";
-import { CONTEXTO_SJC, ENTRE_SJC } from "../mocks/fixtures.js";
+import { corQuintil, legendaQuintisIdeb, corArea, textoArea, areasOrdenadas, tabelaAreas, nomeCsvAreas, etapasDaRede, textoEscolasRede, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, temIntervalo, escalaIntervalo, gruposComFatores, textoAnos, endereco, filtrarMunicipios, formatarIndicador, corClasse, CORES_CLASSE, COR_SEM_DADO, legendaQuintis, textoClasseEscola, textoRecorte, textoComparacao, valorFator, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, temParcial, textoParcial, rotuloTipoParcial } from "./contexto.js";
+import { TERRITORIO_SJC, CONTEXTO_SJC, ENTRE_SJC } from "../mocks/fixtures.js";
 
 describe("contexto do IDEB (#692)", () => {
   it("o coeficiente e o intervalo em texto", () => {
@@ -91,6 +91,27 @@ describe("contexto do IDEB (#692)", () => {
     expect(t.linhas.every((l) => l.length === t.cabecalho.length)).toBe(true);
     expect(nomeCsvSintese(d)).toBe("contexto-ideb-3549904-anos_finais.csv");
     expect(fontesContexto([{ id: "a", telas: ["contexto_ideb"] }, { id: "b", telas: ["mercado"] }]).map((f) => f.id)).toEqual(["a"]);
+  });
+
+  it("#827: os quintis do IDEB, as áreas, a ordem e o CSV das áreas", () => {
+    expect(corQuintil(1)).toBe("#fed7aa");
+    expect(corQuintil(null)).toBe("#d1d5db");
+    expect(legendaQuintisIdeb([5.3, 5.5, 5.7, 6]).map((l) => l.texto)).toEqual(
+      ["até 5,3 (o quinto mais baixo)", "5,3 a 5,5", "5,5 a 5,7", "5,7 a 6,0", "acima de 6,0 (o quinto mais alto)"]);
+    expect(legendaQuintisIdeb([])).toEqual([]);
+    expect(corArea(5)).toBe("#4c1d95");
+    expect(corArea(null)).toBe("#e5e7eb");
+    const [norte, sul, leste] = TERRITORIO_SJC.divisoes.areas.features.map((f) => f.properties);
+    expect(textoArea(norte, 8)).toBe("Distrito Norte: 5 de 10 escolas com IDEB abaixo da média da rede (50%)");
+    expect(textoArea(leste, 8)).toBe("Distrito Leste: 1 escola com IDEB, menos que o mínimo de 8 para a cor");
+    expect(areasOrdenadas(TERRITORIO_SJC.divisoes).map((a) => a.nome)).toEqual(["Distrito Norte", "Distrito Sul"]);
+    expect(sul.nome).toBe("Distrito Sul");
+    const t = tabelaAreas(TERRITORIO_SJC);
+    expect(t.cabecalho).toContain("parte_abaixo");
+    expect(t.linhas).toHaveLength(3);
+    expect(t.linhas[2]).toEqual(["3549904", "municipal", "anos_iniciais", 2023, "distrito", "D3", "Distrito Leste", 3, 1, 1, 1, "não", 8]);
+    expect(nomeCsvAreas(TERRITORIO_SJC)).toBe("areas-ideb-3549904-anos_iniciais-distrito.csv");
+    expect(nomeCsvAreas({ ...TERRITORIO_SJC, rede: "estadual" })).toBe("areas-ideb-3549904-estadual-anos_iniciais-distrito.csv");
   });
 
   it("#826: as etapas da rede, as escolas, o endereço, os nomes e a rede no CSV", () => {

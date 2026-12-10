@@ -47,7 +47,12 @@ use utf8;
 #    Supressão: o IBGE escreve "X" na célula suprimida por sigilo. Vira NULL
 #    e marca supressao_celula_pequena = true no setor — nunca 0.
 #
-# Args (--arg): so=malha|censo (uma parte só); gpkg=<arquivo> e
+# 3. clean.setor_divisao <- os atributos do mesmo GPKG: o distrito, o
+#    subdistrito e o bairro de cada setor, com o nome (#827). Gravada junto
+#    da malha; so=divisao relê só os atributos (sem a geometria) e refresca
+#    analytics.mv_divisao_municipio, as áreas de cada divisão.
+#
+# Args (--arg): so=malha|censo|divisao (uma parte só); gpkg=<arquivo> e
 # dir_zips=<diretório> reaproveitam brutos já baixados (relê sem rede);
 # uf=XX restringe a uma UF (teste).
 # =============================================================================
@@ -65,6 +70,8 @@ has schedule    => 'manual';
 use constant {
   TAB_MALHA => 'clean.malha_setor_censitario',
   TAB_CENSO => 'clean.censo2022_setor',
+  TAB_DIV   => 'clean.setor_divisao',
+  MV_DIV    => 'analytics.mv_divisao_municipio',
   LICENCA   => 'Domínio público (IBGE)',
   URL_GPKG  => 'https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_de_setores_censitarios__divisoes_intramunicipais/censo_2022/setores/gpkg/BR/BR_setores_CD2022.gpkg',
   CAMADA    => 'BR_setores_CD2022',
@@ -103,6 +110,8 @@ sub _url_zip ($self, $tema) {
 
 # Colunas do GPKG usadas (confirmadas no DDL do arquivo, 2026-10-13).
 our @COLUNAS_GPKG = qw(CD_SETOR SITUACAO CD_UF CD_MUN NM_MUN);
+# As divisões do município (#827), lidas na mesma passada.
+our @COLUNAS_DIVISAO = qw(CD_DIST NM_DIST CD_SUBDIST NM_SUBDIST CD_BAIRRO NM_BAIRRO);
 
 # CD_UF (IBGE) -> sigla.
 our %SIGLA_UF = (
@@ -218,18 +227,20 @@ our %TEMA_ROTULO = (
 
 sub tabelas ($self, $args = {}) {
   my $so = $args->{so} // '';
-  return (TAB_MALHA) if $so eq 'malha';
+  return (TAB_MALHA, TAB_DIV) if $so eq 'malha';
   return (TAB_CENSO) if $so eq 'censo';
-  return (TAB_MALHA, TAB_CENSO);
+  return (TAB_DIV) if $so eq 'divisao';
+  return (TAB_MALHA, TAB_DIV, TAB_CENSO);
 }
 
 sub run ($self, $args = {}) {
   my $so = $args->{so} // '';
-  die "so=$so inválido (use malha ou censo)\n" if length $so && $so !~ /^(?:malha|censo)$/;
+  die "so=$so inválido (use malha, censo ou divisao)\n" if length $so && $so !~ /^(?:malha|censo|divisao)$/;
   my $uf = $self->_cd_uf($args);
 
   return $self->_dry_run_sanidade($args) if $self->dry_run;
 
+  return $self->carregar_divisao($args, $uf) if $so eq 'divisao';
   my $total = 0;
   $total += $self->carregar_malha($args, $uf) unless $so eq 'censo';
   $total += $self->carregar_censo($args, $uf) unless $so eq 'malha';
@@ -253,6 +264,7 @@ sub _dry_run_sanidade ($self, $args) {
   my $so = $args->{so} // '';
   my @urls;
   push @urls, URL_GPKG unless $so eq 'censo' || $args->{gpkg};
+  @urls = () if $so eq 'divisao' && $args->{gpkg};
   push @urls, map { $self->_url_zip($_) } sort keys %ZIP
     unless $so eq 'malha' || $args->{dir_zips};
   for my $url (@urls) {
@@ -294,6 +306,7 @@ sub carregar_malha ($self, $args, $uf = undef) {
   my $ok = eval {
     $self->executar($argv, $env);
     %r = $self->_copiar_stage_malha($dbh);
+    $r{divisoes} = $self->_gravar_divisao($dbh);
     1;
   };
   my $err = $@;
@@ -304,6 +317,7 @@ sub carregar_malha ($self, $args, $uf = undef) {
     'Malha: %d setores carregados de %d no GPKG (%d feições; %d partes extras agrupadas em MULTIPOLYGON); %d geometrias reparadas (ST_MakeValid); %d fora (município ausente da malha_municipio); %d descartados (código inválido ou geometria vazia após reparo)',
     @r{qw(carregados no_stage feicoes multipartes reparadas orfaos descartados)}));
   die "Malha: nenhum setor carregado\n" unless $r{carregados};
+  $self->_registrar_divisao($dbh, $r{divisoes}, $uf);
 
   $self->upsert_metadata(TAB_MALHA, CAMADA . '.gpkg (IBGE geoftp, Censo 2022)', URL_GPKG, LICENCA,
     $r{carregados},
@@ -347,15 +361,15 @@ sub credenciais_pg ($self) {
 }
 
 # Linha de comando do ogr2ogr (sem segredo) + ambiente PG*.
-sub comando_ogr2ogr ($self, $gpkg, $uf = undef) {
+# Com $so_atributos, sem a geometria (a releitura das divisões, #827).
+sub comando_ogr2ogr ($self, $gpkg, $uf = undef, $so_atributos = 0) {
   my @argv = (
     'ogr2ogr', '-f', 'PostgreSQL', 'PG:', "$gpkg", CAMADA,
     '-nln', STAGE, '-overwrite',
-    '-select', join(',', @COLUNAS_GPKG),
-    '-nlt', 'PROMOTE_TO_MULTI',
-    '-t_srs', 'EPSG:4674',
-    '-lco', 'GEOMETRY_NAME=geom',
-    '-lco', 'SPATIAL_INDEX=NONE',
+    '-select', join(',', @COLUNAS_GPKG, @COLUNAS_DIVISAO),
+    ($so_atributos
+      ? ('-nlt', 'NONE')
+      : ('-nlt', 'PROMOTE_TO_MULTI', '-t_srs', 'EPSG:4674', '-lco', 'GEOMETRY_NAME=geom', '-lco', 'SPATIAL_INDEX=NONE')),
     '-lco', 'LAUNDER=YES',
     '--config', 'PG_USE_COPY', 'YES',
     ($uf ? ('-where', "CD_UF = '$uf'") : ()),
@@ -438,6 +452,60 @@ sub _copiar_stage_malha ($self, $dbh) {
     $r{descartados} = $r{no_stage} - $r{orfaos} - $r{carregados};
   });
   return %r;
+}
+
+# =============================================================================
+# 3. As divisões do município (#827)
+# =============================================================================
+sub carregar_divisao ($self, $args, $uf = undef) {
+  my $gpkg = $self->_obter_gpkg($args);
+  my ($argv, $env) = $self->comando_ogr2ogr($gpkg, $uf, 1);
+  $self->log_info('ogr2ogr (só os atributos) -> ' . STAGE . ($uf ? " (CD_UF=$uf)" : ''));
+  my $dbh = $self->app->schema->storage->dbh;
+  my $n;
+  my $ok = eval {
+    $self->executar($argv, $env);
+    $self->app->schema->storage->txn_do(sub { $n = $self->_gravar_divisao($dbh) });
+    1;
+  };
+  my $err = $@;
+  eval { $dbh->do('DROP TABLE IF EXISTS ' . STAGE) };
+  die "Carga das divisões falhou: $err" unless $ok;
+  die "Divisões: nenhum setor gravado\n" unless $n;
+  $self->_registrar_divisao($dbh, $n, $uf);
+  return $n;
+}
+
+# Staging -> clean.setor_divisao: só os setores da malha (FK). Um setor
+# multipartes tem uma linha por parte, com os mesmos atributos.
+sub _gravar_divisao ($self, $dbh) {
+  my $stage = STAGE;
+  return 0 + $dbh->do(qq{
+    INSERT INTO clean.setor_divisao
+      (codigo_setor, codigo_ibge, cd_dist, nm_dist, cd_subdist, nm_subdist, cd_bairro, nm_bairro)
+    SELECT DISTINCT ON (s.cd_setor) s.cd_setor, s.cd_mun,
+           NULLIF(btrim(s.cd_dist), ''), NULLIF(btrim(s.nm_dist), ''),
+           NULLIF(btrim(s.cd_subdist), ''), NULLIF(btrim(s.nm_subdist), ''),
+           NULLIF(btrim(s.cd_bairro), ''), NULLIF(btrim(s.nm_bairro), '')
+      FROM $stage s
+     WHERE EXISTS (SELECT 1 FROM clean.malha_setor_censitario m WHERE m.codigo_setor = s.cd_setor)
+     ORDER BY s.cd_setor
+    ON CONFLICT (codigo_setor) DO UPDATE SET
+      codigo_ibge = EXCLUDED.codigo_ibge,
+      cd_dist = EXCLUDED.cd_dist, nm_dist = EXCLUDED.nm_dist,
+      cd_subdist = EXCLUDED.cd_subdist, nm_subdist = EXCLUDED.nm_subdist,
+      cd_bairro = EXCLUDED.cd_bairro, nm_bairro = EXCLUDED.nm_bairro});
+}
+
+# Refresca as áreas e registra a carga.
+sub _registrar_divisao ($self, $dbh, $n, $uf) {
+  $self->log_info('REFRESH ' . MV_DIV);
+  $dbh->do('REFRESH MATERIALIZED VIEW ' . MV_DIV);
+  my ($areas) = $dbh->selectrow_array('SELECT count(*) FROM ' . MV_DIV);
+  $self->log_info("Divisões: $n setores; $areas áreas");
+  $self->upsert_metadata(TAB_DIV, CAMADA . '.gpkg (IBGE geoftp, Censo 2022)', URL_GPKG, LICENCA, $n,
+    sprintf('O distrito, o subdistrito e o bairro de cada setor (código e nome), dos atributos da malha de setores do Censo 2022 (#827).%s %d setores; %d áreas em %s.',
+      ($uf ? " Recorte CD_UF=$uf." : ''), $n, $areas, MV_DIV));
 }
 
 # =============================================================================

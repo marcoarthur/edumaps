@@ -170,6 +170,77 @@ export function textoClasseEscola(classe) {
   return CLASSES_ESCOLA[classe] ?? "";
 }
 
+// --- #827: os quintis do IDEB nos pontos e as divisões do município --------
+
+// Os quintis do IDEB da rede: do quinto mais baixo (claro) ao mais alto (escuro).
+export const CORES_QUINTIL = ["#fed7aa", "#fdba74", "#fb923c", "#ea580c", "#9a3412"];
+/** A cor da escola pelo quintil do IDEB (1 a 5); cinza sem IDEB. */
+export function corQuintil(q) {
+  return q >= 1 && q <= 5 ? CORES_QUINTIL[q - 1] : "#d1d5db";
+}
+
+/** As 5 faixas do IDEB da rede ("até 5,3", …, "acima de 6,0"). */
+export function legendaQuintisIdeb(cortes) {
+  if (!cortes?.length || cortes.some((c) => c == null)) return [];
+  const t = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  return [
+    { quintil: 1, texto: `até ${t(cortes[0])} (o quinto mais baixo)` },
+    { quintil: 2, texto: `${t(cortes[0])} a ${t(cortes[1])}` },
+    { quintil: 3, texto: `${t(cortes[1])} a ${t(cortes[2])}` },
+    { quintil: 4, texto: `${t(cortes[2])} a ${t(cortes[3])}` },
+    { quintil: 5, texto: `acima de ${t(cortes[3])} (o quinto mais alto)` },
+  ];
+}
+
+// A parte das escolas abaixo da média: de pouca (claro) a quase todas (escuro).
+export const CORES_AREA = ["#f5f3ff", "#ddd6fe", "#a78bfa", "#7c3aed", "#4c1d95"];
+/** A cor da área pela classe (1 a 5); cinza abaixo do mínimo. */
+export function corArea(classe) {
+  return classe >= 1 && classe <= 5 ? CORES_AREA[classe - 1] : COR_SEM_DADO;
+}
+export const LEGENDA_AREAS = [
+  { classe: 1, texto: "até 20% abaixo da média" },
+  { classe: 2, texto: "20% a 40%" },
+  { classe: 3, texto: "40% a 60%" },
+  { classe: 4, texto: "60% a 80%" },
+  { classe: 5, texto: "80% ou mais abaixo da média" },
+];
+
+const pct = (p) => `${Math.round(p * 100)}%`;
+/** O texto da área (tooltip e tabela). */
+export function textoArea(a, minimo) {
+  if (!a) return "";
+  if (!a.colorida) {
+    const n = a.n_ideb === 1 ? "1 escola" : `${a.n_ideb} escolas`;
+    return `${a.nome}: ${n} com IDEB, menos que o mínimo de ${minimo} para a cor`;
+  }
+  return `${a.nome}: ${a.abaixo} de ${a.n_ideb} escolas com IDEB abaixo da média da rede (${pct(a.prop_abaixo)})`;
+}
+
+/** As áreas com cor, da maior parte abaixo da média para a menor. */
+export function areasOrdenadas(divisoes) {
+  return (divisoes?.areas?.features ?? []).map((f) => f.properties).filter((a) => a.colorida)
+    .sort((x, y) => y.prop_abaixo - x.prop_abaixo || y.n_ideb - x.n_ideb || x.nome.localeCompare(y.nome, "pt-BR"));
+}
+
+/** O nível em texto, no singular ("distrito"). */
+export function nivelSingular(nivel) {
+  return { distrito: "distrito", subdistrito: "subdistrito", bairro: "bairro" }[nivel] ?? "área";
+}
+
+/** O CSV das áreas do nível (todas, com e sem cor). */
+export function tabelaAreas(mapa) {
+  const d = mapa?.divisoes;
+  const cabecalho = ["codigo_ibge", "rede", "etapa", "edicao_ideb", "nivel", "codigo_area", "area", "escolas", "escolas_com_ideb",
+    "abaixo_da_media", "parte_abaixo", "com_cor", "minimo"];
+  const linhas = (d?.areas?.features ?? []).map(({ properties: a }) => [mapa.codigo_ibge, mapa.rede ?? "municipal", mapa.etapa, mapa.edicao_ideb,
+    d.nivel, a.codigo, a.nome, a.n_escolas, a.n_ideb, a.abaixo, a.prop_abaixo, a.colorida ? "sim" : "não", d.minimo]);
+  return { cabecalho, linhas };
+}
+export function nomeCsvAreas(mapa) {
+  return `areas-ideb-${mapa?.codigo_ibge ?? "rede"}${sufixoRede(mapa)}-${mapa?.etapa ?? ""}-${mapa?.divisoes?.nivel ?? ""}.csv`;
+}
+
 /** O aviso do recorte das capitais grandes. */
 export function textoRecorte(m) {
   if (m?.recorte !== "setores_das_escolas") return "";

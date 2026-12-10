@@ -38,6 +38,10 @@ FFLCH-USP, 2025).
   - com a classificação em positiva, negativa ou nula;
   - dizendo se a direção confirma a literatura;
   - com o ano de cada dado.
+- Sistema pode **mostrar onde se concentram as escolas abaixo da média da
+  rede** nos distritos, subdistritos ou bairros do IBGE, com o mínimo de 8
+  escolas com IDEB para a área ganhar cor, e o IDEB de cada escola nos
+  quintis da rede (#827).
 - Sistema pode **fazer a mesma leitura para a rede estadual no município**,
   com o ensino médio como etapa, para a Secretaria Estadual ver o
   território das escolas dela. A comparação entre as redes continua a das

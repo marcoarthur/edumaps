@@ -43,6 +43,10 @@ my $ideb = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_u
 $ideb->execute($ALTA, $MUN, 5.0);
 $ideb->execute($BAIX, $MUN, 4.0);
 $dbh->selectrow_array('SELECT analytics.refresh_escola_territorio(?, NULL, ?::bigint[])', undef, $CENSO, "{$ALTA,$BAIX,$SEMI}");
+# #827: dois distritos (A e B no 1, C no 2); a MV refrescada na transação
+$dbh->do(qq{INSERT INTO clean.setor_divisao (codigo_setor, codigo_ibge, cd_dist, nm_dist) VALUES
+  ('TST693A', '$MUN', '${MUN}01', 'Distrito Um'), ('TST693B', '$MUN', '${MUN}01', 'Distrito Um'), ('TST693C', '$MUN', '${MUN}02', 'Distrito Dois')});
+$dbh->do('REFRESH MATERIALIZED VIEW analytics.mv_divisao_municipio');
 
 my $r = $T->mapa($dbh, $MUN, 'anos_iniciais', 'renda_media');
 my %e = map { ($_->{co_entidade} => $_) } @{ $r->{escolas} };
@@ -56,6 +60,22 @@ is [ $s{TST693A}{classe}, $s{TST693B}{classe} ], [5, 1], 'os quintis do municíp
 is [ $s{TST693C}{valor}, $s{TST693C}{classe} ], [undef, undef], 'o setor suprimido: sem valor, sem classe (nunca zero)';
 like $r->{setores}{features}[0]{geometry}{type}, qr/^(Multi)?Polygon$/, 'a geometria em GeoJSON';
 
+# #827: os quintis do IDEB da rede e as divisões
+is [ map { $e{$_}{quintil} } $ALTA, $BAIX, $SEMI ], [5, 1, undef], 'o IDEB em quintis da rede (sem IDEB, sem quintil)';
+is $r->{divisoes}{nivel}, 'distrito', 'o único nível do município';
+is [ map { @{$_}{qw(nivel n_areas n_coloridas cobertura)} } @{ $r->{divisoes}{niveis} } ], ['distrito', 2, 0, 1], 'os níveis com as contagens (abaixo do mínimo, sem cor)';
+my %d = map { ($_->{properties}{nome} => $_->{properties}) } @{ $r->{divisoes}{areas}{features} };
+is [ @{ $d{'Distrito Um'} }{qw(n_escolas n_ideb abaixo prop_abaixo classe)} ], [2, 2, 1, 0.5, undef], 'a área: escolas, com IDEB, abaixo e a proporção';
+is ${ $d{'Distrito Um'}{colorida} }, 0, 'com 2 escolas, sem cor';
+is $e{$ALTA}{area}, 'Distrito Um', 'a escola sabe a área';
+ok !exists $e{$ALTA}{cd_dist}, 'os códigos internos não saem';
+{
+  local $EduMaps::Model::Territorio::MINIMO_AREA = 2;
+  my $c = $T->mapa($dbh, $MUN, 'anos_iniciais', 'renda_media');
+  my ($um) = grep { $_->{properties}{nome} eq 'Distrito Um' } @{ $c->{divisoes}{areas}{features} };
+  is [ ${ $um->{properties}{colorida} }, $um->{properties}{classe} ], [1, 3], 'com o mínimo alcançado: a cor (50% abaixo, a classe do meio)';
+}
+
 {
   local $EduMaps::Model::Territorio::LIMITE_SETORES = 2;
   my $c = $T->mapa($dbh, $MUN, 'anos_iniciais', 'renda_media');
@@ -64,4 +84,29 @@ like $r->{setores}{features}[0]{geometry}{type}, qr/^(Multi)?Polygon$/, 'a geome
 }
 
 $dbh->rollback;
+
+subtest '#827: o nível padrão, o pedido e as classes (sem banco)' => sub {
+  my $area = sub ($nv, $cod) { { nivel => $nv, codigo => $cod, nome => "$nv $cod", n_setores => 1, setores_municipio => 4,
+                                 geojson => '{"type":"Point","coordinates":[0,0]}' } };
+  my @areas = ($area->('distrito', 'D1'), $area->('distrito', 'D2'), map { $area->('bairro', "B$_") } 1 .. 4);
+  local $EduMaps::Model::Territorio::MINIMO_AREA = 2;
+  # D1 com 3 escolas (2 abaixo), D2 com 1; os bairros B1 e B2 com 2 cada (todas abaixo em B1)
+  my @esc = (
+    (map { { cd_dist => 'D1', cd_bairro => 'B1', ideb => 4, classe => 'abaixo' } } 1 .. 2),
+    { cd_dist => 'D1', cd_bairro => 'B2', ideb => 6, classe => 'media_ou_acima' },
+    { cd_dist => 'D2', cd_bairro => 'B2', ideb => 6, classe => 'media_ou_acima' },
+    { cd_dist => 'D2', cd_bairro => 'B3', ideb => undef, classe => 'sem_ideb' },
+  );
+  my $d = EduMaps::Model::Territorio::divisoes_das_areas(\@areas, \@esc);
+  is [ map { "$_->{nivel}:$_->{n_areas}:$_->{n_coloridas}" } @{ $d->{niveis} } ], ['distrito:2:1', 'bairro:4:2'], 'as contagens por nível';
+  is [ @$d{qw(nivel padrao)} ], ['bairro', 'bairro'], 'o padrão: o nível com mais áreas coloridas';
+  my %b = map { ($_->{properties}{codigo} => $_->{properties}) } @{ $d->{areas}{features} };
+  is [ $b{B1}{classe}, $b{B2}{classe}, $b{B3}{n_escolas}, $b{B3}{n_ideb}, $b{B4}{n_escolas} ], [5, 1, 1, 0, 0], '100% abaixo é a classe 5; 0% a 1; a área sem IDEB conta as escolas';
+  my $p = EduMaps::Model::Territorio::divisoes_das_areas(\@areas, \@esc, 'distrito');
+  is [ @$p{qw(nivel padrao)}, scalar @{ $p->{areas}{features} } ], ['distrito', 'bairro', 2], 'o nível pedido';
+  is EduMaps::Model::Territorio::divisoes_das_areas([], \@esc), undef, 'o município sem divisões';
+  my @empate = ($area->('distrito', 'D1'), $area->('distrito', 'D2'), map { $area->('bairro', "B$_") } 1 .. 3);
+  is EduMaps::Model::Territorio::divisoes_das_areas(\@empate, [])->{padrao}, 'distrito', 'no empate (nenhuma colorida), o de menos áreas';
+};
+
 done_testing;
