@@ -47,7 +47,7 @@ const tour = {
       noMenu: true,
       titulo: "Análises",
       texto:
-        "Mapas e agrupamentos de escolas parecidas, com a explicação de cada grupo em linguagem simples.",
+        "As análises por tema: mapas e território, agrupamentos de escolas parecidas e comparações e rankings. Cada card diz a pergunta que a análise responde.",
       lado: "bottom",
     },
     {

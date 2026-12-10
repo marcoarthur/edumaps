@@ -12,14 +12,19 @@
   import { router, link } from "./router.svelte.js";
   import Logo from "@/shared/ui/components/Logo.svelte";
 
-  /** @type {{ links: Array<{to: string, label: string, tour?: string}>, ajuda?: import('svelte').Snippet }} */
+  /** @type {{ links: Array<{to: string, label: string, tour?: string, tambem?: string[]}>, ajuda?: import('svelte').Snippet }} */
   let { links, ajuda } = $props();
 
   let aberto = $state(false);
   let raiz;
   let botao;
 
-  const atual = (to) => router.path.split("?")[0] === to;
+  // #829: o item pode valer também para outras rotas (`tambem`): "Análises"
+  // fica marcado dentro de cada análise do catálogo
+  const atual = (to) => {
+    const p = router.path.split("?")[0];
+    return p === to || (links.find((l) => l.to === to)?.tambem ?? []).includes(p);
+  };
   const classeLinha = (to) =>
     `px-3 py-1.5 rounded-md whitespace-nowrap transition-colors ${atual(to) ? "bg-white/20" : "hover:bg-white/10"}`;
   const classeLista = (to) =>
