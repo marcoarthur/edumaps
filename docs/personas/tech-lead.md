@@ -98,6 +98,23 @@ PY
 
 ## Entradas
 
+### 2026-12-10 — Proposta: as normas do MEC e do FNDE ao lado das ações da escola
+
+- **Gatilho:** caso de uso do developer para o próximo épico (pgvector e as normas do MEC cruzadas com o plano de gestão).
+- **Verificação das fontes:**
+  - o MEC Normas existe (FAQ do MEC), mas exporta só a lista em CSV, sem API e sem vigência documentada;
+  - a Resolução CD/FNDE nº 24/2025 existe e trata dos critérios do Toda Matemática;
+  - o guia de execução financeira e os trechos citados pela proposta não foram encontrados;
+  - o PDDE Info de 2025 não tem Toda Matemática nem Escola Acessível.
+- **Direções:**
+  - TL-DN-1: busca híbrida e classificação com trecho obrigatório (a similaridade não separa permitido de vedado);
+  - TL-DN-2: conjunto de avaliação como gate;
+  - TL-DN-3: trecho por dispositivo legal;
+  - TL-DN-4: acervo curado do PDDE por destinação e exercício;
+  - TL-DN-5: `bge-m3`, pelo padrão do provedor de LLM;
+  - TL-DN-6: o texto da ação com o provedor remoto.
+- **Rastro:** [`publicos/avaliacoes/2026-12-10-diretrizes-normativas.md`](publicos/avaliacoes/2026-12-10-diretrizes-normativas.md).
+
 ### 2026-09-30 — 3ª passada (lote de mobilidade, fecha a issue #123)
 
 **T10 — o catálogo estava incompleto, e a lacuna que ele supostamente não tinha

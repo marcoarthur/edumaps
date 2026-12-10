@@ -217,6 +217,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-10 — As ações das escolas se sustentam nas normas do PDDE? (proposta: as normas ao lado das ações)
+
+- **O que tentei:** ler a proposta pela pergunta da rede: "quais escolas planejam gastar o PDDE no que não pode, antes da prestação de contas?".
+- **O que funciona:** o argumento de venda (menos prestação de contas devolvida) e a ligação com o PDDE Info que a rede já vê.
+- **Barreiras:**
+  - DN-06 (**bloqueia**): a norma do exercício, porque cada destinação do PDDE muda de ano a ano;
+  - DN-07 (**atrapalha**): ver na visão da rede as ações com vedação apontada ou sem base;
+  - DN-08 (**detalhe**, fora da v1): as normas próprias da rede.
+- **Veredito sobre a proposta:** adotaria, em piloto. Consolidação em [`avaliacoes/2026-12-10-diretrizes-normativas.md`](avaliacoes/2026-12-10-diretrizes-normativas.md).
+
 ### 2026-12-09 — Quais escolas e cidades vão perder mais crianças? (rodada com todas as personas, DW)
 
 **Material:** o painel da rede de Taubaté (as crianças até 2029, #807), a comparação de SP com a geração (#808) e o Assistente com o modelo local.

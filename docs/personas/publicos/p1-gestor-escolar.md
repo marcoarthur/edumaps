@@ -199,6 +199,18 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-10 — Posso gastar o PDDE nisso? (proposta: as normas ao lado das ações)
+
+- **O que tentei:** ler a proposta do developer pelas perguntas do plano de ação: "posso gastar o PDDE em kits de matemática?" e "posso pagar uma bolsa ao professor?".
+- **O que funciona:** a ideia economiza a leitura de resoluções que hoje eu não faço, e a ação já tem a fonte do recurso.
+- **Barreiras:**
+  - DN-01 (**bloqueia**): cinco trechos parecidos não respondem; eu preciso de "há base", "há vedação" ou "não encontrei", com o artigo e o link;
+  - DN-02 (**bloqueia**): mostrar as regras do dinheiro que a escola recebe, não do Toda Matemática que ela não recebe;
+  - DN-03 (**atrapalha**): a resposta ao escrever, não um alerta depois de salvar;
+  - DN-04 (**atrapalha**): falta o custeio ou capital na ação;
+  - DN-05 (**detalhe**, fora da v1): a sugestão de ações.
+- **Veredito sobre a proposta:** adotaria com ressalvas. Consolidação em [`avaliacoes/2026-12-10-diretrizes-normativas.md`](avaliacoes/2026-12-10-diretrizes-normativas.md).
+
 ### 2026-12-09 — O Assistente acerta a pré da minha escola? (rodada com todas as personas, DW)
 
 **Material:** o painel público da EMEI Albertina (35211576), com a coluna das crianças da idade (#809), e o Assistente do Censo com o modelo local (`qwen3.5:9b`, #815), no contexto da escola.

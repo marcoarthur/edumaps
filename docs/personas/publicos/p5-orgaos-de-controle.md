@@ -261,6 +261,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-10 — O relatório diz o que autorizou a despesa? (proposta: as normas ao lado das ações)
+
+- **O que tentei:** ler a proposta como quem recebe a prestação de contas (o conselho, na oferta do município).
+- **O que funciona:** a trilha (o alerta ignorado com o motivo e a ata ligada ao trecho).
+- **Barreiras:**
+  - DN-09 (**bloqueia**): "a base normativa que autoriza" soa como parecer; o relatório diz "trecho indicado", com a confirmação e o aviso de que não substitui a análise da EEx nem a do FNDE;
+  - DN-10 (**bloqueia**): a procedência de cada trecho (URL oficial, número, data, data da leitura, hash) e a norma revogada marcada, não apagada;
+  - DN-11 (**atrapalha** se faltar): a trilha.
+- **Veredito sobre a proposta:** adotaria com ressalvas (linha do CACS). Consolidação em [`avaliacoes/2026-12-10-diretrizes-normativas.md`](avaliacoes/2026-12-10-diretrizes-normativas.md).
+
 ### 2026-12-09 — A prefeitura que regularizou pagou o atrasado? (rodada com todas as personas, DW)
 
 **Material:** o PDDE retido por exercício (#810, `pdde-retido-v2`), em AM e no país, e a página de Lábrea.
