@@ -24,7 +24,7 @@
   - a destinação do PDDE Info tem o caractere U+0096 ("Compromisso\x96Cantinho"): o padrão usa `%Cantinho da Leitura%`.
 - **Cobertura 2025:** 6 de 39 destinações com norma (o PDDE Básico). Sem norma: a Educação Conectada, o Escola e Comunidade, o Cantinho e as Diversidades, sem link oficial localizado.
 - **O `bge-m3` foi baixado no Ollama do host** (OK do developer).
-- **PR #844 (#839 PR 1, aberto):**
+- **PR #844 (#839 PR 1, mergeado d3d6a96f):**
   - o embedding no R (`normas/embed`) e o job `NormasPddeEmbed`;
   - a change `clean_normas_trecho_busca` (o modelo do vetor, a `vedacao`, o HNSW);
   - a busca híbrida por RRF, restrita à destinação e ao exercício, com todas as vedações à parte;
