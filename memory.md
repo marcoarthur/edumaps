@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (viii) — as normas na visão da rede (#842); épico #837 fechado
+
+- **PR #852 (mergeado 47ed7c26, fecha a #842; o épico #837 foi fechado com comentário):**
+  - `EduMaps::Model::Diretrizes::Rede->resumo($dbh, $escolas, $vinculos, $ano)`: as categorias `vedacao_sem_decisao`, `vedacao_seguida`, `sem_base` (inclui a sem norma) e `nao_consultada`, por escola × programa (o programa sai da destinação consultada, com `%PddePrestacao::ROTULO_PROGRAMA`, agora `our`); o prazo da prestação vem de `rede_pdde_prazos` (o menor dos vínculos);
+  - as rotas `GET /api/rede/diretrizes` e `/api/rede/diretrizes.csv` (`?ano=`); o componente `RedeDiretrizes` em `/rede/dinheiro`;
+  - **a correção de fundo:** só a decisão ligava a consulta à ação, então a vedação não decidida ficava invisível para a rede. Agora o `DiretrizesPainel` sobe a consulta pronta com `decisao: null`, e o `PUT .../decisao` sem decisão **só liga** a consulta à ação ou à necessidade, sem apagar uma decisão anterior. `resumoDiretriz` mostra "· sem decisão";
+  - **flake:** o teste da #841 usava 2097, ano de uma norma geral que colidia com `normas_busca.t` com `-j4`; agora usa 2086. Regra: teste com norma geral usa um exercício só dele.
+- **Validação:** o ponta a ponta com o modelo real foi conferido via API (vigia seguiu apesar; buffet com vedação sem decisão; limpeza com base; livros não consultada); a tela foi validada pelo developer. Os dados de teste foram apagados.
+- **Bloqueio do auto mode:** ler o token de sessão de teste do scratchpad para injetar no navegador foi negado. Validação visual de conta de teste fica com o developer.
+- **Pendente:** o fechamento do ciclo #841 + #842 (nota técnica, ciclo por público, plano de negócios); a #850; o deploy no LXC.
+
 ## Sessão 2026-12-10 (vii) — as normas indicadas na prestação de contas (#841)
 
 - **PR #851 (mergeado ba51121c, fecha a #841):**
