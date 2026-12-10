@@ -49,6 +49,24 @@
 
 ## Entradas
 
+### 2026-12-10 — Fim do ciclo das normas na prestação e na rede: a v2.11
+
+- **Gatilho:** fim do ciclo da #841 e da #842 (PRs #851 e #852; nota técnica
+  336; ciclo `docs/personas/publicos/ciclos/2026-12-10-normas-prestacao-e-rede.md`).
+  O épico #837 fechou.
+- **v2.11 (tag `v2.11`):**
+  - Os dois "o que falta" das normas passaram a "respondido": o da P2 (as
+    ações com vedação ou sem base, antes do prazo, DN-07) e o da P5 (o trecho
+    e a decisão na prestação de contas).
+  - A P1 ganhou a prestação de contas com as normas.
+  - A capacidade passou de 🟡 a 🟢 (49: 37 🟢, 10 🟡, 2 ⚪); testes
+    2.490/1.850/2.597; 140 ciclos.
+  - Vereditos mantidos. O risco "resposta normativa errada" (§9) segue como
+    estava: a mitigação é a mesma, agora visível à rede e ao conselho.
+- **Pendências:** medir o método e o uso da visão da rede com o piloto da P2;
+  um conselheiro real conferir o formato da prestação; #850; DN-08 (as normas
+  da própria rede), fora da v1.
+
 ### 2026-12-10 — Fim do ciclo do painel das normas do PDDE: a v2.10
 
 - **Gatilho:** fim do ciclo da #840 (PRs #848 e #849; nota técnica 335; ciclo
