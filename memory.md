@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (xiii) — os apontes do assessor na visão da rede (#859), no modo autônomo
+
+- **PR #862 (mergeado 90ae2576, fecha a #859):**
+  - `Model::Assessor::Rede->resumo`: roda as regras para as escolas do vínculo e lê os apontes abertos, os que têm desfecho e os encerrados no ano. Cada um tem um estado: virou ação, virou necessidade, dispensado (com o motivo), sem resposta, não viu ou resolvido. Agrupa por escola e sinal, sem nota composta;
+  - a change `assessor_visto` cria o `visto_em`: grava no `GET` do painel (`marcar_vistos`) e no envio do resumo, e zera quando o `dados_sha` muda;
+  - o aviso AS-05: o vínculo sem `rede_pdde_prazos` no ano mostra "o aviso às escolas usa o fim do exercício", com o link para a seção dos prazos;
+  - as rotas `GET /api/rede/assessor` e `/assessor.csv`; o `RedeAssessor` em `/rede/dinheiro`, depois das normas;
+  - a change `pdde_fnde_repasse_inep_idx`: o índice `(codigo_inep, ano DESC)`. Faltava um índice por escola, e a leitura varria o índice único (~60 ms por escola). Em Taubaté, com 127 escolas municipais, a seção caiu de 17,5 s para 0,9 s;
+  - o teste `t/04-api/rede/assessor.t` (INEPs 60859001 a 60859003, municípios 9985901 e 9985902, ano 2085).
+- **Flake no R corrigido no mesmo PR:** o `local_env` do `test-config.R` restaurava as variáveis num `reg.finalizer`, que o coletor de lixo disparava no meio de outro arquivo e apagava o `EDUMAPS_LLM_PROVIDER=mock` do `test-diretrizes.R`. Agora usa `on.exit` no frame do `test_that`.
+- **Próximo:**
+  - o fim do ciclo da #859 (a nota 338, o arquivo de ciclos, o plano);
+  - a #857 (cada download pede o OK), que destrava a #858;
+  - a AS-03;
+  - o deploy no LXC (a partir de 18/12), com as changes `assessor_apontes`, `assessor_desfecho`, `assessor_visto` e `pdde_fnde_repasse_inep_idx`.
+
 ## Sessão 2026-12-10 (xii) — "O que merece atenção" e o fim do ciclo do assessor v1 (#856)
 
 - **PR #861 (mergeado 2bb83eab, fecha a #856):**
