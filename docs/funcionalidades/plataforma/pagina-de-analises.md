@@ -25,6 +25,7 @@ Quem chega ao menu "Análises" sem saber qual análise responde à sua pergunta.
   - **Agrupamentos:** escolas com perfil parecido;
   - **Comparações e rankings:** comparar as redes municipais da UF, os rankings e a base de análise.
 - **Ler, antes de abrir, a pergunta que cada análise responde** e o público dela.
+- **Reconhecer a análise pelo desenho:** cada card traz uma ilustração da forma dela (o mapa da UF em classes, os setores com as escolas, o ponto com o raio, os grupos de escolas, a dispersão, as barras do ranking, a planilha), com a cor do tema.
 - **Saber onde se está:** o menu "Análises" continua marcado dentro de cada análise.
 - **Crescer:** uma análise ou um tema novo entra como mais um card.
 

@@ -23,4 +23,15 @@ describe("AnalisesPage (#829)", () => {
     expect(mapa).toHaveTextContent("Onde, no estado");
     expect(cards.find((c) => c.dataset.analise === "clusters")).toHaveAttribute("href", "/cluster/geotag");
   });
+
+  it("cada card tem o seu desenho (SVG decorativo), nunca o genérico", () => {
+    render(AnalisesPage);
+    for (const card of screen.getAllByTestId("card-analise")) {
+      const svg = card.querySelector("svg[data-ilustracao]");
+      expect(svg?.getAttribute("data-ilustracao"), card.dataset.analise).toBe(card.dataset.analise);
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      // o genérico (análise sem desenho) é só um retângulo
+      expect(svg.querySelectorAll("*").length, card.dataset.analise).toBeGreaterThan(1);
+    }
+  });
 });

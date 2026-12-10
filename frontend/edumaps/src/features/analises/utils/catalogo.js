@@ -1,12 +1,14 @@
 // src/features/analises/utils/catalogo.js
 // #829: os temas e as análises da página /analises. A análise nova entra numa
 // linha aqui: a página, o menu ("Análises" marcado dentro dela) e os testes
-// leem deste arquivo.
+// leem deste arquivo. O desenho do card fica em components/IlustracaoAnalise.svelte
+// (pelo id); o tema dá a cor de fundo (`fundo`).
 
 export const TEMAS = [
   {
     id: "mapas",
     titulo: "Mapas e território",
+    fundo: "bg-rose-50",
     frase: "Onde está o problema: os municípios da UF no mapa, a rede municipal no território e o mercado em volta de um ponto.",
     analises: [
       {
@@ -35,6 +37,7 @@ export const TEMAS = [
   {
     id: "agrupamentos",
     titulo: "Agrupamentos",
+    fundo: "bg-violet-50",
     frase: "Escolas parecidas entre si, pelos indicadores que você escolher, no mapa e com a explicação de cada grupo.",
     analises: [
       {
@@ -49,6 +52,7 @@ export const TEMAS = [
   {
     id: "comparacoes",
     titulo: "Comparações e rankings",
+    fundo: "bg-sky-50",
     frase: "As redes e as escolas lado a lado, em tabela, com os critérios declarados e a planilha para levar.",
     analises: [
       {
