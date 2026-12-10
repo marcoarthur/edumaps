@@ -5,6 +5,9 @@
   // imprimir ou salvar em PDF, no formato mais próximo do demonstrativo do
   // FNDE (sem prometer que é o oficial): o demonstrativo da receita e da
   // despesa e a relação de pagamentos. O que o EduMaps não tem sai "a preencher".
+  // #841: as normas indicadas por ação (o estado apontado, os trechos com a
+  // procedência e a decisão do gestor). "Trecho indicado", nunca "base que
+  // autoriza": a seção não é parecer.
   import { onMount } from "svelte";
   import { getPrestacaoRelatorio } from "../api/gestorPddeApi.js";
   import { fetchMe } from "../api/gestorPesquisasApi.js";
@@ -18,6 +21,12 @@
   const dinheiro = (v) => (v === null || v === undefined ? "a preencher" : fmtMoeda(v));
   const txt = (v) => (v === null || v === undefined || v === "" ? "a preencher" : v);
   const data = (iso) => (iso ? iso.split("-").reverse().join("/") : "a preencher");
+  const ESTADO = { ha_base: "o sistema apontou trecho de base", ha_vedacao: "o sistema apontou vedação",
+                  nao_encontrei: "o sistema não encontrou trecho claro" };
+  const DECISAO = { confirmada: "confirmou a ação", seguir_apesar: "seguiu apesar da vedação" };
+  const apontado = (n) =>
+    n.situacao === "nao_consultada" ? "não consultada"
+      : n.situacao === "sem_norma" ? "sem norma vigente para a destinação no exercício" : ESTADO[n.estado] ?? n.estado;
   const cnpj = (c) =>
     c && c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : "a preencher";
 
@@ -90,6 +99,43 @@
         </table>
       {/if}
     </section>
+
+    {#if rel.normas}
+      <section aria-labelledby="titulo-normas" data-testid="normas-indicadas">
+        <h2 id="titulo-normas" class="font-semibold text-gray-900 mb-1">Normas indicadas</h2>
+        <p class="text-xs text-gray-800 border border-gray-300 rounded p-2 mb-2">{rel.normas.aviso}</p>
+        {#if rel.normas.acoes.length === 0}
+          <p class="text-sm text-gray-700">Nenhuma ação com a fonte PDDE neste exercício.</p>
+        {/if}
+        <ol class="space-y-2 text-xs">
+          {#each rel.normas.acoes as n (n.acao_id)}
+            <li class="border border-gray-200 rounded p-2 break-inside-avoid">
+              <p class="font-medium text-gray-900">{n.acao}</p>
+              <p class="text-gray-700">
+                {apontado(n)}{#if n.texto_mudou} (a descrição mudou depois da consulta){/if}
+                {#if n.situacao !== "nao_consultada"}
+                  · {n.decisao ? DECISAO[n.decisao] : "sem decisão"}{#if n.motivo}: {n.motivo}{/if}
+                  {#if n.reuniao} · reunião: {n.reuniao.titulo} ({data(n.reuniao.em)}){/if}
+                  · consulta em {data(n.consultada_em)} ({n.versao})
+                {/if}
+              </p>
+              {#each n.citados as c (`${c.norma_id}|${c.dispositivo}`)}
+                <div class="mt-1 pl-2 border-l-2 border-gray-300">
+                  <p class="text-gray-800">Trecho indicado: {c.norma_nome ?? c.norma}, de {data(c.data_ato)} — {c.dispositivo}
+                    {#if c.norma_situacao && c.norma_situacao !== "vigente"}<strong> (norma {c.norma_situacao})</strong>{/if}</p>
+                  <p class="text-gray-600 whitespace-pre-line">{c.texto}</p>
+                  <p class="text-gray-500">
+                    <a href={c.url_oficial} class="text-blue-700 underline">{c.url_oficial}</a>
+                    · lida em {data(c.lida_em)} · sha256 do trecho {c.texto_sha256?.slice(0, 12)}…
+                    {#if c.procedencia === "acervo_atual"} · procedência do acervo atual (consulta anterior à procedência){/if}
+                  </p>
+                </div>
+              {/each}
+            </li>
+          {/each}
+        </ol>
+      </section>
+    {/if}
 
     <section class="text-xs text-gray-700">
       <h2 class="font-semibold text-gray-900 text-sm mb-1">Checklist</h2>

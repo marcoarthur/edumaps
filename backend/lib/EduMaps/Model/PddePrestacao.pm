@@ -4,6 +4,8 @@ use utf8;
 use List::Util qw(sum0);
 use Text::CSV;
 use Digest::SHA ();
+use EduMaps::Model::Diretrizes::Consulta ();
+use EduMaps::Model::Diretrizes::Versao ();
 
 # #717 (épico #712): a prestação de contas assistida do PDDE, por exercício.
 #
@@ -277,6 +279,12 @@ sub retido_pais ($class, $dbh, $ex = undef) {
 
 our $AVISO = 'O EduMaps não envia nada ao FNDE: o relatório é um apoio para a UEx preencher a prestação de contas no sistema oficial.';
 our $VENCE_EM_BREVE = 30;    # dias
+# #841 (DN-09): a seção das normas não é parecer
+our $AVISO_NORMAS = 'Trechos indicados por um método automático (%s) e confirmados ou não pelo gestor. Não substituem o parecer da EEx nem a análise do FNDE.';
+my %ESTADO_APONTADO = (ha_base => 'o sistema apontou trecho de base', ha_vedacao => 'o sistema apontou vedação',
+                       nao_encontrei => 'o sistema não encontrou trecho claro');
+my %DECISAO = (confirmada => 'confirmou a ação', seguir_apesar => 'seguiu apesar da vedação');
+my %SITUACAO_NORMA = (vigente => 'vigente', alterada => 'alterada', revogada => 'revogada');
 
 my %ROTULO_PROGRAMA = (PDDE => 'PDDE Básico', 'PDDE EQUIDADE' => 'PDDE Equidade', 'PDDE QUALIDADE' => 'PDDE Qualidade');
 
@@ -470,6 +478,11 @@ sub relatorio ($class, $dbh, $inep, $ano) {
       despesa_total    => $p->{executado},
       saldo_estimado   => $p->{recebido}{ligada} ? 0 + sprintf('%.2f', $p->{recebido}{total} - $p->{executado}) : undef,
     },
+    # #841: a última consulta às normas de cada ação PDDE do exercício
+    normas => {
+      aviso => sprintf($AVISO_NORMAS, $EduMaps::Model::Diretrizes::Versao::VERSAO),
+      acoes => EduMaps::Model::Diretrizes::Consulta->relatorio($dbh, $p->{acoes}),
+    },
     pagamentos => [ map { +{
       data => $_->{executado_em}, documento_fiscal => $_->{documento_fiscal}, fornecedor_cnpj => $_->{fornecedor_cnpj},
       fornecedor_nome => $_->{fornecedor_nome}, descricao => $_->{descricao}, natureza => $_->{natureza},
@@ -514,6 +527,31 @@ sub relatorio_csv ($class, $rel) {
   for my $p (@{ $rel->{pagamentos} }) {
     $add->($p->{data}, $p->{documento_fiscal} // 'a preencher', _fmt_cnpj($p->{fornecedor_cnpj}) || 'a preencher',
            $p->{fornecedor_nome} // 'a preencher', $p->{descricao}, $p->{natureza} // 'a preencher', _br($p->{valor}));
+  }
+  # #841: as normas indicadas, uma linha por ação e trecho, com a procedência
+  $add->();
+  $add->('Normas indicadas');
+  $add->($rel->{normas}{aviso});
+  $add->('Ação', 'Estado apontado', 'Decisão do gestor', 'Motivo', 'Reunião', 'Norma', 'Data do ato', 'Dispositivo',
+         'Situação da norma', 'Link oficial', 'Lida em', 'sha256 do trecho', 'Versão do método', 'Consulta em', 'Procedência');
+  for my $n (@{ $rel->{normas}{acoes} }) {
+    if ($n->{situacao} eq 'nao_consultada') {
+      $add->($n->{acao}, 'não consultada', ('') x 13);
+      next;
+    }
+    my $estado = $n->{situacao} eq 'sem_norma' ? 'sem norma vigente para a destinação no exercício'
+               : $ESTADO_APONTADO{ $n->{estado} } // $n->{estado};
+    $estado .= ' (a descrição mudou depois da consulta)' if $n->{texto_mudou};
+    my @dec = ($n->{decisao} ? $DECISAO{ $n->{decisao} } : 'sem decisão', $n->{motivo} // '',
+               $n->{reuniao} ? "$n->{reuniao}{titulo} ($n->{reuniao}{em})" : '');
+    my @cit = @{ $n->{citados} };
+    if (!@cit) { $add->($n->{acao}, $estado, @dec, ('') x 7, $n->{versao} // '', $n->{consultada_em} // '', ''); next }
+    for my $c (@cit) {
+      $add->($n->{acao}, $estado, @dec, $c->{norma_nome} // $c->{norma} // '', $c->{data_ato} // '', $c->{dispositivo} // '',
+             $SITUACAO_NORMA{ $c->{norma_situacao} // '' } // '', $c->{url_oficial} // '', $c->{lida_em} // '',
+             $c->{texto_sha256} // '', $n->{versao} // '', $n->{consultada_em} // '',
+             ($c->{procedencia} // '') eq 'acervo_atual' ? 'acervo atual (consulta anterior à procedência)' : 'gravada na consulta');
+    }
   }
   return $out;
 }
