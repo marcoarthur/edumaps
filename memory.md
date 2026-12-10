@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (xi) — o perfil da escola e os sinais do assessor (#855)
+
+- **PR #860 (mergeado 6c5a0c3c, fecha a #855):**
+  - `EduMaps::Model::Assessor::Perfil->ler($dbh, $inep, hoje =>, saldo_parado_dias =>)`: a escola, IVET, INSE, IDEB, matrículas, o PDDE (o recebido de custeio e de capital do último ano, `acompanha`, o saldo parado, a pendência UEx × EEx), as necessidades essenciais abertas e a prestação do exercício passado e do corrente (as ações PDDE, as sem consulta, as com a vedação sem decisão e o prazo: o da rede ou o fim do exercício). Cada bloco tem a `procedencia`;
+  - `EduMaps::Model::Assessor->sinais($perfil)` são regras puras (`assessor-v1`): `saldo_parado` (só para quem acompanha), `pdde_sem_registro` (para quem não acompanha; nunca "parado"), `necessidade_sem_fonte` (um aponte só), `prestacao_chegando` (de 0 a 60 dias, `$PRESTACAO_DIAS`) e `pendencia_fnde`;
+  - `atualizar` faz o upsert em `clean.assessor_apontes` (única por escola, sinal e chave) e encerra o que deixou de valer; `abertos` lista. A tabela não tem GRANT ao leitor e entrou no gate;
+  - a rota `GET /api/gestor/:cod_inep/assessor`; o cartão `metodo_assessor` em `/fontes` (`versao_de => 'assessor'`, o histórico em `Model::Assessor::Versao`); o método em `docs/analises/assessor.md`; a capacidade `gestor/assessor-do-gestor.md` (⚪).
+- **Armadilhas:**
+  - o `fontes.t` reprova as palavras "decis…", "pendente" e "não verificad…" em todo o corpo de `/api/fontes`, inclusive no histórico da versão. Escrever "a escolha do gestor";
+  - uma mensagem de commit sem linha em branco depois do assunto vira um assunto só. Foi corrigida com amend no branch.
+- **CI:** a primeira rodada do backend falhou no `apt-get` do runner (sem o espelho do Ubuntu, antes de qualquer teste); passou na reexecução.
+- **Próximo:** a #856 (a tela e o resumo diário: a v1 do piloto da P2). Pendente: o deploy no LXC (a partir de 18/12), que passa a incluir a change `assessor_apontes`.
+
 ## Sessão 2026-12-10 (x) — o assessor do gestor (#854) e a regra de escopo
 
 - **#854** (o assessor do gestor: o perfil da escola e os apontes proativos, a extensão da DN-05).
