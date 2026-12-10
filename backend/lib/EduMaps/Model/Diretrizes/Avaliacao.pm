@@ -4,7 +4,7 @@ use utf8;
 use YAML::XS ();
 
 # #839: o gate do método diretrizes-v1. Lê o conjunto de avaliação
-# (data_pipeline/normas/avaliacao-diretrizes-v1.yml), pontua as respostas e
+# (data_pipeline/normas/avaliacao-diretrizes-vN.yml), pontua as respostas e
 # escreve o relatório que vai para o método.
 #
 # As medidas:
@@ -74,7 +74,7 @@ sub relatorio ($class, $conj, $pares, $meta) {
   my @l = (
     "# A avaliação do método `$meta->{versao}` ($conj->{versao})",
     '',
-    "Rodada de $meta->{data}: $t->{n} ações escritas à mão (não há ações reais do PDDE no banco), o modelo `$meta->{modelo}` e o embedding `$meta->{embedding}`. Gerado por `backend/script/diretrizes/avaliar.pl`, com temperatura 0 e semente fixa (duas rodadas idênticas).",
+    "Rodada de $meta->{data}: $t->{n} ações escritas à mão (não há ações reais do PDDE no banco), o modelo `$meta->{modelo}` e o embedding `$meta->{embedding}`. Gerado por `backend/script/diretrizes/avaliar.pl`, com temperatura 0 e semente fixa.",
     '',
     '## O resumo',
     '',

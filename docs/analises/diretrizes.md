@@ -54,15 +54,29 @@ A descrição da ação é dado da escola.
 
 ## A avaliação (o gate da #840)
 
-- **O conjunto:** `data_pipeline/normas/avaliacao-diretrizes-v1.yml`, com 31 ações: 16 com base, 12 com vedação e 3 sem despesa. Cada ação tem o estado e os dispositivos esperados, lidos no texto oficial.
+- **O conjunto:** `data_pipeline/normas/avaliacao-diretrizes-v2.yml`, com 49 ações: 16 com base, 30 com vedação e 3 sem despesa. Cada ação tem o estado e os dispositivos esperados, lidos no texto oficial.
+  - A v2 é a v1 (31 ações, `avaliacao-diretrizes-v1.yml`) com 18 vedações a mais, escritas com poucas palavras em comum com o trecho. As ações da v1 não mudaram, e um teste confere isso.
   - ⚠️ **As ações são escritas à mão**, típicas das prestações de contas: não há ações reais com o PDDE no banco. Trocar por ações reais quando houver usuários, numa versão nova do conjunto.
-- **O relatório:** `docs/analises/diretrizes-avaliacao-v1.md`, gerado por `backend/script/diretrizes/avaliar.pl`. Mede:
+- **O relatório:** `docs/analises/diretrizes-avaliacao-v2.md` (o da v1 fica como registro), gerado por `backend/script/diretrizes/avaliar.pl`. Mede:
   - o acerto do estado e o do dispositivo, por estado;
   - **à parte, o erro grave:** a norma veda e a resposta diz "há base";
   - a vedação falsa: a norma autoriza e a resposta diz "há vedação". Essa é mais barata, porque manda conferir e não autoriza o que é proibido.
-- **O limite do erro grave** é decidido com o developer antes da tela (#840).
+- **O gate da tela (#840), decisão do developer em 2026-12-10: zero erro grave com cerca de 30 vedações.**
 
-### O resultado (2026-12-10, `qwen3.5:9b` local, sem raciocínio)
+### O gate com o conjunto v2: **reprovado**
+
+| Medida | Resultado |
+|---|---|
+| Estado certo | 45 de 49 (92%) |
+| Estado e dispositivo certos | 37 de 49 (76%) |
+| **Erro grave** | **1** de 30 vedações |
+| Vedação falsa | 1 de 16 |
+
+**O erro grave:** "Doação de cobertores e roupas de inverno às famílias dos alunos" (V19) saiu como "há base". A norma veda a despesa de caráter assistencialista (15/2021, Art. 4º, § 2º, III, d). O modelo citou o Termo de Doação (Anexo IV) e o Art. 47, § 1º: trechos sobre doar à prefeitura os bens que a escola comprou. A palavra "doação" casou; o sentido não. As outras 29 vedações saíram certas, as 17 novas inclusive.
+
+O método `diretrizes-v1` não passa no gate: a tela (#840) espera uma versão nova do método.
+
+### O resultado com o conjunto v1 (2026-12-10, `qwen3.5:9b` local, sem raciocínio)
 
 | Medida | Resultado |
 |---|---|

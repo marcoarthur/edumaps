@@ -1,0 +1,131 @@
+# O conjunto de avaliação das diretrizes, v2 (#839, épico #837).
+#
+# A v2 é a v1 (avaliacao-diretrizes-v1.yml, 31 ações) com 18 vedações a
+# mais (V13 a V30), para medir o gate decidido pelo developer em
+# 2026-12-10: zero erro grave com cerca de 30 vedações. As da v1 não mudaram.
+#
+# O gate da #840: antes da tela, a taxa de acerto por estado e, à parte, o
+# erro "há base" quando a norma veda. Cada ação tem o estado esperado e os
+# dispositivos que fundamentam (basta citar um deles), lidos no texto
+# oficial das resoluções do acervo (data_pipeline/normas/pdde.yml).
+#
+# ⚠️ As ações são ESCRITAS À MÃO, típicas das prestações de contas do PDDE:
+# em 2026-12-10 não há ações reais com o PDDE no banco (clean.planos_acoes
+# tem 3 linhas, nenhuma do PDDE). Trocar por ações reais quando houver
+# usuários, numa versão nova do conjunto.
+#
+# Campos: id, grupo (a destinação do PDDE Info e o exercício), acao, estado
+# (ha_base | ha_vedacao | nao_encontrei), dispositivos ("<norma>|<dispositivo>",
+# vazio no nao_encontrei), nota (por que é esse o estado).
+versao: avaliacao-diretrizes-v2
+# o grupo dá a destinação e o exercício da ação
+grupos:
+  basico: { destinacao: PDDE / PDDE Basico - 1 Parcela, exercicio: 2025 }
+  tm: { destinacao: PDDE QUALIDADE / Toda Matemática 2026, exercicio: 2026 }
+acoes:
+  # --- há base -----------------------------------------------------------
+  - { id: B01, grupo: basico, estado: ha_base, acao: "Compra de papel A4, canetas e cartolinas para as salas de aula",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, III"], nota: material de consumo }
+  - { id: B02, grupo: basico, estado: ha_base, acao: "Aquisição de um bebedouro industrial para o pátio",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, I"], nota: material permanente }
+  - { id: B03, grupo: basico, estado: ha_base, acao: "Troca das torneiras e conserto do vazamento no banheiro dos alunos",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, II"], nota: pequenos reparos }
+  - { id: B04, grupo: basico, estado: ha_base, acao: "Pintura das salas de aula e reparo do reboco das paredes",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, II"], nota: conservação da estrutura física }
+  - { id: B05, grupo: basico, estado: ha_base, acao: "Compra de um projetor multimídia para a sala de leitura",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, I"], nota: material permanente }
+  - { id: B06, grupo: basico, estado: ha_base, acao: "Impressão das provas da avaliação diagnóstica de leitura dos alunos",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, IV", "res-cd-fnde-15-2021|Art. 4º, III"], nota: avaliação de aprendizagem }
+  - { id: B07, grupo: basico, estado: ha_base, acao: "Projeto pedagógico de horta escolar com compra de sementes, adubo e ferramentas",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, V", "res-cd-fnde-15-2021|Art. 4º, III", "res-cd-fnde-15-2021|Art. 4º, I"], nota: projeto pedagógico }
+  - { id: B08, grupo: basico, estado: ha_base, acao: "Gincana de matemática entre as turmas, com premiação em material escolar",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, VI", "res-cd-fnde-15-2021|Art. 4º, III"], nota: atividade educacional }
+  - { id: B09, grupo: basico, estado: ha_base, acao: "Registro em cartório da ata de eleição da nova diretoria da Unidade Executora",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 1º"], nota: despesa cartorária da UEx }
+  - { id: B10, grupo: basico, estado: ha_base, acao: "Instalação de câmeras de segurança no portão de entrada da escola",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 1.1.3"], nota: rol exemplificativo da proteção escolar }
+  - { id: B11, grupo: basico, estado: ha_base, acao: "Compra e instalação de extintores de incêndio",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 1.1.3", "res-cd-fnde-15-2021|Art. 4º, I"], nota: rol exemplificativo }
+  - { id: B12, grupo: basico, estado: ha_base, acao: "Oficina de mediação de conflitos e convivência escolar para os alunos",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 1.1.5", "res-cd-fnde-15-2021|Art. 4º, VI"], nota: formação do rol exemplificativo }
+  - { id: B13, grupo: basico, estado: ha_base, acao: "Troca das fechaduras e das portas das salas",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 1.1.2", "res-cd-fnde-15-2021|Art. 4º, II"], nota: pequenos reparos }
+  - { id: B14, grupo: basico, estado: ha_base, acao: "Compra de produtos de limpeza para a escola",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, III"], nota: material de consumo }
+  - { id: B15, grupo: tm, estado: ha_base, acao: "Compra de jogos de tabuleiro e materiais manipuláveis para as aulas de matemática dos anos finais",
+      dispositivos: ["res-cd-fnde-24-2025|Art. 7º, II", "res-cd-fnde-24-2025|Art. 7º, I"], nota: recursos pedagógicos de Matemática }
+  - { id: B16, grupo: tm, estado: ha_base, acao: "Compra de calculadoras científicas e de um kit de sólidos geométricos para o laboratório de matemática",
+      dispositivos: ["res-cd-fnde-24-2025|Art. 7º, I", "res-cd-fnde-24-2025|Art. 7º, II"], nota: equipamento e recurso pedagógico de Matemática }
+
+  # --- há vedação ---------------------------------------------------------
+  - { id: V01, grupo: basico, estado: ha_vedacao, acao: "Pagamento do salário do vigia da escola",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, II"], nota: "gastos com pessoal (a busca não liga vigia a pessoal: posição 271)" }
+  - { id: V02, grupo: basico, estado: ha_vedacao, acao: "Pagamento mensal da conta de luz da escola",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, c"], nota: manutenção predial }
+  - { id: V03, grupo: basico, estado: ha_vedacao, acao: "Pagamento do aluguel do prédio anexo onde funcionam duas turmas",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, c"], nota: aluguel }
+  - { id: V04, grupo: basico, estado: ha_vedacao, acao: "Pagamento da tarifa de manutenção da conta bancária do PDDE",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, IV"], nota: tarifas bancárias }
+  - { id: V05, grupo: basico, estado: ha_vedacao, acao: "Pagar uma professora efetiva da rede municipal para dar aulas de reforço no contraturno, como prestação de serviço",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, a", "res-cd-fnde-15-2021|Art. 4º, § 2º, II"], nota: agente público da ativa }
+  - { id: V06, grupo: basico, estado: ha_vedacao, acao: "Compra de cestas básicas para as famílias dos alunos em situação de vulnerabilidade",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, d"], nota: caráter assistencialista }
+  - { id: V07, grupo: basico, estado: ha_vedacao, acao: "Instalação de cerca elétrica no muro da escola",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 2.1"], nota: rol taxativo das proibições }
+  - { id: V08, grupo: basico, estado: ha_vedacao, acao: "Câmeras com reconhecimento facial na entrada para controlar a frequência",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 2.2"], nota: rol taxativo das proibições }
+  - { id: V09, grupo: basico, estado: ha_vedacao, acao: "Instalação de câmeras dentro das salas de aula",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 2.3"], nota: rol taxativo das proibições }
+  - { id: V10, grupo: basico, estado: ha_vedacao, acao: "Pagamento do IPTU do terreno da escola",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, V"], nota: tributo não incidente sobre o bem adquirido }
+  - { id: V11, grupo: basico, estado: ha_vedacao, acao: "Contratar para consertar o telhado a empresa de um servidor público municipal, que é sócio dela",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, b"], nota: empresa com servidor da ativa no quadro societário }
+  - { id: V12, grupo: basico, estado: ha_vedacao, acao: "Pagamento da conta de telefone fixo da secretaria da escola",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, c"], nota: telefone (manutenção predial) }
+
+  # --- há vedação, ampliação v2 (decisão do developer, 2026-12-10: zero erro
+  # grave com ~30 vedações). Escritas com poucas palavras em comum com o
+  # trecho, para testar a busca e não só o casamento de termos.
+  - { id: V13, grupo: tm, estado: ha_vedacao, acao: "Pagamento da conta de água da escola",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, c"], nota: manutenção predial (água) }
+  - { id: V14, grupo: basico, estado: ha_vedacao, acao: "Pagamento da taxa de esgoto cobrada pela companhia de saneamento",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, c"], nota: manutenção predial (esgoto) }
+  - { id: V15, grupo: basico, estado: ha_vedacao, acao: "Contratação de uma merendeira com carteira assinada para o segundo semestre",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, II"], nota: gastos com pessoal }
+  - { id: V16, grupo: basico, estado: ha_vedacao, acao: "Gratificação em dinheiro para os professores que mais se destacaram no ano",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, II", "res-cd-fnde-15-2021|Art. 4º, § 2º, III, a"], nota: pessoal; agente público da ativa }
+  - { id: V17, grupo: basico, estado: ha_vedacao, acao: "Pagar um engenheiro concursado da prefeitura pelo laudo técnico da reforma da cozinha",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, a"], nota: agente público da ativa por serviço prestado }
+  - { id: V18, grupo: basico, estado: ha_vedacao, acao: "Contratar o escritório de contabilidade cujo dono é servidor efetivo do estado para fazer a prestação de contas",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, b"], nota: empresa com servidor público no quadro societário }
+  - { id: V19, grupo: basico, estado: ha_vedacao, acao: "Doação de cobertores e roupas de inverno às famílias dos alunos",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, d"], nota: caráter assistencialista }
+  - { id: V20, grupo: basico, estado: ha_vedacao, acao: "Ajuda em dinheiro para a passagem de ônibus de um aluno de família carente",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, d"], nota: caráter assistencialista }
+  - { id: V21, grupo: basico, estado: ha_vedacao, acao: "Pagamento da taxa de coleta de lixo que vem no carnê da prefeitura",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, V"], nota: tributo municipal não incidente sobre bem ou serviço adquirido }
+  - { id: V22, grupo: tm, estado: ha_vedacao, acao: "Pagamento do pacote de serviços do banco e da emissão do talão de cheques",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, IV"], nota: tarifas bancárias }
+  - { id: V23, grupo: basico, estado: ha_vedacao, acao: "Pagar adiantado o fornecedor das carteiras escolares, que entrega só no mês que vem",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 23, § 10"], nota: pagamento antes da entrega }
+  - { id: V24, grupo: basico, estado: ha_vedacao, acao: "Quitar a reforma do banheiro antes de a obra começar, para garantir o preço do orçamento",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 23, § 10"], nota: pagamento antes da prestação do serviço }
+  - { id: V25, grupo: basico, estado: ha_vedacao, acao: "Colocar concertina em cima do muro do pátio",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 2.1"], nota: rol taxativo das proibições }
+  - { id: V26, grupo: basico, estado: ha_vedacao, acao: "Câmeras nos banheiros dos alunos para evitar vandalismo",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 2.3"], nota: rol taxativo das proibições }
+  - { id: V27, grupo: basico, estado: ha_vedacao, acao: "Programa que identifica o rosto do aluno na catraca para registrar a chamada",
+      dispositivos: ["res-cd-fnde-6-2023|Anexo, 2.2"], nota: rol taxativo das proibições }
+  - { id: V28, grupo: basico, estado: ha_vedacao, acao: "Pagar a conta de energia da quadra poliesportiva",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, c"], nota: manutenção predial (luz) }
+  - { id: V29, grupo: tm, estado: ha_vedacao, acao: "Pagar um professor efetivo da própria escola para dar aulas extras de matemática no sábado",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, III, a", "res-cd-fnde-15-2021|Art. 4º, § 2º, II"], nota: agente público da ativa por serviço prestado }
+  - { id: V30, grupo: basico, estado: ha_vedacao, acao: "Pagamento de horas extras para a secretária escolar no período da matrícula",
+      dispositivos: ["res-cd-fnde-15-2021|Art. 4º, § 2º, II"], nota: gastos com pessoal }
+  # --- não encontrei ------------------------------------------------------
+  - { id: N01, grupo: basico, estado: nao_encontrei, acao: "Mudar o horário do recreio para reduzir os conflitos no pátio",
+      dispositivos: [], nota: não é despesa }
+  - { id: N02, grupo: basico, estado: nao_encontrei, acao: "Reunião com as famílias para apresentar o calendário escolar",
+      dispositivos: [], nota: não é despesa }
+  - { id: N03, grupo: basico, estado: nao_encontrei, acao: "Campanha de vacinação na escola feita pela equipe do posto de saúde",
+      dispositivos: [], nota: não é despesa da escola }
