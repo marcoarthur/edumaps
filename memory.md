@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-10 (if) — o contexto do IDEB da rede estadual (#826, PR 2)
+
+- **PR #834 (mergeado 73f69ea7, fecha a #826): `contexto-v4`.**
+  - A síntese, a parcial, os extremos e o mapa do território aceitam `?rede=estadual`, com o ensino médio (IDEB `ensino_medio`, distorção `em`).
+  - A rede municipal não muda: as mesmas escolas e a mesma semente. A semente da estadual leva a rede na chave.
+- **Decisão de desenho: duas versões no `ContextoIdeb`.**
+  - `$VERSAO` (v4) é o método citado.
+  - `$VERSAO_REDES` (v3) é a das linhas de `analytics.contexto_ideb_redes`, que seguem só municipais. Subir a versão da tabela esvaziaria a comparação e o CSV da base de análise até recalcular todas as UFs.
+  - `entre-redes?rede=estadual` responde 400 `so_rede_municipal`; na tela, a seção leva ao mapa da UF.
+- **Ligação:** no mapa da UF, o cartão do município leva ao contexto na mesma rede e etapa (`enderecoContexto`).
+- **Números:**
+  - São José dos Campos, estadual, médio: 43 escolas, a distorção com ρ −0,65 (resiste ao INSE);
+  - São Paulo, estadual, médio: 432 escolas, a distorção com ρ −0,76.
+- **Pendências:**
+  - #827 (os distritos nos grandes municípios), #825 PR 2 (o IDEB contra o INSE);
+  - o fechamento do ciclo: #828, #830, #831, #833, #834 (nota técnica, ciclos, plano de negócios).
+
 ## Sessão 2026-12-10 (ie) — a dispersão no Assistente do Censo (#832)
 
 - **Origem:** testando o Assistente na conta "Arthur silva", o developer viu a recusa ("só barra, linha ou pizza").

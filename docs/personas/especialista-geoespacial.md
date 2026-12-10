@@ -49,8 +49,8 @@
 - Primeira avaliação (2026-12-10): GE-01 → #825, GE-02 → #826, GE-03 →
   #827 (issues abertas com a aprovação do developer). GE-01: o mapa da UF
   entregue (PR #828); falta o IDEB contra o esperado pelo INSE (PR 2 do #825).
-  GE-02: a rede estadual no mapa da UF entregue (PR #831); falta o contexto
-  do IDEB e o território da rede estadual no município (PR 2 do #826).
+  GE-02: entregue: a rede estadual no mapa da UF (PR #831) e o contexto do
+  IDEB e o território dela no município, com o ensino médio (PR #834).
 - Conferir com 2 ou 3 núcleos de avaliação reais (estadual e de capital) se
   as perguntas e as escalas acima são as deles.
 
