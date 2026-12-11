@@ -33,20 +33,21 @@ my $ins = $dbh->prepare(q{INSERT INTO clean.censo_escolas
    tp_situacao_funcionamento,
    in_comum_creche, in_comum_pre, in_comum_fund_ai, in_comum_fund_af, in_comum_medio_medio,
    in_eja, in_profissionalizante,
-   in_agua_potavel, in_lixo_servico_coleta, in_internet, in_biblioteca,
+   in_agua_potavel, in_lixo_servico_coleta, in_internet, in_biblioteca, in_biblioteca_sala_leitura,
    in_laboratorio_ciencias, in_laboratorio_informatica, in_quadra_esportes,
    in_acessibilidade_rampas, in_alimentacao,
    in_energia_rede_publica, in_energia_inexistente,
    in_esgoto_rede_publica, in_esgoto_inexistente)
   VALUES (?, ?, ?, 3, 6051000, 'Município do Teste', 'XU', 1,
           ?, ?, ?, 0, 0, 0, 0,
-          1, 1, 1, 0, 0, 0, ?, ?, 1,
+          1, 1, 1, 0, ?, 0, 0, ?, ?, 1,
           ?, ?, ?, ?)});
 # Escola 1: pré-escola e anos iniciais, quadra e rampas; esgoto por fossa
 # (sem rede pública, mas não inexistente) e sem energia.
-$ins->execute($ANO, $INEP, 'Escola Painel Um', 0, 1, 1, 1, 1, 0, 1, 0, 0);
+$ins->execute($ANO, $INEP, 'Escola Painel Um', 0, 1, 1, 0, 1, 1, 0, 1, 0, 0);
 # Escola 2: creche; energia e esgoto da rede pública; sem quadra e sem rampas.
-$ins->execute($ANO, $INEP2, 'Escola Painel Dois', 1, 0, 0, 0, 0, 1, 0, 1, 0);
+# (#865) e só a sala de leitura, sem biblioteca
+$ins->execute($ANO, $INEP2, 'Escola Painel Dois', 1, 0, 0, 1, 0, 0, 1, 0, 1, 0);
 
 $dbh->do(q{INSERT INTO clean.censo_matriculas
   (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf, qt_mat_fund, qt_mat_eja, qt_mat_med)
@@ -66,13 +67,16 @@ subtest 'etapas e infraestrutura com as chaves da tela (RA-01)' => sub {
   is $i->{detalhe}{esgoto}, 'outra_solucao', 'detalhe: outra solução';
   is $i->{energia}, 0, 'sem energia';
   ok !exists $i->{detalhe}{energia}, 'sem detalhe para o que não tem';
-  is $i->{biblioteca}, 0, 'sem biblioteca';
+  is $i->{biblioteca}, 0, 'sem biblioteca nem sala de leitura';
+  ok !exists $i->{detalhe}{biblioteca}, 'sem detalhe para o que não tem';
 
   my $e2 = $t->get_ok("/api/school/$INEP2/panel/info")->status_is(200)->tx->res->json->{escola};
   is $e2->{etapas}{creche}, 1, 'creche';
   is $e2->{infraestrutura}{energia}, 1, 'energia da rede pública';
   is $e2->{infraestrutura}{detalhe}{energia}, 'rede_publica', 'detalhe: rede pública';
   is $e2->{infraestrutura}{quadra_esportes}, 0, 'sem quadra';
+  is $e2->{infraestrutura}{biblioteca}, 1, '#865: só a sala de leitura conta como tem (o rótulo é "biblioteca / sala de leitura")';
+  is $e2->{infraestrutura}{detalhe}{biblioteca}, 'sala_leitura', 'detalhe: sala de leitura';
   is $e2->{infraestrutura}{acessibilidade}, 0, 'sem rampas';
 };
 
