@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-11 (iii) — dores de um diretor de capital, issues #865–#871 e a #865
+
+- **Consulta simulada do developer** (diretor da EMEF Ary Parreiras, INEP 35053454, SP), conferida contra o banco e o acervo:
+  - o texto colado errava: a escola **tem** laboratório de ciências e sala de AEE;
+  - o painel mostrava × na biblioteca porque lia só `in_biblioteca`, e a escola tem sala de leitura (era bug nosso);
+  - o Cantinho da Leitura já foi recebido (2023);
+  - "Mais Qualidade 70/30" e a janela de adesão 4–9/12 não têm fonte no acervo.
+- **Issues abertas com o OK do developer**, as de prioridade alta e média:
+  - #865: biblioteca ou sala de leitura;
+  - #866: elegibilidade por programa (pede rodada P1, P2 e P5 antes);
+  - #867: custeio × capital;
+  - #868: consequência na norma;
+  - #869: calendário de adesões (depende da #866; a fonte espera decisão: recomendado só o que a rede e o admin informam);
+  - #870: falta no Censo vira necessidade (a AS-03 ampliada);
+  - #871: IDEB decomposto (épico #689).
+  - A H, empate em massa da sustentabilidade, é de prioridade baixa e não foi aberta.
+- **PR #872 (mergeado 2aa8e0ac, fecha a #865):**
+  - `panel_infraestrutura` liga a biblioteca quando há `in_biblioteca` **ou** `in_biblioteca_sala_leitura`, com o detalhe `biblioteca`, `sala_leitura` ou `biblioteca_e_sala`;
+  - o grid converte 1/0 para booleano: antes o item que falta não esmaecia nem dizia "não tem";
+  - o preset de ranking "Infraestrutura" segue com `in_biblioteca` (mexer nele muda o método; ficou fora).
+- **Próximo recomendado:** #867 (dados que já temos).
+
 ## Sessão 2026-12-11 (ii) — o que a norma permite em cada aponte (#858)
 
 - **PR #864 (mergeado c4d07959, fecha a #858; validado pelo developer na tela).**
