@@ -54,6 +54,15 @@ Nos apontes do dinheiro do PDDE (o saldo sem gasto registrado e as necessidades 
 
 Não é parecer: o trecho diz o que a norma permite, não o que comprar. Confira no texto da norma.
 
+## O que a norma prevê
+
+Nos apontes de **pendência no FNDE** e de **prestação de contas chegando**, abra **O que a norma prevê**. Ali estão os trechos das resoluções do FNDE que dizem o que acontece quando a prestação de contas falta ou tem pendência: a notificação e os 30 dias para regularizar, a suspensão do repasse, a devolução dos recursos. Cada trecho vem com o link do texto oficial.
+
+- Aparecem as normas gerais do PDDE e as próprias dos programas que a escola recebeu no ano. Por exemplo, a do Toda Matemática diz que a escola com pendência de anos anteriores não recebe o apoio.
+- Os trechos foram escolhidos à mão pela equipe do EduMaps; não são uma leitura automática do texto.
+
+Não é parecer: confira no texto da norma e com a secretaria.
+
 ## O resumo das 07:00
 
 Os apontes **novos** entram no **mesmo e-mail** dos prazos do plano, uma vez só. O e-mail vai para a conta do gestor quando a escola tem um plano vigente com os alertas ligados.

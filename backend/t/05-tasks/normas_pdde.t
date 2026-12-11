@@ -252,7 +252,7 @@ YML
   # o rótulo de base errado recusa a norma (sem a marca, o "há base" sumiria calado)
   my $orig = Mojo::File::path($f)->slurp('UTF-8');
   (my $f2 = $orig) =~ s/base: \["Art\. 1º", "Art\. 2º"\]/base: ["Art. 1º", "Art. 22"]/;
-  like dies { $job->run({ manifesto => $manifesto->($f2), so => 'teste-programa' }) }, qr/teste-programa \(base sem trecho: Art\. 22\)/,
+  like dies { $job->run({ manifesto => $manifesto->($f2), so => 'teste-programa' }) }, qr/teste-programa \(marca sem trecho: Art\. 22\)/,
     'o rótulo de base sem trecho recusa a norma';
   $job->run({ manifesto => $manifesto->($orig), so => 'teste-programa' });
 

@@ -105,6 +105,56 @@ sub para_aponte ($class, $dbh, $inep, $sinal, $d) {
   return $r;
 }
 
+# --- O que a norma prevê (#868) ----------------------------------------------
+#
+# Nos apontes de pendência e de prazo, os trechos de CONSEQUÊNCIA (marca
+# curada `consequencia:` do manifesto): o que acontece quando a prestação de
+# contas falta ou tem pendência. Das normas que valem no exercício: as gerais
+# e as próprias das destinações que a escola recebeu. Sem marca, sem trecho.
+# Não é parecer nem ameaça: o trecho, para conferir.
+
+our %SINAIS_CONSEQUENCIA = map { ($_ => 1) } qw(pendencia_fnde prestacao_chegando);
+
+sub preve ($class, $dbh, $destinacoes, $exercicio) {
+  my (%norma, %dest_de);
+  for my $dest (@$destinacoes ? @$destinacoes : ('')) {
+    for my $n (@{ EduMaps::Model::Normas->normas_aplicaveis($dbh, $dest, $exercicio) }) {
+      next unless $n->{geral} || $n->{propria};
+      $norma{ $n->{id} } //= $n;
+      push @{ $dest_de{ $n->{id} } }, $dest if $n->{propria} && length $dest;
+    }
+  }
+  my @ids = sort keys %norma;
+  my $rows = @ids ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, \@ids) : [];
+    SELECT t.norma_id, t.dispositivo, t.texto, t.ordem
+      FROM clean.norma_trecho t
+     WHERE t.norma_id = ANY(?) AND t.consequencia AND NOT t.vedacao
+       AND NOT EXISTS (SELECT 1 FROM clean.norma_trecho p
+                        WHERE p.norma_id = t.norma_id AND p.consequencia AND t.dispositivo LIKE p.dispositivo || ', %')
+     ORDER BY t.norma_id, t.ordem
+    SQL
+  my %trechos;
+  push @{ $trechos{ $_->{norma_id} } }, { dispositivo => $_->{dispositivo}, texto => $_->{texto} } for @$rows;
+  my @normas = map {
+    my $n = $norma{$_};
+    +{ id => $n->{id}, nome => "$n->{tipo} nº $n->{numero}/$n->{ano}", url_oficial => $n->{url_oficial},
+       propria => $dest_de{$_} ? 1 : 0, destinacoes => $dest_de{$_} // [], trechos => $trechos{$_} }
+  } grep { $trechos{$_} } @ids;
+  @normas = sort { $b->{propria} <=> $a->{propria} || $a->{nome} cmp $b->{nome} } @normas;
+  return { exercicio => 0 + $exercicio, normas => \@normas };
+}
+
+# Para o aponte: undef se o sinal não é de pendência ou prazo; senão o
+# `preve` do exercício do aponte.
+sub consequencias_aponte ($class, $dbh, $inep, $sinal, $d) {
+  return undef unless $SINAIS_CONSEQUENCIA{$sinal};
+  my $ano = $d->{exercicio} // _ano($dbh, $inep, $d) // return undef;
+  my $dest = $dbh->selectcol_arrayref(
+    'SELECT DISTINCT destinacao FROM clean.pdde_fnde_repasse WHERE codigo_inep = ? AND ano = ? ORDER BY 1', undef, 0 + $inep, $ano);
+  my $r = $class->preve($dbh, $dest, $ano);
+  return @{ $r->{normas} } ? $r : undef;
+}
+
 # --- A avaliação (o gate, AS-11) ---------------------------------------------
 
 sub ler_conjunto ($class, $arquivo) {

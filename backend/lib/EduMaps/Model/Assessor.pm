@@ -166,6 +166,9 @@ sub abertos ($class, $dbh, $inep, %o) {
     # #858: o que a norma permite (só os apontes de dinheiro do PDDE)
     my $nm = EduMaps::Model::Assessor::Normas->para_aponte($dbh, $inep, $r->{sinal}, $r->{dados});
     $r->{normas} = $nm if $nm;
+    # #868: o que a norma prevê (os apontes de pendência e de prazo)
+    my $cq = EduMaps::Model::Assessor::Normas->consequencias_aponte($dbh, $inep, $r->{sinal}, $r->{dados});
+    $r->{consequencias} = $cq if $cq;
   }
   return $rows;
 }

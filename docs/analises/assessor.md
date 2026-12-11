@@ -1,6 +1,6 @@
 # O assessor do gestor: os apontes sobre o perfil da escola (#855)
 
-**Versão do método**: `assessor-v3` (2026-12-11)
+**Versão do método**: `assessor-v4` (2026-12-11)
 
 Épico #854, peças 1 e 2. O gestor da escola não precisa caçar o que merece atenção em seis telas: o assessor lê o **perfil da escola** e aponta, com o dado e o ano que dispararam cada aponte. Público: P1 (a escola); a rede vê o agregado na #859.
 
@@ -75,10 +75,21 @@ Cada aponte de dinheiro do PDDE (o saldo parado, o PDDE sem gasto registrado, as
 
 Não há modelo de linguagem: só SQL sobre o acervo, a cada abertura do painel. A frase é "a norma permite (dispositivo)", com o link oficial e "não é parecer"; nunca "compre X". **O gate é zero trecho de vedação mostrado**: a marca `base` exclui a vedação na carga, e o conjunto de avaliação (`data_pipeline/normas/avaliacao-assessor-normas-v1.yml`, relatório em `docs/analises/assessor-normas-avaliacao-v1.md`) confere isso e mede a cobertura (o trecho esperado está entre os mostrados), como pediu a AS-11.
 
+## O que a norma prevê (#868)
+
+Os apontes de **pendência no FNDE** e de **prestação de contas chegando** mostram o que as normas dizem que acontece quando a prestação de contas falta ou tem pendência: a notificação e o prazo para regularizar, a suspensão do repasse, a devolução dos recursos, a inadimplência.
+
+- **Os trechos** são os de **consequência**, marcados à mão no manifesto das normas (`consequencia:`, `normas-pdde-v4`, ver `docs/analises/normas-pdde.md`). Nada é adivinhado pelo texto.
+- **As normas** são as que valem no exercício do aponte: as gerais (a Res. 15/2021, a 7/2024, a 11/2024) e as próprias das destinações que a escola recebeu (ex.: a Res. 24/2025, Art. 6º, do Toda Matemática: a pendência de exercícios anteriores impede o apoio). A norma própria vem primeiro.
+- **Sem trecho marcado**, o aponte fica como antes.
+
+A frase é "o que a norma prevê", com o link oficial e "não é parecer". Nunca "você será punido".
+
 ## Versões
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| `assessor-v4` | 2026-12-11 | O que a norma prevê (#868): os trechos de consequência nos apontes de pendência e de prazo. |
 | `assessor-v3` | 2026-12-11 | Custeio e capital do plano contra o recebido no ano (#867). |
 | `assessor-v2` | 2026-12-11 | O que a norma permite (#858): os trechos de base das normas das destinações recebidas nos apontes de dinheiro do PDDE. |
 | `assessor-v1` | 2026-12-10 | Primeira versão: as cinco regras acima. |

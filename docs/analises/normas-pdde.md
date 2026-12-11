@@ -7,7 +7,7 @@
 - **Só dos PDFs oficiais do FNDE** (gov.br), um por norma. As páginas trazem a ementa e o link do PDF.
 - **O MEC Normas** (`mecnormas.mec.gov.br`) é montado no navegador, sem API documentada e sem a vigência das normas: não serve de fonte do texto.
 - **O link e o arquivo:** o link publicado nas páginas do MEC e do FNDE devolve a página HTML do arquivo; o PDF em si fica em `<link>/@@download/file`. O job recusa o que não começa com `%PDF`.
-- **O acervo é curado à mão** no manifesto `data_pipeline/normas/pdde.yml` (versão `normas-pdde-v3`). Cada norma tem:
+- **O acervo é curado à mão** no manifesto `data_pipeline/normas/pdde.yml` (versão `normas-pdde-v4`). Cada norma tem:
   - a URL oficial (vista como link numa página do MEC ou do FNDE, nunca montada);
   - o que ela altera e revoga;
   - as destinações do PDDE Info que ela rege (padrão sobre o texto da destinação), ou "geral";
@@ -27,6 +27,8 @@ O texto do PDF (pdftotext) vira um trecho por dispositivo:
 - **Cada anexo** é um trecho só, a não ser que seja numerado (ex.: o rol da 6/2023). Nesse caso, há um trecho por item folha, com o título do anexo e os itens pais na frente: "Anexo, 2.1" leva "ROL TAXATIVO DAS PROIBIÇÕES". O anexo inteiro num trecho só respondia a qualquer pergunta e não se citava.
 - **A vedação** fica marcada em cada trecho (#839): o texto dele, ou o do dispositivo pai, fala em "vedada" ou "proibições". O inciso "II - gastos com pessoal" é vedação porque o § 2º diz "É vedada a aplicação … em:". O rol de itens permitidos não é vedação, mesmo com o título do anexo falando dos dois. O nome do anexo entre aspas ("Fica aprovado o Anexo contendo o 'Rol … das Proibições'") não conta. São 17 trechos no acervo.
 - **A base** (#840, método `diretrizes-v2`) fica marcada nos trechos que autorizam um tipo de despesa. A lista é curada no manifesto (`base:`, por norma) e vale para o dispositivo e os de dentro dele ("Art. 4º" marca os incisos e o § 1º), fora as vedações. Um rótulo da lista sem trecho na norma recusa a carga dela. São 31 trechos no acervo: 8 da 15/2021, 8 da 6/2023, 4 da 24/2025, 3 da 16/2024, 2 da 17/2024 e 6 da 8/2026.
+- **A consequência** (#868) fica marcada nos trechos que dizem o que acontece quando a prestação de contas falta ou tem pendência: a notificação, a suspensão do repasse, a devolução, a inadimplência. A lista é curada no manifesto (`consequencia:`), com a mesma regra de rótulo da base. Estão marcados a 15/2021 (Arts. 35, 39 e 41), a 7/2024 (Art. 11), a 11/2024 (Art. 1º, § 4º) e a 24/2025 (Art. 6º). O assessor do gestor cita esses trechos nos apontes de pendência e de prazo.
+- **Reaplicar as marcas sem ler o PDF:** `--arg marcas=1` refaz a base e a consequência a partir do manifesto, sobre os trechos já carregados. Um rótulo sem trecho desfaz tudo (é uma transação).
 - **Ficam de fora** o cabeçalho e o rodapé do DOU, o título repetido em cada página da impressão, a data e a hora da impressão, e os números de página.
 - **A página do DOU com outros atos** é cortada do título da norma até o título do ato seguinte.
 

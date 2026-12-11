@@ -415,7 +415,7 @@ our @CATALOGO = (
     proprio   => 1,
     descricao => 'Regras que leem o perfil da escola (o PDDE recebido e registrado no plano, o custeio e o capital do plano contra o recebido, as necessidades de manutenção, a prestação de contas e a pendência no FNDE) e apontam o que merece atenção, com o dado e o ano que dispararam cada aponte. '
       . 'Sem modelo de linguagem e sem nota composta. O aponte aponta, não prescreve: quem escolhe é o gestor, e o aponte não é fundamento de despesa na prestação de contas. '
-      . 'Nos apontes de dinheiro do PDDE, mostra o que a norma permite: os trechos de base das resoluções das destinações recebidas (a própria da destinação ou, sem ela, a regra geral), nunca um trecho de vedação. '
+      . 'Nos apontes de dinheiro do PDDE, mostra o que a norma permite: os trechos de base das resoluções das destinações recebidas (a própria da destinação ou, sem ela, a regra geral), nunca um trecho de vedação. Nos apontes de pendência e de prazo, mostra o que a norma prevê: os trechos de consequência (a notificação, a suspensão do repasse, a devolução), marcados à mão no manifesto. '
       . 'Os apontes são privados da escola; este cartão publica as regras e os limiares. Para citar, use a versão abaixo.',
     url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/assessor.md',
     rotulo_url => 'As regras',
