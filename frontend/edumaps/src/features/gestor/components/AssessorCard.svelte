@@ -9,6 +9,7 @@
   // prescreve: o aponte não é fundamento de despesa (AS-08).
   //
   // Só para o gestor da própria escola (401/403: o cartão não aparece).
+  import AponteNormas from "./AponteNormas.svelte";
   import { onMount } from "svelte";
   import {
     getAssessor,
@@ -160,6 +161,7 @@
               {#if a.prazo}Prazo {fmtData(a.prazo)} · {/if}Fonte: {a.fonte}
               {#if a.link}· <a class="underline" href={a.link}>abrir</a>{/if}
             </p>
+            {#if a.normas}<AponteNormas normas={a.normas} />{/if}
             <div class="flex flex-wrap gap-2">
               <button type="button" class="px-2 py-1 bg-emerald-600 text-white text-xs rounded-md" onclick={() => abrir(a, "acao")}>
                 Virar ação

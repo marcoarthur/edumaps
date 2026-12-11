@@ -42,6 +42,17 @@ No painel da escola, o cartão **O que merece atenção** lê os dados da escola
 - O aponte **dispensado não volta** enquanto o dado for o mesmo. Se o dado mudar (um repasse novo, outra necessidade), ele volta.
 - Quando o dado deixa de valer (você registrou o gasto, a pendência saiu), o aponte some sozinho.
 
+## O que a norma permite
+
+Nos apontes do dinheiro do PDDE (o saldo sem gasto registrado e as necessidades sem fonte), abra **O que a norma permite**. Ali estão os trechos das resoluções do FNDE que autorizam o uso do recurso das destinações que a escola recebeu no ano. Cada trecho vem com o link do texto oficial.
+
+- Quando a destinação tem resolução própria (ex.: o Escola e Comunidade, o PDDE Equidade, o Toda Matemática), aparece ela.
+- Quando não tem (ex.: a Educação Conectada), aparecem os artigos da regra geral do PDDE, e o aponte avisa.
+- Se você já consultou as normas para uma necessidade e a consulta apontou **vedação**, o aponte diz para não usar o PDDE nela.
+- Sem trecho, o aponte diz para conferir com a secretaria.
+
+Não é parecer: o trecho diz o que a norma permite, não o que comprar. Confira no texto da norma.
+
 ## O resumo das 07:00
 
 Os apontes **novos** entram no **mesmo e-mail** dos prazos do plano, uma vez só. O e-mail vai para a conta do gestor quando a escola tem um plano vigente com os alertas ligados.

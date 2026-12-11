@@ -1,0 +1,40 @@
+# O conjunto de avaliação de "o que a norma permite" (#858, épico #854; AS-11).
+#
+# Cada caso é o perfil de uma escola (as destinações do PDDE Info que ela
+# recebeu e o exercício) e o que se espera ver no aponte: os trechos de base
+# ("<norma>|<dispositivo>", basta TODOS estarem entre os mostrados), se só a
+# regra geral foi lida e as normas que NÃO podem aparecer (fora de vigência).
+#
+# O gate (decidido na #858): ZERO trecho de vedação mostrado. A cobertura é
+# a fração dos casos com todos os trechos esperados.
+#
+# As destinações são as do PDDE Info de 2025 (clean.pdde_fnde_repasse) e a do
+# Toda Matemática de 2026 (ainda fora do PDDE Info). O acervo é o
+# normas-pdde-v3.
+versao: avaliacao-assessor-normas-v1
+casos:
+  - { id: P01, destinacoes: ["PDDE / PDDE Basico - 1 Parcela"], exercicio: 2025,
+      esperado: ["res-cd-fnde-15-2021|Art. 4º"], so_geral: false, nota: o PDDE Básico pela 15/2021 }
+  - { id: P02, destinacoes: ["PDDE / PDDE Basico - Primeira Infancia - P1"], exercicio: 2025,
+      esperado: ["res-cd-fnde-15-2021|Art. 4º"], so_geral: false, nota: a variante do Básico }
+  - { id: P03, destinacoes: ["PDDE QUALIDADE / Escola e Comunidade 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-16-2024|Art. 13"], so_geral: false, nota: o Projeto de Formação }
+  - { id: P04, destinacoes: ["PDDE EQUIDADE / PDDE SRM 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-17-2024|Art. 11", "res-cd-fnde-17-2024|Anexo III"], so_geral: false, nota: os gastos elegíveis da SRM }
+  - { id: P05, destinacoes: ["PDDE EQUIDADE / PDDE Diversidades-R. Étnico-Raciais 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-17-2024|Anexo III"], so_geral: false, nota: as Diversidades }
+  - { id: P06, destinacoes: ["PDDE EQUIDADE / PDDE Água e Campo 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-17-2024|Anexo III"], so_geral: false, proibido: ["res-cd-fnde-8-2026"], nota: a 8/2026 só vale de 2026 }
+  - { id: P07, destinacoes: ["PDDE EQUIDADE / PDDE Campo 2021"], exercicio: 2025,
+      esperado: ["res-cd-fnde-17-2024|Anexo III"], so_geral: false, nota: o antigo PDDE Estrutura sob o Equidade desde 31/12/2024 }
+  - { id: P08, destinacoes: ["PDDE EQUIDADE / PDDE Água e Campo 2026"], exercicio: 2026,
+      esperado: ["res-cd-fnde-8-2026|Art. 2º", "res-cd-fnde-8-2026|Art. 10", "res-cd-fnde-8-2026|Anexo III"], so_geral: false,
+      proibido: ["res-cd-fnde-17-2024"], nota: a 17/2024 está revogada em 2026 }
+  - { id: P09, destinacoes: ["PDDE QUALIDADE / Educação Conectada 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-15-2021|Art. 4º"], so_geral: true, nota: sem norma própria do FNDE }
+  - { id: P10, destinacoes: ["PDDE QUALIDADE / Escola das Adolescências 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-15-2021|Art. 4º"], so_geral: true, nota: sem norma no acervo }
+  - { id: P11, destinacoes: ["PDDE QUALIDADE / Toda Matemática 2026"], exercicio: 2026,
+      esperado: ["res-cd-fnde-24-2025|Art. 5º", "res-cd-fnde-24-2025|Art. 7º"], so_geral: false, nota: o eixo orientação curricular }
+  - { id: P12, destinacoes: ["PDDE / PDDE Basico - 1 Parcela", "PDDE QUALIDADE / Escola e Comunidade 2025", "PDDE QUALIDADE / Educação Conectada 2025"], exercicio: 2025,
+      esperado: ["res-cd-fnde-15-2021|Art. 4º", "res-cd-fnde-16-2024|Art. 13"], so_geral: true, nota: a escola com três destinações }

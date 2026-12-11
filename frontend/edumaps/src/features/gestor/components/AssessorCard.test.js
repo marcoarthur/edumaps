@@ -163,4 +163,38 @@ describe("AssessorCard", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Este aponte já tem desfecho.");
   });
+
+  it("#858: o que a norma permite, recolhido, com a norma, a regra geral e a consulta com vedação", async () => {
+    logar();
+    servir([
+      aponte(1, null, "Com norma", {
+        normas: {
+          exercicio: 2025,
+          normas: [
+            { id: "res-16", nome: "Resolução CD/FNDE nº 16/2024", url_oficial: "https://www.gov.br/r16", propria: 1,
+              destinacoes: ["PDDE QUALIDADE / Escola e Comunidade 2025"], trechos: [{ dispositivo: "Art. 13", texto: "oficinas, palestras, visitas guiadas" }] },
+            { id: "res-15", nome: "Resolução CD/FNDE nº 15/2021", url_oficial: "https://www.gov.br/r15", propria: 0,
+              destinacoes: ["PDDE QUALIDADE / Educação Conectada 2025"], trechos: [{ dispositivo: "Art. 4º", texto: "custeio, manutenção" }] },
+          ],
+          so_geral: ["PDDE QUALIDADE / Educação Conectada 2025"],
+          necessidades: [{ id: 9, descricao: "Pagar o vigia", estado: "ha_vedacao", citados: [{ norma: "Resolução CD/FNDE nº 15/2021", dispositivo: "Art. 4º, § 2º, II" }] }],
+        },
+      }),
+      aponte(2, null, "Sem trecho", { normas: { exercicio: 2025, normas: [], so_geral: [], necessidades: [] } }),
+      aponte(3, null, "Sem a parte da norma"),
+    ]);
+    render(AssessorCard, { inep: INEP });
+    const [com, sem, fora] = await screen.findAllByTestId("aponte");
+    const bloco = within(com).getByTestId("aponte-normas");
+    expect(bloco.open).toBe(false);
+    expect(within(bloco).getByRole("link", { name: "Resolução CD/FNDE nº 16/2024" })).toHaveAttribute("href", "https://www.gov.br/r16");
+    expect(bloco).toHaveTextContent("Art. 13: oficinas, palestras, visitas guiadas");
+    expect(bloco).toHaveTextContent("Resolução CD/FNDE nº 15/2021 permite (regra geral do PDDE)");
+    expect(bloco).toHaveTextContent("só a regra geral do PDDE foi lida");
+    expect(bloco).toHaveTextContent("apontou vedação para “Pagar o vigia” (Resolução CD/FNDE nº 15/2021, Art. 4º, § 2º, II): não use o PDDE para ela");
+    expect(bloco).toHaveTextContent("Não é parecer");
+    expect(bloco).not.toHaveTextContent(/compre/i);
+    expect(within(sem).getByTestId("aponte-normas")).toHaveTextContent("Nenhum trecho de norma para sugerir: confira com a secretaria.");
+    expect(within(fora).queryByTestId("aponte-normas")).not.toBeInTheDocument();
+  });
 });
