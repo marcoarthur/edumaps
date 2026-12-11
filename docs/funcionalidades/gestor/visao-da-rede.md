@@ -76,6 +76,8 @@ só lê: não altera nada do que a escola cadastra.
     PDDE no plano; as demais ficam "não acompanhado", nunca com o recebido
     inteiro como saldo (#761);
   - os prazos da prestação de contas que a rede informa;
+  - as janelas de adesão aos programas do PDDE que a rede informa, com o
+    link do aviso oficial, avisadas pelo assessor às escolas compatíveis;
   - as normas do PDDE nas ações das escolas (#842): por escola e programa, as
     ações com vedação apontada (sem decisão, ou seguidas apesar dela, com o
     motivo da escola) e as sem base encontrada, com o detalhe da ação, o

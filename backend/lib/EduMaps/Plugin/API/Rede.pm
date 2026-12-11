@@ -25,6 +25,9 @@ sub register ($self, $app, @args) {
   $auth->get('/pdde/saldo-parado')->to('rede#pdde_saldo_parado')->name('rede_pdde_saldo_parado');   # #716
   $auth->get('/pdde/prazos')->to('rede#pdde_prazos')->name('rede_pdde_prazos');                    # #717
   $auth->put('/pdde/prazos')->to('rede#pdde_prazos_definir')->name('rede_pdde_prazos_definir');
+  $auth->get('/adesoes')->to('rede#adesoes')->name('rede_adesoes');                                  # #869
+  $auth->post('/adesoes')->to('rede#adesao_criar')->name('rede_adesao_criar');
+  $auth->delete('/adesoes/:id' => [ id => qr/\d{1,18}/ ])->to('rede#adesao_remover')->name('rede_adesao_remover');
   $auth->get('/pdde/adimplencia')->to('rede#pdde_adimplencia')->name('rede_pdde_adimplencia');
   $auth->get('/manutencao')->to('rede#manutencao')->name('rede_manutencao');                        # #718
   $auth->get('/dinheiro')->to('rede#dinheiro')->name('rede_dinheiro');                                # #719

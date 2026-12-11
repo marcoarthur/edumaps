@@ -166,6 +166,7 @@
             {#if a.normas}<AponteNormas normas={a.normas} />{/if}
             {#if a.consequencias}<AponteConsequencias consequencias={a.consequencias} />{/if}
             {#if a.sinal === "programa_elegivel" && a.dados?.programas}<AponteElegibilidade dados={a.dados} />{/if}
+            {#if a.sinal === "adesao_aberta" && a.dados?.aviso_url}<p class="text-xs"><a class="underline text-emerald-800" href={a.dados.aviso_url} target="_blank" rel="noopener noreferrer" data-testid="aviso-adesao">Aviso oficial da adesão</a>{#if a.dados.observacao}<span class="text-gray-600"> · {a.dados.observacao}</span>{/if}</p>{/if}
             <div class="flex flex-wrap gap-2">
               <button type="button" class="px-2 py-1 bg-emerald-600 text-white text-xs rounded-md" onclick={() => abrir(a, "acao")}>
                 Virar ação

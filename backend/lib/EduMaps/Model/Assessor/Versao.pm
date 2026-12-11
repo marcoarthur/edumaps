@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v7', data => '2026-12-11',
+    mudou => 'A janela de adesão aberta (#869): a rede (para as suas escolas) e a administração do EduMaps (nacional) informam a janela de adesão a um programa do PDDE, com o link do aviso oficial; o aponte vai à escola compatível pelo semáforo da elegibilidade (atende ou depende), com o prazo no fim da janela, e some fora dela. Não há fonte oficial estruturada do calendário: sem janela informada, nada é dito.' },
   { versao => 'assessor-v6', data => '2026-12-11',
     mudou => 'A educação especial sem o recurso no Censo (#870, AS-03): novo aponte quando a escola tem matrícula da educação especial e o Censo não declara o material pedagógico de educação especial ou a sala de atendimento educacional especializado (manutencao-v2), com a matrícula dos dois últimos Censos e o ano. O assessor sincroniza o plano de manutenção antes de ler o perfil, e essas necessidades saem do aponte de necessidades sem fonte.' },
   { versao => 'assessor-v5', data => '2026-12-11',

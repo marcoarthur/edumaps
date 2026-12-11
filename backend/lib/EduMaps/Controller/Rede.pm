@@ -299,4 +299,50 @@ sub _escola_ok($self) {
   return;
 }
 
+
+# #869: as janelas de adesão aos programas do PDDE que a rede informa para as
+# suas escolas (e as nacionais, do admin, só para ver). Só a rede de um
+# vínculo ativo da conta.
+sub _redes_vinculo ($self) {
+  my $v = $self->instantiate_model(model => 'Pesquisa')->rede_vinculos_ativos($self->stash('gestor')->{id});
+  return ($v, [ map { [ 0 + $_->{tp_dependencia}, 0 + $_->{co_municipio} ] } @$v ]);
+}
+
+sub adesoes ($self) {
+  require EduMaps::Model::AdesaoJanelas;
+  my ($v, $redes) = $self->_redes_vinculo;
+  my $M = 'EduMaps::Model::AdesaoJanelas';
+  $self->render(json => { programas => $M->programas, redes => [ map { +{ tp_dependencia => 0 + $_->{tp_dependencia},
+      co_municipio => 0 + $_->{co_municipio}, municipio => $_->{municipio}, dependencia => $_->{dependencia} } } @$v ],
+    janelas => $M->listar($self->app->schema->storage->dbh, $redes) });
+}
+
+sub adesao_criar ($self) {
+  require EduMaps::Model::AdesaoJanelas;
+  my $M = 'EduMaps::Model::AdesaoJanelas';
+  my $in = $self->req->json;
+  my ($d, $erro) = $M->validar($in);
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  my ($dep, $mun) = @{$in}{qw(tp_dependencia co_municipio)};
+  return $self->render(json => { error => 'Informe a rede (tp_dependencia, co_municipio).' }, status => 400)
+    unless ($dep // '') =~ /^[123]$/ && ($mun // '') =~ /^\d{7}$/;
+  my (undef, $redes) = $self->_redes_vinculo;
+  return $self->render(json => { error => 'Esta rede não é de um vínculo ativo da sua conta.' }, status => 403)
+    unless grep { $_->[0] == $dep && $_->[1] == $mun } @$redes;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $id = eval { $M->criar($dbh, $self->stash('gestor')->{id}, $d, [ $dep, $mun ]) }
+    or return $self->render(json => { error => 'Data inexistente.' }, status => 400);
+  $self->render(json => { id => $id, janelas => $M->listar($dbh, $redes) }, status => 201);
+}
+
+sub adesao_remover ($self) {
+  require EduMaps::Model::AdesaoJanelas;
+  my $M = 'EduMaps::Model::AdesaoJanelas';
+  my (undef, $redes) = $self->_redes_vinculo;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ok = grep { $M->remover($dbh, $self->param('id'), $_) } @$redes;
+  return $self->render(json => { error => 'Janela não encontrada nas redes da sua conta.' }, status => 404) unless $ok;
+  $self->render(json => { janelas => $M->listar($dbh, $redes) });
+}
+
 1;

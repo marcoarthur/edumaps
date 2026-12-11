@@ -114,3 +114,16 @@ export function getRedeAssessor() {
 export function baixarRedeAssessorCsv() {
   return apiClient.download(`${BASE}/assessor.csv`).then(salvarDownload);
 }
+
+/** #869: as janelas de adesão aos programas do PDDE (as da rede e as nacionais). */
+export function getRedeAdesoes() {
+  return apiClient.get(`${BASE}/adesoes`);
+}
+
+export function postRedeAdesao(body) {
+  return apiClient.post(`${BASE}/adesoes`, body);
+}
+
+export function deleteRedeAdesao(id) {
+  return apiClient.delete(`${BASE}/adesoes/${id}`);
+}

@@ -141,6 +141,15 @@ rede** abre a página com tudo:
   - a escola inadimplente ou com o pagamento suspenso;
   - a pendência no FNDE;
   - a escola sem UEx ligada.
+- **Janelas de adesão aos programas do PDDE:** não há calendário oficial
+  estruturado das adesões; os avisos saem em notícias do MEC e do FNDE. Quando
+  abrir uma janela (por exemplo, a do PDDE Equidade), informe o **programa**, o
+  **início**, o **fim** e o **link do aviso oficial**, e clique em **Informar
+  janela**. O Assessor do gestor avisa as escolas da rede que atendem aos
+  critérios do programa, ou que dependem da adesão da rede, até o fim da
+  janela; as que não atendem não recebem o aviso. Fora da janela, o aviso some.
+  As janelas nacionais, informadas pela administração do EduMaps, aparecem na
+  lista só para ver.
 - **Prestação de contas do PDDE:** o FNDE deixa com a rede o prazo da prestação
   de contas das UEx. Informe **Execução até** e **Prestação de contas da UEx
   até**, por rede e ano, e clique em **Salvar prazos**. Os prazos aparecem para

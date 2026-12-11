@@ -18,6 +18,11 @@ sub register ($self, $app, @args) {
   $auth->put('/config/:key' => $key_re)->to('admin#config_update')->name('admin_config_update');
   $auth->post('/config/:key/validate' => $key_re)->to('admin#config_validate')->name('admin_config_validate');
 
+  # #869: as janelas de adesão nacionais aos programas do PDDE.
+  $auth->get('/adesoes')->to('admin#adesoes')->name('admin_adesoes');
+  $auth->post('/adesoes')->to('admin#adesao_criar')->name('admin_adesao_criar');
+  $auth->delete('/adesoes/:id' => [ id => qr/\d{1,18}/ ])->to('admin#adesao_remover')->name('admin_adesao_remover');
+
   # Bot Telegram: envio de mensagem de teste (Fase 1B — #183).
   $auth->post('/bot/telegram/test')->to('admin#bot_telegram_test')->name('admin_bot_telegram_test');
 

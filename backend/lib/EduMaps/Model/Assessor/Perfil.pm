@@ -44,6 +44,7 @@ sub ler ($class, $dbh, $inep, %o) {
     prestacao  => $class->_prestacao($dbh, $inep, $esc, $hoje),
     natureza   => $class->_natureza($dbh, $inep, $hoje),
     elegibilidade => $class->_elegibilidade($dbh, $inep),
+    adesoes    => $class->_adesoes($dbh, $inep, $hoje),
   };
 }
 
@@ -201,6 +202,14 @@ sub _natureza ($class, $dbh, $inep, $hoje) {
   return \@out;
 }
 
+
+# #869: as janelas de adesão abertas hoje (as nacionais, do admin, e as da
+# rede da escola). Sem a tabela (base antiga): nenhuma.
+sub _adesoes ($class, $dbh, $inep, $hoje) {
+  return [] unless _existe($dbh, 'clean.adesao_janelas');
+  require EduMaps::Model::AdesaoJanelas;
+  return EduMaps::Model::AdesaoJanelas->abertas($dbh, $inep, $hoje);
+}
 
 # #866: a que programa do PDDE a escola pode aderir (os critérios curados de
 # backend/share/elegibilidade.yml, conferidos pelo Censo, o PDDE Info e o
