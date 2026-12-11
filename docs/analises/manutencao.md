@@ -1,4 +1,4 @@
-# O plano de manutenção (`manutencao-v1`)
+# O plano de manutenção (`manutencao-v2`)
 
 Issue #718, épico #712. Código: `EduMaps::Model::Manutencao`.
 
@@ -23,6 +23,8 @@ uma com a sua regra.
 | Quadra de esportes | quadra, coberta e descoberta = 0 | desejável |
 | Pátio | coberto e descoberto = 0 | desejável |
 | Área verde | `in_area_verde` = 0 | desejável |
+| Material pedagógico de educação especial (v2) | `qt_mat_esp` > 0 no mesmo ano do Censo e `in_material_ped_edu_esp` = 0 | essencial |
+| Sala de atendimento educacional especializado (v2) | `qt_mat_esp` > 0 no mesmo ano do Censo e `in_sala_atendimento_especial` = 0 | desejável |
 
 Regras gerais:
 

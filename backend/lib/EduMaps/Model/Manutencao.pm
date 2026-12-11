@@ -9,7 +9,7 @@ use List::Util qw(sum0 any);
 # #718 (épico #712): o plano de manutenção da escola.
 #
 # As necessidades vêm de três origens:
-#   * o Censo, pela lista CURADA abaixo (manutencao-v1): não é "tudo o que
+#   * o Censo, pela lista CURADA abaixo (manutencao-v2): não é "tudo o que
 #     está ausente" — elevador, auditório e laboratórios dependem do prédio e
 #     da etapa; esgoto vale rede OU fossa séptica; item sem dado no Censo
 #     nunca vira necessidade (ausência de dado não é falta);
@@ -19,8 +19,9 @@ use List::Util qw(sum0 any);
 # necessidade vira ação do plano de gestão (no objetivo "Manutenção e
 # infraestrutura") e acompanha a situação dela.
 
-our $VERSAO = 'manutencao-v1';
+our $VERSAO = 'manutencao-v2';
 our @HISTORICO = (
+  { versao => 'manutencao-v2', data => '2026-12-11', mudou => 'A educação especial (#870): o material pedagógico de educação especial (essencial) e a sala de atendimento educacional especializado (desejável), só para a escola com matrícula da educação especial no mesmo ano do Censo.' },
   { versao => 'manutencao-v1', data => '2026-12-03', mudou => 'A lista curada de necessidades do Censo (8 essenciais e 6 desejáveis: água, energia, esgotamento, lixo, banheiro, cozinha, banheiro acessível, rampas; corrimão, sinalização, biblioteca ou sala de leitura, quadra, pátio, área verde) e o bem do inventário com conservação ruim ou inservível (#718).' },
 );
 
@@ -28,6 +29,12 @@ our $OBJETIVO = 'Manutenção e infraestrutura';
 
 # falta: sub(linha do Censo) -> 1 (falta), 0 (não falta) ou undef (sem dado).
 sub _zero (@v) { return undef unless any { defined } @v; return (grep { defined && $_ } @v) ? 0 : 1 }
+sub _inclusao ($c, $col) {
+  return undef unless ($c->{qt_mat_esp} // 0) > 0;
+  return _zero($c->{$col});
+}
+# as chaves da educação especial (o aponte próprio do assessor, #870)
+our @INCLUSAO = qw(material_educacao_especial sala_aee);
 our @NECESSIDADES = (
   { chave => 'agua_potavel',   descricao => 'Água potável',                    categoria => 'essencial', cols => [qw(in_agua_potavel)] },
   { chave => 'energia',        descricao => 'Energia elétrica',                categoria => 'essencial',
@@ -54,6 +61,12 @@ our @NECESSIDADES = (
   { chave => 'quadra',         descricao => 'Quadra de esportes',              categoria => 'desejavel', cols => [qw(in_quadra_esportes in_quadra_esportes_coberta in_quadra_esportes_descoberta)] },
   { chave => 'patio',          descricao => 'Pátio (coberto ou descoberto)',   categoria => 'desejavel', cols => [qw(in_patio_coberto in_patio_descoberto)] },
   { chave => 'area_verde',     descricao => 'Área verde',                      categoria => 'desejavel', cols => [qw(in_area_verde)] },
+  # #870 (v2): só para quem tem matrícula da educação especial (qt_mat_esp,
+  # do mesmo ano do Censo); sem ela, nada (não é falta)
+  { chave => 'material_educacao_especial', descricao => 'Material pedagógico de educação especial', categoria => 'essencial',
+    cols => [qw(in_material_ped_edu_esp)], falta => sub ($c) { _inclusao($c, 'in_material_ped_edu_esp') } },
+  { chave => 'sala_aee', descricao => 'Sala de atendimento educacional especializado', categoria => 'desejavel',
+    cols => [qw(in_sala_atendimento_especial)], falta => sub ($c) { _inclusao($c, 'in_sala_atendimento_especial') } },
 );
 
 my %CONSERVACAO_RUIM = (ruim => 'ruim', inservivel => 'inservível');
@@ -70,10 +83,11 @@ sub do_censo ($class, $c) {
 
 sub _censo ($class, $dbh, $inep) {
   my %cols = map { $_ => 1 } map { @{ $_->{cols} } } @NECESSIDADES;
-  my $sel = join ', ', sort keys %cols;
   return $dbh->selectrow_hashref(<<~"SQL", undef, 0 + $inep);
-    SELECT nu_ano_censo, tp_dependencia, co_municipio, $sel
-      FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1
+    SELECT e.nu_ano_censo, e.tp_dependencia, e.co_municipio, m.qt_mat_esp, ${\ join ', ', map { "e.$_" } sort keys %cols}
+      FROM clean.censo_escolas e
+      LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = e.nu_ano_censo
+     WHERE e.co_entidade = ? ORDER BY e.nu_ano_censo DESC LIMIT 1
     SQL
 }
 

@@ -114,11 +114,27 @@ sub _pdde ($class, $dbh, $inep, $dias, $hoje) {
 
 sub _manutencao ($class, $dbh, $inep) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep);
-    SELECT id, descricao, origem, fonte_recurso, natureza FROM clean.manutencao_necessidades
+    SELECT id, chave, descricao, origem, fonte_recurso, natureza FROM clean.manutencao_necessidades
      WHERE cod_inep = ? AND categoria = 'essencial' AND situacao = 'aberta' ORDER BY id
     SQL
   $_->{id} += 0 for @$rows;
-  return { essenciais_abertas => $rows, procedencia => { fonte => 'Plano de manutenção da escola (Censo, inventário e gestor)' } };
+  # #870: a educação especial — as necessidades do Censo abertas (o material
+  # e a sala de AEE) e a matrícula da educação especial nos dois últimos Censos
+  require EduMaps::Model::Manutencao;
+  my $inc = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, \@EduMaps::Model::Manutencao::INCLUSAO);
+    SELECT id, chave, descricao, categoria FROM clean.manutencao_necessidades
+     WHERE cod_inep = ? AND origem = 'censo' AND situacao = 'aberta' AND chave = ANY(?) ORDER BY categoria, id
+    SQL
+  $_->{id} += 0 for @$inc;
+  my $esp = @$inc ? $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep) : [];
+    SELECT nu_ano_censo AS ano, qt_mat_esp AS matriculas FROM clean.censo_matriculas
+     WHERE co_entidade = ? AND qt_mat_esp IS NOT NULL ORDER BY nu_ano_censo DESC LIMIT 2
+    SQL
+  $_->{ano} += 0, $_->{matriculas} += 0 for @$esp;
+  my %chaves = map { ($_ => 1) } @EduMaps::Model::Manutencao::INCLUSAO;
+  return { essenciais_abertas => [ grep { !($_->{origem} eq 'censo' && $chaves{ $_->{chave} // '' }) } @$rows ],
+           inclusao => { necessidades => $inc, matricula_especial => $esp },
+           procedencia => { fonte => 'Plano de manutenção da escola (Censo, inventário e gestor)' } };
 }
 
 # A prestação de contas do exercício passado e do corrente: o prazo (o da
