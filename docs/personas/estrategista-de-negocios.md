@@ -52,6 +52,17 @@
 
 ## Entradas
 
+### 2026-12-11 — Ciclo das dores de um diretor de capital e rodada da elegibilidade: a v2.17
+
+- **Gatilho:** fim do ciclo #865 a #870 (PRs #872 a #877, nota técnica 340, `ciclos/2026-12-11-assessor-diretor.md`) e a rodada da elegibilidade (`avaliacoes/2026-12-11-elegibilidade.md`), no modo autônomo autorizado pelo developer.
+- **v2.17 (tag `v2.17`):**
+  - P1: "a que programa a escola pode aderir, e quando?" passa a respondido, com o "depende" da rede e sem prometer recurso;
+  - P2: nova pergunta respondida, "que escolas devem aderir ao programa que abriu?" (as janelas de adesão informadas pela rede);
+  - estado atual: testes 2.552 / 1.871 / 2.611; 144 ciclos;
+  - riscos: o escopo segue crescendo antes do piloto, dentro da regra de 10/12 (público e literatura; a #866 teve rodada antes).
+- **Decisão do developer usada:** o modo autônomo de 11/12 (merge em CI verde) e a fonte do calendário recomendada (só o que a rede e o admin informam).
+- **Pendência:** o rodapé do `business-plan.md` ainda diz "Plano v2.0".
+
 ### 2026-12-11 — Ciclo do acervo das destinações e de "o que a norma permite": a v2.16
 
 - **Gatilho:** fim do ciclo #857 + #858 (PRs #863 e #864, nota técnica 339, `ciclos/2026-12-11-assessor-normas.md`).

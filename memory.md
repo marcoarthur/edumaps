@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-11 (v) — modo autônomo: #866, #870 e #869
+
+- **PR #875 (mergeado 944277d0, fecha a #866, `assessor-v5`):** a que programa do PDDE a escola pode aderir.
+  - Critérios curados em **`backend/share/elegibilidade.yml`** (`elegibilidade-v1`): fica no backend porque a imagem não leva `data_pipeline/`.
+  - `EduMaps::Model::Elegibilidade`: as regras conferíveis (Censo, PDDE Info, INSE) e o semáforo atende/depende/não atende.
+  - O gate é `backend/share/avaliacao-elegibilidade-v1.yml`: 40 casos, zero "atende" indevido.
+  - Sinal `programa_elegivel`. O "depende" só por falta de dado fica fora do aponte.
+  - **Armadilha do YAML::XS:** o alias é o mesmo valor em todos os programas, por isso a lista montada vai para a chave `lista`.
+  - Também limitou as normas de teste de #858/#868 ao próprio exercício, porque quebravam o `normas_busca.t` com `-j4`.
+- **PR #876 (mergeado ba797bc1, fecha a #870, `assessor-v6`, `manutencao-v2`):**
+  - material de educação especial e sala de AEE, só com `qt_mat_esp` > 0;
+  - **o assessor chama `Manutencao->sincronizar`** antes do perfil, só com AutoCommit;
+  - sinal `inclusao_sem_recurso`, retirado do `necessidade_sem_fonte`.
+- **PR #877 (mergeado a9c21512, fecha a #869, `assessor-v7`):** a tabela `clean.adesao_janelas`.
+  - A rede usa `/api/rede/adesoes` (tela na página do dinheiro). O admin usa `/api/admin/adesoes`, sem tela.
+  - Sinal `adesao_aberta`: o prazo é o fim da janela, e só a escola que atende ou depende recebe o aviso.
+  - Fonte decidida: só o que a rede e o admin informam (sem download).
+  - **CHECK com regex no Postgres:** repetição `{n,m}` acima de 255 quebra só no INSERT.
+- **LXC (18/12):** `deploy_db_dev` com as changes `assessor_natureza_excede`, `norma_trecho_consequencia`, `assessor_programa_elegivel`, `assessor_inclusao_sem_recurso` e `adesao_janelas`; depois `NormasPdde --arg marcas=1`.
+- **Nota técnica 340** e o ciclo `docs/personas/publicos/ciclos/2026-12-11-assessor-diretor.md`.
+- **Pendente:** a validação visual pelo developer (os apontes novos, a tela de janelas da rede) e a tela do admin para as janelas.
+
 ## Sessão 2026-12-11 (iv) — modo autônomo: #867 e #868
 
 - **Modo autônomo (10:49 até ~15:49):** o developer pediu para planejar e implementar todas as issues abertas do assessor, com merge quando necessário e Telegram a cada decisão. Sem downloads.
