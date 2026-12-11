@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.16 | 11/12/2026 | ciclo do acervo das destinações e de "o que a norma permite" (#857, #858): P1 impacto alto, P2 e P5 médio; as cinco peças do assessor prontas para o piloto |
 | v2.15 | 10/12/2026 | ciclo do assessor na visão da rede (#859): a visão agregada dos apontes no piloto da P2 (impacto alto), a P1 com impacto pequeno |
 | v2.14 | 10/12/2026 | ciclo do assessor do gestor, v1 (#855, #856): "O que merece atenção" na P1, a v1 pronta para o piloto da P2, AS-08 cumprida na P5 |
 | v2.9 | 10/12/2026 | ciclo das normas do PDDE (#843 a #847): o método `diretrizes-v2` no "o que falta" de P1, P2 e P5; estado atual em dia; risco da resposta normativa errada |
@@ -50,6 +51,16 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-11 — Ciclo do acervo das destinações e de "o que a norma permite": a v2.16
+
+- **Gatilho:** fim do ciclo #857 + #858 (PRs #863 e #864, nota técnica 339, `ciclos/2026-12-11-assessor-normas.md`).
+- **v2.16 (tag `v2.16`):**
+  - P1: "o que a norma permite para cada aponte" passa a respondido;
+  - estado atual: testes 2.530 / 1.864 / 2.611; 143 ciclos; cobertura das normas de 26 em 39 destinações;
+  - próximos passos: as cinco peças do assessor estão prontas para o piloto; a AS-03 só entra com o OK do developer.
+- **Decisão do developer usada:** o OK de cada download (as três resoluções, em 11/12).
+- **Pendência pequena:** o rodapé do `business-plan.md` ainda diz "Plano v2.0".
 
 ### 2026-12-10 — Ciclo do assessor na visão da rede: a v2.15
 
