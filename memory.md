@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-11 (ii) — o que a norma permite em cada aponte (#858)
+
+- **PR #864 (mergeado c4d07959, fecha a #858; validado pelo developer na tela).**
+- **`Assessor::Normas`:**
+  - nos sinais `saldo_parado`, `pdde_sem_registro` e `necessidade_sem_fonte`, os trechos-raiz de base das normas das destinações recebidas no ano;
+  - regra: a própria da destinação; sem ela, os artigos da regra geral (o `so_geral` avisa); a própria que é geral (a 15/2021 do Básico) traz as outras gerais (a 6/2023);
+  - a necessidade com consulta (`por_necessidade`): a vedação tira o PDDE, a base vai citada;
+  - só SQL, sem modelo de linguagem.
+- **O gate:** `avaliacao-assessor-normas-v1.yml` (12 casos) e `script/assessor/avaliar_normas.pl` (sai com 1 se houver trecho de vedação mostrado). Resultado: zero vedação, 12 de 12. A restrição `norma_trecho_base_ou_vedacao` impede, no banco, um trecho que seja base e vedação ao mesmo tempo.
+- **Versão `assessor-v2`;** o `AponteNormas.svelte` no `AssessorCard`.
+- **O épico #854:** as peças 1 a 5 estão entregues (#855 a #859). Falta a AS-03 (a infraestrutura do Censo), que só vira issue com o OK do developer.
+- **Próximo:** o fim do ciclo #857 + #858; o deploy no LXC a partir de 18/12.
+
 ## Sessão 2026-12-11 (i) — o acervo das destinações do PDDE (#857)
 
 - **PR #863 (mergeado 713ba8af, fecha a #857).** Os três PDFs foram baixados com o OK do developer (2026-12-11).
