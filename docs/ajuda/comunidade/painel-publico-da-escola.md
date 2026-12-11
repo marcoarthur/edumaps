@@ -34,7 +34,7 @@ que o dado não existe, e nunca é lido como "não tem".
 |---|---|---|
 | Cabeçalho | rede e matrículas | Censo Escolar (o mais recente carregado, dito ao lado do número) |
 | Etapas de ensino | creche, pré-escola, anos iniciais e finais, médio, EJA e educação profissional | Censo Escolar, mesmo ano |
-| Infraestrutura | água potável, energia, esgoto, coleta de lixo, internet, biblioteca, laboratórios, quadra, rampas de acessibilidade e alimentação | Censo Escolar, mesmo ano |
+| Infraestrutura | água potável, energia, esgoto, coleta de lixo, internet, biblioteca ou sala de leitura, laboratórios, quadra, rampas de acessibilidade e alimentação | Censo Escolar, mesmo ano |
 | Indicadores | os seis índices do EduMaps, o IDEB e a taxa de aprovação, com a posição no município | índices: Censo Escolar; IDEB e aprovação: INEP, edição dita no cartão |
 | Vulnerabilidade de acesso | o IVET da escola | ver [IVET](../gestor/ivet.md) |
 | Localização | o mapa e a área de influência | coordenadas do Censo Escolar |
@@ -53,6 +53,10 @@ que o dado não existe, e nunca é lido como "não tem".
   só para a escola que não tem esgoto ou energia nenhuma. É a mesma regra da
   [base de análise](base-de-analise.md) (`in_esgoto_inexistente`,
   `in_energia_inexistente`).
+- **Biblioteca ou sala de leitura:** o ícone acende quando a escola declara
+  uma das duas, como no índice de infraestrutura. O texto ao passar o mouse
+  diz qual: "biblioteca", "sala de leitura" ou as duas. Até a #865, a escola
+  só com sala de leitura aparecia com ×.
 - **Rampas de acessibilidade:** o ícone mede só as rampas, a mesma coluna da
   base (`in_acessibilidade_rampas`). As outras partes da acessibilidade
   (corrimão, piso tátil, sinalização, banheiro adaptado) entram no índice de

@@ -300,7 +300,8 @@ our @PANEL_INFRA = (
   [agua_potavel            => 'in_agua_potavel'],
   [coleta_lixo             => 'in_lixo_servico_coleta'],
   [internet                => 'in_internet'],
-  [biblioteca              => 'in_biblioteca'],
+  # biblioteca OU sala de leitura (#865): o rótulo da tela e o índice de
+  # infraestrutura (BaseAnalise) contam as duas; ver _biblioteca abaixo
   [laboratorio_ciencias    => 'in_laboratorio_ciencias'],
   [laboratorio_informatica => 'in_laboratorio_informatica'],
   [quadra_esportes         => 'in_quadra_esportes'],
@@ -325,9 +326,22 @@ sub _servico ($censo, $rede, $inexistente) {
   return { tem => 1, detalhe => ($censo->{$rede} ? 'rede_publica' : 'outra_solucao') };
 }
 
+# Biblioteca ou sala de leitura (#865): tem se declara uma das duas; o
+# detalhe diz qual. Sem dado nas duas: n/d. A escola só com sala de leitura
+# aparecia com "não tem" num ícone chamado "Biblioteca / sala de leitura".
+sub _biblioteca ($censo) {
+  my ($b, $s) = map { _flag($censo->{$_}) } qw(in_biblioteca in_biblioteca_sala_leitura);
+  return { tem => undef, detalhe => undef } unless defined $b || defined $s;
+  return { tem => 1, detalhe => ($b && $s ? 'biblioteca_e_sala' : $b ? 'biblioteca' : 'sala_leitura') } if $b || $s;
+  return { tem => 0, detalhe => undef };
+}
+
 sub panel_infraestrutura ($censo) {
   my %infra = map { $_->[0] => _flag($censo->{ $_->[1] }) } @PANEL_INFRA;
   my %detalhe;
+  my $bib = _biblioteca($censo);
+  $infra{biblioteca} = $bib->{tem};
+  $detalhe{biblioteca} = $bib->{detalhe} if $bib->{detalhe};
   for my $s ([energia => 'in_energia_rede_publica', 'in_energia_inexistente'],
              [esgoto  => 'in_esgoto_rede_publica',  'in_esgoto_inexistente']) {
     my $r = _servico($censo, $s->[1], $s->[2]);
