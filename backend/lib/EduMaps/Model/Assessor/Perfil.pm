@@ -43,6 +43,7 @@ sub ler ($class, $dbh, $inep, %o) {
     manutencao => $class->_manutencao($dbh, $inep),
     prestacao  => $class->_prestacao($dbh, $inep, $esc, $hoje),
     natureza   => $class->_natureza($dbh, $inep, $hoje),
+    elegibilidade => $class->_elegibilidade($dbh, $inep),
   };
 }
 
@@ -182,6 +183,16 @@ sub _natureza ($class, $dbh, $inep, $hoje) {
     };
   }
   return \@out;
+}
+
+
+# #866: a que programa do PDDE a escola pode aderir (os critérios curados de
+# backend/share/elegibilidade.yml, conferidos pelo Censo, o PDDE Info e o
+# INSE). Sem o arquivo ou sem a escola no Censo: undef (o aponte não dispara).
+sub _elegibilidade ($class, $dbh, $inep) {
+  require EduMaps::Model::Elegibilidade;
+  my $r = eval { EduMaps::Model::Elegibilidade->para_escola($dbh, $inep) };
+  return $r;
 }
 
 1;

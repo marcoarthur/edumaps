@@ -164,6 +164,41 @@ describe("AssessorCard", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Este aponte já tem desfecho.");
   });
 
+  it("#866: os critérios de cada programa, recolhidos, com o semáforo e quem resolve", async () => {
+    logar();
+    servir([
+      aponte(1, null, "Pelos critérios que o dado confere", {
+        sinal: "programa_elegivel",
+        dados: {
+          versao: "elegibilidade-v1", censo_ano: 2025,
+          programas: [
+            { id: "equidade-srm", nome: "PDDE Equidade, Sala de Recursos Multifuncionais (SRM)", estado: "depende", adesao: "lista prévia da Secadi",
+              criterios: [
+                { texto: "funcione em prédio próprio", dispositivo: "Anexo I, SRM, II", estado: "ok" },
+                { texto: "a rede tenha aderido à PNEEI", dispositivo: "Anexo I, SRM, VI", estado: "depende", motivo: "a rede: pergunte à secretaria" },
+              ] },
+            { id: "escola-comunidade", nome: "Escola e Comunidade (Proec)", estado: "depende", adesao: "PAR/Simec",
+              grupos: [{ nome: "Grupo A", estado: "nao_atende", criterios: [{ texto: "esteja no Marajó", dispositivo: "Art. 3º, I, d", estado: "falha" }] }] },
+          ],
+          nao_atende: [{ id: "equidade-agua-campo", nome: "PDDE Equidade, Água, Campo e Agroecologia" }],
+        },
+      }),
+      aponte(2, null, "Outro"),
+    ]);
+    render(AssessorCard, { inep: INEP });
+    const [com, outro] = await screen.findAllByTestId("aponte");
+    const bloco = within(com).getByTestId("aponte-elegibilidade");
+    expect(bloco.open).toBe(false);
+    expect(bloco).toHaveTextContent("Sala de Recursos Multifuncionais (SRM): depende. Como aderir: lista prévia da Secadi.");
+    expect(bloco).toHaveTextContent("a rede tenha aderido à PNEEI (Anexo I, SRM, VI): depende (a rede: pergunte à secretaria)");
+    expect(bloco).toHaveTextContent("funcione em prédio próprio (Anexo I, SRM, II): cumpre");
+    expect(bloco).toHaveTextContent("Grupo A: não atende");
+    expect(bloco).toHaveTextContent("Não atende (um critério conferível não é cumprido): Água, Campo e Agroecologia.");
+    expect(bloco).toHaveTextContent("Não é promessa nem direito");
+    expect(bloco).not.toHaveTextContent(/solicite|tem direito/i);
+    expect(within(outro).queryByTestId("aponte-elegibilidade")).toBeNull();
+  });
+
   it("#868: o que a norma prevê, recolhido, com a norma própria e a regra geral", async () => {
     logar();
     servir([

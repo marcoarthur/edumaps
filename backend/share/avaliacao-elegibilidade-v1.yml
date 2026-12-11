@@ -1,0 +1,103 @@
+# #866 (EL-08): o gate da elegibilidade. Perfis de escola (os dados que as
+# regras de EduMaps::Model::Elegibilidade leem) com o semáforo esperado por
+# programa, conferido à mão contra o texto das normas (Res. 8/2026, Anexo I;
+# Res. 16/2024, Art. 3º). O erro GRAVE é "atende" quando o esperado não é
+# "atende": a escola correria atrás do que a norma exclui, ou contaria com o
+# que depende da rede. t/02-models/elegibilidade.t falha com um grave.
+#
+# Os campos: situacao (1 = em atividade), mat_bas, mat_esp, mat_eja, in_eja,
+# ocupacao (1 próprio, 2 alugado, 3 cedido), uex (1/0), localizacao
+# (1 urbana, 2 rural), diferenciada (2 terra indígena, 3 quilombola),
+# educacao_indigena, conselho, dependencia (1 federal, 2 estadual,
+# 3 municipal, 4 privada), uf, inse_nivel (1 a 8), destinacoes (do PDDE Info).
+versao: avaliacao-elegibilidade-v1
+perfis:
+  - id: P01-urbana-com-especial
+    nota: a EMEF do diretor (35053454) — urbana, prédio próprio, UEx, educação especial
+    dados: {situacao: 1, mat_bas: 613, mat_esp: 35, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 1, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: SP, inse_nivel: 4, destinacoes: ["PDDE / PDDE Basico - 1 Parcela"]}
+    esperado:
+      equidade-srm: depende                     # a PNEEI e o professor não são conferíveis
+      equidade-agua-campo: nao_atende           # urbana, não indígena nem quilombola
+      diversidades-educacao-especial: depende   # a PNEEI
+      diversidades-eja: nao_atende              # sem EJA
+      diversidades-campo: nao_atende
+      diversidades-indigena: nao_atende
+      diversidades-quilombola: nao_atende
+      diversidades-erer: depende                # a PNEERQ
+      diversidades-sustentaveis: depende        # a política de educação ambiental
+      escola-comunidade: depende                # o grupo C depende da complexidade de gestão
+
+  - id: P02-alugada
+    nota: prédio alugado — o SRM e o Água e Campo exigem prédio próprio; as Diversidades aceitam o cedido, não o alugado
+    dados: {situacao: 1, mat_bas: 200, mat_esp: 5, mat_eja: 10, in_eja: 1, ocupacao: 2, uex: 1, localizacao: 2, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: MG, inse_nivel: 2, destinacoes: []}
+    esperado:
+      equidade-srm: nao_atende
+      equidade-agua-campo: nao_atende
+      diversidades-educacao-especial: nao_atende
+      diversidades-eja: nao_atende
+      diversidades-campo: nao_atende
+
+  - id: P03-cedida-rural
+    nota: prédio cedido, rural, com EJA — as Diversidades aceitam o cedido; o SRM não
+    dados: {situacao: 1, mat_bas: 80, mat_esp: 2, mat_eja: 15, in_eja: 1, ocupacao: 3, uex: 1, localizacao: 2, diferenciada: 0, educacao_indigena: 0, conselho: 0, dependencia: 3, uf: BA, inse_nivel: 1, destinacoes: []}
+    esperado:
+      equidade-srm: nao_atende
+      equidade-agua-campo: nao_atende
+      diversidades-eja: depende
+      diversidades-campo: depende
+      diversidades-indigena: nao_atende
+      escola-comunidade: nao_atende             # sem Conselho Escolar: os três grupos falham
+
+  - id: P04-indigena
+    nota: escola indígena em terra indígena, prédio próprio
+    dados: {situacao: 1, mat_bas: 60, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 2, diferenciada: 2, educacao_indigena: 1, conselho: 1, dependencia: 2, uf: AM, inse_nivel: 1, destinacoes: []}
+    esperado:
+      equidade-srm: nao_atende                  # sem matrícula da educação especial
+      equidade-agua-campo: depende              # a adesão da rede
+      diversidades-indigena: depende
+      diversidades-quilombola: nao_atende
+      diversidades-educacao-especial: nao_atende
+
+  - id: P05-quilombola-urbana
+    nota: quilombola em zona urbana — o Água e Campo aceita quilombola mesmo urbana
+    dados: {situacao: 1, mat_bas: 120, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 1, diferenciada: 3, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: MA, inse_nivel: 2, destinacoes: []}
+    esperado:
+      equidade-agua-campo: depende
+      diversidades-quilombola: depende
+      diversidades-campo: nao_atende
+
+  - id: P06-sem-uex
+    nota: sem repasse com UEx no PDDE Info — o dado não diz; nunca "atende"
+    dados: {situacao: 1, mat_bas: 30, mat_esp: 3, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 0, localizacao: 1, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: SP, inse_nivel: 3, destinacoes: []}
+    esperado:
+      equidade-srm: depende
+      diversidades-educacao-especial: depende
+
+  - id: P07-paralisada
+    nota: escola paralisada no Censo — nada atende
+    dados: {situacao: 2, mat_bas: 0, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 2, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: PI, inse_nivel: 1, destinacoes: []}
+    esperado:
+      equidade-srm: nao_atende
+      equidade-agua-campo: nao_atende
+      diversidades-campo: nao_atende
+      escola-comunidade: nao_atende
+
+  - id: P08-sem-dado
+    nota: o Censo não traz o prédio nem a matrícula — ausência de dado nunca é "atende" nem "não atende"
+    dados: {situacao: 1, uex: 1, localizacao: 2, conselho: 1, dependencia: 3, uf: GO, destinacoes: []}
+    esperado:
+      equidade-srm: depende
+      equidade-agua-campo: depende
+      diversidades-campo: depende
+
+  - id: P09-marajo
+    nota: no Pará o grupo A depende (o EduMaps não tem a lista da mesorregião); fora dele, o grupo A falha
+    dados: {situacao: 1, mat_bas: 300, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 2, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: PA, inse_nivel: 6, destinacoes: []}
+    esperado:
+      escola-comunidade: depende
+
+  - id: P10-privada
+    nota: rede privada — o Escola e Comunidade é das redes públicas
+    dados: {situacao: 1, mat_bas: 300, mat_esp: 0, ocupacao: 1, uex: 0, localizacao: 1, conselho: 1, dependencia: 4, uf: SP, inse_nivel: 5, destinacoes: []}
+    esperado:
+      escola-comunidade: nao_atende

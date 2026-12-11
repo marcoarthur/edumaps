@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v5', data => '2026-12-11',
+    mudou => 'A que programa do PDDE a escola pode aderir (#866): novo aponte com os programas que a escola não recebeu nos dois últimos exercícios com repasse e a que atende (todo critério conferível pelo dado e cumprido) ou de que depende (o conferível passa, e falta a adesão da rede, a lista prévia ou um dado que o EduMaps não tem). Os critérios são curados à mão (elegibilidade-v1, backend/share/elegibilidade.yml) a partir das normas: o PDDE Equidade 2026 (Res. 8/2026, Anexo I) e o Escola e Comunidade (Res. 16/2024, Art. 3º). A prioridade de quem recebe primeiro não é avaliada.' },
   { versao => 'assessor-v4', data => '2026-12-11',
     mudou => 'O que a norma prevê (#868): os apontes de pendência no FNDE e de prestação de contas chegando citam os trechos de consequência das normas que valem no exercício (as gerais e as próprias das destinações recebidas): a notificação e o prazo para regularizar, a suspensão do repasse, a devolução, a inadimplência. Os trechos vêm da marca curada `consequencia:` do manifesto das normas (normas-pdde-v4), não do texto adivinhado; sem a marca, o aponte fica como antes.' },
   { versao => 'assessor-v3', data => '2026-12-11',

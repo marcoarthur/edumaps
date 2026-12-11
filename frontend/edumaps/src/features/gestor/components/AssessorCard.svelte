@@ -11,6 +11,7 @@
   // Só para o gestor da própria escola (401/403: o cartão não aparece).
   import AponteNormas from "./AponteNormas.svelte";
   import AponteConsequencias from "./AponteConsequencias.svelte";
+  import AponteElegibilidade from "./AponteElegibilidade.svelte";
   import { onMount } from "svelte";
   import {
     getAssessor,
@@ -164,6 +165,7 @@
             </p>
             {#if a.normas}<AponteNormas normas={a.normas} />{/if}
             {#if a.consequencias}<AponteConsequencias consequencias={a.consequencias} />{/if}
+            {#if a.sinal === "programa_elegivel" && a.dados?.programas}<AponteElegibilidade dados={a.dados} />{/if}
             <div class="flex flex-wrap gap-2">
               <button type="button" class="px-2 py-1 bg-emerald-600 text-white text-xs rounded-md" onclick={() => abrir(a, "acao")}>
                 Virar ação

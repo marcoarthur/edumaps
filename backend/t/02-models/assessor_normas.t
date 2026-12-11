@@ -10,7 +10,8 @@ use EduMaps::Model::Assessor::Normas;
 # #858: o que a norma permite para cada aponte. A norma própria da destinação
 # primeiro; sem ela, a regra geral; a vedação nunca aparece como base; a
 # necessidade com consulta às normas. Normas de teste (ids teste-858-*) num
-# exercício só delas (2097), para não pegar o acervo real.
+# exercício só delas (2097), para não pegar o acervo real. Terminam nele: a
+# norma sem fim invadia os exercícios 2098-2099 do normas_busca.t com -j4.
 
 my $N = 'EduMaps::Model::Assessor::Normas';
 
@@ -45,8 +46,8 @@ END { $limpar->() if $dbh }
 my $norma = sub ($id, %o) {
   $dbh->do(q{INSERT INTO clean.norma (id, tipo, numero, ano, data_ato, orgao, ementa, url_oficial, geral, vigencia_de, vigencia_ate, manifesto_versao)
              VALUES (?, 'Resolução CD/FNDE', ?, ?, '2097-01-01', 'FNDE', 'e', ?, ?, ?, ?, 'teste')}, undef,
-    $id, $o{numero}, $ANO, "https://www.gov.br/$id.pdf", $o{geral} ? 1 : 0, $o{de} // $ANO, $o{ate});
-  $dbh->do('INSERT INTO clean.norma_destinacao (norma_id, padrao, exercicio_de, exercicio_ate) VALUES (?, ?, ?, ?)', undef, $id, $_, $o{de} // $ANO, $o{ate})
+    $id, $o{numero}, $ANO, "https://www.gov.br/$id.pdf", $o{geral} ? 1 : 0, $o{de} // $ANO, exists $o{ate} ? $o{ate} : $ANO);
+  $dbh->do('INSERT INTO clean.norma_destinacao (norma_id, padrao, exercicio_de, exercicio_ate) VALUES (?, ?, ?, ?)', undef, $id, $_, $o{de} // $ANO, exists $o{ate} ? $o{ate} : $ANO)
     for @{ $o{dest} // [] };
   my $i = 0;
   $dbh->do('INSERT INTO clean.norma_trecho (norma_id, ordem, dispositivo, artigo, texto, vedacao, base) VALUES (?, ?, ?, ?, ?, ?, ?)', undef,

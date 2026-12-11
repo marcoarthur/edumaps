@@ -83,6 +83,32 @@ sub sinais ($class, $p, %o) {
       estavel => [ $ex, @$pl{qw(custeio capital)}, @$rc{qw(custeio capital)}, $x->{sem_natureza} ] };
   }
 
+  # #866: os programas do PDDE a que a escola pode aderir e que não recebeu
+  # nos dois últimos exercícios com repasse: os que atende pelo que o dado
+  # confere e os que dependem da rede ou de dado que o EduMaps não tem (EL-01,
+  # EL-03). Um aponte só. Nunca "tem direito" nem "solicite" (EL-06).
+  if (my $el = $p->{elegibilidade}) {
+    my @atende  = grep { !$_->{recebe} && $_->{estado} eq 'atende' }  @{ $el->{programas} // [] };
+    my @depende = grep { !$_->{recebe} && $_->{estado} eq 'depende' && !$_->{sem_dado} } @{ $el->{programas} // [] };
+    if (@atende || @depende) {
+      my $nomes = sub (@p) {
+        my @n = map { $_->{nome} =~ s/^PDDE Equidade, //r } @p;
+        return @n > 4 ? join('; ', @n[0 .. 3]) . sprintf(' e mais %d', @n - 4) : join('; ', @n);
+      };
+      my @partes;
+      push @partes, sprintf('atende aos critérios de %s', $nomes->(@atende)) if @atende;
+      push @partes, sprintf('pode atender, dependendo da adesão da rede ou de dado que o EduMaps não tem, a %s', $nomes->(@depende)) if @depende;
+      my $frase = sprintf('Pelos critérios que o dado confere (Censo %d), a escola %s. São programas do PDDE que ela não recebeu nos últimos dois anos. A prioridade de quem recebe primeiro não é avaliada.',
+                          $el->{censo_ano}, join('; e ', @partes));
+      $frase = substr($frase, 0, 597) . '...' if length $frase > 600;
+      my @prog = map { +{ %$_ } } @atende, @depende;
+      push @s, { sinal => 'programa_elegivel', chave => "elegibilidade:censo:$el->{censo_ano}", frase => $frase,
+        dados => { versao => $el->{versao}, censo_ano => $el->{censo_ano}, pdde_ano => $el->{pdde_ano}, programas => \@prog,
+                   nao_atende => [ map { +{ id => $_->{id}, nome => $_->{nome} } } grep { !$_->{recebe} && $_->{estado} eq 'nao_atende' } @{ $el->{programas} } ] },
+        estavel => [ $el->{versao}, $el->{censo_ano}, map { "$_->{id}=$_->{estado}" } @atende, @depende ] };
+    }
+  }
+
   # A prestação de contas chegando, com ações sem consulta às normas ou com a
   # vedação sem decisão; o prazo da rede ou, sem ele, o fim do exercício (AS-05).
   for my $x (@{ $p->{prestacao} // [] }) {
@@ -199,6 +225,13 @@ sub guia ($class, $sinal, $d) {
   elsif ($sinal eq 'natureza_excede') {
     %g = (fonte => "Plano da escola e PDDE Info (FNDE), $d->{ano}", link => '/gestor/dinheiro', sem_necessidade => 1,
           acao => { descricao => sprintf('Rever a natureza (custeio ou capital) e o valor das ações PDDE de %d', $d->{ano}) });
+  }
+  elsif ($sinal eq 'programa_elegivel') {
+    my @dep = grep { $_->{estado} eq 'depende' } @{ $d->{programas} // [] };
+    %g = (fonte => "Censo Escolar $d->{censo_ano}, PDDE Info e os critérios das normas ($d->{versao})", link => '/gestor/dinheiro', sem_necessidade => 1,
+          acao => { descricao => @dep
+            ? 'Conferir com a secretaria a adesão da rede aos programas do PDDE: ' . join('; ', map { $_->{nome} =~ s/^PDDE Equidade, //r } @dep)
+            : 'Conferir com a secretaria como aderir aos programas do PDDE: ' . join('; ', map { $_->{nome} =~ s/^PDDE Equidade, //r } @{ $d->{programas} // [] }) });
   }
   elsif ($sinal eq 'pendencia_fnde') {
     %g = (fonte => "PDDE Info (FNDE), exercício $d->{exercicio}", link => '/gestor/dinheiro',
