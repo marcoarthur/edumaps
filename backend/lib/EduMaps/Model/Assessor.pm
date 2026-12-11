@@ -63,6 +63,26 @@ sub sinais ($class, $p, %o) {
       estavel => [ $pd->{ano}, map { $_->{id} } @nec ] };
   }
 
+  # #867: o plano usa mais custeio ou mais capital do PDDE do que a escola
+  # recebeu na categoria no ano. Só com repasse no ano; a ação sem natureza
+  # é dita à parte (não dispara sozinha).
+  my %CAT = (custeio => 'custeio', capital => 'capital');
+  for my $x (@{ $p->{natureza} // [] }) {
+    my ($pl, $rc) = @$x{qw(planejado recebido)};
+    next unless ($rc->{custeio} // 0) + ($rc->{capital} // 0) > 0;
+    my @exc = grep { ($pl->{$_} // 0) > ($rc->{$_} // 0) + 0.004 } qw(custeio capital);
+    next unless @exc;
+    my $ex = $x->{exercicio};
+    my $frase = join(' ', map { sprintf('O plano usa %s de %s do PDDE em %d, e a escola recebeu %s de %s no ano.',
+                                        _brl($pl->{$_}), $CAT{$_}, $ex, _brl($rc->{$_}), $CAT{$_}) } @exc);
+    $frase .= sprintf(' %d ação(ões) PDDE do ano sem a natureza informada.', $x->{sem_natureza}) if $x->{sem_natureza};
+    $frase .= ' O saldo reprogramado de anos anteriores não entra na conta: confira no extrato da conta do PDDE.';
+    push @s, { sinal => 'natureza_excede', chave => "exercicio:$ex", frase => $frase,
+      dados => { ano => $ex, exercicio => $ex, excede => \@exc, planejado => $pl, recebido => $rc,
+                 sem_natureza => $x->{sem_natureza}, sem_valor => $x->{sem_valor} },
+      estavel => [ $ex, @$pl{qw(custeio capital)}, @$rc{qw(custeio capital)}, $x->{sem_natureza} ] };
+  }
+
   # A prestação de contas chegando, com ações sem consulta às normas ou com a
   # vedação sem decisão; o prazo da rede ou, sem ele, o fim do exercício (AS-05).
   for my $x (@{ $p->{prestacao} // [] }) {
@@ -172,6 +192,10 @@ sub guia ($class, $sinal, $d) {
     %g = (fonte => $d->{prazo_fonte} eq 'rede' ? "Plano da escola; prazo informado pela rede, $d->{exercicio}" : "Plano da escola; fim do exercício de $d->{exercicio}",
           link => '/gestor/dinheiro',
           acao => { descricao => "Consultar as normas das ações do PDDE de $d->{exercicio} antes da prestação de contas", prazo => $d->{prazo} });
+  }
+  elsif ($sinal eq 'natureza_excede') {
+    %g = (fonte => "Plano da escola e PDDE Info (FNDE), $d->{ano}", link => '/gestor/dinheiro', sem_necessidade => 1,
+          acao => { descricao => sprintf('Rever a natureza (custeio ou capital) e o valor das ações PDDE de %d', $d->{ano}) });
   }
   elsif ($sinal eq 'pendencia_fnde') {
     %g = (fonte => "PDDE Info (FNDE), exercício $d->{exercicio}", link => '/gestor/dinheiro',

@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v3', data => '2026-12-11',
+    mudou => 'Custeio e capital do plano contra o recebido (#867): novo sinal quando as ações PDDE do plano no exercício (pelo valor executado ou, sem ele, pelo previsto) somam mais custeio ou mais capital do que a escola recebeu na categoria no ano, pelo PDDE Info. A ação sem natureza é dita à parte e não dispara sozinha; o saldo reprogramado de anos anteriores não entra na conta, e a frase avisa. Mostra o que a norma permite, como os outros apontes de dinheiro.' },
   { versao => 'assessor-v2', data => '2026-12-11',
     mudou => 'O que a norma permite (#858): os apontes de dinheiro do PDDE (o saldo parado, o PDDE sem gasto registrado, as necessidades sem fonte) mostram os trechos de base das normas das destinações que a escola recebeu no exercício: a norma própria da destinação ou, sem ela, os artigos da regra geral, com o link oficial. Sem modelo de linguagem; a vedação nunca é mostrada como base. Na necessidade com consulta às normas, a vedação apontada tira o PDDE dela.' },
   { versao => 'assessor-v1', data => '2026-12-10',

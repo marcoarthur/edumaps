@@ -1,6 +1,6 @@
 # O assessor do gestor: os apontes sobre o perfil da escola (#855)
 
-**Versão do método**: `assessor-v2` (2026-12-11)
+**Versão do método**: `assessor-v3` (2026-12-11)
 
 Épico #854, peças 1 e 2. O gestor da escola não precisa caçar o que merece atenção em seis telas: o assessor lê o **perfil da escola** e aponta, com o dado e o ano que dispararam cada aponte. Público: P1 (a escola); a rede vê o agregado na #859.
 
@@ -27,8 +27,9 @@ Uma leitura só, que reaproveita o que já existe. Cada bloco diz a fonte, o ano
 | PDDE | PDDE Info (FNDE), com estes dados: o último ano com repasse; o custeio e o capital pagos por destinação; se a escola registra o PDDE no plano; o saldo parado; a pendência na prestação de contas |
 | Manutenção | O plano de manutenção da escola: as necessidades essenciais abertas |
 | Prestação | Para o exercício passado e o corrente: as ações PDDE do plano; as sem consulta às normas e as com a vedação sem decisão; o prazo |
+| Natureza | Para o exercício passado e o corrente: as ações PDDE do plano somadas por natureza (custeio ou capital), pelo valor executado ou, sem ele, pelo previsto; as sem natureza e as sem valor; o custeio e o capital recebidos no ano (PDDE Info) |
 
-## As regras (assessor-v1)
+## As regras
 
 | Aponte | Dispara quando | Não dispara quando |
 |---|---|---|
@@ -37,6 +38,7 @@ Uma leitura só, que reaproveita o que já existe. Cada bloco diz a fonte, o ano
 | **Necessidades essenciais sem fonte** | Há necessidade essencial aberta no plano de manutenção sem fonte de recurso, e a escola recebeu PDDE (custeio ou capital) no último ano. É **um aponte só**, com a lista (AS-01). | Todas têm fonte; ou não há PDDE. |
 | **Prestação de contas chegando** | Faltam de 0 a 60 dias para o prazo e há ação PDDE do exercício sem consulta às normas ou com a vedação apontada e sem decisão. O prazo é o da rede; sem ele, o fim do exercício, e a frase diz que a rede não informou (AS-05). | Está longe do prazo; o prazo passou; ou tudo foi consultado e decidido. |
 | **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas. A frase diz de quem é: da escola (UEx) ou da rede (EEx/EM). | Não há pendência. |
+| **Custeio ou capital acima do recebido** (#867, v3) | No exercício passado ou no corrente, as ações PDDE do plano somam mais custeio ou mais capital do que a escola recebeu naquela categoria no ano. A frase traz os dois valores, as ações sem natureza e o aviso de que o saldo reprogramado de anos anteriores não entra na conta (o PDDE Info não o traz). Mostra o que a norma permite, como os outros apontes de dinheiro. | O plano fecha nas duas categorias; não houve repasse no ano; ou só há ações sem natureza (ditas no aponte, se ele dispara, mas não disparam sozinhas). |
 
 ## O rastro e o desfecho
 
@@ -77,6 +79,7 @@ Não há modelo de linguagem: só SQL sobre o acervo, a cada abertura do painel.
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| `assessor-v3` | 2026-12-11 | Custeio e capital do plano contra o recebido no ano (#867). |
 | `assessor-v2` | 2026-12-11 | O que a norma permite (#858): os trechos de base das normas das destinações recebidas nos apontes de dinheiro do PDDE. |
 | `assessor-v1` | 2026-12-10 | Primeira versão: as cinco regras acima. |
 

@@ -220,3 +220,4 @@ assessor_apontes [manutencao_natureza_diretrizes] 2026-12-11T04:00:00Z Marco Art
 assessor_desfecho [assessor_apontes] 2026-12-11T05:00:00Z Marco Arthur <arthurpbs@gmail.com> # #856: o desfecho do aponte do assessor, o hash dos dados e o envio no resumo
 assessor_visto [assessor_desfecho] 2026-12-11T06:00:00Z Marco Arthur <arthurpbs@gmail.com> # #859: quando a escola viu o aponte do assessor
 pdde_fnde_repasse_inep_idx [assessor_visto] 2026-12-11T07:00:00Z Marco Arthur <arthurpbs@gmail.com> # #859: indice por escola do PDDE Info (a leitura por escola da visao da rede)
+assessor_natureza_excede [pdde_fnde_repasse_inep_idx] 2026-12-11T08:00:00Z Marco Arthur <arthurpbs@gmail.com> # #867: o sinal natureza_excede do assessor (custeio e capital do plano contra o recebido)

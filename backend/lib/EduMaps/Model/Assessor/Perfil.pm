@@ -42,6 +42,7 @@ sub ler ($class, $dbh, $inep, %o) {
     pdde       => $class->_pdde($dbh, $inep, $dias, $hoje),
     manutencao => $class->_manutencao($dbh, $inep),
     prestacao  => $class->_prestacao($dbh, $inep, $esc, $hoje),
+    natureza   => $class->_natureza($dbh, $inep, $hoje),
   };
 }
 
@@ -142,6 +143,43 @@ sub _prestacao ($class, $dbh, $inep, $esc, $hoje) {
     my ($dias) = $dbh->selectrow_array('SELECT (?::date - ?::date)', undef, $prazo, $hoje);
     push @out, { exercicio => $ex, acoes => scalar(@$acoes), sem_consulta => 0 + $sem, vedacao_sem_decisao => 0 + $ved,
                  prazo => $prazo, prazo_fonte => $fonte, dias => 0 + $dias };
+  }
+  return \@out;
+}
+
+
+# #867: o custeio e o capital do plano contra o recebido, no exercício
+# passado e no corrente. As ações PDDE (o recorte da prestação de contas:
+# não canceladas, prazo ou execução no ano) contam pelo executado e, sem ele,
+# pelo previsto; as sem natureza e as sem valor contam à parte. O recebido é
+# o do PDDE Info no ano: o saldo reprogramado de anos anteriores não entra.
+sub _natureza ($class, $dbh, $inep, $hoje) {
+  my $E = 0 + substr($hoje, 0, 4);
+  my @out;
+  for my $ex ($E - 1, $E) {
+    my ($rc, $rk) = $dbh->selectrow_array(<<~'SQL', undef, $inep, $ex);
+      SELECT coalesce(sum(pago_custeio), 0)::float8, coalesce(sum(pago_capital), 0)::float8
+        FROM clean.pdde_fnde_repasse WHERE codigo_inep = ? AND ano = ?
+      SQL
+    my $a = $dbh->selectrow_hashref(<<~'SQL', undef, $inep, "$ex", "$ex");
+      SELECT coalesce(sum(v) FILTER (WHERE natureza = 'custeio'), 0)::float8 AS custeio,
+             coalesce(sum(v) FILTER (WHERE natureza = 'capital'), 0)::float8 AS capital,
+             count(*) FILTER (WHERE natureza IS NULL)::int AS sem_natureza,
+             count(*) FILTER (WHERE natureza IS NOT NULL AND v IS NULL)::int AS sem_valor,
+             count(*)::int AS acoes
+        FROM (SELECT a.natureza, coalesce(a.custo_executado, a.custo_previsto) AS v
+                FROM clean.planos_gestao p
+                JOIN clean.planos_objetivos o ON o.plano_id = p.id
+                JOIN clean.planos_acoes a     ON a.objetivo_id = o.id
+               WHERE p.cod_inep = ? AND p.arquivado_em IS NULL AND a.situacao <> 'cancelada' AND a.fonte_recurso = 'pdde'
+                 AND (to_char(a.prazo, 'YYYY') = ? OR to_char(a.executado_em, 'YYYY') = ?)) x
+      SQL
+    push @out, {
+      exercicio => $ex,
+      recebido  => { custeio => 0 + sprintf('%.2f', $rc), capital => 0 + sprintf('%.2f', $rk) },
+      planejado => { custeio => 0 + sprintf('%.2f', $a->{custeio}), capital => 0 + sprintf('%.2f', $a->{capital}) },
+      acoes => $a->{acoes}, sem_natureza => $a->{sem_natureza}, sem_valor => $a->{sem_valor},
+    };
   }
   return \@out;
 }

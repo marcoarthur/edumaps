@@ -38,6 +38,7 @@ No painel da escola, o cartão **O que merece atenção** lê os dados da escola
 | **Necessidades essenciais sem fonte** | Há necessidades essenciais abertas no plano de manutenção sem a fonte do recurso, e a escola recebeu PDDE de custeio ou capital. |
 | **A prestação de contas está chegando** | Faltam até 60 dias para o prazo e há ações do PDDE sem consulta às normas ou com a vedação sem a sua escolha. O prazo é o da rede; sem ele, o fim do exercício. |
 | **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas, da escola (UEx) ou da prefeitura (EEx/EM). |
+| **Custeio ou capital acima do recebido** | As ações do PDDE no plano somam, no ano, mais custeio ou mais capital do que a escola recebeu naquela categoria. Cada ação conta pelo valor executado ou, sem ele, pelo previsto. O aponte diz também quantas ações estão sem a natureza informada. O saldo reprogramado de anos anteriores não entra na conta, porque o PDDE Info não o traz: confira no extrato da conta. |
 
 - O aponte **dispensado não volta** enquanto o dado for o mesmo. Se o dado mudar (um repasse novo, outra necessidade), ele volta.
 - Quando o dado deixa de valer (você registrou o gasto, a pendência saiu), o aponte some sozinho.
