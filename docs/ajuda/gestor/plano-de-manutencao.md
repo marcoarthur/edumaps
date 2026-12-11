@@ -55,6 +55,10 @@ a necessidade em **ação do plano de gestão** com um clique.
 - **Do Censo:** entra uma lista curada de itens. O esgotamento está resolvido
   com rede ou com fossa séptica. Elevador, auditório e laboratórios ficam fora,
   porque dependem do prédio e da etapa. Item sem dado no Censo não entra.
+  Com alunos da educação especial no Censo, entram também o material
+  pedagógico de educação especial e a sala de atendimento educacional
+  especializado, quando o Censo não os declara. As necessidades do Censo
+  aparecem mesmo sem você abrir esta tela: o Assessor do gestor as traz.
 - **Do inventário:** entra o bem com conservação **ruim** ou **inservível**.
   Marque a conservação no item do Inventário. Quando o bem voltar a "bom" ou
   "regular", a necessidade aparece como resolvida.

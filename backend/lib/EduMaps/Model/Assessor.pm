@@ -63,6 +63,28 @@ sub sinais ($class, $p, %o) {
       estavel => [ $pd->{ano}, map { $_->{id} } @nec ] };
   }
 
+  # #870 (AS-03): a educação especial cresce (ou existe) e o Censo não declara
+  # o material pedagógico de educação especial ou a sala de AEE. Traz o ano do
+  # Censo: o Censo pode estar atrás da escola ("já resolvido" descarta a
+  # necessidade, ou dispensa o aponte até o dado mudar).
+  if (my $inc = $p->{manutencao}{inclusao}) {
+    my @nec = @{ $inc->{necessidades} // [] };
+    my ($ult, $ant) = @{ $inc->{matricula_especial} // [] };
+    if (@nec && $ult && $ult->{matriculas} > 0) {
+      my $mat = $ant && $ant->{matriculas} != $ult->{matriculas}
+        ? sprintf('A educação especial %s de %d para %d alunos (Censo %d a %d)', $ult->{matriculas} > $ant->{matriculas} ? 'passou' : 'foi',
+                  $ant->{matriculas}, $ult->{matriculas}, $ant->{ano}, $ult->{ano})
+        : sprintf('A escola tem %d %s da educação especial (Censo %d)', $ult->{matriculas}, $ult->{matriculas} == 1 ? 'aluno' : 'alunos', $ult->{ano});
+      my @n = map { lc($_->{descricao}) } @nec;
+      push @s, { sinal => 'inclusao_sem_recurso', chave => "censo:$ult->{ano}",
+        frase => sprintf('%s, e o Censo %d não declara %s. Se a escola já tem, marque como já resolvido no plano de manutenção.',
+                         $mat, $ult->{ano}, join(' nem ', @n)),
+        dados => { censo_ano => $ult->{ano}, matricula_especial => [ grep { defined } $ant, $ult ],
+                   necessidades => [ map { +{ id => $_->{id}, chave => $_->{chave}, descricao => $_->{descricao}, categoria => $_->{categoria} } } @nec ] },
+        estavel => [ $ult->{ano}, $ult->{matriculas}, map { $_->{chave} } @nec ] };
+    }
+  }
+
   # #867: o plano usa mais custeio ou mais capital do PDDE do que a escola
   # recebeu na categoria no ano. Só com repasse no ano; a ação sem natureza
   # é dita à parte (não dispara sozinha).
@@ -142,6 +164,12 @@ sub sinais ($class, $p, %o) {
 # Devolve { versao, perfil, apontes } (os abertos, pelo prazo).
 sub atualizar ($class, $dbh, $inep, %o) {
   my $V = $EduMaps::Model::Assessor::Versao::VERSAO;
+  # #870: as necessidades do Censo existem sem o gestor abrir o plano de
+  # manutenção (a sincronização é idempotente e não toca no que ele decidiu)
+  if ($dbh->{AutoCommit}) {
+    require EduMaps::Model::Manutencao;
+    eval { EduMaps::Model::Manutencao->sincronizar($dbh, $inep); 1 } or warn "assessor: manutenção de $inep: $@";
+  }
   my $perfil = EduMaps::Model::Assessor::Perfil->ler($dbh, $inep, %o)
     or return { versao => $V, perfil => undef, apontes => [] };
   my $sinais = $class->sinais($perfil, %o);
@@ -225,6 +253,10 @@ sub guia ($class, $sinal, $d) {
   elsif ($sinal eq 'natureza_excede') {
     %g = (fonte => "Plano da escola e PDDE Info (FNDE), $d->{ano}", link => '/gestor/dinheiro', sem_necessidade => 1,
           acao => { descricao => sprintf('Rever a natureza (custeio ou capital) e o valor das ações PDDE de %d', $d->{ano}) });
+  }
+  elsif ($sinal eq 'inclusao_sem_recurso') {
+    %g = (fonte => "Censo Escolar $d->{censo_ano} e o plano de manutenção da escola", link => '/gestor/manutencao', sem_necessidade => 1,
+          acao => { descricao => 'Prover para a educação especial: ' . join(' e ', map { lc($_->{descricao}) } @{ $d->{necessidades} // [] }) });
   }
   elsif ($sinal eq 'programa_elegivel') {
     my @dep = grep { $_->{estado} eq 'depende' } @{ $d->{programas} // [] };

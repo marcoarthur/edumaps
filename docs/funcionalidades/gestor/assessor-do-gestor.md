@@ -33,6 +33,10 @@ telas; e, no agregado, a secretaria (P2).
   o fim do exercício), das ações do PDDE sem consulta às normas ou com a vedação
   ainda sem a escolha do gestor.
 - Avisar da pendência no FNDE, dizendo se é da escola ou da rede.
+- Apontar quando a escola tem alunos da educação especial e o Censo não declara
+  o material pedagógico nem a sala de atendimento especializado, com a
+  matrícula e o ano do dado, e trazer essas faltas ao plano de manutenção sem
+  o gestor abrir a tela.
 - Apontar os programas do PDDE que a escola não recebeu e a que pode aderir, pelos
   critérios das normas conferidos pelo Censo e pelo PDDE Info, dizendo o que
   depende da adesão da rede.

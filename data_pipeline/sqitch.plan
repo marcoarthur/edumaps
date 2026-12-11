@@ -223,3 +223,4 @@ pdde_fnde_repasse_inep_idx [assessor_visto] 2026-12-11T07:00:00Z Marco Arthur <a
 assessor_natureza_excede [pdde_fnde_repasse_inep_idx] 2026-12-11T08:00:00Z Marco Arthur <arthurpbs@gmail.com> # #867: o sinal natureza_excede do assessor (custeio e capital do plano contra o recebido)
 norma_trecho_consequencia [assessor_natureza_excede] 2026-12-11T09:00:00Z Marco Arthur <arthurpbs@gmail.com> # #868: a marca curada consequencia dos trechos das normas do PDDE
 assessor_programa_elegivel [norma_trecho_consequencia] 2026-12-11T10:00:00Z Marco Arthur <arthurpbs@gmail.com> # #866: o sinal programa_elegivel do assessor (a que programa do PDDE a escola pode aderir)
+assessor_inclusao_sem_recurso [assessor_programa_elegivel] 2026-12-11T12:00:00Z Marco Arthur <arthurpbs@gmail.com> # #870: o sinal inclusao_sem_recurso do assessor (educação especial sem o recurso no Censo)

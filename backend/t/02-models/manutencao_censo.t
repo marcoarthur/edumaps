@@ -37,9 +37,24 @@ subtest 'os itens agrupados: basta um' => sub {
 subtest 'a lista é curada' => sub {
   my %ch = map { $_->{chave} => $_ } @EduMaps::Model::Manutencao::NECESSIDADES;
   ok(!exists $ch{$_}, "$_ fora da lista (depende do prédio ou da etapa)") for qw(elevador auditorio laboratorio_ciencias);
-  is(scalar(grep { $_->{categoria} eq 'essencial' } values %ch), 8, 'oito essenciais');
-  is(scalar(grep { $_->{categoria} eq 'desejavel' } values %ch), 6, 'seis desejáveis');
-  is($EduMaps::Model::Manutencao::VERSAO, 'manutencao-v1', 'a versão');
+  is(scalar(grep { $_->{categoria} eq 'essencial' } values %ch), 9, 'nove essenciais (v2: o material de educação especial)');
+  is(scalar(grep { $_->{categoria} eq 'desejavel' } values %ch), 7, 'sete desejáveis (v2: a sala de AEE)');
+  is($EduMaps::Model::Manutencao::VERSAO, 'manutencao-v2', 'a versão');
+};
+
+subtest '#870: a educação especial só com matrícula da educação especial' => sub {
+  my $r = $f->(qt_mat_esp => 12, in_material_ped_edu_esp => 0, in_sala_atendimento_especial => 0);
+  is($r->{material_educacao_especial}, 1, 'com matrícula e sem material: falta');
+  is($r->{sala_aee}, 1, 'com matrícula e sem sala de AEE: falta');
+  $r = $f->(qt_mat_esp => 12, in_material_ped_edu_esp => 1, in_sala_atendimento_especial => 1);
+  is($r->{material_educacao_especial}, 0, 'o Censo declara o material: não falta');
+  is($r->{sala_aee}, 0, '…nem a sala');
+  $r = $f->(qt_mat_esp => 0, in_material_ped_edu_esp => 0, in_sala_atendimento_especial => 0);
+  ok(!defined $r->{$_}, "$_ sem matrícula da educação especial: nada") for qw(material_educacao_especial sala_aee);
+  $r = $f->(in_material_ped_edu_esp => 0);
+  ok(!defined $r->{material_educacao_especial}, 'sem o dado da matrícula: nada');
+  $r = $f->(qt_mat_esp => 3, in_material_ped_edu_esp => undef);
+  ok(!defined $r->{material_educacao_especial}, 'sem o dado do material: nada');
 };
 
 done_testing;

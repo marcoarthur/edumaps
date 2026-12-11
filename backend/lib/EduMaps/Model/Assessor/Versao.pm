@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v6', data => '2026-12-11',
+    mudou => 'A educação especial sem o recurso no Censo (#870, AS-03): novo aponte quando a escola tem matrícula da educação especial e o Censo não declara o material pedagógico de educação especial ou a sala de atendimento educacional especializado (manutencao-v2), com a matrícula dos dois últimos Censos e o ano. O assessor sincroniza o plano de manutenção antes de ler o perfil, e essas necessidades saem do aponte de necessidades sem fonte.' },
   { versao => 'assessor-v5', data => '2026-12-11',
     mudou => 'A que programa do PDDE a escola pode aderir (#866): novo aponte com os programas que a escola não recebeu nos dois últimos exercícios com repasse e a que atende (todo critério conferível pelo dado e cumprido) ou de que depende (o conferível passa, e falta a adesão da rede, a lista prévia ou um dado que o EduMaps não tem). Os critérios são curados à mão (elegibilidade-v1, backend/share/elegibilidade.yml) a partir das normas: o PDDE Equidade 2026 (Res. 8/2026, Anexo I) e o Escola e Comunidade (Res. 16/2024, Art. 3º). A prioridade de quem recebe primeiro não é avaliada.' },
   { versao => 'assessor-v4', data => '2026-12-11',

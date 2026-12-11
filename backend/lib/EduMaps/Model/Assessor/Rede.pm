@@ -30,6 +30,7 @@ our %ROTULO_SINAL = (
   pendencia_fnde        => 'Pendência no FNDE',
   natureza_excede       => 'Custeio ou capital acima do recebido',
   programa_elegivel     => 'Programas do PDDE a que pode aderir',
+  inclusao_sem_recurso  => 'Educação especial sem o recurso no Censo',
 );
 
 sub _estado ($r) {
