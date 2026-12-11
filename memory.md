@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-11 (i) — o acervo das destinações do PDDE (#857)
+
+- **PR #863 (mergeado 713ba8af, fecha a #857).** Os três PDFs foram baixados com o OK do developer (2026-12-11).
+- **O acervo `normas-pdde-v3`:**
+  - a 16/2024: o Escola e Comunidade (base: Art. 13);
+  - a 17/2024: o PDDE Equidade de 2024 e 2025 (base: Art. 11 e o Anexo III; `vigencia_ate` 2025);
+  - a 8/2026: revoga a 17/2024 (base: Art. 2º, Art. 10 e o Anexo III);
+  - a Educação Conectada fica declarada sem norma própria do FNDE (portaria anual da SEB/MEC; vale a 15/2021).
+- **`ruido:` no manifesto (`NormasPdde->sem_ruido`):** só sai a linha inteira igual, e sai antes do recorte. A 8/2026 trazia na margem "Con", "Conte" e "acessí".
+- **Cobertura de 2025:** 26 das 39 destinações (eram 6).
+- **Lacunas:**
+  - a 5/2025 e a atualização de 2025 do Equidade, sem link oficial;
+  - o Cantinho (22/2023), recusado por texto embaralhado; a versão web do DOU seria outro download e pede o OK.
+- **Avaliação `avaliacao-diretrizes-v3`** (64 ações; o `avaliar.pl` usa a v3 por padrão):
+  - erro grave: 0 de 34;
+  - vedação falsa: 2 de 26 (E01 e A01, a contratação de mão de obra lida como pessoal pela checagem), anotada para a #858.
+- **Banco local:** carregado com 257 trechos e os embeddings. No LXC, rodar `NormasPdde` e `NormasPddeEmbed`.
+- **Próximo:**
+  - a #858 (o que a norma permite para cada aponte), agora destravada;
+  - a AS-03;
+  - o deploy no LXC a partir de 18/12.
+
 ## Sessão 2026-12-10 (xiii) — os apontes do assessor na visão da rede (#859), no modo autônomo
 
 - **PR #862 (mergeado 90ae2576, fecha a #859):**
