@@ -4,6 +4,24 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-11 (iv) — modo autônomo: #867 e #868
+
+- **Modo autônomo (10:49 até ~15:49):** o developer pediu para planejar e implementar todas as issues abertas do assessor, com merge quando necessário e Telegram a cada decisão. Sem downloads.
+- **PR #873 (mergeado 80797180, fecha a #867, `assessor-v3`):** o sinal `natureza_excede`.
+  - O perfil soma as ações PDDE do exercício passado e do corrente por natureza (o executado ou, sem ele, o previsto) e compara com o custeio e o capital recebidos no ano.
+  - A ação sem natureza é dita à parte e não dispara sozinha.
+  - A frase avisa que o saldo reprogramado não entra na conta.
+  - Migração `assessor_natureza_excede` (o CHECK do sinal).
+  - A proporção da norma (SRM 80/20) não entrou.
+- **PR #874 (mergeado, fecha a #868, `assessor-v4`):** o que a norma prevê.
+  - Marca curada `consequencia:` no manifesto (`normas-pdde-v4`): 15/2021 Arts. 35, 39 e 41; 7/2024 Art. 11; 11/2024 Art. 1º, § 4º; 24/2025 Art. 6º.
+  - Migração `norma_trecho_consequencia`.
+  - **`--arg marcas=1`** reaplica base e consequência sobre os trechos carregados **sem PDF** (é uma transação).
+  - Os apontes `pendencia_fnde` e `prestacao_chegando` mostram "O que a norma prevê" (`AponteConsequencias.svelte`), com a norma própria primeiro.
+  - No LXC (de volta em 18/12): `deploy_db_dev` e `--job=NormasPdde --arg marcas=1`.
+- **A rodada da #866:** `docs/personas/publicos/avaliacoes/2026-12-11-elegibilidade.md` (EL-01 a EL-08).
+- **A #870:** a lista do Censo do plano de manutenção (manutencao-v1) só existe depois que o gestor abre o plano (`sincronizar`). Por isso a EMEF tinha zero necessidades.
+
 ## Sessão 2026-12-11 (iii) — dores de um diretor de capital, issues #865–#871 e a #865
 
 - **Consulta simulada do developer** (diretor da EMEF Ary Parreiras, INEP 35053454, SP), conferida contra o banco e o acervo:
