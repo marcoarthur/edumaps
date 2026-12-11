@@ -42,6 +42,10 @@ telas; e, no agregado, a secretaria (P2).
   dispensá-lo com o motivo; o dispensado não volta enquanto o dado não mudar.
 - Levar os apontamentos novos ao resumo diário, no mesmo e-mail dos prazos do
   plano, sem repetir o que já foi enviado.
+- Mostrar, nos apontamentos do dinheiro do PDDE, o que a norma permite: os
+  trechos das resoluções das destinações que a escola recebeu (a própria da
+  destinação ou, sem ela, a regra geral), com o link oficial, e a vedação que
+  a escola já consultou para uma necessidade.
 - Manter o apontamento fora da prestação de contas como fundamento da despesa.
 - Mostrar à secretaria, na visão da rede, os apontamentos de cada escola e o
   desfecho que a escola deu (inclusive "ainda não viu" e "sem resposta"),

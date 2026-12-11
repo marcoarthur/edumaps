@@ -5,6 +5,7 @@ use Mojo::JSON qw(to_json);
 use Digest::SHA qw(sha256_hex);
 use EduMaps::Model::Assessor::Perfil;
 use EduMaps::Model::Assessor::Versao;
+use EduMaps::Model::Assessor::Normas;
 
 # #855 (épico #854): o assessor do gestor. As regras do método assessor-vN
 # leem o perfil da escola e disparam os apontes: o dado, a regra e a frase.
@@ -142,6 +143,9 @@ sub abertos ($class, $dbh, $inep, %o) {
     $r->{notificado} = $r->{notificado} ? 1 : 0;
     my $g = $class->guia($r->{sinal}, $r->{dados});
     @$r{qw(fonte sugestao link)} = @$g{qw(fonte sugestao link)};
+    # #858: o que a norma permite (só os apontes de dinheiro do PDDE)
+    my $nm = EduMaps::Model::Assessor::Normas->para_aponte($dbh, $inep, $r->{sinal}, $r->{dados});
+    $r->{normas} = $nm if $nm;
   }
   return $rows;
 }

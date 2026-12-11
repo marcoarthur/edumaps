@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v2', data => '2026-12-11',
+    mudou => 'O que a norma permite (#858): os apontes de dinheiro do PDDE (o saldo parado, o PDDE sem gasto registrado, as necessidades sem fonte) mostram os trechos de base das normas das destinações que a escola recebeu no exercício: a norma própria da destinação ou, sem ela, os artigos da regra geral, com o link oficial. Sem modelo de linguagem; a vedação nunca é mostrada como base. Na necessidade com consulta às normas, a vedação apontada tira o PDDE dela.' },
   { versao => 'assessor-v1', data => '2026-12-10',
     mudou => 'Primeira versão (#855): cinco regras sobre o perfil da escola, sem modelo de linguagem. O saldo parado (só para quem registra o PDDE no plano), o PDDE sem gasto registrado (para quem não registra; nunca chamado de "parado"), as necessidades essenciais sem fonte, a prestação de contas chegando com ações sem consulta às normas ou com a vedação apontada e ainda sem a escolha do gestor (pelo prazo da rede ou, sem ele, pelo fim do exercício) e a pendência no FNDE.' },
 );

@@ -1,6 +1,6 @@
 # O assessor do gestor: os apontes sobre o perfil da escola (#855)
 
-**Versão do método**: `assessor-v1` (2026-12-10)
+**Versão do método**: `assessor-v2` (2026-12-11)
 
 Épico #854, peças 1 e 2. O gestor da escola não precisa caçar o que merece atenção em seis telas: o assessor lê o **perfil da escola** e aponta, com o dado e o ano que dispararam cada aponte. Público: P1 (a escola); a rede vê o agregado na #859.
 
@@ -62,10 +62,22 @@ A secretaria vê os apontes das escolas do vínculo, por escola e sinal, com o e
 
 "Viu" zera quando o dado muda, como o desfecho. Sem prazo da prestação de contas informado para o exercício (AS-05), a rede é avisada de que o aviso às escolas usa o fim do exercício.
 
+## O que a norma permite (#858)
+
+Cada aponte de dinheiro do PDDE (o saldo parado, o PDDE sem gasto registrado, as necessidades sem fonte) mostra o que as normas permitem fazer com o recurso. É a busca das normas ao contrário: do aponte para os **trechos de base** (curados à mão no acervo, `docs/analises/normas-pdde.md`) das normas das destinações que a escola recebeu no exercício.
+
+- **A norma própria da destinação** (ex.: a Res. 16/2024 do Escola e Comunidade; a 8/2026 do PDDE Equidade): os trechos-raiz de base dela, o anexo dos gastos elegíveis inclusive.
+- **Sem norma própria** (ex.: a Educação Conectada): os artigos de base da regra geral (a Res. 15/2021, Art. 4º), e o aponte diz que só a regra geral foi lida.
+- **A necessidade com consulta às normas** (#840): se a consulta apontou vedação, o aponte diz isso e não sugere o PDDE para ela; se achou base, cita o trecho.
+- **Sem trecho**, o aponte aparece sem a parte da norma: "confira com a secretaria".
+
+Não há modelo de linguagem: só SQL sobre o acervo, a cada abertura do painel. A frase é "a norma permite (dispositivo)", com o link oficial e "não é parecer"; nunca "compre X". **O gate é zero trecho de vedação mostrado**: a marca `base` exclui a vedação na carga, e o conjunto de avaliação (`data_pipeline/normas/avaliacao-assessor-normas-v1.yml`, relatório em `docs/analises/assessor-normas-avaliacao-v1.md`) confere isso e mede a cobertura (o trecho esperado está entre os mostrados), como pediu a AS-11.
+
 ## Versões
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| `assessor-v2` | 2026-12-11 | O que a norma permite (#858): os trechos de base das normas das destinações recebidas nos apontes de dinheiro do PDDE. |
 | `assessor-v1` | 2026-12-10 | Primeira versão: as cinco regras acima. |
 
 Mudou uma regra, um limiar ou o sentido de uma frase → no mesmo PR, o topo de `@HISTORICO` (`EduMaps::Model::Assessor::Versao`) e o cabeçalho deste documento. O `t/02-models/assessor.t` falha se divergirem.
