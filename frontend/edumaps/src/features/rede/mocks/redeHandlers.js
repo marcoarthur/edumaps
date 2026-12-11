@@ -198,6 +198,12 @@ export const redeHandlers = [
       { cod_inep: 11000031, nome: "EMEF Rede Dois", essenciais: 0, desejaveis: 2, custo_informado: null, sem_custo: 2, repasse_por_aluno: 25, saldo_estimado: null, acompanha_pdde: false },
     ] });
   }),
+  // #869: as janelas de adesão aos programas do PDDE
+  http.get("/api/rede/adesoes", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ programas: [{ id: "equidade-srm", nome: "PDDE Equidade, Sala de Recursos Multifuncionais (SRM)" }],
+      redes: [{ tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal" }], janelas: [] });
+  }),
   // #717: a prestação de contas do PDDE na rede
   http.get("/api/rede/pdde/prazos", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

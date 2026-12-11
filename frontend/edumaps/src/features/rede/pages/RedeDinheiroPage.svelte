@@ -16,6 +16,7 @@
   import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";   // #749
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
+  import RedeAdesoes from "../components/RedeAdesoes.svelte";   // #869
   import RedeManutencao from "../components/RedeManutencao.svelte";
   import RedeDiretrizes from "../components/RedeDiretrizes.svelte";   // #842
   import RedeAssessor from "../components/RedeAssessor.svelte";   // #859
@@ -238,6 +239,8 @@
     </section>
 
     <RedePddePrestacao />
+
+    <RedeAdesoes />
 
     <RedeDiretrizes />
 

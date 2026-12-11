@@ -63,6 +63,27 @@ sub sinais ($class, $p, %o) {
       estavel => [ $pd->{ano}, map { $_->{id} } @nec ] };
   }
 
+  # #869: a janela de adesão aberta (informada pela rede ou pelo admin) a um
+  # programa compatível com a escola pelo semáforo da elegibilidade (#866):
+  # atende ou depende; o que não atende não é avisado. O prazo é o fim da
+  # janela; fora dela, o aponte se encerra. Nunca "tem direito" (EL-06).
+  my %el = map { ($_->{id} => $_) } @{ ($p->{elegibilidade} // {})->{programas} // [] };
+  for my $j (@{ $p->{adesoes} // [] }) {
+    my $pr = $el{ $j->{programa} } or next;
+    next if $pr->{estado} eq 'nao_atende';
+    my $quem = $j->{escopo} eq 'rede' ? 'pela rede' : 'pela administração do EduMaps';
+    my $crit = $pr->{estado} eq 'atende'
+      ? 'Pelos critérios que o dado confere, a escola atende aos critérios do programa.'
+      : 'Pelos critérios que o dado confere, a escola pode atender, dependendo da adesão da rede ou de dado que o EduMaps não tem.';
+    my $frase = sprintf('A adesão a %s está aberta até %s (janela informada %s, com o aviso oficial). %s A prioridade de quem recebe primeiro não é avaliada.',
+                        $pr->{nome} =~ s/^PDDE Equidade, //r, _data($j->{fim}), $quem, $crit);
+    push @s, { sinal => 'adesao_aberta', chave => "janela:$j->{id}", prazo => $j->{fim}, frase => $frase,
+      dados => { janela => $j->{id}, programa => $j->{programa}, nome => $pr->{nome}, inicio => $j->{inicio}, fim => $j->{fim},
+                 aviso_url => $j->{aviso_url}, observacao => $j->{observacao}, escopo => $j->{escopo}, estado => $pr->{estado},
+                 versao => ($p->{elegibilidade} // {})->{versao} },
+      estavel => [ $j->{id}, $j->{inicio}, $j->{fim}, $j->{aviso_url}, $pr->{estado} ] };
+  }
+
   # #870 (AS-03): a educação especial cresce (ou existe) e o Censo não declara
   # o material pedagógico de educação especial ou a sala de AEE. Traz o ano do
   # Censo: o Censo pode estar atrás da escola ("já resolvido" descarta a
@@ -253,6 +274,12 @@ sub guia ($class, $sinal, $d) {
   elsif ($sinal eq 'natureza_excede') {
     %g = (fonte => "Plano da escola e PDDE Info (FNDE), $d->{ano}", link => '/gestor/dinheiro', sem_necessidade => 1,
           acao => { descricao => sprintf('Rever a natureza (custeio ou capital) e o valor das ações PDDE de %d', $d->{ano}) });
+  }
+  elsif ($sinal eq 'adesao_aberta') {
+    %g = (fonte => ($d->{escopo} eq 'rede' ? 'Janela informada pela rede' : 'Janela informada pela administração do EduMaps')
+                 . ", a partir do aviso oficial; critérios $d->{versao}", link => '/gestor/dinheiro', sem_necessidade => 1,
+          acao => { descricao => sprintf('Conferir com a secretaria a adesão a %s até %s', $d->{nome} =~ s/^PDDE Equidade, //r, _data($d->{fim})),
+                    prazo => $d->{fim} });
   }
   elsif ($sinal eq 'inclusao_sem_recurso') {
     %g = (fonte => "Censo Escolar $d->{censo_ano} e o plano de manutenção da escola", link => '/gestor/manutencao', sem_necessidade => 1,

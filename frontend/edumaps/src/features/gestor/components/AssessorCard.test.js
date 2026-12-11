@@ -164,6 +164,22 @@ describe("AssessorCard", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Este aponte já tem desfecho.");
   });
 
+  it("#869: a janela de adesão aberta traz o link do aviso oficial", async () => {
+    logar();
+    servir([
+      aponte(1, "2026-12-31", "A adesão a Sala de Recursos Multifuncionais (SRM) está aberta até 31/12/2026", {
+        sinal: "adesao_aberta", dados: { aviso_url: "https://www.gov.br/fnde/srm", observacao: "Pelo PDDE Interativo" } }),
+      aponte(2, null, "Outro"),
+    ]);
+    render(AssessorCard, { inep: INEP });
+    const [com, outro] = await screen.findAllByTestId("aponte");
+    const link = within(com).getByTestId("aviso-adesao");
+    expect(link).toHaveAttribute("href", "https://www.gov.br/fnde/srm");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(com).toHaveTextContent("Pelo PDDE Interativo");
+    expect(within(outro).queryByTestId("aviso-adesao")).toBeNull();
+  });
+
   it("#866: os critérios de cada programa, recolhidos, com o semáforo e quem resolve", async () => {
     logar();
     servir([

@@ -493,4 +493,33 @@ sub rede_auditoria ($self) {
   $self->_rede_executar(sub ($m) { { auditoria => $m->rede_auditoria($self->param('id')) } });
 }
 
+
+# #869: as janelas de adesão nacionais aos programas do PDDE (sem rede).
+sub adesoes ($self) {
+  require EduMaps::Model::AdesaoJanelas;
+  my $M = 'EduMaps::Model::AdesaoJanelas';
+  $self->render(json => { programas => $M->programas,
+    janelas => $M->listar($self->app->schema->storage->dbh, [], todas => scalar $self->param('todas')) });
+}
+
+sub adesao_criar ($self) {
+  require EduMaps::Model::AdesaoJanelas;
+  my $M = 'EduMaps::Model::AdesaoJanelas';
+  my ($d, $erro) = $M->validar($self->req->json);
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $id = eval { $M->criar($dbh, ($self->stash('gestor') // {})->{id}, $d) }
+    or return $self->render(json => { error => 'Data inexistente.' }, status => 400);
+  $self->render(json => { id => $id, janelas => $M->listar($dbh, []) }, status => 201);
+}
+
+sub adesao_remover ($self) {
+  require EduMaps::Model::AdesaoJanelas;
+  my $M = 'EduMaps::Model::AdesaoJanelas';
+  my $dbh = $self->app->schema->storage->dbh;
+  return $self->render(json => { error => 'Janela nacional não encontrada.' }, status => 404)
+    unless $M->remover($dbh, $self->param('id'));
+  $self->render(json => { janelas => $M->listar($dbh, []) });
+}
+
 1;

@@ -57,6 +57,10 @@ O Toda Matemática (Res. 24/2025) não tem critério de elegibilidade da escola 
 
 **O aponte** lista os programas que a escola atende e os que dependem da adesão da rede ou de dado que o EduMaps não lê. Ficam fora dele o "depende" só por falta de dado (o Censo sem o prédio, a escola sem repasse com UEx) e os que a escola já recebe. Os detalhes ficam recolhidos, com os que não atende à parte.
 
+## As janelas de adesão (#869)
+
+Não há fonte oficial estruturada do calendário de adesão. A rede (para as suas escolas) e a administração do EduMaps (nacional) informam a janela de cada programa, com o link do aviso oficial. O assessor avisa a escola que atende ou depende, com o prazo no fim da janela. Sem janela informada, nada é dito.
+
 ## O gate
 
 `backend/share/avaliacao-elegibilidade-v1.yml` traz perfis de escola com o semáforo esperado, conferido à mão contra o texto das normas:

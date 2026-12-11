@@ -31,6 +31,7 @@ our %ROTULO_SINAL = (
   natureza_excede       => 'Custeio ou capital acima do recebido',
   programa_elegivel     => 'Programas do PDDE a que pode aderir',
   inclusao_sem_recurso  => 'Educação especial sem o recurso no Censo',
+  adesao_aberta         => 'Adesão aberta a programa do PDDE',
 );
 
 sub _estado ($r) {
