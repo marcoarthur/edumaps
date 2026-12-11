@@ -20,6 +20,7 @@ use Encode qw(decode);
 #   perl ingestion_runner.pl --job=NormasPdde
 #   perl ingestion_runner.pl --job=NormasPdde --arg so=res-cd-fnde-15-2021
 #   perl ingestion_runner.pl --job=NormasPdde --arg pdf_dir=/caminho   # PDFs já baixados (<id>.pdf)
+#   perl ingestion_runner.pl --job=NormasPdde --arg marcas=1            # só as marcas do manifesto (#868), sem PDF
 
 has job_name    => 'NormasPdde';
 has description => 'Normas do PDDE (resoluções do CD/FNDE): o texto por dispositivo, a procedência e as destinações (#838)';
@@ -57,8 +58,9 @@ sub ler_manifesto ($class, $arquivo = undef) {
     push @erros, "$q: sem destinações nem geral" unless $n->{geral} || @{ $n->{destinacoes} // [] };
     push @erros, "$q: vigencia_ate antes de vigencia_de" if defined $n->{vigencia_ate} && $n->{vigencia_ate} < ($n->{vigencia_de} // 0);
     push @erros, "$q: base não é lista de dispositivos" if defined $n->{base} && (ref $n->{base} ne 'ARRAY' || grep { ref || !length } @{ $n->{base} });
+    push @erros, "$q: consequencia não é lista de dispositivos" if defined $n->{consequencia} && (ref $n->{consequencia} ne 'ARRAY' || grep { ref || !length } @{ $n->{consequencia} });
     push @erros, "$q: ruido não é lista de linhas" if defined $n->{ruido} && (ref $n->{ruido} ne 'ARRAY' || grep { ref || !length } @{ $n->{ruido} });
-    $n->{$_} //= [] for qw(altera revoga destinacoes base ruido);
+    $n->{$_} //= [] for qw(altera revoga destinacoes base consequencia ruido);
     $n->{geral} = $n->{geral} ? 1 : 0;
   }
   for my $n (@normas) {
@@ -74,14 +76,47 @@ sub ler_manifesto ($class, $arquivo = undef) {
 # do manifesto ou fica dentro dele ("Art. 4º" marca "Art. 4º, I" e
 # "Art. 4º, § 1º"; "Anexo, 1" marca "Anexo, 1.1.5"), fora as vedações.
 # Devolve os itens do manifesto que não acharam trecho (rótulo errado).
-sub marcar_base ($class, $trechos, $base) {
+sub marcar_base ($class, $trechos, $base) { $class->_marcar($trechos, $base, 'base') }
+
+# A marca `consequencia` (#868): a mesma regra de rótulo; a vedação não conta.
+sub marcar_consequencia ($class, $trechos, $itens) { $class->_marcar($trechos, $itens, 'consequencia') }
+
+sub _marcar ($class, $trechos, $itens, $campo) {
   my %achou;
   for my $t (@$trechos) {
-    my @p = grep { my $p = $_; $t->{dispositivo} eq $p || index($t->{dispositivo}, "$p,") == 0 || index($t->{dispositivo}, "$p.") == 0 } @$base;
+    my @p = grep { my $p = $_; $t->{dispositivo} eq $p || index($t->{dispositivo}, "$p,") == 0 || index($t->{dispositivo}, "$p.") == 0 } @$itens;
     $achou{$_}++ for @p;
-    $t->{base} = (@p && !$t->{vedacao}) ? 1 : 0;
+    $t->{$campo} = (@p && !$t->{vedacao}) ? 1 : 0;
   }
-  return [ grep { !$achou{$_} } @$base ];
+  return [ grep { !$achou{$_} } @$itens ];
+}
+
+# --arg marcas=1 (#868): reaplica as marcas do manifesto (base e
+# consequência) sobre os trechos já carregados, sem ler o PDF de novo. A
+# norma fora do banco fica de fora (avisa); o rótulo sem trecho é erro.
+sub reaplicar_marcas ($self, $dbh, $m, $normas) {
+  my (@erros, $n_trechos);
+  $dbh->begin_work;
+  eval {
+    for my $n (@$normas) {
+      my $tr = $dbh->selectall_arrayref('SELECT ordem, dispositivo, vedacao FROM clean.norma_trecho WHERE norma_id = ? ORDER BY ordem',
+        { Slice => {} }, $n->{id});
+      unless (@$tr) { $self->log_info("$n->{id}: fora do acervo carregado, sem marcas"); next }
+      for my $c ([base => $n->{base}], [consequencia => $n->{consequencia}]) {
+        my @sem = @{ $self->_marcar($tr, $c->[1], $c->[0]) };
+        push @erros, "$n->{id}: `$c->[0]:` sem trecho: @sem" if @sem;
+      }
+      my $up = $dbh->prepare('UPDATE clean.norma_trecho SET base = ?, consequencia = ? WHERE norma_id = ? AND ordem = ?');
+      $up->execute(($_->{base} ? 1 : 0), ($_->{consequencia} ? 1 : 0), $n->{id}, $_->{ordem}) for @$tr;
+      $dbh->do('UPDATE clean.norma SET manifesto_versao = ? WHERE id = ?', undef, $m->{versao}, $n->{id});
+      $n_trechos += grep { $_->{base} || $_->{consequencia} } @$tr;
+    }
+    die join("\n", @erros) . "\n" if @erros;
+    $dbh->commit;
+    1;
+  } or do { my $e = $@; eval { $dbh->rollback }; die "marcas não reaplicadas:\n$e" };
+  $self->log_info(sprintf('marcas do %s reaplicadas: %d trechos marcados', $m->{versao}, $n_trechos // 0));
+  return $n_trechos // 0;
 }
 
 # A situação de cada norma pelo próprio acervo: revogada se outra a revoga,
@@ -352,6 +387,7 @@ sub run ($self, $args = {}) {
   my %ids = map { ($_->{id} => 1) } @{ $m->{normas} };
   for (@so) { die "norma fora do manifesto: $_\n" unless $ids{$_} }
   my @normas = @so ? grep { my $i = $_->{id}; grep { $_ eq $i } @so } @{ $m->{normas} } : @{ $m->{normas} };
+  return $self->reaplicar_marcas($self->app->schema->storage->dbh, $m, \@normas) if $args->{marcas};
   $self->exigir_allowlist($_->{url}) for @normas;
   if ($self->dry_run) { $self->log_info("[DRY-RUN] baixaria $_->{id}: $_->{url}") for @normas; return 0 }
 
@@ -370,12 +406,12 @@ sub run ($self, $args = {}) {
       $self->log_error("$n->{id}: texto recusado: $erro. O PDF é a página de jornal do DOU? Troque a URL pela versão web (in.gov.br).");
       next;
     }
-    if (my @sem = @{ $self->marcar_base($trechos, $n->{base}) }) {
+    if (my @sem = (@{ $self->marcar_base($trechos, $n->{base}) }, @{ $self->marcar_consequencia($trechos, $n->{consequencia}) })) {
       # rótulo de `base:` que não acha trecho: a norma não entra (sem a
       # marca, o "há base" dela viraria "não encontrei" sem ninguém ver)
       $dbh->do('DELETE FROM clean.norma WHERE id = ?', undef, $n->{id});
-      push @recusadas, "$n->{id} (base sem trecho: @sem)";
-      $self->log_error("$n->{id}: `base:` do manifesto sem trecho: @sem. Confira o rótulo do dispositivo.");
+      push @recusadas, "$n->{id} (marca sem trecho: @sem)";
+      $self->log_error("$n->{id}: `base:` ou `consequencia:` do manifesto sem trecho: @sem. Confira o rótulo do dispositivo.");
       next;
     }
     $dbh->begin_work;
@@ -393,9 +429,9 @@ sub run ($self, $args = {}) {
         $n->{id}, $n->{tipo}, $n->{numero}, $n->{ano}, $n->{data_ato}, $n->{orgao}, $n->{ementa}, $n->{url}, $n->{pagina},
         ($n->{geral} ? 1 : 0), $n->{vigencia_de}, $n->{vigencia_ate}, $n->{altera}, $n->{revoga},
         ($raw ? $raw->{sha256} : undef), scalar @$trechos, $m->{versao});
-      my $ins = $dbh->prepare(q{INSERT INTO clean.norma_trecho (norma_id, ordem, dispositivo, artigo, texto, vedacao, base, embedding, embedding_modelo)
-                                VALUES (?,?,?,?,?,?,?,?::vector,?)});
-      $ins->execute($n->{id}, @{$_}{qw(ordem dispositivo artigo texto)}, ($_->{vedacao} ? 1 : 0), ($_->{base} ? 1 : 0), @{ $vetor{ $_->{texto} } // [undef, undef] }) for @$trechos;
+      my $ins = $dbh->prepare(q{INSERT INTO clean.norma_trecho (norma_id, ordem, dispositivo, artigo, texto, vedacao, base, consequencia, embedding, embedding_modelo)
+                                VALUES (?,?,?,?,?,?,?,?,?::vector,?)});
+      $ins->execute($n->{id}, @{$_}{qw(ordem dispositivo artigo texto)}, ($_->{vedacao} ? 1 : 0), ($_->{base} ? 1 : 0), ($_->{consequencia} ? 1 : 0), @{ $vetor{ $_->{texto} } // [undef, undef] }) for @$trechos;
       my $d = $dbh->prepare('INSERT INTO clean.norma_destinacao (norma_id, padrao, exercicio_de, exercicio_ate) VALUES (?,?,?,?)');
       $d->execute($n->{id}, $_, $n->{vigencia_de}, $n->{vigencia_ate}) for @{ $n->{destinacoes} };
       $dbh->commit;

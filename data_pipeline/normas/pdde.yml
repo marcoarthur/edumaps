@@ -14,12 +14,21 @@
 # resposta "há base" só vale citando um trecho `base`. Item que não acha
 # trecho nenhum é erro da carga (rótulo digitado errado).
 #
+# `consequencia:` (#868): os dispositivos que dizem o que acontece quando a
+# prestação de contas falta ou tem pendência (a notificação, a suspensão do
+# repasse, a devolução, a inadimplência). Mesma regra de rótulo da `base:`
+# (o dispositivo e os de dentro dele); a vedação não conta. O assessor cita
+# esses trechos nos apontes de pendência e de prazo.
+#
 # `ruido:` (#857): linhas exatas que não são da norma (texto da margem do
 # PDF) e saem antes do recorte.
 #
 # Sobe `versao` a cada mudança: a versão vai para clean.norma e para /fontes.
 # Fontes da curadoria (2026-12-10): https://www.gov.br/mec/pt-br/pdde/legislacao
 # (atualizada em 25/08/2025) e as páginas das resoluções no FNDE.
+#
+# #868 (2026-12-11, v4): a marca `consequencia:` na 15/2021, 7/2024, 11/2024
+# e 24/2025. Reaplicar sem baixar os PDFs: --arg marcas=1.
 #
 # #857 (2026-12-11): a Escola e Comunidade (16/2024) e o PDDE Equidade
 # (17/2024 e 8/2026, que revoga a 17/2024) com norma própria. Sem norma
@@ -30,7 +39,7 @@
 # ("Água, Campo e Agroecologia"), Primeira Infância (10/2022 sem PDF;
 # 2024-2025), Escola das Adolescências (23/2024), Ensino Médio Noturno Mais.
 # A carga relata as destinações sem norma.
-versao: normas-pdde-v3
+versao: normas-pdde-v4
 normas:
   - id: res-cd-fnde-15-2021
     tipo: Resolução CD/FNDE
@@ -45,6 +54,7 @@ normas:
     vigencia_de: 2021
     destinacoes: ["PDDE / %"]
     base: ["Art. 4º"]          # caput, incisos I a VI e § 1º; o § 2º é vedação
+    consequencia: ["Art. 35", "Art. 39", "Art. 41"]   # notificação e 30 dias; suspensão do repasse; devolução
 
   - id: res-cd-fnde-6-2022
     tipo: Resolução CD/FNDE
@@ -107,6 +117,7 @@ normas:
     geral: true
     vigencia_de: 2024
     destinacoes: []
+    consequencia: ["Art. 11"]          # não aprovação: justificativa ou recolhimento em 30 dias, inadimplência e TCE
 
   - id: res-cd-fnde-11-2024
     tipo: Resolução CD/FNDE
@@ -120,6 +131,7 @@ normas:
     geral: true
     vigencia_de: 2024
     destinacoes: []
+    consequencia: ["Art. 1º, § 4º"]    # as justificativas e a representação valem para as UEx
 
   - id: res-cd-fnde-22-2023
     tipo: Resolução CD/FNDE
@@ -144,6 +156,7 @@ normas:
     vigencia_de: 2026
     destinacoes: ["%Toda Matem%"]
     base: ["Art. 5º", "Art. 7º"]   # custeio e capital do eixo orientação curricular; o que comprar
+    consequencia: ["Art. 6º"]          # a pendência de exercícios anteriores impede o apoio
 
   - id: res-cd-fnde-16-2024
     tipo: Resolução CD/FNDE

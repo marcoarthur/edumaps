@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v4', data => '2026-12-11',
+    mudou => 'O que a norma prevê (#868): os apontes de pendência no FNDE e de prestação de contas chegando citam os trechos de consequência das normas que valem no exercício (as gerais e as próprias das destinações recebidas): a notificação e o prazo para regularizar, a suspensão do repasse, a devolução, a inadimplência. Os trechos vêm da marca curada `consequencia:` do manifesto das normas (normas-pdde-v4), não do texto adivinhado; sem a marca, o aponte fica como antes.' },
   { versao => 'assessor-v3', data => '2026-12-11',
     mudou => 'Custeio e capital do plano contra o recebido (#867): novo sinal quando as ações PDDE do plano no exercício (pelo valor executado ou, sem ele, pelo previsto) somam mais custeio ou mais capital do que a escola recebeu na categoria no ano, pelo PDDE Info. A ação sem natureza é dita à parte e não dispara sozinha; o saldo reprogramado de anos anteriores não entra na conta, e a frase avisa. Mostra o que a norma permite, como os outros apontes de dinheiro.' },
   { versao => 'assessor-v2', data => '2026-12-11',

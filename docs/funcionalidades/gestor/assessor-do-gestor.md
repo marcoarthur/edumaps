@@ -33,6 +33,8 @@ telas; e, no agregado, a secretaria (P2).
   o fim do exercício), das ações do PDDE sem consulta às normas ou com a vedação
   ainda sem a escolha do gestor.
 - Avisar da pendência no FNDE, dizendo se é da escola ou da rede.
+- Mostrar, nos avisos de pendência e de prazo, o que as normas do PDDE preveem
+  quando a prestação de contas falta ou tem pendência, com o link oficial.
 - Apontar quando as ações do PDDE no plano somam mais custeio ou mais capital
   do que a escola recebeu na categoria no ano, com as ações sem natureza à parte.
 - Guardar o rastro de cada apontamento: a versão das regras, os dados que o

@@ -164,6 +164,36 @@ describe("AssessorCard", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Este aponte já tem desfecho.");
   });
 
+  it("#868: o que a norma prevê, recolhido, com a norma própria e a regra geral", async () => {
+    logar();
+    servir([
+      aponte(1, null, "Pendência", {
+        consequencias: {
+          exercicio: 2026,
+          normas: [
+            { id: "res-24", nome: "Resolução CD/FNDE nº 24/2025", url_oficial: "https://www.gov.br/r24", propria: 1,
+              destinacoes: ["PDDE QUALIDADE / Toda Matemática 2026"], trechos: [{ dispositivo: "Art. 6º", texto: "não apresentar pendências" }] },
+            { id: "res-15", nome: "Resolução CD/FNDE nº 15/2021", url_oficial: "https://www.gov.br/r15", propria: 0,
+              destinacoes: [], trechos: [{ dispositivo: "Art. 35", texto: "o FNDE notificará" }] },
+          ],
+        },
+      }),
+      aponte(2, null, "Sem consequência"),
+    ]);
+    render(AssessorCard, { inep: INEP });
+    const [com, sem] = await screen.findAllByTestId("aponte");
+    const bloco = within(com).getByTestId("aponte-consequencias");
+    expect(bloco.open).toBe(false);
+    expect(bloco).toHaveTextContent("O que a norma prevê");
+    expect(bloco).toHaveTextContent("no exercício de 2026");
+    expect(within(bloco).getByRole("link", { name: "Resolução CD/FNDE nº 24/2025" })).toHaveAttribute("href", "https://www.gov.br/r24");
+    expect(bloco).toHaveTextContent("(norma de PDDE QUALIDADE / Toda Matemática 2026)");
+    expect(bloco).toHaveTextContent("Resolução CD/FNDE nº 15/2021 (regra geral do PDDE)");
+    expect(bloco).toHaveTextContent("Art. 35: o FNDE notificará");
+    expect(bloco).toHaveTextContent("Não é parecer");
+    expect(within(sem).queryByTestId("aponte-consequencias")).toBeNull();
+  });
+
   it("#858: o que a norma permite, recolhido, com a norma, a regra geral e a consulta com vedação", async () => {
     logar();
     servir([
