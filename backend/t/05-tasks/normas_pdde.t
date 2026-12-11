@@ -129,20 +129,36 @@ my $manifesto = sub ($yml) { my $f = $dir->child('m.yml'); $f->spew($yml, 'UTF-8
 
 subtest 'o manifesto' => sub {
   my $m = $J->ler_manifesto;
-  ok scalar @{ $m->{normas} } >= 9, 'o manifesto do repositório é válido';
+  ok scalar @{ $m->{normas} } >= 12, 'o manifesto do repositório é válido';
   my ($geral) = grep { $_->{id} eq 'res-cd-fnde-15-2021' } @{ $m->{normas} };
   ok $geral->{geral}, 'a 15/2021 é geral';
   require EduMaps::Data::Allowlist;
   my $al = EduMaps::Data::Allowlist->new;
   ok !(grep { !$al->validate_url($_->{url}) } @{ $m->{normas} }), 'todas as URLs dentro da allowlist';
-  my $base = "versao: normas-pdde-v2\nnormas:\n";
+  my $base = "versao: normas-pdde-v3\nnormas:\n";
   my $n = "  - {id: X, tipo: R, numero: 1, ano: 2099, data_ato: 2099-01-01, orgao: FNDE, ementa: e, url: 'https://www.gov.br/x.pdf', vigencia_de: 2099, destinacoes: ['P%%']%s}\n";
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, '') . sprintf($n, ''))) }, qr/id repetido: X/, 'id repetido';
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', altera: [Y]'))) }, qr/referência fora do acervo: Y/, 'referência fora do acervo';
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', url: "http://exemplo.com/x.pdf"'))) }, qr/url não é/, 'URL fora do gov.br';
   like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', base: "Art. 4º"'))) }, qr/base não é lista/, 'base em texto, não lista';
-  is [ map { $_->{id} } grep { @{ $_->{base} } } @{ $m->{normas} } ], [qw(res-cd-fnde-15-2021 res-cd-fnde-6-2023 res-cd-fnde-24-2025)],
+  like dies { $J->ler_manifesto($manifesto->($base . sprintf($n, ', ruido: "Con"'))) }, qr/ruido não é lista/, 'ruído em texto, não lista';
+  is [ map { $_->{id} } grep { @{ $_->{base} } } @{ $m->{normas} } ],
+    [qw(res-cd-fnde-15-2021 res-cd-fnde-6-2023 res-cd-fnde-24-2025 res-cd-fnde-16-2024 res-cd-fnde-17-2024 res-cd-fnde-8-2026)],
     'as normas com dispositivos de base';
+  # #857: a Escola e Comunidade e o PDDE Equidade com norma própria; a 8/2026 revoga a 17/2024
+  my %n = map { ($_->{id} => $_) } @{ $m->{normas} };
+  is $n{'res-cd-fnde-8-2026'}{revoga}, ['res-cd-fnde-17-2024'], 'a 8/2026 revoga a 17/2024';
+  is $n{'res-cd-fnde-17-2024'}{vigencia_ate}, 2025, 'a 17/2024 vale até 2025';
+  is $J->situacoes($m->{normas})->{'res-cd-fnde-17-2024'}{situacao}, 'revogada', 'situação: revogada';
+};
+
+subtest 'o ruído da margem do PDF (#857)' => sub {
+  my $txt = "Art. 1º Os recursos destinam-se\nCon\nConte\n  acessí  \nà cobertura de despesas.\nConteúdo da escola.\n";
+  is $J->sem_ruido($txt, ['Con', 'Conte', 'acessí']), "Art. 1º Os recursos destinam-se\nà cobertura de despesas.\nConteúdo da escola.\n",
+    'só a linha inteira igual sai (a palavra no meio do texto fica)';
+  is $J->sem_ruido($txt, []), $txt, 'sem ruído no manifesto, o texto fica igual';
+  my $tr = $J->recortar($J->sem_ruido($txt, ['Con', 'Conte', 'acessí']), numero => 99, ano => 2099);
+  is $tr->[0]{texto}, 'Os recursos destinam-se à cobertura de despesas. Conteúdo da escola.', 'o artigo sem o ruído';
 };
 
 subtest 'a marca base (diretrizes-v2)' => sub {

@@ -57,7 +57,8 @@ sub ler_manifesto ($class, $arquivo = undef) {
     push @erros, "$q: sem destinações nem geral" unless $n->{geral} || @{ $n->{destinacoes} // [] };
     push @erros, "$q: vigencia_ate antes de vigencia_de" if defined $n->{vigencia_ate} && $n->{vigencia_ate} < ($n->{vigencia_de} // 0);
     push @erros, "$q: base não é lista de dispositivos" if defined $n->{base} && (ref $n->{base} ne 'ARRAY' || grep { ref || !length } @{ $n->{base} });
-    $n->{$_} //= [] for qw(altera revoga destinacoes base);
+    push @erros, "$q: ruido não é lista de linhas" if defined $n->{ruido} && (ref $n->{ruido} ne 'ARRAY' || grep { ref || !length } @{ $n->{ruido} });
+    $n->{$_} //= [] for qw(altera revoga destinacoes base ruido);
     $n->{geral} = $n->{geral} ? 1 : 0;
   }
   for my $n (@normas) {
@@ -315,6 +316,16 @@ sub _juntar ($partes) {
 
 # --- A carga ------------------------------------------------------------------
 
+# As linhas soltas que não são da norma (#857): o PDF do gov.br da 8/2026
+# traz, na margem, o recorte de um aviso ("Con", "Conte", "acessí") que o
+# pdftotext põe como linhas próprias no meio dos artigos. O manifesto lista
+# as linhas exatas (`ruido:`); só a linha inteira igual sai.
+sub sem_ruido ($class, $texto, $ruido = []) {
+  return $texto unless @{ $ruido // [] };
+  my %r = map { ($_ => 1) } @$ruido;
+  return join "\n", grep { my $l = s/^\s+|\s+$//gr; !$r{$l} } split /\n/, $texto, -1;
+}
+
 # O texto do PDF (injetável nos testes).
 sub extrair_texto ($self, $pdf) {
   open my $fh, '<:raw', $pdf or die "não abriu $pdf: $!\n";
@@ -350,7 +361,7 @@ sub run ($self, $args = {}) {
   for my $n (@normas) {
     my $pdf = $self->obter_pdf($n, $args);
     my ($raw) = grep { $_->{caminho} eq $pdf } @{ $self->raw_manifest };
-    my $trechos = $self->recortar($self->extrair_texto($pdf), numero => $n->{numero}, ano => $n->{ano});
+    my $trechos = $self->recortar($self->sem_ruido($self->extrair_texto($pdf), $n->{ruido}), numero => $n->{numero}, ano => $n->{ano});
     if (my $erro = $self->conferir_ordem($trechos)) {
       # norma recusada: sai do acervo (texto embaralhado não fica nem de uma
       # carga anterior); a carga segue com as outras

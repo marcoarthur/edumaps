@@ -398,7 +398,7 @@ our @CATALOGO = (
       . 'As vedações das normas da ação vão todas ao modelo, e a base que cita uma vedação vira vedação. Sem o Painel liberar, só o modelo local responde, e a descrição da ação não sai do servidor. '
       . 'Não é parecer jurídico: é um apontamento para conferir no texto da norma. A taxa de acerto está no relatório de avaliação. Para citar, use a versão abaixo.',
     url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/diretrizes.md',
-    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/diretrizes-avaliacao-v2.md',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/diretrizes-avaliacao-v3.md',
     rotulo_url => 'O método',
     rotulo_metodologia => 'A avaliação (a taxa de acerto)',
     tabelas   => [],

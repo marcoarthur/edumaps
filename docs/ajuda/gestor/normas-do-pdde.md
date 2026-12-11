@@ -45,7 +45,8 @@ No **plano de manutenção**, o painel aparece em **Custo e fonte** quando a fon
 ## Limitações conhecidas
 
 - É uma resposta automática (método `diretrizes-vN`, versão em `/fontes`), não um parecer jurídico. Confira sempre o texto oficial.
-- O acervo tem as resoluções gerais do PDDE e as de algumas destinações. Sem a resolução própria, o painel avisa que só as regras gerais foram lidas.
+- O acervo tem as resoluções gerais do PDDE e as próprias de algumas destinações: o Toda Matemática, o Escola e Comunidade e o PDDE Equidade (sala de recursos multifuncionais, Diversidades, Água e Campo). Sem a resolução própria, o painel avisa que só as regras gerais foram lidas.
+- A **Educação Conectada** não tem resolução própria do FNDE: o critério de repasse sai em portaria anual do MEC, e o gasto segue as regras gerais do PDDE. O **Cantinho da Leitura** tem resolução, mas o texto oficial disponível não pôde ser lido; vale a regra geral até haver outra versão do texto.
 - Quando o ano da ação passa do último ano do PDDE Info, a lista usa as destinações do último ano, e o painel avisa.
 
 ## Privacidade
