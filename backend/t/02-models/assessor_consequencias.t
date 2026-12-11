@@ -11,7 +11,8 @@ use EduMaps::Ingestion::Job::NormasPdde;
 # de consequência (marca curada `consequencia:`) das normas gerais e das
 # próprias das destinações do exercício; a vedação não entra; sem a marca,
 # nada. E a recarga só das marcas (--arg marcas=1), sem PDF. Normas de teste
-# (ids teste-868-*) num exercício só delas (2096).
+# (ids teste-868-*) num exercício só delas (2096), que termina nele: a norma
+# sem fim invadia os exercícios 2097-2099 do normas_busca.t com -j4.
 
 my $N = 'EduMaps::Model::Assessor::Normas';
 my $J = 'EduMaps::Ingestion::Job::NormasPdde';
@@ -41,8 +42,8 @@ END { $limpar->() if $dbh }
 my $norma = sub ($id, %o) {
   $dbh->do(q{INSERT INTO clean.norma (id, tipo, numero, ano, data_ato, orgao, ementa, url_oficial, geral, vigencia_de, vigencia_ate, manifesto_versao)
              VALUES (?, 'Resolução CD/FNDE', ?, ?, '2096-01-01', 'FNDE', 'e', ?, ?, ?, ?, 'teste')}, undef,
-    $id, $o{numero}, $ANO, "https://www.gov.br/$id.pdf", $o{geral} ? 1 : 0, $o{de} // $ANO, $o{ate});
-  $dbh->do('INSERT INTO clean.norma_destinacao (norma_id, padrao, exercicio_de, exercicio_ate) VALUES (?, ?, ?, ?)', undef, $id, $_, $o{de} // $ANO, $o{ate})
+    $id, $o{numero}, $ANO, "https://www.gov.br/$id.pdf", $o{geral} ? 1 : 0, $o{de} // $ANO, $o{ate} // $ANO);
+  $dbh->do('INSERT INTO clean.norma_destinacao (norma_id, padrao, exercicio_de, exercicio_ate) VALUES (?, ?, ?, ?)', undef, $id, $_, $o{de} // $ANO, $o{ate} // $ANO)
     for @{ $o{dest} // [] };
   my $i = 0;
   $dbh->do('INSERT INTO clean.norma_trecho (norma_id, ordem, dispositivo, artigo, texto, vedacao, consequencia) VALUES (?, ?, ?, ?, ?, ?, ?)', undef,

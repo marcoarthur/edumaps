@@ -29,6 +29,7 @@ our %ROTULO_SINAL = (
   prestacao_chegando    => 'Prestação de contas chegando',
   pendencia_fnde        => 'Pendência no FNDE',
   natureza_excede       => 'Custeio ou capital acima do recebido',
+  programa_elegivel     => 'Programas do PDDE a que pode aderir',
 );
 
 sub _estado ($r) {
