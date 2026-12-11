@@ -88,6 +88,38 @@ subtest 'a pendência no FNDE' => sub {
   ok !sinais(perfil())->{pendencia_fnde}, 'sem pendência: nada';
 };
 
+subtest '#867: custeio ou capital acima do recebido' => sub {
+  my $nat = sub (%x) { [ { exercicio => 2085, acoes => 3, sem_natureza => 0, sem_valor => 0,
+                           recebido => { custeio => 600, capital => 400 }, planejado => { custeio => 0, capital => 0 }, %x } ] };
+  my $p = perfil(); $p->{natureza} = $nat->(planejado => { custeio => 500, capital => 450.5 });
+  my $a = sinais($p)->{natureza_excede};
+  ok $a, 'capital acima do recebido: dispara';
+  is $a->{chave}, 'exercicio:2085', 'chave pelo exercício';
+  is $a->{dados}{excede}, ['capital'], 'só o capital excede';
+  like $a->{frase}, qr/O plano usa R\$ 450,50 de capital do PDDE em 2085, e a escola recebeu R\$ 400,00 de capital no ano\./, 'os dois valores';
+  like $a->{frase}, qr/saldo reprogramado de anos anteriores não entra na conta/, 'o aviso do reprogramado';
+  unlike $a->{frase}, qr/sem a natureza/, 'sem ação sem natureza: não diz';
+  unlike $a->{frase}, qr/compre|solicite/i, 'aponta, não prescreve';
+
+  $p->{natureza} = $nat->(planejado => { custeio => 700, capital => 450 }, sem_natureza => 2);
+  $a = sinais($p)->{natureza_excede};
+  is $a->{dados}{excede}, [qw(custeio capital)], 'as duas categorias';
+  like $a->{frase}, qr/R\$ 700,00 de custeio.*R\$ 450,00 de capital/s, 'as duas na frase';
+  like $a->{frase}, qr/2 ação\(ões\) PDDE do ano sem a natureza informada/, 'as sem natureza, à parte';
+
+  $p->{natureza} = $nat->(planejado => { custeio => 600, capital => 400 }, sem_natureza => 5);
+  ok !sinais($p)->{natureza_excede}, 'fecha (igual ao recebido) e só há ações sem natureza: nada';
+  $p->{natureza} = $nat->(planejado => { custeio => 900, capital => 0 }, recebido => { custeio => 0, capital => 0 });
+  ok !sinais($p)->{natureza_excede}, 'sem repasse no ano: nada';
+  $p->{natureza} = $nat->(planejado => { custeio => 0, capital => 10 }, recebido => { custeio => 600, capital => 0 });
+  like sinais($p)->{natureza_excede}{frase}, qr/recebeu R\$ 0,00 de capital/, 'recebeu só custeio e planeja capital: dispara';
+
+  my $g = $M->guia('natureza_excede', { ano => 2085 });
+  like $g->{sugestao}{acao}{descricao}, qr/Rever a natureza \(custeio ou capital\) e o valor das ações PDDE de 2085/, 'a sugestão';
+  is $g->{sugestao}{necessidade}, undef, 'não vira necessidade';
+  is $g->{link}, '/gestor/dinheiro', 'a tela do dinheiro';
+};
+
 # --- integração: o perfil lido do banco, o rastro e a API ------------------
 my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
@@ -159,6 +191,40 @@ subtest 'o perfil e o rastro' => sub {
   my %b = map { ($_->{sinal} => 1) } @{ $r->{apontes} };
   ok $b{pdde_sem_registro} && !$b{saldo_parado}, 'sem plano: sem registro';
   is $M->atualizar($dbh, '60855999')->{perfil}, undef, 'escola que não existe: sem perfil';
+};
+
+subtest '#867: o perfil soma as ações PDDE por natureza' => sub {
+  my ($pl) = $dbh->selectrow_array(q{INSERT INTO clean.planos_gestao (cod_inep, tipo, titulo) VALUES (?, 'acao', 'Plano 867') RETURNING id}, {}, $A);
+  my ($ob) = $dbh->selectrow_array(q{INSERT INTO clean.planos_objetivos (plano_id, titulo, ordem) VALUES (?, 'PDDE', 1) RETURNING id}, {}, $pl);
+  my $ins = $dbh->prepare(q{INSERT INTO clean.planos_acoes (objetivo_id, descricao, fonte_recurso, natureza, prazo, situacao, custo_previsto, custo_executado, executado_em)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id});
+  $ins->execute($ob, 'Estante', 'pdde', 'capital', '2085-06-01', 'nao_iniciada', 300, undef, undef);
+  $ins->execute($ob, 'Projetor', 'pdde', 'capital', '2085-06-01', 'em_andamento', 999, 250, '2085-07-01');   # conta o executado
+  $ins->execute($ob, 'Papel', 'pdde', 'custeio', '2085-06-01', 'nao_iniciada', 100, undef, undef);
+  $ins->execute($ob, 'Sem natureza', 'pdde', undef, '2085-06-01', 'nao_iniciada', 80, undef, undef);
+  $ins->execute($ob, 'Sem valor', 'pdde', 'custeio', '2085-06-01', 'nao_iniciada', undef, undef, undef);
+  $ins->execute($ob, 'Cancelada', 'pdde', 'capital', '2085-06-01', 'cancelada', 5000, undef, undef);
+  $ins->execute($ob, 'Fundeb', 'fundeb', 'capital', '2085-06-01', 'nao_iniciada', 5000, undef, undef);
+  $ins->execute($ob, 'Outro ano', 'pdde', 'capital', '2083-06-01', 'nao_iniciada', 5000, undef, undef);
+
+  my $r = $M->atualizar($dbh, $A, hoje => '2085-12-01');
+  my ($n) = grep { $_->{exercicio} == 2085 } @{ $r->{perfil}{natureza} };
+  is $n->{planejado}, { custeio => 100, capital => 550 }, 'o executado no lugar do previsto; sem cancelada, sem outra fonte, sem outro ano';
+  is $n->{recebido}, { custeio => 600, capital => 400 }, 'o recebido no ano';
+  is [ @$n{qw(acoes sem_natureza sem_valor)} ], [ 5, 1, 1 ], 'as ações, as sem natureza e as sem valor';
+  my ($a) = grep { $_->{sinal} eq 'natureza_excede' } @{ $r->{apontes} };
+  ok $a, 'o aponte aberto';
+  like $a->{frase}, qr/R\$ 550,00 de capital.*R\$ 400,00 de capital.*1 ação\(ões\) PDDE do ano sem a natureza/s, 'a frase';
+  ok exists $a->{normas}, 'o que a norma permite (#858)';
+  is $a->{link}, '/gestor/dinheiro', 'a tela';
+
+  # o gestor corrige: o capital fecha e o aponte encerra
+  $dbh->do(q{UPDATE clean.planos_acoes SET custo_previsto = 150 WHERE objetivo_id = ? AND descricao = 'Estante'}, {}, $ob);
+  $r = $M->atualizar($dbh, $A, hoje => '2085-12-01');
+  ok !(grep { $_->{sinal} eq 'natureza_excede' } @{ $r->{apontes} }), 'fecha: some dos abertos';
+  is $dbh->selectrow_array(q{SELECT situacao FROM clean.assessor_apontes WHERE cod_inep = ? AND sinal = 'natureza_excede'}, {}, $A),
+    'encerrado', '…e encerra no rastro';
+  $dbh->do('DELETE FROM clean.planos_gestao WHERE id = ?', {}, $pl);
 };
 
 subtest 'a API: só a escola da conta' => sub {

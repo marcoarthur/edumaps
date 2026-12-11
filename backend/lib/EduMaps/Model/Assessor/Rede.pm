@@ -28,6 +28,7 @@ our %ROTULO_SINAL = (
   necessidade_sem_fonte => 'Necessidades essenciais sem fonte',
   prestacao_chegando    => 'Prestação de contas chegando',
   pendencia_fnde        => 'Pendência no FNDE',
+  natureza_excede       => 'Custeio ou capital acima do recebido',
 );
 
 sub _estado ($r) {

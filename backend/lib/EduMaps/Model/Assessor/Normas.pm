@@ -21,7 +21,7 @@ use YAML::XS ();
 #
 # Não é parecer: aponta o trecho para conferir. Nunca "compre X".
 
-our %SINAIS = map { ($_ => 1) } qw(saldo_parado pdde_sem_registro necessidade_sem_fonte);
+our %SINAIS = map { ($_ => 1) } qw(saldo_parado pdde_sem_registro necessidade_sem_fonte natureza_excede);
 
 # Os trechos-raiz de base das normas: o dispositivo marcado cujo pai não é
 # base (o "Art. 4º", não os incisos dele). A vedação nunca entra.
