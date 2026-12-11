@@ -14,16 +14,23 @@
 # resposta "há base" só vale citando um trecho `base`. Item que não acha
 # trecho nenhum é erro da carga (rótulo digitado errado).
 #
+# `ruido:` (#857): linhas exatas que não são da norma (texto da margem do
+# PDF) e saem antes do recorte.
+#
 # Sobe `versao` a cada mudança: a versão vai para clean.norma e para /fontes.
 # Fontes da curadoria (2026-12-10): https://www.gov.br/mec/pt-br/pdde/legislacao
 # (atualizada em 25/08/2025) e as páginas das resoluções no FNDE.
 #
-# Faltam (não localizadas com link oficial em 2026-12-10): Educação
-# Conectada (PDDE-PIEC), Escola e Comunidade (16/2024 e a de 2025), Primeira
-# Infância (10/2022 sem PDF; 2024-2025), PDDE Equidade (Diversidades, SRM,
-# Água e Campo) de 2024-2025, Escola das Adolescências (23/2024), Ensino
-# Médio Noturno Mais. A carga relata as destinações sem norma.
-versao: normas-pdde-v2
+# #857 (2026-12-11): a Escola e Comunidade (16/2024) e o PDDE Equidade
+# (17/2024 e 8/2026, que revoga a 17/2024) com norma própria. Sem norma
+# própria do FNDE: a Educação Conectada (PDDE-PIEC), cujo critério de repasse
+# sai em portaria anual da SEB/MEC e cuja execução segue a 15/2021.
+# Faltam (não localizadas com link oficial em 2026-12-11): a 5/2025 (altera
+# a 16/2024, o ciclo 2025 do Proec), a atualização de 2025 do PDDE Equidade
+# ("Água, Campo e Agroecologia"), Primeira Infância (10/2022 sem PDF;
+# 2024-2025), Escola das Adolescências (23/2024), Ensino Médio Noturno Mais.
+# A carga relata as destinações sem norma.
+versao: normas-pdde-v3
 normas:
   - id: res-cd-fnde-15-2021
     tipo: Resolução CD/FNDE
@@ -137,3 +144,45 @@ normas:
     vigencia_de: 2026
     destinacoes: ["%Toda Matem%"]
     base: ["Art. 5º", "Art. 7º"]   # custeio e capital do eixo orientação curricular; o que comprar
+
+  - id: res-cd-fnde-16-2024
+    tipo: Resolução CD/FNDE
+    numero: 16
+    ano: 2024
+    data_ato: 2024-08-15
+    orgao: FNDE
+    ementa: Critérios de destinação de recursos às escolas públicas da educação básica, nos moldes do PDDE, no âmbito do Programa Escola e Comunidade (Proec).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2024/resolucao-no-16-de-15-de-agosto-de-2024/@@display-file/file
+    pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2024/resolucao-no-16-de-15-de-agosto-de-2024
+    vigencia_de: 2024
+    destinacoes: ["%Escola e Comunidade%"]
+    base: ["Art. 13"]              # oficinas, palestras, visitas guiadas do Projeto de Formação (100% custeio)
+
+  - id: res-cd-fnde-17-2024
+    tipo: Resolução CD/FNDE
+    numero: 17
+    ano: 2024
+    data_ato: 2024-08-15
+    orgao: FNDE
+    ementa: Orientações, diretrizes, objetivos e beneficiários do PDDE Equidade (SRM, Diversidades, Água e Campo), nos moldes do PDDE.
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2024/resolucao-no-17-de-15-de-agosto-de-2024/@@display-file/file
+    pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2024/resolucao-no-17-de-15-de-agosto-de-2024
+    vigencia_de: 2024
+    vigencia_ate: 2025
+    destinacoes: ["PDDE EQUIDADE / %"]
+    base: ["Art. 11", "Anexo III"]   # os itens do Anexo III por programa
+
+  - id: res-cd-fnde-8-2026
+    tipo: Resolução CD/FNDE
+    numero: 8
+    ano: 2026
+    data_ato: 2026-05-07
+    orgao: FNDE
+    ementa: Diretrizes, critérios e formas de transferência, execução e prestação de contas do PDDE Equidade (revoga a Resolução CD/FNDE nº 17/2024).
+    url: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2026/resolucao-cd-fnde-no-8-de-7-de-maio-de-2026/@@display-file/file
+    pagina: https://www.gov.br/fnde/pt-br/acesso-a-informacao/legislacao/resolucoes/2026/resolucao-cd-fnde-no-8-de-7-de-maio-de-2026
+    revoga: [res-cd-fnde-17-2024]
+    ruido: ["Con", "Conte", "acessí"]   # o recorte de um aviso na margem do PDF, em linhas soltas
+    vigencia_de: 2026
+    destinacoes: ["PDDE EQUIDADE / %"]
+    base: ["Art. 2º", "Art. 10", "Anexo III"]   # custeio, manutenção e pequenos investimentos; os itens do Anexo III por eixo

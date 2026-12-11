@@ -21,7 +21,7 @@ use EduMaps::Model::Diretrizes::Avaliacao;
 
 my $raiz = path($FindBin::Bin)->dirname->dirname->dirname;
 GetOptions(
-  'conjunto=s' => \(my $conjunto = $raiz->child('data_pipeline/normas/avaliacao-diretrizes-v2.yml')->to_string),
+  'conjunto=s' => \(my $conjunto = $raiz->child('data_pipeline/normas/avaliacao-diretrizes-v3.yml')->to_string),
   'saida=s'    => \(my $saida),
   'so=s'       => \(my $so),
 ) or die "uso: avaliar.pl [--conjunto yml] [--saida md] [--so id,id]\n";

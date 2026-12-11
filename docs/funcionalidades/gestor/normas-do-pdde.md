@@ -23,6 +23,7 @@ Para cada ação do plano paga com o PDDE, o sistema aponta o que as resoluçõe
 ## O que o sistema permite
 
 - Manter o acervo das resoluções do PDDE, com a fonte oficial, o que cada uma altera e revoga, e as destinações e os anos que ela rege.
+- Cobrir com norma própria as destinações mais recebidas: o Toda Matemática, o Escola e Comunidade e o PDDE Equidade (2025 e 2026); e dizer quando a destinação não tem norma própria (a Educação Conectada).
 - Achar os artigos que tratam da ação, só nas normas da destinação e do ano do repasse que paga a ação.
 - Responder "há base", "há vedação" ou "não encontrei" com o trecho. A resposta prefere errar para o lado de "confira" a dizer "pode" quando a norma proíbe.
 - Consultar as normas na própria ação do plano paga com o PDDE, só nas destinações que a escola recebeu no ano da ação, segundo o PDDE Info.

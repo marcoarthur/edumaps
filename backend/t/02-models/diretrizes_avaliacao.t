@@ -21,6 +21,18 @@ subtest 'o conjunto v2: o gate decidido (zero erro grave com ~30 vedações)' =>
     [], 'as ações da v1 seguem iguais na v2 (o conjunto não é ajustado depois da rodada)';
 };
 
+subtest 'o conjunto v3 (#857): a v2 e as destinações novas' => sub {
+  my $raiz = path('..')->child('data_pipeline/normas');
+  my $v2 = $A->ler($raiz->child('avaliacao-diretrizes-v2.yml')->to_string);
+  my $v3 = $A->ler($raiz->child('avaliacao-diretrizes-v3.yml')->to_string);
+  is $v3->{versao}, 'avaliacao-diretrizes-v3', 'a versão do conjunto';
+  my %v3 = map { $_->{id} => $_ } @{ $v3->{acoes} };
+  is [ grep { !$v3{ $_->{id} } || $v3{ $_->{id} }{acao} ne $_->{acao} || $v3{ $_->{id} }{estado} ne $_->{estado} } @{ $v2->{acoes} } ],
+    [], 'as ações da v2 seguem iguais na v3';
+  my %normas = map { (split /\|/)[0] => 1 } map { @{ $_->{dispositivos} } } @{ $v3->{acoes} };
+  ok $normas{$_}, "cita a $_" for qw(res-cd-fnde-16-2024 res-cd-fnde-17-2024 res-cd-fnde-8-2026);
+};
+
 subtest 'o conjunto do repositório' => sub {
   my $c = $A->ler(path('..')->child('data_pipeline/normas/avaliacao-diretrizes-v1.yml')->to_string);
   my %e; $e{ $_->{estado} }++ for @{ $c->{acoes} };
