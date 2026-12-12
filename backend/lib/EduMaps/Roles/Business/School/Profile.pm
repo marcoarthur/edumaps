@@ -257,6 +257,14 @@ sub panel_info($self, $params) {
     ->order_by([{ -asc => 'etapa' }, { -asc => 'ano' }])
     ->as_hash->get_all->to_array;
 
+  # #871: onde o IDEB perde (N × P), com a mediana do município e as
+  # escolas semelhantes acima. Sem a coluna do P (base antiga): sem o bloco.
+  require EduMaps::Model::IdebDecomposto;
+  my @sim_ids = grep { defined } map { ref $_ eq 'HASH' ? ($_->{record} // {})->{co_entidade} : undef } @{ $similars->to_array };
+  my $ideb_decomposto = eval {
+    EduMaps::Model::IdebDecomposto->para_escola($self->schema->storage->dbh, $school->{co_entidade}, \@sim_ids);
+  };
+
   return {
     escola => {
       id_escola => $school->{co_entidade},
@@ -275,6 +283,7 @@ sub panel_info($self, $params) {
     similar_schools => $similars->to_array,
     similar_schools_motivo => $similars_motivo,
     desempenho => $desempenho,
+    ideb_decomposto => $ideb_decomposto,
   };
 }
 

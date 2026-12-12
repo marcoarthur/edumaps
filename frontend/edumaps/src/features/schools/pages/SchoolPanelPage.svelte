@@ -16,6 +16,7 @@
   let similarSchools = $state([]);
   let similarSchoolsMotivo = $state(null);
   let desempenho = $state([]);
+  let idebDecomposto = $state(null);   // #871
   let loading = $state(true);
   let error = $state(null);
   let loadingSimilar = $state(false); // já vem junto na mesma requisição
@@ -56,12 +57,14 @@
       similarSchools = transformed.similarSchools;
       similarSchoolsMotivo = transformed.similarSchoolsMotivo;
       desempenho = transformed.desempenho;
+      idebDecomposto = transformed.idebDecomposto;
     } catch (err) {
       school = null;
       indicators = [];
       similarSchools = [];
       similarSchoolsMotivo = null;
       desempenho = [];
+      idebDecomposto = null;
       error = err instanceof ApiError ? err.message : 'Erro ao carregar dados da escola.';
     } finally {
       loading = false;
@@ -135,6 +138,7 @@
       {similarSchools}
       {similarSchoolsMotivo}
       {desempenho}
+      {idebDecomposto}
       {ivet}
       {isocrona}
       loadingSimilarSchools={loadingSimilar}

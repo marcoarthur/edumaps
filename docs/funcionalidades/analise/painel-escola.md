@@ -46,6 +46,9 @@ uma escola.
 - Sistema pode mostrar as **matrículas** da escola pelo total da educação
   básica do Censo, com o ano, e a **posição** em cada indicador com o empate
   dito e o caminho para a posição completa.
+- Sistema pode mostrar onde o IDEB da escola perde, separando o aprendizado
+  (a nota do SAEB) do fluxo (a reprovação e o abandono), com a comparação com
+  o município e com as escolas semelhantes.
 - Sistema pode apresentar o desempenho (IDEB/SAEB) e escolas semelhantes para
   comparação.
 - Sistema pode exibir o **índice de vulnerabilidade de acesso (IVET)** da

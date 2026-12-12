@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [buscar-escola, posicao-da-escola, fontes-e-metodologia, privacidade]
 funcionalidade: ../../funcionalidades/analise/painel-escola.md
-ultima_revisao: 2026-11-23
+ultima_revisao: 2026-12-12
 ---
 
 # Painel público da escola
@@ -39,9 +39,24 @@ que o dado não existe, e nunca é lido como "não tem".
 | Vulnerabilidade de acesso | o IVET da escola | ver [IVET](../gestor/ivet.md) |
 | Localização | o mapa e a área de influência | coordenadas do Censo Escolar |
 | Escolas semelhantes | as três escolas do município com as notas mais parecidas | os seis índices |
-| Desempenho | a série do IDEB por etapa | INEP |
+| Desempenho | a série do IDEB por etapa e **onde o IDEB perde**: o aprendizado (a nota do SAEB) e o fluxo (a aprovação), comparados com o município e com as escolas semelhantes | INEP |
 
 ## Entendendo os números
+
+- **Onde o IDEB perde:** o IDEB é a nota padronizada do SAEB (o
+  aprendizado, de 0 a 10) vezes o indicador de rendimento (o fluxo, de 0 a 1,
+  que cai com a reprovação e o abandono). O painel mostra as duas partes de
+  cada etapa, na última edição com IDEB, e diz o que pesa:
+  - **o aprendizado**, quando quase todos são aprovados e o fluxo tira menos
+    de 0,3 ponto: uma escola que aprova 98% e tem IDEB 4,5 perde no
+    aprendizado, não na reprovação;
+  - **o fluxo**, quando a reprovação ou o abandono tiram 0,3 ponto ou mais e
+    a nota está na mediana do município ou acima;
+  - **os dois**, quando o fluxo pesa e a nota está abaixo da mediana.
+
+  A comparação é com a mediana das escolas da mesma rede no município, na
+  mesma edição, e com as escolas semelhantes. Sem o SAEB da escola na edição,
+  o painel diz que falta e mostra só o rendimento. Método `ideb-decomposto-v1`.
 
 - **Ícone aceso:** a escola oferece a etapa ou tem o item.
 - **Ícone com ×:** não oferece ou não tem, segundo o Censo.

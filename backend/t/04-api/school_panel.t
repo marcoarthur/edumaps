@@ -89,4 +89,10 @@ subtest 'matrículas: total da educação básica, com o ano (RA-02)' => sub {
   is $e2->{matriculas}, undef, 'sem linha de matrículas: sem número (não 0)';
 };
 
+subtest '#871: onde o IDEB perde, no painel' => sub {
+  my $j = $t->get_ok("/api/school/$INEP/panel/info")->status_is(200)->tx->res->json;
+  is $j->{ideb_decomposto}{versao}, 'ideb-decomposto-v1', 'o bloco com a versão do método';
+  is ref $j->{ideb_decomposto}{etapas}, 'ARRAY', '…e as etapas (vazias sem IDEB)';
+};
+
 done_testing;
