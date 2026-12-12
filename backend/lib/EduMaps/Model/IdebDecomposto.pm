@@ -25,7 +25,39 @@ our %ETAPA = (fundamental_i => 'anos iniciais', fundamental_ii => 'anos finais',
 my %REDE = (Municipal => 'municipais', Estadual => 'estaduais', Federal => 'federais', Privada => 'privadas');
 our @ORDEM = qw(fundamental_i fundamental_ii ensino_medio);
 
+our $MIN_REDE    = 15;   # escolas com IDEB por rede, na leitura entre as redes (#882)
+our $LIMIAR_REDE  = 0.5;  # o fluxo que "derruba" o IDEB da escola mediana (#882)
+our $AVISO_COMPOSICAO = 1.5;   # razão entre a maior e a menor contagem de escolas da série (#881)
+our %ETAPA_CONTEXTO = (anos_iniciais => 'fundamental_i', anos_finais => 'fundamental_ii', medio => 'ensino_medio');
+my %REDE_IDEB = (municipal => 'Municipal', estadual => 'Estadual');
+
 sub _num ($v, $casas = 2) { my $s = sprintf("%.${casas}f", $v); $s =~ tr/./,/; $s }
+sub _sinal ($v) { my $s = sprintf('%+.1f', $v); $s =~ tr/./,/; $s =~ s/^-/−/; $s eq '+0,0' || $s eq '−0,0' ? '0,0' : $s }
+sub _mediana (@v) {
+  @v = sort { $a <=> $b } grep { defined } @v or return undef;
+  my $m = int(@v / 2);
+  @v % 2 ? $v[$m] : ($v[$m - 1] + $v[$m]) / 2;
+}
+
+# #881: quanto da variação do IDEB veio da nota e quanto do rendimento. Para
+# o produto, a conta é exata: N1·P1 − N0·P0 = ΔN·(P0+P1)/2 + ΔP·(N0+N1)/2.
+sub contribuicoes ($class, $n0, $p0, $n1, $p1) {
+  return { nota => ($n1 - $n0) * ($p0 + $p1) / 2, rendimento => ($p1 - $p0) * ($n0 + $n1) / 2 };
+}
+
+# A frase da série (a escola ou a mediana da rede). $s: [{ano, n, p}] em ordem.
+sub frase_serie ($class, $s, $quem = 'a escola') {
+  return undef unless @$s >= 2;
+  my ($i, $f) = @$s[0, -1];
+  my $c = $class->contribuicoes(@$i{qw(n p)}, @$f{qw(n p)});
+  my $ini = sprintf('De %d a %d, %s foi de %s para %s na nota padronizada e de %s para %s no rendimento.',
+                    $i->{ano}, $f->{ano}, $quem, _num($i->{n}), _num($f->{n}), _num($i->{p}), _num($f->{p}));
+  my ($an, $ap) = (abs $c->{nota}, abs $c->{rendimento});
+  return "$ini Na conta do IDEB (N × P), as duas partes quase não mudaram o índice." if $an < 0.05 && $ap < 0.05;
+  my $mais = $an >= $ap ? 'da nota (o aprendizado)' : 'do rendimento (a aprovação)';
+  return sprintf('%s Na conta do IDEB (N × P), a nota mudou o índice em %s e o rendimento em %s: a variação veio mais %s.',
+                 $ini, _sinal($c->{nota}), _sinal($c->{rendimento}), $mais);
+}
 sub _pontos ($v) { my $s = _num($v, 1); $s . ($s eq '1,0' || $s =~ /^0,/ ? ' ponto' : ' pontos') }
 
 # A decomposição de uma linha (função pura). Undef sem P ou sem IDEB.
@@ -74,6 +106,10 @@ sub para_escola ($class, $dbh, $inep, $semelhantes = []) {
     my ($sem) = grep { defined $_->{p} && !defined $_->{ideb} && (!$ult || $_->{ano} > $ult->{ano}) } @l;
     next unless $ult || $sem;
     my %r = (etapa => $etapa, rotulo => $ETAPA{$etapa});
+    # #881: a série de N e P da etapa, da edição mais antiga à mais nova
+    my @serie = map { +{ ano => 0 + $_->{ano}, n => 0 + $_->{n}, p => 0 + $_->{p}, ideb => 0 + $_->{ideb} } }
+                sort { $a->{ano} <=> $b->{ano} } grep { defined $_->{n} && defined $_->{p} && defined $_->{ideb} } @l;
+    if (@serie >= 2) { $r{serie} = \@serie; $r{frase_serie} = $class->frase_serie(\@serie) }
     if ($sem) {
       $r{sem_saeb} = { ano => 0 + $sem->{ano}, p => 0 + $sem->{p},
         frase => sprintf('Em %d não há o IDEB de %s (sem o SAEB da escola): o rendimento foi %s.', $sem->{ano}, $ETAPA{$etapa}, _num($sem->{p})) };
@@ -107,6 +143,96 @@ sub para_escola ($class, $dbh, $inep, $semelhantes = []) {
     push @out, \%r;
   }
   return { versao => $VERSAO, fonte => 'IDEB e SAEB (INEP), por escola', etapas => \@out };
+}
+
+# #880: as escolas da rede por caso, na última edição com IDEB decomposto
+# da rede (as escolas do município da rede pedida), e a série das medianas
+# (#881). $etapa e $rede como no contexto do IDEB (anos_finais, municipal).
+sub para_rede ($class, $dbh, $codigo_ibge, $etapa, $rede = 'municipal') {
+  my $et = $ETAPA_CONTEXTO{$etapa} // return undef;
+  my $rd = $REDE_IDEB{$rede} // return undef;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $codigo_ibge, $rd, $et);
+    SELECT id_escola, no_escola AS nome, ano, nota_media AS n, indicador_rendimento AS p, ideb_observado AS ideb
+      FROM clean.ideb_notas_escolas WHERE co_municipio = ? AND rede = ? AND etapa = ?
+    SQL
+  my @dec_all = grep { defined $_->{n} && defined $_->{p} && defined $_->{ideb} } @$rows;
+  my ($ano) = sort { $b <=> $a } map { $_->{ano} } @dec_all or return undef;
+  my @ult = grep { $_->{ano} == $ano && defined $_->{ideb} } @$rows;
+  my @dec = grep { $_->{ano} == $ano } @dec_all;
+  my $med = @dec >= $MIN_MUNICIPIO ? _mediana(map { $_->{n} } @dec) : undef;
+  my @esc = sort { $b->{perda_fluxo} <=> $a->{perda_fluxo} || $a->{id_escola} <=> $b->{id_escola} } map {
+    my $d = $class->decompor(@$_{qw(n p ideb)});
+    +{ id_escola => 0 + $_->{id_escola}, nome => $_->{nome}, %$d, caso => $class->caso($d, $med) };
+  } @dec;
+  my %cont = (aprendizado => 0, fluxo => 0, os_dois => 0);
+  $cont{ $_->{caso} }++ for @esc;
+  my $e = $ETAPA{$et};
+  my $rot = $rede eq 'municipal' ? 'municipais' : 'estaduais';
+  my $pesa = $cont{fluxo} + $cont{os_dois};
+  my $frase = sprintf('Nos %s de %d, %d escola%s %s com o IDEB decomposto: o fluxo (a reprovação e o abandono) tira %s ou mais em %d.',
+    ($e eq 'ensino médio' ? 'anos do ensino médio' : $e), $ano, scalar @esc, (@esc == 1 ? '' : 's'), $rot, _pontos($LIMIAR_FLUXO), $pesa);
+  $frase .= sprintf(' Em %d dessas, a nota também está abaixo da mediana da rede (%s).', $cont{os_dois}, _num($med)) if $cont{os_dois} && defined $med;
+  $frase .= sprintf(' Nas outras %d, o IDEB é quase todo aprendizado.', $cont{aprendizado}) if $cont{aprendizado} && $pesa;
+  $frase .= ' Onde o fluxo pesa, o que muda o IDEB é a aprovação e a permanência dos alunos; onde não pesa, é o aprendizado.' if $pesa;
+  $frase = sprintf('Nos %s de %d, o fluxo tira menos de %s em todas as %d escolas %s: o IDEB da rede é quase todo aprendizado.',
+                   ($e eq 'ensino médio' ? 'anos do ensino médio' : $e), $ano, _pontos($LIMIAR_FLUXO), scalar @esc, $rot) unless $pesa;
+  return {
+    versao => $VERSAO, fonte => 'IDEB e SAEB (INEP), por escola', etapa => $etapa, rede => $rede, ano => 0 + $ano,
+    limiar => $LIMIAR_FLUXO, mediana_n => $med, contagem => \%cont, escolas => \@esc,
+    sem_decompor => scalar(@ult) - scalar(@dec), frase => $frase,
+    serie => $class->serie_rede(\@dec_all, $rede),
+  };
+}
+
+# #881: as medianas de N e P por edição, com o número de escolas de cada uma.
+sub serie_rede ($class, $rows, $rede = 'municipal') {
+  my %por;
+  push @{ $por{ $_->{ano} } }, $_ for @$rows;
+  my @s = map { my $l = $por{$_}; +{ ano => 0 + $_, escolas => scalar @$l, n => _mediana(map { $_->{n} } @$l),
+                                     p => _mediana(map { $_->{p} } @$l), ideb => _mediana(map { $_->{ideb} } @$l) } } sort { $a <=> $b } keys %por;
+  my %r = (edicoes => \@s);
+  return \%r unless @s >= 2;
+  $r{frase} = $class->frase_serie(\@s, sprintf('a escola mediana da rede %s', $rede));
+  my ($min, $max) = (sort { $a <=> $b } map { $_->{escolas} } @s)[0, -1];
+  $r{aviso} = sprintf('O número de escolas com IDEB muda de uma edição para outra (de %d a %d), pela participação no SAEB: as medianas não comparam sempre as mesmas escolas.', $min, $max)
+    if $max > $AVISO_COMPOSICAO * $min;
+  return \%r;
+}
+
+# #882: as redes municipais (da UF ou do país) pelo quanto o fluxo tira do
+# IDEB da escola mediana, na última edição da etapa, com 15 escolas ou mais.
+sub entre_redes ($class, $dbh, $etapa, $uf = undef, %o) {
+  my $et = $ETAPA_CONTEXTO{$etapa} // return undef;
+  my ($ano) = $o{ano} // $dbh->selectrow_array(
+    'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND ideb_observado IS NOT NULL AND indicador_rendimento IS NOT NULL AND nota_media IS NOT NULL', undef, $et);
+  return undef unless $ano;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $LIMIAR_FLUXO, $et, $ano, $uf, $uf, $MIN_REDE);
+    SELECT co_municipio AS codigo_ibge, max(no_municipio) AS municipio, max(sg_uf) AS uf, count(*) AS escolas,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY nota_media * (1 - indicador_rendimento)) AS perda,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY nota_media) AS n,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY indicador_rendimento) AS p,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY ideb_observado) AS ideb,
+           count(*) FILTER (WHERE nota_media * (1 - indicador_rendimento) >= ?::numeric) AS escolas_fluxo
+      FROM clean.ideb_notas_escolas
+     WHERE rede = 'Municipal' AND etapa = ? AND ano = ? AND (?::text IS NULL OR sg_uf = ?)
+       AND ideb_observado IS NOT NULL AND nota_media IS NOT NULL AND indicador_rendimento IS NOT NULL
+     GROUP BY co_municipio HAVING count(*) >= ?
+     ORDER BY 5 DESC, 1
+    SQL
+  my @r = map { +{ codigo_ibge => "$_->{codigo_ibge}", municipio => $_->{municipio}, uf => $_->{uf}, escolas => 0 + $_->{escolas},
+                   perda => 0 + sprintf('%.2f', $_->{perda}), n => 0 + sprintf('%.2f', $_->{n}), p => 0 + sprintf('%.3f', $_->{p}),
+                   ideb => 0 + sprintf('%.1f', $_->{ideb}), escolas_fluxo => 0 + $_->{escolas_fluxo} } } @$rows;
+  my $acima = grep { $_->{perda} >= $LIMIAR_REDE } @r;
+  my $onde = defined $uf ? "de $uf" : 'do país';
+  my $e = $ETAPA{$et};
+  my $frase = @r
+    ? sprintf('Nos %s de %d, em %d das %d redes municipais %s com %d escolas ou mais com IDEB, o fluxo (a reprovação e o abandono) tira %s ou mais do IDEB da escola mediana.',
+              $e, $ano, $acima, scalar @r, $onde, $MIN_REDE, _pontos($LIMIAR_REDE))
+    : sprintf('Nenhuma rede municipal %s tem %d escolas ou mais com IDEB nos %s de %d.', $onde, $MIN_REDE, $e, $ano);
+  return { versao => $VERSAO, fonte => 'IDEB e SAEB (INEP), por escola', etapa => $etapa, uf => $uf, ano => 0 + $ano,
+           min_escolas => $MIN_REDE, limiar => $LIMIAR_REDE, limiar_escola => $LIMIAR_FLUXO,
+           n_redes => scalar @r, redes_acima => 0 + $acima, redes => \@r, frase => $frase,
+           aviso => 'O fluxo depende também da rede (a política de aprovação, o transporte, a distorção idade-série), não só da escola. A ordem é descritiva, não uma nota das redes.' };
 }
 
 1;

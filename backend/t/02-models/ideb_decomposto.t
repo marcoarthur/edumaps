@@ -22,6 +22,17 @@ subtest 'a decomposição e o caso' => sub {
   is $M->decompor(undef, 0.9, undef), undef, 'sem o SAEB: não decompõe';
 };
 
+subtest '#881: a conta da variação e a frase da série' => sub {
+  my $c = $M->contribuicoes(4.0, 0.8, 5.0, 0.9);
+  ok abs($c->{nota} + $c->{rendimento} - (5.0 * 0.9 - 4.0 * 0.8)) < 1e-9, 'as duas partes somam a variação de N × P (exata)';
+  is $M->frase_serie([ { ano => 2019, n => 4.0, p => 0.8 }, { ano => 2023, n => 4.1, p => 0.99 } ]),
+    'De 2019 a 2023, a escola foi de 4,00 para 4,10 na nota padronizada e de 0,80 para 0,99 no rendimento. Na conta do IDEB (N × P), a nota mudou o índice em +0,1 e o rendimento em +0,8: a variação veio mais do rendimento (a aprovação).',
+    'a alta que veio da aprovação';
+  like $M->frase_serie([ { ano => 2019, n => 5.31, p => 0.99 }, { ano => 2023, n => 4.53, p => 0.99 } ]), qr/a nota mudou o índice em −0,8 .* veio mais da nota/, 'a queda da nota, com o sinal';
+  like $M->frase_serie([ { ano => 2019, n => 5.0, p => 0.9 }, { ano => 2023, n => 5.02, p => 0.9 } ]), qr/quase não mudaram o índice\.$/, 'quase igual';
+  is $M->frase_serie([ { ano => 2023, n => 5, p => 1 } ]), undef, 'uma edição só: sem frase';
+};
+
 subtest 'as frases' => sub {
   my $m = { escolas => 456, n => 5.67, rede => 'Municipal' };
   is $M->frase('fundamental_i', 2023, $M->decompor(4.53, 0.986353, 4.5), 'aprendizado', $m),
@@ -62,20 +73,47 @@ END { $limpar->() if $dbh }
 subtest 'para a escola: a mediana, as semelhantes e o sem SAEB' => sub {
   my $ins = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, co_municipio, no_municipio, no_escola, rede, ano, etapa,
                             nota_media, indicador_rendimento, ideb_observado) VALUES (?, 'ZZ', ?, 'Vila 871', ?, 'Municipal', ?, ?, ?, ?, ?)});
-  $ins->execute($E{alvo}, $MUN, 'Alvo', 2093, 'fundamental_i', 5.8, 0.85, 4.9);
-  $ins->execute($E{alvo}, $MUN, 'Alvo', 2095, 'fundamental_i', undef, 0.9, undef);
-  $ins->execute($E{b}, $MUN, 'B', 2093, 'fundamental_i', 5.0, 0.98, 4.9);
-  $ins->execute($E{c}, $MUN, 'C', 2093, 'fundamental_i', 5.5, 0.97, 5.3);
-  $ins->execute($E{d}, $MUN, 'D', 2093, 'fundamental_i', 6.2, 0.99, 6.1);
+  $ins->execute($E{alvo}, $MUN, 'Alvo', 2019, 'fundamental_i', 5.0, 0.8, 4.0);
+  $ins->execute($E{alvo}, $MUN, 'Alvo', 2021, 'fundamental_i', 5.8, 0.85, 4.9);
+  $ins->execute($E{alvo}, $MUN, 'Alvo', 2023, 'fundamental_i', undef, 0.9, undef);
+  $ins->execute($E{b}, $MUN, 'B', 2021, 'fundamental_i', 5.0, 0.98, 4.9);
+  $ins->execute($E{c}, $MUN, 'C', 2021, 'fundamental_i', 5.5, 0.97, 5.3);
+  $ins->execute($E{d}, $MUN, 'D', 2021, 'fundamental_i', 6.2, 0.99, 6.1);
   my $r = $M->para_escola($dbh, $E{alvo}, [ $E{c}, $E{d} ]);
   is $r->{versao}, 'ideb-decomposto-v1', 'a versão';
   my ($ai) = @{ $r->{etapas} };
-  is [ @$ai{qw(etapa ano caso)} ], [ 'fundamental_i', 2093, 'fluxo' ], 'a última edição com IDEB, e o fluxo pesa';
+  is [ @$ai{qw(etapa ano caso)} ], [ 'fundamental_i', 2021, 'fluxo' ], 'a última edição com IDEB, e o fluxo pesa';
+  is [ map { $_->{ano} } @{ $ai->{serie} } ], [ 2019, 2021 ], '#881: a série de N e P';
+  like $ai->{frase_serie}, qr/^De 2019 a 2021, a escola foi de 5,00 para 5,80/, '…e a frase';
   is $ai->{municipio}{escolas}, 4, 'a mediana das 4 escolas municipais';
   is $ai->{municipio}{n}, 5.65, '…a nota padronizada mediana';
   is [ map { $_->{nome} } @{ $ai->{semelhantes} } ], [qw(D C)], 'as semelhantes, pelo IDEB';
-  like $ai->{sem_saeb}{frase}, qr/^Em 2095 não há o IDEB de anos iniciais \(sem o SAEB da escola\): o rendimento foi 0,90\.$/, 'a edição sem SAEB';
+  like $ai->{sem_saeb}{frase}, qr/^Em 2023 não há o IDEB de anos iniciais \(sem o SAEB da escola\): o rendimento foi 0,90\.$/, 'a edição sem SAEB';
   is $M->para_escola($dbh, '60871999')->{etapas}, [], 'a escola sem IDEB: nada';
+
+  # #880: a rede (as quatro escolas do município de teste)
+  my $r2 = $M->para_rede($dbh, $MUN, 'anos_iniciais');
+  is [ @$r2{qw(ano sem_decompor)} ], [ 2021, 0 ], 'a última edição decomposta da rede';
+  is $r2->{contagem}, { fluxo => 1, aprendizado => 3, os_dois => 0 }, 'as escolas por caso';
+  is $r2->{escolas}[0]{nome}, 'Alvo', 'a ordem: o fluxo que mais tira primeiro';
+  like $r2->{frase}, qr/^Nos anos iniciais de 2021, 4 escolas municipais com o IDEB decomposto: o fluxo .* tira 0,3 ponto ou mais em 1\. Nas outras 3/, 'a frase da rede';
+  is [ map { [ $_->{ano}, $_->{escolas} ] } @{ $r2->{serie}{edicoes} } ], [ [ 2019, 1 ], [ 2021, 4 ] ], '#881: a série das medianas, com as escolas';
+  like $r2->{serie}{aviso}, qr/de 1 a 4/, '…e o aviso da composição';
+  is $M->para_rede($dbh, $MUN, 'anos_finais'), undef, 'sem IDEB na etapa: nada';
+
+  # #882: entre as redes (a UF de teste, mínimo baixado para o teste)
+  local $EduMaps::Model::IdebDecomposto::MIN_REDE = 4;
+  my $e = $M->entre_redes($dbh, 'anos_iniciais', 'ZZ', ano => 2021);
+  is $e->{n_redes}, 1, 'a rede de teste entra com 4 escolas';
+  is $e->{redes}[0]{escolas_fluxo}, 1, '…com 1 escola onde o fluxo pesa';
+  like $e->{frase}, qr/em 0 das 1 redes municipais de ZZ com 4 escolas ou mais/, 'a frase';
+
+  $t->get_ok("/api/redes/$MUN/ideb-decomposto?etapa=anos_iniciais")->status_is(200)->json_is('/contagem/fluxo', 1);
+  $t->get_ok("/api/redes/$MUN/ideb-decomposto?etapa=anos_finais")->status_is(404);
+  $t->get_ok("/api/redes/$MUN/ideb-decomposto?rede=privada")->status_is(400);
+  $t->get_ok('/api/ideb-decomposto/redes?etapa=anos_finais&uf=ZZ')->status_is(200)->json_is('/n_redes', 0);
+  $t->get_ok('/api/ideb-decomposto/redes?etapa=medio')->status_is(400);
+  $t->get_ok('/api/ideb-decomposto/redes?uf=sp')->status_is(400);
 };
 
 done_testing;

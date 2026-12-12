@@ -25,6 +25,7 @@ comunidade escolar.
 | comparar a folha por aluno, o Fundeb e o IDEB das redes municipais da UF | [Comparar as redes municipais da UF](comparar-redes-municipais.md) |
 | ver os repasses, o PDDE, a execução do orçamento e a folha da educação de um município | [O dinheiro da educação no município](dinheiro-da-educacao.md) |
 | saber o que pesa no IDEB das escolas de uma rede: o território, os alunos ou a gestão | [O que pesa no IDEB da rede](contexto-do-ideb.md) |
+| saber em que redes a reprovação e o abandono mais tiram do IDEB | [Onde a reprovação mais tira do IDEB](ideb-fluxo-redes.md) |
 | saber qual análise responde à minha pergunta | [As análises do EduMaps](analises.md) |
 | ver no mapa onde, no estado, um problema das redes municipais se concentra (a geração que vem, a matrícula, o IDEB, o PDDE retido) | [O mapa da UF](mapa-da-uf.md) |
 | ver as redes de um estado ou as escolas de um município em ordem | [Rankings de redes e de escolas](rankings.md) |
