@@ -223,6 +223,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Quantas turmas de pré vou precisar até 2029? (2026-12-09, **adotaria em piloto**): DV-01 (a geração dos próximos anos, já nascida, fora da tela) → issue aberta em 2026-12-09 (#807), entregue (#811).
 - Quais escolas e cidades vão perder mais crianças? (2026-12-09, **adotaria em piloto**): DW-02 (a comparação sem a geração até 2029) e DW-01 → issues abertas em 2026-12-09 (DW-02 → #819, entregue (#823), DW-01 → #818, entregue (#821)).
 - O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-05 (o aviso sem o prazo da rede) e AS-06 (o desfecho dos apontes) → issues abertas em 2026-12-10 (AS-05 → #855 e #859, AS-06 → #859).
+- Onde o IDEB perde, na rede (2026-12-12, **adotaria, em piloto**): DX-01 (as escolas da rede por caso, aprendizado ou fluxo) → aguarda a aprovação do developer.
 
 ## Entradas
 

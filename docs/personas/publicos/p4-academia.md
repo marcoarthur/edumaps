@@ -309,6 +309,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Em que etapa as redes perdem alunos? (2026-12-08, **adotaria**): DU-03 (a comparação só no total) → issues abertas em 2026-12-08 (DU-03 → #799, entregue (#803)).
 - A queda da pré-escola é demográfica, rede a rede? (2026-12-09, **adotaria**): DV-02 (a comparação por etapa sem a geração) → issue aberta em 2026-12-09 (#808), entregue (#812).
 - Quais redes vão perder mais crianças? (2026-12-09, **adotaria**): DW-02 → issue aberta em 2026-12-09 (#819), entregue (#823).
+- Onde o IDEB perde (2026-12-12, **adotaria**): DX-02 (a série N e P, com o número de escolas por edição) → aguarda a aprovação do developer.
 
 ## Entradas
 

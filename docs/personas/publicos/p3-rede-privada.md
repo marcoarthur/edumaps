@@ -206,6 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Abro educação infantil neste raio? (2026-12-08, **adotaria, em piloto**): DU-04 (a série do raio sem a etapa) → issues abertas em 2026-12-08 (DU-04 → #800, entregue (#802)).
 - A demanda da educação infantil vai cair na cidade? (2026-12-09, **adotaria, em piloto**): DV-01 (o mercado sem a geração da cidade) → issue aberta em 2026-12-09 (#807), entregue (#811).
 - A geração da cidade muda a decisão de abrir a infantil? (2026-12-09, **adotaria, em piloto**): sem achado novo.
+- Onde o IDEB perde (2026-12-12): **não se aplica** (a rede privada quase não tem IDEB).
 
 ## Entradas
 
