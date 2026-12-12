@@ -52,6 +52,15 @@
 
 ## Entradas
 
+### 2026-12-12 — Ciclo "onde o IDEB perde": a v2.18
+
+- **Gatilho:** fim do ciclo da #871 (PR #879) e da PR #878 (nota técnica 341, `ciclos/2026-12-12-ideb-decomposto.md`), mergeados com o OK do developer.
+- **v2.18 (tag `v2.18`):**
+  - P1: "aprovo quase todos e o IDEB é baixo: onde perco?" passa a respondido;
+  - estado atual: testes 2.558 / 1.876 / 2.611; 145 ciclos.
+- **Decisão do developer usada:** a validação do ciclo do diretor (12/12) e o OK de cada merge.
+- **Pendência:** o rodapé do `business-plan.md` ainda diz "Plano v2.0".
+
 ### 2026-12-11 — Ciclo das dores de um diretor de capital e rodada da elegibilidade: a v2.17
 
 - **Gatilho:** fim do ciclo #865 a #870 (PRs #872 a #877, nota técnica 340, `ciclos/2026-12-11-assessor-diretor.md`) e a rodada da elegibilidade (`avaliacoes/2026-12-11-elegibilidade.md`), no modo autônomo autorizado pelo developer.

@@ -176,6 +176,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-10 — os apontes do assessor na visão da rede](ciclos/2026-12-10-assessor-rede.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
 - [2026-12-11 — o acervo das destinações e o que a norma permite](ciclos/2026-12-11-assessor-normas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno.
 - [2026-12-11 — as dores de um diretor de capital no assessor](ciclos/2026-12-11-assessor-diretor.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno.
+- [2026-12-12 — onde o IDEB perde](ciclos/2026-12-12-ideb-decomposto.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio.
 
 ## Pendências
 

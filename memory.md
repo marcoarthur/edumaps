@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-12 (ii) — #871: onde o IDEB perde
+
+- **PR #879 (mergeado 9e2b3030, fecha a #871, com o OK do developer):**
+  - migração `ideb_indicador_rendimento`: `clean.ideb_notas_escolas.indicador_rendimento` (P), lido dos mesmos CSVs do INEP em `/data` (`VL_INDICADOR_REND_<ano>`, também nas fixtures do CI), sem download;
+  - `EduMaps::Model::IdebDecomposto` (`ideb-decomposto-v1`): IDEB = N × P, o fluxo tira N × (1 − P), com o limiar de 0,3 ponto, a mediana do município (pelo menos 3 escolas) e as semelhantes;
+  - o bloco "Onde o IDEB perde" no painel público.
+- **N × P a até 0,06 do IDEB** em todas as linhas: a `nota_media` guardada tem duas casas.
+- **O comentário de `aprovacao_si_4` estava errado:** dizia "indicador de rendimento", mas é a taxa de aprovação da etapa (%).
+- **LXC (18/12):** a change `ideb_indicador_rendimento` entra no `deploy_db_dev`; o `/data` do LXC precisa dos CSVs `divulgacao_*_escolas_2023.csv`.
+
 ## Sessão 2026-12-12 — validação do ciclo do diretor e a PR #878
 
 - **O developer conferiu e aprovou** os apontes novos (#866, #869, #870) e a tela das janelas da rede.
