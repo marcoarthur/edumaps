@@ -127,5 +127,8 @@ export function transformPanelData(apiData) {
   // da comparação em vez de ser comparada com um 0 no lugar da nota.
   const similarSchoolsMotivo = apiData.similar_schools_motivo ?? null;
 
-  return { school, indicators, similarSchools, similarSchoolsMotivo, desempenho };
+  // #871: onde o IDEB perde (N × P), por etapa, como vem da API.
+  const idebDecomposto = apiData.ideb_decomposto ?? null;
+
+  return { school, indicators, similarSchools, similarSchoolsMotivo, desempenho, idebDecomposto };
 }

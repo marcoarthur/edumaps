@@ -6,6 +6,7 @@
   import SchoolIndicators from './SchoolIndicator.svelte';
   import SimilarSchools from './SimilarSchools.svelte';
   import SchoolPerformance from './SchoolPerformance.svelte';
+  import IdebDecomposto from './IdebDecomposto.svelte';   // #871
   import SchoolMap from './SchoolMap.svelte';
   import SchoolIvet from './SchoolIvet.svelte';
 
@@ -27,6 +28,7 @@
    * @property {Array} [similarSchools] - saída do endpoint de escolas semelhantes
    * @property {string|null} [similarSchoolsMotivo] - por que não há semelhantes ("sem_dado")
    * @property {Array} [desempenho] - série histórica de IDEB { ano, etapa, ideb_observado }
+   * @property {Object|null} [idebDecomposto] - onde o IDEB perde, N × P por etapa (#871)
    * @property {Object|null} [ivet] - última medição vigente do IVET (#296)
    * @property {Object|null} [isocrona] - células H3 da área de influência (#296)
    * @property {boolean} [loadingSimilarSchools]
@@ -40,6 +42,7 @@
     similarSchools = [],
     similarSchoolsMotivo = null,
     desempenho = [],
+    idebDecomposto = null,
     ivet = null,
     isocrona = null,
     loadingSimilarSchools = false,
@@ -132,6 +135,7 @@
     <section class="flex flex-col gap-2">
       <h2 class="text-base font-bold text-gray-900 mb-2">Desempenho</h2>
       <SchoolPerformance {desempenho} />
+      {#if idebDecomposto?.etapas?.length}<IdebDecomposto dados={idebDecomposto} />{/if}
     </section>
   {/if}
 </div>
