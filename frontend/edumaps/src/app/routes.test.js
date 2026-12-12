@@ -155,6 +155,7 @@ describe("matchRoute", () => {
   it("rotas da conta de rede (#394)", () => {
     expect(matchRoute("/rede")?.path).toBe("/rede");
     expect(matchRoute("/config/rede")?.path).toBe("/config/rede");
+    expect(matchRoute("/config/adesoes")?.path).toBe("/config/adesoes");   // #869
     expect(matchRoute("/rede/indicadores")?.path).toBe("/rede/indicadores");
     expect(matchRoute("/rede/documento")?.path).toBe("/rede/documento");
     const convite = matchRoute(`/rede/convite/${"A".repeat(43)}`);

@@ -200,3 +200,16 @@ export function getRedeAuditoria(contaId) {
 export function linkConviteRede(token) {
   return `${window.location.origin}/rede/convite/${token}`;
 }
+
+/** #869: as janelas de adesão nacionais aos programas do PDDE (admin). */
+export function listAdesoesNacionais() {
+  return apiClient.get("/api/admin/adesoes");
+}
+
+export function criarAdesaoNacional(body) {
+  return apiClient.post("/api/admin/adesoes", body);
+}
+
+export function removerAdesaoNacional(id) {
+  return apiClient.delete(`/api/admin/adesoes/${id}`);
+}

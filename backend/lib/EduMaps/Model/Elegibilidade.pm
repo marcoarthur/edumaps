@@ -57,9 +57,14 @@ our %REGRAS;
     return (grep { !defined } @r) ? undef : 0;
   },
   conselho_escolar     => sub ($e) { _b($e->{conselho}) },
-  # a Mesorregião do Marajó fica no Pará: fora do PA, não; no PA, o EduMaps
-  # não tem a lista dos municípios da mesorregião (fica "depende")
-  marajo               => sub ($e) { defined $e->{uf} ? ($e->{uf} eq 'PA' ? undef : 0) : undef },
+  # a Mesorregião do Marajó (PA): a mesorregião do IBGE que o próprio Censo
+  # Escolar traz na escola (no_mesorregiao). Fora do PA, não; no PA sem a
+  # mesorregião no Censo, o dado não diz
+  marajo               => sub ($e) {
+    return undef unless defined $e->{uf};
+    return 0 unless $e->{uf} eq 'PA';
+    return defined $e->{mesorregiao} ? ($e->{mesorregiao} =~ /^maraj[oó]$/i ? 1 : 0) : undef;
+  },
   inse_ate_iii         => sub ($e) { defined $e->{inse_nivel} ? ($e->{inse_nivel} <= 3 ? 1 : 0) : undef },
   inse_ate_iv          => sub ($e) { defined $e->{inse_nivel} ? ($e->{inse_nivel} <= 4 ? 1 : 0) : undef },
 );
@@ -155,7 +160,7 @@ sub _like ($texto, $padrao) {
 sub dados ($class, $dbh, $inep) {
   my $c = $dbh->selectrow_hashref(<<~'SQL', undef, 0 + $inep) or return undef;
     SELECT nu_ano_censo, sg_uf, tp_dependencia, tp_situacao_funcionamento, tp_ocupacao_predio_escolar, tp_localizacao,
-           tp_localizacao_diferenciada, in_educacao_indigena, in_orgao_conselho_escolar, in_eja
+           tp_localizacao_diferenciada, in_educacao_indigena, in_orgao_conselho_escolar, in_eja, no_mesorregiao
       FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1
     SQL
   my $m = $dbh->selectrow_hashref(<<~'SQL', undef, 0 + $inep, $c->{nu_ano_censo}) // {};
@@ -173,7 +178,7 @@ sub dados ($class, $dbh, $inep) {
   my %romano = (I => 1, II => 2, III => 3, IV => 4, V => 5, VI => 6, VII => 7, VIII => 8);
   my ($nivel) = ($inse // '') =~ /N[íi]vel\s+([IVX]+)/;
   return {
-    censo_ano => 0 + $c->{nu_ano_censo}, uf => $c->{sg_uf}, dependencia => $c->{tp_dependencia},
+    censo_ano => 0 + $c->{nu_ano_censo}, uf => $c->{sg_uf}, dependencia => $c->{tp_dependencia}, mesorregiao => $c->{no_mesorregiao},
     situacao => $c->{tp_situacao_funcionamento}, ocupacao => $c->{tp_ocupacao_predio_escolar},
     localizacao => $c->{tp_localizacao}, diferenciada => $c->{tp_localizacao_diferenciada},
     educacao_indigena => $c->{in_educacao_indigena}, conselho => $c->{in_orgao_conselho_escolar}, in_eja => $c->{in_eja},

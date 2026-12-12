@@ -184,6 +184,13 @@
       >
         Contas de rede
       </a>
+      <a
+        href="/config/adesoes"
+        use:link
+        class="px-4 py-2 border border-indigo-200 text-indigo-700 text-sm font-medium rounded-md hover:bg-indigo-50"
+      >
+        Janelas de adesão
+      </a>
       <button
         type="button"
         onclick={sair}
