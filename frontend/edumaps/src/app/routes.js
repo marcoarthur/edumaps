@@ -5,7 +5,7 @@ import { NetworkComparePage, NetworkProfilePage } from "@/features/network-compa
 import { ClusterGeotagPage } from "@/features/cluster-geotag";
 import { FontesPage } from "@/features/fontes";
 import { CompararRedesPage } from "@/features/comparar-redes";
-import { ContextoIdebPage } from "@/features/contexto-ideb";
+import { ContextoIdebPage, FluxoRedesPage } from "@/features/contexto-ideb";
 import { MapaUfPage } from "@/features/mapa-uf";
 import { AnalisesPage } from "@/features/analises";
 import { RankingRecortePage } from "@/features/ranking-recorte";
@@ -79,6 +79,7 @@ export const routes = [
   { path: "/municipio/dinheiro", component: MunicipioDinheiroPage },   // #722
   { path: "/municipio/comparar-redes", component: CompararRedesPage },   // #648
   { path: "/municipio/contexto-ideb", component: ContextoIdebPage },   // #692
+  { path: "/ideb/fluxo-redes", component: FluxoRedesPage },   // #882
   { path: "/uf/mapa", component: MapaUfPage },   // #825
   { path: "/analises", component: AnalisesPage },   // #829
   { path: "/escola/mercado", component: MercadoPage },   // #429

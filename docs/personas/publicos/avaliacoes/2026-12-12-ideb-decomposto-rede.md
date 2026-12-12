@@ -48,7 +48,7 @@ Rodada pedida pelo developer para decidir o próximo ciclo, depois do ciclo "ond
 | P5 | adotaria em piloto (mantido) |
 | P6 | adotaria (mantido) |
 
-## Encaminhamento proposto (issues só com a aprovação do developer)
+## Encaminhamento (aprovado pelo developer em 2026-12-12: #880, #881, #882)
 
 **Próximo ciclo: "onde o IDEB perde, na rede"**, com três issues, no épico #689:
 

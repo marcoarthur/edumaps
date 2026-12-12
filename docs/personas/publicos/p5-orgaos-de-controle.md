@@ -267,7 +267,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A prefeitura que segurou o PDDE pagou depois? (2026-12-09, **adotaria em piloto**): DV-04 (a lista só com a pendência mais recente) → issue aberta em 2026-12-09 (#810), entregue (#814).
 - A prefeitura que regularizou pagou o atrasado? (2026-12-09, **adotaria em piloto**): sem achado novo; DV-04 respondeu na tela.
 - O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-08 (o aponte fora da prestação como fundamento) e AS-09 (o rastro) → issues abertas em 2026-12-10 (AS-08 → #856, AS-09 → #855).
-- O IDEB subiu por aprovar mais? (2026-12-12, **adotaria, em piloto**): DX-02, DX-01 e DX-03 → aguardam a aprovação do developer.
+- O IDEB subiu por aprovar mais? (2026-12-12, **adotaria, em piloto**): DX-01 → #880, DX-02 → #881, DX-03 → #882.
 
 ## Entradas
 

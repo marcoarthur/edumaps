@@ -200,7 +200,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - As prefeituras que seguram o PDDE e a pré-escola que encolhe (2026-12-08, **adotaria**): DU-01, DU-03 e DU-05 → issues abertas em 2026-12-08 (DU-01 → #797, entregue (#805), DU-03 → #799, entregue (#803), e DU-05 → #801, entregue (#806)).
 - Há menos crianças ou menos alunos? (2026-12-09, **adotaria**): DV-02, DV-04 e DV-03 → issues abertas em 2026-12-09 (DV-02 → #808, entregue (#812), DV-04 → #810, entregue (#814), DV-03 → #809, entregue (#813)).
 - Onde a pré vai encolher mais? (2026-12-09, **adotaria**): DW-02 → issue aberta em 2026-12-09 (#819), entregue (#823).
-- Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 (a leitura entre as redes) → aguarda a aprovação do developer.
+- Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882.
 
 ## Entradas
 

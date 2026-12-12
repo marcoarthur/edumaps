@@ -1,8 +1,21 @@
 // src/features/contexto-ideb/mocks/handlers.js
 import { http, HttpResponse } from "msw";
-import { CONTEXTO_SJC, CONTEXTO_PEQUENA, TERRITORIO_SJC, ENTRE_SJC } from "./fixtures.js";
+import { CONTEXTO_SJC, CONTEXTO_PEQUENA, TERRITORIO_SJC, ENTRE_SJC, DECOMPOSTO_SJC, FLUXO_REDES } from "./fixtures.js";
 
 export const contextoIdebHandlers = [
+  // #880/#881
+  http.get("/api/redes/:codigo_ibge/ideb-decomposto", ({ params, request }) => {
+    if (params.codigo_ibge === "9999999" || params.codigo_ibge === "1100015") return HttpResponse.json({ erro: "rede_sem_ideb" }, { status: 404 });
+    const u = new URL(request.url).searchParams;
+    return HttpResponse.json({ ...DECOMPOSTO_SJC, etapa: u.get("etapa") ?? "anos_iniciais", rede: u.get("rede") ?? "municipal" });
+  }),
+  // #882
+  http.get("/api/ideb-decomposto/redes", ({ request }) => {
+    const u = new URL(request.url).searchParams;
+    const uf = u.get("uf");
+    const redes = uf ? FLUXO_REDES.redes.filter((r) => r.uf === uf) : FLUXO_REDES.redes;
+    return HttpResponse.json({ ...FLUXO_REDES, uf, etapa: u.get("etapa") ?? "anos_finais", redes, n_redes: redes.length });
+  }),
   http.get("/api/redes/:codigo_ibge/contexto-ideb/entre-redes", ({ params, request }) => {
     const porte = new URL(request.url).searchParams.get("porte") ?? "todos";
     if (params.codigo_ibge === "1100015") return HttpResponse.json({ codigo_ibge: "1100015", uf: "RO", calculado: false, motivo: "A comparação entre as redes de RO ainda não foi calculada." });

@@ -75,6 +75,12 @@
     {#each [[22, 44, 3], [30, 36, 5], [42, 30, 4], [50, 24, 7], [58, 34, 3.5], [68, 18, 5], [76, 40, 4], [84, 46, 3]] as [x, y, r], i (i)}
       <circle cx={x} cy={y} {r} fill={i === 6 ? "#ca0020" : "#2563eb"} fill-opacity="0.75" />
     {/each}
+  {:else if id === "fluxo-redes"}
+    <!-- a barra do IDEB: a parte do aprendizado e a parte que o fluxo tira -->
+    {#each [[10, 62, 14], [24, 50, 26], [38, 66, 10], [52, 44, 30]] as [y, n, f], i (i)}
+      <rect x="10" y={y - 4} width={n} height="9" rx="2" fill="#2563eb" />
+      <rect x={10 + n} y={y - 4} width={f} height="9" rx="2" fill={i === 3 ? "#ca0020" : "#f59e0b"} />
+    {/each}
   {:else if id === "ranking"}
     {#each [76, 64, 54, 44, 34] as w, i (i)}
       <rect x="18" y={7 + i * 11} width={w} height="8" rx="2" fill={i === 0 ? "#f59e0b" : i < 3 ? "#2563eb" : "#93c5fd"} />

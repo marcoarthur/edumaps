@@ -42,6 +42,13 @@ describe("ContextoIdebPage (#692)", () => {
     expect(screen.getByTestId("baixar-sintese")).toHaveTextContent("Baixar CSV da síntese");   // #696
   });
 
+  it("#880: onde o IDEB perde, escola a escola, com o link para as redes", async () => {
+    abrir("?codigo_ibge=3549904");
+    const sec = await screen.findByTestId("secao-ideb-decomposto");
+    expect(await within(sec).findByTestId("frase-rede-caso")).toHaveTextContent("em 2");
+    expect(within(sec).getByRole("link", { name: /As redes em que o fluxo mais tira/ })).toHaveAttribute("href", "/ideb/fluxo-redes");
+  });
+
   it("rede pequena: a frase, sem gráfico", async () => {
     abrir("?codigo_ibge=1100015");
     expect(await screen.findByTestId("leitura")).toHaveTextContent("Rede pequena demais para esta leitura");

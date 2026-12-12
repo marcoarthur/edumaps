@@ -31,6 +31,10 @@ sub register ($self, $app, @args) {
   $r->get('/api/redes/:codigo_ibge/contexto-ideb' => $check)->to('school_network#contexto_ideb')->name('redes_contexto_ideb');
   # #695: a rede entre as redes da UF
   $r->get('/api/redes/:codigo_ibge/contexto-ideb/entre-redes' => $check)->to('school_network#contexto_ideb_entre_redes')->name('redes_contexto_ideb_entre_redes');
+  # #880/#881 (épico #689): onde o IDEB perde, por escola da rede, e a série das medianas
+  $r->get('/api/redes/:codigo_ibge/ideb-decomposto' => $check)->to('school_network#ideb_decomposto')->name('redes_ideb_decomposto');
+  # #882: as redes municipais pelo quanto o fluxo tira do IDEB (público)
+  $r->get('/api/ideb-decomposto/redes')->to('school_network#ideb_decomposto_redes')->name('ideb_decomposto_redes');
   # #693: o mapa da rede no território
   $r->get('/api/redes/:codigo_ibge/territorio' => $check)->to('school_network#territorio')->name('redes_territorio');
 }

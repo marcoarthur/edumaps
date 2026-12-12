@@ -192,6 +192,30 @@ sub contexto_ideb_entre_redes($self) {
   $self->render(json => $r);
 }
 
+# #880/#881 (épico #689): as escolas da rede por caso do IDEB decomposto.
+sub ideb_decomposto($self) {
+  my ($rede, $etapa) = $self->_rede_etapa or return;
+  require EduMaps::Model::IdebDecomposto;
+  my $r = EduMaps::Model::IdebDecomposto->para_rede($self->app->schema->storage->dbh, 0 + $self->param('codigo_ibge'), $etapa, $rede);
+  return $self->render(status => 404, json => { erro => 'rede_sem_ideb',
+      error => "Sem $EduMaps::Model::ContextoIdeb::REDE{$rede}{escolas} com o IDEB decomposto nesta etapa" }) unless $r;
+  $self->render(json => $r);
+}
+
+# #882: as redes municipais (da UF ou do país) pelo quanto o fluxo tira do IDEB.
+sub ideb_decomposto_redes($self) {
+  require EduMaps::Model::IdebDecomposto;
+  my $etapa = $self->param('etapa') // 'anos_finais';
+  return $self->render(status => 400, json => { erro => 'etapa_invalida', etapas => [qw(anos_iniciais anos_finais)] })
+    unless $etapa eq 'anos_iniciais' || $etapa eq 'anos_finais';
+  my $uf = $self->param('uf');
+  $uf = undef if defined $uf && !length $uf;
+  return $self->render(status => 400, json => { erro => 'uf_invalida' }) if defined $uf && $uf !~ /^[A-Z]{2}$/;
+  my $r = EduMaps::Model::IdebDecomposto->entre_redes($self->app->schema->storage->dbh, $etapa, $uf);
+  return $self->render(status => 404, json => { erro => 'sem_ideb' }) unless $r;
+  $self->render(json => $r);
+}
+
 sub summary($self) {
   my $result = $self->instantiate_model(model => 'SchoolNetwork')
   ->summary({ codigo_ibge => $self->param('codigo_ibge') });

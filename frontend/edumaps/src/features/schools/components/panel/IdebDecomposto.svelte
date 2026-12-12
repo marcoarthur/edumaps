@@ -4,6 +4,7 @@
   // do SAEB (aprendizado) pelo indicador de rendimento (fluxo: a reprovação e
   // o abandono). Por etapa, a frase do caso, os números e a comparação com a
   // mediana do município e com as escolas semelhantes. Sem SAEB, diz que falta.
+  import SerieDecomposta from "@/features/contexto-ideb/components/SerieDecomposta.svelte";   // #881
   let { dados } = $props();
 
   const num = (v, casas = 2) => (v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }));
@@ -37,6 +38,9 @@
           </tbody>
         </table>
         <p class="text-xs text-gray-600">O que pesa: <strong>{CASO[e.caso]}</strong>. Sem reprovação nem abandono, o IDEB seria {num(e.sem_fluxo, 1)}.</p>
+      {/if}
+      {#if e.serie?.length > 1}
+        <SerieDecomposta edicoes={e.serie} frase={e.frase_serie} rotulo={`Série da nota e do rendimento, ${e.rotulo}`} />
       {/if}
       {#if e.sem_saeb}<p class="text-xs text-amber-800">{e.sem_saeb.frase}</p>{/if}
     </div>
