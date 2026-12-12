@@ -5,9 +5,17 @@
   // link do aviso oficial), e o assessor avisa as escolas compatíveis pelos
   // critérios de elegibilidade, com o prazo no fim da janela. As nacionais
   // (informadas pela administração do EduMaps) aparecem só para ver.
+  // No modo "admin" (/config/adesoes), a mesma tela informa e remove as
+  // nacionais, sem rede.
   import { onMount } from "svelte";
   import { getRedeAdesoes, postRedeAdesao, deleteRedeAdesao } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
+
+  let {
+    modo = "rede",
+    api = { listar: getRedeAdesoes, criar: postRedeAdesao, remover: deleteRedeAdesao },
+  } = $props();
+  const admin = modo === "admin";
 
   let programas = $state([]);
   let redes = $state([]);
@@ -25,9 +33,9 @@
 
   async function carregar() {
     try {
-      const r = await getRedeAdesoes();
+      const r = await api.listar();
       programas = r.programas;
-      redes = r.redes;
+      redes = r.redes ?? [];
       janelas = r.janelas;
       if (!nova.rede && redes.length) nova.rede = `${redes[0].tp_dependencia}-${redes[0].co_municipio}`;
     } catch (err) {
@@ -41,11 +49,14 @@
     erro = null;
     ok = null;
     const [dep, mun] = nova.rede.split("-").map(Number);
+    const corpo = { programa: nova.programa, inicio: nova.inicio, fim: nova.fim, aviso_url: nova.aviso_url.trim(),
+      observacao: nova.observacao.trim() || null };
     try {
-      const r = await postRedeAdesao({ tp_dependencia: dep, co_municipio: mun, programa: nova.programa, inicio: nova.inicio,
-        fim: nova.fim, aviso_url: nova.aviso_url.trim(), observacao: nova.observacao.trim() || null });
+      const r = await api.criar(admin ? corpo : { tp_dependencia: dep, co_municipio: mun, ...corpo });
       janelas = r.janelas;
-      ok = "Janela informada. As escolas compatíveis recebem o aviso do assessor.";
+      ok = admin
+        ? "Janela nacional informada. As escolas compatíveis de todas as redes recebem o aviso do assessor."
+        : "Janela informada. As escolas compatíveis recebem o aviso do assessor.";
       nova = { ...nova, programa: "", inicio: "", fim: "", aviso_url: "", observacao: "" };
     } catch (err) {
       erro = err instanceof ApiError ? err.message : "Não foi possível salvar a janela.";
@@ -58,7 +69,7 @@
     erro = null;
     ok = null;
     try {
-      janelas = (await deleteRedeAdesao(j.id)).janelas;
+      janelas = (await api.remover(j.id)).janelas;
       ok = "Janela removida.";
     } catch (err) {
       erro = err instanceof ApiError ? err.message : "Não foi possível remover a janela.";
@@ -70,10 +81,15 @@
 
 <section class="space-y-3" aria-labelledby="rede-adesoes">
   <div>
-    <h2 id="rede-adesoes" class="text-lg font-semibold text-gray-900">Janelas de adesão aos programas do PDDE</h2>
+    <h2 id="rede-adesoes" class="text-lg font-semibold text-gray-900">{admin ? "Janelas de adesão nacionais" : "Janelas de adesão aos programas do PDDE"}</h2>
     <p class="text-sm text-gray-600">
       Não há calendário oficial estruturado das adesões: informe aqui a janela que o MEC ou o FNDE abriu, com o link do aviso.
-      O assessor avisa as escolas da rede que atendem aos critérios do programa (ou dependem da adesão da rede), até o fim da janela.
+      {#if admin}
+        A janela nacional vale para as escolas de todas as redes: o assessor avisa as que atendem aos critérios do programa
+        (ou dependem da adesão da rede), até o fim da janela. As redes informam as suas na visão da rede.
+      {:else}
+        O assessor avisa as escolas da rede que atendem aos critérios do programa (ou dependem da adesão da rede), até o fim da janela.
+      {/if}
     </p>
   </div>
 
@@ -89,7 +105,7 @@
           <span class="text-gray-600">{j.escopo === "nacional" ? "nacional (administração do EduMaps)" : nomeRede(j)}</span>
           <a class="underline text-emerald-800" href={j.aviso_url} target="_blank" rel="noopener noreferrer">aviso oficial</a>
           {#if j.observacao}<span class="text-gray-600">· {j.observacao}</span>{/if}
-          {#if j.escopo === "rede"}
+          {#if j.escopo === (admin ? "nacional" : "rede")}
             <button type="button" class="ml-auto text-xs text-red-700 underline" onclick={() => remover(j)}
               aria-label={`Remover a janela de ${j.nome}`}>Remover</button>
           {/if}
@@ -100,9 +116,9 @@
     <p class="text-sm text-gray-600">Nenhuma janela aberta ou futura informada. Sem janela informada, o assessor não diz nada.</p>
   {/if}
 
-  {#if redes.length}
+  {#if admin || redes.length}
     <form class="flex flex-wrap items-end gap-2 bg-white border border-gray-200 rounded-card p-3" onsubmit={salvar} aria-label="Informar janela de adesão">
-      {#if redes.length > 1}
+      {#if !admin && redes.length > 1}
         <label class="text-xs text-gray-600"><span class="block">Rede</span>
           <select bind:value={nova.rede} class="mt-1 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white">
             {#each redes as r (`${r.tp_dependencia}-${r.co_municipio}`)}

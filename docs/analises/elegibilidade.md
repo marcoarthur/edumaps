@@ -1,6 +1,11 @@
-# A que programa do PDDE a escola pode aderir (método `elegibilidade-v1`)
+# A que programa do PDDE a escola pode aderir (método `elegibilidade-v2`)
 
-**Versão dos critérios**: `elegibilidade-v1` (2026-12-11). Issue #866, épico #854.
+**Versão dos critérios**: `elegibilidade-v2` (2026-12-12). Issue #866, épico #854.
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| `elegibilidade-v2` | 2026-12-12 | A Mesorregião do Marajó (grupo A do Escola e Comunidade) passa a ser conferida pela mesorregião do IBGE que o próprio Censo Escolar traz na escola. Antes, no Pará, ficava sempre "depende". |
+| `elegibilidade-v1` | 2026-12-11 | Os critérios curados do PDDE Equidade 2026 e do Escola e Comunidade. |
 **Rodada de personas**: `docs/personas/publicos/avaliacoes/2026-12-11-elegibilidade.md` (EL-01 a EL-08).
 
 ## O que é
@@ -18,7 +23,7 @@ Os critérios estão no arquivo `backend/share/elegibilidade.yml`, com a versão
 
 O arquivo fica no backend (e não com o acervo, em `data_pipeline/normas/`) porque o assessor o lê a cada atualização. Mudou a norma ou o critério: sobe a versão.
 
-## Os programas da v1
+## Os programas
 
 | Programa | Norma | Como aderir |
 |---|---|---|
@@ -40,7 +45,7 @@ O Toda Matemática (Res. 24/2025) não tem critério de elegibilidade da escola 
 | Conselho Escolar | Censo: o órgão colegiado Conselho Escolar |
 | Rede estadual, distrital ou municipal | Censo: a dependência administrativa |
 | Nível do INSE | INSE (INEP), a edição mais recente |
-| Mesorregião do Marajó | Fora do Pará, não. No Pará, "depende": o EduMaps não tem a lista dos municípios da mesorregião |
+| Mesorregião do Marajó | Censo: a mesorregião do IBGE da escola (os 16 municípios do Marajó). Fora do Pará, não; no Pará sem a mesorregião no Censo, "depende" |
 
 **O que nenhum dado confere** fica "depende", com quem resolve:
 - a adesão da rede às políticas (PNEEI, Novo Pronacampo, PNEEI-TEE, PNEERQ, o Pacto da EJA, a Política Nacional de Educação Ambiental Escolar, o Escola em Tempo Integral);
@@ -70,4 +75,4 @@ Não há fonte oficial estruturada do calendário de adesão. A rede (para as su
 - a sem UEx, a paralisada e a sem dado;
 - a do Pará (o Marajó) e a privada.
 
-**O erro grave é "atende" quando o esperado não é "atende".** O `t/02-models/elegibilidade.t` falha com um grave e confere o semáforo de todos os casos (40 na v1).
+**O erro grave é "atende" quando o esperado não é "atende".** O `t/02-models/elegibilidade.t` falha com um grave e confere o semáforo de todos os casos (42 na v2).

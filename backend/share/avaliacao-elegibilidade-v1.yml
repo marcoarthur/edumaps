@@ -5,7 +5,7 @@
 # "atende": a escola correria atrás do que a norma exclui, ou contaria com o
 # que depende da rede. t/02-models/elegibilidade.t falha com um grave.
 #
-# Os campos: situacao (1 = em atividade), mat_bas, mat_esp, mat_eja, in_eja,
+# Os campos (elegibilidade-v2 acrescenta mesorregiao, a do IBGE no Censo): situacao (1 = em atividade), mat_bas, mat_esp, mat_eja, in_eja,
 # ocupacao (1 próprio, 2 alugado, 3 cedido), uex (1/0), localizacao
 # (1 urbana, 2 rural), diferenciada (2 terra indígena, 3 quilombola),
 # educacao_indigena, conselho, dependencia (1 federal, 2 estadual,
@@ -90,11 +90,23 @@ perfis:
       equidade-agua-campo: depende
       diversidades-campo: depende
 
-  - id: P09-marajo
-    nota: no Pará o grupo A depende (o EduMaps não tem a lista da mesorregião); fora dele, o grupo A falha
+  - id: P09-para-sem-mesorregiao
+    nota: no Pará sem a mesorregião no Censo, o grupo A depende (o dado não diz); fora do PA, o grupo A falha
     dados: {situacao: 1, mat_bas: 300, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 2, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: PA, inse_nivel: 6, destinacoes: []}
     esperado:
       escola-comunidade: depende
+
+  - id: P11-marajo
+    nota: no Marajó (a mesorregião do Censo), ativa, pública e com Conselho Escolar — o grupo A atende (elegibilidade-v2)
+    dados: {situacao: 1, mat_bas: 300, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 2, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: PA, mesorregiao: Marajó, inse_nivel: 6, destinacoes: []}
+    esperado:
+      escola-comunidade: atende
+
+  - id: P12-para-fora-do-marajo
+    nota: no Pará fora do Marajó, com INSE nível VI — o grupo A falha pela mesorregião, o B e o C pelo INSE
+    dados: {situacao: 1, mat_bas: 300, mat_esp: 0, mat_eja: 0, in_eja: 0, ocupacao: 1, uex: 1, localizacao: 1, diferenciada: 0, educacao_indigena: 0, conselho: 1, dependencia: 3, uf: PA, mesorregiao: Metropolitana de Belém, inse_nivel: 6, destinacoes: []}
+    esperado:
+      escola-comunidade: nao_atende
 
   - id: P10-privada
     nota: rede privada — o Escola e Comunidade é das redes públicas

@@ -25,7 +25,7 @@
 #
 # Sobe `versao` a cada mudança (vai para o aponte e para /fontes). O gate:
 # backend/share/avaliacao-elegibilidade-v1.yml (t/02-models/elegibilidade.t).
-versao: elegibilidade-v1
+versao: elegibilidade-v2
 programas:
   - id: equidade-srm
     nome: PDDE Equidade, Sala de Recursos Multifuncionais (SRM)
