@@ -2,7 +2,7 @@
 // MSW da conta de rede (#394): convite (anônimo), /api/rede (sessão REDE_TOKEN;
 // a sessão de admin recebe 403) e /api/admin/rede/contas (sessão de admin).
 import { http, HttpResponse } from "msw";
-import { CONVITES, REDE_TOKEN, REDE_CONTA, REDE_ESCOLAS, ADMIN_REDE_CONTAS, MUNICIPIOS, REDE_PAINEL, REDE_INDICADORES, REDE_CUSTOS, REDE_CUSTOS_2026 } from "./redeFixtures.js";
+import { CONVITES, REDE_TOKEN, REDE_CONTA, REDE_ESCOLAS, ADMIN_REDE_CONTAS, MUNICIPIOS, REDE_PAINEL, REDE_INDICADORES, REDE_CUSTOS, REDE_CUSTOS_2026, REDE_IDEB_ESPERADO } from "./redeFixtures.js";
 import { relatorioMock, planoMockPorId } from "@/features/gestor/mocks/planosHandlers.js";
 import { SESSION_TOKEN } from "@/features/gestor/mocks/fixtures.js";
 
@@ -63,6 +63,11 @@ export const redeHandlers = [
   http.get("/api/rede/painel", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_PAINEL));
+  }),
+  // #697: o IDEB contra o esperado pelo contexto
+  http.get("/api/rede/ideb-esperado", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json(clone(REDE_IDEB_ESPERADO));
   }),
   http.get("/api/rede/indicadores", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

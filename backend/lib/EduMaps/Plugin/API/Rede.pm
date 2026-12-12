@@ -37,6 +37,7 @@ sub register ($self, $app, @args) {
   $auth->get('/diretrizes')->to('rede#diretrizes')->name('rede_diretrizes');                        # #842
   $auth->get('/diretrizes.csv')->to('rede#diretrizes_csv')->name('rede_diretrizes_csv');
   $auth->get('/assessor')->to('rede#assessor')->name('rede_assessor');                              # #859
+  $auth->get('/ideb-esperado')->to('rede#ideb_esperado')->name('rede_ideb_esperado');                  # #697 (D5: só a rede)
   $auth->get('/assessor.csv')->to('rede#assessor_csv')->name('rede_assessor_csv');
   $auth->get('/escolas/:cod_inep/planos' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_planos')->name('rede_escola_planos');
   $auth->get('/escolas/:cod_inep/planos/:id/relatorio' => [ cod_inep => qr/\d{8}/, id => qr/\d{1,18}/ ])

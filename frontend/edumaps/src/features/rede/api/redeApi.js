@@ -42,6 +42,11 @@ export function getRedeRelatorio(inep, planoId, exercicio = null) {
 }
 
 /** Metas comparáveis por indicador oficial (#397). */
+/** #697: o IDEB das escolas da rede contra o esperado pelo contexto (só a rede). */
+export function getRedeIdebEsperado() {
+  return apiClient.get(`${BASE}/ideb-esperado`);
+}
+
 export function getRedeIndicadores() {
   return apiClient.get(`${BASE}/indicadores`);
 }

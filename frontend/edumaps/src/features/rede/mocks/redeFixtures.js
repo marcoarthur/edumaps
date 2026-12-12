@@ -145,3 +145,29 @@ export const REDE_CUSTOS_2026 = {
                 n_acoes_sem_prazo: 1, n_executado_sem_data: 0, exercicio: 2026, exercicios: [2025] } },
   ],
 };
+
+// #697: o IDEB contra o esperado pelo contexto (ideb-esperado-v1)
+export const REDE_IDEB_ESPERADO = {
+  versao: "ideb-esperado-v1",
+  fonte: "IDEB e INSE (INEP); localização do Censo Escolar",
+  variaveis: ["inse", "rural"],
+  faixas: { acima: "acima do esperado", dentro: "dentro do esperado", abaixo: "abaixo do esperado" },
+  aviso: "A diferença não é efeito da escola: o modelo só vê o nível socioeconômico dos alunos e a localização, e não vê o que mais difere entre as escolas. A faixa não é uma nota da escola nem uma ordem entre elas.",
+  redes: [{
+    tp_dependencia: 3, co_municipio: 1100015, municipio: "Alta Floresta D'Oeste", uf: "RO", rede: "municipal",
+    etapas: [
+      { etapa: "fundamental_i", rotulo: "anos iniciais", ano: 2023,
+        frase: "Nos anos iniciais de 2023, pelo nível socioeconômico dos alunos e pela localização, 1 escola da rede está dentro do esperado, 1 acima e 1 abaixo. O modelo, ajustado com 420 escolas da UF, explica 12% das diferenças de IDEB (erro de 0,6 ponto).",
+        aviso_fraco: "Em RO, o contexto explica pouco das diferenças de IDEB (R² 0,12): a faixa diz pouco sobre cada escola.",
+        contagem: { acima: 1, dentro: 1, abaixo: 1 }, sem_dado: 1,
+        modelo: { r2: 0.12, erro: 0.6, escolas: 420, uf: "RO", variaveis: ["inse", "rural"], coef: { constante: 0.5, inse: 0.9, rural: -0.2 } },
+        escolas: [
+          { id_escola: 11000040, nome: "EMEF Pioneiros", ideb: 5.0, esperado: 5.2, diferenca: -0.2, inse: 5.1, rural: 0, faixa: "dentro" },
+          { id_escola: 11000031, nome: "EMEF Rede Dois", ideb: 4.3, esperado: 5.1, diferenca: -0.8, inse: 5.0, rural: 1, faixa: "abaixo" },
+          { id_escola: 11000023, nome: "EMEF Rede Um", ideb: 6.1, esperado: 5.2, diferenca: 0.9, inse: 5.1, rural: 0, faixa: "acima" },
+          { id_escola: 11000058, nome: "EMEF Rio Novo", ideb: 4.9, motivo: "sem o INSE da escola" },
+        ] },
+      { etapa: "fundamental_ii", rotulo: "anos finais", ano: 2023, sem_modelo: "O modelo precisa de 30 escolas municipais com IDEB e INSE em RO; há 12." },
+    ],
+  }],
+};
