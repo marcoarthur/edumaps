@@ -185,6 +185,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-11 — o acervo das destinações e o que a norma permite](ciclos/2026-12-11-assessor-normas.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio.
 - [2026-12-11 — as dores de um diretor de capital no assessor](ciclos/2026-12-11-assessor-diretor.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio.
 - [2026-12-12 — onde o IDEB perde](ciclos/2026-12-12-ideb-decomposto.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio.
+- [2026-12-12 — onde o IDEB perde, na rede](ciclos/2026-12-12-ideb-decomposto-rede.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto alto.
 
 ## Pendências
 
@@ -267,7 +268,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A prefeitura que segurou o PDDE pagou depois? (2026-12-09, **adotaria em piloto**): DV-04 (a lista só com a pendência mais recente) → issue aberta em 2026-12-09 (#810), entregue (#814).
 - A prefeitura que regularizou pagou o atrasado? (2026-12-09, **adotaria em piloto**): sem achado novo; DV-04 respondeu na tela.
 - O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-08 (o aponte fora da prestação como fundamento) e AS-09 (o rastro) → issues abertas em 2026-12-10 (AS-08 → #856, AS-09 → #855).
-- O IDEB subiu por aprovar mais? (2026-12-12, **adotaria, em piloto**): DX-01 → #880, DX-02 → #881, DX-03 → #882.
+- O IDEB subiu por aprovar mais? (2026-12-12, **adotaria, em piloto**): DX-01 → #880, entregue (#883), DX-02 → #881, entregue (#883), DX-03 → #882, entregue (#883).
 
 ## Entradas
 

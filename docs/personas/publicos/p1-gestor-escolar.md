@@ -178,6 +178,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-11 — o acervo das destinações e o que a norma permite](ciclos/2026-12-11-assessor-normas.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto.
 - [2026-12-11 — as dores de um diretor de capital no assessor](ciclos/2026-12-11-assessor-diretor.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto.
 - [2026-12-12 — onde o IDEB perde](ciclos/2026-12-12-ideb-decomposto.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto.
+- [2026-12-12 — onde o IDEB perde, na rede](ciclos/2026-12-12-ideb-decomposto-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio.
 
 ## Pendências
 
@@ -205,7 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A pré-escola encolheu porque há menos crianças? (2026-12-09, **adotaria**): DV-03 (o painel da escola sem as crianças da idade) e DV-01 (a geração dos próximos anos) → issues abertas em 2026-12-09 (DV-03 → #809, entregue (#813), DV-01 → #807, entregue (#811)).
 - O Assistente acerta a pré da minha escola? (2026-12-09, **adotaria**): DW-01 (o Assistente sem a série e sem os nascidos, e confunde infantil com pré) → issue aberta em 2026-12-09 (#818), entregue (#821).
 - O assessor do gestor (2026-12-10, proposta da #854, **adotaria com ressalvas**): AS-01 (poucos apontes, com o que fazer) e AS-02 (o dinheiro sem registro não é "parado") → issues abertas em 2026-12-10 (AS-02 → #855, AS-01 → #856).
-- Onde o IDEB perde, da escola à rede (2026-12-12, **adotaria**): DX-02 → #881.
+- Onde o IDEB perde, da escola à rede (2026-12-12, **adotaria**): DX-02 → #881, entregue (#883).
 
 ## Entradas
 

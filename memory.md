@@ -4,6 +4,21 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-12 (iii) — rodada DX e o ciclo "onde o IDEB perde, na rede" (#880–#882)
+
+- **Rodada de personas** (`avaliacoes/2026-12-12-ideb-decomposto-rede.md`): DX-01 a DX-03, aprovados pelo developer → #880, #881, #882.
+- **PR #883 (mergeado a69d94f8, fecha as três, com o OK do developer):**
+  - `IdebDecomposto` ganha `para_rede`, `serie_rede`, `entre_redes`, `contribuicoes` e `frase_serie`;
+  - endpoints `/api/redes/:ibge/ideb-decomposto` e `/api/ideb-decomposto/redes` (público);
+  - frontend: o bloco no contexto do IDEB, `SerieDecomposta` no painel da escola, e a página `/ideb/fluxo-redes` no catálogo de análises;
+  - a base de análise ganha `rendimento_<etapa>`.
+- **Decisões:**
+  - o bloco da rede é público (a página do contexto já é);
+  - "entre as redes" só para as municipais, com o mínimo de 15 escolas e o limiar de 0,5 ponto na escola mediana;
+  - o aviso de composição aparece quando a maior contagem de escolas passa de 1,5 vez a menor.
+- **O número de escolas com IDEB por edição vem do INEP**, não da carga: em SP, anos finais, 537, 83, 431, 174 e 330 escolas de 2015 a 2023, conferido no CSV.
+- **Os testes usam a UF ZZ e o ano 2021/2023**, e não mais 2093: um ano no futuro mexeria no max(ano) global de outros testes com -j4.
+
 ## Sessão 2026-12-12 (ii) — #871: onde o IDEB perde
 
 - **PR #879 (mergeado 9e2b3030, fecha a #871, com o OK do developer):**

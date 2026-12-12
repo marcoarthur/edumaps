@@ -52,6 +52,15 @@
 
 ## Entradas
 
+### 2026-12-12 — Rodada DX e ciclo "onde o IDEB perde, na rede": a v2.19
+
+- **Gatilho:** a rodada DX (`avaliacoes/2026-12-12-ideb-decomposto-rede.md`) e o ciclo #880–#882 (PR #883, nota técnica 342), aprovados e mergeados com o OK do developer.
+- **v2.19 (tag `v2.19`):**
+  - P2: as escolas da rede por caso e a série;
+  - P5: a série e as redes em que o fluxo mais tira, na tabela do "o que a tela responde";
+  - estado atual: testes 2.559 / 1.881 / 2.611; 146 ciclos.
+- **Pendência:** o rodapé do `business-plan.md` ainda diz "Plano v2.0".
+
 ### 2026-12-12 — Ciclo "onde o IDEB perde": a v2.18
 
 - **Gatilho:** fim do ciclo da #871 (PR #879) e da PR #878 (nota técnica 341, `ciclos/2026-12-12-ideb-decomposto.md`), mergeados com o OK do developer.
