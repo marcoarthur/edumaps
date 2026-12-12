@@ -49,7 +49,8 @@ my @MEDIDAS_IDEB = (
   [nota_matematica => 'nota_matematica', 'Nota do SAEB em Matemática'],
   [nota_portugues  => 'nota_portugues',  'Nota do SAEB em Língua Portuguesa'],
   [nota_media      => 'nota_media',      'Nota média padronizada do SAEB (Matemática e Português)'],
-  [aprovacao       => 'aprovacao_si_4',  'Indicador de rendimento (taxa de aprovação, em %)'],
+  [aprovacao       => 'aprovacao_si_4',  'Taxa de aprovação da etapa (em %)'],
+  [rendimento      => 'indicador_rendimento', 'Indicador de rendimento do IDEB (P, de 0 a 1; IDEB = nota_media × rendimento, #881)'],
 );
 
 # Infraestrutura: as 11 colunas do conjunto pronto do agrupamento e, ao lado

@@ -21,6 +21,9 @@
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getTerritorioRede } from "../api/territorioApi.js";
+  import { getIdebDecompostoRede } from "../api/idebDecompostoApi.js";
+  import EscolasPorCaso from "../components/EscolasPorCaso.svelte";
+  import { tabelaEscolasRede, nomeCsvEscolasRede } from "../utils/idebDecomposto.js";
   import { ETAPAS, REDES, etapasDaRede, textoEscolasRede, gruposComFatores, textoRho, textoIc, rotuloTipo, textoConfirma, textoEsperado, textoAnos, endereco, filtrarMunicipios, INDICADORES, textoRecorte, fraseExtremos, tabelaExtremos, nomeCsvExtremos, fraseFatorRedes, textoPosicao, tabelaSintese, nomeCsvSintese, fontesContexto, textoParcial, rotuloTipoParcial } from "../utils/contexto.js";
 
   const CODIGO_UF = Object.fromEntries(Object.entries(UF_POR_CODIGO).map(([c, s]) => [s, c]));
@@ -59,6 +62,18 @@
   async function baixarSintese() {
     const t = comFontes(tabelaSintese(dados), await fontesTela());
     baixarCsv(nomeCsvSintese(dados), csv(t.cabecalho, t.linhas));
+  }
+
+  // #880/#881: onde o IDEB perde, escola a escola, e a série da rede
+  let decomposto = $state(null);
+  async function carregarDecomposto() {
+    decomposto = null;
+    try { decomposto = await getIdebDecompostoRede(codigoIbge, etapa, rede); }
+    catch (e) { decomposto = { erro: e instanceof ApiError && e.status === 404 ? "sem" : "falha" }; }
+  }
+  async function baixarDecomposto() {
+    const t = comFontes(tabelaEscolasRede(decomposto), await fontesTela());
+    baixarCsv(nomeCsvEscolasRede(decomposto, codigoIbge), csv(t.cabecalho, t.linhas));
   }
 
   // #695: a rede entre as redes da UF
@@ -101,6 +116,7 @@
     carregando = true; erro = ""; dados = null;
     carregarMapa();
     carregarEntre();
+    carregarDecomposto();
     try {
       dados = await getContextoIdeb(codigoIbge, etapa, rede);
     } catch (e) {
@@ -279,6 +295,25 @@
         <p class="text-sm text-gray-500">Carregando o mapa…</p>
       {/if}
       <p class="text-xs text-gray-500">Para guardar o mapa como imagem, use a captura de tela do navegador.</p>
+    </section>
+
+    <!-- #880/#881 (épico #689): onde o IDEB perde, escola a escola -->
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" data-testid="secao-ideb-decomposto">
+      <div>
+        <h3 class="text-base font-bold text-gray-900">Onde o IDEB perde: o aprendizado ou o fluxo</h3>
+        <p class="text-xs text-gray-600">Cada escola da rede com o IDEB separado em duas partes: a nota do SAEB (o aprendizado) e o rendimento (a
+          aprovação, que cai com a reprovação e o abandono). Pela série, se o IDEB da rede mudou por ensinar mais ou por aprovar mais.
+          <a class="text-blue-700 underline" href="/ideb/fluxo-redes">As redes em que o fluxo mais tira →</a></p>
+      </div>
+      {#if decomposto === null}
+        <p class="text-sm text-gray-500">Carregando…</p>
+      {:else if decomposto.erro === "sem"}
+        <p class="text-sm text-gray-700" data-testid="sem-decomposto">Esta rede não tem {escolasRede} com o IDEB decomposto nesta etapa.</p>
+      {:else if decomposto.erro}
+        <p class="text-sm text-red-700">Não foi possível carregar a decomposição do IDEB desta rede.</p>
+      {:else}
+        <EscolasPorCaso dados={decomposto} onBaixar={baixarDecomposto} />
+      {/if}
     </section>
 
     <!-- #694 (épico #689): as escolas nas pontas da rede -->

@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [comparar-redes-municipais, comparar-redes, fontes-e-metodologia]
 funcionalidade: ../../funcionalidades/analise/contexto-do-ideb.md
-ultima_revisao: 2026-12-01
+ultima_revisao: 2026-12-12
 ---
 
 # O que pesa no IDEB da rede
@@ -106,6 +106,30 @@ Embaixo da síntese, **O mapa da rede** mostra o território e as escolas:
   mostra só os setores onde há escola da rede, e um aviso explica isso.
 - **Para guardar o mapa como imagem**, use a captura de tela do navegador
   ou do sistema.
+
+## Onde o IDEB perde: o aprendizado ou o fluxo
+
+O IDEB é a nota padronizada do SAEB (N, o aprendizado, de 0 a 10) vezes o
+indicador de rendimento (P, de 0 a 1, que cai com a reprovação e o
+abandono). Sem reprovação nem abandono, o IDEB seria a nota: **o fluxo tira
+N × (1 − P)**. O bloco mostra, na última edição com IDEB da rede:
+
+- **quantas escolas em cada caso:** o fluxo pesa (tira 0,3 ponto ou mais), os
+  dois pesam (o fluxo pesa e a nota está abaixo da mediana da rede) ou o
+  aprendizado pesa (o fluxo tira menos que isso);
+- **a lista das escolas**, do fluxo que mais tira ao que menos tira, com N, P
+  e o IDEB, e o link para o painel de cada uma;
+- **as escolas sem a nota do SAEB**, contadas à parte (não se decompõem);
+- **a série da rede:** a nota e o rendimento da escola mediana em cada
+  edição, com quantas escolas entram em cada uma. A frase diz se o IDEB
+  mudou mais pela nota ou pelo rendimento: a conta separa exatamente as
+  duas partes da variação de N × P. Quando o número de escolas muda muito
+  entre as edições (participação no SAEB), a tela avisa que as medianas
+  não comparam sempre as mesmas escolas.
+
+O CSV leva a lista das escolas, com a versão do método
+(`ideb-decomposto-v1`). Para ver as redes em que o fluxo mais tira, use
+[Onde a reprovação mais tira do IDEB](ideb-fluxo-redes.md).
 
 ## As escolas nas pontas da rede
 

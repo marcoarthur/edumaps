@@ -63,6 +63,13 @@ export const TEMAS = [
         publico: "Órgãos de controle, secretarias, imprensa",
       },
       {
+        id: "fluxo-redes",
+        rota: "/ideb/fluxo-redes",
+        titulo: "Onde a reprovação mais tira do IDEB",
+        pergunta: "Em que redes municipais o IDEB perde mais pela reprovação e o abandono do que pelo aprendizado? A nota e o rendimento de cada rede.",
+        publico: "Órgãos de controle, imprensa, secretarias",
+      },
+      {
         id: "ranking",
         rota: "/ranking",
         titulo: "Rankings",

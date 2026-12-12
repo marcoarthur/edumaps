@@ -98,3 +98,33 @@ export const ENTRE_SJC = {
     { id: "inse", grupo: "alunos", rotulo: "Nível socioeconômico (INSE) da escola", esperado: 1, n_redes: 0, redes: [], fogem: [] },
   ],
 };
+
+// #880/#881: a rede de SJC, anos iniciais, por caso, com a série das medianas
+export const DECOMPOSTO_SJC = {
+  versao: "ideb-decomposto-v1", fonte: "IDEB e SAEB (INEP), por escola", etapa: "anos_iniciais", rede: "municipal", ano: 2023,
+  limiar: 0.3, mediana_n: 5.6, contagem: { aprendizado: 2, fluxo: 1, os_dois: 1 }, sem_decompor: 1,
+  frase: "Nos anos iniciais de 2023, 4 escolas municipais com o IDEB decomposto: o fluxo (a reprovação e o abandono) tira 0,3 ponto ou mais em 2.",
+  escolas: [
+    { id_escola: 35000101, nome: "EMEF Rio Acima", n: 5.0, p: 0.86, ideb: 4.3, sem_fluxo: 5.0, perda_fluxo: 0.7, caso: "os_dois" },
+    { id_escola: 35000102, nome: "EMEF Vila Nova", n: 5.9, p: 0.92, ideb: 5.4, sem_fluxo: 5.9, perda_fluxo: 0.47, caso: "fluxo" },
+    { id_escola: 35000103, nome: "EMEF Centro", n: 6.1, p: 0.99, ideb: 6.0, sem_fluxo: 6.1, perda_fluxo: 0.06, caso: "aprendizado" },
+    { id_escola: 35000104, nome: "EMEF Jardim", n: 5.2, p: 0.98, ideb: 5.1, sem_fluxo: 5.2, perda_fluxo: 0.1, caso: "aprendizado" },
+  ],
+  serie: {
+    edicoes: [{ ano: 2019, escolas: 30, n: 5.4, p: 0.91, ideb: 4.9 }, { ano: 2023, escolas: 4, n: 5.55, p: 0.95, ideb: 5.25 }],
+    frase: "De 2019 a 2023, a escola mediana da rede municipal foi de 5,40 para 5,55 na nota padronizada e de 0,91 para 0,95 no rendimento.",
+    aviso: "O número de escolas com IDEB muda de uma edição para outra (de 4 a 30), pela participação no SAEB: as medianas não comparam sempre as mesmas escolas.",
+  },
+};
+
+// #882: as redes pelo quanto o fluxo tira
+export const FLUXO_REDES = {
+  versao: "ideb-decomposto-v1", fonte: "IDEB e SAEB (INEP), por escola", etapa: "anos_finais", uf: null, ano: 2023,
+  min_escolas: 15, limiar: 0.5, limiar_escola: 0.3, n_redes: 2, redes_acima: 1,
+  frase: "Nos anos finais de 2023, em 1 das 2 redes municipais do país com 15 escolas ou mais com IDEB, o fluxo (a reprovação e o abandono) tira 0,5 ponto ou mais do IDEB da escola mediana.",
+  aviso: "O fluxo depende também da rede (a política de aprovação, o transporte, a distorção idade-série), não só da escola. A ordem é descritiva, não uma nota das redes.",
+  redes: [
+    { codigo_ibge: "1505007", municipio: "Oeiras do Pará", uf: "PA", escolas: 17, perda: 1.58, n: 3.9, p: 0.55, ideb: 2.2, escolas_fluxo: 17 },
+    { codigo_ibge: "3554102", municipio: "Taubaté", uf: "SP", escolas: 34, perda: 0.06, n: 5.14, p: 0.99, ideb: 5.1, escolas_fluxo: 1 },
+  ],
+};

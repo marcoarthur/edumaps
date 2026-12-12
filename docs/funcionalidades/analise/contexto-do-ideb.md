@@ -29,6 +29,12 @@ FFLCH-USP, 2025).
 
 ## Capacidades
 
+- Sistema pode separar, escola a escola, onde o IDEB da rede perde: no
+  aprendizado (a nota do SAEB) ou no fluxo (a reprovação e o abandono), com a
+  série da rede que diz se o IDEB mudou por ensinar mais ou por aprovar mais.
+- Sistema pode ordenar as redes municipais da UF ou do país pelo quanto a
+  reprovação e o abandono tiram do IDEB, com a nota e o rendimento de cada
+  uma.
 - Sistema pode **ligar cada escola ao setor censitário onde ela está** e
   trazer os indicadores do território. A escola sem coordenada, ou com a
   coordenada fora do município, fica sem setor, com o motivo.
