@@ -51,6 +51,6 @@ Ciclo de 2026-12-11, depois da nota 339. Vem da consulta simulada do developer a
 
 - O LXC (a partir de 18/12): `deploy_db_dev` (as changes `assessor_*`, `norma_trecho_consequencia` e `adesao_janelas`), `NormasPdde --arg marcas=1` e as imagens.
 - A validação visual pelo developer dos novos apontes e da tela de janelas da rede.
-- A tela do admin para as janelas nacionais.
+- ~~A tela do admin para as janelas nacionais.~~ Feita na PR #878 (12/12), com o OK do developer.
 - A #871 (o IDEB decomposto, épico #689) fica fora do assessor.
-- A lista dos municípios do Marajó: hoje o grupo A do Escola e Comunidade fica "depende" no Pará.
+- ~~A lista dos municípios do Marajó.~~ Feita na PR #878 (`elegibilidade-v2`): a mesorregião do IBGE vem do próprio Censo.

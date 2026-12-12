@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-12 — validação do ciclo do diretor e a PR #878
+
+- **O developer conferiu e aprovou** os apontes novos (#866, #869, #870) e a tela das janelas da rede.
+- **PR #878 (mergeado 7a1aff12, com o OK do developer):**
+  - a tela do admin `/config/adesoes` para as janelas nacionais: o `RedeAdesoes` no modo admin;
+  - ajuda nova `docs/ajuda/administrador/janelas-de-adesao.md`;
+  - **`elegibilidade-v2`**: o Marajó é conferido pela `no_mesorregiao` do próprio Censo (16 municípios), sem download;
+  - o gate tem 42 casos.
+- Os apontes `programa_elegivel` dispensados voltam uma vez, porque a versão dos critérios mudou.
+
 ## Sessão 2026-12-11 (v) — modo autônomo: #866, #870 e #869
 
 - **PR #875 (mergeado 944277d0, fecha a #866, `assessor-v5`):** a que programa do PDDE a escola pode aderir.
