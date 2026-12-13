@@ -16,6 +16,12 @@ sub config_tree ($self) {
   $self->render(json => $model->config_tree);
 }
 
+# GET /api/admin/config/ajuda — a ajuda do painel, item a item (#887).
+sub config_ajuda ($self) {
+  my $model = $self->instantiate_model(model => 'AppConfig');
+  $self->render(json => $model->config_ajuda);
+}
+
 # GET /api/admin/config/:key — detalhe de uma folha (mascarado se segredo).
 sub config_show ($self) {
   my $model = $self->instantiate_model(model => 'AppConfig');

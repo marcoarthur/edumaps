@@ -31,6 +31,11 @@ rede), centralizando ajustes que hoje dependeriam de deploy ou acesso ao servido
   Comportamento, Outros).
 - Sistema pode exibir cada item de configuração com descrição e exemplo, e
   sinalizar os itens ainda não disponíveis.
+- Sistema pode oferecer à administração uma **ajuda item a item** do painel,
+  aberta pelo botão **Ajuda** e pelo link **Ajuda deste item**: para cada
+  configuração, o que faz, quando mexer, o padrão, as opções e os cuidados, com
+  a introdução de cada categoria e grupo e uma busca. A ajuda só é entregue a
+  quem tem perfil de administrador; ela não está no site público de ajuda.
 - Sistema pode guardar e gerenciar a chave de API do Assistente do Censo,
   cifrada e nunca exibida em claro, exibindo apenas se ela está ou não definida.
 - Sistema pode aplicar a chave configurada ao Assistente do Censo, que passa a

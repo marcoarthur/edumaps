@@ -213,3 +213,12 @@ export function criarAdesaoNacional(body) {
 export function removerAdesaoNacional(id) {
   return apiClient.delete(`/api/admin/adesoes/${id}`);
 }
+
+/** A ajuda do painel, item a item (#887): árvore com introduções por
+ * categoria e grupo e, por folha, { o_que, quando, padrao?, cuidado? }.
+ * Só para admin (401/403 como o resto de /api/admin/config).
+ * @returns {Promise<{categories: Array}>}
+ */
+export function getConfigAjuda() {
+  return apiClient.get(`${BASE}/ajuda`);
+}

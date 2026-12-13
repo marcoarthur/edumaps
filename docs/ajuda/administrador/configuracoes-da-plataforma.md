@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [painel-de-administracao]
 funcionalidade: ../../funcionalidades/plataforma/painel-configuracao.md
-ultima_revisao: 2026-11-02
+ultima_revisao: 2026-12-13
 ---
 
 # Configurações da plataforma
@@ -22,6 +22,15 @@ Gerencie configurações gerais da plataforma com cautela.
 2. **Revisar** parâmetros antes de alterar
 3. **Salvar** e validar impacto
 4. **Documentar** alteração se relevante
+
+## A ajuda de cada item
+
+O próprio painel tem uma ajuda completa, item a item: o que cada configuração
+faz, quando mexer, o padrão e os cuidados. Abra pelo botão **Ajuda**, no alto
+do painel, ou pelo link **Ajuda deste item**, abaixo do nome do item que está
+aberto. Ela abre em outra aba, para você ler sem perder o que estava editando.
+A ajuda só aparece para quem entrou com um perfil de administrador; por isso
+o detalhe de cada item não está nesta página.
 
 ## Roteiro desta página
 

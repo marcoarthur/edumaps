@@ -11,7 +11,7 @@ import { AnalisesPage } from "@/features/analises";
 import { RankingRecortePage } from "@/features/ranking-recorte";
 import { BaseAnalisePage } from "@/features/base-analise";
 import { ChatPage, ChatHistoricoPage } from "@/features/chat";
-import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisPage } from "@/features/config";
+import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisPage, ConfigAjudaPage } from "@/features/config";
 import { RedePage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
@@ -100,6 +100,7 @@ export const routes = [
   { path: "/config/consentimento", component: ConsentimentoVersoesPage },
   { path: "/config/rede", component: RedeContasPage },
   { path: "/config/adesoes", component: AdesoesNacionaisPage },   // #869
+  { path: "/config/ajuda", component: ConfigAjudaPage },   // #887
   { path: "/rede", component: RedePage },
   { path: "/rede/convite/:token", component: RedeConvitePage },
   { path: "/rede/indicadores", component: RedeIndicadoresPage },

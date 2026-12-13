@@ -191,6 +191,15 @@
       >
         Janelas de adesão
       </a>
+      <a
+        href="/config/ajuda"
+        target="_blank"
+        rel="noopener"
+        data-tour="config-ajuda"
+        class="px-4 py-2 border border-indigo-200 text-indigo-700 text-sm font-medium rounded-md hover:bg-indigo-50"
+      >
+        Ajuda
+      </a>
       <button
         type="button"
         onclick={sair}
@@ -203,9 +212,10 @@
   {/if}
 
   <div class="bg-indigo-50 border border-indigo-100 text-indigo-800 text-sm rounded-md p-3">
-    Em desenvolvimento: já é possível configurar <strong>Integrações</strong>
-    (Assistente do Censo e Bot Telegram) e <strong>Canais de comunicação</strong>
-    (E-mail, WhatsApp e o bot público do Telegram). As demais categorias entram em breve.
+    Já é possível configurar <strong>Integrações</strong> (dados.gov.br, Assistente do Censo e Bot
+    Telegram), <strong>Canais de comunicação</strong> e os limites do dinheiro da escola em
+    <strong>Comportamento</strong>. Os itens “Em breve” ainda não têm efeito. Dúvida sobre um item? Abra a
+    <a href="/config/ajuda" target="_blank" rel="noopener" class="underline font-medium">Ajuda</a>.
   </div>
 
   {#if carregando}
