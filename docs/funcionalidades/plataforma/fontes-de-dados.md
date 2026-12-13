@@ -205,6 +205,12 @@ Toda a plataforma; e quem precisa saber de onde vêm os números.
 - Plataforma pode **exigir evidência**: nenhuma fonte é prioritária sem licença,
   endpoint e granularidade confirmados em fonte oficial. Campo não confirmado
   mantém a fonte fora da prioridade máxima.
+- Plataforma pode **vigiar o Portal Brasileiro de Dados Abertos todo dia**:
+  procura os conjuntos novos ou atualizados de interesse da educação,
+  pontua cada um por regras fixas (tema, órgão, formato, granularidade,
+  dinheiro, se já está em uso, se está velho), diz o motivo e recomenda
+  avaliar, acompanhar ou ignorar. Quando há candidato forte, a administração
+  recebe um aviso. Nada é baixado: a decisão de adotar continua humana.
 - Plataforma pode **planejar a incorporação em fases**, do esboço de ingestão à
   promoción para uso na interface, priorizando o que mais destrava os
   indicadores que faltam.
