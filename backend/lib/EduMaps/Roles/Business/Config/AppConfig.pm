@@ -56,6 +56,31 @@ my %TREE = (
     label    => 'Integrações',
     children => [
       {
+        # #885: o monitoramento diário do dados.gov.br. Lida por dados_gov_config.
+        key      => 'dados_gov',
+        label    => 'Portal de Dados Abertos (dados.gov.br)',
+        children => [
+          {
+            key         => 'integrations.dados_gov.api_key',
+            label       => 'Chave da API',
+            description => 'Chave pessoal da API do dados.gov.br, usada pelo monitoramento diário de novas fontes. Gere no portal, entrando com a conta gov.br, em "Minha Conta". Sem ela o monitoramento não roda (registra o motivo).',
+            example     => 'chave gerada em dados.gov.br > Minha Conta',
+            type        => 'secret',
+            sensitive   => 1,
+            enabled     => 1,
+          },
+          {
+            key         => 'integrations.dados_gov.enabled',
+            label       => 'Monitoramento ligado',
+            description => 'Liga o job diário (03:00) que procura no dados.gov.br conjuntos novos ou atualizados de interesse do EduMaps e os classifica. Nada é baixado nem carregado. Padrão: ligado.',
+            example     => 'true',
+            type        => 'boolean',
+            sensitive   => 0,
+            enabled     => 1,
+          },
+        ],
+      },
+      {
         key      => 'assistant_censo',
         label    => 'Assistente do Censo',
         children => [
@@ -957,6 +982,14 @@ sub dinheiro_config ($self) {
   my $cfg = $self->_canais_group_config('dinheiro.pdde', [qw/saldo_parado_dias/], []);
   my $v = $cfg->{saldo_parado_dias};
   return { saldo_parado_dias => (defined $v && !ref $v && $v =~ /^\d+\z/ && $v >= 1) ? $v + 0 : 120 };
+}
+
+# #885: a config do monitoramento do dados.gov.br (chave decifrada em
+# memória; enabled padrão 1).
+sub dados_gov_config ($self) {
+  my $cfg = $self->_canais_group_config('integrations.dados_gov', [qw/api_key enabled/], [qw/api_key/]);
+  $cfg->{enabled} = defined $cfg->{enabled} ? ($cfg->{enabled} ? 1 : 0) : 1;
+  return $cfg;
 }
 
 # #720 (D6): o limite da execução baixa, em % da dotação atualizada.

@@ -15,8 +15,8 @@ relacionadas: [assistente-censo, fontes-de-dados, canais-de-comunicacao, envios-
 Área administrativa onde a instalação configura parâmetros globais da
 plataforma — nome da instalação, fuso horário, aparência, comportamento dos
 painéis, integrações e canais de comunicação — organizados em categorias e
-grupos. Hoje estão ativas as Integrações (chave de API do Assistente do Censo e
-Bot Telegram) e os Canais de comunicação (e-mail, WhatsApp, autoinscrição por
+grupos. Hoje estão ativas as Integrações (chave de API do Assistente do Censo,
+Bot Telegram e a chave do Portal de Dados Abertos) e os Canais de comunicação (e-mail, WhatsApp, autoinscrição por
 QR, retenção e limites de envio); as demais categorias estão previstas.
 
 ## Para quem
@@ -37,6 +37,9 @@ rede), centralizando ajustes que hoje dependeriam de deploy ou acesso ao servido
   responder às perguntas do gestor usando o provedor da instalação. No
   provedor **auto** (#815), o Assistente usa o modelo local (Ollama) quando ele
   está no ar e, senão, o remoto com essa chave.
+- Sistema pode guardar a chave do Portal Brasileiro de Dados Abertos, cifrada,
+  e ligar ou desligar a vigia diária de novas fontes que ela habilita (ver
+  [Fontes de dados](fontes-de-dados.md)).
 - Sistema pode guardar e gerenciar a configuração do Bot Telegram: token
   (cifrado, nunca exibido), chat de destino, ativação e a lista de ações
   autorizadas a disparar mensagem.
