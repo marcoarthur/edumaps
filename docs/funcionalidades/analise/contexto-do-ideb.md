@@ -29,6 +29,10 @@ FFLCH-USP, 2025).
 
 ## Capacidades
 
+- Sistema pode mostrar à secretaria, com a conta de rede, se cada escola está
+  dentro, acima ou abaixo do IDEB esperado pelo nível socioeconômico dos
+  alunos e pela localização, com o quanto o modelo explica e o aviso de que a
+  diferença não é efeito da escola.
 - Sistema pode separar, escola a escola, onde o IDEB da rede perde: no
   aprendizado (a nota do SAEB) ou no fluxo (a reprovação e o abandono), com a
   série da rede que diz se o IDEB mudou por ensinar mais ou por aprovar mais.

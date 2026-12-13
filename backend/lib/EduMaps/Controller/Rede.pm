@@ -308,6 +308,14 @@ sub _redes_vinculo ($self) {
   return ($v, [ map { [ 0 + $_->{tp_dependencia}, 0 + $_->{co_municipio} ] } @$v ]);
 }
 
+# #697 (épico #689, RF-006): o IDEB das escolas da rede contra o esperado
+# pelo contexto. Só a conta de rede (D5, 2026-12-12).
+sub ideb_esperado ($self) {
+  require EduMaps::Model::IdebEsperado;
+  my ($v) = $self->_redes_vinculo;
+  $self->render(json => EduMaps::Model::IdebEsperado->para_rede($self->app->schema->storage->dbh, $v));
+}
+
 sub adesoes ($self) {
   require EduMaps::Model::AdesaoJanelas;
   my ($v, $redes) = $self->_redes_vinculo;
