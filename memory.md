@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-13 (v) — #885: a vigia diária do dados.gov.br
+
+- **Pedido do developer (spec colada):** um job diário que monitora o dados.gov.br e classifica as fontes candidatas, sem ingerir nada.
+- **PR #886 (mergeado fa8608c5, fecha a #885, com o OK do developer):**
+  - `EduMaps::Model::DadosAbertosMonitor` e a task `dados_abertos_monitor` (03:00, autorreagendável, com lock e `{manual:1}`);
+  - a change `monitoramento_dados_abertos`: `analytics.monitoramento_estado`, `monitoramento_execucoes` e `datasets_monitorados`, esta com UNIQUE (fonte, conjunto, versão);
+  - as chaves `integrations.dados_gov.api_key` (cifrada) e `.enabled`;
+  - o aviso pelo Telegram (`admin_notification`), só quando há item com 70 pontos ou mais;
+  - o guia `docs/admin/job-monitoramento-dados-abertos.md`.
+- **A API CKAN morreu:** `/api/3/action/package_search` devolve 401. A API do portal (`/dados/api/publico/conjuntos-dados`, OpenAPI em `/v3/api-docs`) exige o cabeçalho `chave-api-dados-abertos` e não filtra por data, então o filtro incremental é feito no job.
+- **A chave é pessoal:** só o developer pode gerá-la (gov.br, "Minha Conta"). Sem ela, a execução registra `sem_chave` e não avança o estado; no Docker local está assim.
+- **O CI pegou o `Time::Local` fora do `cpanfile`:** o inventário de dependências exige declarar até os módulos do core.
+- **Pendente:**
+  - o developer gerar a chave e gravá-la no Painel;
+  - liberar `admin_notification` no bot;
+  - no LXC depois de 18/12, a change `monitoramento_dados_abertos` entra no `deploy_db_dev`.
+
 ## Sessão 2026-12-12/13 (iv) — #697: o IDEB e o esperado pelo contexto
 
 - **A D5 foi decidida pelo developer** (2026-12-12): primeiro só com login de rede; a publicação é revista depois de uma rodada da P1 e da P2. Registrada na spec (`docs/specs/2026-12-01-contexto-do-ideb.md`).

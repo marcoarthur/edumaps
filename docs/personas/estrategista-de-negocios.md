@@ -52,6 +52,16 @@
 
 ## Entradas
 
+### 2026-12-13 — Ciclo "a vigia diária do dados.gov.br": a v2.21
+
+- **Gatilho:** o ciclo da #885 (PR #886, nota técnica 344), pedido pelo developer e mergeado com o OK dele.
+- **Leitura de negócio:** não é feature para os públicos, e sim uma ferramenta da curadoria de fontes. Por isso não fere o congelamento de escopo antes dos pilotos (§9) e ajuda a fechar a lacuna das fontes (§6.3, item 6).
+- **v2.21 (tag `v2.21`):**
+  - a linha "O que mudou";
+  - §6.3, item 6, e §9 (escopo);
+  - testes 2.614 / 1.883 / 2.611; 148 ciclos.
+- **Pendência:** a chave pessoal da API, que só o developer pode gerar. Sem ela, a vigia não roda.
+
 ### 2026-12-13 — Ciclo "o IDEB e o esperado pelo contexto": a v2.20
 
 - **Gatilho:** o ciclo da #697 (PR #884, nota técnica 343), mergeado com o OK do developer.
