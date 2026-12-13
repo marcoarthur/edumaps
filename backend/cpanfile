@@ -99,6 +99,7 @@ requires "Term::Table" => "0";
 requires "Text::CSV" => "0";
 requires "Text::CSV_XS" => "0";
 requires "Time::HiRes" => "0";
+requires "Time::Local" => "0";   # #885: as datas da API do dados.gov.br
 requires "Time::Piece" => "0";
 requires "Unicode::Normalize" => "0";
 requires "URI::Escape" => "0";
