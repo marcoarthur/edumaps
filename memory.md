@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-12/13 (iv) — #697: o IDEB e o esperado pelo contexto
+
+- **A D5 foi decidida pelo developer** (2026-12-12): primeiro só com login de rede; a publicação é revista depois de uma rodada da P1 e da P2. Registrada na spec (`docs/specs/2026-12-01-contexto-do-ideb.md`).
+- **PR #884 (mergeado 2109af3d, fecha a #697, com o OK do developer):**
+  - `EduMaps::Model::IdebEsperado` (`ideb-esperado-v1`): MQO do IDEB pelo INSE e por rural, por UF, etapa e tipo de rede, com a faixa em ±1 RMSE, o mínimo de 30 escolas e o aviso abaixo de R² 0,15;
+  - `GET /api/rede/ideb-esperado` (só a rede);
+  - a página `/rede/ideb-esperado`, em ordem alfabética.
+- **A escolha das variáveis, medida na base:** o território não acrescenta ao INSE (SP, anos iniciais municipais: R² 0,33 com o território e 0,35 sem ele), e o esgoto suprimido derruba a cobertura.
+- **Uma variável sem variação sai do ajuste:** o teste com todas as escolas urbanas expôs a matriz singular.
+- **O teste usa a UF ZX, só dele:** a ZZ já tem as linhas do IDEB do ideb_decomposto.t e entraria no ajuste com -j4.
+- **Pendente:** uma rodada da P1 e da P2 para rever a publicação (D5).
+
 ## Sessão 2026-12-12 (iii) — rodada DX e o ciclo "onde o IDEB perde, na rede" (#880–#882)
 
 - **Rodada de personas** (`avaliacoes/2026-12-12-ideb-decomposto-rede.md`): DX-01 a DX-03, aprovados pelo developer → #880, #881, #882.

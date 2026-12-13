@@ -175,6 +175,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-11 — as dores de um diretor de capital no assessor](ciclos/2026-12-11-assessor-diretor.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Sem impacto.
 - [2026-12-12 — onde o IDEB perde](ciclos/2026-12-12-ideb-decomposto.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Impacto pequeno.
 - [2026-12-12 — onde o IDEB perde, na rede](ciclos/2026-12-12-ideb-decomposto-rede.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Sem impacto.
+- [2026-12-13 — o IDEB e o esperado pelo contexto](ciclos/2026-12-13-ideb-esperado.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Sem impacto.
 
 ## Pendências
 

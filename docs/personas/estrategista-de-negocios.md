@@ -52,6 +52,15 @@
 
 ## Entradas
 
+### 2026-12-13 — Ciclo "o IDEB e o esperado pelo contexto": a v2.20
+
+- **Gatilho:** o ciclo da #697 (PR #884, nota técnica 343), mergeado com o OK do developer.
+- **Decisão do developer usada:** a D5 (2026-12-12): só com login de rede, com a publicação revista depois de uma rodada da P1 e da P2.
+- **v2.20 (tag `v2.20`):**
+  - P2: "esta escola rende o que o perfil dos alunos permite?";
+  - estado atual: testes 2.564 / 1.883 / 2.611; 147 ciclos;
+  - o rodapé corrigido desde a v2.19.
+
 ### 2026-12-12 — Rodada DX e ciclo "onde o IDEB perde, na rede": a v2.19
 
 - **Gatilho:** a rodada DX (`avaliacoes/2026-12-12-ideb-decomposto-rede.md`) e o ciclo #880–#882 (PR #883, nota técnica 342), aprovados e mergeados com o OK do developer.
