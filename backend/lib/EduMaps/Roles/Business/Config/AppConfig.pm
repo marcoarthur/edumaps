@@ -582,6 +582,44 @@ sub config_tree ($self) {
   return { categories => \@out };
 }
 
+# #887: a árvore da ajuda (GET /api/admin/config/ajuda). Só as definições e
+# o texto de EduMaps::Config::Ajuda; nenhum valor gravado entra.
+sub config_ajuda ($self) {
+  require EduMaps::Config::Ajuda;
+  my $folha = sub ($d) {
+    my %f = map { exists $d->{$_} ? ($_ => $d->{$_}) : () } qw(key label description example type options);
+    $f{enabled}   = $d->{enabled}   ? 1 : 0;
+    $f{sensitive} = $d->{sensitive} ? 1 : 0;
+    $f{ajuda}     = EduMaps::Config::Ajuda::item($d->{key});
+    return \%f;
+  };
+  my @out;
+  for my $cat (qw/sistema integracoes canais aparencia comportamento outros/) {
+    my $c = $TREE{$cat} or next;
+    push @out, {
+      key => $cat, label => $c->{label}, intro => EduMaps::Config::Ajuda::categoria($cat),
+      children => [ map {
+        $_->{children}
+          ? { key => $_->{key}, label => $_->{label}, intro => EduMaps::Config::Ajuda::grupo($_->{key}),
+              children => [ map { $folha->($_) } @{ $_->{children} } ] }
+          : $folha->($_)
+      } @{ $c->{children} } ],
+    };
+  }
+  return { categories => \@out };
+}
+
+# As chaves de todas as folhas da árvore (para o gate da ajuda).
+sub config_chaves ($self) {
+  my @k;
+  for my $cat (values %TREE) {
+    for my $node (@{ $cat->{children} }) {
+      push @k, map { $_->{key} } ($node->{children} ? @{ $node->{children} } : ($node));
+    }
+  }
+  return [ sort @k ];
+}
+
 sub _tree_node ($self, $node) {
   if ($node->{children}) {
     return {

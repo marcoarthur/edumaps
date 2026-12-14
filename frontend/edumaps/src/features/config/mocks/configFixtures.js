@@ -658,3 +658,79 @@ export const ENVIOS_ADMIN = {
     },
   ],
 };
+
+// #887: a ajuda do painel (GET /api/admin/config/ajuda), recortada.
+export const CONFIG_AJUDA = {
+  categories: [
+    {
+      key: "sistema",
+      label: "Sistema",
+      intro: "Dados gerais da instalação. Ainda em preparação.",
+      children: [
+        {
+          key: "system.timezone",
+          label: "Fuso horário",
+          type: "text",
+          enabled: 0,
+          sensitive: 0,
+          example: "America/Sao_Paulo",
+          ajuda: { o_que: "O fuso das datas e horas mostradas aos gestores.", quando: "Só fora do horário de Brasília.", cuidado: "Em breve: hoje ainda não tem efeito." },
+        },
+      ],
+    },
+    {
+      key: "integracoes",
+      label: "Integrações",
+      intro: "Serviços externos que o EduMaps usa.",
+      children: [
+        {
+          key: "dados_gov",
+          label: "Portal de Dados Abertos (dados.gov.br)",
+          intro: "A vigia diária do dados.gov.br.",
+          children: [
+            {
+              key: "integrations.dados_gov.api_key",
+              label: "Chave da API",
+              type: "secret",
+              enabled: 1,
+              sensitive: 1,
+              example: "chave gerada em dados.gov.br",
+              ajuda: { o_que: "A chave que autoriza consultar o catálogo.", quando: "Uma vez, ao ligar a vigia.", cuidado: "A chave é pessoal: gere com a conta gov.br." },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      key: "canais",
+      label: "Canais de comunicação",
+      intro: "Como o EduMaps fala com a comunidade escolar.",
+      children: [
+        {
+          key: "canais_email",
+          label: "E-mail (SMTP)",
+          intro: "O servidor de e-mail.",
+          children: [
+            {
+              key: "canais.email.smtp_port",
+              label: "Porta SMTP",
+              type: "number",
+              enabled: 1,
+              sensitive: 0,
+              example: "587",
+              ajuda: { o_que: "A porta do servidor.", quando: "Conforme o provedor indica." },
+            },
+            {
+              key: "canais.email.enabled",
+              label: "Canal e-mail ativado",
+              type: "boolean",
+              enabled: 1,
+              sensitive: 0,
+              ajuda: { o_que: "Liga ou desliga todo envio de e-mail.", quando: "Depois de preencher o servidor.", padrao: "Desligado." },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};

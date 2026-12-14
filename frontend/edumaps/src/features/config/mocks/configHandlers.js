@@ -3,6 +3,7 @@
 import { http, HttpResponse } from "msw";
 import {
   CONFIG_TREE,
+  CONFIG_AJUDA,
   CONFIG_KEY_API,
   CONFIG_SAVED_ITEM,
   TELEGRAM_STATUS_POLLING,
@@ -355,6 +356,13 @@ export const configHandlers = [
   ...enviosAdminHandlers,
   ...consentimentoAdminHandlers,
   // árvore (exige sessão admin)
+  // #887: a ajuda do painel (só admin).
+  http.get(`${BASE}/ajuda`, ({ request }) => {
+    if (!authed(request)) {
+      return HttpResponse.json({ error: "Faça login como gestor." }, { status: 401 });
+    }
+    return HttpResponse.json(CONFIG_AJUDA);
+  }),
   http.get(`${BASE}/tree`, ({ request }) => {
     if (!authed(request)) {
       return HttpResponse.json({ error: "Faça login como gestor." }, { status: 401 });

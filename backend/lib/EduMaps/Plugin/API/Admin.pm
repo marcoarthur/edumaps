@@ -14,6 +14,8 @@ sub register ($self, $app, @args) {
 
   # /config/tree antes de /config/:key para não colidir na especificidade.
   $auth->get('/config/tree')->to('admin#config_tree')->name('admin_config_tree');
+  # #887: a ajuda do painel, item a item (só admin).
+  $auth->get('/config/ajuda')->to('admin#config_ajuda')->name('admin_config_ajuda');
   $auth->get('/config/:key' => $key_re)->to('admin#config_show')->name('admin_config_show');
   $auth->put('/config/:key' => $key_re)->to('admin#config_update')->name('admin_config_update');
   $auth->post('/config/:key/validate' => $key_re)->to('admin#config_validate')->name('admin_config_validate');

@@ -40,6 +40,18 @@ describe("ConfigPage", () => {
     expect(screen.getByText(/Categorias/)).toBeInTheDocument();
   });
 
+  it("o botão Ajuda e o link do item abrem a ajuda em outra aba (#887)", async () => {
+    render(ConfigPage);
+    expect(await screen.findByText(/Chave ainda não definida/)).toBeInTheDocument();
+    const links = screen.getAllByRole("link", { name: "Ajuda" });
+    expect(links.length).toBe(2); // o botão do cabeçalho e o do aviso
+    const ajuda = document.querySelector('[data-tour="config-ajuda"]');
+    expect(ajuda).toHaveAttribute("href", "/config/ajuda");
+    expect(ajuda).toHaveAttribute("target", "_blank");
+    const doItem = screen.getByRole("link", { name: "Ajuda deste item" });
+    expect(doItem.getAttribute("href")).toMatch(/^\/config\/ajuda#integrations\.assistant_censo\.api_key$/);
+  });
+
   it("marca itens não habilitados com 'Em breve'", async () => {
     render(ConfigPage);
     await screen.findByText("Painel de Configuração");

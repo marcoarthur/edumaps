@@ -96,6 +96,14 @@
       {#if item.description}
         <p class="text-sm text-gray-600 mt-1">{item.description}</p>
       {/if}
+      <a
+        href={`/config/ajuda#${encodeURIComponent(item.key)}`}
+        target="_blank"
+        rel="noopener"
+        class="inline-block text-sm text-indigo-700 underline mt-1"
+      >
+        Ajuda deste item
+      </a>
     </header>
 
     {#if !item.enabled}
