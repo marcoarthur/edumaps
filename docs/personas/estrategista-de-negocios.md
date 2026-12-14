@@ -52,6 +52,13 @@
 
 ## Entradas
 
+### 2026-12-14 — Rodada IE (revisão da D5, modo autônomo): a v2.23
+
+- **Gatilho:** a rodada IE sobre o IDEB esperado pelo contexto (P1, P2 e P4; `avaliacoes/2026-12-14-ideb-esperado.md`), em modo autônomo com a recomendação adotada.
+- **Leitura de negócio:** a faixa de uma edição só é ruidosa; mostrar à rede uma lista de "abaixo" sem a persistência arrisca o piloto da P2 (a escola cobrada pelo ruído). A revisão da D5 mantém a página fechada e dá à escola a própria faixa.
+- **v2.23 (tag `v2.23`):** a linha "O que mudou"; P1 e P2 em "o que falta" (#889 a #891, PR #892).
+- **Pendência:** a D5 revista é recomendação adotada em modo autônomo; o developer confirma ao revisar a PR #892.
+
 ### 2026-12-14 — Ciclo "a ajuda do Painel de Configuração": a v2.22
 
 - **Gatilho:** o ciclo da #887 (PR #888, nota técnica 345), pedido pelo developer e mergeado com o OK dele.
