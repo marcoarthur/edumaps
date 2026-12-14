@@ -30,6 +30,22 @@ describe("RedeIdebEsperadoPage (#697)", () => {
     expect(within(af).getByTestId("sem-modelo")).toHaveTextContent("precisa de 30 escolas");
   });
 
+  it("IE-01 e IE-02: onde a escola perde e a faixa nas edições anteriores (#889, #890)", async () => {
+    entrarCom(REDE_TOKEN);
+    render(RedeIdebEsperadoPage);
+    const [ai] = await screen.findAllByTestId("esperado-etapa");
+    expect(within(ai).getByTestId("frase-abaixo")).toHaveTextContent("Onde perdem o IDEB: 1 no fluxo");
+    expect(within(ai).getByTestId("aviso-edicoes")).toHaveTextContent("2021 foi a da pandemia");
+    const t = within(ai).getByRole("table", { name: "IDEB e esperado, anos iniciais, 2023" });
+    expect(within(t).getByRole("columnheader", { name: "Onde perde" })).toBeInTheDocument();
+    const dois = within(t).getByRole("rowheader", { name: "EMEF Rede Dois" }).closest("tr");
+    expect(within(dois).getByTestId("onde-perde")).toHaveTextContent("fluxo");
+    expect(within(dois).getByTestId("persistencia")).toHaveTextContent("abaixo nas 3 edições");
+    expect(within(dois).getByTestId("persistencia")).toHaveAttribute("title", "2021: abaixo · 2019: abaixo");
+    const um = within(t).getByRole("rowheader", { name: "EMEF Rede Um" }).closest("tr");
+    expect(within(um).getByTestId("persistencia")).toHaveTextContent("acima só nesta edição");
+  });
+
   it("a conta que não é de rede não vê a página", async () => {
     entrarCom(SESSION_TOKEN);
     render(RedeIdebEsperadoPage);

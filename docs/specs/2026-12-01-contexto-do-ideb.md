@@ -425,7 +425,7 @@ por escola e pô-los na síntese:
 | D2 | Coeficiente | Pearson (o do teste e o mais citado); Spearman (robusto a poucos casos e a valores extremos) | **Spearman** na tela e os dois no CSV |
 | D3 | Mínimo de escolas por rede e etapa | 10, 15 ou 20 | **15**, com intervalo de confiança sempre |
 | D4 | Onde fica no produto | (a) página nova "O contexto do IDEB" ligada ao painel da rede; (b) aba no painel da rede; (c) só na base de análise | **(a)**, com um resumo no painel da rede e na comparação de redes |
-| D5 | "Onde a escola foge do esperado" (RF-006) | fase 1 pública; fase 2 pública; fase 2 só com login de rede | **fase 2, primeiro com login de rede**, revendo a publicação depois de uma rodada da P2 e da P1. **Decidido pelo developer em 2026-12-12** (#697). |
+| D5 | "Onde a escola foge do esperado" (RF-006) | fase 1 pública; fase 2 pública; fase 2 só com login de rede | **fase 2, primeiro com login de rede**, revendo a publicação depois de uma rodada da P2 e da P1. **Decidido pelo developer em 2026-12-12** (#697). **Revista em 2026-12-14** (rodada IE, modo autônomo, recomendação adotada): sem publicação; a própria escola vê a sua faixa (#891); a publicação volta depois do piloto da P2. |
 | D6 | Ingestão dos indicadores do INEP (RF-008) | agora, no sprint; depois, com a síntese já pronta sem eles | **depois**: o sprint 1 entrega 12 fatores; os 5 restantes entram quando o download for autorizado |
 | D7 | Contato com o autor do TGI | citar só; citar e convidar a validar a replicação para São José dos Campos | **citar e, se o developer quiser, convidar a validar** (decisão de negócio) |
 

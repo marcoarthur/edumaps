@@ -787,6 +787,14 @@ sub escola_perfil($self) {
   $self->render(json => $model->perfil_escola($self->param('cod_inep')));
 }
 
+# #891 (IE-03): o IDEB da própria escola contra o esperado pelo contexto,
+# com a persistência (IE-02) e onde perde (IE-01). Só a escola do gestor.
+sub ideb_esperado($self) {
+  return unless $self->_gestor_inep_ok;
+  require EduMaps::Model::IdebEsperado;
+  $self->render(json => EduMaps::Model::IdebEsperado->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
+}
+
 sub agenda_transferir($self) {
   return unless $self->_gestor_inep_ok;
   my $input = $self->_input or return $self->render(json => {error => 'Corpo JSON inválido'}, status => 400);

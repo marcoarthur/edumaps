@@ -23,6 +23,18 @@ subtest 'o MQO e a faixa (puros)' => sub {
   is [ map { $M->faixa($_, 0.5) } (0.6, 0.5, -0.2, -0.51) ], [qw(acima dentro dentro abaixo)], 'a faixa pelo erro do modelo';
 };
 
+subtest 'IE-02: a persistência da faixa (pura)' => sub {
+  is $M->persistencia('abaixo', []), undef, 'sem edição anterior: sem persistência';
+  my $p = $M->persistencia('abaixo', [ { ano => 2021, faixa => 'abaixo' }, { ano => 2019, faixa => 'abaixo' } ]);
+  is [ @$p{qw(vezes edicoes persistente so_agora rotulo)} ], [ 3, 3, 1, 0, 'abaixo nas 3 edições' ], 'abaixo em todas';
+  $p = $M->persistencia('abaixo', [ { ano => 2021, faixa => 'dentro' }, { ano => 2019, faixa => 'acima' } ]);
+  is [ @$p{qw(vezes persistente so_agora rotulo)} ], [ 1, 0, 1, 'abaixo só nesta edição' ], 'abaixo só agora';
+  $p = $M->persistencia('abaixo', [ { ano => 2021, faixa => 'abaixo' }, { ano => 2019, faixa => 'dentro' } ]);
+  is $p->{rotulo}, 'abaixo em 2 de 3 edições', 'às vezes';
+  $p = $M->persistencia('dentro', [ { ano => 2021, faixa => 'acima' } ]);
+  is [ @$p{qw(persistente so_agora)} ], [ 0, 0 ], '"dentro" nunca é marca';
+};
+
 my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
 my $dbh = $t->app->schema->storage->dbh;
@@ -34,11 +46,12 @@ my $OUT = 9969702;
 my @INEP = map { sprintf '606970%02d', $_ } 1 .. 9;
 my $REDE  = sprintf 'esperado.rede.%d@edumaps.test', $$;
 my $OUTRA = sprintf 'esperado.estadual.%d@edumaps.test', $$;
+my $ESCOLA = sprintf 'esperado.escola.%d@edumaps.test', $$;
 my $limpar = sub {
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', {}, \@INEP);
   $dbh->do('DELETE FROM clean.inse WHERE id_escola = ANY(?)', {}, \@INEP);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@INEP);
-  $dbh->do('DELETE FROM clean.gestores WHERE email = ANY(?)', {}, [ $REDE, $OUTRA ]);
+  $dbh->do('DELETE FROM clean.gestores WHERE email = ANY(?)', {}, [ $REDE, $OUTRA, $ESCOLA ]);
 };
 $limpar->();
 END { $limpar->() if $dbh }
@@ -49,13 +62,17 @@ my @D = ([4.0, 5.0], [4.5, 5.6], [5.0, 7.5], [5.5, 6.4], [6.0, 5.0], [4.8, 5.7],
 my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio,
   no_municipio, sg_uf, tp_situacao_funcionamento, tp_localizacao) VALUES (2023, ?, ?, 3, ?, 'Vila 697', ?, 1, 1)});
 my $ideb = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, co_municipio, no_municipio, no_escola, rede, ano, etapa,
-  ideb_observado) VALUES (?, ?, ?, 'Vila 697', ?, 'Municipal', 2021, 'fundamental_i', ?)});
+  ideb_observado, nota_media, indicador_rendimento) VALUES (?, ?, ?, 'Vila 697', ?, 'Municipal', ?, 'fundamental_i', ?, ?, ?)});
 my $inse = $dbh->prepare(q{INSERT INTO clean.inse (nu_ano_saeb, id_escola, sg_uf, media_inse) VALUES (2021, ?, ?, ?)});
 for my $i (0 .. $#INEP) {
   my $mun = $i < 7 ? $MUN : $OUT;
   my $nome = sprintf 'Escola %s', chr(ord('I') - $i);   # nomes fora da ordem do INEP
   $censo->execute($INEP[$i], $nome, $mun, $UF);
-  $ideb->execute($INEP[$i], $UF, $mun, $nome, $D[$i][1]);
+  # 2021: a escola E (índice 4) perde 0,6 pelo fluxo; as outras, 0,2 ou menos.
+  my ($n, $p) = $i == 4 ? (5.6, 0.89) : ($D[$i][1] / 0.97, 0.97);
+  $ideb->execute($INEP[$i], $UF, $mun, $nome, 2021, $D[$i][1], $n, $p);
+  # IE-02: em 2019, a E segue abaixo; a G (índice 2) estava no esperado.
+  $ideb->execute($INEP[$i], $UF, $mun, $nome, 2019, ($i == 2 ? 6.0 : $D[$i][1]), undef, undef);
   $inse->execute($INEP[$i], $UF, $D[$i][0]) if defined $D[$i][0];
 }
 
@@ -73,7 +90,7 @@ subtest 'só a conta de rede (D5)' => sub {
 subtest 'as escolas da rede com a faixa, em ordem alfabética' => sub {
   local $EduMaps::Model::IdebEsperado::MIN_ESCOLAS = 5;
   my $j = $t->get_ok('/api/rede/ideb-esperado', $H)->status_is(200)->tx->res->json;
-  is $j->{versao}, 'ideb-esperado-v1', 'a versão';
+  is $j->{versao}, 'ideb-esperado-v2', 'a versão';
   like $j->{aviso}, qr/não é efeito da escola/, 'o aviso';
   my ($r) = @{ $j->{redes} };
   is [ @$r{qw(co_municipio uf rede)} ], [ $MUN, $UF, 'municipal' ], 'o vínculo da conta';
@@ -91,6 +108,43 @@ subtest 'as escolas da rede com a faixa, em ordem alfabética' => sub {
   is $e->{sem_dado}, 1, '…contada à parte';
   like $e->{frase}, qr/^Nos anos iniciais de 2021, pelo nível socioeconômico dos alunos, \d+ escolas? da rede/, 'a frase';
   ok exists $e->{modelo}{r2} && exists $e->{modelo}{erro}, 'o R² e o erro do modelo';
+
+  # IE-01: onde a escola abaixo perde
+  my %s = map { $_->{nome} => $_ } @{ $e->{escolas} };
+  is $s{'Escola E'}{caso}, 'os_dois', 'IE-01: a E perde no fluxo, com a nota abaixo da mediana do município';
+  is $s{'Escola E'}{perda_fluxo}, 0.6, '…e quanto o fluxo tira';
+  is $e->{abaixo_caso}{os_dois}, 1, '…contada por caso';
+  ok !exists $s{'Escola E'}{_n}, 'sem os campos internos';
+  like $e->{frase_abaixo}, qr/^Escolas abaixo do esperado: \d+\. Onde perdem o IDEB: .*1 nos dois/, 'a frase das abaixo';
+  is $j->{casos}{fluxo}, 'no fluxo (reprovação ou abandono)', 'os rótulos dos casos';
+
+  # IE-02: a faixa nas edições anteriores
+  is $e->{edicoes}, [2019], 'IE-02: as edições anteriores com modelo (2017 não tem)';
+  is $s{'Escola E'}{edicoes}[0]{faixa}, 'abaixo', 'a E estava abaixo em 2019';
+  is $s{'Escola E'}{persistencia}{rotulo}, 'abaixo nas 2 edições', '…abaixo nas duas';
+  is $s{'Escola G'}{persistencia}{rotulo}, 'acima só nesta edição', 'a G, só nesta';
+  ok $e->{abaixo_persistente} >= 1, 'a contagem das abaixo persistentes';
+  like $e->{frase_abaixo}, qr/Abaixo em todas as 2 edições com o modelo \(2019, 2021\): [1-9]/, '…na frase';
+  is $e->{aviso_edicoes}, undef, 'sem 2021 entre as anteriores, sem o aviso da pandemia';
+  is $s{'Escola C'}{persistencia}, undef, 'a escola sem faixa fica sem persistência';
+};
+
+subtest 'IE-03: a própria escola vê a sua faixa, e só a sua' => sub {
+  local $EduMaps::Model::IdebEsperado::MIN_ESCOLAS = 5;
+  $t->post_ok('/api/gestor/pesquisas/perfil', json => { cod_inep => $INEP[4], nome => 'Diretora E', email => $ESCOLA, senha => 'senha123' })->status_is(200);
+  my $HE = { Authorization => 'Bearer ' . $t->post_ok('/api/gestor/login', json => { email => $ESCOLA, senha => 'senha123' })->tx->res->json->{token} };
+  $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado")->status_is(401, 'sem sessão');
+  $t->get_ok("/api/gestor/$INEP[0]/ideb-esperado", $HE)->status_is(403, 'outra escola');
+  $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado", $H)->status_is(403, 'a conta de rede usa a página da rede');
+  my $j = $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado", $HE)->status_is(200)->tx->res->json;
+  is $j->{versao}, 'ideb-esperado-v2', 'a versão';
+  like $j->{aviso}, qr/não é efeito da escola/, 'o mesmo aviso';
+  my ($e) = @{ $j->{etapas} };
+  is [ @$e{qw(etapa ano)} ], [ 'fundamental_i', 2021 ], 'a etapa e a edição';
+  is [ @{ $e->{escola} }{qw(nome faixa caso)} ], [ 'Escola E', 'abaixo', 'os_dois' ], 'a faixa e onde perde';
+  is $e->{escola}{persistencia}{rotulo}, 'abaixo nas 2 edições', 'a persistência';
+  ok !exists $e->{escolas} && !exists $e->{contagem}, 'nada das outras escolas';
+  ok exists $e->{modelo}{r2}, 'o R² do modelo';
 };
 
 subtest 'sem escolas suficientes na UF: sem faixa, com o motivo' => sub {

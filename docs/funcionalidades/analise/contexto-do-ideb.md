@@ -32,7 +32,10 @@ FFLCH-USP, 2025).
 - Sistema pode mostrar à secretaria, com a conta de rede, se cada escola está
   dentro, acima ou abaixo do IDEB esperado pelo nível socioeconômico dos
   alunos e pela localização, com o quanto o modelo explica e o aviso de que a
-  diferença não é efeito da escola.
+  diferença não é efeito da escola; com onde cada escola perde (aprendizado
+  ou fluxo) e a faixa nas edições anteriores, para não agir sobre uma
+  edição só. A própria escola vê a sua faixa no Painel do Gestor, e nada
+  das outras (#889 a #891).
 - Sistema pode separar, escola a escola, onde o IDEB da rede perde: no
   aprendizado (a nota do SAEB) ou no fluxo (a reprovação e o abandono), com a
   série da rede que diz se o IDEB mudou por ensinar mais ou por aprovar mais.
