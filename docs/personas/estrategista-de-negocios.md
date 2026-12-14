@@ -52,6 +52,15 @@
 
 ## Entradas
 
+### 2026-12-14 — Ciclo "a ajuda do Painel de Configuração": a v2.22
+
+- **Gatilho:** o ciclo da #887 (PR #888, nota técnica 345), pedido pelo developer e mergeado com o OK dele.
+- **Leitura de negócio:** não é feature para os públicos, e sim uma ferramenta da administração. Reduz o risco do bus factor num piloto: quem opera o Painel sabe o que cada item faz sem perguntar ao developer.
+- **v2.22 (tag `v2.22`):**
+  - a linha "O que mudou";
+  - §9 (bus factor e escopo);
+  - testes 2.692 / 1.889 / 2.611; 149 ciclos.
+
 ### 2026-12-13 — Ciclo "a vigia diária do dados.gov.br": a v2.21
 
 - **Gatilho:** o ciclo da #885 (PR #886, nota técnica 344), pedido pelo developer e mergeado com o OK dele.

@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-13/14 (vi) — #887: a ajuda do Painel de Configuração
+
+- **Pedido do developer:** uma página de ajuda que explique cada item da configuração, aberta por "Ajuda" no Painel, só para administradores.
+- **PR #888 (mergeado 06ebb499, fecha a #887, com o OK do developer):**
+  - `EduMaps::Config::Ajuda`: o texto das 6 categorias, de 10 grupos e dos 49 itens ("o que faz", "quando mexer", padrão, cuidado);
+  - `GET /api/admin/config/ajuda` (só admin, sem valores) e a página `/config/ajuda`, com busca e âncora por chave;
+  - os links "Ajuda" (cabeçalho) e "Ajuda deste item" (editor), em aba nova, porque o roteador da SPA ignora o `#`.
+- **A ajuda não vai para `docs/ajuda/`:** essa pasta é publicada no GitHub Pages, que é público.
+- **O gate:** `t/04-api/admin/config_ajuda.t` falha se um item da árvore ficar sem ajuda ou se sobrar ajuda para chave que não existe. Item novo no `%TREE` exige o texto em `Config/Ajuda.pm`.
+- **Fechamento:** nota técnica 345, ciclo `2026-12-14-config-ajuda`, plano de negócios v2.22.
+- **Pendente:** o LXC depois de 18/12 (só código).
+
 ## Sessão 2026-12-13 (v) — #885: a vigia diária do dados.gov.br
 
 - **Pedido do developer (spec colada):** um job diário que monitora o dados.gov.br e classifica as fontes candidatas, sem ingerir nada.
