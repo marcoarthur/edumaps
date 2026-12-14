@@ -317,6 +317,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-14 — O esperado pelo contexto é estável? (revisão da D5, modo autônomo)
+
+- **O que tentei:** medir se a faixa de uma edição se repete na seguinte.
+- **O que funciona:** o método versionado e a escolha das variáveis medida (nota 343).
+- **Barreiras:**
+  - IE-02 (**atrapalha**): a correlação da diferença entre 2019 e 2023 fica entre 0,51 e 0,62; uma edição só não basta (Kane e Staiger, 2002).
+- **Sobre a publicação (D5):** uma lista pública por escola vira ranking; publicar só a persistência e, antes, o método.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-14-ideb-esperado.md`](avaliacoes/2026-12-14-ideb-esperado.md).
+
 ### 2026-12-09 — Quais redes vão perder mais crianças? (rodada com todas as personas, DW)
 
 **Material:** a comparação de SP por etapa, com a geração e a diferença em pontos (#808), e o CSV.

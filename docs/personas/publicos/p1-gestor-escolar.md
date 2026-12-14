@@ -213,6 +213,17 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-14 — A minha escola rende o que o perfil dos alunos permite? (revisão da D5, modo autônomo)
+
+- **O que tentei:** saber se a minha escola está dentro, acima ou abaixo do IDEB esperado pelo INSE, como a secretaria vê.
+- **O que funciona:** os avisos ("a diferença não é efeito da escola", "a faixa não é nota nem ordem") e a lista sem ranking.
+- **Barreiras:**
+  - IE-03 (**atrapalha**): eu não vejo a minha própria faixa; só a conta de rede vê, e posso ser cobrada por ela sem os avisos;
+  - IE-02 (**atrapalha**): uma edição só; mais da metade das escolas abaixo em 2023 não estava abaixo em 2019;
+  - IE-01 (**atrapalha**): o painel da escola já diz onde ela perde, mas a lista da rede não.
+- **Sobre a publicação (D5):** contra, enquanto a persistência não estiver na tela.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-14-ideb-esperado.md`](avaliacoes/2026-12-14-ideb-esperado.md).
+
 ### 2026-12-10 — O que eu deveria olhar esta semana? (proposta: o assessor do gestor, #854)
 
 - **O que tentei:** ler a proposta pelas perguntas da semana: "o que eu deveria olhar?", "o dinheiro do PDDE está parado?" e "o que posso fazer com ele?".

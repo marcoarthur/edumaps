@@ -231,6 +231,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-14 — Quais escolas rendem abaixo do perfil dos alunos, e o que fazer? (revisão da D5, modo autônomo)
+
+- **O que tentei:** escolher a política para as escolas abaixo do esperado em Taubaté (19 de 46 nos anos iniciais) e em Feira de Santana.
+- **O que funciona:** a frase por etapa com o R² e o erro, e o aviso quando o R² é baixo.
+- **Barreiras:**
+  - IE-01 (**atrapalha**): a tabela não diz se a escola abaixo perde por aprendizado ou por fluxo (na BA, 83% a 95% das escolas abaixo perdem pelo fluxo; em SP, 14% a 31%);
+  - IE-02 (**atrapalha**): sem as edições anteriores, não sei se a escola está abaixo há tempo ou só nesta edição.
+- **Sobre a publicação (D5):** manter fechada; a escola deve ver a própria faixa (IE-03).
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-14-ideb-esperado.md`](avaliacoes/2026-12-14-ideb-esperado.md).
+
 ### 2026-12-10 — O que as escolas poderiam fazer antes do prazo? (proposta: o assessor do gestor, #854)
 
 - **O que tentei:** ler a proposta pela pergunta da rede: "quais escolas têm dinheiro sem uso ou uma prestação chegando com ações sem conferir?".
