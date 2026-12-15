@@ -98,7 +98,7 @@ FFLCH-USP, 2025).
 
 ## Limites
 
-- **Anos diferentes:** a tela usa IDEB 2023, Censo 2022 e Censo Escolar
+- **Anos diferentes:** a tela usa a última edição do IDEB (hoje a 2025), o Censo 2022 e o Censo Escolar
   mais recente, e cada fator diz o seu ano.
 - **Dados que o Censo 2022 não publica por setor:** escolaridade e renda per
   capita.

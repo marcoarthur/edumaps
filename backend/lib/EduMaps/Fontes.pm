@@ -16,7 +16,8 @@ use Mojo::JSON qw(decode_json);
 # pendente. Licença só aparece quando verificada; senão o texto aponta os
 # termos do próprio órgão.
 #
-# Carga sem registro (IDEB e folha, carregados antes do import_metadata)
+# Carga sem registro (a folha, carregada antes do import_metadata; o IDEB até
+# a #913, quando o job INEPIdeb passou a registrar)
 # aparece como "não registrada": nada é inventado para trás.
 
 our @CATALOGO = (

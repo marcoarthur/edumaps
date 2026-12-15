@@ -187,6 +187,13 @@ sources:
         method: GET
         description: "Microdados IDEB/ENEM — aguardando e-SIC para licença"
         license: "Não verificada (e-SIC protocolado ______)"
+      # #913, medido em 2026-12-15: resultados do IDEB por escola, um zip por
+      # etapa (anos iniciais, anos finais, ensino médio), com a série
+      # inteira 2005–<ano> numa planilha .xlsx. Mesma cadeia TLS do #376.
+      - path: "/ideb/resultados/divulgacao_*_escolas_*.zip"
+        method: GET
+        description: "IDEB e notas do SAEB por escola e etapa — job INEPIdeb"
+        license: "Não verificada (e-SIC INEP pendente; uso institucional interno, como o Censo e o IDEB)"
       # #376, medido em 2026-11-13: indicadores educacionais por escola
       # (agregados, sem dado pessoal), 2019-2025, um zip por ano com .xlsx e
       # .ods. Cadeia TLS incompleta no servidor: o job completa com o

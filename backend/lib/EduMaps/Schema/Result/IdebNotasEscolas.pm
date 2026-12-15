@@ -10,7 +10,7 @@ EduMaps::Schema::Result::IdebNotasEscolas
 
 =head1 DESCRIPTION
 
-Dados do IDEB/SAEB para escolas brasileiras (2005-2023), incluindo aprovações, notas de proficiência e indicadores de qualidade para todas as etapas: fundamental I, fundamental II e ensino médio
+Dados do IDEB/SAEB para escolas brasileiras (2005 até a última edição carregada; a 2025 pelo job INEPIdeb, #913), incluindo aprovações, notas de proficiência e indicadores de qualidade para todas as etapas: fundamental I, fundamental II e ensino médio
 
 =cut
 

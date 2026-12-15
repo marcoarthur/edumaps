@@ -18,7 +18,7 @@
       <h2 class="text-base font-bold text-gray-900">IDEB em cada etapa</h2>
       <InfoHint
         title="Por que por etapa"
-        text="O IDEB de uma etapa só se compara com o da mesma etapa: no Brasil, em 2023, a média foi 5,7 nos anos iniciais, 4,7 nos anos finais e 4,3 no ensino médio."
+        text="O IDEB de uma etapa só se compara com o da mesma etapa: nas escolas públicas do Brasil, em 2025, o INEP divulgou 6,1 nos anos iniciais, 5,0 nos anos finais e 4,3 no ensino médio."
         items={[
           'Município, rede e Brasil: média simples das escolas com nota naquela etapa, na mesma edição.',
           'Rede = a mesma dependência (federal, estadual, municipal ou privada) no Brasil todo.',

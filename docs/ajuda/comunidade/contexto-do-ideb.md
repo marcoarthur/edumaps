@@ -217,7 +217,7 @@ Quando um fator de cor aparece na frase de leitura, a tela mostra um aviso
   um atributo que explique a nota de alguém.
 - **Redes com menos de 15 escolas com IDEB na etapa não têm a leitura:** o
   coeficiente seria instável demais.
-- **Os anos são diferentes** (IDEB 2023, Censo 2022, Censo Escolar mais
+- **Os anos são diferentes** (a última edição do IDEB, hoje a 2025; o Censo 2022; o Censo Escolar mais
   recente). Cada fator diz o seu.
 
 ## De onde vem a ideia
