@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.33 | 15/12/2026 | ciclo do Fundeb entre municípios (#905 a #907): FU respondidos; P4 e P6 alto |
 | v2.32 | 15/12/2026 | ciclo do documento do conselho (#901 a #903): CS respondidos; P5 alto, P2 médio |
 | v2.31 | 15/12/2026 | rodada FU: o Fundeb na pauta (P6, P4 mantidos); FU-01 a FU-03 no "o que falta" |
 | v2.30 | 15/12/2026 | ciclo da primeira semana do piloto (#897 a #899): a condição PL-01 atendida; P1 e P2 alto, P5 baixo |
@@ -60,6 +61,13 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Ciclo "o Fundeb entre municípios": a v2.33
+
+- **Gatilho:** o ciclo de #905 a #907 (PR #908, nota técnica 350), vindo da rodada FU.
+- **Leitura de negócio:** a pauta da P6 ("quem depende mais da União") sai de uma tabela da UF, a visibilidade que o plano espera dela. O número calculado ganhou nome certo e precisão antes de alguém citá-lo errado: protege a P4 e, pelo documento do conselho, a P2.
+- **v2.33 (tag `v2.33`):** a linha "O que mudou"; P4 e P6 "respondido na v2.33"; testes 2.751 / 1.914; 154 ciclos.
+- **Pendência:** o deploy no LXC depois de 18/12.
 
 ### 2026-12-15 — Ciclo "o documento do conselho": a v2.32
 

@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (xi): o Fundeb com versão, precisão e entre municípios (#905 a #907)
+
+- **Decisões do developer (15/12):** abrir as issues da rodada FU; implementar as três, começando pela #905; o merge da #908.
+- **PR #908 (mergeada em 5a203ab5):**
+  - `minimos-v4` e `minimos_versao.t`;
+  - sem o DCA, "a base dos 70% declarada" (não o Fundeb inteiro), com `fundeb_precisao` gerada da base;
+  - o Fundeb no CSV público;
+  - `fundeb_redes` na comparação das redes (`FundebRedes.svelte`) e na base de análise.
+- **Medido:** sem complementação, a base declarada bate com o DCA (2024: 30 de 32); com ela, deixa de fora em mediana 63% a 65% da complementação. A causa não está confirmada: a lei só exclui o VAAR.
+- **Lição:** um número derivado pede a comparação com a fonte direta antes de ir à tela. A #904 chamou a base de "Fundeb inteiro", e a rodada FU pegou.
+- **Fechamento:** nota técnica 350; o ciclo `2026-12-15-fundeb-entre-municipios`; o plano v2.33.
+
 ## Sessão 2026-12-15 (x): o documento do conselho (#901 a #903) e a rodada FU
 
 - **Decisões do developer (15/12):**

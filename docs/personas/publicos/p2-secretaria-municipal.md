@@ -185,6 +185,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a que políticas aderir e quantas escolas isso abre.
 - [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido; a condição do PL-01 atendida). Impacto alto: quem entrou, e a capital sem fila.
 - [2026-12-15 (iv) — o documento da rede para o conselho](ciclos/2026-12-15-documento-do-conselho.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: o documento para o conselho na ordem certa.
+- [2026-12-15 (v) — o Fundeb com versão, precisão e entre municípios](ciclos/2026-12-15-fundeb-entre-municipios.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo: o documento não chama a base declarada de Fundeb inteiro.
 
 ## Pendências
 
