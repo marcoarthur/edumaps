@@ -40,6 +40,11 @@ sub register ($self, $app, @args) {
   $auth->get('/diretrizes.csv')->to('rede#diretrizes_csv')->name('rede_diretrizes_csv');
   $auth->get('/assessor')->to('rede#assessor')->name('rede_assessor');                              # #859
   $auth->get('/ideb-esperado')->to('rede#ideb_esperado')->name('rede_ideb_esperado');                  # #697 (D5: só a rede)
+  $auth->post('/assessor/atualizar')->to('rede#assessor_atualizar')->name('rede_assessor_atualizar');   # #899
+  $auth->get('/contas-escolas')->to('rede#contas_escolas')->name('rede_contas_escolas');                  # #897, #898
+  $auth->put('/contas-escolas/:id' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_decidir')->name('rede_conta_escola_decidir');
+  $auth->post('/contas-escolas/:id/convite' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_convite')->name('rede_conta_escola_convite');
+  $auth->post('/escolas/:cod_inep/convite' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_convidar')->name('rede_escola_convidar');
   $auth->get('/assessor.csv')->to('rede#assessor_csv')->name('rede_assessor_csv');
   $auth->get('/escolas/:cod_inep/planos' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_planos')->name('rede_escola_planos');
   $auth->get('/escolas/:cod_inep/planos/:id/relatorio' => [ cod_inep => qr/\d{8}/, id => qr/\d{1,18}/ ])

@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [acompanhar-planos-da-rede]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-11-12
+ultima_revisao: 2026-12-15
 ---
 
 # Primeiros passos na conta de rede
@@ -35,6 +35,9 @@ seu e-mail e a senha e cai na página **Rede**, com as escolas das redes ligadas
    de cada uma. Veja [Acompanhar os planos da rede](acompanhar-planos-da-rede.md).
 5. **Como saber que deu certo:** a página mostra o seu nome, o seu cargo e as
    redes. Sem rede nenhuma, ela avisa para falar com o administrador.
+6. **As contas das escolas:** confirme as contas de gestor que as escolas já
+   criaram, ou convide as diretoras. Veja
+   [As contas das escolas da rede](contas-das-escolas.md).
 
 ## Entendendo os números
 
@@ -46,8 +49,9 @@ seu e-mail e a senha e cai na página **Rede**, com as escolas das redes ligadas
 
 ## Limitações conhecidas
 
-- A conta de rede **só lê**. Ela não entra nas telas da escola (planos,
-  reuniões, documentos) e não altera nada.
+- A conta de rede **só lê** as telas da escola (planos, reuniões, documentos)
+  e não altera nada nelas. O que ela decide: a adesão às políticas, o prazo da
+  prestação de contas e as contas das escolas da rede.
 - Para incluir ou tirar uma rede da sua conta, fale com o administrador da
   plataforma.
 

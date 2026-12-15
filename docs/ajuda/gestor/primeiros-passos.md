@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [painel-do-gestor, ajuda-guiada-painel, problemas-comuns]
 funcionalidade: ../../funcionalidades/gestor/acesso.md
-ultima_revisao: 2026-11-02
+ultima_revisao: 2026-12-15
 ---
 
 # Primeiros passos: criar conta e entrar como gestor
@@ -78,8 +78,12 @@ escola tem zero daquilo.
 
 ## Limitações conhecidas
 
-- **Não há verificação de titularidade.** O EduMaps ainda não confirma se quem
-  se cadastra é de fato gestor da escola informada.
+- **A titularidade é conferida pela rede, quando ela tem conta de rede.** O
+  EduMaps não confere sozinho se quem se cadastra é gestor da escola. Numa
+  escola cuja secretaria tem conta de rede, a secretaria confirma a conta (ou
+  convida a diretora por um link); até lá, a conta não vê os apontes do
+  assessor nem o IDEB esperado da escola. Nas demais escolas, não há
+  conferência.
 - **Uma escola, um responsável pela agenda.** Se a escola já tem um gestor que
   agendou reuniões, um e-mail novo não consegue se cadastrar nela. A mensagem
   orienta a usar o e-mail já cadastrado ou pedir a quem gerencia a agenda que

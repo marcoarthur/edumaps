@@ -54,5 +54,10 @@ if [ "$1" = 'minion' ]; then
     shift
     exec carton exec ./script/edumaps.pl minion worker "$@"
 else
-    exec carton exec morbo script/edumaps.pl
+    # #899 (PL-03): prefork, não morbo. O morbo atende um pedido por vez: numa
+    # rede grande, as seções rápidas da visão da rede esperavam na fila atrás
+    # das lentas (Salvador: 4,9 s para a página). -H: pedidos longos (relatórios,
+    # cargas síncronas) não derrubam o worker antes de 5 minutos.
+    exec carton exec ./script/edumaps.pl prefork -m "${MOJO_MODE:-development}" \
+      -w "${EDUMAPS_WEB_WORKERS:-4}" -H 300 -l "http://*:3000"
 fi

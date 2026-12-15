@@ -36,6 +36,8 @@
   const LIMITE = 3;
   let loading = $state(true);
   let canView = $state(false);
+  // #897 (PL-01): a conta ainda não confirmada pela rede (403 com o motivo)
+  let naoConfirmada = $state(null);
   let dados = $state(null);
   let error = $state(null);
   let todos = $state(false);
@@ -60,7 +62,10 @@
       canView = true;
     } catch (err) {
       dados = null;
-      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) canView = false;
+      if (err instanceof ApiError && err.status === 403 && err.data?.motivo === "conta_nao_confirmada") {
+        naoConfirmada = err.data;
+        canView = false;
+      } else if (err instanceof ApiError && (err.status === 401 || err.status === 403)) canView = false;
       else {
         canView = true;
         error = err instanceof ApiError ? err.message : "Não foi possível ler o perfil da escola.";
@@ -140,6 +145,17 @@
     else loading = false;
   });
 </script>
+
+{#if naoConfirmada && !loading}
+  <section id="atencao" class="space-y-2 scroll-mt-4" data-testid="assessor-conta-nao-confirmada">
+    <h2 class="text-lg font-bold text-gray-900">O que merece atenção</h2>
+    <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded p-3" role="status">
+      {naoConfirmada.error}
+      Os apontes do assessor e o IDEB esperado da escola aparecem depois que a secretaria confirmar que esta conta é da
+      escola. O resto do painel segue disponível.
+    </p>
+  </section>
+{/if}
 
 {#if canView && !loading}
   <section id="atencao" class="space-y-3 scroll-mt-4" data-tour="gestor-atencao">

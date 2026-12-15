@@ -254,11 +254,71 @@ sub _assessor($self) {
   my $pm = $self->instantiate_model(model => 'Pesquisa');
   my $gid = $self->stash('gestor')->{id};
   my $dias = eval { $self->instantiate_model(model => 'AppConfig')->dinheiro_config->{saldo_parado_dias} };
-  return EduMaps::Model::Assessor::Rede->resumo($self->app->schema->storage->dbh, $pm->rede_escolas($gid),
-    $pm->rede_vinculos_ativos($gid), (defined $dias ? (saldo_parado_dias => $dias) : ()));
+  # #899 (PL-03): lê os apontes gravados; a leitura velha (ou de escola nunca
+  # lida) pede o job em segundo plano, e a tela diz que está atualizando.
+  require EduMaps::Task::AssessorRede;
+  my $r = EduMaps::Model::Assessor::Rede->resumo($self->app->schema->storage->dbh, $pm->rede_escolas($gid),
+    $pm->rede_vinculos_ativos($gid), atualizar => 0, (defined $dias ? (saldo_parado_dias => $dias) : ()));
+  my $job = EduMaps::Task::AssessorRede::pendente($self->app, $gid);
+  $job //= EduMaps::Task::AssessorRede::pedir($self->app, $gid)->{job_id} if $r->{leitura}{pede_atualizacao} && $r->{n_escolas};
+  $r->{leitura}{atualizando} = $job ? Mojo::JSON::true : Mojo::JSON::false;
+  return $r;
 }
 
 sub assessor($self) { $self->render(json => $self->_assessor) }
+
+# POST /api/rede/assessor/atualizar — "atualizar agora": o job em segundo plano.
+sub assessor_atualizar($self) {
+  require EduMaps::Task::AssessorRede;
+  my $r = EduMaps::Task::AssessorRede::pedir($self->app, $self->stash('gestor')->{id});
+  $self->render(json => { ok => 1, %$r }, status => 202);
+}
+
+# #897, #898: as contas de gestor das escolas da rede.
+sub _rce($self, $code, $status = 200) {
+  my $out = eval { $code->() };
+  if (my $err = $@) {
+    return $self->render(json => { error => $err->mensagem }, status => $err->status)
+      if Scalar::Util::blessed($err) && $err->isa('EduMaps::Roles::Business::Pesquisa::Rede::Erro');
+    die $err;
+  }
+  $self->render(json => $out, status => $status);
+}
+
+sub contas_escolas($self) {
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub { $pm->rede_contas_escolas($self->stash('gestor')->{id}) });
+}
+
+sub conta_escola_decidir($self) {
+  my $in = $self->req->json;
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub {
+    $pm->rede_conta_escola_decidir($self->stash('gestor')->{id}, $self->param('id'), ref $in eq 'HASH' ? $in->{situacao} : undef);
+  });
+}
+
+sub escola_convidar($self) {
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400) unless ref $in eq 'HASH';
+  my $v = $self->app->validator->validation;
+  $v->input($in);
+  $v->required('nome', 'trim')->size(3, 120);
+  $v->required('email', 'trim')->like(qr/^[^@\s]+@[^@\s]+\.[^@\s]+$/);
+  $v->optional('cargo', 'trim')->size(0, 80);
+  return $self->render(json => { error => 'Informe o nome (3 a 120 letras) e um e-mail válido.', campos => $v->failed }, status => 400)
+    if $v->has_error;
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub {
+    $pm->rede_escola_convidar($self->stash('gestor')->{id}, $self->param('cod_inep'),
+      { nome => $v->param('nome'), email => $v->param('email'), cargo => $v->param('cargo') });
+  }, 201);
+}
+
+sub conta_escola_convite($self) {
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub { $pm->rede_escola_convite_novo($self->stash('gestor')->{id}, $self->param('id')) }, 201);
+}
 
 sub assessor_csv($self) {
   require Encode;

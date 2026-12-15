@@ -425,7 +425,8 @@ sub rede_convite_show($self) {
     $model->auth_registrar($ip_e->[0], $ip_e->[1]) unless _limites_off();
     return $self->render(json => { error => 'Convite não encontrado.' }, status => 404);
   }
-  $self->render(json => { situacao => $c->{situacao}, nome => $c->{nome}, email => $c->{email} });
+  $self->render(json => { situacao => $c->{situacao}, nome => $c->{nome}, email => $c->{email},
+                          tipo => $c->{tipo}, ($c->{escola} ? (escola => $c->{escola}) : ()) });
 }
 
 # POST /api/rede/convite/:token { senha } — define a senha e encerra o convite.
@@ -444,7 +445,7 @@ sub rede_convite_aceitar($self) {
   unless ($g) {
     $model->auth_registrar($ip_e->[0], $ip_e->[1]) unless _limites_off();
     return $self->render(
-      json   => { error => 'Este convite não vale mais (vencido, já usado ou substituído). Peça um novo ao administrador.' },
+      json   => { error => 'Este convite não vale mais (vencido, já usado ou substituído). Peça um novo a quem enviou o convite.' },
       status => 400);
   }
   $model->auth_limpar('email', $model->auth_chave($self->app->secrets->[0], $g->{email}));

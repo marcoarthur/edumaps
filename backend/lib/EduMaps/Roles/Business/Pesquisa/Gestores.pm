@@ -137,6 +137,7 @@ sub login_gestor ($self, $email, $senha) {
     $g->{id} + 0,
   );
 
+  $self->gestor_marcar_acesso($g->{id}) if $self->can('gestor_marcar_acesso');   # #898
   my $token = unpack 'H*', urandom(32);
   my $row = $self->_row(
     'INSERT INTO clean.sessoes (gestor_id, token_hash, expires_at)
@@ -202,13 +203,15 @@ sub login_admin_config ($self, $email, $senha) {
 
 sub sessao_valida ($self, $token) {
   return unless defined $token && length($token) <= 64;
-  return $self->_row(
+  my $g = $self->_row(
     'SELECT g.id, g.cod_inep, g.nome, g.email, g.access_role
      FROM   clean.sessoes s
      JOIN   clean.gestores g ON g.id = s.gestor_id
      WHERE  s.token_hash = ? AND s.expires_at > NOW()',
     _sessao_token_hash($token),
-  );
+  ) or return;
+  $self->gestor_marcar_acesso($g->{id}) if $self->can('gestor_marcar_acesso');   # #898
+  return $g;
 }
 
 sub logout_gestor ($self, $token) {

@@ -136,6 +136,11 @@ subtest 'IE-03: a própria escola vê a sua faixa, e só a sua' => sub {
   $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado")->status_is(401, 'sem sessão');
   $t->get_ok("/api/gestor/$INEP[0]/ideb-esperado", $HE)->status_is(403, 'outra escola');
   $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado", $H)->status_is(403, 'a conta de rede usa a página da rede');
+  # #897 (PL-01): a escola é de uma rede com conta de rede; sem a confirmação, nada da faixa
+  $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado", $HE)->status_is(403, 'a conta a confirmar não vê a faixa')
+    ->json_is('/motivo', 'conta_nao_confirmada')->json_is('/situacao', 'a_confirmar');
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $ESCOLA);
+  $t->put_ok("/api/rede/contas-escolas/$gid", $H, json => { situacao => 'confirmada' })->status_is(200);
   my $j = $t->get_ok("/api/gestor/$INEP[4]/ideb-esperado", $HE)->status_is(200)->tx->res->json;
   is $j->{versao}, 'ideb-esperado-v2', 'a versão';
   like $j->{aviso}, qr/não é efeito da escola/, 'o mesmo aviso';

@@ -58,6 +58,19 @@ describe("AssessorCard", () => {
     expect(screen.queryByText("O que merece atenção")).not.toBeInTheDocument();
   });
 
+  it("#897: a conta ainda não confirmada pela rede vê o aviso, não os apontes", async () => {
+    logar();
+    server.use(http.get(URL, () => HttpResponse.json({
+      error: "A secretaria (Rede municipal · Porto Velho/RO) ainda não confirmou esta conta. Peça à secretaria que confirme, ou o convite dela.",
+      motivo: "conta_nao_confirmada", situacao: "a_confirmar", rede: "Rede municipal · Porto Velho/RO",
+    }, { status: 403 })));
+    render(AssessorCard, { inep: INEP });
+    const aviso = await screen.findByTestId("assessor-conta-nao-confirmada");
+    expect(aviso).toHaveTextContent("ainda não confirmou esta conta");
+    expect(aviso).toHaveTextContent("O resto do painel segue disponível.");
+    expect(screen.queryByText("Dispensar")).not.toBeInTheDocument();
+  });
+
   it("sem apontes: diz que não há nada a apontar", async () => {
     logar();
     servir([]);

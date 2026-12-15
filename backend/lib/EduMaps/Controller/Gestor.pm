@@ -62,7 +62,10 @@ sub similares($self) {
 # ---------------------------------------------------------------------------
 
 sub me($self) {
-  $self->render(json => $self->stash('gestor'));
+  my $g = $self->stash('gestor');
+  # #897: a conta da escola precisa da confirmação da rede?
+  my $conf = eval { $self->instantiate_model(model => 'Pesquisa')->gestor_confirmacao($g) };
+  $self->render(json => { %$g, ($conf ? (confirmacao => $conf) : ()) });
 }
 
 sub logout($self) {
@@ -151,6 +154,20 @@ sub _require_admin($self) {
 }
 
 # Garante que o cod_inep da rota é o da escola logada (403 caso contrário).
+# #897 (PL-01): o que é só da escola e da rede (a faixa do IDEB esperado e os
+# apontes do assessor) exige, numa escola de rede com conta de rede, a conta
+# confirmada pela rede. 403 com o motivo, para a tela dizer o que fazer.
+sub _conta_confirmada_ok($self) {
+  my $conf = $self->instantiate_model(model => 'Pesquisa')->gestor_confirmacao($self->stash('gestor'));
+  return 1 if !$conf->{exigida} || $conf->{situacao} eq 'confirmada';
+  my $msg = $conf->{situacao} eq 'recusada'
+    ? "A secretaria ($conf->{rede}) não reconheceu esta conta como da escola. Fale com a secretaria."
+    : "A secretaria ($conf->{rede}) ainda não confirmou esta conta. Peça à secretaria que confirme, ou o convite dela.";
+  $self->render(json => { error => $msg, motivo => 'conta_nao_confirmada', situacao => $conf->{situacao}, rede => $conf->{rede} },
+                status => 403);
+  return 0;
+}
+
 sub _gestor_inep_ok($self) {
   my $gestor = $self->stash('gestor');
   my $inep   = $self->param('cod_inep');
@@ -790,7 +807,7 @@ sub escola_perfil($self) {
 # #891 (IE-03): o IDEB da própria escola contra o esperado pelo contexto,
 # com a persistência (IE-02) e onde perde (IE-01). Só a escola do gestor.
 sub ideb_esperado($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;
   require EduMaps::Model::IdebEsperado;
   $self->render(json => EduMaps::Model::IdebEsperado->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
 }

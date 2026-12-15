@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-11-13
+ultima_revisao: 2026-12-15
 ---
 
 # Acompanhar os planos de gestão da rede
@@ -199,6 +199,9 @@ rede** abre a página com tudo:
   pendência no FNDE) e o que a escola fez com eles. Por escola e sinal:
   - **a escola ainda não viu** (não abriu o painel nem recebeu o resumo) e
     **sem resposta** (viu e não fez nada ainda): por onde começar a conversa;
+  - **a escola não tem conta confirmada**: ninguém da escola vê o aponte.
+    Confirme a conta ou convide a diretora em
+    [As contas das escolas da rede](contas-das-escolas.md);
   - **virou ação** do plano (com o link para o relatório do plano) ou
     **virou necessidade** de manutenção;
   - **dispensado**, com o motivo que a escola escreveu;
@@ -206,8 +209,14 @@ rede** abre a página com tudo:
 
   Sem prazo da prestação de contas informado para o exercício, um aviso diz
   que o aviso às escolas usa o fim do exercício, com o link **Informar o
-  prazo**. Filtre por sinal ou só os sem resposta e não vistos; o CSV traz
-  cada aponte com o desfecho.
+  prazo**. Filtre por sinal ou só os sem resposta, não vistos ou sem conta; o
+  CSV traz cada aponte com o desfecho.
+
+  A seção lê os apontes já gravados e diz de quando é a leitura ("de 14/12 a
+  15/12"). As regras rodam de novo quando a escola abre o painel, todo dia na
+  primeira abertura da seção e quando você clica **Atualizar agora**. Numa rede
+  grande, a atualização leva alguns minutos, em segundo plano: a seção avisa e
+  se atualiza sozinha quando termina.
 
   O **resumo por sinal** diz quantas escolas têm cada aponte e quantas ainda
   não responderam. **Filtrar** mostra só aquele sinal, e os totais passam a

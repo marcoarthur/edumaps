@@ -9,7 +9,8 @@ use EduMaps::Model::Assessor;
 #   PUT  .../:cod_inep/assessor/apontes/:id/desfecho     { motivo } → dispensar
 #   POST .../:cod_inep/assessor/apontes/:id/acao         { plano_id, descricao?, prazo?, fonte_recurso?, natureza? }
 #   POST .../:cod_inep/assessor/apontes/:id/necessidade  { descricao?, categoria? }
-# Só a escola da conta (_gestor_inep_ok).
+# Só a escola da conta (_gestor_inep_ok) e, numa escola de rede com conta de
+# rede, só a conta confirmada pela rede (#897, _conta_confirmada_ok).
 
 my $M = 'EduMaps::Model::Assessor';
 
@@ -30,7 +31,7 @@ sub _executar($self, $code, $status = 200) {
 sub _in($self) { my $in = $self->req->json; ref $in eq 'HASH' ? $in : {} }
 
 sub mostrar($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;   # #897
   my $dias = eval { $self->instantiate_model(model => 'AppConfig')->dinheiro_config->{saldo_parado_dias} };
   $self->_executar(sub {
     my $out = $M->atualizar($self->_dbh, $self->param('cod_inep'), (defined $dias ? (saldo_parado_dias => $dias) : ()));
@@ -40,21 +41,21 @@ sub mostrar($self) {
 }
 
 sub dispensar($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;   # #897
   $self->_executar(sub {
     $M->dispensar($self->_dbh, $self->param('cod_inep'), $self->stash('gestor')->{id}, $self->param('id'), $self->_in->{motivo});
   });
 }
 
 sub virar_acao($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;   # #897
   $self->_executar(sub {
     $M->virar_acao($self->_dbh, $self->model('Gestor'), $self->param('cod_inep'), $self->stash('gestor')->{id}, $self->param('id'), $self->_in);
   }, 201);
 }
 
 sub virar_necessidade($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;   # #897
   $self->_executar(sub {
     $M->virar_necessidade($self->_dbh, $self->param('cod_inep'), $self->stash('gestor')->{id}, $self->param('id'), $self->_in);
   }, 201);
