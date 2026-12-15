@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.24 | 15/12/2026 | ciclo do IDEB esperado v2 (#889 a #891): a escola vê a própria faixa (P1 alto); a rede vê o caso e a persistência (P2 alto) |
 | v2.16 | 11/12/2026 | ciclo do acervo das destinações e de "o que a norma permite" (#857, #858): P1 impacto alto, P2 e P5 médio; as cinco peças do assessor prontas para o piloto |
 | v2.15 | 10/12/2026 | ciclo do assessor na visão da rede (#859): a visão agregada dos apontes no piloto da P2 (impacto alto), a P1 com impacto pequeno |
 | v2.14 | 10/12/2026 | ciclo do assessor do gestor, v1 (#855, #856): "O que merece atenção" na P1, a v1 pronta para o piloto da P2, AS-08 cumprida na P5 |
@@ -51,6 +52,15 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Ciclo "o IDEB esperado, onde a escola perde e há quanto tempo": a v2.24
+
+- **Gatilho:** o ciclo de #889 a #891 (PR #892, nota técnica 346), vindo da rodada IE e mergeado com o OK do developer.
+- **Leitura de negócio:** a P1 deixa de ser só objeto da faixa e passa a vê-la; a P2 ganha a separação entre o ruído de uma edição e a escola que fica abaixo sempre, o que reduz o risco do piloto (a escola cobrada pelo ruído).
+- **v2.24 (tag `v2.24`):**
+  - a linha "O que mudou"; P1 e P2 "respondido na v2.24" no "o que falta";
+  - testes 2.694 / 1.893 / 2.611; 150 ciclos.
+- **Pendência:** o developer confirmar a D5 revista.
 
 ### 2026-12-14 — Rodada IE (revisão da D5, modo autônomo): a v2.23
 

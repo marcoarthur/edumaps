@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-14/15 (vii) — rodada IE e #889–#891: o IDEB esperado v2
+
+- **Modo autônomo (2026-12-14, ~14:10 a 19:10):** rodada de curadoria, issues, implementação e plano, sempre com a decisão recomendada; sem merge nem download.
+- **Rodada IE** (`docs/personas/publicos/avaliacoes/2026-12-14-ideb-esperado.md`, revisão da D5): a faixa de uma edição é ruidosa (só 32% a 46% das abaixo em 2023 já estavam abaixo em 2019), e "abaixo" muda de sentido entre UFs (BA: 83% a 95% perdem pelo fluxo; SP: 14% a 31%). Achados IE-01 a IE-03 → #889, #890, #891.
+- **D5 revista (recomendação, a confirmar pelo developer):** sem publicação; a escola vê a própria faixa; publicação revista depois do piloto da P2.
+- **PR #892 (mergeado 47f2456b, fecha #889–#891, com o OK do developer):**
+  - `ideb-esperado-v2`: o caso do `ideb-decomposto-v1` por escola ("Onde perde") e a faixa nas duas edições anteriores ("abaixo nas N edições"), com o aviso de 2021;
+  - `GET /api/gestor/:cod_inep/ideb-esperado` (só o gestor da escola; 403 para a conta de rede) e o cartão no Painel do Gestor;
+  - custo: primeira carga da página da rede de 8 a 11 s; cache de 10 min com o ano na chave.
+- **Fechamento:** nota técnica 346, ciclo `2026-12-15-ideb-esperado-v2`, plano de negócios v2.24.
+- **Pendente:** confirmar a D5 revista; o LXC depois de 18/12 (só código).
+
 ## Sessão 2026-12-13/14 (vi) — #887: a ajuda do Painel de Configuração
 
 - **Pedido do developer:** uma página de ajuda que explique cada item da configuração, aberta por "Ajuda" no Painel, só para administradores.

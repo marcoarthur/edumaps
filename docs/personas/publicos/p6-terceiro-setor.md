@@ -175,6 +175,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-13 — o IDEB e o esperado pelo contexto](ciclos/2026-12-13-ideb-esperado.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto (não é pública, D5).
 - [2026-12-13 — a vigia diária do dados.gov.br](ciclos/2026-12-13-monitor-dados-gov.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-14 — a ajuda do Painel de Configuração](ciclos/2026-12-14-config-ajuda.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
+- [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 
 ## Pendências
 

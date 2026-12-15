@@ -182,6 +182,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-13 — o IDEB e o esperado pelo contexto](ciclos/2026-12-13-ideb-esperado.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto direto (a página é da rede).
 - [2026-12-13 — a vigia diária do dados.gov.br](ciclos/2026-12-13-monitor-dados-gov.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto direto.
 - [2026-12-14 — a ajuda do Painel de Configuração](ciclos/2026-12-14-config-ajuda.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto.
+- [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: a escola vê a própria faixa, o caso e a persistência.
 
 ## Pendências
 
