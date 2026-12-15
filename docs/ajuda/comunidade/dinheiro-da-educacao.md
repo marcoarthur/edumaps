@@ -52,7 +52,8 @@ quando foi carregado. Não precisa de login.
 3. **O que fazer:** em **Exercício**, escolha o ano da execução (o padrão é o
    último fechado). **Imprimir / salvar PDF** gera o documento para levar à
    reunião do conselho; **Baixar CSV** leva todos os números com a fonte e a
-   data de cada linha.
+   data de cada linha, inclusive o Fundeb do exercício (ou a base dos 70%
+   declarada, com a precisão) e a complementação da União.
 4. **Como saber que deu certo:** o endereço guarda o exercício escolhido; o
    link enviado a outra pessoa abre igual.
 
