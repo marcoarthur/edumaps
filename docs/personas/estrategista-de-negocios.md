@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.28 | 15/12/2026 | rodada PL: a primeira semana do piloto (P1, P2 mantidos); PL-01 a PL-03 no "o que falta" |
 | v2.27 | 15/12/2026 | ciclo do assessor antes do piloto (#893 a #895): P1 e P2 alto, P5 médio; a adesão informada entra no piloto |
 | v2.26 | 15/12/2026 | rodada AE: o assessor como foi entregue (P1, P2, P5 mantidos); AE-01 a AE-04 no "o que falta" |
 | v2.25 | 15/12/2026 | decisão do developer: a D5 revista confirmada (sem publicação; a escola vê a própria faixa) |
@@ -55,6 +56,13 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Rodada PL (a primeira semana do piloto): a v2.28
+
+- **Gatilho:** a rodada PL (P1 e P2; `avaliacoes/2026-12-15-primeira-semana-piloto.md`), pedida pelo developer.
+- **Leitura de negócio:** o risco do piloto não é a falta de funcionalidade, e sim a confiança. Uma conta de escola sem conferência expõe a faixa que a D5 fechou, e a secretaria não sabe quem entrou. Para a P2, o PL-01 é condição do piloto. O tempo de uma capital (PL-03) é risco de primeira impressão.
+- **v2.28 (tag `v2.28`):** a linha "O que mudou"; P1 e P2 no "o que falta".
+- **Pendência:** o developer decide as issues e se o PL-01 bloqueia o início do piloto.
 
 ### 2026-12-15 — Ciclo "o assessor antes do piloto": a v2.27
 

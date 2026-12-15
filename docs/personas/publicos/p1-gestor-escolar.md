@@ -216,6 +216,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — A conta da escola é só minha? (a primeira semana do piloto)
+
+- **O que tentei:** criar a conta da escola, como a secretaria vai pedir no piloto, e ver o que ela mostra.
+- **O que funciona:** a conta se cria em um passo e cai no painel da escola.
+- **Barreiras:** PL-01 (**bloqueia**). Qualquer pessoa cria a conta da minha escola pelo INEP e passa a ver a faixa do IDEB esperado e os apontes. A D5 fechou essa faixa ao público, e ela chega a quem digitar o código.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-15-primeira-semana-piloto.md`](avaliacoes/2026-12-15-primeira-semana-piloto.md).
+
 ### 2026-12-15 — O que o assessor me diz hoje? (o assessor como foi entregue)
 
 - **O que tentei:** abrir o painel e saber o que merece atenção esta semana, numa escola de Taubaté, de Feira de Santana e de Belém.

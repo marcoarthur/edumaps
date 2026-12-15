@@ -234,6 +234,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — A primeira semana do piloto numa capital
+
+- **O que tentei:** com a conta de rede de Salvador (414 escolas), abrir "O dinheiro da rede", saber quais diretoras já entraram e conferir quem é quem.
+- **O que funciona:** o convite da conta de rede, o escopo do vínculo e os quadros novos, que saem em menos de 2 s.
+- **Barreiras:**
+  - PL-01 (**bloqueia**): não confirmo quem é a diretora de cada escola, e a conta da escola vê a faixa do IDEB esperado;
+  - PL-02 (**atrapalha**): não sei quais escolas já entraram, e "a escola ainda não viu" mistura "sem conta" com "não abriu";
+  - PL-03 (**atrapalha**): o assessor recalcula 414 escolas a cada abertura (9,5 s), o IDEB esperado leva 10,6 s na primeira vez, e as seções rápidas esperam atrás delas.
+- **Veredito:** adotaria em piloto (mantido), com a condição do PL-01. Consolidação em [`avaliacoes/2026-12-15-primeira-semana-piloto.md`](avaliacoes/2026-12-15-primeira-semana-piloto.md).
+
 ### 2026-12-15 — A que políticas a rede deveria aderir? (o assessor como foi entregue)
 
 - **O que tentei:** acompanhar os apontes das escolas de Salvador na visão da rede e decidir o que é da secretaria.
