@@ -90,6 +90,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | O conselho no piloto: o documento do CACS (2026-12-15) | — a escola não lê o documento | ✅ | — sem Fundeb | — sem método novo | ✅ | — a página pública não muda | [2026-12-15](avaliacoes/2026-12-15-conselho-no-piloto.md) |
 | O Fundeb na pauta: quem depende mais da União (2026-12-15) | — a escola não lê o Fundeb do município | — avaliado na rodada CS | — sem Fundeb | ✅ (o método) | — avaliado na rodada CS | ✅ | [2026-12-15](avaliacoes/2026-12-15-fundeb-na-pauta.md) |
 | O mercado do grupo: as minhas unidades ou as concorrentes (2026-12-15) | — o mercado é da rede privada | — | ✅ | — | — | — | [2026-12-15](avaliacoes/2026-12-15-mercado-do-grupo.md) |
+| O Fundeb por matrícula se compara? (2026-12-15) | — não lê o Fundeb | ✅ | — sem Fundeb | — avaliou na rodada FU | ✅ | — avaliou na rodada FU | [2026-12-15](avaliacoes/2026-12-15-fundeb-por-matricula.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 

@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.36 | 15/12/2026 | rodada FR: o Fundeb por matrícula (P2, P5 mantidos); FR-01 (#911, PR #912) |
 | v2.35 | 15/12/2026 | ciclo do CNPJ fictício (#909): PV-01 respondido; P3 alto |
 | v2.34 | 15/12/2026 | rodada PV: o mercado do grupo (P3 mantido, com condição); PV-01 (#909) |
 | v2.33 | 15/12/2026 | ciclo do Fundeb entre municípios (#905 a #907): FU respondidos; P4 e P6 alto |
@@ -63,6 +64,13 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Rodada FR (o Fundeb por matrícula): a v2.36
+
+- **Gatilho:** a rodada FR (P2 e P5; `avaliacoes/2026-12-15-fundeb-por-matricula.md`), no modo autônomo, sobre a tabela que acabou de entrar.
+- **Leitura de negócio:** um ranking com o denominador errado põe no topo as redes com muitas creches conveniadas, como São Paulo. Para a P5 isso é falso positivo; para a P2, é comparação injusta. A correção vem antes de qualquer pauta da P6 sair com esse número.
+- **v2.36 (tag `v2.36`):** a linha "O que mudou".
+- **Pendência:** o OK do developer para o merge da PR #912.
 
 ### 2026-12-15 — Ciclo "o CNPJ fictício": a v2.35
 

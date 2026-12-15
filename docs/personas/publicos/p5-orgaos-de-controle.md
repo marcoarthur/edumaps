@@ -282,6 +282,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — A rede fora da curva no Fundeb por matrícula (modo autônomo)
+
+- **O que tentei:** achar as redes com o Fundeb por matrícula fora da curva na UF.
+- **Barreira:** FR-01 (**atrapalha**): as redes com muitas conveniadas sobem na ordem só porque o denominador não as conta (52 redes com as conveniadas acima de 25% das matrículas municipais).
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-fundeb-por-matricula.md`](avaliacoes/2026-12-15-fundeb-por-matricula.md).
+
 ### 2026-12-15 — O documento que a secretaria me entrega (o conselho no piloto)
 
 - **O que tentei:** ler, como conselheira do CACS-Fundeb de Salvador, o documento da rede, e conferir os números na página pública.

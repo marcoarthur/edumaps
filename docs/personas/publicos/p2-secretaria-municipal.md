@@ -238,6 +238,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — O Fundeb por matrícula da minha rede se compara? (modo autônomo)
+
+- **O que tentei:** comparar o Fundeb por matrícula da rede com o das redes do porte.
+- **O que funciona:** o filtro de porte e a origem de cada número.
+- **Barreira:** FR-01 (**atrapalha**): o "por matrícula" ignora as conveniadas com o município, que o Fundeb também paga. Em 268 redes, o número fica superestimado.
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-fundeb-por-matricula.md`](avaliacoes/2026-12-15-fundeb-por-matricula.md).
+
 ### 2026-12-15 — Imprimir o documento para o conselho
 
 - **O que tentei:** emitir o documento da rede para a reunião do CACS, no começo do piloto, sem nenhum plano das escolas.
