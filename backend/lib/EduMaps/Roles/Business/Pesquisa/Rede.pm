@@ -96,13 +96,21 @@ sub _rd_convite_novo ($self, $ator_id, $gestor_id) {
 sub rede_convite_info ($self, $token) {
   return unless defined $token && $token =~ /^[A-Za-z0-9_-]{43}$/;
   my $c = $self->_row(
-    q{SELECT g.nome, g.email,
+    q{SELECT g.nome, g.email, g.access_role, g.cod_inep,
+             (SELECT c2.no_entidade FROM clean.censo_escolas c2 WHERE g.access_role = 'gestor' AND c2.co_entidade = g.cod_inep
+               ORDER BY c2.nu_ano_censo DESC LIMIT 1) AS escola,
              CASE WHEN c.usado_em IS NOT NULL THEN 'usado'
                   WHEN c.invalidado_em IS NOT NULL THEN 'substituido'
                   WHEN c.expira_em <= NOW() THEN 'vencido'
                   ELSE 'valido' END AS situacao
         FROM clean.rede_convites c JOIN clean.gestores g ON g.id = c.gestor_id
-       WHERE c.token_hash = ?}, $self->_rd_token_hash($token));
+       WHERE c.token_hash = ?}, $self->_rd_token_hash($token)) or return;
+  # #897: o convite da secretaria à diretora de uma escola da rede
+  my $escola = delete $c->{escola};
+  my $papel  = delete $c->{access_role};
+  my $inep   = delete $c->{cod_inep};
+  $c->{tipo} = $papel eq 'gestor' ? 'escola' : 'rede';
+  $c->{escola} = { cod_inep => sprintf('%08d', $inep), nome => $escola } if $c->{tipo} eq 'escola';
   return $c;
 }
 
@@ -118,7 +126,7 @@ sub rede_convite_aceitar ($self, $token, $senha) {
         RETURNING gestor_id', $self->_rd_token_hash($token)) or return;
     $gestor = $self->_row(
       q{UPDATE clean.gestores SET senha_hash = ?, updated_at = NOW()
-         WHERE id = ? AND access_role = 'rede' RETURNING id, email},
+         WHERE id = ? AND access_role IN ('rede', 'gestor') RETURNING id, email},
       $self->_hash_senha($senha), $r->{gestor_id} + 0) or return;
     $self->_rows('DELETE FROM clean.sessoes WHERE gestor_id = ?', $gestor->{id} + 0);
     $self->_rd_auditar($gestor->{id} + 0, $gestor->{id} + 0, 'convite_aceito');

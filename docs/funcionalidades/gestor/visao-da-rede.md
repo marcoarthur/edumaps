@@ -34,6 +34,13 @@ só lê: não altera nada do que a escola cadastra.
   nas da rede.
 - **Histórico:** criar a conta, gerar convite, definir a senha, conceder e
   revogar redes ficam registrados, com quem fez e quando.
+- **As contas das escolas conferidas pela rede (#897, #898):** quais escolas
+  já entraram (confirmadas, a confirmar, convidadas, sem conta; o último
+  acesso; as que entraram na semana). A secretaria confirma ou recusa a conta
+  que alguém criou pelo INEP, ou convida a diretora por um link de uso único
+  (a conta nasce confirmada). Numa escola de rede com conta de rede, a conta
+  da escola só vê a faixa do IDEB esperado e os apontes do assessor depois da
+  confirmação.
 - **Painel da rede:** cada escola com o plano de gestão vigente, o andamento
   das metas ("N de M medidas"; sem medida não é 0%), as ações atrasadas e as
   que vencem em 7 dias, e as evidências; totais da rede, filtros (sem plano,
@@ -92,7 +99,10 @@ só lê: não altera nada do que a escola cadastra.
     o motivo, sem resposta, ainda não viu, resolvido), o aviso quando a rede
     não informou o prazo da prestação de contas, o detalhe e CSV; o resumo
     por sinal, com os totais que acompanham o filtro e, na pendência no FNDE,
-    quantas são da escola e quantas da rede (#895);
+    quantas são da escola e quantas da rede (#895); a escola sem conta
+    confirmada à parte da que não viu (#898); a leitura gravada, com a data,
+    o "atualizar agora" em segundo plano e a atualização sozinha quando a
+    leitura passa de um dia (#899);
   - a manutenção das escolas;
   - as UEx sem escola ligada.
 

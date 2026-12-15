@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [painel-do-gestor.md, dinheiro-da-escola.md, prestar-contas-pdde.md, plano-de-manutencao.md, normas-do-pdde.md]
 funcionalidade: ../../funcionalidades/gestor/assessor-do-gestor.md
-ultima_revisao: 2026-12-10
+ultima_revisao: 2026-12-15
 ---
 
 # O que merece atenção (o assessor do gestor)
@@ -82,6 +82,7 @@ Os apontes **novos** entram no **mesmo e-mail** dos prazos do plano, uma vez só
 
 - As regras são automáticas e simples (versão `assessor-vN`, publicada em `/fontes`). O aponte aponta; **não é justificativa de despesa**: na prestação de contas, o que vale é a norma consultada e a sua decisão.
 - Os dados vêm das cargas do PDDE Info, do Censo e do que a escola registra; um dado atrasado atrasa o aponte.
+- **Escola de rede com conta de rede:** os apontes (e o IDEB esperado da escola) só aparecem depois que a secretaria confirma que a conta é da escola. Até lá, o cartão diz que a conta espera a confirmação; o resto do painel segue disponível. Se a secretaria convidou você por um link, a conta já nasce confirmada.
 
 ## Privacidade
 

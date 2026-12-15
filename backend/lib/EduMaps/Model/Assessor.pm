@@ -203,8 +203,11 @@ sub atualizar ($class, $dbh, $inep, %o) {
     require EduMaps::Model::Manutencao;
     eval { EduMaps::Model::Manutencao->sincronizar($dbh, $inep); 1 } or warn "assessor: manutenção de $inep: $@";
   }
-  my $perfil = EduMaps::Model::Assessor::Perfil->ler($dbh, $inep, %o)
-    or return { versao => $V, perfil => undef, apontes => [] };
+  my $perfil = EduMaps::Model::Assessor::Perfil->ler($dbh, $inep, %o);
+  unless ($perfil) {
+    $class->_registrar_leitura($dbh, $inep, $V);
+    return { versao => $V, perfil => undef, apontes => [] };
+  }
   my $sinais = $class->sinais($perfil, %o);
   # O desfecho e o envio ficam enquanto a parte estável dos dados é a mesma;
   # dado novo reabre o aponte e o torna novidade (#856, AS-01).
@@ -232,7 +235,17 @@ sub atualizar ($class, $dbh, $inep, %o) {
     UPDATE clean.assessor_apontes SET situacao = 'encerrado', encerrado_em = now(), atualizado_em = now()
      WHERE cod_inep = ? AND situacao = 'aberto' AND NOT ((sinal || '|' || chave) = ANY(?::text[]))
     SQL
+  $class->_registrar_leitura($dbh, $inep, $V);
   return { versao => $V, perfil => $perfil, apontes => $class->abertos($dbh, $inep) };
+}
+
+# #899 (PL-03): quando o assessor leu a escola, para a visão da rede ler os
+# apontes gravados e dizer de quando são.
+sub _registrar_leitura ($class, $dbh, $inep, $V) {
+  $dbh->do(<<~'SQL', undef, 0 + $inep, $V);
+    INSERT INTO clean.assessor_leituras (cod_inep, versao, lido_em) VALUES (?, ?, now())
+    ON CONFLICT (cod_inep) DO UPDATE SET versao = EXCLUDED.versao, lido_em = now()
+    SQL
 }
 
 # #893 (AE-01, AE-03): a ordem entre os apontes sem prazo, fixa e sem nota:
@@ -418,6 +431,15 @@ sub anexar_resumos ($class, $dbh, $resumos, %o) {
       FROM clean.planos_gestao p
       JOIN clean.gestores g ON g.cod_inep::bigint = p.cod_inep
      WHERE p.situacao = 'vigente' AND p.arquivado_em IS NULL AND p.alertas_ativos AND g.email IS NOT NULL
+       AND g.access_role = 'gestor'
+       -- #897: numa escola de rede com conta de rede, só a conta confirmada recebe os apontes
+       AND (EXISTS (SELECT 1 FROM clean.gestor_confirmacoes gc WHERE gc.gestor_id = g.id AND gc.situacao = 'confirmada')
+            OR NOT EXISTS (
+              SELECT 1 FROM (SELECT DISTINCT ON (co_entidade) tp_dependencia, co_municipio FROM clean.censo_escolas
+                              WHERE co_entidade = p.cod_inep ORDER BY co_entidade, nu_ano_censo DESC) u
+                JOIN clean.rede_vinculos v ON v.revogado_em IS NULL
+                 AND v.tp_dependencia = u.tp_dependencia AND v.co_municipio = u.co_municipio
+                JOIN clean.gestores rg ON rg.id = v.gestor_id AND rg.access_role = 'rede'))
     SQL
   my %por_gestor = map { $_->{gestor_id} => $_ } @$resumos;
   my %novos;

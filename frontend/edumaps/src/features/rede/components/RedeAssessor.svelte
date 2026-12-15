@@ -7,8 +7,11 @@
   // escola. O aviso de prazo não informado leva à seção dos prazos.
   // #895 (AE-04): o resumo por sinal (quantas escolas; clicar filtra), os
   // totais que acompanham o filtro e, na pendência no FNDE, de quem ela é.
-  import { onMount } from "svelte";
-  import { getRedeAssessor, baixarRedeAssessorCsv } from "../api/redeApi.js";
+  // #898 (PL-02): "a escola não tem conta confirmada" separado de "não viu".
+  // #899 (PL-03): a leitura gravada, de quando é, e "atualizar agora" (o job
+  // em segundo plano; a seção acompanha até terminar).
+  import { onMount, onDestroy } from "svelte";
+  import { getRedeAssessor, baixarRedeAssessorCsv, postRedeAssessorAtualizar } from "../api/redeApi.js";
 
   let dados = $state(null);
   let erro = $state(false);
@@ -16,6 +19,11 @@
   let sinal = $state("");
   let aberta = $state(null);
   let baixando = $state(false);
+  let pedindo = $state(false);
+  let timer = null;
+  const ESPERA_MS = 5000;
+  const MAX_TENTATIVAS = 60;
+  let tentativas = 0;
 
   const ESTADO = {
     virou_acao: "virou ação",
@@ -23,9 +31,15 @@
     dispensado: "dispensado",
     sem_resposta: "sem resposta",
     nao_vista: "a escola ainda não viu",
+    sem_conta: "a escola não tem conta confirmada",
     resolvido: "resolvido (o sinal deixou de valer)",
   };
   const data = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+  const dataHora = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(iso ?? "");
+    return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}` : "";
+  };
+  const leitura = $derived(dados?.leitura ?? null);
   const chave = (l) => `${l.cod_inep}|${l.sinal}`;
 
   const sinais = $derived(
@@ -50,15 +64,41 @@
   const apontesDe = (l) => (dados?.apontes ?? []).filter((a) => a.cod_inep === l.cod_inep && a.sinal === l.sinal);
   const nomeVinculo = (v) => [v.dependencia, v.municipio].filter(Boolean).join(" de ") || `município ${v.co_municipio}`;
 
-  async function carregar() {
+  function parar() {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  }
+  // Enquanto o job roda, relê a cada 5 s (no máximo 5 minutos).
+  function acompanhar() {
+    parar();
+    if (!dados?.leitura?.atualizando || tentativas >= MAX_TENTATIVAS) return;
+    tentativas += 1;
+    timer = setTimeout(() => carregar({ manterAberta: true }), ESPERA_MS);
+  }
+  async function carregar({ manterAberta = false } = {}) {
     erro = false;
-    aberta = null;
+    if (!manterAberta) aberta = null;
     try {
       dados = await getRedeAssessor();
+      acompanhar();
     } catch {
       erro = true;
     }
   }
+  async function atualizarAgora() {
+    pedindo = true;
+    try {
+      await postRedeAssessorAtualizar();
+      tentativas = 0;
+      dados = { ...dados, leitura: { ...(dados?.leitura ?? {}), atualizando: true } };
+      acompanhar();
+    } catch {
+      erro = true;
+    } finally {
+      pedindo = false;
+    }
+  }
+  onDestroy(parar);
   async function csv() {
     baixando = true;
     try { await baixarRedeAssessorCsv(); } catch { erro = true; } finally { baixando = false; }
@@ -81,7 +121,7 @@
           <option value="">Todos</option>
           {#each sinais as [s, rotulo] (s)}<option value={s}>{rotulo}</option>{/each}
         </select></label>
-      <label class="flex items-center gap-1 text-xs text-gray-700 h-8"><input type="checkbox" bind:checked={soPendentes} /> Só sem resposta ou não vistos</label>
+      <label class="flex items-center gap-1 text-xs text-gray-700 h-8"><input type="checkbox" bind:checked={soPendentes} /> Só sem resposta, não vistos ou sem conta</label>
       <button type="button" disabled={baixando || !dados} onclick={csv}
         class="h-8 px-3 bg-gray-200 text-gray-800 text-sm rounded-md hover:bg-gray-300 disabled:opacity-50">Baixar CSV</button>
     </div>
@@ -97,6 +137,23 @@
       </p>
     {/each}
     <p class="text-xs text-gray-700 border border-gray-200 rounded p-2 bg-white">{dados.aviso}</p>
+    {#if leitura}
+      <div class="flex flex-wrap items-center gap-2 text-xs text-gray-700" data-testid="assessor-leitura">
+        {#if leitura.atualizando}
+          <span role="status" class="text-blue-800" data-testid="assessor-atualizando">
+            Atualizando a leitura das escolas em segundo plano. Esta seção se atualiza sozinha quando terminar.
+          </span>
+        {:else}
+          <span>
+            {#if leitura.mais_recente}Leitura das regras nas escolas: de {dataHora(leitura.mais_antiga)} a {dataHora(leitura.mais_recente)}.{/if}
+            {#if leitura.escolas_sem_leitura}{leitura.escolas_sem_leitura} escola(s) ainda sem leitura.{/if}
+          </span>
+          <button type="button" class="h-7 px-2 rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
+            disabled={pedindo} onclick={atualizarAgora} data-testid="assessor-atualizar">
+            {pedindo ? "Pedindo…" : "Atualizar agora"}</button>
+        {/if}
+      </div>
+    {/if}
     {#if pendencia?.frase}
       <p class="text-sm text-red-900 bg-red-50 border border-red-200 rounded p-2" data-testid="assessor-pendencia-rede">
         {pendencia.frase} A pendência pode suspender o repasse; a da rede (EEx/EM) é da prefeitura ou da secretaria.
@@ -127,7 +184,7 @@
     {/if}
     <p class="text-sm text-gray-700" data-testid="assessor-totais">
       {filtrado ? "No filtro: " : ""}{totais.apontes} aponte(s) em {filtrado ? totais.escolas : dados.n_escolas} escola(s):
-      {totais.nao_vista} que a escola ainda não viu, {totais.sem_resposta} sem resposta, {totais.virou_acao} viraram ação,
+      {totais.nao_vista} que a escola ainda não viu, {totais.sem_conta} em escola sem conta confirmada, {totais.sem_resposta} sem resposta, {totais.virou_acao} viraram ação,
       {totais.virou_necessidade} viraram necessidade, {totais.dispensado} dispensado(s) e {totais.resolvido} resolvido(s).
     </p>
     {#if linhas.length === 0}
@@ -138,7 +195,7 @@
           <thead class="bg-gray-50 text-xs text-gray-600">
             <tr>
               <th class="text-left px-3 py-2">Escola</th><th class="text-left px-3">Sinal</th>
-              <th class="text-right px-3">Não viu</th><th class="text-right px-3">Sem resposta</th>
+              <th class="text-right px-3">Não viu</th><th class="text-right px-3">Sem conta</th><th class="text-right px-3">Sem resposta</th>
               <th class="text-right px-3">Virou ação</th><th class="text-right px-3">Virou necessidade</th>
               <th class="text-right px-3">Dispensado</th><th class="text-right px-3">Resolvido</th><th></th>
             </tr>
@@ -149,6 +206,7 @@
                 <th scope="row" class="text-left font-normal px-3 py-2">{l.escola}</th>
                 <td class="px-3">{l.rotulo}</td>
                 <td class={`px-3 text-right tabular-nums ${l.nao_vista ? "text-amber-800 font-semibold" : ""}`}>{l.nao_vista}</td>
+                <td class={`px-3 text-right tabular-nums ${l.sem_conta ? "text-amber-800 font-semibold" : ""}`}>{l.sem_conta ?? 0}</td>
                 <td class={`px-3 text-right tabular-nums ${l.sem_resposta ? "text-amber-800 font-semibold" : ""}`}>{l.sem_resposta}</td>
                 <td class="px-3 text-right tabular-nums">{l.virou_acao}</td>
                 <td class="px-3 text-right tabular-nums">{l.virou_necessidade}</td>
@@ -160,7 +218,7 @@
                 </td>
               </tr>
               {#if aberta === chave(l)}
-                <tr><td colspan="9" class="px-3 pb-3">
+                <tr><td colspan="10" class="px-3 pb-3">
                   <ul class="space-y-2 text-xs" aria-label={`Apontes de ${l.escola}`}>
                     {#each apontesDe(l) as a (a.id)}
                       <li class="border-l-2 border-gray-300 pl-2">

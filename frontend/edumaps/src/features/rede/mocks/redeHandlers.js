@@ -11,7 +11,34 @@ let convites;
 let contas;
 let auditoria;
 let proximo;
+// #897, #898: as contas das escolas (estado mutável, como as contas de rede)
+let contasEscolas;
+const ROTULO_CONTA = { confirmada: "confirmada pela rede", a_confirmar: "a confirmar", convite_pendente: "convidada (link ainda não usado)",
+                       recusada: "recusada pela rede", sem_conta: "sem conta" };
+function contasEscolasResumo() {
+  const ordem = { confirmada: 1, a_confirmar: 2, convite_pendente: 3 };
+  const tot = { escolas: contasEscolas.length, confirmada: 0, a_confirmar: 0, convite_pendente: 0, sem_conta: 0, entraram_7d: 1 };
+  const escolas = contasEscolas.map((e) => {
+    const contas = e.contas.map((c) => {
+      const x = { ...c, rotulo: ROTULO_CONTA[c.situacao] };
+      if (c.situacao !== "a_confirmar") delete x.email;
+      return x;
+    });
+    const melhor = contas.map((c) => c.situacao).filter((s) => ordem[s]).sort((a, b) => ordem[a] - ordem[b])[0] ?? "sem_conta";
+    tot[melhor] += 1;
+    return { ...e, contas, situacao: melhor, rotulo: ROTULO_CONTA[melhor],
+             ultimo_acesso_em: contas.find((c) => c.situacao === "confirmada")?.ultimo_acesso_em ?? null };
+  });
+  return { totais: tot, escolas };
+}
 export function resetRedeMock() {
+  contasEscolas = [
+    { cod_inep: 11000023, nome: "EMEF Rede Um", municipio: "Porto Velho", uf: "RO",
+      contas: [{ id: 901, nome: "Diretora Um", cargo: "Diretora", situacao: "confirmada", ultimo_acesso_em: "2026-12-14T10:00:00-03:00" }] },
+    { cod_inep: 11000031, nome: "EMEF Rede Dois", municipio: "Porto Velho", uf: "RO",
+      contas: [{ id: 902, nome: "Fulana Dois", cargo: null, email: "fulana@exemplo.test", situacao: "a_confirmar" }] },
+    { cod_inep: 11000040, nome: "EMEF Rede Três", municipio: "Porto Velho", uf: "RO", contas: [] },
+  ];
   convites = clone(CONVITES);
   contas = clone(ADMIN_REDE_CONTAS);
   auditoria = {};
@@ -193,9 +220,12 @@ export const redeHandlers = [
   // #859: os apontes do assessor nas escolas da rede
   http.get("/api/rede/assessor", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
-    const est = { virou_acao: 0, virou_necessidade: 0, dispensado: 0, sem_resposta: 0, nao_vista: 0, resolvido: 0 };
+    const est = { virou_acao: 0, virou_necessidade: 0, dispensado: 0, sem_resposta: 0, nao_vista: 0, sem_conta: 0, resolvido: 0 };
     return HttpResponse.json({
-      ano: 2026, versao: "assessor-v1", n_escolas: 2,
+      ano: 2026, versao: "assessor-v1", n_escolas: 2, n_escolas_sem_conta: 1,
+      // #899: a leitura gravada
+      leitura: { escolas_sem_leitura: 0, escolas_desatualizadas: 0, mais_antiga: "2026-12-15T08:00", mais_recente: "2026-12-15T09:30",
+                 pede_atualizacao: false, atualizando: false },
       aviso: "Apontes das regras assessor-v1 sobre os dados de cada escola. A rede só lê: o desfecho e o motivo são da escola.",
       sem_prazo: [{ tp_dependencia: 3, co_municipio: 1100205, municipio: "Porto Velho", dependencia: "Municipal" }],
       totais: { apontes: 3, ...est, dispensado: 1, sem_resposta: 1, nao_vista: 1 },
@@ -232,6 +262,36 @@ export const redeHandlers = [
     ] });
   }),
   // #869: as janelas de adesão aos programas do PDDE
+  http.post("/api/rede/assessor/atualizar", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ ok: 1, job_id: 7, ja_pendente: 0 }, { status: 202 });
+  }),
+  // #897, #898: as contas das escolas da rede
+  http.get("/api/rede/contas-escolas", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json(contasEscolasResumo());
+  }),
+  http.put("/api/rede/contas-escolas/:id", async ({ request, params }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const { situacao } = await request.json();
+    const c = contasEscolas.flatMap((e) => e.contas).find((x) => x.id === Number(params.id));
+    if (!c) return HttpResponse.json({ error: "Conta não encontrada nas escolas da sua rede." }, { status: 404 });
+    c.situacao = situacao;
+    return HttpResponse.json({ id: c.id, situacao });
+  }),
+  http.post("/api/rede/escolas/:inep/convite", async ({ request, params }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const b = await request.json();
+    const e = contasEscolas.find((x) => x.cod_inep === Number(params.inep));
+    if (!e) return HttpResponse.json({ error: "Escola fora das redes da sua conta." }, { status: 404 });
+    const conta = { id: proximo++, nome: b.nome, cargo: b.cargo, situacao: "convite_pendente" };
+    e.contas.push(conta);
+    return HttpResponse.json({ conta, convite: { token: tokenNovo(), expira_em: "2026-12-22T12:00:00" } }, { status: 201 });
+  }),
+  http.post("/api/rede/contas-escolas/:id/convite", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ token: tokenNovo(), expira_em: "2026-12-22T12:00:00" }, { status: 201 });
+  }),
   // #894: a que políticas aderir e quantas escolas isso abre
   http.get("/api/rede/politicas", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

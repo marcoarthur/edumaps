@@ -3,6 +3,8 @@
   // Convite da conta de rede (#394): página pública (sem menu), aberta pelo
   // link que o administrador enviou. Mostra de quem é o convite e deixa a
   // pessoa definir a própria senha. Uso único: depois disso, entra pelo login.
+  // #897: o mesmo link serve ao convite da secretaria à diretora de uma escola
+  // da rede (tipo "escola"): a conta já nasce confirmada pela rede.
   import { onMount } from "svelte";
   import { getConviteRede, aceitarConviteRede } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
@@ -21,7 +23,7 @@
 
   const MOTIVO = {
     usado: "Este convite já foi usado. Entre com o seu e-mail e a senha que você definiu.",
-    vencido: "Este convite venceu. Peça um novo ao administrador da plataforma.",
+    vencido: "Este convite venceu. Peça um novo a quem enviou o convite.",
     substituido: "Este convite foi substituído por um mais novo. Use o link mais recente que você recebeu.",
   };
 
@@ -67,7 +69,7 @@
 <div class="min-h-[70vh] flex items-start justify-center px-4 py-10 bg-gray-50">
   <div class="w-full max-w-md rounded-card bg-white border border-gray-200 shadow-card p-6 space-y-4">
     <header>
-      <p class="text-xs uppercase tracking-wide text-gray-500">EduMaps · conta de rede</p>
+      <p class="text-xs uppercase tracking-wide text-gray-500">EduMaps · {convite?.tipo === "escola" ? "conta da escola" : "conta de rede"}</p>
       <h1 class="text-xl font-bold text-gray-900">Defina a sua senha</h1>
     </header>
 
@@ -85,8 +87,13 @@
       {/if}
     {:else}
       <p class="text-sm text-gray-700">
-        Convite para <strong>{convite.nome}</strong> ({convite.email}). Com esta conta você acompanha as escolas
-        da rede que o administrador ligou a ela.
+        Convite para <strong>{convite.nome}</strong> ({convite.email}).
+        {#if convite.tipo === "escola"}
+          A secretaria convidou você para a conta da escola <strong>{convite.escola?.nome}</strong>, já confirmada por ela:
+          o painel do gestor, com os apontes do assessor e o IDEB esperado da escola.
+        {:else}
+          Com esta conta você acompanha as escolas da rede que o administrador ligou a ela.
+        {/if}
       </p>
       <label class="block text-xs text-gray-600"><span class="block">Senha nova</span>
         <input type="password" bind:value={senha} autocomplete="new-password" maxlength="64" class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm" /></label>

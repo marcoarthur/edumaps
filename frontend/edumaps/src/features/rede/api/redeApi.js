@@ -141,3 +141,25 @@ export function postRedeAdesao(body) {
 export function deleteRedeAdesao(id) {
   return apiClient.delete(`${BASE}/adesoes/${id}`);
 }
+
+// #899 (PL-03): "atualizar agora" — a leitura do assessor em segundo plano.
+export function postRedeAssessorAtualizar() {
+  return apiClient.post(`${BASE}/assessor/atualizar`, {});
+}
+
+// #897, #898: as contas de gestor das escolas da rede.
+export function getRedeContasEscolas() {
+  return apiClient.get(`${BASE}/contas-escolas`);
+}
+
+export function putRedeContaEscola(id, situacao) {
+  return apiClient.put(`${BASE}/contas-escolas/${id}`, { situacao });
+}
+
+export function postRedeContaEscolaConvite(id) {
+  return apiClient.post(`${BASE}/contas-escolas/${id}/convite`, {});
+}
+
+export function postRedeEscolaConvite(codInep, body) {
+  return apiClient.post(`${BASE}/escolas/${codInep}/convite`, body);
+}

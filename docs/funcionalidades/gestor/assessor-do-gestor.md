@@ -23,6 +23,11 @@ telas; e, no agregado, a secretaria (P2).
 
 ## O que o sistema permite
 
+- Numa escola de rede com conta de rede, mostrar os apontes só à conta que a
+  secretaria confirmou (ou convidou) como da escola (#897); até lá, o cartão
+  diz que a conta espera a confirmação, e o resumo por e-mail não traz os
+  apontes.
+
 - Ler o perfil da escola numa visão só, com a fonte e o ano de cada dado (Censo,
   IVET, INSE, IDEB, matrículas, PDDE, manutenção e prestação de contas).
 - Apontar o dinheiro do PDDE sem gasto registrado: "parado" só para a escola
