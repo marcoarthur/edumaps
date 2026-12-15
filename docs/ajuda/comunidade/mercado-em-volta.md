@@ -58,7 +58,9 @@ Não precisa de login.
   em linha reta. As unidades da **mesma mantenedora** (o mesmo CNPJ da
   mantenedora declarado ao Censo) ficam à parte, fora dos concorrentes, e
   aparecem no mapa em vazado; unidades da mesma marca com outro CNPJ não
-  são ligadas. Em **Índices do EduMaps**, a lista troca as matrículas pelos
+  são ligadas. O CNPJ não informado ou inválido não liga ninguém: o Censo
+  traz `99999999999999` para mais de 3 mil escolas privadas, que não são uma
+  mantenedora só, e elas continuam entre os concorrentes. Em **Índices do EduMaps**, a lista troca as matrículas pelos
   índices de cada concorrente (infraestrutura, formação docente, gestão e
   atendimento, de 0 a 10), com **esta escola** numa linha de referência no
   topo e ▲ acima, ▼ abaixo ou = igual a ela; dá para ordenar por qualquer

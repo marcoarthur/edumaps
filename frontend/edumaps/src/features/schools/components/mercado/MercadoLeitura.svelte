@@ -275,7 +275,7 @@
             <li><a class="text-blue-700 underline" href={`/escola/perfil?inep=${c.cod_inep}`}>{c.escola}</a> · {fmt(c.distancia_m)} m · {fmt(c.total)} matrículas</li>
           {/each}
         </ul>
-        <p class="text-xs text-gray-500 mt-1">O vínculo é pelo CNPJ da mantenedora declarado ao Censo: unidades da mesma marca com outro CNPJ não são ligadas.</p>
+        <p class="text-xs text-gray-500 mt-1">O vínculo é pelo CNPJ da mantenedora declarado ao Censo: unidades da mesma marca com outro CNPJ não são ligadas. CNPJ não informado ou inválido (o Censo traz 99999999999999 para milhares de escolas) não liga unidades: a escola fica entre os concorrentes.</p>
       </div>
     {/if}
     <p class="text-xs text-gray-500 mt-2">Conveniada: escola privada com parceria ou convênio com o poder público, como declarado ao Censo (o Censo marca a escola, não a vaga).</p>

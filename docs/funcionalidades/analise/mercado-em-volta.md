@@ -34,8 +34,8 @@ distância e o mapa.
 - Sistema pode **listar os concorrentes privados** no raio, com a distância,
   as matrículas por etapa, a categoria e a marca de conveniada, ordenáveis e
   no mapa, e dizer quantas privadas do município não têm coordenada; as
-  unidades da mesma mantenedora (pelo CNPJ declarado ao Censo) ficam à
-  parte, fora dos concorrentes.
+  unidades da mesma mantenedora (pelo CNPJ declarado ao Censo, só quando é
+  um CNPJ válido) ficam à parte, fora dos concorrentes.
 - Sistema pode **comparar os concorrentes com a escola** pelos índices do
   EduMaps, com a escola numa linha de referência e a marca de acima ou
   abaixo dela, ordenável por índice.

@@ -89,6 +89,8 @@ describe("MercadoPage (#429)", () => {
       "2 escolas privadas concorrentes num raio de 1 km (153 matrículas); 1 conveniada com o poder público. 1 escola da mesma mantenedora fica à parte (pelo CNPJ declarado ao Censo).");
     expect(screen.getByTestId("mesma-mantenedora")).toHaveTextContent("EMILIO RIBAS DE ENSINO FUNDAMENTAL COLEGIO · 1.854 m · 484 matrículas");
     expect(screen.getAllByTestId("concorrente")).toHaveLength(2);
+    // #909 (PV-01): o CNPJ fictício não liga unidades, e a nota diz isso
+    expect(screen.getByTestId("mesma-mantenedora")).toHaveTextContent(/CNPJ não informado ou inválido \(o Censo traz 99999999999999/);
   });
 
   it("os índices contra esta escola, ordenáveis, e as outras modalidades (#637)", async () => {

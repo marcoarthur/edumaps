@@ -76,6 +76,22 @@ sub em_volta ($self, $cod_inep, $raio) {
   return { escola => $escola, %$r };
 }
 
+# #909 (PV-01): o CNPJ da mantenedora serve para ligar unidades só se for um
+# CNPJ de verdade: 14 dígitos, não todos iguais, e os dois dígitos
+# verificadores certos. O Censo traz 99999999999999 para milhares de escolas.
+sub cnpj_valido ($class, $c) {
+  return 0 unless defined $c && $c =~ /^\d{14}$/ && $c !~ /^(\d)\1{13}$/;
+  my @d = split //, $c;
+  for my $n (12, 13) {
+    my @p = $n == 12 ? (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2) : (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2);
+    my $s = 0;
+    $s += $d[$_] * $p[$_] for 0 .. $n - 1;
+    my $r = $s % 11;
+    return 0 unless $d[$n] == ($r < 2 ? 0 : 11 - $r);
+  }
+  return 1;
+}
+
 # #634 (fase 2 da #429): a mesma leitura em volta de um ponto livre do mapa
 # ("vale abrir aqui?"). Sem escola de referência: sem a linha dos índices
 # nem as unidades da mesma mantenedora. O ponto precisa cair num município.
@@ -159,7 +175,9 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
   my $excluir = $o{excluir} // '';
   # #636 (QM-02 da P3): as privadas da mesma mantenedora (pelo CNPJ declarado
   # ao Censo) não são concorrentes; ficam à parte. O CNPJ não sai na resposta.
-  my $cnpj = $o{cnpj};
+  # #909 (PV-01): só o CNPJ válido liga unidades; o fictício (99999999999999,
+  # declarado por milhares de escolas) ou com o dígito errado não liga
+  my $cnpj = __PACKAGE__->cnpj_valido($o{cnpj}) ? $o{cnpj} : undef;
   my $mesma = sub ($x) { defined $cnpj && defined $x->{cnpj_mantenedora} && $x->{cnpj_mantenedora} eq $cnpj };
   # #637: os índices da escola do centro e das privadas do raio (a última
   # materialização) e as matrículas de outras modalidades (o total fecha)
