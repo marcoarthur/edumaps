@@ -62,7 +62,7 @@
 - **Gatilho:** a rodada PL (P1 e P2; `avaliacoes/2026-12-15-primeira-semana-piloto.md`), pedida pelo developer.
 - **Leitura de negócio:** o risco do piloto não é a falta de funcionalidade, e sim a confiança. Uma conta de escola sem conferência expõe a faixa que a D5 fechou, e a secretaria não sabe quem entrou. Para a P2, o PL-01 é condição do piloto. O tempo de uma capital (PL-03) é risco de primeira impressão.
 - **v2.28 (tag `v2.28`):** a linha "O que mudou"; P1 e P2 no "o que falta".
-- **Pendência:** o developer decide as issues e se o PL-01 bloqueia o início do piloto.
+- **Pendência:** issues abertas em 15/12 (#897, #898, #899). Falta o developer decidir se o PL-01 bloqueia o início do piloto.
 
 ### 2026-12-15 — Ciclo "o assessor antes do piloto": a v2.27
 

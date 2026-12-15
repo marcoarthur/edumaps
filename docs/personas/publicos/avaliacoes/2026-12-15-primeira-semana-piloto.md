@@ -62,7 +62,11 @@ As seções de "O dinheiro da rede" foram abertas juntas, como o navegador faz, 
 | P2 | adotaria em piloto (mantido), **com condição**: confirmar as contas das diretoras antes de abrir o IDEB esperado às escolas (PL-01) |
 | P3, P4, P5, P6 | não se aplica |
 
-## Encaminhamento proposto (issues só com a aprovação do developer)
+## Encaminhamento
+
+**Issues abertas com a aprovação do developer (15/12):** #897 (PL-01), #898 (PL-02) e #899 (PL-03).
+
+### O que se propôs
 
 **Próximo ciclo: "a primeira semana do piloto"**:
 
