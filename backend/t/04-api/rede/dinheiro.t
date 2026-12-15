@@ -90,7 +90,7 @@ subtest 'os totais' => sub {
   my ($est) = grep { $_->{tp_dependencia} == 2 } @{ $r->{totais} };
   is([ map { "$_->{programa}=$_->{valor}" } @{ $mun->{linhas} } ], ['FUNDEB=1100', 'PDDE=800', 'PNAE=400'],
      'municipal: os programas da CGU, com o snapshot mais recente; #748: o PDDE das escolas municipais (A 300 + B 500), não o das UEx do município');
-  is([ map { $_->{rotulo} } @{ $mun->{linhas} } ], ['Complementação da União ao Fundeb', 'Dinheiro Direto na Escola (PDDE)', 'Alimentação escolar (PNAE)'], '#744: os rótulos');
+  is([ map { $_->{rotulo} } @{ $mun->{linhas} } ], ['Complementação da União ao Fundeb (parte do Fundeb)', 'Dinheiro Direto na Escola (PDDE)', 'Alimentação escolar (PNAE)'], '#744: os rótulos');
   is($mun->{linhas}[0]{acao}, '00SB', 'a ação na dica');
   like($mun->{nota}, qr/escolas municipais/, 'a nota do PDDE');
   is($est->{fonte}, 'pdde_escolas', 'estadual: só o PDDE');

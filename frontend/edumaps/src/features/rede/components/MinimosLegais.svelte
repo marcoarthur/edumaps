@@ -103,6 +103,15 @@
     </div>
     <p class="text-xs text-gray-500">A margem é a diferença, em pontos percentuais, entre o declarado e o mínimo legal. "Na margem": o exercício fechado a menos de {m.margem} ponto acima do mínimo.</p>
   {/if}
+  {#if m.fundeb}
+    <!-- #901 (CS-01): o Fundeb inteiro, para a complementação da União não ser lida como o Fundeb -->
+    <div class="text-sm text-gray-700" data-testid="minimos-fundeb">
+      <p><strong>{m.fundeb.frase}</strong></p>
+      <p class="text-xs text-gray-500">
+        {#if m.fundeb.calculada}A receita do Fundeb do exercício não está carregada: o total é calculado do que o ente declarou (o valor aplicado na remuneração sobre o percentual). {/if}A complementação da União é parte do Fundeb, não o Fundeb inteiro. Fonte: {m.fundeb.fonte}{m.fundeb.fonte_complementacao === "CGU" ? " Complementação: repasses da União (CGU, Portal da Transparência)." : ""}
+      </p>
+    </div>
+  {/if}
   {#if fundebFolha}
     <p class="text-sm text-gray-700">
       Para conferir, pela folha da rede municipal: a remuneração paga com o Fundeb equivale a <strong>{pct(fundebFolha.parte_70)}</strong>

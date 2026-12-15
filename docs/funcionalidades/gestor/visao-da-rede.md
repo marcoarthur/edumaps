@@ -123,7 +123,11 @@ só lê: não altera nada do que a escola cadastra.
   conselho municipal, com o resumo, as escolas e os planos, o custo por fonte
   (por exercício, se escolhido), o dinheiro da educação (os repasses do último
   ano, a execução, os mínimos e as escolas com pendência no FNDE, UEx × EEx,
-  #763, com o PDDE devido e o pago, #788) e as metas comparáveis. Os mesmos números do painel e do dinheiro da
+  #763, com o PDDE devido e o pago, #788), o Fundeb inteiro do exercício com
+  a complementação da União como parte (#901), as matrículas da rede por
+  etapa (#903) e as metas comparáveis. Dois modos: para acompanhar os planos
+  e **para o conselho**, que abre pelo dinheiro e pelas matrículas e resume
+  as escolas sem plano numa linha (#902). Os mesmos números do painel e do dinheiro da
   rede; a emissão traz a data e o cargo de quem emitiu, sem o nome.
 
 ## Valor

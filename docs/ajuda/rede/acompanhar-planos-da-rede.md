@@ -116,7 +116,10 @@ rede** abre a página com tudo:
   exercícios mostra a margem sobre o mínimo; **⚠️ na margem** é o exercício
   fechado a menos de 1 ponto acima do mínimo. Na execução, cada subfunção
   mostra o peso na dotação da Educação. "Não declarado" é o
-  indicador que o ente não informou.
+  indicador que o ente não informou. Logo abaixo, **o Fundeb inteiro** do
+  exercício, com a complementação da União como parte dele: a receita que o
+  município informou ao Tesouro ou, sem ela, o total calculado do declarado
+  (marcado assim).
 - **As escolas**, com os indicadores do último ano com repasse:
   - a ligação da UEx (FNDE, nome ou gestor);
   - o PDDE recebido e o valor por aluno;
@@ -288,7 +291,20 @@ creche vai até 3 anos), e a tela diz isso em vez de um número pela metade.
 
 ## Documento da rede para o conselho
 
-No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:
+No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só o
+que segue. Dois botões no topo escolhem **para quem** é o documento:
+
+- **Para acompanhar os planos** (o de sempre): começa pelas escolas e pelos
+  planos.
+- **Para o conselho** (o CACS-Fundeb ou o conselho de educação): começa pelo
+  **dinheiro da educação** e pelas **matrículas**, e só depois os planos. A
+  lista dos planos traz só as escolas com plano vigente; as sem plano ficam
+  numa linha ("N de M escolas sem plano vigente"). O endereço da página com
+  `?para=conselho` já abre neste modo.
+
+Nos dois modos, se nenhuma escola tem plano vigente, a lista vira uma linha
+("0 de M escolas com plano vigente"), em vez de uma página por escola.
+
 
 - o resumo (escolas em atividade, com e sem plano vigente, ações atrasadas);
 - a tabela das escolas com o plano vigente, o andamento, as atrasadas, as que
@@ -298,10 +314,14 @@ No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só:
   - os repasses federais por programa no último ano (com o "⚠️ sem
     registro" das lacunas);
   - a execução orçamentária por subfunção, com os alertas;
-  - os mínimos legais com a margem;
+  - os mínimos legais com a margem e o Fundeb inteiro do exercício, com a
+    complementação da União como parte dele;
   - as escolas com pendência no FNDE, separando a da escola (UEx) e a da
     rede (EEx/EM), com o alerta da rede em destaque e o PDDE devido e o pago;
   - a fonte de cada bloco e o endereço da página pública do município;
+- **as matrículas da rede** por etapa nas edições do Censo Escolar, com a
+  variação (o conselho do Fundeb acompanha o Censo, que é a base da
+  distribuição do Fundeb);
 - as metas comparáveis por indicador oficial.
 
 Os números são os mesmos do painel e de **O dinheiro da rede**. Escolha o **Exercício** dos custos antes

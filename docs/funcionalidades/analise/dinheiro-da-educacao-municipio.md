@@ -48,6 +48,10 @@ ao controle social e a quem quer conferir o município sem montar planilha.
   25%, Fundeb 70% na remuneração, VAAT 50% na educação infantil e 15% em
   capital) contra o mínimo legal, com o alerta de abaixo do mínimo no
   exercício fechado e, ao lado, o Fundeb na remuneração calculado pela folha.
+- Sistema pode **mostrar o Fundeb inteiro** do exercício, com a complementação
+  da União como parte dele, para a complementação não ser lida como o Fundeb:
+  a receita realizada declarada ao Tesouro ou, sem ela, o total calculado do
+  próprio declarado, marcado assim.
 - Sistema pode **resumir a folha da rede municipal** do ano e levar ao painel
   da folha.
 - Sistema pode **exportar a página** em CSV (com a fonte e a data de cada
