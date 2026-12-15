@@ -1,6 +1,7 @@
 package EduMaps::Model::IdebEsperado;
 use Mojo::Base -strict, -signatures;
 use utf8;
+use EduMaps::Model::IdebDecomposto ();
 
 # #697 (épico #689, RF-006): onde a escola foge do esperado pelo contexto.
 # Só com login de rede (D5, decidido pelo developer em 2026-12-12).
@@ -14,8 +15,18 @@ use utf8;
 #
 # A faixa: resíduo > +1 RMSE: acima; < −1 RMSE: abaixo; senão: dentro. A
 # lista nunca é ordenada pelo resíduo. A diferença não é efeito da escola.
+#
+# ideb-esperado-v2 (2026-12-14, rodada IE, #889 a #891):
+# - IE-01: onde a escola perde (o caso do ideb-decomposto-v1: aprendizado,
+#   fluxo ou os dois, com a mediana da nota da rede no município);
+# - IE-02: a faixa nas duas edições anteriores, cada uma com o modelo da
+#   própria edição, e a persistência (a faixa de uma edição só é ruidosa:
+#   só 32% a 46% das escolas abaixo em 2023 estavam abaixo em 2019;
+#   Kane e Staiger, 2002);
+# - IE-03: a própria escola vê a sua faixa (D5 revista: sem publicação).
 
-our $VERSAO      = 'ideb-esperado-v1';
+our $VERSAO      = 'ideb-esperado-v2';
+our $EDICOES     = 3;      # a edição atual e as duas anteriores (IE-02)
 our @VARIAVEIS   = qw(inse rural);
 our $MIN_ESCOLAS = 30;     # escolas na UF para ajustar o modelo
 our $R2_FRACO    = 0.15;   # abaixo disso, o contexto explica pouco
@@ -23,9 +34,11 @@ our %ETAPA = (fundamental_i => 'anos iniciais', fundamental_ii => 'anos finais',
 our @ORDEM = qw(fundamental_i fundamental_ii ensino_medio);
 our %REDE  = (3 => 'Municipal', 2 => 'Estadual');
 our %FAIXA = (acima => 'acima do esperado', dentro => 'dentro do esperado', abaixo => 'abaixo do esperado');
+our $AVISO_2021 = 'A edição de 2021 foi a da pandemia: a aprovação foi atípica, e a faixa daquele ano diz menos sobre a escola.';
+our %CASO  = (aprendizado => 'no aprendizado', fluxo => 'no fluxo (reprovação ou abandono)', os_dois => 'no aprendizado e no fluxo');
 our $AVISO = 'A diferença não é efeito da escola: o modelo só vê o nível socioeconômico dos alunos e a localização, e não '
            . 'vê o que mais difere entre as escolas. A faixa não é uma nota da escola nem uma ordem entre elas.';
-my %CACHE;   # "uf|etapa|rede" => [epoch, modelo]
+my %CACHE;   # "uf|etapa|rede|min|ano" => [epoch, modelo]
 
 sub _n ($v, $c = 2) { defined $v ? 0 + sprintf("%.${c}f", $v) : undef }
 sub _num ($v, $c = 2) { my $s = sprintf("%.${c}f", $v); $s =~ tr/./,/; $s }
@@ -86,13 +99,14 @@ sub faixa ($class, $residuo, $rmse) {
 
 # As escolas da UF (a etapa, o tipo de rede, a última edição) com o IDEB e
 # as variáveis do modelo; as sem INSE ficam de fora (marcadas).
-sub _escolas_uf ($class, $dbh, $uf, $etapa, $rede) {
-  my ($ano) = $dbh->selectrow_array(
+sub _escolas_uf ($class, $dbh, $uf, $etapa, $rede, $ano = undef) {
+  ($ano) = $dbh->selectrow_array(
     'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND sg_uf = ? AND rede = ? AND ideb_observado IS NOT NULL',
-    undef, $etapa, $uf, $rede);
+    undef, $etapa, $uf, $rede) unless $ano;
   return (undef, []) unless $ano;
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $uf, $etapa, $ano, $rede);
     SELECT i.id_escola, i.co_municipio, i.no_escola AS nome, i.ideb_observado::float AS ideb,
+           i.nota_media::float AS n, i.indicador_rendimento::float AS p,
            n.media_inse::float AS inse, (c.tp_localizacao = 2)::int AS rural
       FROM clean.ideb_notas_escolas i
       LEFT JOIN LATERAL (SELECT media_inse FROM clean.inse WHERE id_escola = i.id_escola AND media_inse IS NOT NULL
@@ -105,12 +119,14 @@ sub _escolas_uf ($class, $dbh, $uf, $etapa, $rede) {
 }
 
 # O modelo da UF (em cache por 10 minutos).
+# $o{ano}: uma edição anterior (IE-02); sem ele, a última. O INSE e a
+# localização são os mais recentes da escola, em todas as edições.
 sub modelo ($class, $dbh, $uf, $etapa, $rede, %o) {
   my $min = $o{min} // $MIN_ESCOLAS;
-  my $k = "$uf|$etapa|$rede|$min";
+  my $k = join '|', $uf, $etapa, $rede, $min, $o{ano} // '';
   my $c = $o{sem_cache} ? undef : $CACHE{$k};
   return $c->[1] if $c && time - $c->[0] < 600;
-  my ($ano, $rows) = $class->_escolas_uf($dbh, $uf, $etapa, $rede);
+  my ($ano, $rows) = $class->_escolas_uf($dbh, $uf, $etapa, $rede, $o{ano});
   my @ok = grep { my $r = $_; !grep { !defined $r->{$_} } @VARIAVEIS } @$rows;
   # a variável sem variação na UF (ex.: nenhuma escola rural na etapa) sai
   # do ajuste; senão a matriz fica singular
@@ -123,7 +139,8 @@ sub modelo ($class, $dbh, $uf, $etapa, $rede, %o) {
             ajuste => $aj, escolas => {}, municipios => \%mun };
   if ($aj) {
     for my $r (@$rows) {
-      my $e = { id_escola => 0 + $r->{id_escola}, co_municipio => 0 + $r->{co_municipio}, nome => $r->{nome}, ideb => _n($r->{ideb}, 1) };
+      my $e = { id_escola => 0 + $r->{id_escola}, co_municipio => 0 + $r->{co_municipio}, nome => $r->{nome}, ideb => _n($r->{ideb}, 1),
+                _n => $r->{n}, _p => $r->{p} };
       if (grep { !defined $r->{$_} } @VARIAVEIS) { $e->{motivo} = 'sem o INSE da escola' }
       else {
         my $esp = $class->prever($aj->{coef}, [ @$r{@vars} ]);
@@ -138,6 +155,60 @@ sub modelo ($class, $dbh, $uf, $etapa, $rede, %o) {
   return $m;
 }
 
+# IE-02 (função pura): a persistência da faixa atual nas edições com faixa.
+# $hist: [{ ano, faixa }] das edições anteriores (só as com faixa).
+sub persistencia ($class, $atual, $hist) {
+  return undef unless defined $atual && $hist && @$hist;
+  my $ed = 1 + @$hist;
+  my $vezes = 1 + grep { $_->{faixa} eq $atual } @$hist;
+  return { vezes => $vezes, edicoes => $ed, persistente => ($vezes == $ed && $atual ne 'dentro') ? 1 : 0,
+           so_agora => ($vezes == 1 && $atual ne 'dentro') ? 1 : 0,
+           rotulo => $vezes == $ed ? sprintf('%s nas %d edições', $FAIXA{$atual} =~ s/ do esperado//r, $ed)
+                   : $vezes == 1 && $atual ne 'dentro' ? sprintf('%s só nesta edição', $FAIXA{$atual} =~ s/ do esperado//r)
+                   : sprintf('%s em %d de %d edições', $FAIXA{$atual} =~ s/ do esperado//r, $vezes, $ed) };
+}
+
+# As edições anteriores com modelo (IE-02): até $EDICOES − 1, de 2 em 2 anos.
+sub _anteriores ($class, $dbh, $m, %o) {
+  my @ant;
+  for my $i (1 .. $EDICOES - 1) {
+    my $a = $class->modelo($dbh, $m->{uf}, $m->{etapa}, $m->{rede}, %o, ano => $m->{ano} - 2 * $i);
+    push @ant, $a if $a->{ano} && $a->{ajuste};
+  }
+  return \@ant;
+}
+
+# IE-01 e IE-02 numa escola (cópia, sem os campos internos): o caso pela
+# mediana da nota da rede no município, a faixa nas edições anteriores e a
+# persistência.
+sub _completar ($class, $e, $mediana_n, $ant) {
+  my %s = %$e;
+  my ($n, $p) = delete @s{qw(_n _p)};
+  if ($s{faixa}) {
+    require EduMaps::Model::IdebDecomposto;
+    my $D = 'EduMaps::Model::IdebDecomposto';
+    if (my $d = $D->decompor($n, $p, $e->{ideb})) {
+      $s{caso} = $D->caso($d, $mediana_n);
+      $s{perda_fluxo} = _n($d->{perda_fluxo}, 1);
+    }
+    my @h = map { my $x = $_->{escolas}{ $e->{id_escola} }; $x && $x->{faixa} ? { ano => $_->{ano}, faixa => $x->{faixa}, diferenca => $x->{diferenca} } : () } @$ant;
+    $s{edicoes} = \@h;
+    $s{persistencia} = $class->persistencia($s{faixa}, \@h);
+  }
+  return \%s;
+}
+
+sub _mediana_n ($m, $co_municipio) {
+  my @v = sort { $a <=> $b } map { $_->{_n} } grep { $_->{co_municipio} == $co_municipio && defined $_->{_n} } values %{ $m->{escolas} };
+  return undef if @v < ($EduMaps::Model::IdebDecomposto::MIN_MUNICIPIO // 3);
+  my $h = int(@v / 2);
+  return @v % 2 ? $v[$h] : ($v[$h - 1] + $v[$h]) / 2;
+}
+
+sub _aviso_edicoes ($ant) {
+  return (grep { $_->{ano} == 2021 } @$ant) ? $AVISO_2021 : undef;
+}
+
 # Para a conta de rede: por vínculo (tp_dependencia, co_municipio, sg_uf) e
 # por etapa, as escolas da rede no município com a faixa, em ordem
 # alfabética, e o modelo da UF (R², erro, escolas).
@@ -149,9 +220,12 @@ sub para_rede ($class, $dbh, $vinculos, %o) {
     for my $etapa (@ORDEM) {
       my $m = $class->modelo($dbh, $v->{uf}, $etapa, $rede, %o);
       next unless $m->{ano};
-      my @esc = sort { lc $a->{nome} cmp lc $b->{nome} || $a->{id_escola} <=> $b->{id_escola} }
-                grep { $_->{co_municipio} == $v->{co_municipio} } values %{ $m->{escolas} };
       next unless $m->{municipios}{ $v->{co_municipio} };
+      my $ant = $m->{ajuste} ? $class->_anteriores($dbh, $m, %o) : [];
+      my $med = _mediana_n($m, $v->{co_municipio});
+      my @esc = map { $class->_completar($_, $med, $ant) }
+                sort { lc $a->{nome} cmp lc $b->{nome} || $a->{id_escola} <=> $b->{id_escola} }
+                grep { $_->{co_municipio} == $v->{co_municipio} } values %{ $m->{escolas} };
       my $aj = $m->{ajuste};
       my %r = (etapa => $etapa, rotulo => $ETAPA{$etapa}, ano => $m->{ano});
       if (!$aj) {
@@ -163,7 +237,12 @@ sub para_rede ($class, $dbh, $vinculos, %o) {
       my %cont = (acima => 0, dentro => 0, abaixo => 0);
       $cont{ $_->{faixa} }++ for grep { $_->{faixa} } @esc;
       my $sem = grep { $_->{motivo} } @esc;
-      %r = (%r, escolas => \@esc, contagem => \%cont, sem_dado => 0 + $sem,
+      my @abaixo = grep { ($_->{faixa} // '') eq 'abaixo' } @esc;
+      my %caso = (aprendizado => 0, fluxo => 0, os_dois => 0);
+      $caso{ $_->{caso} }++ for grep { $_->{caso} } @abaixo;
+      my $pers = grep { $_->{persistencia} && $_->{persistencia}{persistente} } @abaixo;
+      %r = (%r, escolas => \@esc, contagem => \%cont, sem_dado => 0 + $sem, abaixo_caso => \%caso,
+            abaixo_persistente => 0 + $pers, edicoes => [ map { 0 + $_->{ano} } @$ant ], aviso_edicoes => _aviso_edicoes($ant),
             modelo => { r2 => _n($aj->{r2}, 2), erro => _n($aj->{rmse}, 2), escolas => $aj->{n}, uf => $v->{uf}, variaveis => $aj->{variaveis},
                         coef => { constante => _n($aj->{coef}[0], 3), map { ($aj->{variaveis}[$_] => _n($aj->{coef}[ $_ + 1 ], 3)) } 0 .. $#{ $aj->{variaveis} } } },
             frase => sprintf('%s de %d, %s, %d escola%s da rede %s dentro do esperado, %d acima e %d abaixo.',
@@ -173,6 +252,14 @@ sub para_rede ($class, $dbh, $vinculos, %o) {
                              $cont{acima}, $cont{abaixo}));
       $r{frase} .= sprintf(' O modelo, ajustado com %d escolas da UF, explica %d%% das diferenças de IDEB (erro de %s ponto).',
                            $aj->{n}, int(100 * ($aj->{r2} // 0) + 0.5), _num($aj->{rmse}, 1));
+      if (@abaixo) {
+        my @c = map { sprintf '%d %s', $caso{$_}, ($_ eq 'aprendizado' ? 'no aprendizado' : $_ eq 'fluxo' ? 'no fluxo' : 'nos dois') }
+                grep { $caso{$_} } qw(aprendizado fluxo os_dois);
+        $r{frase_abaixo} = sprintf('Escolas abaixo do esperado: %d.', scalar @abaixo);
+        $r{frase_abaixo} .= sprintf(' Onde perdem o IDEB: %s.', join(', ', @c) =~ s/, ([^,]+)$/ e $1/r) if @c;
+        $r{frase_abaixo} .= sprintf(' Abaixo em todas as %d edições com o modelo (%s): %d.', 1 + @$ant,
+                                    join(', ', map { $_->{ano} } reverse(@$ant), $m), $pers) if @$ant;
+      }
       $r{aviso_fraco} = sprintf('Em %s, o contexto explica pouco das diferenças de IDEB (R² %s): a faixa diz pouco sobre cada escola.',
                                 $v->{uf}, _num($aj->{r2})) if defined $aj->{r2} && $aj->{r2} < $R2_FRACO;
       push @etapas, \%r;
@@ -181,7 +268,45 @@ sub para_rede ($class, $dbh, $vinculos, %o) {
                    uf => $v->{uf}, rede => lc $rede, etapas => \@etapas };
   }
   return { versao => $VERSAO, fonte => 'IDEB e INSE (INEP); localização do Censo Escolar', variaveis => [@VARIAVEIS],
-           faixas => \%FAIXA, aviso => $AVISO, redes => \@redes };
+           faixas => \%FAIXA, casos => \%CASO, aviso => $AVISO, redes => \@redes };
+}
+
+# IE-03 (D5 revista em 2026-12-14): a própria escola, para o gestor dela.
+# Só a escola: nada das outras. Por etapa com IDEB na rede municipal ou
+# estadual.
+sub para_escola ($class, $dbh, $inep, %o) {
+  my $linhas = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep);
+    SELECT DISTINCT ON (etapa) etapa, sg_uf AS uf, rede, co_municipio, no_escola AS nome
+      FROM clean.ideb_notas_escolas
+     WHERE id_escola = ? AND ideb_observado IS NOT NULL AND rede IN ('Municipal', 'Estadual')
+     ORDER BY etapa, ano DESC
+    SQL
+  my %por = map { ($_->{etapa} => $_) } @$linhas;
+  my @etapas;
+  for my $etapa (grep { $por{$_} } @ORDEM) {
+    my $l = $por{$etapa};
+    my $m = $class->modelo($dbh, $l->{uf}, $etapa, $l->{rede}, %o);
+    next unless $m->{ano};
+    my %r = (etapa => $etapa, rotulo => $ETAPA{$etapa}, ano => $m->{ano});
+    my $e = $m->{escolas}{ 0 + $inep };
+    if (!$m->{ajuste}) {
+      $r{sem_modelo} = sprintf('O modelo precisa de %d escolas %s com IDEB e INSE em %s; há %d.',
+                               $o{min} // $MIN_ESCOLAS, (lc $l->{rede} eq 'municipal' ? 'municipais' : 'estaduais'), $l->{uf}, $m->{n_modelo});
+    } elsif (!$e) {
+      $r{sem_modelo} = sprintf('A escola não tem IDEB na edição de %d.', $m->{ano});
+    } else {
+      my $ant = $class->_anteriores($dbh, $m, %o);
+      my $s = $class->_completar($e, _mediana_n($m, $e->{co_municipio}), $ant);
+      my $aj = $m->{ajuste};
+      %r = (%r, escola => $s, aviso_edicoes => _aviso_edicoes($ant),
+            modelo => { r2 => _n($aj->{r2}, 2), erro => _n($aj->{rmse}, 2), escolas => $aj->{n}, uf => $l->{uf}, variaveis => $aj->{variaveis} });
+      $r{aviso_fraco} = sprintf('Em %s, o contexto explica pouco das diferenças de IDEB (R² %s): a faixa diz pouco sobre a escola.',
+                                $l->{uf}, _num($aj->{r2})) if defined $aj->{r2} && $aj->{r2} < $R2_FRACO;
+    }
+    push @etapas, \%r;
+  }
+  return { versao => $VERSAO, fonte => 'IDEB e INSE (INEP); localização do Censo Escolar', faixas => \%FAIXA, casos => \%CASO,
+           aviso => $AVISO, id_escola => 0 + $inep, etapas => \@etapas };
 }
 
 1;

@@ -4,6 +4,8 @@
   // pelo contexto (o INSE dos alunos e a localização). Só com a conta da rede
   // (D5). A faixa vem do erro do modelo; a lista é alfabética, nunca por
   // resíduo; o aviso diz que a diferença não é efeito da escola.
+  // v2 (#889, #890): onde a escola perde (aprendizado ou fluxo) e a faixa nas
+  // edições anteriores, com a persistência.
   import { onMount } from "svelte";
   import { getRedeIdebEsperado } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
@@ -14,6 +16,8 @@
   const COR = { acima: "bg-sky-100 text-sky-900", dentro: "bg-gray-100 text-gray-800", abaixo: "bg-amber-100 text-amber-900" };
   const ROT_VAR = { inse: "pelo INSE dos alunos", rural: "pela localização (rural)" };
   const num = (v, c = 1) => (v == null ? "—" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }));
+  const CASO_CURTO = { aprendizado: "aprendizado", fluxo: "fluxo", os_dois: "os dois" };
+  const anteriores = (s) => (s.edicoes ?? []).map((h) => `${h.ano}: ${h.faixa}`).join(" · ");
   const sinal = (v) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v))}`);
 
   let carregando = $state(true);
@@ -74,6 +78,8 @@
             {:else}
               <p class="text-sm text-gray-800" data-testid="frase-esperado">{e.frase}</p>
               {#if e.aviso_fraco}<p class="text-xs text-amber-900" data-testid="aviso-fraco">{e.aviso_fraco}</p>{/if}
+              {#if e.frase_abaixo}<p class="text-sm text-gray-800" data-testid="frase-abaixo">{e.frase_abaixo}</p>{/if}
+              {#if e.aviso_edicoes}<p class="text-xs text-gray-600" data-testid="aviso-edicoes">{e.aviso_edicoes}</p>{/if}
               <ul class="flex flex-wrap gap-2 text-xs" aria-label="Escolas por faixa">
                 {#each ["acima", "dentro", "abaixo"] as f (f)}
                   <li class={`px-2 py-1 rounded ${COR[f]}`}><strong>{e.contagem[f]}</strong> {dados.faixas[f]}</li>
@@ -87,7 +93,9 @@
                       <th scope="col" class="text-right px-2 py-1">IDEB</th>
                       <th scope="col" class="text-right px-2 py-1">Esperado</th>
                       <th scope="col" class="text-right px-2 py-1">Diferença</th>
-                      <th scope="col" class="text-left px-2 py-1">Faixa</th></tr>
+                      <th scope="col" class="text-left px-2 py-1">Faixa</th>
+                      <th scope="col" class="text-left px-2 py-1" title="Onde o IDEB perde: no aprendizado (a nota do SAEB) ou no fluxo (a reprovação e o abandono)">Onde perde</th>
+                      <th scope="col" class="text-left px-2 py-1" title="A faixa nas edições anteriores, cada uma com o modelo da própria edição">Nas edições</th></tr>
                   </thead>
                   <tbody>
                     {#each e.escolas as s (s.id_escola)}
@@ -97,8 +105,14 @@
                         {#if s.faixa}
                           <td class="text-right px-2 py-1">{num(s.esperado)}</td><td class="text-right px-2 py-1">{sinal(s.diferenca)}</td>
                           <td class="px-2 py-1"><span class={`px-1.5 py-0.5 rounded text-xs ${COR[s.faixa]}`}>{dados.faixas[s.faixa]}</span></td>
+                          <td class="px-2 py-1 text-xs" data-testid="onde-perde">{s.caso ? CASO_CURTO[s.caso] : "—"}</td>
+                          <td class="px-2 py-1 text-xs" data-testid="persistencia" title={anteriores(s)}>
+                            {#if s.persistencia}
+                              <span class={s.persistencia.persistente && s.faixa === "abaixo" ? "font-semibold text-amber-900" : "text-gray-700"}>{s.persistencia.rotulo}</span>
+                            {:else}<span class="text-gray-500">só esta edição tem modelo</span>{/if}
+                          </td>
                         {:else}
-                          <td class="text-right px-2 py-1">—</td><td class="text-right px-2 py-1">—</td><td class="px-2 py-1 text-xs text-gray-500">{s.motivo}</td>
+                          <td class="text-right px-2 py-1">—</td><td class="text-right px-2 py-1">—</td><td class="px-2 py-1 text-xs text-gray-500" colspan="3">{s.motivo}</td>
                         {/if}
                       </tr>
                     {/each}
@@ -108,7 +122,9 @@
               <p class="text-xs text-gray-500" data-testid="modelo-esperado">
                 O modelo: regressão linear do IDEB {e.modelo.variaveis.map((v) => ROT_VAR[v] ?? v).join(" e ")}, com {e.modelo.escolas}
                 escolas {r.rede === "municipal" ? "municipais" : "estaduais"} de {e.modelo.uf}; R² {num(e.modelo.r2, 2)}, erro de {num(e.modelo.erro, 2)} ponto.
-                "Acima" e "abaixo" quando a diferença passa do erro do modelo. Fonte: {dados.fonte}. Método {dados.versao}.
+                "Acima" e "abaixo" quando a diferença passa do erro do modelo. "Onde perde" segue a leitura do IDEB em aprendizado e fluxo
+                (o fluxo tira 0,3 ponto ou mais: fluxo; com a nota também abaixo da mediana da rede no município: os dois). "Nas edições":
+                a faixa em cada edição, com o modelo daquela edição; uma edição só diz pouco. Fonte: {dados.fonte}. Método {dados.versao}.
               </p>
             {/if}
           </div>

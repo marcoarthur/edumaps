@@ -146,12 +146,13 @@ export const REDE_CUSTOS_2026 = {
   ],
 };
 
-// #697: o IDEB contra o esperado pelo contexto (ideb-esperado-v1)
+// #697: o IDEB contra o esperado pelo contexto; v2 (#889, #890): onde perde e a persistência
 export const REDE_IDEB_ESPERADO = {
-  versao: "ideb-esperado-v1",
+  versao: "ideb-esperado-v2",
   fonte: "IDEB e INSE (INEP); localização do Censo Escolar",
   variaveis: ["inse", "rural"],
   faixas: { acima: "acima do esperado", dentro: "dentro do esperado", abaixo: "abaixo do esperado" },
+  casos: { aprendizado: "no aprendizado", fluxo: "no fluxo (reprovação ou abandono)", os_dois: "no aprendizado e no fluxo" },
   aviso: "A diferença não é efeito da escola: o modelo só vê o nível socioeconômico dos alunos e a localização, e não vê o que mais difere entre as escolas. A faixa não é uma nota da escola nem uma ordem entre elas.",
   redes: [{
     tp_dependencia: 3, co_municipio: 1100015, municipio: "Alta Floresta D'Oeste", uf: "RO", rede: "municipal",
@@ -160,11 +161,18 @@ export const REDE_IDEB_ESPERADO = {
         frase: "Nos anos iniciais de 2023, pelo nível socioeconômico dos alunos e pela localização, 1 escola da rede está dentro do esperado, 1 acima e 1 abaixo. O modelo, ajustado com 420 escolas da UF, explica 12% das diferenças de IDEB (erro de 0,6 ponto).",
         aviso_fraco: "Em RO, o contexto explica pouco das diferenças de IDEB (R² 0,12): a faixa diz pouco sobre cada escola.",
         contagem: { acima: 1, dentro: 1, abaixo: 1 }, sem_dado: 1,
+        abaixo_caso: { aprendizado: 0, fluxo: 1, os_dois: 0 }, abaixo_persistente: 1, edicoes: [2019, 2021],
+        frase_abaixo: "Escolas abaixo do esperado: 1. Onde perdem o IDEB: 1 no fluxo. Abaixo em todas as 3 edições com o modelo (2019, 2021, 2023): 1.",
+        aviso_edicoes: "A edição de 2021 foi a da pandemia: a aprovação foi atípica, e a faixa daquele ano diz menos sobre a escola.",
         modelo: { r2: 0.12, erro: 0.6, escolas: 420, uf: "RO", variaveis: ["inse", "rural"], coef: { constante: 0.5, inse: 0.9, rural: -0.2 } },
         escolas: [
-          { id_escola: 11000040, nome: "EMEF Pioneiros", ideb: 5.0, esperado: 5.2, diferenca: -0.2, inse: 5.1, rural: 0, faixa: "dentro" },
-          { id_escola: 11000031, nome: "EMEF Rede Dois", ideb: 4.3, esperado: 5.1, diferenca: -0.8, inse: 5.0, rural: 1, faixa: "abaixo" },
-          { id_escola: 11000023, nome: "EMEF Rede Um", ideb: 6.1, esperado: 5.2, diferenca: 0.9, inse: 5.1, rural: 0, faixa: "acima" },
+          { id_escola: 11000040, nome: "EMEF Pioneiros", ideb: 5.0, esperado: 5.2, diferenca: -0.2, inse: 5.1, rural: 0, faixa: "dentro", caso: "aprendizado", perda_fluxo: 0.1,
+            edicoes: [{ ano: 2021, faixa: "dentro", diferenca: 0.1 }], persistencia: { vezes: 2, edicoes: 2, persistente: 0, so_agora: 0, rotulo: "dentro nas 2 edições" } },
+          { id_escola: 11000031, nome: "EMEF Rede Dois", ideb: 4.3, esperado: 5.1, diferenca: -0.8, inse: 5.0, rural: 1, faixa: "abaixo", caso: "fluxo", perda_fluxo: 0.7,
+            edicoes: [{ ano: 2021, faixa: "abaixo", diferenca: -0.7 }, { ano: 2019, faixa: "abaixo", diferenca: -0.9 }],
+            persistencia: { vezes: 3, edicoes: 3, persistente: 1, so_agora: 0, rotulo: "abaixo nas 3 edições" } },
+          { id_escola: 11000023, nome: "EMEF Rede Um", ideb: 6.1, esperado: 5.2, diferenca: 0.9, inse: 5.1, rural: 0, faixa: "acima", caso: "aprendizado", perda_fluxo: 0.0,
+            edicoes: [{ ano: 2021, faixa: "dentro", diferenca: 0.2 }], persistencia: { vezes: 1, edicoes: 2, persistente: 0, so_agora: 1, rotulo: "acima só nesta edição" } },
           { id_escola: 11000058, nome: "EMEF Rio Novo", ideb: 4.9, motivo: "sem o INSE da escola" },
         ] },
       { etapa: "fundamental_ii", rotulo: "anos finais", ano: 2023, sem_modelo: "O modelo precisa de 30 escolas municipais com IDEB e INSE em RO; há 12." },

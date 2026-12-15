@@ -6,14 +6,14 @@ nivel: intermediario
 status: ativo
 relacionadas: [acompanhar-planos-da-rede, primeiros-passos]
 funcionalidade: ../../funcionalidades/analise/contexto-do-ideb.md
-ultima_revisao: 2026-12-12
+ultima_revisao: 2026-12-14
 ---
 
 # O IDEB das escolas e o esperado pelo contexto
 
 > **Para quem:** a secretaria, com a conta de rede. A página não é pública
-> (decisão de 2026-12-12): a publicação será revista depois de ouvir
-> diretoras e secretarias.
+> (decisão de 2026-12-12, mantida em 2026-12-14 depois de ouvir diretoras e
+> secretarias). Cada escola vê a própria faixa no Painel do Gestor.
 
 ## Em 30 segundos
 
@@ -29,9 +29,14 @@ disso.
    contexto** (`/rede/ideb-esperado`).
 2. Para cada etapa, leia a frase: quantas escolas estão dentro, acima e
    abaixo do esperado, e quanto o modelo explica (R²).
-3. A tabela traz, em **ordem alfabética**: o IDEB, o esperado, a diferença e
-   a faixa. A escola sem o INSE fica sem faixa, com o motivo.
-4. Clique na escola para abrir o painel dela, com "onde o IDEB perde"
+3. Leia a frase das escolas abaixo do esperado: **onde elas perdem** o IDEB
+   (no aprendizado, no fluxo ou nos dois) e quantas estão abaixo **em todas
+   as edições** com o modelo.
+4. A tabela traz, em **ordem alfabética**: o IDEB, o esperado, a diferença,
+   a faixa, **onde perde** e **nas edições** (a faixa em até três edições;
+   passe o mouse para ver cada uma). A escola sem o INSE fica sem faixa, com
+   o motivo.
+5. Clique na escola para abrir o painel dela, com "onde o IDEB perde"
    (aprendizado ou fluxo).
 
 ## Como ler sem errar
@@ -45,6 +50,12 @@ disso.
 - **Quando o R² é baixo, a faixa diz pouco.** Em algumas UFs o contexto
   explica pouco das diferenças de IDEB (nos anos finais da BA, 9%). A tela
   avisa quando o R² fica abaixo de 0,15.
+- **Uma edição só diz pouco.** Na base, só 32% a 46% das escolas abaixo do
+  esperado em 2023 também estavam abaixo em 2019. Antes de agir sobre uma
+  escola, veja se ela está abaixo nas edições. 2021 foi a edição da
+  pandemia, com a aprovação atípica.
+- **"Onde perde" muda a política.** Na BA, quase toda escola abaixo do
+  esperado perde pelo fluxo; em SP, a maioria perde no aprendizado.
 - **O modelo é da UF**, com as escolas da mesma etapa e do mesmo tipo de
   rede (municipal ou estadual), na última edição do IDEB. Com menos de 30
   escolas, não há faixa.
@@ -52,4 +63,4 @@ disso.
 ## De onde vem
 
 IDEB e INSE por escola (INEP); a localização vem do Censo Escolar. Método
-`ideb-esperado-v1`, em `docs/analises/ideb-esperado.md`.
+`ideb-esperado-v2`, em `docs/analises/ideb-esperado.md`.
