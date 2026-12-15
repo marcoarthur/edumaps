@@ -78,6 +78,10 @@ só lê: não altera nada do que a escola cadastra.
   - os prazos da prestação de contas que a rede informa;
   - as janelas de adesão aos programas do PDDE que a rede informa, com o
     link do aviso oficial, avisadas pelo assessor às escolas compatíveis;
+  - a que políticas nacionais a rede aderiu e o que isso abre (#894): por
+    política, em quantas escolas ela decide um programa do PDDE; por
+    programa, quantas escolas recebem, atendem, dependem só da adesão da rede
+    ou não atendem. A rede informa a adesão, com a data;
   - as normas do PDDE nas ações das escolas (#842): por escola e programa, as
     ações com vedação apontada (sem decisão, ou seguidas apesar dela, com o
     motivo da escola) e as sem base encontrada, com o detalhe da ação, o
@@ -86,7 +90,9 @@ só lê: não altera nada do que a escola cadastra.
   - o que o assessor apontou nas escolas (#859): por escola e sinal, o
     desfecho que a escola deu (virou ação, virou necessidade, dispensado com
     o motivo, sem resposta, ainda não viu, resolvido), o aviso quando a rede
-    não informou o prazo da prestação de contas, o detalhe e CSV;
+    não informou o prazo da prestação de contas, o detalhe e CSV; o resumo
+    por sinal, com os totais que acompanham o filtro e, na pendência no FNDE,
+    quantas são da escola e quantas da rede (#895);
   - a manutenção das escolas;
   - as UEx sem escola ligada.
 

@@ -208,6 +208,16 @@ rede** abre a página com tudo:
   que o aviso às escolas usa o fim do exercício, com o link **Informar o
   prazo**. Filtre por sinal ou só os sem resposta e não vistos; o CSV traz
   cada aponte com o desfecho.
+
+  O **resumo por sinal** diz quantas escolas têm cada aponte e quantas ainda
+  não responderam. **Filtrar** mostra só aquele sinal, e os totais passam a
+  contar só o filtro. Na **pendência no FNDE**, uma frase diz quantas escolas
+  têm pendência e de quem ela é: da escola (UEx) ou da rede (EEx/EM). A da
+  rede é da prefeitura ou da secretaria. O CSV traz o resumo e a coluna
+  "De quem é a pendência".
+- **A que políticas a rede aderiu:** os programas do PDDE que dependem de uma
+  adesão da rede, e em quantas escolas. Veja
+  [As políticas da rede e os programas do PDDE](politicas-da-rede.md).
 - **Manutenção das escolas:** as necessidades essenciais e desejáveis abertas, o
   custo informado, o PDDE por aluno e o saldo estimado (só de quem acompanha o
   PDDE no plano; das outras, "não acompanhado"). A tabela ordena por

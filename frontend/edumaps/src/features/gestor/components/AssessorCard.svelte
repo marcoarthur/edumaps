@@ -8,6 +8,11 @@
   // com o motivo (não volta enquanto o dado não mudar). Aponta, não
   // prescreve: o aponte não é fundamento de despesa (AS-08).
   //
+  // #893 (AE-01, AE-03): a ordem vem do servidor (o prazo; sem prazo, a
+  // pendência no FNDE, o que a escola resolve e, por último, os convites). O
+  // aponte com cartao = 0 (os programas que só dependem da rede) não ocupa
+  // um dos três lugares: fica em "ver todos".
+  //
   // Só para o gestor da própria escola (401/403: o cartão não aparece).
   import AponteNormas from "./AponteNormas.svelte";
   import AponteConsequencias from "./AponteConsequencias.svelte";
@@ -40,7 +45,9 @@
   let aberto = $state(null);
 
   const apontes = $derived(dados?.apontes ?? []);
-  const visiveis = $derived(todos ? apontes : apontes.slice(0, LIMITE));
+  const doCartao = $derived(apontes.filter((a) => a.cartao !== 0 && a.cartao !== false));
+  const visiveis = $derived(todos ? apontes : doCartao.slice(0, LIMITE));
+  const foraDoCartao = $derived(apontes.length - doCartao.length);
   const planosEditaveis = $derived((planos ?? []).filter((p) => p.situacao !== "encerrado" && !p.arquivado_em));
 
   const fmtData = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
@@ -231,7 +238,12 @@
           </li>
         {/each}
       </ul>
-      {#if apontes.length > LIMITE}
+      {#if !todos && foraDoCartao > 0}
+        <p class="text-xs text-gray-600" data-testid="assessor-fora-do-cartao">
+          {foraDoCartao === 1 ? "1 aponte depende da rede" : `${foraDoCartao} apontes dependem da rede`}: pergunte à secretaria (em "Ver todos").
+        </p>
+      {/if}
+      {#if apontes.length > visiveis.length || todos}
         <button type="button" class="text-sm underline text-gray-700" onclick={() => (todos = !todos)}>
           {todos ? "Ver só os três primeiros" : `Ver todos (${apontes.length})`}
         </button>

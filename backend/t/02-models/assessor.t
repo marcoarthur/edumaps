@@ -86,6 +86,22 @@ subtest 'a pendência no FNDE' => sub {
   $a = sinais(perfil(pdde => { pendencia => { uex => 1, eex => 0, exercicio => 2084 } }))->{pendencia_fnde};
   like $a->{frase}, qr/da escola \(UEx\).*Confira no PDDE Info/, 'a da escola';
   ok !sinais(perfil())->{pendencia_fnde}, 'sem pendência: nada';
+  # #893 (AE-03): o que já custou
+  $a = sinais(perfil(pdde => { ano => 2085, recebido => { total => 0, custeio => 0, capital => 0 }, pendencia => { uex => 1, eex => 0, exercicio => 2085 } }))->{pendencia_fnde};
+  like $a->{frase}, qr/exercício 2085\. O PDDE Info não registra pagamento à escola em 2085\. Confira/, 'sem pagamento no exercício da pendência: dito';
+  is $a->{dados}{sem_pagamento_no_ano}, 1, '…no rastro';
+  $a = sinais(perfil(pdde => { ano => 2085, pendencia => { uex => 1, eex => 0, exercicio => 2084 } }))->{pendencia_fnde};
+  unlike $a->{frase}, qr/não registra pagamento/, 'pendência de outro exercício: nada a dizer do pagamento';
+};
+
+subtest '#893 (AE-01, AE-03): a ordem fixa dos sem prazo, sem nota' => sub {
+  my $i = 0;
+  my @a = map { +{ id => ++$i, sinal => $_->[0], prazo => $_->[1] } }
+    ([programa_elegivel => undef], [pdde_sem_registro => undef], [necessidade_sem_fonte => undef], [pendencia_fnde => undef],
+     [prestacao_chegando => '2085-11-30'], [adesao_aberta => '2085-10-01']);
+  is [ map { $_->{sinal} } @{ $M->ordenar(\@a) } ],
+     [qw(adesao_aberta prestacao_chegando pendencia_fnde necessidade_sem_fonte pdde_sem_registro programa_elegivel)],
+     'o prazo primeiro; depois a pendência, o que a escola resolve e os convites';
 };
 
 subtest '#867: custeio ou capital acima do recebido' => sub {

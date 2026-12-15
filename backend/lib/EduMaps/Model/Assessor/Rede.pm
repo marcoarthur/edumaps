@@ -55,6 +55,7 @@ sub resumo ($class, $dbh, $escolas, $vinculos, %o) {
   }
   my $rows = !%esc ? [] : $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, [ map { 0 + $_ } keys %esc ], "$ano-01-01");
     SELECT a.id, a.cod_inep, a.sinal, a.frase, a.prazo::text AS prazo, a.situacao, a.desfecho, a.motivo, a.versao,
+           (a.dados->>'uex')::int AS uex, (a.dados->>'eex')::int AS eex,
            a.visto_em IS NOT NULL AS visto_em, a.acao_id,
            to_char(a.criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS desde,
            to_char(coalesce(a.desfecho_em, a.encerrado_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS desfecho_em,
@@ -65,7 +66,7 @@ sub resumo ($class, $dbh, $escolas, $vinculos, %o) {
      WHERE a.cod_inep = ANY(?) AND (a.situacao = 'aberto' OR a.desfecho IS NOT NULL OR a.encerrado_em >= ?::date)
      ORDER BY a.cod_inep, a.prazo NULLS LAST, a.id
     SQL
-  my (%linha, @apontes, %tot);
+  my (%linha, @apontes, %tot, %sinal);
   for my $r (@$rows) {
     my $e = $esc{ $r->{cod_inep} };
     my $est = _estado($r);
@@ -77,13 +78,37 @@ sub resumo ($class, $dbh, $escolas, $vinculos, %o) {
     $l->{$est}++;
     $tot{apontes}++;
     $tot{$est}++;
+    # #895 (AE-04): o resumo por sinal (escolas distintas) e, na pendência no
+    # FNDE ainda aberta, de quem ela é
+    my $ps = $sinal{ $r->{sinal} } //= { sinal => $r->{sinal}, rotulo => $l->{rotulo}, escolas => {}, apontes => 0, pendentes => {},
+                                         (map { ($_ => 0) } @ESTADOS) };
+    $ps->{escolas}{ $r->{cod_inep} } = 1;
+    $ps->{apontes}++;
+    $ps->{$est}++;
+    $ps->{pendentes}{ $r->{cod_inep} } = 1 if $est eq 'sem_resposta' || $est eq 'nao_vista';
+    my $resp;
+    if ($r->{sinal} eq 'pendencia_fnde') {
+      $resp = $r->{uex} && $r->{eex} ? 'ambas' : $r->{eex} ? 'rede' : $r->{uex} ? 'escola' : undef;
+      $ps->{responsavel}{$resp}{ $r->{cod_inep} } = 1 if $resp && $r->{situacao} eq 'aberto';
+    }
     push @apontes, {
       id => 0 + $r->{id}, cod_inep => 0 + $r->{cod_inep}, escola => $e->{nome}, sinal => $r->{sinal},
       rotulo => $l->{rotulo}, frase => $r->{frase}, prazo => $r->{prazo}, estado => $est,
       motivo => $est eq 'dispensado' ? $r->{motivo} : undef, desde => $r->{desde}, desfecho_em => $r->{desfecho_em},
-      versao => $r->{versao}, ($r->{plano_id} ? (plano_id => 0 + $r->{plano_id}) : ()),
+      versao => $r->{versao}, ($r->{plano_id} ? (plano_id => 0 + $r->{plano_id}) : ()), ($resp ? (responsavel => $resp) : ()),
     };
   }
+  my @por_sinal = map {
+    my $x = $_;
+    my %o = (sinal => $x->{sinal}, rotulo => $x->{rotulo}, escolas => scalar(keys %{ $x->{escolas} }), apontes => $x->{apontes},
+             escolas_pendentes => scalar(keys %{ $x->{pendentes} }), map { ($_ => $x->{$_}) } @ESTADOS);
+    if ($x->{sinal} eq 'pendencia_fnde') {
+      my %n = map { ($_ => scalar(keys %{ ($x->{responsavel} // {})->{$_} // {} })) } qw(escola rede ambas);
+      $o{responsavel} = \%n;
+      $o{frase} = _frase_pendencia(\%n);
+    }
+    \%o;
+  } sort { $b->{apontes} <=> $a->{apontes} || $a->{rotulo} cmp $b->{rotulo} } values %sinal;
   my @linhas = sort { $a->{escola} cmp $b->{escola} || $a->{rotulo} cmp $b->{rotulo} } values %linha;
   $_->{pendente} = ($_->{sem_resposta} + $_->{nao_vista}) ? Mojo::JSON::true : Mojo::JSON::false for @linhas;
   return {
@@ -93,9 +118,20 @@ sub resumo ($class, $dbh, $escolas, $vinculos, %o) {
     n_escolas => scalar(keys %esc),
     sem_prazo => $class->_sem_prazo($dbh, $vinculos, $ano),
     totais => { apontes => $tot{apontes} // 0, map { ($_ => $tot{$_} // 0) } @ESTADOS },
+    por_sinal => \@por_sinal,
     linhas => \@linhas,
     apontes => \@apontes,
   };
+}
+
+our %ROTULO_RESPONSAVEL = (escola => 'da escola (UEx)', rede => 'da rede (EEx/EM)', ambas => 'da escola e da rede');
+
+# #895: "N escolas com pendência no FNDE aberta: X da escola (UEx), Y da rede (EEx/EM)."
+sub _frase_pendencia ($n) {
+  my $tot = $n->{escola} + $n->{rede} + $n->{ambas};
+  return undef unless $tot;
+  my @p = map { sprintf '%d %s', $n->{$_}, $ROTULO_RESPONSAVEL{$_} } grep { $n->{$_} } qw(escola rede ambas);
+  return sprintf('%d %s com pendência no FNDE em aberto: %s.', $tot, $tot == 1 ? 'escola' : 'escolas', join(', ', @p));
 }
 
 # AS-05: os vínculos sem o prazo da prestação de contas do exercício. Sem ele,
@@ -118,10 +154,14 @@ sub csv ($class, $r) {
   my $add = sub (@c) { $csv->combine(@c); $out .= $csv->string };
   $add->("Apontes do assessor nas escolas da rede — $r->{ano}");
   $add->($r->{aviso});
-  $add->('Escola', 'INEP', 'Sinal', 'Aponte', 'Prazo', 'Desfecho', 'Motivo da escola', 'Desde', 'Desfecho em', 'Versão das regras');
+  # #895: o resumo por sinal, como na tela
+  $add->('Sinal', 'Escolas', 'Apontes', 'Escolas sem resposta ou que não viram', 'Resumo');
+  $add->($_->{rotulo}, $_->{escolas}, $_->{apontes}, $_->{escolas_pendentes}, $_->{frase} // '') for @{ $r->{por_sinal} // [] };
+  $add->('Escola', 'INEP', 'Sinal', 'Aponte', 'Prazo', 'Desfecho', 'Motivo da escola', 'Desde', 'Desfecho em', 'Versão das regras', 'De quem é a pendência');
   for my $a (@{ $r->{apontes} }) {
     $add->($a->{escola}, $a->{cod_inep}, $a->{rotulo}, $a->{frase}, $a->{prazo} // '', $ROTULO_ESTADO{ $a->{estado} },
-           $a->{motivo} // '', $a->{desde}, $a->{desfecho_em} // '', $a->{versao});
+           $a->{motivo} // '', $a->{desde}, $a->{desfecho_em} // '', $a->{versao},
+           $a->{responsavel} ? $ROTULO_RESPONSAVEL{ $a->{responsavel} } : '');
   }
   return $out;
 }

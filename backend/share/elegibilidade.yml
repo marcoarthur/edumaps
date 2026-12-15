@@ -25,7 +25,19 @@
 #
 # Sobe `versao` a cada mudança (vai para o aponte e para /fontes). O gate:
 # backend/share/avaliacao-elegibilidade-v1.yml (t/02-models/elegibilidade.t).
-versao: elegibilidade-v2
+versao: elegibilidade-v3
+# #894 (AE-02): as políticas nacionais que os programas exigem da REDE. O
+# critério "a rede tenha aderido a X" leva `politica: [ids]` (basta uma da
+# lista). A rede informa a adesão na visão da rede; com ela, o critério
+# passa (aderiu) ou falha (informou que não aderiu); sem ela, "depende".
+politicas:
+  - {id: pneei, nome: "Política Nacional de Educação Especial Inclusiva (PNEEI)", norma: "Decreto nº 12.686/2025"}
+  - {id: pnea_escolar, nome: "Política Nacional de Educação Ambiental Escolar", norma: "citada na Res. CD/FNDE nº 8/2026, Anexo I"}
+  - {id: pacto_eja, nome: "Pacto Nacional pela Superação do Analfabetismo e Qualificação da EJA", norma: "Decreto nº 12.048/2024"}
+  - {id: pneerq, nome: "PNEERQ", norma: "Portaria MEC nº 470/2024"}
+  - {id: pneei_tee, nome: "PNEEI-TEE", norma: "Portaria MEC nº 539/2025"}
+  - {id: pronacampo, nome: "Novo Pronacampo", norma: "Portaria MEC nº 538/2025"}
+  - {id: eti, nome: "Programa Escola em Tempo Integral (pactuação)", norma: "Lei nº 14.640/2023"}
 programas:
   - id: equidade-srm
     nome: PDDE Equidade, Sala de Recursos Multifuncionais (SRM)
@@ -39,7 +51,7 @@ programas:
       - {texto: "tenha Unidade Executora (UEx) própria ou consorciada", dispositivo: "Anexo I, PDDE SRM, elegibilidade, III", confere: uex}
       - {texto: "tenha matrícula de estudantes do público da educação especial ou da educação bilíngue de surdos", dispositivo: "Anexo I, PDDE SRM, elegibilidade, IV", confere: matricula_educacao_especial}
       - {texto: "tenha ao menos um professor com formação em educação especial para o Atendimento Educacional Especializado", dispositivo: "Anexo I, PDDE SRM, elegibilidade, V", depende: "a escola: o EduMaps não lê a formação do professor"}
-      - {texto: "a rede tenha aderido à Política Nacional de Educação Especial Inclusiva (PNEEI, Decreto nº 12.686/2025)", dispositivo: "Anexo I, PDDE SRM, elegibilidade, VI", depende: "a rede: pergunte à secretaria se aderiu à PNEEI"}
+      - {texto: "a rede tenha aderido à Política Nacional de Educação Especial Inclusiva (PNEEI, Decreto nº 12.686/2025)", dispositivo: "Anexo I, PDDE SRM, elegibilidade, VI", depende: "a rede: pergunte à secretaria se aderiu à PNEEI", politica: [pneei]}
 
   - id: equidade-agua-campo
     nome: PDDE Equidade, Água, Campo e Agroecologia
@@ -52,7 +64,7 @@ programas:
       - {texto: "funcione em prédio próprio", dispositivo: "Anexo I, PDDE Água, Campo e Agroecologia, elegibilidade, II", confere: predio_proprio}
       - {texto: "tenha UEx própria ou consorciada", dispositivo: "Anexo I, PDDE Água, Campo e Agroecologia, elegibilidade, III", confere: uex}
       - {texto: "seja escola indígena, quilombola ou do campo", dispositivo: "Anexo I, PDDE Água, Campo e Agroecologia, elegibilidade, IV", confere: campo_indigena_quilombola}
-      - {texto: "a rede tenha aderido ao Novo Pronacampo, à PNEEI-TEE ou à PNEERQ", dispositivo: "Anexo I, PDDE Água, Campo e Agroecologia, elegibilidade, V", depende: "a rede: pergunte à secretaria a que política aderiu"}
+      - {texto: "a rede tenha aderido ao Novo Pronacampo, à PNEEI-TEE ou à PNEERQ", dispositivo: "Anexo I, PDDE Água, Campo e Agroecologia, elegibilidade, V", depende: "a rede: pergunte à secretaria a que política aderiu", politica: [pronacampo, pneei_tee, pneerq]}
 
   - id: diversidades-educacao-especial
     nome: PDDE Equidade, Diversidades, Educação Especial
@@ -66,7 +78,7 @@ programas:
       - {texto: "tenha UEx própria ou consorciada", dispositivo: "Anexo I, PDDE Diversidades, elegibilidade, III", confere: uex}
     criterios_proprios:
       - {texto: "tenha matrícula de estudantes do público da educação especial", dispositivo: "Anexo I, PDDE Diversidades, Educação Especial, elegibilidade, I", confere: matricula_educacao_especial}
-      - {texto: "a rede tenha aderido à PNEEI (Decreto nº 12.686/2025)", dispositivo: "Anexo I, PDDE Diversidades, Educação Especial, elegibilidade, II", depende: "a rede: pergunte à secretaria se aderiu à PNEEI"}
+      - {texto: "a rede tenha aderido à PNEEI (Decreto nº 12.686/2025)", dispositivo: "Anexo I, PDDE Diversidades, Educação Especial, elegibilidade, II", depende: "a rede: pergunte à secretaria se aderiu à PNEEI", politica: [pneei]}
 
   - id: diversidades-eja
     nome: PDDE Equidade, Diversidades, Educação de Jovens e Adultos
@@ -77,7 +89,7 @@ programas:
     criterios: *diversidades
     criterios_proprios:
       - {texto: "ofereça o ensino fundamental ou médio na modalidade EJA", dispositivo: "Anexo I, PDDE Diversidades, EJA, elegibilidade, II", confere: oferta_eja}
-      - {texto: "a rede tenha aderido ao Pacto Nacional pela Superação do Analfabetismo e Qualificação da EJA (Decreto nº 12.048/2024)", dispositivo: "Anexo I, PDDE Diversidades, EJA, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu ao Pacto da EJA"}
+      - {texto: "a rede tenha aderido ao Pacto Nacional pela Superação do Analfabetismo e Qualificação da EJA (Decreto nº 12.048/2024)", dispositivo: "Anexo I, PDDE Diversidades, EJA, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu ao Pacto da EJA", politica: [pacto_eja]}
 
   - id: diversidades-campo
     nome: PDDE Equidade, Diversidades, Educação do Campo, das Águas e das Florestas
@@ -88,7 +100,7 @@ programas:
     criterios: *diversidades
     criterios_proprios:
       - {texto: "seja escola do campo no Censo Escolar do ano anterior", dispositivo: "Anexo I, PDDE Diversidades, Educação do Campo, elegibilidade, I", confere: escola_campo}
-      - {texto: "a rede tenha aderido ao Novo Pronacampo (Portaria MEC nº 538/2025)", dispositivo: "Anexo I, PDDE Diversidades, Educação do Campo, elegibilidade, II", depende: "a rede: pergunte à secretaria se aderiu ao Novo Pronacampo"}
+      - {texto: "a rede tenha aderido ao Novo Pronacampo (Portaria MEC nº 538/2025)", dispositivo: "Anexo I, PDDE Diversidades, Educação do Campo, elegibilidade, II", depende: "a rede: pergunte à secretaria se aderiu ao Novo Pronacampo", politica: [pronacampo]}
 
   - id: diversidades-indigena
     nome: PDDE Equidade, Diversidades, Educação Escolar Indígena
@@ -99,7 +111,7 @@ programas:
     criterios: *diversidades
     criterios_proprios:
       - {texto: "seja escola indígena no Censo Escolar do ano anterior", dispositivo: "Anexo I, PDDE Diversidades, Educação Escolar Indígena, elegibilidade, I", confere: escola_indigena}
-      - {texto: "a rede tenha aderido à PNEEI-TEE (Portaria MEC nº 539/2025)", dispositivo: "Anexo I, PDDE Diversidades, Educação Escolar Indígena, elegibilidade, II", depende: "a rede: pergunte à secretaria se aderiu à PNEEI-TEE"}
+      - {texto: "a rede tenha aderido à PNEEI-TEE (Portaria MEC nº 539/2025)", dispositivo: "Anexo I, PDDE Diversidades, Educação Escolar Indígena, elegibilidade, II", depende: "a rede: pergunte à secretaria se aderiu à PNEEI-TEE", politica: [pneei_tee]}
 
   - id: diversidades-quilombola
     nome: PDDE Equidade, Diversidades, Educação Escolar Quilombola
@@ -110,7 +122,7 @@ programas:
     criterios: *diversidades
     criterios_proprios:
       - {texto: "seja escola quilombola no Censo Escolar do ano anterior", dispositivo: "Anexo I, PDDE Diversidades, Educação Escolar Quilombola, elegibilidade, II", confere: escola_quilombola}
-      - {texto: "a rede tenha aderido à PNEERQ (Portaria MEC nº 470/2024)", dispositivo: "Anexo I, PDDE Diversidades, Educação Escolar Quilombola, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu à PNEERQ"}
+      - {texto: "a rede tenha aderido à PNEERQ (Portaria MEC nº 470/2024)", dispositivo: "Anexo I, PDDE Diversidades, Educação Escolar Quilombola, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu à PNEERQ", politica: [pneerq]}
 
   - id: diversidades-erer
     nome: PDDE Equidade, Diversidades, Educação para as Relações Étnico-Raciais
@@ -121,7 +133,7 @@ programas:
     criterios: *diversidades
     criterios_proprios:
       - {texto: "seja escola regular ou do campo no Censo Escolar do ano anterior", dispositivo: "Anexo I, PDDE Diversidades, Relações Étnico-Raciais, elegibilidade, II", confere: ativa_com_matricula}
-      - {texto: "a rede tenha aderido à PNEERQ (Portaria MEC nº 470/2024)", dispositivo: "Anexo I, PDDE Diversidades, Relações Étnico-Raciais, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu à PNEERQ"}
+      - {texto: "a rede tenha aderido à PNEERQ (Portaria MEC nº 470/2024)", dispositivo: "Anexo I, PDDE Diversidades, Relações Étnico-Raciais, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu à PNEERQ", politica: [pneerq]}
 
   - id: diversidades-sustentaveis
     nome: PDDE Equidade, Diversidades, Escolas Sustentáveis
@@ -131,7 +143,7 @@ programas:
     recebe: ["%Diversidades-Esc Sustent%", "%Escolas Sustentáveis%"]
     criterios: *diversidades
     criterios_proprios:
-      - {texto: "a rede tenha aderido à Política Nacional de Educação Ambiental Escolar", dispositivo: "Anexo I, PDDE Diversidades, Escolas Sustentáveis, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu à Política Nacional de Educação Ambiental Escolar"}
+      - {texto: "a rede tenha aderido à Política Nacional de Educação Ambiental Escolar", dispositivo: "Anexo I, PDDE Diversidades, Escolas Sustentáveis, elegibilidade, I", depende: "a rede: pergunte à secretaria se aderiu à Política Nacional de Educação Ambiental Escolar", politica: [pnea_escolar]}
 
   - id: escola-comunidade
     nome: Escola e Comunidade (Proec)
@@ -154,7 +166,7 @@ programas:
           - {texto: "tenha ao menos 25 matrículas de educação integral", dispositivo: "Art. 3º, II, d", depende: "a escola: o EduMaps não lê a matrícula em tempo integral"}
           - {texto: "esteja nos níveis I, II ou III do INSE", dispositivo: "Art. 3º, II, e", confere: inse_ate_iii}
           - {texto: "esteja nos níveis 4, 5 ou 6 do indicador de complexidade de gestão", dispositivo: "Art. 3º, II, f", depende: "a escola: o EduMaps não lê o indicador de complexidade de gestão do INEP"}
-          - {texto: "a secretaria tenha pactuado o Programa Escola em Tempo Integral (Lei nº 14.640/2023)", dispositivo: "Art. 3º, II, g", depende: "a rede: pergunte à secretaria se pactuou o Escola em Tempo Integral"}
+          - {texto: "a secretaria tenha pactuado o Programa Escola em Tempo Integral (Lei nº 14.640/2023)", dispositivo: "Art. 3º, II, g", depende: "a rede: pergunte à secretaria se pactuou o Escola em Tempo Integral", politica: [eti]}
       - nome: Grupo C
         criterios:
           - {texto: "pertença a sistema de ensino estadual, distrital ou municipal", dispositivo: "Art. 3º, III, a", confere: rede_publica}

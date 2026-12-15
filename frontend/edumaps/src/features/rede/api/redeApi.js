@@ -121,6 +121,15 @@ export function baixarRedeAssessorCsv() {
 }
 
 /** #869: as janelas de adesão aos programas do PDDE (as da rede e as nacionais). */
+// #894: a que políticas a rede deveria aderir e a adesão informada
+export function getRedePoliticas() {
+  return apiClient.get(`${BASE}/politicas`);
+}
+
+export function putRedePolitica(body) {
+  return apiClient.put(`${BASE}/politicas`, body);
+}
+
 export function getRedeAdesoes() {
   return apiClient.get(`${BASE}/adesoes`);
 }

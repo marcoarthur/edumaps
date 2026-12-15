@@ -1,6 +1,6 @@
 # O assessor do gestor: os apontes sobre o perfil da escola (#855)
 
-**Versão do método**: `assessor-v7` (2026-12-11)
+**Versão do método**: `assessor-v8` (2026-12-15)
 
 Épico #854, peças 1 e 2. O gestor da escola não precisa caçar o que merece atenção em seis telas: o assessor lê o **perfil da escola** e aponta, com o dado e o ano que dispararam cada aponte. Público: P1 (a escola); a rede vê o agregado na #859.
 
@@ -37,10 +37,10 @@ Uma leitura só, que reaproveita o que já existe. Cada bloco diz a fonte, o ano
 | **PDDE sem gasto registrado** | A escola **não registra** o PDDE no plano e recebeu repasse no último ano. A frase nunca diz "parado" (AS-02): sem registro, o EduMaps não sabe se o dinheiro foi gasto. | Não houve repasse. |
 | **Necessidades essenciais sem fonte** | Há necessidade essencial aberta no plano de manutenção sem fonte de recurso, e a escola recebeu PDDE (custeio ou capital) no último ano. É **um aponte só**, com a lista (AS-01). | Todas têm fonte; ou não há PDDE. |
 | **Prestação de contas chegando** | Faltam de 0 a 60 dias para o prazo e há ação PDDE do exercício sem consulta às normas ou com a vedação apontada e sem decisão. O prazo é o da rede; sem ele, o fim do exercício, e a frase diz que a rede não informou (AS-05). | Está longe do prazo; o prazo passou; ou tudo foi consultado e decidido. |
-| **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas. A frase diz de quem é: da escola (UEx) ou da rede (EEx/EM). | Não há pendência. |
-| **Adesão aberta a programa do PDDE** (#869, v7) | Há janela de adesão aberta hoje (informada pela rede da escola ou, nacional, pela administração do EduMaps, sempre com o link do aviso oficial) a um programa que a escola atende ou de que depende pelo semáforo da elegibilidade (`elegibilidade-v2`). O prazo do aponte é o fim da janela. Não há fonte oficial estruturada do calendário: o sistema não inventa prazo. | Sem janela informada; fora da janela (o aponte se encerra); ou a escola não atende ao programa. |
+| **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas. A frase diz de quem é: da escola (UEx) ou da rede (EEx/EM). Desde a v8 (#893), diz também quando o PDDE Info não registra pagamento à escola no exercício da pendência. Diz o fato, sem afirmar a causa. | Não há pendência. |
+| **Adesão aberta a programa do PDDE** (#869, v7) | Há janela de adesão aberta hoje (informada pela rede da escola ou, nacional, pela administração do EduMaps, sempre com o link do aviso oficial) a um programa que a escola atende ou de que depende pelo semáforo da elegibilidade (`elegibilidade-v3`). O prazo do aponte é o fim da janela. Não há fonte oficial estruturada do calendário: o sistema não inventa prazo. | Sem janela informada; fora da janela (o aponte se encerra); ou a escola não atende ao programa. |
 | **Educação especial sem o recurso no Censo** (#870, v6) | A escola tem matrícula da educação especial e o Censo não declara o material pedagógico de educação especial ou a sala de atendimento educacional especializado (necessidades do plano de manutenção, `manutencao-v2`). A frase traz a matrícula dos dois últimos Censos e o ano. O assessor sincroniza o plano de manutenção antes de ler o perfil; essas necessidades saem do aponte de necessidades sem fonte. | O Censo declara o recurso; sem matrícula da educação especial; ou a necessidade foi descartada ("já resolvido"), que não volta. |
-| **Programas do PDDE a que pode aderir** (#866, v5) | Há programa que a escola não recebeu nos dois últimos exercícios com repasse e a que ela atende pelos critérios curados (`elegibilidade-v2`, ver `docs/analises/elegibilidade.md`), ou de que depende pela adesão da rede ou por dado que o EduMaps não lê. Um aponte só, com os programas e os critérios recolhidos. A prioridade de quem recebe primeiro não é avaliada. | Recebe todos; não atende a nenhum; ou só "depende" porque falta o dado. |
+| **Programas do PDDE a que pode aderir** (#866, v5) | Há programa que a escola não recebeu nos dois últimos exercícios com repasse e a que ela atende pelos critérios curados (`elegibilidade-v3`, ver `docs/analises/elegibilidade.md`), ou de que depende pela adesão da rede ou por dado que o EduMaps não lê. Um aponte só, com os programas e os critérios recolhidos. A prioridade de quem recebe primeiro não é avaliada. Desde a v8 (#893), a frase diz a que políticas perguntar à secretaria se a rede aderiu. Sem nenhum programa atendido, o aponte fica fora do cartão, em "ver todos". A adesão informada pela rede (#894, `elegibilidade-v3`) decide o critério. | Recebe todos; não atende a nenhum; ou só "depende" porque falta o dado. |
 | **Custeio ou capital acima do recebido** (#867, v3) | No exercício passado ou no corrente, as ações PDDE do plano somam mais custeio ou mais capital do que a escola recebeu naquela categoria no ano. A frase traz os dois valores, as ações sem natureza e o aviso de que o saldo reprogramado de anos anteriores não entra na conta (o PDDE Info não o traz). Mostra o que a norma permite, como os outros apontes de dinheiro. | O plano fecha nas duas categorias; não houve repasse no ano; ou só há ações sem natureza (ditas no aponte, se ele dispara, mas não disparam sozinhas). |
 
 ## O rastro e o desfecho
@@ -52,6 +52,11 @@ O desfecho (#856) é do gestor: **virou ação** (a origem vai ao histórico da 
 ## No painel e no resumo (#856)
 
 - No painel da escola, no máximo três apontes, pelo prazo; o resto em "ver todos" (AS-01).
+- Entre os apontes sem prazo (v8, #893, rodada AE), a ordem é fixa e não é nota:
+  1. a pendência no FNDE, que pode suspender o repasse;
+  2. o que a escola resolve: o saldo, as necessidades sem fonte, a natureza e a educação especial;
+  3. os convites: registrar o PDDE e os programas.
+- O aponte de programas sem nenhum programa atendido fica fora do cartão, em "ver todos". Na rodada AE, ele aparecia em quase toda escola e, em 811 de 811 casos, só dependia da adesão da rede.
 - No resumo das 07:00, no mesmo e-mail dos prazos do plano (AS-04), só os apontes ainda não enviados, para os gestores com plano vigente e os alertas ligados. Dado novo torna o aponte novidade de novo.
 
 ## Na visão da rede (#859)
@@ -92,6 +97,7 @@ A frase é "o que a norma prevê", com o link oficial e "não é parecer". Nunca
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| `assessor-v8` | 2026-12-15 | O cartão mostra primeiro o que a escola resolve (#893): a ordem fixa dos sem prazo, os programas que só dependem fora do cartão e a pendência com o pagamento que não veio. A adesão da rede às políticas, informada por ela (#894). |
 | `assessor-v7` | 2026-12-11 | A janela de adesão aberta (#869). |
 | `assessor-v6` | 2026-12-11 | A educação especial sem o recurso no Censo (#870). |
 | `assessor-v5` | 2026-12-11 | A que programa do PDDE a escola pode aderir (#866). |

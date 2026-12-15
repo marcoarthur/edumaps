@@ -316,6 +316,30 @@ sub ideb_esperado ($self) {
   $self->render(json => EduMaps::Model::IdebEsperado->para_rede($self->app->schema->storage->dbh, $v));
 }
 
+# #894 (AE-02): a que políticas a rede deveria aderir, quantas escolas isso
+# abre para os programas do PDDE, e a adesão que a rede informa.
+sub politicas ($self) {
+  require EduMaps::Model::Assessor::Politicas;
+  my ($v) = $self->_redes_vinculo;
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => EduMaps::Model::Assessor::Politicas->para_rede($self->app->schema->storage->dbh, $v, $escolas));
+}
+
+sub politica_informar ($self) {
+  require EduMaps::Model::Assessor::Politicas;
+  my $M = 'EduMaps::Model::Assessor::Politicas';
+  my @t = localtime;
+  my ($d, $erro) = $M->validar($self->req->json, sprintf('%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3]));
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  my (undef, $redes) = $self->_redes_vinculo;
+  return $self->render(json => { error => 'Esta rede não é de um vínculo ativo da sua conta.' }, status => 403)
+    unless grep { $_->[0] == $d->{tp_dependencia} && $_->[1] == $d->{co_municipio} } @$redes;
+  my $dbh = $self->app->schema->storage->dbh;
+  $M->informar($dbh, $self->stash('gestor')->{id}, $d);
+  $self->render(json => { politica => $d->{politica},
+    adesao => $M->adesoes($dbh, $d->{tp_dependencia}, $d->{co_municipio})->{ $d->{politica} } });
+}
+
 sub adesoes ($self) {
   require EduMaps::Model::AdesaoJanelas;
   my ($v, $redes) = $self->_redes_vinculo;

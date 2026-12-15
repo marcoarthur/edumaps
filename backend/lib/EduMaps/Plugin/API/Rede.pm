@@ -26,6 +26,8 @@ sub register ($self, $app, @args) {
   $auth->get('/pdde/prazos')->to('rede#pdde_prazos')->name('rede_pdde_prazos');                    # #717
   $auth->put('/pdde/prazos')->to('rede#pdde_prazos_definir')->name('rede_pdde_prazos_definir');
   $auth->get('/adesoes')->to('rede#adesoes')->name('rede_adesoes');                                  # #869
+  $auth->get('/politicas')->to('rede#politicas')->name('rede_politicas');                            # #894
+  $auth->put('/politicas')->to('rede#politica_informar')->name('rede_politica_informar');
   $auth->post('/adesoes')->to('rede#adesao_criar')->name('rede_adesao_criar');
   $auth->delete('/adesoes/:id' => [ id => qr/\d{1,18}/ ])->to('rede#adesao_remover')->name('rede_adesao_remover');
   $auth->get('/pdde/adimplencia')->to('rede#pdde_adimplencia')->name('rede_pdde_adimplencia');

@@ -141,12 +141,20 @@ sub sinais ($class, $p, %o) {
       my @partes;
       push @partes, sprintf('atende aos critérios de %s', $nomes->(@atende)) if @atende;
       push @partes, sprintf('pode atender, dependendo da adesão da rede ou de dado que o EduMaps não tem, a %s', $nomes->(@depende)) if @depende;
-      my $frase = sprintf('Pelos critérios que o dado confere (Censo %d), a escola %s. São programas do PDDE que ela não recebeu nos últimos dois anos. A prioridade de quem recebe primeiro não é avaliada.',
-                          $el->{censo_ano}, join('; e ', @partes));
+      # #893 (AE-01): as políticas de que o "depende" espera; a pergunta é da
+      # rede, e o aponte diz qual fazer à secretaria
+      my (%vp, @pend);
+      for my $x (@depende) { for my $q (@{ $x->{politicas_pendentes} // [] }) { push @pend, $q unless $vp{ $q->{id} }++ } }
+      my $frase = sprintf('Pelos critérios que o dado confere (Censo %d), a escola %s. São programas do PDDE que ela não recebeu nos últimos dois anos.%s A prioridade de quem recebe primeiro não é avaliada.',
+                          $el->{censo_ano}, join('; e ', @partes),
+                          @pend ? ' Pergunte à secretaria se a rede aderiu a: ' . join('; ', map { $_->{nome} } @pend) . '.' : '');
       $frase = substr($frase, 0, 597) . '...' if length $frase > 600;
       my @prog = map { +{ %$_ } } @atende, @depende;
       push @s, { sinal => 'programa_elegivel', chave => "elegibilidade:censo:$el->{censo_ano}", frase => $frase,
         dados => { versao => $el->{versao}, censo_ano => $el->{censo_ano}, pdde_ano => $el->{pdde_ano}, programas => \@prog,
+                   politicas_pendentes => \@pend,
+                   # #893: só "depende" (nada que a escola resolva): fora do cartão
+                   (@atende ? () : (fora_do_cartao => 1)),
                    nao_atende => [ map { +{ id => $_->{id}, nome => $_->{nome} } } grep { !$_->{recebe} && $_->{estado} eq 'nao_atende' } @{ $el->{programas} } ] },
         estavel => [ $el->{versao}, $el->{censo_ano}, map { "$_->{id}=$_->{estado}" } @atende, @depende ] };
     }
@@ -173,9 +181,13 @@ sub sinais ($class, $p, %o) {
     my $dono = join('-', ($pe->{uex} ? 'uex' : ()), ($pe->{eex} ? 'eex' : ())) || 'sem_dono';
     my $quem = @dono ? ' ' . join(' e ', @dono) : '';
     my $o_que = $pe->{eex} && !$pe->{uex} ? ' A pendência é da prefeitura ou secretaria: converse com a rede.' : ' Confira no PDDE Info o que falta.';
+    # #893 (AE-03): o que já custou. No exercício da pendência, o PDDE Info
+    # não registra pagamento à escola (o fato; a causa não é afirmada)
+    my $sem_pag = ($pd->{ano} && $pd->{ano} == $pe->{exercicio} && ($rec->{total} // 0) <= 0) ? 1 : 0;
     push @s, { sinal => 'pendencia_fnde', chave => "exercicio:$pe->{exercicio}:$dono",
-      frase => sprintf('Há pendência%s na prestação de contas do PDDE no FNDE, exercício %d.%s', $quem, $pe->{exercicio}, $o_que),
-      dados => { %$pe }, estavel => [ $pe->{exercicio}, $dono ] };
+      frase => sprintf('Há pendência%s na prestação de contas do PDDE no FNDE, exercício %d.%s%s', $quem, $pe->{exercicio},
+                       $sem_pag ? sprintf(' O PDDE Info não registra pagamento à escola em %d.', $pe->{exercicio}) : '', $o_que),
+      dados => { %$pe, ($sem_pag ? (sem_pagamento_no_ano => 1) : ()) }, estavel => [ $pe->{exercicio}, $dono, $sem_pag ] };
   }
   return \@s;
 }
@@ -223,8 +235,25 @@ sub atualizar ($class, $dbh, $inep, %o) {
   return { versao => $V, perfil => $perfil, apontes => $class->abertos($dbh, $inep) };
 }
 
-# Os apontes abertos e sem desfecho, pelo prazo; cada um com a fonte e o ano,
-# a sugestão (o que fazer) e a tela onde se age.
+# #893 (AE-01, AE-03): a ordem entre os apontes sem prazo, fixa e sem nota:
+# primeiro a pendência no FNDE (a que suspende o repasse); depois o que a
+# escola resolve; por último os convites (registrar o PDDE, os programas).
+our %ORDEM_SEM_PRAZO = (pendencia_fnde => 0, saldo_parado => 1, necessidade_sem_fonte => 1, natureza_excede => 1,
+                        inclusao_sem_recurso => 1, prestacao_chegando => 1, adesao_aberta => 1,
+                        pdde_sem_registro => 2, programa_elegivel => 3);
+
+sub ordenar ($class, $apontes) {
+  return [ sort {
+    (defined $a->{prazo} ? 0 : 1) <=> (defined $b->{prazo} ? 0 : 1)
+      || ($a->{prazo} // '') cmp ($b->{prazo} // '')
+      || ($ORDEM_SEM_PRAZO{ $a->{sinal} } // 1) <=> ($ORDEM_SEM_PRAZO{ $b->{sinal} } // 1)
+      || $a->{id} <=> $b->{id}
+  } @$apontes ];
+}
+
+# Os apontes abertos e sem desfecho, pelo prazo e, sem prazo, pela ordem
+# acima; cada um com a fonte e o ano, a sugestão (o que fazer), a tela onde se
+# age e se vai ao cartão (o "só depende da rede" fica em "ver todos").
 sub abertos ($class, $dbh, $inep, %o) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $inep);
     SELECT id, sinal, chave, versao, frase, dados, prazo::text AS prazo, notificado_em IS NOT NULL AS notificado,
@@ -244,8 +273,9 @@ sub abertos ($class, $dbh, $inep, %o) {
     # #868: o que a norma prevê (os apontes de pendência e de prazo)
     my $cq = EduMaps::Model::Assessor::Normas->consequencias_aponte($dbh, $inep, $r->{sinal}, $r->{dados});
     $r->{consequencias} = $cq if $cq;
+    $r->{cartao} = $r->{dados}{fora_do_cartao} ? 0 : 1;
   }
-  return $rows;
+  return $class->ordenar($rows);
 }
 
 # Para cada regra: a fonte e o ano do dado, o que o aponte sugere (a ação, com

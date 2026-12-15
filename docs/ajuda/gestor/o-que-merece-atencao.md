@@ -16,7 +16,7 @@ ultima_revisao: 2026-12-10
 
 ## Em 30 segundos
 
-No painel da escola, o cartão **O que merece atenção** lê os dados da escola (o PDDE recebido, o plano, a manutenção e a prestação de contas) e mostra até **três apontes**, do prazo mais próximo para o mais distante. Cada aponte diz o dado e de onde ele veio. Você escolhe o que fazer: **virar ação** do plano, **virar necessidade** de manutenção ou **dispensar** com o motivo.
+No painel da escola, o cartão **O que merece atenção** lê os dados da escola (o PDDE recebido, o plano, a manutenção e a prestação de contas) e mostra até **três apontes**, do prazo mais próximo para o mais distante. Entre os que não têm prazo, vem primeiro a **pendência no FNDE**, depois o que a escola resolve e, por último, os convites (registrar o PDDE, os programas). Cada aponte diz o dado e de onde ele veio. Você escolhe o que fazer: **virar ação** do plano, **virar necessidade** de manutenção ou **dispensar** com o motivo.
 
 ## Passo a passo
 
@@ -37,10 +37,10 @@ No painel da escola, o cartão **O que merece atenção** lê os dados da escola
 | **A escola recebeu o PDDE e o plano não registra gasto** | A escola ainda não registra as ações pagas com o PDDE no plano. Não quer dizer que o dinheiro está parado: sem o registro, o EduMaps não sabe. |
 | **Necessidades essenciais sem fonte** | Há necessidades essenciais abertas no plano de manutenção sem a fonte do recurso, e a escola recebeu PDDE de custeio ou capital. |
 | **A prestação de contas está chegando** | Faltam até 60 dias para o prazo e há ações do PDDE sem consulta às normas ou com a vedação sem a sua escolha. O prazo é o da rede; sem ele, o fim do exercício. |
-| **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas, da escola (UEx) ou da prefeitura (EEx/EM). |
+| **Pendência no FNDE** | O PDDE Info registra pendência na prestação de contas, da escola (UEx) ou da prefeitura (EEx/EM). Quando o PDDE Info não registra pagamento à escola no ano da pendência, o aviso diz. |
 | **Adesão aberta a programa do PDDE** | A rede (ou a administração do EduMaps) informou que está aberta a adesão a um programa do PDDE que a escola atende, pelos critérios que o dado confere, ou de que depende da adesão da rede. O prazo é o fim da janela, e o aviso traz o link do aviso oficial. Converse com a secretaria antes do prazo. Fora da janela, o aviso some. |
 | **Educação especial sem o recurso no Censo** | A escola tem alunos da educação especial e o Censo não declara o material pedagógico de educação especial ou a sala de atendimento educacional especializado. A frase diz quantos alunos havia nos dois últimos Censos e de que ano é o dado. O Censo pode estar atrás da escola: se ela já tem o recurso, descarte a necessidade no plano de manutenção como **já resolvido**, e o aviso não volta. |
-| **Programas do PDDE a que pode aderir** | Há programa do PDDE que a escola não recebeu nos últimos dois anos e a que ela atende, pelos critérios que o dado confere, ou que depende da adesão da rede. Abra **Os critérios de cada programa** para ver, critério a critério, o que a escola cumpre, o que não cumpre e quem resolve o resto. |
+| **Programas do PDDE a que pode aderir** | Há programa do PDDE que a escola não recebeu nos últimos dois anos e a que ela atende, pelos critérios que o dado confere, ou que depende da adesão da rede. Abra **Os critérios de cada programa** para ver, critério a critério, o que a escola cumpre, o que não cumpre e quem resolve o resto. Quando nenhum programa é atendido e tudo depende da adesão da rede, o aponte não ocupa um dos três lugares: fica em **Ver todos** e diz a que políticas perguntar à secretaria. Quando a rede informa a adesão no EduMaps, o programa passa a "atende" ou "não atende". |
 | **Custeio ou capital acima do recebido** | As ações do PDDE no plano somam, no ano, mais custeio ou mais capital do que a escola recebeu naquela categoria. Cada ação conta pelo valor executado ou, sem ele, pelo previsto. O aponte diz também quantas ações estão sem a natureza informada. O saldo reprogramado de anos anteriores não entra na conta, porque o PDDE Info não o traz: confira no extrato da conta. |
 
 - O aponte **dispensado não volta** enquanto o dado for o mesmo. Se o dado mudar (um repasse novo, outra necessidade), ele volta.
@@ -90,5 +90,7 @@ Os apontes são da escola. A secretaria da rede, com a conta de rede, vê os apo
 ## Perguntas frequentes
 
 **Por que só três?** Para o painel não virar mais uma lista. Os outros estão em "Ver todos".
+
+**Por que a pendência vem antes do convite?** A pendência pode suspender o repasse, e é a escola (ou a rede) que resolve. O convite para registrar o PDDE e os programas podem esperar. A ordem é fixa; não é uma nota.
 
 **Por que não há nota ou ranking?** Os apontes seguem o prazo. Uma nota esconderia o porquê.

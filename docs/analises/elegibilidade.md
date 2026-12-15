@@ -1,9 +1,10 @@
-# A que programa do PDDE a escola pode aderir (método `elegibilidade-v2`)
+# A que programa do PDDE a escola pode aderir (método `elegibilidade-v3`)
 
-**Versão dos critérios**: `elegibilidade-v2` (2026-12-12). Issue #866, épico #854.
+**Versão dos critérios**: `elegibilidade-v3` (2026-12-15). Issue #866, épico #854.
 
 | Versão | Data | O que mudou |
 |---|---|---|
+| `elegibilidade-v3` | 2026-12-15 | A adesão da rede às políticas nacionais (#894, AE-02). O critério "a rede tenha aderido a X" passa quando a rede informa a adesão a uma das políticas da lista. Falha quando ela informa que não aderiu a nenhuma. Sem a informação, continua "depende". São sete políticas: a PNEEI, a Educação Ambiental Escolar, o Pacto da EJA, a PNEERQ, a PNEEI-TEE, o Novo Pronacampo e a pactuação do Escola em Tempo Integral. |
 | `elegibilidade-v2` | 2026-12-12 | A Mesorregião do Marajó (grupo A do Escola e Comunidade) passa a ser conferida pela mesorregião do IBGE que o próprio Censo Escolar traz na escola. Antes, no Pará, ficava sempre "depende". |
 | `elegibilidade-v1` | 2026-12-11 | Os critérios curados do PDDE Equidade 2026 e do Escola e Comunidade. |
 **Rodada de personas**: `docs/personas/publicos/avaliacoes/2026-12-11-elegibilidade.md` (EL-01 a EL-08).
