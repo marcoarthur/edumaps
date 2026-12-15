@@ -79,18 +79,18 @@ Quase todo o "depende" é **uma decisão da secretaria**: a adesão da rede a um
 | P5 | adotaria em piloto (mantido); quer a contagem da pendência por responsável (AE-04) |
 | P6 | não se aplica |
 
-## Encaminhamento proposto (issues só com a aprovação do developer)
+## Encaminhamento (issues abertas com a aprovação do developer: #893, #894, #895)
 
 **Próximo ciclo: "o assessor antes do piloto"**, no épico #854:
 
-1. **AE-01 e AE-03 (uma issue, o cartão da escola):**
+1. **AE-01 e AE-03 (#893, o cartão da escola):**
    - uma ordem fixa entre os apontes sem prazo: primeiro a pendência no FNDE, depois o que a escola resolve sozinha (necessidades, natureza, saldo) e, por último, os convites (PDDE sem registro, programas);
    - o aponte de programas só em "depende da rede" sai do cartão (fica em "ver todos") e passa a dizer "pergunte à secretaria se a rede aderiu a …";
    - a pendência diz se o repasse do ano não veio.
-2. **AE-02 (a rede):**
+2. **AE-02 (#894, a rede):**
    - na visão da rede, um quadro por programa e por política: quantas escolas atendem, quantas dependem só da adesão da rede e quantas não atendem;
    - a rede informa as políticas a que aderiu, com a data, como já informa o prazo da prestação de contas;
    - com a adesão informada, o "depende" de cada escola vira "atende" ou "não atende".
-3. **AE-04 (a rede e o conselho):** o resumo da visão da rede por sinal, com a contagem que acompanha o filtro e, na pendência, quantas são da escola e quantas da rede.
+3. **AE-04 (#895, a rede e o conselho):** o resumo da visão da rede por sinal, com a contagem que acompanha o filtro e, na pendência, quantas são da escola e quantas da rede.
 
 **A decidir pelo developer:** se a adesão informada pela rede (AE-02) entra no piloto da P2 ou fica para depois.

@@ -273,6 +273,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - A prefeitura que regularizou pagou o atrasado? (2026-12-09, **adotaria em piloto**): sem achado novo; DV-04 respondeu na tela.
 - O assessor do gestor (2026-12-10, proposta da #854, **adotaria em piloto**): AS-08 (o aponte fora da prestação como fundamento) e AS-09 (o rastro) → issues abertas em 2026-12-10 (AS-08 → #856, AS-09 → #855).
 - O IDEB subiu por aprovar mais? (2026-12-12, **adotaria, em piloto**): DX-01 → #880, entregue (#883), DX-02 → #881, entregue (#883), DX-03 → #882, entregue (#883).
+- O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
 

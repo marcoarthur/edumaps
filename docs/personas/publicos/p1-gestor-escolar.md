@@ -211,6 +211,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O Assistente acerta a pré da minha escola? (2026-12-09, **adotaria**): DW-01 (o Assistente sem a série e sem os nascidos, e confunde infantil com pré) → issue aberta em 2026-12-09 (#818), entregue (#821).
 - O assessor do gestor (2026-12-10, proposta da #854, **adotaria com ressalvas**): AS-01 (poucos apontes, com o que fazer) e AS-02 (o dinheiro sem registro não é "parado") → issues abertas em 2026-12-10 (AS-02 → #855, AS-01 → #856).
 - Onde o IDEB perde, da escola à rede (2026-12-12, **adotaria**): DX-02 → #881, entregue (#883).
+- O assessor como foi entregue (2026-12-15, **adotaria**): AE-01 e AE-03 (o cartão mostra primeiro o que a escola resolve; a pendência no FNDE primeiro) → #893.
 
 ## Entradas
 
