@@ -70,7 +70,7 @@ Na BA, quase toda escola abaixo do esperado perde pela reprovação. Em SP, a ma
 | P5 | não se aplica (página não pública) |
 | P6 | não se aplica (página não pública) |
 
-## Decisão da D5 (modo autônomo, recomendação adotada)
+## Decisão da D5 (modo autônomo, recomendação adotada; confirmada pelo developer em 2026-12-15)
 
 A rodada não recomenda publicar. A P1 e a P2 concordam: com mais da metade das escolas "abaixo" mudando de faixa de uma edição para a outra, publicar a faixa por escola expõe a escola a uma leitura de ruído. A P6 queria a pauta, mas a P4 lembra que uma lista pública vira ranking.
 

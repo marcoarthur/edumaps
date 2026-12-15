@@ -30,5 +30,5 @@ A primeira carga da página da rede leva de 8 a 11 s na base local (três ediç�
 
 ## Pendências
 
-- O developer confirmar a D5 revista.
+- ~~O developer confirmar a D5 revista.~~ Confirmada em 2026-12-15.
 - O LXC, depois de 18/12 (só código; não há change de banco neste ciclo).

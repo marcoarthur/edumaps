@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.25 | 15/12/2026 | decisão do developer: a D5 revista confirmada (sem publicação; a escola vê a própria faixa) |
 | v2.24 | 15/12/2026 | ciclo do IDEB esperado v2 (#889 a #891): a escola vê a própria faixa (P1 alto); a rede vê o caso e a persistência (P2 alto) |
 | v2.16 | 11/12/2026 | ciclo do acervo das destinações e de "o que a norma permite" (#857, #858): P1 impacto alto, P2 e P5 médio; as cinco peças do assessor prontas para o piloto |
 | v2.15 | 10/12/2026 | ciclo do assessor na visão da rede (#859): a visão agregada dos apontes no piloto da P2 (impacto alto), a P1 com impacto pequeno |
@@ -53,6 +54,12 @@
 
 ## Entradas
 
+### 2026-12-15 — Decisão do developer: a D5 revista confirmada (v2.25)
+
+- **Gatilho:** o developer confirmou a D5 revista na rodada IE.
+- **Leitura de negócio:** o IDEB esperado não é argumento público de venda para P5 e P6 até o piloto da P2; para a P1 e a P2 ele é parte da oferta logada.
+- **v2.25 (tag `v2.25`):** a linha "O que mudou" com a decisão.
+
 ### 2026-12-15 — Ciclo "o IDEB esperado, onde a escola perde e há quanto tempo": a v2.24
 
 - **Gatilho:** o ciclo de #889 a #891 (PR #892, nota técnica 346), vindo da rodada IE e mergeado com o OK do developer.
@@ -60,7 +67,7 @@
 - **v2.24 (tag `v2.24`):**
   - a linha "O que mudou"; P1 e P2 "respondido na v2.24" no "o que falta";
   - testes 2.694 / 1.893 / 2.611; 150 ciclos.
-- **Pendência:** o developer confirmar a D5 revista.
+- **Pendência:** ~~o developer confirmar a D5 revista~~ confirmada na v2.25.
 
 ### 2026-12-14 — Rodada IE (revisão da D5, modo autônomo): a v2.23
 

@@ -7,7 +7,7 @@
 
 ## Resumo
 
-A secretaria passa a ver, para cada escola abaixo do esperado pelo contexto, onde ela perde o IDEB (aprendizado, fluxo ou os dois) e se ela estava abaixo também nas duas edições anteriores. A diretora passa a ver a faixa da própria escola no Painel do Gestor, sem ver as outras. A página continua sem publicação (D5 revista, a confirmar pelo developer).
+A secretaria passa a ver, para cada escola abaixo do esperado pelo contexto, onde ela perde o IDEB (aprendizado, fluxo ou os dois) e se ela estava abaixo também nas duas edições anteriores. A diretora passa a ver a faixa da própria escola no Painel do Gestor, sem ver as outras. A página continua sem publicação (D5 revista, confirmada pelo developer em 2026-12-15).
 
 ## P1 — Gestor escolar (diretora de escola municipal)
 
