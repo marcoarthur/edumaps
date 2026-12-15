@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (xiii): a rodada FR e o Fundeb com as conveniadas (#911)
+
+- **Rodada FR** (`avaliacoes/2026-12-15-fundeb-por-matricula.md`, P2 e P5, modo autônomo): FR-01, o Fundeb por matrícula ignorava as conveniadas com o município (958 mil matrículas; 268 redes acima de 10%).
+- **PR #912 (mergeada em ab24f539 com o OK do developer):** o denominador passa a ser a rede mais as conveniadas com parceria municipal ou estadual e municipal (`tp_poder_publico_parceria` 1 ou 3). O retorno traz `matriculas_rede` e `matriculas_conveniadas`. Em São Paulo: 702.936 mais 285.770.
+- **Issue #913 (aberta no modo autônomo):** o IDEB 2025 (divulgado em 5/8/2026) não está na base, que vai até 2023. A carga depende de permissão de download e resolve junto a #454.
+- **Fechamento:** nota técnica 352; o ciclo `2026-12-15-fundeb-conveniadas`; o plano v2.36 (rodada) e v2.37 (ciclo).
+
 ## Sessão 2026-12-15 (xii): modo autônomo, a rodada PV e o CNPJ fictício (#909)
 
 - **Modo autônomo** desde 18:37 (por 3h): decisões recomendadas, aviso a cada decisão, sem downloads. O merge da #910 foi autorizado pelo developer ("pode fazer o merge da PR quando o CI passar").

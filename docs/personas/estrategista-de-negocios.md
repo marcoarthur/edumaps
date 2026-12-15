@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.37 | 15/12/2026 | ciclo do Fundeb com as conveniadas (#911); lacuna do IDEB 2025 (#913) |
 | v2.36 | 15/12/2026 | rodada FR: o Fundeb por matrícula (P2, P5 mantidos); FR-01 (#911, PR #912) |
 | v2.35 | 15/12/2026 | ciclo do CNPJ fictício (#909): PV-01 respondido; P3 alto |
 | v2.34 | 15/12/2026 | rodada PV: o mercado do grupo (P3 mantido, com condição); PV-01 (#909) |
@@ -64,6 +65,13 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Ciclo "o Fundeb com as conveniadas": a v2.37
+
+- **Gatilho:** o ciclo da #911 (PR #912, nota técnica 352), mergeado com o OK do developer.
+- **Leitura de negócio:** a comparação do Fundeb entre redes passa a valer para as capitais e as redes com creches conveniadas, justamente as maiores contas de P2 e P5.
+- **Risco novo:** o IDEB 2025 saiu em 5/8/2026 e a base vai até 2023 (#913). Para a P6 e para a P2, o número mais citado do produto está um ciclo atrás. A carga depende do download.
+- **v2.37 (tag `v2.37`):** a linha "O que mudou"; testes 2.753 / 1.914; 156 ciclos.
 
 ### 2026-12-15 — Rodada FR (o Fundeb por matrícula): a v2.36
 
