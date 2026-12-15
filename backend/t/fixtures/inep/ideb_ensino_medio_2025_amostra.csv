@@ -1,0 +1,28 @@
+Field1,Field2,Field3,Field4,Field5,Field6,Field7,Field8,Field9,Field10,Field11,Field12,Field13,Field14,Field15,Field16,Field17,Field18,Field19,Field20,Field21,Field22,Field23,Field24,Field25,Field26,Field27,Field28,Field29,Field30,Field31,Field32,Field33,Field34,Field35,Field36,Field37,Field38,Field39,Field40,Field41,Field42,Field43,Field44,Field45,Field46,Field47,Field48,Field49,Field50,Field51,Field52,Field53,Field54,Field55,Field56,Field57,Field58,Field59,Field60
+,,Ministério da Educação,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Ensino Médio Regular,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+"Indicadores educacionais compostos por: Taxa de Aprovação, SAEB e IDEB nos anos de 2017, 2019, 20211, 2023 e 2025 e Metas do 1º ciclo do Ideb2,3. Os dados estão dimensionados por escola e organizados por rede de ensino.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Sigla da UF,Código do Município,Nome do Município,Código da Escola,Nome da Escola,Rede,Taxa de Aprovação - 2017,,,,,,Taxa de Aprovação - 2019,,,,,,Taxa de Aprovação - 20211,,,,,,Taxa de Aprovação - 2023,,,,,,Taxa de Aprovação - 2025,,,,,,Nota SAEB - 2017,,,Nota SAEB - 2019,,,Nota SAEB - 20211,,,Nota SAEB - 2023,,,Nota SAEB - 2025,,,"IDEB
+2017
+(N x P)","IDEB
+2019
+(N x P)","IDEB
+20211
+(N x P)","IDEB
+2023
+(N x P)","IDEB
+2025
+(N x P)","Metas do 1º ciclo do Ideb2,3",,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,Matemática,Língua Portuguesa,Nota Média Padronizada (N),Matemática,Língua Portuguesa,Nota Média Padronizada (N),Matemática,Língua Portuguesa,Nota Média Padronizada (N),Matemática,Língua Portuguesa,Nota Média Padronizada (N),Matemática,Língua Portuguesa,Nota Média Padronizada (N),,,,,,,,,
+,,,,,,Total,1ª série,2ª série,3ª série,4ª série,Indicador de Rendimento (P),Total,1ª série,2ª série,3ª série,4ª série,Indicador de Rendimento (P),Total,1ª série,2ª série,3ª série,4ª série,Indicador de Rendimento (P),Total,1ª série,2ª série,3ª série,4ª série,Indicador de Rendimento (P),Total,1ª série,2ª série,3ª série,4ª série,Indicador de Rendimento (P),,,,,,,,,,,,,,,,,,,,,2019,2021,,
+SG_UF,CO_MUNICIPIO,NO_MUNICIPIO,ID_ESCOLA,NO_ESCOLA,REDE,VL_APROVACAO_2017_SI_4,VL_APROVACAO_2017_1,VL_APROVACAO_2017_2,VL_APROVACAO_2017_3,VL_APROVACAO_2017_4,VL_INDICADOR_REND_2017,VL_APROVACAO_2019_SI_4,VL_APROVACAO_2019_1,VL_APROVACAO_2019_2,VL_APROVACAO_2019_3,VL_APROVACAO_2019_4,VL_INDICADOR_REND_2019,VL_APROVACAO_2021_SI_4,VL_APROVACAO_2021_1,VL_APROVACAO_2021_2,VL_APROVACAO_2021_3,VL_APROVACAO_2021_4,VL_INDICADOR_REND_2021,VL_APROVACAO_2023_SI_4,VL_APROVACAO_2023_1,VL_APROVACAO_2023_2,VL_APROVACAO_2023_3,VL_APROVACAO_2023_4,VL_INDICADOR_REND_2023,VL_APROVACAO_2025_SI_4,VL_APROVACAO_2025_1,VL_APROVACAO_2025_2,VL_APROVACAO_2025_3,VL_APROVACAO_2025_4,VL_INDICADOR_REND_2025,VL_NOTA_MATEMATICA_2017,VL_NOTA_PORTUGUES_2017,VL_NOTA_MEDIA_2017,VL_NOTA_MATEMATICA_2019,VL_NOTA_PORTUGUES_2019,VL_NOTA_MEDIA_2019,VL_NOTA_MATEMATICA_2021,VL_NOTA_PORTUGUES_2021,VL_NOTA_MEDIA_2021,VL_NOTA_MATEMATICA_2023,VL_NOTA_PORTUGUES_2023,VL_NOTA_MEDIA_2023,VL_NOTA_MATEMATICA_2025,VL_NOTA_PORTUGUES_2025,VL_NOTA_MEDIA_2025,VL_OBSERVADO_2017,VL_OBSERVADO_2019,VL_OBSERVADO_2021,VL_OBSERVADO_2023,VL_OBSERVADO_2025,VL_PROJECAO_2019,VL_PROJECAO_2021,,
+RO,1100015,Alta Floresta D'Oeste,11024682,EEEFM EURIDICE LOPES PEDROSO,Estadual,-,-,-,-,-,-,-,-,-,-,-,-,90.8,89.3,86.3,98.9,-,0.91193999999999997,98,98.6,96.2,99.1,-,0.97950199999999998,99.7,100,99.2,100,-,0.99731899999999996,-,-,-,-,-,-,246.73,250.12,3.8991349999999998,254.41,253.38,4.0558019999999999,252.4,253.17,4.0244280000000003,-,-,3.6,4,4,-,-,,
+RO,1100015,Alta Floresta D'Oeste,11024968,EEEMTI JUSCELINO KUBITSCHEK DE OLIVEIRA,Estadual,96.1,96.2,95.1,96.4,-,0.95896599999999999,97.7,96.2,96.3,100,-,0.97468299999999997,98.9,98.6,98.4,100,-,0.98994899999999997,97.5,95.2,100,100,-,0.98347099999999998,97.9,98.2,94.9,100,-,0.97653999999999996,297.74,286.88,5.1658670000000004,313.39,306.33999999999997,5.6769869999999996,298.17,302.77999999999997,5.4099300000000001,306.56,300.31,5.4907909999999998,293.69,295.58,5.2392240000000001,5,5.5,5.4,5.4,5.0999999999999996,5.2,5.4,,
+que foram definidas (https://download.inep.gov.br/educacao_basica/portal_ideb/o_que_sao_as_metas/Nota_Tecnica_n2_metas_intermediarias_IDEB.pdf) para cada ente,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+federado de 2007 até 2021;,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+"(3) Com o fim do primeiro ciclo do Ideb, o Inep criou um Grupo Técnico para elaborar estudo e subsidiar a atualização do Ideb e a avaliação de novas metas - maiores",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+informações na Nota informativa do Ideb de 2025 (https://download.inep.gov.br/ideb/nota_informativa_ideb_2025.pdf).,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
