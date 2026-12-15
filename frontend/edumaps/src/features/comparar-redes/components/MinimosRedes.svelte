@@ -2,7 +2,7 @@
 <script>
   // #770 (DR-01): os mínimos legais declarados ao Tesouro (RREO Anexo 14) de
   // TODAS as redes municipais da UF, num exercício fechado: o MDE (25%) e o
-  // Fundeb na remuneração (70%), com a marca minimos-v3 (cumpre, na margem, fora do plausível,
+  // Fundeb na remuneração (70%), com a marca do método dos mínimos (cumpre, na margem, fora do plausível,
   // abaixo, não declarado). Responde "que redes ficaram abaixo ou na margem?"
   // sem abrir município a município. É o declarado, não a auditoria.
   import { normalizar } from "../utils/comparar.js";

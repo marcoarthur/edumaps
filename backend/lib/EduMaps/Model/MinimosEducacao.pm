@@ -273,6 +273,10 @@ sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
       ($_ => { pct => (defined $x->{$_} ? 0 + sprintf('%.2f', $x->{$_}) : undef), marca => $marca->($x->{$_}, $min, $_) }) } qw(mde fundeb_70);
     push @l, { codigo_ibge => "$r->{codigo_ibge}", municipio => $r->{municipio}, porte => $r->{porte}, %ind };
   }
+  # #906 (FU-01): o Fundeb do exercício de cada rede, para a pauta entre municípios
+  my $fb = $class->fundeb_redes($dbh, $redes, 0 + $ano);
+  $_->{fundeb} = $fb->{por_ente}{ $_->{codigo_ibge} } for @l;
+  $base->{fundeb} = { map { ($_ => $fb->{$_}) } grep { $_ ne 'por_ente' } keys %$fb };
   $base->{exercicio}    = 0 + $ano;
   $base->{redes}        = \@l;
   $base->{n_declararam} = scalar grep { defined $_->{mde}{pct} } @l;
@@ -282,6 +286,73 @@ sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
   $base->{n_na_margem}  = scalar grep { ($_->{mde}{marca} eq 'na_margem' || $_->{fundeb_70}{marca} eq 'na_margem')
                                         && $_->{mde}{marca} ne 'abaixo' && $_->{fundeb_70}{marca} ne 'abaixo' } @l;
   return $base;
+}
+
+# #906 (FU-01): o Fundeb do exercício de várias redes de uma vez, com a
+# mesma regra do `fundeb` (#901/#905): o DCA, senão a base dos 70% declarada.
+# A parte da União no Fundeb só com o DCA (a base declarada pode não incluir
+# a complementação). A complementação por matrícula (CGU, ou o DCA) cobre
+# todas as redes com repasse: é a medida da dependência da União que se
+# compara entre municípios. Matrículas: as da rede municipal no Censo.
+sub fundeb_redes ($class, $dbh, $redes, $ano) {
+  my @entes = map { "$_->{codigo_ibge}" } @$redes;
+  my %c6 = map { (substr($_, 0, 6) => $_) } @entes;
+  my $dca = $dbh->selectall_hashref(<<~'SQL', 'c6', undef, [ keys %c6 ], $ano);
+    SELECT left(codigo_ibge, 6) AS c6, sum(valor)::float8 AS receita,
+           sum(valor) FILTER (WHERE coluna_receita = '1.7.1.5.00.0.0')::float8 AS complementacao
+      FROM (SELECT DISTINCT ON (codigo_ibge, coluna_receita) *
+              FROM clean.siconfi_receita
+             WHERE tipo_receita = 'fundeb' AND classificacao = 'realizada'
+               AND left(codigo_ibge, 6) = ANY(?) AND exercicio = ?
+             ORDER BY codigo_ibge, coluna_receita, dt_snapshot DESC) x
+     GROUP BY 1 HAVING sum(valor) > 0
+    SQL
+  my $rreo = $dbh->selectall_hashref(<<~'SQL', 'ente', undef, \@entes, $ano);
+    SELECT ente, pct_aplicado::float8 AS pct, valor_apurado::float8 AS valor
+      FROM clean.siconfi_minimos_educacao
+     WHERE ente = ANY(?) AND exercicio = ? AND bimestre = 6 AND indicador = 'fundeb_70'
+    SQL
+  my $cgu = $dbh->selectall_hashref(<<~'SQL', 'codigo_ibge', undef, \@entes, $ano);
+    SELECT codigo_ibge, round(sum(valor_transferido), 2)::float8 AS valor
+      FROM (SELECT DISTINCT ON (codigo_ibge, data_inicio, data_fim) codigo_ibge, valor_transferido
+              FROM clean.transferencia_educ
+             WHERE codigo_ibge = ANY(?) AND programa = 'FUNDEB' AND extract(year FROM data_inicio) = ?
+             ORDER BY codigo_ibge, data_inicio, data_fim, dt_snapshot DESC) t
+     GROUP BY 1
+    SQL
+  my $r2 = sub ($v) { defined $v ? 0 + sprintf('%.2f', $v) : undef };
+  my (%por, $n_dca, $n_base, $n_comp);
+  for my $r (@$redes) {
+    my $e = "$r->{codigo_ibge}";
+    my $d = $dca->{ substr($e, 0, 6) };
+    my $m = $rreo->{$e};
+    my ($valor, $origem);
+    if ($d) { ($valor, $origem) = ($d->{receita}, 'dca') }
+    elsif ($m && defined $m->{pct} && defined $m->{valor} && $m->{pct} > 0 && $m->{valor} > 0 && $class->plausivel('fundeb_70', $m->{pct})) {
+      ($valor, $origem) = ($m->{valor} / ($m->{pct} / 100), 'base_declarada');
+    }
+    my $comp = $d && defined $d->{complementacao} ? $d->{complementacao} : $cgu->{$e} ? $cgu->{$e}{valor} : undef;
+    my $mat = $r->{matriculas};
+    $n_dca++ if ($origem // '') eq 'dca';
+    $n_base++ if ($origem // '') eq 'base_declarada';
+    $n_comp++ if $comp;
+    $por{$e} = {
+      valor => $r2->($valor), origem => $origem,
+      complementacao => $r2->($comp), fonte_complementacao => ($comp ? ($d && defined $d->{complementacao} ? 'DCA' : 'CGU') : undef),
+      parte_uniao_pct => (($origem // '') eq 'dca' && defined $comp ? 0 + sprintf('%.1f', 100 * $comp / $valor) : undef),
+      complementacao_por_matricula => ($comp && $mat ? 0 + sprintf('%.2f', $comp / $mat) : undef),
+      fundeb_por_matricula => (defined $valor && $mat ? 0 + sprintf('%.2f', $valor / $mat) : undef),
+      matriculas => $mat,
+    };
+  }
+  return {
+    exercicio => $ano, metodo => $METODO, n_redes => scalar @entes,
+    n_dca => $n_dca // 0, n_base_declarada => $n_base // 0, n_sem => @entes - ($n_dca // 0) - ($n_base // 0),
+    n_com_complementacao => $n_comp // 0,
+    precisao => $class->fundeb_precisao($dbh, $ano),
+    fonte => 'Fundeb: SICONFI (Tesouro Nacional), DCA Anexo I-C, ou a base dos 70% declarada no RREO Anexo 14. Complementação: DCA ou CGU (Portal da Transparência). Matrículas: Censo Escolar (INEP), rede municipal.',
+    por_ente => \%por,
+  };
 }
 
 sub n_alertas ($class, $lista) {

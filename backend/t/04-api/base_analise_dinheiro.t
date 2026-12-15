@@ -34,6 +34,7 @@ sub limpar {
     $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente = ?', {}, $MUN{$k});
     $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, $MUN{$k});
     $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, $MUN{$k});
+    $dbh->do('DELETE FROM clean.siconfi_receita WHERE codigo_ibge = ? AND exercicio = ?', {}, $MUN{$k}, $ANO);   # #906 (antes da malha: FK)
     $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $MUN{$k});
   }
 }
@@ -53,6 +54,13 @@ my $m = $dbh->prepare(q{INSERT INTO clean.siconfi_minimos_educacao
   (ente, esfera, exercicio, bimestre, indicador, pct_aplicado, simplificado, dt_snapshot) VALUES (?, 'M', ?, 6, ?, ?, false, '2026-12-01')});
 $m->execute($MUN{A}, $ANO, 'mde', 24.5);       $m->execute($MUN{A}, $ANO, 'fundeb_70', 75);
 $m->execute($MUN{B}, $ANO, 'mde', 6297270.99); $m->execute($MUN{B}, $ANO, 'fundeb_70', 70.6);
+# #906: o Fundeb do exercício. A: a base declarada (750 aplicados são 75%: 1000);
+# B: a receita do DCA (400 do Fundeb e 100 de complementação: 20% da União)
+$dbh->do("UPDATE clean.siconfi_minimos_educacao SET valor_apurado = 750 WHERE ente = ? AND indicador = 'fundeb_70'", {}, $MUN{A});
+my $rc = $dbh->prepare(q{INSERT INTO clean.siconfi_receita (codigo_ibge, exercicio, tipo_receita, coluna_receita, descricao_receita, valor, classificacao, dt_snapshot)
+                         VALUES (?, ?, 'fundeb', ?, 'x', ?, 'realizada', '2026-12-01')});
+$rc->execute($MUN{B}, $ANO, '1.7.5.1.00.0.0', 400);
+$rc->execute($MUN{B}, $ANO, '1.7.1.5.00.0.0', 100);
 # o repasse: A com o PNAE em 2081 e 2083 e não em 2082 (lacuna) e 500 de
 # complementação do Fundeb em 2082 (5 por aluno); B com 200 de PNAE (4 por aluno)
 my $te = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
@@ -102,6 +110,16 @@ my %CM = map { ($_->{codigo_ibge} => $_) } @{ $c->{minimos}{redes} };
 my %CR = map { ($_->{codigo_ibge} => $_) } @{ $c->{repasse}{redes} };
 is [ map { $CM{ $MUN{$_} }{mde}{marca} } qw(A B) ], [ $a->{mde_marca}, $b->{mde_marca} ], 'a marca do MDE igual à da comparação';
 is [ map { $CR{ $MUN{$_} }{repasse_por_aluno} } qw(A B) ], [5, 4], 'o repasse por aluno igual ao da comparação';
+
+# #906 (FU-01): o Fundeb do exercício na base e na comparação das redes
+is [ @$a{qw(fundeb_exercicio fundeb_origem complementacao_uniao parte_uniao_fundeb_pct)} ], ['1000', 'base_declarada', '500', ''],
+  'A: a base declarada, a complementação da CGU e sem a parte da União (só com o DCA)';
+is [ @$b{qw(fundeb_exercicio fundeb_origem complementacao_uniao parte_uniao_fundeb_pct)} ], ['500', 'dca', '100', '20'],
+  'B: a receita do DCA e a parte da União';
+my $FA = $CM{ $MUN{A} }{fundeb};
+is [ @$FA{qw(valor origem complementacao fonte_complementacao complementacao_por_matricula fundeb_por_matricula parte_uniao_pct)} ],
+  [1000, 'base_declarada', 500, 'CGU', 5, 10, undef], 'a comparação: A por matrícula';
+is $CM{ $MUN{B} }{fundeb}{parte_uniao_pct}, 20, 'a comparação: B com a parte da União';
 
 # outro exercício, sem dado das redes de teste: as colunas vazias
 ($cab, $linhas) = ler_csv($t->get_ok("/api/base-analise/dinheiro-municipios.csv?uf=$UF&exercicio=2081")->status_is(200)->tx);

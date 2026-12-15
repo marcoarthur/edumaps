@@ -70,6 +70,11 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   município a município. É o declarado ao Tesouro, não a auditoria. A
   declaração fora do plausível (por exemplo, um MDE de milhões por cento) é
   marcada para conferência e não entra nas contagens (#778, `minimos-v3`).
+- Sistema pode **comparar o Fundeb de todas as redes municipais da UF** no
+  exercício: o Fundeb (a receita do DCA ou a base dos 70% declarada, com a
+  origem), por matrícula, a complementação da União e por matrícula, e a parte
+  da União no Fundeb onde há a receita, com a precisão da base declarada e o
+  CSV.
 - Sistema pode **dizer quais escolas municipais ficaram sem folha
   declarada** no painel da rede e avisar, na comparação e no painel, quando
   elas passam de 20% das matrículas (a comparação entre as escolas fica

@@ -5,7 +5,7 @@ import MinimosRedes from "./MinimosRedes.svelte";
 
 const MIN = {
   exercicio: 2024, exercicios: [2025, 2024], n_redes: 4, n_declararam: 3, n_abaixo: 1, n_na_margem: 1, margem: 1,
-  metodo: "minimos-v3", aviso: "É o que o ente declarou ao Tesouro. Não é a verificação legal.",
+  metodo: "minimos-v4", aviso: "É o que o ente declarou ao Tesouro. Não é a verificação legal.",
   fonte: { nome: "SICONFI (Tesouro Nacional): RREO Anexo 14" },
   redes: [
     { codigo_ibge: "3554102", municipio: "Taubaté", porte: "100_500mil", mde: { pct: 27.4, marca: "cumpre" }, fundeb_70: { pct: 80.73, marca: "cumpre" } },
