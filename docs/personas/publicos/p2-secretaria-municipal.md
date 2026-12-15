@@ -184,6 +184,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: as abaixo do esperado por caso e por persistência.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a que políticas aderir e quantas escolas isso abre.
 - [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido; a condição do PL-01 atendida). Impacto alto: quem entrou, e a capital sem fila.
+- [2026-12-15 (iv) — o documento da rede para o conselho](ciclos/2026-12-15-documento-do-conselho.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: o documento para o conselho na ordem certa.
 
 ## Pendências
 

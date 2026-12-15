@@ -184,6 +184,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno: o método trata a volatilidade da faixa.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
 - [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
+- [2026-12-15 (iv) — o documento da rede para o conselho](ciclos/2026-12-15-documento-do-conselho.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: o Fundeb inteiro; falta a versão do calculado (FU-02).
 
 ## Pendências
 
@@ -319,6 +320,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde o IDEB perde (2026-12-12, **adotaria**): DX-02 → #881, entregue (#883).
 
 ## Entradas
+
+### 2026-12-15 — O Fundeb calculado se cita? (o Fundeb na pauta)
+
+- **O que tentei:** conferir o "calculado do declarado" contra a receita do DCA, onde há os dois.
+- **O que funciona:** a marca de cálculo, a fonte e a trava do percentual fora do plausível.
+- **Barreiras:**
+  - FU-02 (**atrapalha**): o cálculo entrou sem subir a versão do método (`minimos-v3`) e sem a precisão. Em 2024 ele bate com o DCA (54 de 68 municípios a até 2%); em 2025 a diferença cresce (25 de 67 a até 2%, 7 a mais de 10%);
+  - FU-01: sem a tabela entre municípios.
+- **Veredito:** adotaria (mantido), com a condição do FU-02 para citar o calculado. Consolidação em [`avaliacoes/2026-12-15-fundeb-na-pauta.md`](avaliacoes/2026-12-15-fundeb-na-pauta.md).
 
 ### 2026-12-14 — O esperado pelo contexto é estável? (revisão da D5, modo autônomo)
 

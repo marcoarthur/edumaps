@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (x): o documento do conselho (#901 a #903) e a rodada FU
+
+- **Decisões do developer (15/12):**
+  - abrir as issues da rodada CS e implementá-las **sem download**;
+  - o merge da #904 com o CI verde.
+- **PR #904 (mergeada em 4f9c3c3f):**
+  - o Fundeb inteiro em `MinimosEducacao->fundeb`: o DCA (`clean.siconfi_receita`) ou a base calculada do RREO, marcada; a complementação do DCA ou da CGU;
+  - o rótulo "Complementação da União ao Fundeb (parte do Fundeb)";
+  - o documento com o modo "para o conselho" (`?para=conselho`), a linha sem plano e as matrículas.
+- **Rodada FU** (`avaliacoes/2026-12-15-fundeb-na-pauta.md`, P6 e P4):
+  - FU-01: sem a tabela do Fundeb entre municípios;
+  - FU-02: o calculado sem versão (`minimos-v3`) e sem precisão. Em 2025, 7 de 67 municípios divergem do DCA em mais de 10%;
+  - FU-03: o CSV público sem a linha do Fundeb inteiro.
+  - Issues só com o OK do developer.
+- **Lição:** o método que muda (o cálculo novo nos mínimos) sobe a versão no mesmo PR. A #904 não subiu, e a rodada pegou.
+- **Fechamento:** nota técnica 349; o ciclo `2026-12-15-documento-do-conselho`; o plano v2.31 (rodada FU) e v2.32 (ciclo).
+
 ## Sessão 2026-12-15 (ix): rodadas PL e CS e as issues #897 a #899 (a primeira semana do piloto)
 
 - **Rodada PL** (`avaliacoes/2026-12-15-primeira-semana-piloto.md`, P1 e P2, Salvador com 414 escolas):

@@ -178,6 +178,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
+- [2026-12-15 (iv) — o documento da rede para o conselho](ciclos/2026-12-15-documento-do-conselho.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto baixo: a frase do Fundeb se cita; falta a tabela (FU-01).
 
 ## Pendências
 
@@ -210,6 +211,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2026-12-15 — Quem depende mais da União no Fundeb? (o Fundeb na pauta)
+
+- **O que tentei:** montar a pauta "quanto do Fundeb vem da União, município a município", a partir da página pública e do CSV.
+- **O que funciona:** a frase do Fundeb se cita como está; o rótulo da complementação ("parte do Fundeb") vai para o CSV.
+- **Barreiras:**
+  - FU-01 (**atrapalha**): o Fundeb inteiro só existe página a página, sem uma tabela da UF;
+  - FU-03 (**detalhe**): o CSV não traz a linha do Fundeb inteiro.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-15-fundeb-na-pauta.md`](avaliacoes/2026-12-15-fundeb-na-pauta.md).
 
 ### 2026-12-09 — Onde a pré vai encolher mais? (rodada com todas as personas, DW)
 

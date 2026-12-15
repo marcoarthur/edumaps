@@ -192,6 +192,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Sem impacto.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: quantas escolas têm pendência e de quem é.
 - [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto baixo: a faixa do IDEB esperado só para conta conferida.
+- [2026-12-15 (iv) — o documento da rede para o conselho](ciclos/2026-12-15-documento-do-conselho.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto alto: CS-01 a CS-03 resolvidos.
 
 ## Pendências
 

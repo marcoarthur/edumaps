@@ -38,6 +38,8 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.32 | 15/12/2026 | ciclo do documento do conselho (#901 a #903): CS respondidos; P5 alto, P2 médio |
+| v2.31 | 15/12/2026 | rodada FU: o Fundeb na pauta (P6, P4 mantidos); FU-01 a FU-03 no "o que falta" |
 | v2.30 | 15/12/2026 | ciclo da primeira semana do piloto (#897 a #899): a condição PL-01 atendida; P1 e P2 alto, P5 baixo |
 | v2.29 | 15/12/2026 | rodada CS: o conselho no piloto (P5, P2 mantidos); CS-01 a CS-03 no "o que falta" da P5 |
 | v2.28 | 15/12/2026 | rodada PL: a primeira semana do piloto (P1, P2 mantidos); PL-01 a PL-03 no "o que falta" |
@@ -59,6 +61,20 @@
 
 ## Entradas
 
+### 2026-12-15 — Ciclo "o documento do conselho": a v2.32
+
+- **Gatilho:** o ciclo de #901 a #903 (PR #904, nota técnica 349), vindo da rodada CS; sem download novo, por decisão do developer.
+- **Leitura de negócio:** o risco de contestação na reunião do conselho (a complementação lida como o Fundeb) cai antes do piloto. O documento na ordem do conselho reforça a oferta do município ao CACS (decisão de 29/11).
+- **v2.32 (tag `v2.32`):** a linha "O que mudou"; a P5 "respondido na v2.32"; testes 2.736 / 1.911; 153 ciclos.
+- **Pendência:** as issues da rodada FU (o developer decide); o deploy no LXC depois de 18/12.
+
+### 2026-12-15 — Rodada FU (o Fundeb na pauta): a v2.31
+
+- **Gatilho:** a rodada FU (P6 e P4; `avaliacoes/2026-12-15-fundeb-na-pauta.md`), pedida pelo developer.
+- **Leitura de negócio:** o Fundeb inteiro abre uma pauta nacional ("quem depende mais da União") que é visibilidade para a P6. Mas sem a tabela entre municípios ela não sai, e um número calculado sem versão é risco de citação para a P4: um erro publicado custa mais que a pauta rende.
+- **v2.31 (tag `v2.31`):** a linha "O que mudou"; o "o que falta" da P4 e da P6.
+- **Pendência:** o developer decide as issues (FU-01 a FU-03).
+
 ### 2026-12-15 — Ciclo "a primeira semana do piloto": a v2.30
 
 - **Gatilho:** o ciclo de #897 a #899 (PR #900, nota técnica 348), vindo da rodada PL e mergeado com o OK do developer.
@@ -71,7 +87,7 @@
 - **Gatilho:** a rodada CS (P5 e P2; `avaliacoes/2026-12-15-conselho-no-piloto.md`), pedida pelo developer.
 - **Leitura de negócio:** o CACS entra pela oferta do município, e o documento é o que ele recebe. Um "Fundeb" que mostra só a complementação da União pode virar contestação em reunião do conselho: é risco para a P2, não só lacuna da P5. A página pública que confere o documento reforça a neutralidade decidida em 29/11.
 - **v2.29 (tag `v2.29`):** a linha "O que mudou"; o "o que falta" da P5.
-- **Pendência:** issues abertas em 15/12 (#901, #902, #903); falta o developer decidir a carga da receita do Fundeb, que precisa de permissão de download.
+- **Pendência:** issues abertas em 15/12 (#901, #902, #903), implementadas sem download (decisão do developer) na #904.
 
 ### 2026-12-15 — Rodada PL (a primeira semana do piloto): a v2.28
 
