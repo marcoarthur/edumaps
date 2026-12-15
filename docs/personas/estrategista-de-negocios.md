@@ -71,7 +71,7 @@
 - **Gatilho:** a rodada CS (P5 e P2; `avaliacoes/2026-12-15-conselho-no-piloto.md`), pedida pelo developer.
 - **Leitura de negócio:** o CACS entra pela oferta do município, e o documento é o que ele recebe. Um "Fundeb" que mostra só a complementação da União pode virar contestação em reunião do conselho: é risco para a P2, não só lacuna da P5. A página pública que confere o documento reforça a neutralidade decidida em 29/11.
 - **v2.29 (tag `v2.29`):** a linha "O que mudou"; o "o que falta" da P5.
-- **Pendência:** o developer decide as issues (CS-01 a CS-03) e a carga da receita do Fundeb, que precisa de permissão de download.
+- **Pendência:** issues abertas em 15/12 (#901, #902, #903); falta o developer decidir a carga da receita do Fundeb, que precisa de permissão de download.
 
 ### 2026-12-15 — Rodada PL (a primeira semana do piloto): a v2.28
 

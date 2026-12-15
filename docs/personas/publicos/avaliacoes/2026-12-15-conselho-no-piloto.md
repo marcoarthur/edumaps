@@ -73,7 +73,11 @@ Rodada pedida pelo developer ("nova rodada de curadoria"). O tema é **o conselh
 | P2 | adotaria em piloto (mantido) |
 | P1, P3, P4, P6 | não se aplica |
 
-## Encaminhamento proposto (issues só com a aprovação do developer)
+## Encaminhamento
+
+**Issues abertas com a aprovação do developer (15/12):** #901 (CS-01), #902 (CS-02) e #903 (CS-03).
+
+### O que se propôs
 
 Um ciclo, **"o documento do conselho"**:
 
