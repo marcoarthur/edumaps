@@ -1,6 +1,7 @@
 package EduMaps::Model::Assessor::Politicas;
 use Mojo::Base -strict, -signatures;
 use utf8;
+use Mojo::JSON ();
 use EduMaps::Model::Elegibilidade;
 
 # #894 (AE-02, épico #854): a que políticas nacionais a rede deveria aderir,
