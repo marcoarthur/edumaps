@@ -276,6 +276,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — Quantas escolas da rede estão com o repasse em risco? (o assessor como foi entregue)
+
+- **O que tentei:** levar ao CACS de Belém quantas escolas têm pendência no FNDE e de quem é a pendência.
+- **O que funciona:** a pendência diz de quem é (UEx ou EEx), e o aponte nunca entra na prestação de contas como fundamento (AS-08).
+- **Barreiras:**
+  - AE-04 (**atrapalha**): o número sai só contando as linhas filtradas; 37 das 128 escolas, todas da UEx, e a tela não diz isso numa frase;
+  - AE-03 (**atrapalha**): 26 dessas escolas estão sem repasse no ano, e nem o aponte nem a rede ligam a pendência ao dinheiro que não veio.
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-assessor-entregue.md`](avaliacoes/2026-12-15-assessor-entregue.md).
+
 ### 2026-12-10 — O sistema sugeriu essa despesa? (proposta: o assessor do gestor, #854)
 
 - **O que tentei:** ler a proposta como quem recebe a prestação de contas: "a despesa nasceu de uma sugestão do sistema? isso a justifica?".

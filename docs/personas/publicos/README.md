@@ -85,6 +85,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | As normas do PDDE ao lado das ações da escola (proposta de épico, 2026-12-10) | ✅ | ✅ | — rede privada sem PDDE | — não usa o plano de uma escola | ✅ (CACS) | — plano privado da escola | [2026-12-10](avaliacoes/2026-12-10-diretrizes-normativas.md) |
 | O assessor do gestor: o perfil da escola e os apontes proativos (proposta da #854, 2026-12-10) | ✅ | ✅ | — rede privada sem PDDE | — o plano e o dinheiro de uma escola não são dado de pesquisa | ✅ (o aponte fora da prestação) | — apontes privados da escola e da rede | [2026-12-10](avaliacoes/2026-12-10-assessor-perfil.md) |
 | O IDEB e o esperado pelo contexto (revisão da D5, 2026-12-14) | ✅ | ✅ | — mantenedor sem a página | ✅ (o método) | — página não pública (D5) | — página não pública (D5) | [2026-12-14](avaliacoes/2026-12-14-ideb-esperado.md) |
+| O assessor do gestor como foi entregue (2026-12-15) | ✅ | ✅ | — rede privada sem PDDE | — sem método nem dado de pesquisa | ✅ (a pendência no FNDE) | — sem tela pública | [2026-12-15](avaliacoes/2026-12-15-assessor-entregue.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 

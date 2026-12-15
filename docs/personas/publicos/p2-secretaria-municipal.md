@@ -232,6 +232,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — A que políticas a rede deveria aderir? (o assessor como foi entregue)
+
+- **O que tentei:** acompanhar os apontes das escolas de Salvador na visão da rede e decidir o que é da secretaria.
+- **O que funciona:** o desfecho por escola ("ainda não viu", "sem resposta", "virou ação") e o aviso de que a rede não informou o prazo da prestação.
+- **Barreiras:**
+  - AE-02 (**atrapalha**): 369 linhas "programas a que pode aderir", uma por escola, e nenhum quadro por programa; a adesão à PNEEI decide a Educação Especial de 340 escolas e eu não vejo isso, nem tenho onde informar a que políticas a rede já aderiu;
+  - AE-04 (**atrapalha**): o total não acompanha o filtro, e não sei quantas pendências no FNDE são da escola e quantas da prefeitura.
+- **Veredito:** adotaria em piloto (mantido). O AE-02 é a pergunta da primeira semana do piloto. Consolidação em [`avaliacoes/2026-12-15-assessor-entregue.md`](avaliacoes/2026-12-15-assessor-entregue.md).
+
 ### 2026-12-14 — Quais escolas rendem abaixo do perfil dos alunos, e o que fazer? (revisão da D5, modo autônomo)
 
 - **O que tentei:** escolher a política para as escolas abaixo do esperado em Taubaté (19 de 46 nos anos iniciais) e em Feira de Santana.

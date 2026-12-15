@@ -214,6 +214,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-15 — O que o assessor me diz hoje? (o assessor como foi entregue)
+
+- **O que tentei:** abrir o painel e saber o que merece atenção esta semana, numa escola de Taubaté, de Feira de Santana e de Belém.
+- **O que funciona:** cada aponte diz o dado, o ano e a fonte, e vira ação ou necessidade sem eu redigitar nada.
+- **Barreiras:**
+  - AE-01 (**atrapalha**): o aponte "programas a que pode aderir" ocupa um dos três lugares e, em todas as escolas medidas, depende só da adesão da rede; eu não tenho o que fazer com ele além de perguntar à secretaria;
+  - AE-03 (**atrapalha**): a pendência no FNDE, a que suspende o repasse, vem depois dos convites e pode sair do cartão; em Belém, 26 das 37 escolas com pendência estão sem repasse no ano, e o aponte não diz isso.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-15-assessor-entregue.md`](avaliacoes/2026-12-15-assessor-entregue.md).
+
 ### 2026-12-14 — A minha escola rende o que o perfil dos alunos permite? (revisão da D5, modo autônomo)
 
 - **O que tentei:** saber se a minha escola está dentro, acima ou abaixo do IDEB esperado pelo INSE, como a secretaria vê.
