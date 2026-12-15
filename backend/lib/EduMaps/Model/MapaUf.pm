@@ -27,8 +27,9 @@ use EduMaps::Model::Redes;
 use EduMaps::Model::MatriculasSerie;
 use EduMaps::Model::IdebInse;
 
-our $VERSAO = 'mapa-uf-v3';
+our $VERSAO = 'mapa-uf-v4';
 our @HISTORICO = (
+  { versao => 'mapa-uf-v4', data => '2026-12-15', mudou => 'O IDEB da rede é o oficial do INEP (divulgado por município e rede), não mais a média das escolas; a média só onde o INEP não divulga a rede, com a marca "média das escolas" (#915).' },
   { versao => 'mapa-uf-v3', data => '2026-12-10', mudou => 'O IDEB da rede contra o esperado pelo INSE (método ideb-inse-uf-v1), nas duas redes: o resíduo em pontos do IDEB, em escala divergente com quebras fixas de −0,6, −0,2, +0,2 e +0,6 (#825).' },
   { versao => 'mapa-uf-v2', data => '2026-12-10', mudou => 'A rede estadual: o IDEB das escolas estaduais (anos iniciais, anos finais e ensino médio) e a matrícula da rede estadual por município, com as mesmas classes e a mesma regra de concentração. A geração, o "além da geração" e o PDDE seguem só na rede municipal (#826).' },
   { versao => 'mapa-uf-v1', data => '2026-12-10', mudou => 'O mapa da UF: as variações em escala divergente com quebras fixas (−15, −5, +5 e +15%; −5, −1, +1 e +5 pp no "além da geração"), o IDEB da rede em quintis da UF, o PDDE retido pela parte do devido sem pagamento (75, 50 e 25%) e o "sem pendência" numa classe própria. A concentração: a região intermediária do IBGE (2017) com a parte dos municípios na classe crítica 1,5 vez a da UF ou mais, com ao menos 3 municípios (#825).' },
@@ -41,7 +42,7 @@ our @QUEBRAS_PP   = (-5, -1, 1, 5);
 our @QUEBRAS_PDDE = (75, 50, 25);
 our @QUEBRAS_IDEB = (-0.6, -0.2, 0.2, 0.6);   # o resíduo do IDEB contra o INSE, em pontos   # % do devido sem pagamento, da classe 1 à 3
 
-our $FONTE_IDEB = 'IDEB (INEP): a média das escolas municipais da rede na edição mais recente da UF';
+our $FONTE_IDEB = 'IDEB (INEP): o IDEB oficial da rede municipal, divulgado por município, na edição mais recente da UF (a média das escolas municipais só onde o INEP não divulga a rede)';
 
 # As redes do mapa; a municipal é a padrão. `padrao` é o indicador sem pedir.
 our @REDES = qw(municipal estadual);
@@ -73,7 +74,7 @@ our @INDICADORES = (
   { id => 'ideb', rotulo => 'O IDEB da rede municipal', escala => 'quintis', unidade => 'ideb',
     etapas => [qw(anos_iniciais anos_finais)], fonte => $FONTE_IDEB,
     redes => [@REDES], etapas_rede => { estadual => [qw(anos_iniciais anos_finais medio)] },
-    explica => 'A média do IDEB das escolas municipais, em quintis das redes da UF. É o resultado, sem o ajuste pelo nível socioeconômico dos alunos.' },
+    explica => 'O IDEB oficial da rede municipal (o que o INEP divulga por município, calculado com os alunos da rede), em quintis das redes da UF. Onde o INEP não divulga a rede, a média das escolas municipais. É o resultado, sem o ajuste pelo nível socioeconômico dos alunos.' },
   { id => 'ideb_inse', rotulo => 'O IDEB da rede municipal contra o esperado pelo INSE', escala => 'divergente', unidade => 'ideb',
     etapas => [qw(anos_iniciais anos_finais)], fonte => "IDEB e INSE (INEP), na reta das redes da UF ($EduMaps::Model::IdebInse::VERSAO)",
     redes => [@REDES], etapas_rede => { estadual => [qw(anos_iniciais anos_finais medio)] },

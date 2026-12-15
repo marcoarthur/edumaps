@@ -42,7 +42,7 @@ subtest 'o mapa de cada indicador' => sub {
     my ($ind, $etapa, $escala) = @$p;
     my $url = "/api/redes/mapa-uf?uf=SP&indicador=$ind" . ($etapa ? "&etapa=$etapa" : '');
     $t->get_ok($url)->status_is(200)->json_is('/indicador', $ind)->json_is('/escala', $escala)
-      ->json_is('/versao', 'mapa-uf-v3')->json_is('/rede', 'municipal')->json_has('/fonte')->json_has('/indicadores/5')
+      ->json_is('/versao', 'mapa-uf-v4')->json_is('/rede', 'municipal')->json_has('/fonte')->json_has('/indicadores/5')
       ->json_is('/redes/1/id', 'estadual');
     my $r = $t->tx->res->json;
     is $r->{n_municipios}, $n_sp, "$ind: todos os municípios da UF";

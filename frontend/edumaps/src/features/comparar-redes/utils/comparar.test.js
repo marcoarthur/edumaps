@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, idebOrigem, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -330,6 +330,20 @@ describe("comparar redes (#648)", () => {
     const t = tabelaComparacao({ uf: "MT", ano: 2025 }, [seis], "anos_iniciais");
     const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
     expect([l.ideb_anos_iniciais, l.ideb_escolas_anos_iniciais, l.ideb_anos_finais, l.ideb_escolas_anos_finais]).toEqual([4.1, 6, 3.8, 1]);
+    expect(t.cabecalho.length).toBe(t.linhas[0].length);
+  });
+
+  it("#915: o IDEB oficial da rede; a média das escolas marcada com *", () => {
+    const oficial = R({ ideb: { anos_iniciais: { ideb: 5.6, escolas: 244, origem: "inep" } } });
+    const media = R({ ideb: { anos_iniciais: { ideb: 4.9, escolas: 3, origem: "media_escolas" } } });
+    expect(idebOrigem(oficial, "anos_iniciais")).toBe("inep");
+    expect(textoIdebCelula(oficial, "anos_iniciais")).toBe("5,6 · 244 esc.");
+    expect(textoIdebCelula(media, "anos_iniciais")).toBe("4,9* · 3 esc.");
+    expect(textoIdebCelula(R({ ideb: { anos_iniciais: { ideb: 6, origem: "media_escolas" } } }), "anos_iniciais")).toBe("6,0*");
+    const t = tabelaComparacao({ uf: "BA", ano: 2025 }, [oficial, media], "anos_iniciais");
+    const col = t.cabecalho.indexOf("ideb_origem_anos_iniciais");
+    expect(col).toBeGreaterThan(-1);
+    expect(t.linhas.map((l) => l[col])).toEqual(["inep", "media_escolas"]);
     expect(t.cabecalho.length).toBe(t.linhas[0].length);
   });
 

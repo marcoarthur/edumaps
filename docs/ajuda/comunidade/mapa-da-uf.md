@@ -57,7 +57,7 @@ Escolha a UF, a rede (municipal ou estadual) e o indicador. Cada município da U
 ## Perguntas frequentes
 
 - **Por que o IDEB usa quintis e a matrícula usa quebras fixas?** O IDEB é um nível, e o que importa é a posição entre as redes da UF. A variação tem um zero com sentido (perde ou ganha), e as quebras fixas o preservam.
-- **Como cito o mapa?** Pela versão do método (`mapa-uf-v3`), que está na legenda e em `/fontes`. O IDEB contra o INSE tem a versão própria (`ideb-inse-uf-v1`), na caixa da reta e em `/fontes`.
+- **Como cito o mapa?** Pela versão do método (`mapa-uf-v4`), que está na legenda e em `/fontes`. O IDEB contra o INSE tem a versão própria (`ideb-inse-uf-v1`), na caixa da reta e em `/fontes`.
 
 ## Veja também
 

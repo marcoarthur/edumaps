@@ -558,12 +558,19 @@ export function textoIdebEscolas(rede, etapa) {
   return n === 1 ? "IDEB de uma escola: varia muito de uma edição para outra" : `IDEB de ${int(n)} escolas`;
 }
 
-/** #683: o IDEB na célula da tabela, com o número de escolas ("5,1 · 1 esc."). */
+/** #915: de onde vem o IDEB da rede: "inep" (o oficial) ou "media_escolas" (onde o INEP não divulga a rede). */
+export function idebOrigem(rede, etapa) {
+  return rede?.ideb?.[etapa]?.origem ?? null;
+}
+
+/** #683: o IDEB na célula da tabela, com o número de escolas ("5,1 · 1 esc.").
+ * #915: a média das escolas (sem o IDEB oficial da rede) leva um "*". */
 export function textoIdebCelula(rede, etapa) {
   const v = idebDa(rede, etapa);
   if (v == null) return "—";
   const n = idebEscolas(rede, etapa);
-  return n == null ? dec(v) : `${dec(v)} · ${int(n)} esc.`;
+  const marca = idebOrigem(rede, etapa) === "media_escolas" ? "*" : "";
+  return n == null ? `${dec(v)}${marca}` : `${dec(v)}${marca} · ${int(n)} esc.`;
 }
 
 /** #683: quantas das redes marcadas têm o IDEB da etapa de uma escola só. */
@@ -601,7 +608,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
   const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "variacao_matriculas_pct", "folha_total_declarada", "folha_total_estimada",
     "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados", "peso_estimativa_pct",
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
-    "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
+    "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", "ideb_origem_anos_iniciais", "ideb_origem_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
     `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, `ideb_anteriores_${etapa}`, `entrega_persistente_${etapa}`, `leituras_resiste_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
@@ -610,6 +617,7 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.folha_por_aluno, r.folha_por_aluno_declarada ?? r.folha_por_aluno, (r.meses_estimados ?? []).map((m) => MESES[m - 1]).join(", "), r.peso_estimativa ?? null,
     r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.fundeb_parte_70_declarada ?? r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
     idebDa(r, "anos_iniciais"), idebEscolas(r, "anos_iniciais"), idebDa(r, "anos_finais"), idebEscolas(r, "anos_finais"),   // #683
+    idebOrigem(r, "anos_iniciais"), idebOrigem(r, "anos_finais"),   // #915
     r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não",
     marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",

@@ -42,7 +42,7 @@ our @CATALOGO = (
     descricao => 'Índice de Desenvolvimento da Educação Básica e notas do SAEB por escola e etapa, nas edições bienais. O painel da escola decompõe o IDEB em aprendizado (a nota padronizada N) e fluxo (o indicador de rendimento P), IDEB = N × P (ideb-decomposto-v1, docs/analises/ideb-decomposto.md).',
     url       => 'https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb',
     metodologia => 'https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb/resultados',
-    tabelas   => [qw(clean.ideb_notas_escolas)],
+    tabelas   => [qw(clean.ideb_notas_escolas clean.ideb_redes)],
     periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.ideb_notas_escolas',
     telas     => [qw(comparacao_redes perfil_escola ranking agrupamento base_analise mapa_uf)],
   },

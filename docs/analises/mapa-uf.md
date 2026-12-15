@@ -1,9 +1,10 @@
-# O método do mapa da UF (`mapa-uf-v3`)
+# O método do mapa da UF (`mapa-uf-v4`)
 
 #825 (GE-01, especialista em análise geoespacial), 2026-12-10. A v2 traz a rede estadual (#826, GE-02); a v3, o IDEB contra o esperado pelo INSE (`ideb-inse-uf-v1`, PR 2 do #825).
 
 | Versão | O que mudou |
 |---|---|
+| `mapa-uf-v4` | O IDEB da rede é o oficial do INEP (por município e rede), não a média das escolas; a média só onde o INEP não divulga a rede (#915). |
 | `mapa-uf-v3` | O IDEB da rede contra o esperado pelo INSE, nas duas redes, em escala divergente (−0,6, −0,2, +0,2 e +0,6 ponto). |
 | `mapa-uf-v2` | A rede estadual: o IDEB das escolas estaduais (anos iniciais, anos finais e ensino médio) e a matrícula da rede estadual, com as mesmas classes e a mesma regra de concentração. |
 | `mapa-uf-v1` | O mapa da rede municipal. |
@@ -12,8 +13,8 @@
 
 A unidade é o município. O valor é o da **rede escolhida**:
 
-- **municipal** (a padrão): a matrícula e o IDEB das escolas municipais. As crianças da idade e o PDDE devido às escolas municipais são do município;
-- **estadual**: a matrícula da rede estadual no município (total, anos iniciais, anos finais e ensino médio) e o IDEB das escolas estaduais do município (anos iniciais, anos finais e ensino médio), na edição mais recente da UF.
+- **municipal** (a padrão): a matrícula das escolas municipais e o IDEB oficial da rede municipal (o do INEP; a média das escolas só onde o INEP não divulga a rede). As crianças da idade e o PDDE devido às escolas municipais são do município;
+- **estadual**: a matrícula da rede estadual no município (total, anos iniciais, anos finais e ensino médio) e o IDEB oficial da rede estadual no município (anos iniciais, anos finais e ensino médio), na edição mais recente da UF.
 
 A geração, o "além da geração" e o PDDE ficam só na rede municipal, e a API responde `indicador_fora_da_rede` se pedidos na estadual. O recorte é a UF.
 

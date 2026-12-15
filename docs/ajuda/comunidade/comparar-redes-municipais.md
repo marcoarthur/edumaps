@@ -387,6 +387,16 @@ onde há as duas fontes. Clique numa coluna para ordenar; **Baixar CSV** leva
 a tabela com a origem, a fonte e o método (`minimos-v4`). "—" é ausência de
 dado, nunca zero.
 
+**O IDEB da rede**
+
+- **O IDEB da rede é o mesmo que o INEP divulga?** Sim. É o IDEB oficial da
+  rede municipal, que o INEP calcula com os alunos da rede e publica por
+  município. Ele não é a média das escolas: nas redes de 4 a 29 escolas, as
+  duas contas diferem 0,3 ponto ou mais em cerca de uma rede a cada quatro.
+  Onde o INEP não divulga o IDEB da rede, a tela mostra a média das escolas
+  municipais com nota, marcada com "*" (ex.: "4,9* · 3 esc."), e o CSV diz a
+  origem na coluna `ideb_origem_<etapa>` (`inep` ou `media_escolas`).
+
 ## Limitações conhecidas
 
 - O quadro da folha só tem as redes com a folha do SIOPE carregada no ano; as demais não
