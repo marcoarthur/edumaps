@@ -196,6 +196,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (v) — o Fundeb com versão, precisão e entre municípios](ciclos/2026-12-15-fundeb-entre-municipios.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: o que o número é e quanto pode errar.
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: sem o falso positivo.
+- [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio.
 
 ## Pendências
 
@@ -282,6 +283,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
+
+### 2026-12-15 — O IDEB 2025 da rede contra a folha
+
+- **O que tentei:** ler a entrega da rede (o IDEB) com a edição nova.
+- **Barreira:** IB-01 (**atrapalha**): a média das escolas difere do IDEB oficial da rede em 1.067 redes. Um apontamento com o número que o INEP não publicou não se sustenta.
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-ideb-2025-na-tela.md`](avaliacoes/2026-12-15-ideb-2025-na-tela.md).
 
 ### 2026-12-15 — A rede fora da curva no Fundeb por matrícula (modo autônomo)
 

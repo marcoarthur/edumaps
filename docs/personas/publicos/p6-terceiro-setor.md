@@ -182,6 +182,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (v) — o Fundeb com versão, precisão e entre municípios](ciclos/2026-12-15-fundeb-entre-municipios.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto: a tabela do Fundeb da UF, com o CSV.
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto baixo.
+- [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto: o IDEB 2025 e o VJ-05 resolvido.
 
 ## Pendências
 
@@ -214,6 +215,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2026-12-15 — Quais redes mais melhoraram no IDEB 2025?
+
+- **O que tentei:** a pauta "as redes que mais melhoraram de 2023 para 2025".
+- **Barreiras:**
+  - IB-01 (**impede** a pauta): pela média das escolas, só 13 das 20 redes que mais melhoraram segundo o INEP aparecem na lista, e 655 redes mudam de sentido;
+  - IB-02: a variação não está na tela.
+- **Veredito:** adotaria (mantido), com a condição do IB-01 para a pauta do IDEB. Consolidação em [`avaliacoes/2026-12-15-ideb-2025-na-tela.md`](avaliacoes/2026-12-15-ideb-2025-na-tela.md).
 
 ### 2026-12-15 — Quem depende mais da União no Fundeb? (o Fundeb na pauta)
 

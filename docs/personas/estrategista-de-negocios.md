@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.38 | 15/12/2026 | ciclo do IDEB 2025 (#913, #454); rodada IB (IB-01, IB-02) |
 | v2.37 | 15/12/2026 | ciclo do Fundeb com as conveniadas (#911); lacuna do IDEB 2025 (#913) |
 | v2.36 | 15/12/2026 | rodada FR: o Fundeb por matrícula (P2, P5 mantidos); FR-01 (#911, PR #912) |
 | v2.35 | 15/12/2026 | ciclo do CNPJ fictício (#909): PV-01 respondido; P3 alto |
@@ -65,6 +66,13 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Ciclo "o IDEB 2025" e rodada IB: a v2.38
+
+- **Gatilho:** o ciclo da #913 e da #454 (PR #914, nota técnica 353), com o download e o merge autorizados pelo developer; e a rodada IB (P2, P5, P6; `avaliacoes/2026-12-15-ideb-2025-na-tela.md`), feita logo depois.
+- **Leitura de negócio:** cai o risco aberto na v2.37, e o produto passa a falar da edição corrente. A rodada achou um risco de credibilidade maior que o atraso: o "IDEB da rede" não é o número que o INEP publica. A secretaria confere e vê outro número, e a pauta da P6 sai com outra lista. Para P2 e P6, isso pesa mais que qualquer funcionalidade nova.
+- **v2.38 (tag `v2.38`):** a linha "O que mudou"; o "o que ainda falta" da P6; testes 2.761 / 1.914; 157 ciclos.
+- **Pendência (decisão do developer):** as issues do IB-01 (o IDEB oficial da rede) e do IB-02 (a variação).
 
 ### 2026-12-15 — Ciclo "o Fundeb com as conveniadas": a v2.37
 

@@ -188,6 +188,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (v) — o Fundeb com versão, precisão e entre municípios](ciclos/2026-12-15-fundeb-entre-municipios.md#p4--academia-pesquisadora): adotaria (mantido; condição do FU-02 atendida). Impacto alto: versão e precisão.
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: as duas contagens no CSV.
+- [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio: a série 2005–2025 com a carga registrada.
 
 ## Pendências
 

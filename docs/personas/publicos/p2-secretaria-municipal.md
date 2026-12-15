@@ -188,6 +188,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (v) — o Fundeb com versão, precisão e entre municípios](ciclos/2026-12-15-fundeb-entre-municipios.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo: o documento não chama a base declarada de Fundeb inteiro.
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a comparação justa.
+- [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto; o IDEB da rede ainda não é o oficial (IB-01).
 
 ## Pendências
 
@@ -238,6 +239,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-15 — O IDEB 2025 da minha rede bate com o do INEP?
+
+- **O que tentei:** conferir o IDEB 2025 da rede com o número que o INEP divulgou, e ver quanto a rede mudou desde 2023.
+- **Barreiras:**
+  - IB-01 (**atrapalha**): o "IDEB da rede" é a média das escolas, não o IDEB oficial; em 1.067 redes a diferença é de 0,3 ponto ou mais;
+  - IB-02 (**atrapalha**): a variação desde 2023 não aparece.
+- **Veredito:** adotaria em piloto (mantido), com a condição do IB-01. Consolidação em [`avaliacoes/2026-12-15-ideb-2025-na-tela.md`](avaliacoes/2026-12-15-ideb-2025-na-tela.md).
 
 ### 2026-12-15 — O Fundeb por matrícula da minha rede se compara? (modo autônomo)
 

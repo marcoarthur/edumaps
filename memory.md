@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (xiv): o IDEB 2025 (#913, #454) e a rodada IB
+
+- **Download autorizado pelo developer** ("pode baixar o IDEB 2025"). Também foi baixada a divulgação por município (anos iniciais e finais), só para medir na rodada IB.
+- **PR #914 (mergeada em 3d51d2fc com o OK do developer):** o job `INEPIdeb` herda do `INEPIndicadores` e substitui os anos pedidos (padrão: a edição) em `clean.ideb_notas_escolas`. Ele atualiza as três MVs e registra a carga no `import_metadata`, o que resolve a #454.
+  - O leitor reproduz 2023 sem nenhuma diferença (97.615 linhas). 2025: 97.361 linhas.
+  - Marcas da planilha: `-` e `ND*` viram NULL; `201,01*` (média estadual) entra como 201,01.
+- **Carga local:** feita no host, com `EDUMAPS_RAW_DIR` no scratchpad (o padrão `/srv/edumaps/raw` não existe no host) e `EDUMAPS_DB_HOST=127.0.0.1`. O diretório de trabalho `backend/data/ingestao` foi apagado depois.
+- **Rodada IB** (`avaliacoes/2026-12-15-ideb-2025-na-tela.md`):
+  - IB-01 (impede para a P6): o "IDEB da rede" é a média das escolas, não o oficial (1.067 redes a 0,3 ponto ou mais; 655 mudam de sentido em 2023–2025);
+  - IB-02: a variação entre edições não aparece.
+  - As issues esperam o OK do developer.
+- **Fechamento:** nota técnica 353; o ciclo `2026-12-15-ideb-2025`; o plano v2.38 (ciclo e rodada).
+
 ## Sessão 2026-12-15 (xiii): a rodada FR e o Fundeb com as conveniadas (#911)
 
 - **Rodada FR** (`avaliacoes/2026-12-15-fundeb-por-matricula.md`, P2 e P5, modo autônomo): FR-01, o Fundeb por matrícula ignorava as conveniadas com o município (958 mil matrículas; 268 redes acima de 10%).
