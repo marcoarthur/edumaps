@@ -75,7 +75,11 @@ Rodada pedida pelo developer ("nova rodada de curadoria"), logo depois da PR #90
 | P4 | adotaria (mantido), com a condição do FU-02 para citar o calculado |
 | P1, P2, P3, P5 | não se aplica |
 
-## Encaminhamento proposto (issues só com a aprovação do developer)
+## Encaminhamento
+
+**Issues abertas com a aprovação do developer (15/12):** #906 (FU-01), #905 (FU-02) e #907 (FU-03).
+
+### O que se propôs
 
 1. **FU-02, a versão e a precisão do calculado (primeiro, é o menor):**
    - subir para `minimos-v4`, com a linha no histórico;

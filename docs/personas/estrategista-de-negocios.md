@@ -73,7 +73,7 @@
 - **Gatilho:** a rodada FU (P6 e P4; `avaliacoes/2026-12-15-fundeb-na-pauta.md`), pedida pelo developer.
 - **Leitura de negócio:** o Fundeb inteiro abre uma pauta nacional ("quem depende mais da União") que é visibilidade para a P6. Mas sem a tabela entre municípios ela não sai, e um número calculado sem versão é risco de citação para a P4: um erro publicado custa mais que a pauta rende.
 - **v2.31 (tag `v2.31`):** a linha "O que mudou"; o "o que falta" da P4 e da P6.
-- **Pendência:** o developer decide as issues (FU-01 a FU-03).
+- **Pendência:** issues abertas em 15/12 (#906, #905, #907); a ordem proposta começa pela #905 (FU-02).
 
 ### 2026-12-15 — Ciclo "a primeira semana do piloto": a v2.30
 
