@@ -93,6 +93,15 @@ quando foi carregado. Não precisa de login.
   com a **margem** em pontos sobre o mínimo legal; **⚠️ na margem** marca o
   exercício fechado a menos de 1 ponto acima do mínimo (não é descumprimento,
   é o aviso de que a folga está acabando).
+- **O Fundeb inteiro**, abaixo dos mínimos: quanto foi o Fundeb do município
+  no exercício e quanto dele é a **complementação da União**. A complementação
+  é só uma parte do Fundeb (a linha "Complementação da União ao Fundeb (parte
+  do Fundeb)" dos repasses), e o Fundeb inteiro é a base dos 70%. O valor vem
+  da receita realizada que o município informou ao Tesouro (SICONFI, DCA). Se
+  essa receita do ano ainda não está carregada, o EduMaps calcula o total a
+  partir do próprio RREO (o valor aplicado na remuneração dividido pelo
+  percentual declarado) e escreve "calculado do declarado". Sem percentual
+  declarado, ou com um percentual fora do plausível, nada é calculado.
 - **⚠️ Fora do plausível — confira no SICONFI** marca a declaração impossível:
   MDE fora de 0% a 60%, Fundeb 70% fora de 0% a 150% ou VAAT fora de 0% a
   100%. Um exemplo é o valor em reais posto no campo do percentual

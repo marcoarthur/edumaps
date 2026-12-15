@@ -34,3 +34,29 @@ describe("MinimosLegais (#778)", () => {
     expect(serie).toHaveTextContent("fora do plausível");
   });
 });
+
+describe("MinimosLegais: o Fundeb inteiro (#901)", () => {
+  it("diz o Fundeb do exercício calculado do declarado, com a complementação como parte", () => {
+    const fundeb = { exercicio: 2025, receita: 1175065431.86, calculada: true, complementacao: 295810106.53, fonte_complementacao: "CGU",
+      fonte: "Calculado do declarado ao Tesouro (RREO Anexo 14): R$ 1.098.333.659,16 aplicados na remuneração são 93,47% do Fundeb.",
+      frase: "O Fundeb de 2025: R$ 1.175.065.431,86 (calculado do declarado), dos quais R$ 295.810.106,53 de complementação da União." };
+    render(MinimosLegais, { m: { ...M, fundeb }, nome: "Salvador" });
+    const b = screen.getByTestId("minimos-fundeb");
+    expect(b).toHaveTextContent("O Fundeb de 2025: R$ 1.175.065.431,86 (calculado do declarado), dos quais R$ 295.810.106,53 de complementação da União.");
+    expect(b).toHaveTextContent(/não está carregada: o total é calculado/);
+    expect(b).toHaveTextContent("A complementação da União é parte do Fundeb, não o Fundeb inteiro.");
+    expect(b).toHaveTextContent(/Complementação: repasses da União \(CGU/);
+  });
+
+  it("com a receita carregada, sem a marca de cálculo; sem o bloco, nada", () => {
+    const fundeb = { exercicio: 2024, receita: 32733058.09, calculada: false, complementacao: 488975.7, fonte_complementacao: "DCA",
+      fonte: "SICONFI (Tesouro Nacional), DCA, Anexo I-C", frase: "O Fundeb de 2024: R$ 32.733.058,09, dos quais R$ 488.975,70 de complementação da União." };
+    const { unmount } = render(MinimosLegais, { m: { ...M, fundeb }, nome: "X" });
+    const b = screen.getByTestId("minimos-fundeb");
+    expect(b).not.toHaveTextContent(/não está carregada/);
+    expect(b).not.toHaveTextContent(/CGU/);
+    unmount();
+    render(MinimosLegais, { m: M, nome: "Y" });
+    expect(screen.queryByTestId("minimos-fundeb")).not.toBeInTheDocument();
+  });
+});

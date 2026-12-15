@@ -10,7 +10,7 @@ use utf8;
 # educação (código XXXX)".
 
 my %ROTULO = (
-  FUNDEB                     => [ 'Complementação da União ao Fundeb', '00SB' ],
+  FUNDEB                     => [ 'Complementação da União ao Fundeb (parte do Fundeb)', '00SB' ],   # #901 (CS-01)
   PNAE                       => [ 'Alimentação escolar (PNAE)', '00PI' ],
   PNATE                      => [ 'Transporte escolar (PNATE)', '0969' ],
   CAMINHO_DA_ESCOLA          => [ 'Ônibus escolares (Caminho da Escola)', '0E53' ],

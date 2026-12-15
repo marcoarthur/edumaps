@@ -31,6 +31,7 @@ my $limpar = sub {
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
   $dbh->do('DELETE FROM clean.siconfi_minimos_educacao WHERE ente = ?', {}, "$MUN")
     if $dbh->selectrow_array("SELECT to_regclass('clean.siconfi_minimos_educacao')");
+  $dbh->do("DELETE FROM clean.siconfi_receita WHERE codigo_ibge = ? AND exercicio = 2095", {}, "$MUN");   # #901
   $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ANY(?)', {}, [ values %E ]);   # #779
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
   $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ANY(?) AND nu_ano_censo = 2025', {}, [ values %E ]);
@@ -89,7 +90,7 @@ subtest 'o município e os repasses' => sub {
   is([ map { "$_->{ano}:$_->{programa}=$_->{valor}" } @{ $r->{repasses}{linhas} } ], [ '2095:FUNDEB=1100', '2095:PNAE=400' ],
     'por programa e ano, com o snapshot mais recente');
   is($r->{repasses}{fonte}{data_carga}, '2095-12-15', 'a data da carga');
-  is([ map { $_->{rotulo} } @{ $r->{repasses}{linhas} } ], ['Complementação da União ao Fundeb', 'Alimentação escolar (PNAE)'], '#744: os rótulos');
+  is([ map { $_->{rotulo} } @{ $r->{repasses}{linhas} } ], ['Complementação da União ao Fundeb (parte do Fundeb)', 'Alimentação escolar (PNAE)'], '#744: os rótulos');
   is($r->{repasses}{lacunas}, [], '#772: a lista das lacunas vem do servidor (nenhuma com um ano só)');
   like($r->{repasses}{nota_pdde}, qr/municipais e estaduais/, '#748: a nota do PDDE');
   like($r->{repasses}{fonte}{nome}, qr/CGU/, 'a fonte');
@@ -115,8 +116,32 @@ subtest 'a execução, os mínimos e D7' => sub {
   is($r->{minimos}{minimos}{exercicio}, 2095, 'do mesmo exercício da execução');
   is([ map { $_->{indicador} } @{ $r->{minimos}{minimos}{alertas} } ], ['fundeb_70'], 'o Fundeb abaixo de 70%');
   is($r->{folha}, undef, 'sem folha carregada: nulo, não zero');
+  # #901 (CS-01): o Fundeb inteiro, calculado do declarado sem a receita do DCA
+  my $f = $r->{minimos}{minimos}{fundeb};
+  is($f->{receita}, 1384.62, 'a base: 900 aplicados são 65% do Fundeb');
+  ok($f->{calculada}, 'marcada como calculada');
+  is($f->{complementacao}, 1100, 'a complementação: os repasses da União (CGU), o snapshot mais recente');
+  is($f->{fonte_complementacao}, 'CGU', 'com a fonte');
+  is($f->{frase}, 'O Fundeb de 2095: R$ 1.384,62 (calculado do declarado), dos quais R$ 1.100,00 de complementação da União.', 'a frase');
   my $json = $t->tx->res->body;
   unlike($json, qr/plano|custo_previsto|custo_executado/i, 'nada dos planos de gestão (D7)');
+};
+
+subtest 'o Fundeb com a receita do DCA (#901)' => sub {
+  my $rc = $dbh->prepare(q{INSERT INTO clean.siconfi_receita (codigo_ibge, exercicio, tipo_receita, coluna_receita, descricao_receita, valor, classificacao, dt_snapshot)
+                           VALUES (?, 2095, 'fundeb', ?, ?, ?, 'realizada', ?)});
+  $rc->execute("$MUN", '1.7.5.1.50.0.0', 'Fundeb', 1, '2026-01-01');   # o snapshot velho não vale
+  $rc->execute("$MUN", '1.7.5.1.50.0.0', 'Fundeb', 2000, '2026-02-01');
+  $rc->execute("$MUN", '1.7.1.5.00.0.0', 'Complementação', 500, '2026-02-01');
+  my $f = $t->get_ok("/api/city/$MUN/dinheiro")->status_is(200)->tx->res->json->{minimos}{minimos}{fundeb};
+  is($f->{receita}, 2500, 'a receita realizada do DCA');
+  ok(!$f->{calculada}, 'não calculada');
+  is([ @$f{qw(complementacao fonte_complementacao)} ], [ 500, 'DCA' ], 'a complementação do DCA');
+  like($f->{fonte}, qr/DCA, Anexo I-C/, 'a fonte');
+  $dbh->do("DELETE FROM clean.siconfi_receita WHERE codigo_ibge = ? AND exercicio = 2095", {}, "$MUN");
+  $dbh->do("UPDATE clean.siconfi_minimos_educacao SET pct_aplicado = 5000 WHERE ente = ? AND indicador = 'fundeb_70'", {}, "$MUN");
+  is($t->get_ok("/api/city/$MUN/dinheiro")->tx->res->json->{minimos}{minimos}{fundeb}, undef, 'sem DCA e com o percentual fora do plausível: nada calculado');
+  $dbh->do("UPDATE clean.siconfi_minimos_educacao SET pct_aplicado = 65 WHERE ente = ? AND indicador = 'fundeb_70'", {}, "$MUN");
 };
 
 subtest '#723: a Amazônia Legal e o repasse federal por aluno' => sub {
@@ -165,7 +190,7 @@ subtest 'o CSV' => sub {
     ->header_like('Content-Disposition' => qr/dinheiro-da-educacao-9972093\.csv/);
   (my $csv = decode('UTF-8', $t->tx->res->body)) =~ tr/"//d;
   like($csv, qr/^\x{FEFF}Seção;Ano;Item;Indicador;Valor;Fonte;Data da carga/, 'cabeçalho');
-  like($csv, qr/Repasses federais;2095;Complementação da União ao Fundeb \(ação 00SB\);valor transferido \(R\$\);1100,00;CGU/, 'o repasse, com o rótulo');
+  like($csv, qr/Repasses federais;2095;Complementação da União ao Fundeb \(parte do Fundeb\) \(ação 00SB\);valor transferido \(R\$\);1100,00;CGU/, 'o repasse, com o rótulo');
   like($csv, qr/PDDE;2095;UEx sem escola ligada;valor \(R\$\);50,00/, 'o PDDE sem escola');
   like($csv, qr/Repasse federal por aluno;2095;rede municipal;repasse federal por aluno \(R\$\);15,00/, 'o repasse por aluno');
   like($csv, qr/Amazônia Legal;2024;;município na Amazônia Legal;sim/, 'a Amazônia Legal');

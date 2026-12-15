@@ -5,7 +5,9 @@ import RedeDocumentoPage from "./RedeDocumentoPage.svelte";
 import { setApiToken } from "@/shared/api/client.js";
 import { setSessaoToken, clearSessaoToken } from "@/features/gestor/utils/gestorSession.js";
 import { SESSION_TOKEN } from "@/features/gestor/mocks/fixtures.js";
-import { REDE_TOKEN } from "../mocks/redeFixtures.js";
+import { REDE_TOKEN, REDE_PAINEL } from "../mocks/redeFixtures.js";
+import { http, HttpResponse } from "msw";
+import { server } from "../../../mocks/server.js";
 
 const entrarCom = (t) => {
   setSessaoToken(t);
@@ -13,7 +15,10 @@ const entrarCom = (t) => {
 };
 
 describe("RedeDocumentoPage", () => {
-  beforeEach(() => window.localStorage.clear());
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.replaceState(null, "", "/rede/documento");
+  });
   afterEach(() => {
     clearSessaoToken();
     setApiToken(null);
@@ -62,6 +67,46 @@ describe("RedeDocumentoPage", () => {
     expect(await screen.findByRole("heading", { name: "Custo por fonte de recurso — exercício 2026" })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Imprimir / salvar PDF" }));
     expect(print).toHaveBeenCalled();
+  });
+
+  // #902 (CS-02) e #903 (CS-03)
+  it("para o conselho: abre pelo dinheiro e pelas matrículas; os planos só das escolas com plano", async () => {
+    entrarCom(REDE_TOKEN);
+    render(RedeDocumentoPage);
+    await screen.findByRole("article", { name: "Documento da rede" });
+    await fireEvent.click(screen.getByTestId("doc-modo-conselho"));
+    expect(window.location.search).toBe("?para=conselho");
+    const doc = within(screen.getByRole("article", { name: "Documento da rede" }));
+    expect(doc.getByRole("heading", { name: "A educação da rede: documento para o conselho" })).toBeInTheDocument();
+    const din = screen.getByTestId("doc-dinheiro");
+    const mat = screen.getByTestId("doc-matriculas");
+    const tab = doc.getByRole("table", { name: "Escolas e planos" });
+    expect(din.compareDocumentPosition(mat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mat.compareDocumentPosition(tab) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(tab).getAllByRole("row")).toHaveLength(3);
+    expect(within(tab).queryByText(/Sem plano vigente/)).not.toBeInTheDocument();
+    expect(doc.getByTestId("doc-sem-plano")).toHaveTextContent("1 de 3 escolas sem plano vigente (fora da lista).");
+    expect(await within(mat).findByText(/Educação básica \(total\)/)).toBeInTheDocument();
+
+    await fireEvent.click(screen.getByTestId("doc-modo-planos"));
+    expect(window.location.search).toBe("");
+    const tab2 = screen.getByRole("table", { name: "Escolas e planos" });
+    expect(within(tab2).getAllByRole("row")).toHaveLength(4);
+    expect(tab2.compareDocumentPosition(screen.getByTestId("doc-dinheiro")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("doc-matriculas")).toBeInTheDocument();
+  });
+
+  it("rede sem nenhum plano vigente: uma linha no lugar da lista, também pela URL", async () => {
+    entrarCom(REDE_TOKEN);
+    window.history.replaceState(null, "", "/rede/documento?para=conselho");
+    const sem = { ...REDE_PAINEL, totais: { ...REDE_PAINEL.totais, com_plano_vigente: 0, sem_plano_vigente: REDE_PAINEL.escolas.length },
+      escolas: REDE_PAINEL.escolas.map((e) => ({ ...e, plano: null })) };
+    server.use(http.get("/api/rede/painel", () => HttpResponse.json(sem)));
+    render(RedeDocumentoPage);
+    const doc = within(await screen.findByRole("article", { name: "Documento da rede" }));
+    expect(doc.getByRole("heading", { name: "A educação da rede: documento para o conselho" })).toBeInTheDocument();
+    expect(doc.getByTestId("doc-sem-plano")).toHaveTextContent(`0 de ${sem.totais.escolas} escolas com plano vigente.`);
+    expect(doc.queryByRole("table", { name: "Escolas e planos" })).not.toBeInTheDocument();
   });
 
   it("conta de escola vê o aviso, sem dado da rede", async () => {

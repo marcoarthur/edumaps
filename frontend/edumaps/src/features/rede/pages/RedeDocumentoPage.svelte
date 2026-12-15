@@ -6,7 +6,7 @@
   // por construção. Emissão com a data (Brasília) e o cargo da conta de rede,
   // sem o nome. Ausência em texto ("Sem metas medidas", "—"), nunca 0% nem R$ 0.
   import { onMount } from "svelte";
-  import { getRedeMe, getRedePainel, getRedeIndicadores, getRedeCustos } from "../api/redeApi.js";
+  import { getRedeMe, getRedePainel, getRedeIndicadores, getRedeCustos, getRedeMatriculas } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { restaurarSessao } from "@/features/gestor/utils/gestorAuth.js";
   import { setSessaoToken } from "@/features/gestor/utils/gestorSession.js";
@@ -14,6 +14,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeDocumentoDinheiro from "../components/RedeDocumentoDinheiro.svelte";   // #763
+  import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #903
 
   let carregando = $state(true);
   let precisaLogin = $state(false);
@@ -24,6 +25,17 @@
   let indicadores = $state(null);
   let custos = $state(null);
   let emitidoEm = $state("");
+  // #902 (CS-02): o modo "para o conselho" abre pelo dinheiro e pelas
+  // matrículas; os planos vêm depois, só as escolas com plano vigente (as sem
+  // plano numa linha). O modo "planos" é o de sempre. ?para=conselho na URL.
+  const modoInicial = () => (new URLSearchParams(window.location.search).get("para") === "conselho" ? "conselho" : "planos");
+  let modo = $state(modoInicial());
+  function trocarModo(m) {
+    modo = m;
+    const u = new URL(window.location.href);
+    if (m === "conselho") u.searchParams.set("para", "conselho"); else u.searchParams.delete("para");
+    window.history.replaceState(window.history.state, "", u);
+  }
 
   const TH = "text-left font-semibold border-b border-gray-300 px-2 py-1";
   const TD = "border-b border-gray-100 px-2 py-1 align-top";
@@ -31,6 +43,9 @@
   const temAndamento = (p) => andamento(p) !== null && andamento(p) !== undefined;
 
   let escolas = $derived(painel ? [...painel.escolas].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) : []);
+  // #902: sem plano vigente nenhum, a lista é uma linha; no modo do conselho, só as escolas com plano
+  let semPlanoNenhum = $derived(painel ? !painel.totais.com_plano_vigente : false);
+  let escolasLista = $derived(semPlanoNenhum ? [] : modo === "conselho" ? escolas.filter((e) => e.plano) : escolas);
 
   // data e hora de Brasília, como o relatório da escola
   function agoraBrasilia() {
@@ -79,55 +94,15 @@
   });
 </script>
 
-<div class="space-y-4 max-w-5xl mx-auto">
-  <div class="flex flex-wrap items-center justify-between gap-2 print:hidden">
-    <a href="/rede" class="px-4 py-2 rounded-md bg-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-300">← Rede</a>
-    {#if painel}
-      <button type="button" onclick={() => window.print()} class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Imprimir / salvar PDF</button>
-    {/if}
-  </div>
-
-  {#if carregando}
-    <div class="text-center py-12"><p class="text-gray-500">Montando o documento…</p></div>
-  {:else if precisaLogin}
-    <GestorLoginCard onLogin={onLogin} mensagem="Entre com a conta da rede." />
-  {:else if semPermissao}
-    <div class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-sm p-4">
-      Esta página é das contas de rede (secretarias).
-    </div>
-  {:else if error}
-    <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm p-4">{error}</div>
-  {:else if conta && painel}
-    <article class="bg-white border border-gray-200 rounded-card shadow-card p-6 space-y-6 text-sm text-gray-900 print:border-0 print:shadow-none print:p-0" aria-label="Documento da rede">
-      <header class="space-y-1 border-b border-gray-300 pb-3">
-        <h1 class="text-xl font-bold">Acompanhamento dos planos de gestão da rede</h1>
-        <ul class="text-sm text-gray-700">
-          {#each conta.vinculos as v (v.id)}
-            <li>Rede {v.dependencia.toLowerCase()} · {v.municipio}/{v.uf}</li>
-          {/each}
-        </ul>
-        <p class="text-xs text-gray-600">Emitido em {emitidoEm}{#if conta.cargo}{" · por: "}{conta.cargo}{/if}</p>
-      </header>
-
-      <section aria-labelledby="doc-resumo" class="space-y-2 print:break-inside-avoid">
-        <h2 id="doc-resumo" class="text-base font-semibold">Resumo</h2>
-        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {#each [
-            ["Escolas em atividade", painel.totais.escolas],
-            ["Com plano vigente", painel.totais.com_plano_vigente],
-            ["Sem plano vigente", painel.totais.sem_plano_vigente],
-            ["Ações atrasadas", painel.totais.acoes_atrasadas],
-          ] as [rotulo, valor] (rotulo)}
-            <div class="border border-gray-200 rounded p-2">
-              <dt class="text-xs text-gray-500">{rotulo}</dt>
-              <dd class="text-lg font-bold">{valor}</dd>
-            </div>
-          {/each}
-        </dl>
-      </section>
-
+{#snippet blocoPlanos()}
       <section aria-labelledby="doc-escolas" class="space-y-2">
         <h2 id="doc-escolas" class="text-base font-semibold">Escolas e planos</h2>
+        {#if semPlanoNenhum}
+          <p data-testid="doc-sem-plano">{painel.totais.com_plano_vigente} de {painel.totais.escolas} escolas com plano vigente.</p>
+        {:else}
+        {#if modo === "conselho" && painel.totais.sem_plano_vigente}
+          <p data-testid="doc-sem-plano">{painel.totais.sem_plano_vigente} de {painel.totais.escolas} escolas sem plano vigente (fora da lista).</p>
+        {/if}
         <table class="w-full border-collapse text-xs" aria-label="Escolas e planos">
           <thead>
             <tr>
@@ -141,7 +116,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each escolas as e (e.cod_inep)}
+            {#each escolasLista as e (e.cod_inep)}
               <tr class="print:break-inside-avoid">
                 <td class={TD}>{e.nome}<span class="block text-gray-500">INEP {e.cod_inep}</span></td>
                 {#if e.plano}
@@ -161,6 +136,7 @@
             {/each}
           </tbody>
         </table>
+        {/if}
       </section>
 
       {#if custos}
@@ -168,9 +144,9 @@
           <RedeCustos {custos} onExercicio={trocarExercicio} sempreAberto />
         </div>
       {/if}
+{/snippet}
 
-      <RedeDocumentoDinheiro />
-
+{#snippet blocoMetas()}
       {#if indicadores}
         <section aria-labelledby="doc-metas" class="space-y-2 print:break-inside-avoid">
           <h2 id="doc-metas" class="text-base font-semibold">Metas comparáveis por indicador oficial</h2>
@@ -208,6 +184,78 @@
           {/if}
         </section>
       {/if}
+{/snippet}
+
+{#snippet blocoMatriculas()}
+      <div class="print:break-inside-avoid" data-testid="doc-matriculas">
+        <MatriculasEvolucao carregar={getRedeMatriculas} titulo="As matrículas da rede" rede />
+      </div>
+{/snippet}
+
+<div class="space-y-4 max-w-5xl mx-auto">
+  <div class="flex flex-wrap items-center justify-between gap-2 print:hidden">
+    <a href="/rede" class="px-4 py-2 rounded-md bg-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-300">← Rede</a>
+    {#if painel}
+      <div class="flex gap-1" role="group" aria-label="Para quem é o documento">
+        {#each [["planos", "Para acompanhar os planos"], ["conselho", "Para o conselho"]] as [m, rot] (m)}
+          <button type="button" onclick={() => trocarModo(m)} aria-pressed={modo === m} data-testid={`doc-modo-${m}`}
+            class="px-3 py-2 rounded-md text-sm font-medium {modo === m ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">{rot}</button>
+        {/each}
+      </div>
+      <button type="button" onclick={() => window.print()} class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Imprimir / salvar PDF</button>
+    {/if}
+  </div>
+
+  {#if carregando}
+    <div class="text-center py-12"><p class="text-gray-500">Montando o documento…</p></div>
+  {:else if precisaLogin}
+    <GestorLoginCard onLogin={onLogin} mensagem="Entre com a conta da rede." />
+  {:else if semPermissao}
+    <div class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-sm p-4">
+      Esta página é das contas de rede (secretarias).
+    </div>
+  {:else if error}
+    <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm p-4">{error}</div>
+  {:else if conta && painel}
+    <article class="bg-white border border-gray-200 rounded-card shadow-card p-6 space-y-6 text-sm text-gray-900 print:border-0 print:shadow-none print:p-0" aria-label="Documento da rede">
+      <header class="space-y-1 border-b border-gray-300 pb-3">
+        <h1 class="text-xl font-bold">{modo === "conselho" ? "A educação da rede: documento para o conselho" : "Acompanhamento dos planos de gestão da rede"}</h1>
+        <ul class="text-sm text-gray-700">
+          {#each conta.vinculos as v (v.id)}
+            <li>Rede {v.dependencia.toLowerCase()} · {v.municipio}/{v.uf}</li>
+          {/each}
+        </ul>
+        <p class="text-xs text-gray-600">Emitido em {emitidoEm}{#if conta.cargo}{" · por: "}{conta.cargo}{/if}</p>
+      </header>
+
+      <section aria-labelledby="doc-resumo" class="space-y-2 print:break-inside-avoid">
+        <h2 id="doc-resumo" class="text-base font-semibold">Resumo</h2>
+        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {#each [
+            ["Escolas em atividade", painel.totais.escolas],
+            ["Com plano vigente", painel.totais.com_plano_vigente],
+            ["Sem plano vigente", painel.totais.sem_plano_vigente],
+            ["Ações atrasadas", painel.totais.acoes_atrasadas],
+          ] as [rotulo, valor] (rotulo)}
+            <div class="border border-gray-200 rounded p-2">
+              <dt class="text-xs text-gray-500">{rotulo}</dt>
+              <dd class="text-lg font-bold">{valor}</dd>
+            </div>
+          {/each}
+        </dl>
+      </section>
+
+      {#if modo === "conselho"}
+        <RedeDocumentoDinheiro />
+        {@render blocoMatriculas()}
+        {@render blocoPlanos()}
+        {@render blocoMetas()}
+      {:else}
+        {@render blocoPlanos()}
+        <RedeDocumentoDinheiro />
+        {@render blocoMatriculas()}
+        {@render blocoMetas()}
+      {/if}
 
       <footer class="border-t border-gray-300 pt-2 text-[11px] text-gray-500 space-y-1">
         <p>
@@ -224,6 +272,7 @@
           declarou ao Tesouro (SICONFI) e a situação das escolas no FNDE (PDDE Info), os mesmos números de "O dinheiro da
           rede". Cada bloco traz a sua fonte; "—" ou "sem registro" é ausência de dado, nunca R$ 0.
         </p>
+        <p>As matrículas: Censo Escolar (INEP), as mesmas de "As matrículas da rede" no painel.</p>
       </footer>
     </article>
   {/if}

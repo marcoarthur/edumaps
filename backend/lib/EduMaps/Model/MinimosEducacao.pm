@@ -125,7 +125,59 @@ sub por_ente ($class, $dbh, $ente, $ano = undef) {
     fora_do_plausivel => [ map { +{ indicador => $_->{indicador}, nome => $_->{nome}, pct_aplicado => $_->{pct_aplicado}, faixa => $_->{faixa_plausivel} } }
                            grep { ${ $_->{fora_do_plausivel} } } @ind ],   # #778
     fonte => { nome => 'SICONFI (Tesouro Nacional): RREO Anexo 14, demonstrativo simplificado', url => 'https://siconfi.tesouro.gov.br' },
+    fundeb => $class->fundeb($dbh, $ente, 0 + $ano, $rows->{fundeb_70}),   # #901
   };
+}
+
+# #901 (CS-01): o Fundeb inteiro do exercício, para ninguém ler a
+# complementação da União como o Fundeb. A receita realizada (DCA, Anexo I-C)
+# quando carregada; senão, a base calculada do próprio RREO: o valor aplicado
+# na remuneração sobre o percentual declarado (marcada "calculada"). A
+# complementação da União do ano vem do DCA ou, sem ele, dos repasses (CGU).
+# Sem receita nem percentual plausível: undef (a tela mostra "—").
+sub fundeb ($class, $dbh, $ente, $ano, $f70) {
+  return undef unless $ente =~ /^\d{7}$/;
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, substr($ente, 0, 6), $ano);
+    SELECT SUM(valor)::float8 AS receita,
+           SUM(valor) FILTER (WHERE coluna_receita = '1.7.1.5.00.0.0')::float8 AS complementacao
+      FROM (SELECT DISTINCT ON (codigo_ibge, exercicio, coluna_receita) *
+              FROM clean.siconfi_receita
+             WHERE tipo_receita = 'fundeb' AND classificacao = 'realizada'
+               AND left(codigo_ibge, 6) = ? AND exercicio = ?
+             ORDER BY codigo_ibge, exercicio, coluna_receita, dt_snapshot DESC) x
+    SQL
+  my ($cgu) = $dbh->selectrow_array(<<~'SQL', undef, $ente, $ano);
+    SELECT round(sum(valor_transferido), 2)::float8
+      FROM (SELECT DISTINCT ON (programa, data_inicio, data_fim) valor_transferido
+              FROM clean.transferencia_educ
+             WHERE codigo_ibge = ? AND programa = 'FUNDEB' AND extract(year FROM data_inicio) = ?
+             ORDER BY programa, data_inicio, data_fim, dt_snapshot DESC) t
+    SQL
+  my %o = (exercicio => $ano);
+  if ($r && $r->{receita} && $r->{receita} > 0) {
+    %o = (%o, receita => 0 + sprintf('%.2f', $r->{receita}), calculada => \0,
+          fonte => 'SICONFI (Tesouro Nacional), DCA, Anexo I-C: receita bruta realizada do Fundeb e da complementação da União');
+    if (defined $r->{complementacao}) { $o{complementacao} = 0 + sprintf('%.2f', $r->{complementacao}); $o{fonte_complementacao} = 'DCA' }
+  }
+  else {
+    my $pct = $f70 ? $f70->{pct_aplicado} : undef;
+    my $val = $f70 ? $f70->{valor_apurado} : undef;
+    return undef unless defined $pct && defined $val && $pct > 0 && $val > 0 && $class->plausivel('fundeb_70', $pct);
+    %o = (%o, receita => 0 + sprintf('%.2f', $val / ($pct / 100)), calculada => \1,
+          fonte => sprintf('Calculado do declarado ao Tesouro (RREO Anexo 14): R$ %s aplicados na remuneração são %s%% do Fundeb.',
+                           _reais($val), _br($pct)));
+  }
+  if (!defined $o{complementacao} && defined $cgu && $cgu > 0) { $o{complementacao} = $cgu; $o{fonte_complementacao} = 'CGU' }
+  $o{frase} = sprintf('O Fundeb de %d: R$ %s%s%s.', $ano, _reais($o{receita}), ${ $o{calculada} } ? ' (calculado do declarado)' : '',
+    defined $o{complementacao} ? sprintf(', dos quais R$ %s de complementação da União', _reais($o{complementacao})) : '');
+  return \%o;
+}
+
+sub _reais ($v) {
+  my $s = sprintf('%.2f', $v);
+  my ($i, $d) = split /\./, $s;
+  1 while $i =~ s/^(\d+)(\d{3})/$1.$2/;
+  return "$i,$d";
 }
 
 # #770 (DR-01): os mínimos de TODAS as redes de uma lista (as municipais da

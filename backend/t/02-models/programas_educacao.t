@@ -11,7 +11,7 @@ use Mojo::Log;
 
 my $M = 'EduMaps::Model::ProgramasEducacao';
 is($M->rotulo('PNAE'), { rotulo => 'Alimentação escolar (PNAE)', acao => '00PI' }, 'programa conhecido');
-is($M->rotulo('FUNDEB')->{rotulo}, 'Complementação da União ao Fundeb', 'o FUNDEB da CGU é a complementação');
+is($M->rotulo('FUNDEB')->{rotulo}, 'Complementação da União ao Fundeb (parte do Fundeb)', 'o FUNDEB da CGU é a complementação');
 is($M->rotulo('ACAO_00VI'), { rotulo => 'Outra ação de educação (código 00VI)', acao => '00VI' }, 'sem o nome oficial');
 is($M->rotulo('ACAO_00VI', { '00VI' => 'APOIO A EDUCACAO BASICA' })->{rotulo}, 'Apoio a educacao basica', 'com o nome oficial da CGU');
 
