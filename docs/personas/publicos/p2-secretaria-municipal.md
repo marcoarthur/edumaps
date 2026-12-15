@@ -183,6 +183,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-14 — a ajuda do Painel de Configuração](ciclos/2026-12-14-config-ajuda.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Sem impacto direto.
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: as abaixo do esperado por caso e por persistência.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a que políticas aderir e quantas escolas isso abre.
+- [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido; a condição do PL-01 atendida). Impacto alto: quem entrou, e a capital sem fila.
 
 ## Pendências
 
@@ -233,6 +234,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-15 — Imprimir o documento para o conselho
+
+- **O que tentei:** emitir o documento da rede para a reunião do CACS, no começo do piloto, sem nenhum plano das escolas.
+- **O que funciona:** um documento só, com data e cargo, e o link para a página pública.
+- **Barreiras:** CS-02 (**atrapalha**): as 414 escolas sem plano ocupam as primeiras páginas, e eu teria de explicar ao conselho que o Fundeb não é só a complementação (CS-01).
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-conselho-no-piloto.md`](avaliacoes/2026-12-15-conselho-no-piloto.md).
 
 ### 2026-12-15 — A primeira semana do piloto numa capital
 

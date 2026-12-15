@@ -183,6 +183,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-14 — a ajuda do Painel de Configuração](ciclos/2026-12-14-config-ajuda.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p4--academia-pesquisadora): adotaria (mantido). Impacto pequeno: o método trata a volatilidade da faixa.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
+- [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
 
 ## Pendências
 

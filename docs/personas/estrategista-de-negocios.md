@@ -38,6 +38,8 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.30 | 15/12/2026 | ciclo da primeira semana do piloto (#897 a #899): a condição PL-01 atendida; P1 e P2 alto, P5 baixo |
+| v2.29 | 15/12/2026 | rodada CS: o conselho no piloto (P5, P2 mantidos); CS-01 a CS-03 no "o que falta" da P5 |
 | v2.28 | 15/12/2026 | rodada PL: a primeira semana do piloto (P1, P2 mantidos); PL-01 a PL-03 no "o que falta" |
 | v2.27 | 15/12/2026 | ciclo do assessor antes do piloto (#893 a #895): P1 e P2 alto, P5 médio; a adesão informada entra no piloto |
 | v2.26 | 15/12/2026 | rodada AE: o assessor como foi entregue (P1, P2, P5 mantidos); AE-01 a AE-04 no "o que falta" |
@@ -57,12 +59,26 @@
 
 ## Entradas
 
+### 2026-12-15 — Ciclo "a primeira semana do piloto": a v2.30
+
+- **Gatilho:** o ciclo de #897 a #899 (PR #900, nota técnica 348), vindo da rodada PL e mergeado com o OK do developer.
+- **Leitura de negócio:** cai o bloqueio que o developer pôs no início do piloto (PL-01): a conta da escola passa a ser conferida pela secretaria. A secretaria ganha o "quem entrou", a métrica de adoção da primeira semana. Uma capital abre sem espera, e a primeira impressão deixa de ser risco.
+- **v2.30 (tag `v2.30`):** a linha "O que mudou"; P1 e P2 "respondido na v2.30"; testes 2.735 / 1.907; 152 ciclos.
+- **Pendência:** as issues da rodada CS (o documento do conselho) e o deploy no LXC depois de 18/12.
+
+### 2026-12-15 — Rodada CS (o conselho no piloto): a v2.29
+
+- **Gatilho:** a rodada CS (P5 e P2; `avaliacoes/2026-12-15-conselho-no-piloto.md`), pedida pelo developer.
+- **Leitura de negócio:** o CACS entra pela oferta do município, e o documento é o que ele recebe. Um "Fundeb" que mostra só a complementação da União pode virar contestação em reunião do conselho: é risco para a P2, não só lacuna da P5. A página pública que confere o documento reforça a neutralidade decidida em 29/11.
+- **v2.29 (tag `v2.29`):** a linha "O que mudou"; o "o que falta" da P5.
+- **Pendência:** o developer decide as issues (CS-01 a CS-03) e a carga da receita do Fundeb, que precisa de permissão de download.
+
 ### 2026-12-15 — Rodada PL (a primeira semana do piloto): a v2.28
 
 - **Gatilho:** a rodada PL (P1 e P2; `avaliacoes/2026-12-15-primeira-semana-piloto.md`), pedida pelo developer.
 - **Leitura de negócio:** o risco do piloto não é a falta de funcionalidade, e sim a confiança. Uma conta de escola sem conferência expõe a faixa que a D5 fechou, e a secretaria não sabe quem entrou. Para a P2, o PL-01 é condição do piloto. O tempo de uma capital (PL-03) é risco de primeira impressão.
 - **v2.28 (tag `v2.28`):** a linha "O que mudou"; P1 e P2 no "o que falta".
-- **Pendência:** issues abertas em 15/12 (#897, #898, #899). Falta o developer decidir se o PL-01 bloqueia o início do piloto.
+- **Pendência:** issues abertas em 15/12 (#897, #898, #899); o PL-01 bloqueava o início do piloto (decisão de 15/12), resolvido na #900.
 
 ### 2026-12-15 — Ciclo "o assessor antes do piloto": a v2.27
 

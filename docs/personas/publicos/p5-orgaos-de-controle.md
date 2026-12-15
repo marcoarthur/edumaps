@@ -191,6 +191,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-14 — a ajuda do Painel de Configuração](ciclos/2026-12-14-config-ajuda.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Sem impacto.
 - [2026-12-15 — o IDEB esperado, onde a escola perde e há quanto tempo](ciclos/2026-12-15-ideb-esperado-v2.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Sem impacto.
 - [2026-12-15 (ii) — o assessor antes do piloto da rede](ciclos/2026-12-15-assessor-antes-do-piloto.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: quantas escolas têm pendência e de quem é.
+- [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto baixo: a faixa do IDEB esperado só para conta conferida.
 
 ## Pendências
 
@@ -277,6 +278,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
+
+### 2026-12-15 — O documento que a secretaria me entrega (o conselho no piloto)
+
+- **O que tentei:** ler, como conselheira do CACS-Fundeb de Salvador, o documento da rede, e conferir os números na página pública.
+- **O que funciona:** os mínimos com a fonte e o aviso; o alerta da EJA; o link para a página pública, que deixa conferir sem a secretaria.
+- **Barreiras:**
+  - CS-01 (**atrapalha**): o "Fundeb" do documento é só a complementação da União (R$ 295,8 milhões), e a base dos 70% não aparece;
+  - CS-02 (**atrapalha**): 414 linhas de "Sem plano vigente" antes do dinheiro;
+  - CS-03 (**atrapalha**): as matrículas, que supervisiono, não vão para o documento.
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-conselho-no-piloto.md`](avaliacoes/2026-12-15-conselho-no-piloto.md).
 
 ### 2026-12-15 — Quantas escolas da rede estão com o repasse em risco? (o assessor como foi entregue)
 

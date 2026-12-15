@@ -4,6 +4,31 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (ix): rodadas PL e CS e as issues #897 a #899 (a primeira semana do piloto)
+
+- **Rodada PL** (`avaliacoes/2026-12-15-primeira-semana-piloto.md`, P1 e P2, Salvador com 414 escolas):
+  - a conta da escola criada pelo INEP, sem conferência, via o que a D5 fechou ao público;
+  - a rede não sabia quem entrou;
+  - a visão da rede ficava presa na fila do `morbo`.
+- **Decisões do developer (15/12):** a #897 bloqueia o início do piloto; implementar as três issues; o merge da #900 com o CI verde.
+- **PR #900 (mergeada em 4470a2ef):**
+  - a conta da escola conferida pela rede: `clean.gestor_confirmacoes`; o 403 com `motivo: conta_nao_confirmada` no assessor e no IDEB esperado; o resumo por e-mail filtrado; o convite da diretora pelo `rede_convites`;
+  - `GET /api/rede/contas-escolas` e o último acesso; o `sem_conta` no assessor da rede;
+  - a leitura gravada do assessor (`clean.assessor_leituras` e o job `assessor_rede`);
+  - os índices do IDEB esperado (10,6 s → 0,3 s);
+  - o web em `prefork` (Docker e a unit do LXC).
+- **Changes:** `rede_contas_escolas` e `ideb_esperado_indices`.
+- **Rodada CS** (`avaliacoes/2026-12-15-conselho-no-piloto.md`, P5 e P2), o documento da rede para o CACS-Fundeb:
+  - CS-01: o "Fundeb" é só a complementação da União;
+  - CS-02: 414 linhas "sem plano vigente" antes do dinheiro;
+  - CS-03: sem as matrículas.
+  - As issues dependem do developer. A carga da receita do Fundeb (RREO) precisa de permissão de download.
+- **Lições:**
+  - o Minion do host (versão 25) é mais velho que o schema do Docker (26): os testes que usam o Minion rodam no banco de fixtures;
+  - o `normas_busca.t` colide às vezes com o `normas_pdde.t` no `-j4` (de antes deste ciclo).
+- **Fechamento:** nota técnica 348; o ciclo `2026-12-15-primeira-semana-piloto`; o plano v2.29 (rodada CS) e v2.30 (ciclo).
+- **Pendente:** no LXC depois de 18/12, as duas changes, o backend (a unit em `prefork`), o minion e o frontend.
+
 ## Sessão 2026-12-15 (viii) — rodada AE e #893–#895: o assessor antes do piloto
 
 - **Rodada AE** (`docs/personas/publicos/avaliacoes/2026-12-15-assessor-entregue.md`, P1, P2 e P5), medida em cinco redes:
