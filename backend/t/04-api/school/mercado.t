@@ -62,12 +62,12 @@ my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entida
 # centro (municipal); privada a ~550 m; conveniada a ~900 m; longe a ~3,3 km; privada sem coordenada
 $e->execute($ano, @$_) for
   [$I{centro},   'Escola Centro',   3, $CO_MUN, 0, undef, undef,            -20,      -20,      -30],
-  [$I{perto},    'Privada Perto',   4, $CO_MUN, 0, 1,     '60000000000101', -19.995, -19.995, -30.002],
+  [$I{perto},    'Privada Perto',   4, $CO_MUN, 0, 1,     '60000000000113', -19.995, -19.995, -30.002],
   [$I{conv},     'Conveniada',      4, $CO_MUN, 1, 4,     '60000000000202', -20.007, -20.007, -30.005],
   [$I{longe},    'Privada Longe',   4, $CO_MUN, 0, 1,     undef,            -19.97,  -19.97,  -30.01],
   [$I{semcoord}, 'Privada Sem Mapa', 4, $CO_MUN, 0, 1,    undef,            undef,   undef,   undef],
   # a ~580 m da Perto e a ~1,08 km do centro (fora do raio de 1 km dele)
-  [$I{irma},     'Irmã da Perto',   4, $CO_MUN, 0, 1,     '60000000000101', -19.989, -19.989, -30.002];
+  [$I{irma},     'Irmã da Perto',   4, $CO_MUN, 0, 1,     '60000000000113', -19.989, -19.989, -30.002];
 $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai)
            VALUES (?, ?, ?, ?, ?, ?)}, {}, $ano_mat, @$_)
   # a Perto: 30 matrículas em outras modalidades (o total menos as etapas)
@@ -225,6 +225,20 @@ subtest '#636: as unidades da mesma mantenedora fora dos concorrentes' => sub {
   is [ map { $_->{escola} } @{ $r->{mesma_mantenedora} } ], ['Irmã da Perto'], 'a irmã, pelo CNPJ da mantenedora, à parte';
   is [ map { $_->{escola} } @{ $r->{concorrentes} } ], ['Conveniada'], 'os concorrentes, sem a irmã (a longe está a 2,4 km)';
   ok !(grep { exists $_->{cnpj_mantenedora} } @{ $r->{concorrentes} }, @{ $r->{mesma_mantenedora} }), 'o CNPJ não sai na resposta';
+};
+
+subtest '#909: o CNPJ fictício ou inválido não liga unidades' => sub {
+  my $set = $dbh->prepare('UPDATE clean.censo_escolas SET nu_cnpj_mantenedora = ? WHERE co_entidade = ? AND nu_ano_censo = ?');
+  my $leitura = sub { my $r = $t->get_ok("/api/school/$I{perto}/mercado?raio=2000")->status_is(200)->tx->res->json;
+                      [ [ map { $_->{escola} } @{ $r->{mesma_mantenedora} } ], [ sort map { $_->{escola} } @{ $r->{concorrentes} } ] ] };
+  $set->execute('99999999999999', $_, $ano) for $I{perto}, $I{irma};
+  is $leitura->(), [ [], ['Conveniada', 'Irmã da Perto'] ], 'o 99999999999999 do Censo: a outra escola é concorrente';
+  $set->execute('60000000000101', $_, $ano) for $I{perto}, $I{irma};
+  is $leitura->(), [ [], ['Conveniada', 'Irmã da Perto'] ], 'o dígito verificador errado: não liga';
+  $set->execute('60000000000113', $_, $ano) for $I{perto}, $I{irma};
+  is $leitura->(), [ ['Irmã da Perto'], ['Conveniada'] ], 'o CNPJ válido volta a ligar';
+  ok  EduMaps::Model::Mercado->cnpj_valido('03779133000104'), 'um CNPJ real';
+  ok !EduMaps::Model::Mercado->cnpj_valido($_), "inválido: $_" for '00000000000000', '6000000000011', '6000000000011X', undef;
 };
 
 subtest '#634: o mercado em volta de um ponto do mapa' => sub {
