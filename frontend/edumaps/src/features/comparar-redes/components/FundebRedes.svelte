@@ -50,15 +50,18 @@
   ];
 
   function exportar() {
-    const cab = ["Código IBGE", "Município", "Porte", "Fundeb (R$)", "Origem do Fundeb", "Matrículas da rede municipal", "Fundeb por matrícula (R$)",
+    const cab = ["Código IBGE", "Município", "Porte", "Fundeb (R$)", "Origem do Fundeb", "Matrículas que o Fundeb do município paga",
+      "Delas, da rede municipal", "Delas, das conveniadas com o município", "Fundeb por matrícula (R$)",
       "Complementação da União (R$)", "Fonte da complementação", "Complementação por matrícula (R$)", "Parte da União no Fundeb (%)"];
     const ls = linhas.map((r) => {
       const x = r.fundeb ?? {};
-      return [r.codigo_ibge, r.municipio, rotuloPorte(r.porte), x.valor, ORIGEM[x.origem] ?? "", x.matriculas, x.fundeb_por_matricula,
+      return [r.codigo_ibge, r.municipio, rotuloPorte(r.porte), x.valor, ORIGEM[x.origem] ?? "", x.matriculas, x.matriculas_rede,
+        x.matriculas_conveniadas, x.fundeb_por_matricula,
         x.complementacao, x.fonte_complementacao ?? "", x.complementacao_por_matricula, x.parte_uniao_pct];
     });
     ls.push([], [`Fonte: ${f.fonte} Exercício ${f.exercicio}. Método ${f.metodo}.`],
-      ["A base dos 70% declarada pode não incluir toda a complementação da União: a parte da União no Fundeb só com a receita do DCA."]);
+      ["A base dos 70% declarada pode não incluir toda a complementação da União: a parte da União no Fundeb só com a receita do DCA."],
+      ["Por matrícula: as matrículas que o Fundeb do município paga (a rede municipal e as conveniadas com o município), no Censo mais recente, sem os fatores de ponderação do Fundeb (uma aproximação)."]);
     if (f.precisao) ls.push([f.precisao.texto]);
     baixarCsv(`fundeb-${uf}-${f.exercicio}.csv`, csv(cab, ls));
   }
@@ -100,7 +103,7 @@
                 <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
               </th>
               <td class="text-right tabular-nums">{reais(x.valor)}{#if x.origem}<span class="block text-xs text-gray-500">{ORIGEM[x.origem]}</span>{/if}</td>
-              <td class="text-right tabular-nums">{reais(x.fundeb_por_matricula)}</td>
+              <td class="text-right tabular-nums">{reais(x.fundeb_por_matricula)}{#if x.matriculas_conveniadas}<span class="block text-xs text-gray-500" data-testid="fundeb-conveniadas">com {x.matriculas_conveniadas.toLocaleString("pt-BR")} em conveniadas</span>{/if}</td>
               <td class="text-right tabular-nums">{reais(x.complementacao)}{#if x.fonte_complementacao}<span class="block text-xs text-gray-500">{x.fonte_complementacao}</span>{/if}</td>
               <td class="text-right tabular-nums">{reais(x.complementacao_por_matricula)}</td>
               <td class="text-right tabular-nums">{pctBr(x.parte_uniao_pct)}</td>
@@ -114,8 +117,9 @@
     <p class="text-xs text-gray-500">
       O Fundeb é a receita realizada que o município informou ao Tesouro (DCA) ou, sem ela, a base dos 70% que ele declarou no RREO (o valor aplicado
       na remuneração sobre o percentual). A base declarada pode não incluir toda a complementação da União; por isso a parte da União no Fundeb só
-      aparece com o DCA, e a comparação entre todas as redes é pela complementação por matrícula. Matrículas: a rede municipal no Censo Escolar mais
-      recente. "—" é ausência de dado, nunca zero. Fonte: {f.fonte} Método {f.metodo}.
+      aparece com o DCA, e a comparação entre todas as redes é pela complementação por matrícula. Por matrícula: as matrículas que o Fundeb do
+      município paga, a rede municipal e as conveniadas com o município, no Censo Escolar mais recente, sem os fatores de ponderação do Fundeb
+      (uma aproximação). "—" é ausência de dado, nunca zero. Fonte: {f.fonte} Método {f.metodo}.
     </p>
     {#if f.precisao}<p class="text-xs text-gray-500" data-testid="fundeb-precisao">{f.precisao.texto}</p>{/if}
   </section>

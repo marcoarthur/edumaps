@@ -369,8 +369,11 @@ Por rede:
 - **Fundeb:** a receita realizada que o município informou ao Tesouro (DCA)
   ou, sem ela, **a base dos 70% declarada** no RREO. A base declarada pode
   não incluir toda a complementação da União. A linha diz a origem.
-- **Fundeb por matrícula:** pelas matrículas da rede municipal no Censo
-  Escolar mais recente.
+- **Fundeb por matrícula:** pelas matrículas que o Fundeb do município paga
+  (a rede municipal **e as conveniadas com o município**, como as creches
+  comunitárias), no Censo Escolar mais recente. A linha diz quantas estão em
+  conveniadas. É uma aproximação: a distribuição do Fundeb pondera as
+  matrículas por etapa e usa o Censo do ano anterior.
 - **Complementação da União** e **complementação por matrícula:** do DCA
   ou, sem ele, dos repasses da CGU. A tabela começa ordenada pela
   complementação por matrícula, que cobre todas as redes com repasse: é a

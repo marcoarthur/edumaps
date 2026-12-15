@@ -25,8 +25,13 @@ my $UF  = 'AP';
 my $ANO = 2082;
 my %MUN  = (A => '6007821', B => '6007831');
 my %INEP = (A => '60078211', B => '60078311');
+my %CONV = (mun => '60078212', est => '60078213');   # #911: as conveniadas de A (com o município e com o estado)
 
 sub limpar {
+  for my $i (values %CONV) {
+    $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ?', {}, $i);
+    $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $i);
+  }
   for my $k (keys %MUN) {
     $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?', {}, $INEP{$k});
     $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ?', {}, $INEP{$k});
@@ -48,6 +53,15 @@ for my $k (sort keys %MUN) {
             VALUES (?, ?, ?, 3, ?, ?, ?, 1)', {}, $censo, $INEP{$k}, "Escola $k", $MUN{$k}, "Dinheiro Teste $k", $UF);
   $dbh->do('INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (?, ?, ?)', {}, $censo, $INEP{$k}, $MAT{$k});
   $dbh->do('INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, ?, ?)', {}, $MUN{$k}, "Dinheiro Teste $k", $UF);
+}
+# #911: as conveniadas de A: com o município (25 matrículas, contam no Fundeb
+# do município) e com o estado (30, não contam)
+for ([$CONV{mun}, 1, 25], [$CONV{est}, 2, 30]) {
+  my ($i, $tp, $n) = @$_;
+  $dbh->do('INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+            tp_situacao_funcionamento, in_poder_publico_parceria, tp_poder_publico_parceria) VALUES (?, ?, ?, 4, ?, ?, ?, 1, 1, ?)', {},
+            $censo, $i, "Conveniada $tp", $MUN{A}, 'Dinheiro Teste A', $UF, $tp);
+  $dbh->do('INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas) VALUES (?, ?, ?)', {}, $censo, $i, $n);
 }
 # os mínimos: A abaixo no MDE; B com o MDE em reais (fora do plausível) e na margem no Fundeb
 my $m = $dbh->prepare(q{INSERT INTO clean.siconfi_minimos_educacao
@@ -118,7 +132,8 @@ is [ @$b{qw(fundeb_exercicio fundeb_origem complementacao_uniao parte_uniao_fund
   'B: a receita do DCA e a parte da União';
 my $FA = $CM{ $MUN{A} }{fundeb};
 is [ @$FA{qw(valor origem complementacao fonte_complementacao complementacao_por_matricula fundeb_por_matricula parte_uniao_pct)} ],
-  [1000, 'base_declarada', 500, 'CGU', 5, 10, undef], 'a comparação: A por matrícula';
+  [1000, 'base_declarada', 500, 'CGU', 4, 8, undef], 'a comparação: A por matrícula, com a conveniada do município (#911)';
+is [ @$FA{qw(matriculas matriculas_rede matriculas_conveniadas)} ], [125, 100, 25], '#911: a rede e a conveniada com o município; a do estado fora';
 is $CM{ $MUN{B} }{fundeb}{parte_uniao_pct}, 20, 'a comparação: B com a parte da União';
 
 # outro exercício, sem dado das redes de teste: as colunas vazias

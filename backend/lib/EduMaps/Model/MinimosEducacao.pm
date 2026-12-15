@@ -293,7 +293,9 @@ sub redes ($class, $dbh, $redes, $ano_pedido = undef) {
 # A parte da União no Fundeb só com o DCA (a base declarada pode não incluir
 # a complementação). A complementação por matrícula (CGU, ou o DCA) cobre
 # todas as redes com repasse: é a medida da dependência da União que se
-# compara entre municípios. Matrículas: as da rede municipal no Censo.
+# compara entre municípios. Matrículas (#911): as que o Fundeb do município
+# paga, a rede municipal e as conveniadas com o município, no Censo mais
+# recente, sem os fatores de ponderação (uma aproximação).
 sub fundeb_redes ($class, $dbh, $redes, $ano) {
   my @entes = map { "$_->{codigo_ibge}" } @$redes;
   my %c6 = map { (substr($_, 0, 6) => $_) } @entes;
@@ -320,6 +322,17 @@ sub fundeb_redes ($class, $dbh, $redes, $ano) {
              ORDER BY codigo_ibge, data_inicio, data_fim, dt_snapshot DESC) t
      GROUP BY 1
     SQL
+  # #911 (FR-01): o Fundeb do município paga também as matrículas das
+  # conveniadas com ele (parceria municipal, ou estadual e municipal)
+  my $conv = $dbh->selectall_hashref(<<~'SQL', 'codigo_ibge', undef, \@entes);
+    SELECT e.co_municipio::text AS codigo_ibge, coalesce(sum(m.qt_mat_bas), 0)::int AS matriculas
+      FROM clean.censo_escolas e
+      JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = e.nu_ano_censo
+     WHERE e.nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
+       AND e.co_municipio::text = ANY(?) AND e.tp_dependencia = 4 AND e.tp_situacao_funcionamento = 1
+       AND e.in_poder_publico_parceria = 1 AND e.tp_poder_publico_parceria IN (1, 3)
+     GROUP BY 1
+    SQL
   my $r2 = sub ($v) { defined $v ? 0 + sprintf('%.2f', $v) : undef };
   my (%por, $n_dca, $n_base, $n_comp);
   for my $r (@$redes) {
@@ -332,7 +345,9 @@ sub fundeb_redes ($class, $dbh, $redes, $ano) {
       ($valor, $origem) = ($m->{valor} / ($m->{pct} / 100), 'base_declarada');
     }
     my $comp = $d && defined $d->{complementacao} ? $d->{complementacao} : $cgu->{$e} ? $cgu->{$e}{valor} : undef;
-    my $mat = $r->{matriculas};
+    my $mat_rede = $r->{matriculas};
+    my $mat_conv = $conv->{$e} ? $conv->{$e}{matriculas} : 0;
+    my $mat = ($mat_rede // 0) + $mat_conv || undef;   # #911: as que o Fundeb do município paga
     $n_dca++ if ($origem // '') eq 'dca';
     $n_base++ if ($origem // '') eq 'base_declarada';
     $n_comp++ if $comp;
@@ -342,7 +357,7 @@ sub fundeb_redes ($class, $dbh, $redes, $ano) {
       parte_uniao_pct => (($origem // '') eq 'dca' && defined $comp ? 0 + sprintf('%.1f', 100 * $comp / $valor) : undef),
       complementacao_por_matricula => ($comp && $mat ? 0 + sprintf('%.2f', $comp / $mat) : undef),
       fundeb_por_matricula => (defined $valor && $mat ? 0 + sprintf('%.2f', $valor / $mat) : undef),
-      matriculas => $mat,
+      matriculas => $mat, matriculas_rede => $mat_rede, matriculas_conveniadas => $mat_conv,
     };
   }
   return {
@@ -350,7 +365,7 @@ sub fundeb_redes ($class, $dbh, $redes, $ano) {
     n_dca => $n_dca // 0, n_base_declarada => $n_base // 0, n_sem => @entes - ($n_dca // 0) - ($n_base // 0),
     n_com_complementacao => $n_comp // 0,
     precisao => $class->fundeb_precisao($dbh, $ano),
-    fonte => 'Fundeb: SICONFI (Tesouro Nacional), DCA Anexo I-C, ou a base dos 70% declarada no RREO Anexo 14. Complementação: DCA ou CGU (Portal da Transparência). Matrículas: Censo Escolar (INEP), rede municipal.',
+    fonte => 'Fundeb: SICONFI (Tesouro Nacional), DCA Anexo I-C, ou a base dos 70% declarada no RREO Anexo 14. Complementação: DCA ou CGU (Portal da Transparência). Matrículas: Censo Escolar (INEP), a rede municipal e as conveniadas com o município.',
     por_ente => \%por,
   };
 }
