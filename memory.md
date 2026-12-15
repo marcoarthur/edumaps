@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (viii) — rodada AE e #893–#895: o assessor antes do piloto
+
+- **Rodada AE** (`docs/personas/publicos/avaliacoes/2026-12-15-assessor-entregue.md`, P1, P2 e P5), medida em cinco redes:
+  - dois dos três lugares do cartão eram convites genéricos;
+  - o aponte de programas só "dependia da rede" em 811 de 811 casos;
+  - em Salvador, a PNEEI decide a Educação Especial de 340 escolas;
+  - em Belém, 37 de 128 escolas têm pendência no FNDE, e 26 estão sem pagamento no ano.
+- **Decisões do developer (15/12):** abrir as issues #893, #894 e #895; a adesão informada pela rede entra no piloto da P2; o merge da #896 com o CI verde.
+- **PR #896 (mergeado 530bd960):**
+  - `assessor-v8`: a ordem fixa dos apontes sem prazo; os programas sem nenhum atendido fora do cartão, com a pergunta à secretaria; a pendência sem pagamento no exercício;
+  - `elegibilidade-v3`: o catálogo de políticas e a change `rede_politicas_adesao`, em que a rede informa a adesão;
+  - `GET/PUT /api/rede/politicas` e o componente `RedePoliticas`;
+  - o resumo por sinal e de quem é a pendência, também no CSV.
+- **O CI pegou** `Politicas.pm` sem `use Mojo::JSON`: o CI compila cada módulo isolado.
+- **Fechamento:** nota técnica 347, ciclo `2026-12-15-assessor-antes-do-piloto`, plano de negócios v2.27.
+- **Pendente:** no LXC depois de 18/12, o `deploy_db_dev` (a change `rede_politicas_adesao`), o backend e o frontend.
+
 ## Sessão 2026-12-14/15 (vii) — rodada IE e #889–#891: o IDEB esperado v2
 
 - **Modo autônomo (2026-12-14, ~14:10 a 19:10):** rodada de curadoria, issues, implementação e plano, sempre com a decisão recomendada; sem merge nem download.

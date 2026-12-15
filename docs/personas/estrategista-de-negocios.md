@@ -38,6 +38,7 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.27 | 15/12/2026 | ciclo do assessor antes do piloto (#893 a #895): P1 e P2 alto, P5 médio; a adesão informada entra no piloto |
 | v2.26 | 15/12/2026 | rodada AE: o assessor como foi entregue (P1, P2, P5 mantidos); AE-01 a AE-04 no "o que falta" |
 | v2.25 | 15/12/2026 | decisão do developer: a D5 revista confirmada (sem publicação; a escola vê a própria faixa) |
 | v2.24 | 15/12/2026 | ciclo do IDEB esperado v2 (#889 a #891): a escola vê a própria faixa (P1 alto); a rede vê o caso e a persistência (P2 alto) |
@@ -55,12 +56,19 @@
 
 ## Entradas
 
+### 2026-12-15 — Ciclo "o assessor antes do piloto": a v2.27
+
+- **Gatilho:** o ciclo de #893 a #895 (PR #896, nota técnica 347), vindo da rodada AE e mergeado com o OK do developer. A adesão informada pela rede entra no piloto (decisão do developer, 15/12).
+- **Leitura de negócio:** o assessor deixa de falar com a escola sobre o que é decisão da rede, e a rede ganha uma pergunta de valor imediato para o piloto: a que aderir e quantas escolas isso abre. A pendência no FNDE vira argumento para a P5.
+- **v2.27 (tag `v2.27`):** a linha "O que mudou"; P1, P2 e P5 "respondido na v2.27"; testes 2.708 / 1.899; 151 ciclos.
+- **Pendência:** ver no piloto se a secretaria informa a adesão.
+
 ### 2026-12-15 — Rodada AE (o assessor como foi entregue): a v2.26
 
 - **Gatilho:** a rodada AE (P1, P2 e P5; `avaliacoes/2026-12-15-assessor-entregue.md`), pedida pelo developer, a última leitura do assessor antes do piloto da P2.
 - **Leitura de negócio:** o assessor é peça da oferta do piloto, mas hoje fala à escola sobretudo do que é decisão da rede (a adesão às políticas). A secretaria do piloto vai perguntar, na primeira semana, a que aderir e quantas escolas isso abre (AE-02). A pendência no FNDE é o argumento de valor mais forte para a P5 e para o próprio piloto (repasse em risco), e está mal posicionada (AE-03, AE-04).
 - **v2.26 (tag `v2.26`):** a linha "O que mudou"; P1, P2 e P5 no "o que falta".
-- **Pendência:** o developer decide as issues e se a adesão informada pela rede entra no piloto.
+- **Pendência:** ~~o developer decide as issues e se a adesão informada pela rede entra no piloto~~ decidido em 15/12 (issues #893 a #895; a adesão entra no piloto).
 
 ### 2026-12-15 — Decisão do developer: a D5 revista confirmada (v2.25)
 
