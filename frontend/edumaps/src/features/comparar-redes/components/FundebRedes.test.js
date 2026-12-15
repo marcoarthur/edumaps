@@ -9,7 +9,8 @@ const F = (o) => ({ valor: null, origem: null, complementacao: null, fonte_compl
 const MIN = {
   exercicio: 2025, redes: [
     { codigo_ibge: "2927408", municipio: "Salvador", porte: "mais_500mil",
-      fundeb: F({ valor: 1175065431.86, origem: "base_declarada", complementacao: 295810106.53, fonte_complementacao: "CGU", complementacao_por_matricula: 2216.06, fundeb_por_matricula: 8802.98 }) },
+      fundeb: F({ valor: 1175065431.86, origem: "base_declarada", complementacao: 295810106.53, fonte_complementacao: "CGU", complementacao_por_matricula: 2216.06, fundeb_por_matricula: 8802.98,
+        matriculas: 133486, matriculas_rede: 130000, matriculas_conveniadas: 3486 }) },
     { codigo_ibge: "2922904", municipio: "Novo Horizonte", porte: "10_20mil",
       fundeb: F({ valor: 43439754.78, origem: "base_declarada", complementacao: 27384000, fonte_complementacao: "CGU", complementacao_por_matricula: 10743.21, fundeb_por_matricula: 17041.88 }) },
     { codigo_ibge: "5100201", municipio: "Água Boa", porte: "20_50mil",
@@ -38,6 +39,10 @@ describe("FundebRedes (#906)", () => {
     expect(ab).toHaveTextContent("1,5%");
     expect(screen.getByRole("link", { name: "Abaíra" }).closest("tr")).not.toHaveTextContent(/R\$\s*0/);
     expect(screen.getByTestId("fundeb-precisao")).toHaveTextContent(/63% dela/);
+    // #911 (FR-01): as conveniadas com o município entram no por matrícula
+    expect(within(ssa).getByTestId("fundeb-conveniadas")).toHaveTextContent("com 3.486 em conveniadas");
+    expect(screen.getAllByTestId("fundeb-conveniadas")).toHaveLength(1);
+    expect(screen.getByTestId("fundeb-redes")).toHaveTextContent(/a rede municipal e as conveniadas com o município/);
   });
 
   it("ordena pela parte da União, busca e baixa o CSV com a origem e o método", async () => {
@@ -53,6 +58,8 @@ describe("FundebRedes (#906)", () => {
     expect(conteudo).toMatch(/Salvador/);
     expect(conteudo).toMatch(/base dos 70% declarada/);
     expect(conteudo).toMatch(/Método minimos-v4/);
+    expect(conteudo).toMatch(/Delas, das conveniadas com o município/);
+    expect(conteudo).toMatch(/133486;130000;3486/);
   });
 
   it("sem o bloco do Fundeb, nada", () => {
