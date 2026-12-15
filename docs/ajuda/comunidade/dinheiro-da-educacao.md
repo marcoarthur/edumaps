@@ -98,10 +98,14 @@ quando foi carregado. Não precisa de login.
   é só uma parte do Fundeb (a linha "Complementação da União ao Fundeb (parte
   do Fundeb)" dos repasses), e o Fundeb inteiro é a base dos 70%. O valor vem
   da receita realizada que o município informou ao Tesouro (SICONFI, DCA). Se
-  essa receita do ano ainda não está carregada, o EduMaps calcula o total a
-  partir do próprio RREO (o valor aplicado na remuneração dividido pelo
-  percentual declarado) e escreve "calculado do declarado". Sem percentual
-  declarado, ou com um percentual fora do plausível, nada é calculado.
+  essa receita do ano ainda não está carregada, a tela mostra **a base dos
+  70% que o município declarou** no RREO (o valor aplicado na remuneração
+  dividido pelo percentual declarado). Ela não é o Fundeb inteiro quando há
+  complementação da União: a tela diz o valor da complementação e a
+  **precisão** medida no exercício (nos municípios que têm as duas fontes,
+  quanto a base declarada bate com a receita). Sem percentual declarado, ou
+  com um percentual fora do plausível, nada é calculado. O método é o
+  `minimos-v4`.
 - **⚠️ Fora do plausível — confira no SICONFI** marca a declaração impossível:
   MDE fora de 0% a 60%, Fundeb 70% fora de 0% a 150% ou VAAT fora de 0% a
   100%. Um exemplo é o valor em reais posto no campo do percentual
@@ -128,7 +132,7 @@ As regras do próprio EduMaps têm versão. Ao citar, informe a versão:
 
 - a ligação UEx → escola: **`uex-escola-v2`**;
 - os alertas da execução: **`execucao-v1`**;
-- a marca dos mínimos legais: **`minimos-v3`**.
+- os mínimos legais e o Fundeb do exercício: **`minimos-v4`**.
 
 O histórico de cada versão está no cartão dela em `/fontes`.
 

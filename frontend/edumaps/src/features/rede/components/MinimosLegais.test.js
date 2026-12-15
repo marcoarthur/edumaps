@@ -36,14 +36,17 @@ describe("MinimosLegais (#778)", () => {
 });
 
 describe("MinimosLegais: o Fundeb inteiro (#901)", () => {
-  it("diz o Fundeb do exercício calculado do declarado, com a complementação como parte", () => {
-    const fundeb = { exercicio: 2025, receita: 1175065431.86, calculada: true, complementacao: 295810106.53, fonte_complementacao: "CGU",
+  it("sem o DCA, a base dos 70% declarada, com a precisão e a versão (#905)", () => {
+    const precisao = { exercicio: 2025, texto: "Conferido contra a receita realizada (DCA) nos municípios com os dois em 2025: sem complementação da União, a base declarada bate com a receita do Fundeb (até 2%) em 3 de 3; com complementação, deixa de fora, em mediana, 63% dela (64 municípios)." };
+    const fundeb = { exercicio: 2025, receita: 1175065431.86, calculada: true, complementacao: 295810106.53, fonte_complementacao: "CGU", metodo: "minimos-v4", precisao,
       fonte: "Calculado do declarado ao Tesouro (RREO Anexo 14): R$ 1.098.333.659,16 aplicados na remuneração são 93,47% do Fundeb.",
-      frase: "O Fundeb de 2025: R$ 1.175.065.431,86 (calculado do declarado), dos quais R$ 295.810.106,53 de complementação da União." };
+      frase: "A base dos 70% do Fundeb que o município declarou para 2025: R$ 1.175.065.431,86. A complementação da União do ano foi de R$ 295.810.106,53, e a base declarada pode não incluir toda ela." };
     render(MinimosLegais, { m: { ...M, fundeb }, nome: "Salvador" });
     const b = screen.getByTestId("minimos-fundeb");
-    expect(b).toHaveTextContent("O Fundeb de 2025: R$ 1.175.065.431,86 (calculado do declarado), dos quais R$ 295.810.106,53 de complementação da União.");
-    expect(b).toHaveTextContent(/não está carregada: o total é calculado/);
+    expect(b).toHaveTextContent(fundeb.frase);
+    expect(b).toHaveTextContent(/o número é a base dos 70% que o ente declarou/);
+    expect(b).toHaveTextContent("Método minimos-v4.");
+    expect(screen.getByTestId("minimos-fundeb-precisao")).toHaveTextContent(precisao.texto);
     expect(b).toHaveTextContent("A complementação da União é parte do Fundeb, não o Fundeb inteiro.");
     expect(b).toHaveTextContent(/Complementação: repasses da União \(CGU/);
   });
@@ -54,6 +57,7 @@ describe("MinimosLegais: o Fundeb inteiro (#901)", () => {
     const { unmount } = render(MinimosLegais, { m: { ...M, fundeb }, nome: "X" });
     const b = screen.getByTestId("minimos-fundeb");
     expect(b).not.toHaveTextContent(/não está carregada/);
+    expect(screen.queryByTestId("minimos-fundeb-precisao")).not.toBeInTheDocument();
     expect(b).not.toHaveTextContent(/CGU/);
     unmount();
     render(MinimosLegais, { m: M, nome: "Y" });

@@ -87,7 +87,7 @@ ok $L{ $MUN{A} } && $L{ $MUN{B} }, 'as duas redes de teste';
 is scalar(grep { $_->{uf} ne $UF } @$linhas), 0, 'só a UF pedida';
 my $a = $L{ $MUN{A} };
 my $b = $L{ $MUN{B} };
-is [ @$a{qw(exercicio matriculas_rede mde_pct mde_marca fundeb70_marca metodo_minimos)} ], [$ANO, 100, '24,5', 'abaixo', 'cumpre', 'minimos-v3'], 'A: abaixo no MDE';
+is [ @$a{qw(exercicio matriculas_rede mde_pct mde_marca fundeb70_marca metodo_minimos)} ], [$ANO, 100, '24,5', 'abaixo', 'cumpre', 'minimos-v4'], 'A: abaixo no MDE';
 is [ @$b{qw(mde_pct mde_marca fundeb70_pct fundeb70_marca)} ], ['6,29727e+06', 'fora_do_plausivel', '70,6', 'na_margem'], 'B: o MDE fora do plausível, com o valor';
 is [ @$a{qw(repasse_federal_total repasse_federal_por_aluno complementacao_fundeb_por_aluno programas_sem_registro)} ], [500, 5, 5, 'PNAE'], 'A: o repasse e a lacuna do PNAE';
 is [ @$b{qw(repasse_federal_total repasse_federal_por_aluno complementacao_fundeb_por_aluno programas_sem_registro)} ], [200, 4, 0, ''], 'B: o repasse sem lacuna';

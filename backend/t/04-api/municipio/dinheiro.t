@@ -122,7 +122,9 @@ subtest 'a execução, os mínimos e D7' => sub {
   ok($f->{calculada}, 'marcada como calculada');
   is($f->{complementacao}, 1100, 'a complementação: os repasses da União (CGU), o snapshot mais recente');
   is($f->{fonte_complementacao}, 'CGU', 'com a fonte');
-  is($f->{frase}, 'O Fundeb de 2095: R$ 1.384,62 (calculado do declarado), dos quais R$ 1.100,00 de complementação da União.', 'a frase');
+  is($f->{frase}, 'A base dos 70% do Fundeb que o município declarou para 2095: R$ 1.384,62. A complementação da União do ano foi de R$ 1.100,00, e a base declarada pode não incluir toda ela.', '#905: a frase não chama a base de Fundeb inteiro');
+  is($f->{metodo}, 'minimos-v4', 'a versão do método');
+  is($f->{precisao}, undef, 'sem município com o DCA e o RREO no exercício: sem precisão');
   my $json = $t->tx->res->body;
   unlike($json, qr/plano|custo_previsto|custo_executado/i, 'nada dos planos de gestão (D7)');
 };
@@ -138,6 +140,12 @@ subtest 'o Fundeb com a receita do DCA (#901)' => sub {
   ok(!$f->{calculada}, 'não calculada');
   is([ @$f{qw(complementacao fonte_complementacao)} ], [ 500, 'DCA' ], 'a complementação do DCA');
   like($f->{fonte}, qr/DCA, Anexo I-C/, 'a fonte');
+  is($f->{frase}, 'O Fundeb de 2095: R$ 2.500,00, dos quais R$ 500,00 de complementação da União.', 'a frase do Fundeb inteiro');
+  # #905: a precisão do calculado, medida onde há os dois (aqui, o próprio município)
+  my $p = EduMaps::Model::MinimosEducacao->fundeb_precisao($dbh, 2095);
+  is([ @$p{qw(n_sem_complementacao n_com_complementacao falta_complementacao_mediana_pct)} ], [0, 1, 223],
+    'com complementação: (2500 - 1384,62) / 500 = 223% dela fora da base');
+  like($p->{texto}, qr/^Conferido contra a receita realizada \(DCA\) nos municípios com os dois em 2095: com complementação, deixa de fora, em mediana, 223% dela \(1 município\)\.$/, 'o texto');
   $dbh->do("DELETE FROM clean.siconfi_receita WHERE codigo_ibge = ? AND exercicio = 2095", {}, "$MUN");
   $dbh->do("UPDATE clean.siconfi_minimos_educacao SET pct_aplicado = 5000 WHERE ente = ? AND indicador = 'fundeb_70'", {}, "$MUN");
   is($t->get_ok("/api/city/$MUN/dinheiro")->tx->res->json->{minimos}{minimos}{fundeb}, undef, 'sem DCA e com o percentual fora do plausível: nada calculado');

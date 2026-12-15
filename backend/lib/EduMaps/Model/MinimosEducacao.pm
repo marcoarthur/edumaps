@@ -14,9 +14,10 @@ use utf8;
 #   * pct nulo = consultado e não declarado (o VAAT só existe para quem
 #     recebe a complementação); sem linha = não carregado. Nunca zero.
 
-our $METODO = 'minimos-v3';   # #778: a declaração fora do plausível não conta (#745: a série e "na margem")
+our $METODO = 'minimos-v4';   # #905: o Fundeb do exercício (#901), com a precisão do calculado; #778, #745
 # #771 (DR-02): o histórico publicado em /fontes; a primeira linha é a atual.
 our @HISTORICO = (
+  { versao => 'minimos-v4', data => '2026-12-15', mudou => 'O Fundeb do exercício ao lado dos mínimos (#901, #905): a receita realizada do DCA (SICONFI, Anexo I-C) quando carregada; sem ela, a base dos 70% que o ente declarou no RREO (o valor aplicado na remuneração sobre o percentual), que não é o Fundeb inteiro quando há complementação da União. A precisão, medida contra o DCA onde há os dois, vai junto. Sem percentual plausível, nada é calculado.' },
   { versao => 'minimos-v3', data => '2026-12-06', mudou => 'A declaração fora da faixa plausível (MDE de 0% a 60%, Fundeb 70% de 0% a 150%, VAAT de 0% a 100%) recebe a marca "fora do plausível — confira no SICONFI": o valor continua visível, mas não conta como abaixo, na margem ou cumpre, nem gera alerta (#778).' },
   { versao => 'minimos-v2', data => '2026-12-02', mudou => 'A série dos exercícios e a marca "na margem": até 1 ponto percentual acima do mínimo legal, que não é descumprimento (#745).' },
   { versao => 'minimos-v1', data => '2026-12-02', mudou => 'O mínimo legal e fixo (25% MDE, 70% Fundeb, 50% e 15% do VAAT) contra o declarado no RREO Anexo 14; o alerta "abaixo do mínimo" só no exercício fechado; pct nulo = não declarado, nunca zero (#721).' },
@@ -168,9 +169,56 @@ sub fundeb ($class, $dbh, $ente, $ano, $f70) {
                            _reais($val), _br($pct)));
   }
   if (!defined $o{complementacao} && defined $cgu && $cgu > 0) { $o{complementacao} = $cgu; $o{fonte_complementacao} = 'CGU' }
-  $o{frase} = sprintf('O Fundeb de %d: R$ %s%s%s.', $ano, _reais($o{receita}), ${ $o{calculada} } ? ' (calculado do declarado)' : '',
-    defined $o{complementacao} ? sprintf(', dos quais R$ %s de complementação da União', _reais($o{complementacao})) : '');
+  if (${ $o{calculada} }) {
+    # #905: sem o DCA, o calculado é a base dos 70% declarada. Com
+    # complementação, ela não é o Fundeb inteiro (a precisão diz quanto falta)
+    $o{frase} = sprintf('A base dos 70%% do Fundeb que o município declarou para %d: R$ %s%s.', $ano, _reais($o{receita}),
+      defined $o{complementacao} ? sprintf('. A complementação da União do ano foi de R$ %s, e a base declarada pode não incluir toda ela', _reais($o{complementacao})) : '');
+    $o{precisao} = $class->fundeb_precisao($dbh, $ano);
+  }
+  else {
+    $o{frase} = sprintf('O Fundeb de %d: R$ %s%s.', $ano, _reais($o{receita}),
+      defined $o{complementacao} ? sprintf(', dos quais R$ %s de complementação da União', _reais($o{complementacao})) : '');
+  }
+  $o{metodo} = $METODO;
   return \%o;
+}
+
+# #905 (FU-02): a precisão da base calculada, medida no exercício contra a
+# receita do DCA, onde há os dois. Sem complementação, a base declarada deve
+# bater com a receita (até 2%); com ela, a mediana da parte da complementação
+# que ficou de fora. undef sem município com os dois no exercício.
+sub fundeb_precisao ($class, $dbh, $ano) {
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, $ano, $ano);
+    WITH d AS (
+      SELECT left(codigo_ibge, 6) AS c6, sum(valor) AS rec,
+             coalesce(sum(valor) FILTER (WHERE coluna_receita = '1.7.1.5.00.0.0'), 0) AS comp
+        FROM (SELECT DISTINCT ON (codigo_ibge, coluna_receita) *
+                FROM clean.siconfi_receita
+               WHERE tipo_receita = 'fundeb' AND classificacao = 'realizada' AND exercicio = ?
+               ORDER BY codigo_ibge, coluna_receita, dt_snapshot DESC) x
+       GROUP BY 1 HAVING sum(valor) > 0),
+    m AS (
+      SELECT left(ente, 6) AS c6, valor_apurado / (pct_aplicado / 100) AS base
+        FROM clean.siconfi_minimos_educacao
+       WHERE indicador = 'fundeb_70' AND bimestre = 6 AND exercicio = ? AND length(ente) = 7
+         AND pct_aplicado > 0 AND pct_aplicado <= 150 AND valor_apurado > 0)
+    SELECT count(*) FILTER (WHERE comp = 0)::int AS n_sem,
+           count(*) FILTER (WHERE comp = 0 AND abs(base / rec - 1) <= 0.02)::int AS n_sem_ate2,
+           count(*) FILTER (WHERE comp > 0)::int AS n_com,
+           (percentile_cont(0.5) WITHIN GROUP (ORDER BY (rec - base) / comp) FILTER (WHERE comp > 0))::float8 AS falta_med
+      FROM d JOIN m USING (c6)
+    SQL
+  return undef unless $r && ($r->{n_sem} + $r->{n_com});
+  my $falta = defined $r->{falta_med} ? 0 + sprintf('%.0f', 100 * $r->{falta_med}) : undef;
+  my @p;
+  push @p, sprintf('sem complementação da União, a base declarada bate com a receita do Fundeb (até 2%%) em %d de %d', $r->{n_sem_ate2}, $r->{n_sem}) if $r->{n_sem};
+  push @p, sprintf('com complementação, deixa de fora, em mediana, %d%% dela (%d município%s)', $falta, $r->{n_com}, $r->{n_com} == 1 ? '' : 's') if $r->{n_com} && defined $falta;
+  return {
+    exercicio => 0 + $ano, n_sem_complementacao => $r->{n_sem}, n_sem_complementacao_ate_2pct => $r->{n_sem_ate2},
+    n_com_complementacao => $r->{n_com}, falta_complementacao_mediana_pct => $falta,
+    texto => sprintf('Conferido contra a receita realizada (DCA) nos municípios com os dois em %d: %s.', $ano, join('; ', @p)),
+  };
 }
 
 sub _reais ($v) {

@@ -118,8 +118,9 @@ rede** abre a página com tudo:
   mostra o peso na dotação da Educação. "Não declarado" é o
   indicador que o ente não informou. Logo abaixo, **o Fundeb inteiro** do
   exercício, com a complementação da União como parte dele: a receita que o
-  município informou ao Tesouro ou, sem ela, o total calculado do declarado
-  (marcado assim).
+  município informou ao Tesouro ou, sem ela, a base dos 70% que o município
+  declarou, com a precisão desse número (ela pode não incluir toda a
+  complementação).
 - **As escolas**, com os indicadores do último ano com repasse:
   - a ligação da UEx (FNDE, nome ou gestor);
   - o PDDE recebido e o valor por aluno;

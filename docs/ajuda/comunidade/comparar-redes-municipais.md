@@ -355,7 +355,7 @@ O topo diz quantas redes declararam e quantas ficaram abaixo ou na margem.
 fiscalização. **Exercício** troca o ano. O padrão é o último exercício
 fechado com cobertura, para que um ano ainda em carga, com poucas redes, não
 vire o padrão. **Baixar CSV** leva a tabela com a fonte e o método
-(`minimos-v3`).
+(`minimos-v4`).
 
 É o que o ente **declarou**, não a verificação legal: vale o julgamento do
 tribunal de contas.

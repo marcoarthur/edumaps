@@ -287,7 +287,7 @@ subtest '#770 (DR-01): os mínimos legais de todas as redes da UF' => sub {
   is [ grep { !$todas{$_} } values %MUN ], [], 'todas as redes municipais da UF, com ou sem folha';
   is $j->{n_redes}, scalar @{ $j->{redes} }, 'n_redes conta a lista';
   is [ @{$j}{qw(n_declararam n_abaixo n_na_margem n_fora_do_plausivel)} ], [4, 2, 1, 1], 'cobertura e contagens (C abaixo no Fundeb; E fora do plausível, fora das contagens)';
-  is $j->{metodo}, 'minimos-v3', 'o método';
+  is $j->{metodo}, 'minimos-v4', 'o método';
   like $j->{aviso}, qr/Não é a verificação legal/, 'o aviso';
   my %R = map { ($_->{codigo_ibge} => $_) } @{ $j->{redes} };
   is $R{ $MUN{A} }{mde}, { pct => 24.5, marca => 'abaixo' }, 'A abaixo';
