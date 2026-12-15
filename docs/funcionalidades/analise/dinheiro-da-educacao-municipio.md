@@ -50,8 +50,9 @@ ao controle social e a quem quer conferir o município sem montar planilha.
   exercício fechado e, ao lado, o Fundeb na remuneração calculado pela folha.
 - Sistema pode **mostrar o Fundeb inteiro** do exercício, com a complementação
   da União como parte dele, para a complementação não ser lida como o Fundeb:
-  a receita realizada declarada ao Tesouro ou, sem ela, o total calculado do
-  próprio declarado, marcado assim.
+  a receita realizada declarada ao Tesouro ou, sem ela, a base dos 70%
+  declarada, com a precisão medida contra a receita onde há as duas e a
+  versão do método.
 - Sistema pode **resumir a folha da rede municipal** do ano e levar ao painel
   da folha.
 - Sistema pode **exportar a página** em CSV (com a fonte e a data de cada

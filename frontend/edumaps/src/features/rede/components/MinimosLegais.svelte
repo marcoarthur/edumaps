@@ -108,8 +108,12 @@
     <div class="text-sm text-gray-700" data-testid="minimos-fundeb">
       <p><strong>{m.fundeb.frase}</strong></p>
       <p class="text-xs text-gray-500">
-        {#if m.fundeb.calculada}A receita do Fundeb do exercício não está carregada: o total é calculado do que o ente declarou (o valor aplicado na remuneração sobre o percentual). {/if}A complementação da União é parte do Fundeb, não o Fundeb inteiro. Fonte: {m.fundeb.fonte}{m.fundeb.fonte_complementacao === "CGU" ? " Complementação: repasses da União (CGU, Portal da Transparência)." : ""}
+        {#if m.fundeb.calculada}A receita do Fundeb do exercício não está carregada: o número é a base dos 70% que o ente declarou (o valor aplicado na remuneração sobre o percentual), que não é o Fundeb inteiro quando há complementação. {/if}A complementação da União é parte do Fundeb, não o Fundeb inteiro. Fonte: {m.fundeb.fonte}{m.fundeb.fonte_complementacao === "CGU" ? " Complementação: repasses da União (CGU, Portal da Transparência)." : ""}{m.fundeb.metodo ? ` Método ${m.fundeb.metodo}.` : ""}
       </p>
+      {#if m.fundeb.calculada && m.fundeb.precisao}
+        <!-- #905 (FU-02): a precisão do calculado, medida contra o DCA no exercício -->
+        <p class="text-xs text-gray-500" data-testid="minimos-fundeb-precisao">{m.fundeb.precisao.texto}</p>
+      {/if}
     </div>
   {/if}
   {#if fundebFolha}

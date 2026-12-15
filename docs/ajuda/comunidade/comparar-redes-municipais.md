@@ -355,10 +355,34 @@ O topo diz quantas redes declararam e quantas ficaram abaixo ou na margem.
 fiscalização. **Exercício** troca o ano. O padrão é o último exercício
 fechado com cobertura, para que um ano ainda em carga, com poucas redes, não
 vire o padrão. **Baixar CSV** leva a tabela com a fonte e o método
-(`minimos-v3`).
+(`minimos-v4`).
 
 É o que o ente **declarou**, não a verificação legal: vale o julgamento do
 tribunal de contas.
+
+### O Fundeb das redes
+
+Logo abaixo dos mínimos, **O Fundeb das redes municipais** responde "quem
+depende mais da União?" para **todas** as redes da UF, no mesmo exercício.
+Por rede:
+
+- **Fundeb:** a receita realizada que o município informou ao Tesouro (DCA)
+  ou, sem ela, **a base dos 70% declarada** no RREO. A base declarada pode
+  não incluir toda a complementação da União. A linha diz a origem.
+- **Fundeb por matrícula:** pelas matrículas da rede municipal no Censo
+  Escolar mais recente.
+- **Complementação da União** e **complementação por matrícula:** do DCA
+  ou, sem ele, dos repasses da CGU. A tabela começa ordenada pela
+  complementação por matrícula, que cobre todas as redes com repasse: é a
+  medida da dependência que se compara entre municípios.
+- **Parte da União no Fundeb:** só com o DCA. Com a base declarada fica
+  "—", porque a conta poderia passar de 100%.
+
+O topo conta quantas redes têm o DCA, quantas a base declarada e quantas
+nenhum dos dois. A nota diz a precisão da base declarada no exercício, medida
+onde há as duas fontes. Clique numa coluna para ordenar; **Baixar CSV** leva
+a tabela com a origem, a fonte e o método (`minimos-v4`). "—" é ausência de
+dado, nunca zero.
 
 ## Limitações conhecidas
 

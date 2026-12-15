@@ -89,9 +89,15 @@ o INSE sem copiar de 27 telas:
 
 - os **mínimos legais** declarados ao Tesouro: o percentual do MDE e do
   Fundeb 70%, cada um com a marca (cumpre, na margem, abaixo, fora do
-  plausível ou não declarado, pelo método `minimos-v3`). O valor fora do
+  plausível ou não declarado, pelo método `minimos-v4`). O valor fora do
   plausível (o valor em reais no campo do percentual, por exemplo) aparece
   como foi declarado, e a marca diz que ele não conta;
+- o **Fundeb do exercício** (`fundeb_exercicio`), com a origem
+  (`fundeb_origem`): `dca` é a receita realizada que o município informou ao
+  Tesouro, `base_declarada` é a base dos 70% que ele declarou no RREO, que
+  pode não incluir toda a complementação da União. Ao lado, a complementação
+  (`complementacao_uniao`) e a parte da União no Fundeb
+  (`parte_uniao_fundeb_pct`), essa só com o DCA;
 - o **repasse federal** do ano: o total, o por aluno da rede municipal, a
   complementação da União ao Fundeb por aluno e a diferença para a mediana
   do porte na UF;

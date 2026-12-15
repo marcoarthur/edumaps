@@ -6,7 +6,7 @@ use Imports;
 use EduMaps::Model::MinimosEducacao;
 
 my $M = 'EduMaps::Model::MinimosEducacao';
-is $EduMaps::Model::MinimosEducacao::METODO, 'minimos-v3', 'o método';
+is $EduMaps::Model::MinimosEducacao::METODO, 'minimos-v4', 'o método';
 ok  $M->plausivel(mde => 27.4), 'MDE comum';
 ok  $M->plausivel(mde => 0), 'MDE 0 no limite';
 ok  $M->plausivel(mde => 60), 'MDE 60 no limite';

@@ -296,7 +296,7 @@ my $SIOPE_VAZIO = 'Vazio: escola fora da rede municipal, município sem folha ca
 my $SEM_MAGISTERIO = 'Com prof_magisterio = 0, a escola tem folha, mas ninguém no magistério: é o caso de creches em que a folha só traz auxiliares e assistentes educacionais (veja aux_educacional)';
 my $MAGISTERIO = 'Profissionais do magistério';
 # #553: o que vale para as três colunas da folha por fonte.
-my $FONTE_SOMA = 'As três partes (gasto_fundeb_70_ano, gasto_fundeb_30_ano e gasto_outras_fontes_ano) somam o gasto_pessoal_ano, em reais inteiros, com diferença de arredondamento de até 2 reais. Não é a verificação do mínimo de 70% exigido em lei: essa conta usa a receita do Fundeb do município, que não está na base.';
+my $FONTE_SOMA = 'As três partes (gasto_fundeb_70_ano, gasto_fundeb_30_ano e gasto_outras_fontes_ano) somam o gasto_pessoal_ano, em reais inteiros, com diferença de arredondamento de até 2 reais. Não é a verificação do mínimo de 70% exigido em lei: essa conta usa a receita do Fundeb do município (ver fundeb_exercicio e fundeb70_pct, na base do dinheiro do município).';
 our $AUX_EDUCACIONAL = 'Auxiliar/Assistente Educacional';
 
 # #557 (QT-01 da P2): o mês com a folha pela metade. Comparado com o próprio
@@ -1260,10 +1260,15 @@ our @DINHEIRO_MUNICIPIO_COLUNAS = (
   ['matriculas_rede', 'Matrículas da rede municipal no Censo Escolar (escolas municipais em funcionamento): o denominador do "por aluno"', 1, 'Censo Escolar (INEP)'],
   ['exercicio', 'O exercício (ano) de todos os blocos da linha', 1, ''],
   ['mde_pct', 'Percentual aplicado em manutenção e desenvolvimento do ensino (MDE) declarado no exercício fechado (mínimo legal 25%)', 1, 'SICONFI, RREO Anexo 14 (Tesouro Nacional)'],
-  ['mde_marca', 'cumpre | na_margem (até 1 ponto acima do mínimo) | abaixo | fora_do_plausivel (fora de 0 a 60%: erro de declaração, não conta como abaixo) | nao_declarado; vazio: a UF sem os mínimos fechados no exercício', 0, 'Método minimos-v3 do EduMaps'],
+  ['mde_marca', 'cumpre | na_margem (até 1 ponto acima do mínimo) | abaixo | fora_do_plausivel (fora de 0 a 60%: erro de declaração, não conta como abaixo) | nao_declarado; vazio: a UF sem os mínimos fechados no exercício', 0, 'Método dos mínimos do EduMaps (a versão em metodo_minimos)'],
   ['fundeb70_pct', 'Percentual do Fundeb aplicado na remuneração dos profissionais da educação (mínimo legal 70%)', 1, 'SICONFI, RREO Anexo 14 (Tesouro Nacional)'],
-  ['fundeb70_marca', 'cumpre | na_margem | abaixo | fora_do_plausivel (fora de 0 a 150%) | nao_declarado; vazio: a UF sem os mínimos fechados no exercício', 0, 'Método minimos-v3 do EduMaps'],
+  ['fundeb70_marca', 'cumpre | na_margem | abaixo | fora_do_plausivel (fora de 0 a 150%) | nao_declarado; vazio: a UF sem os mínimos fechados no exercício', 0, 'Método dos mínimos do EduMaps (a versão em metodo_minimos)'],
   ['metodo_minimos', 'Versão citável do método dos mínimos', 0, 'EduMaps (/fontes)'],
+  # #906 (FU-01): o Fundeb do exercício, com a mesma regra da página do município
+  ['fundeb_exercicio', 'O Fundeb do exercício (R$): a receita realizada do DCA ou, sem ela, a base dos 70% declarada no RREO (o valor aplicado na remuneração sobre o percentual), que pode não incluir toda a complementação da União; vazio sem os dois', 1, 'SICONFI (DCA Anexo I-C ou RREO Anexo 14), método dos mínimos'],
+  ['fundeb_origem', 'dca | base_declarada; vazio sem o Fundeb', 0, 'Método dos mínimos do EduMaps (a versão em metodo_minimos)'],
+  ['complementacao_uniao', 'A complementação da União ao Fundeb no exercício (R$): o DCA ou, sem ele, os repasses da CGU', 1, 'SICONFI (DCA) ou CGU'],
+  ['parte_uniao_fundeb_pct', 'A complementação sobre o Fundeb do exercício (%), só com a receita do DCA (a base declarada pode não incluir toda a complementação)', 1, 'EduMaps'],
   ['repasse_federal_total', 'Transferências da União ao município na função Educação no ano (R$; o snapshot mais recente de cada período)', 1, 'CGU, Portal da Transparência'],
   ['repasse_federal_por_aluno', 'O repasse federal do ano dividido pelas matrículas da rede municipal (R$)', 1, 'CGU e Censo Escolar'],
   ['complementacao_fundeb_por_aluno', 'A complementação da União ao Fundeb (programa FUNDEB) por matrícula da rede municipal (R$)', 1, 'CGU e Censo Escolar'],
@@ -1342,6 +1347,7 @@ sub dinheiro_municipios ($class, $dbh, $uf, $exercicio = undef, $limite = undef)
       $r->{matriculas}, $exercicio,
       ($m ? ($m->{mde}{pct}, $m->{mde}{marca}, $m->{fundeb_70}{pct}, $m->{fundeb_70}{marca}) : (undef, undef, undef, undef)),
       $EduMaps::Model::MinimosEducacao::METODO,
+      ($m && $m->{fundeb} ? @{ $m->{fundeb} }{qw(valor origem complementacao parte_uniao_pct)} : (undef, undef, undef, undef)),
       ($p ? @$p{qw(repasse_total repasse_por_aluno complementacao_fundeb_por_aluno repasse_vs_mediana_porte)} : (undef) x 4),
       ($rep_ok && $lac{$c} ? join(', ', @{ $lac{$c} }) : undef),
       ($x ? $x->{bimestre} : undef),

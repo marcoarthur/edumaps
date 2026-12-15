@@ -273,6 +273,18 @@ sub csv ($class, $d) {
       $linha->('Mínimos legais', $per, $i->{nome}, "% aplicado (mínimo legal $i->{minimo_legal}%)",
         (defined $i->{pct_aplicado} ? $br->($i->{pct_aplicado}) : 'não declarado'), $mm->{fonte}{nome}, $mm->{dt_snapshot} // '');
     }
+    # #907 (FU-03): o Fundeb do exercício, como na tela; sem o total, sem a linha
+    if (my $fb = $mm->{fundeb}) {
+      my $calc = ${ $fb->{calculada} };
+      $linha->('Mínimos legais', $fb->{exercicio},
+        ($calc ? 'Base dos 70% do Fundeb declarada no RREO (não é o Fundeb inteiro quando há complementação)' : 'Fundeb do exercício (receita realizada, DCA)'),
+        'valor (R$)', $br->($fb->{receita}), "$fb->{fonte} Método $fb->{metodo}.", ($calc ? $mm->{dt_snapshot} // '' : ''));
+      $linha->('Mínimos legais', $fb->{exercicio}, 'Complementação da União ao Fundeb (parte do Fundeb)', 'valor (R$)', $br->($fb->{complementacao}),
+        ($fb->{fonte_complementacao} eq 'DCA' ? 'SICONFI (Tesouro Nacional), DCA, Anexo I-C' : $rf->{nome}), ($fb->{fonte_complementacao} eq 'DCA' ? '' : $rf->{data_carga} // ''))
+        if defined $fb->{complementacao};
+      $linha->('Mínimos legais', $fb->{exercicio}, 'Precisão da base declarada', 'texto', $fb->{precisao}{texto}, "EduMaps, método $fb->{metodo}", '')
+        if $calc && $fb->{precisao};
+    }
   }
   else {
     $linha->('Mínimos legais', '', '', 'situação', 'não carregado', 'SICONFI: RREO Anexo 14', '');

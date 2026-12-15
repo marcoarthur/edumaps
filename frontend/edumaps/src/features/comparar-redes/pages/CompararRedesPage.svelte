@@ -15,6 +15,7 @@
   import MatriculasRedes from "../components/MatriculasRedes.svelte";   // #790
   import { variacaoCurta } from "@/shared/utils/matriculasRedes.js";
   import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
+  import FundebRedes from "../components/FundebRedes.svelte";   // #906
   import PddeRetidoRedes from "../components/PddeRetidoRedes.svelte";   // #797
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
@@ -459,6 +460,7 @@
     {/if}
     {#if dados.minimos}
       <MinimosRedes minimos={dados.minimos} uf={dados.uf} onAno={(a) => { anoMinimos = a; carregar(); }} />
+      <FundebRedes minimos={dados.minimos} uf={dados.uf} />
     {/if}
     <!-- #797 (DU-01): carrega à parte, pela UF e pelo porte da comparação -->
     {#key `${dados.uf}|${dados.porte ?? ""}`}

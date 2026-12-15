@@ -23,6 +23,43 @@ Onde falta, a tela diz **"não declarado"** e nunca mostra zero.
 O **"% mínimo a aplicar" declarado não serve:** Taubaté declarou 0,15. O
 alerta usa o mínimo legal fixo (25, 70, 50 e 15%).
 
+## O Fundeb do exercício (#901, #905; método `minimos-v4`)
+
+Ao lado dos mínimos vai o Fundeb do exercício, para a complementação da União
+não ser lida como o Fundeb inteiro. Duas fontes, nesta ordem:
+
+1. **A receita realizada do DCA** (SICONFI, Anexo I-C; `clean.siconfi_receita`,
+   `tipo_receita = 'fundeb'`, o snapshot mais recente por conta): a
+   transferência do Fundeb (1.7.5.1.00.0.0) mais a complementação da União
+   (1.7.1.5.00.0.0). É o Fundeb inteiro. Cobre 138 a 139 municípios por
+   exercício (2024 e 2025).
+2. **Sem o DCA, a base dos 70% declarada no RREO**: o valor aplicado na
+   remuneração dividido pelo percentual declarado. Não sai com o percentual
+   fora do plausível (o mesmo intervalo de 0% a 150% do #778). Cobre 3.665 de
+   5.531 municípios em 2025.
+
+**A base declarada não é o Fundeb inteiro quando há complementação.**
+Medido em 2026-12-15, nos municípios com as duas fontes (a diferença é a base
+calculada sobre a receita do DCA):
+
+| Exercício | Sem complementação: até 2% | Com complementação: municípios | Parte da complementação fora da base (1º quartil / mediana / 3º quartil) |
+|---|---|---|---|
+| 2024 | 30 de 32 | 36 | 16% / 65% / 92% |
+| 2025 | 3 de 3 | 64 | 20% / 63% / 80% |
+
+Sem complementação, as duas fontes batem. Com ela, a base declarada deixa de
+fora uma parte da complementação. A Lei 14.113/2020 (art. 26) exclui da conta
+dos 70% só a complementação VAAR. A parte medida é maior que o VAAR, então a
+causa não está confirmada: pode ser como cada ente preenche o RREO. Por isso a
+tela:
+
+- chama o calculado de "a base dos 70% que o município declarou", nunca de
+  Fundeb inteiro;
+- quando há complementação, diz o valor dela e que a base pode não incluí-la
+  toda;
+- mostra a precisão do exercício, gerada da base a cada consulta (as contagens
+  acima), com a versão do método.
+
 ## O que foi procurado para completar (#739)
 
 | Fonte | Endereço | Resultado em 2026-12-02 |
