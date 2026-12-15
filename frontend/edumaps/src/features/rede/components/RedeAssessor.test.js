@@ -36,6 +36,22 @@ describe("RedeAssessor (#859)", () => {
     expect(lista).toHaveTextContent("dispensado: “Os gastos estão no caderno da APM”");
   });
 
+  it("#895: o resumo por sinal, os totais que acompanham o filtro e de quem é a pendência", async () => {
+    render(RedeAssessor);
+    const resumo = await screen.findByRole("table", { name: "Resumo por sinal" });
+    const linhas = within(resumo).getAllByRole("rowheader").map((r) =>
+      [...r.closest("tr").children].map((c) => c.textContent.trim()).join("|"));
+    expect(linhas).toEqual(["PDDE sem gasto registrado no plano|2|1|Filtrar", "Pendência no FNDE|1|1|Filtrar"]);
+    expect(screen.getByTestId("assessor-pendencia-rede")).toHaveTextContent("1 escola com pendência no FNDE em aberto: 1 da escola (UEx).");
+    const pend = within(resumo).getAllByRole("rowheader").find((r) => r.textContent === "Pendência no FNDE").closest("tr");
+    await fireEvent.click(within(pend).getByRole("button", { name: "Filtrar" }));
+    expect(screen.getByTestId("assessor-totais")).toHaveTextContent("No filtro: 1 aponte(s) em 1 escola(s): 0 que a escola ainda não viu, 1 sem resposta");
+    const t = screen.getByRole("table", { name: "Apontes do assessor nas escolas da rede" });
+    expect(within(t).getAllByRole("rowheader")).toHaveLength(1);
+    await fireEvent.click(within(pend).getByRole("button", { name: "Ver todos" }));
+    expect(screen.getByTestId("assessor-totais")).toHaveTextContent(/^3 aponte\(s\) em 2 escola\(s\)/);
+  });
+
   it("o aviso do prazo não informado, com o link para informar (AS-05)", async () => {
     render(RedeAssessor);
     const aviso = await screen.findByTestId("assessor-sem-prazo");

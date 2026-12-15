@@ -85,6 +85,23 @@ describe("AssessorCard", () => {
     expect(screen.getByText("Quarto, sem prazo")).toBeInTheDocument();
   });
 
+  it("#893: o aponte que só depende da rede não ocupa o cartão e fica em ver todos", async () => {
+    logar();
+    servir([
+      aponte(1, null, "Pendência no FNDE", { sinal: "pendencia_fnde" }),
+      aponte(2, null, "Registre o PDDE"),
+      aponte(3, null, "Pergunte à secretaria se a rede aderiu a: PNEEI.", { sinal: "programa_elegivel", cartao: 0 }),
+    ]);
+    render(AssessorCard, { inep: INEP });
+    await screen.findByText("Pendência no FNDE");
+    expect(screen.getAllByTestId("aponte").map((li) => li.querySelector("p").textContent)).toEqual(["Pendência no FNDE", "Registre o PDDE"]);
+    expect(screen.getByTestId("assessor-fora-do-cartao")).toHaveTextContent("1 aponte depende da rede: pergunte à secretaria");
+    await fireEvent.click(screen.getByRole("button", { name: "Ver todos (3)" }));
+    expect(screen.getAllByTestId("aponte")).toHaveLength(3);
+    expect(screen.getByText(/se a rede aderiu a: PNEEI/)).toBeInTheDocument();
+    expect(screen.queryByTestId("assessor-fora-do-cartao")).not.toBeInTheDocument();
+  });
+
   it("virar ação: o plano, a descrição sugerida e a fonte; o aponte sai", async () => {
     logar();
     servir();

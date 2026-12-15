@@ -19,6 +19,11 @@ use YAML::XS ();
 #   atende      todos os critérios conferíveis e passam.
 # A priorização (quem recebe primeiro) não é avaliada (EL-06). Não é
 # promessa nem direito: é o critério, para conferir.
+#
+# #894 (AE-02): o critério "a rede tenha aderido a X" leva `politica:` no
+# arquivo. A rede informa a adesão (clean.rede_politicas_adesao); com ela, o
+# critério passa (aderiu a uma das políticas da lista) ou falha (informou que
+# não aderiu a nenhuma); sem ela, continua "depende".
 
 our %ROTULO = (atende => 'atende', depende => 'depende', nao_atende => 'não atende');
 my %ORDEM = (atende => 2, depende => 1, nao_atende => 0);
@@ -79,12 +84,22 @@ sub ler ($class, $arquivo = undef) {
   my @erros;
   push @erros, 'sem versao' unless ($c->{versao} // '') =~ /^elegibilidade-v\d+$/;
   my %id;
+  my %pol;
+  for my $p (@{ $c->{politicas} // [] }) {
+    push @erros, 'política sem id válido ou sem nome' unless ($p->{id} // '') =~ /^[a-z0-9_]{1,40}$/ && length($p->{nome} // '');
+    push @erros, "política repetida: $p->{id}" if $pol{ $p->{id} // '' }++;
+  }
   my $crit = sub ($q, $l) {
     push @erros, "$q: sem critérios" unless ref $l eq 'ARRAY' && @$l;
     for my $k (@{ ref $l eq 'ARRAY' ? $l : [] }) {
       push @erros, "$q: critério sem texto ou dispositivo" unless length($k->{texto} // '') && length($k->{dispositivo} // '');
       push @erros, "$q: critério com confere e depende, ou sem nenhum ($k->{dispositivo})" unless defined($k->{confere}) xor defined($k->{depende});
       push @erros, "$q: regra desconhecida: $k->{confere}" if defined $k->{confere} && !$REGRAS{ $k->{confere} };
+      if (defined $k->{politica}) {
+        push @erros, "$q: política em critério conferível ($k->{dispositivo})" unless defined $k->{depende};
+        push @erros, "$q: politica não é lista ($k->{dispositivo})" unless ref $k->{politica} eq 'ARRAY' && @{ $k->{politica} };
+        push @erros, "$q: política desconhecida: $_" for grep { !$pol{$_} } @{ ref $k->{politica} eq 'ARRAY' ? $k->{politica} : [] };
+      }
     }
   };
   for my $p (@{ $c->{programas} // [] }) {
@@ -113,7 +128,17 @@ sub _criterios ($e, $lista) {
   my @out;
   for my $k (@$lista) {
     my %c = (texto => $k->{texto}, dispositivo => $k->{dispositivo});
-    if (defined $k->{depende}) { @c{qw(estado motivo)} = ('depende', $k->{depende}) }
+    if (defined $k->{politica}) {
+      # #894: a adesão informada pela rede decide; sem ela, depende
+      $c{politica} = [ @{ $k->{politica} } ];
+      my @inf = map { ($e->{politicas} // {})->{$_} } @{ $k->{politica} };
+      if (my ($sim) = grep { $_ && $_->{aderiu} } @inf) {
+        @c{qw(estado motivo)} = ('ok', 'a rede informou a adesão' . ($sim->{data_adesao} ? ' em ' . join('/', reverse split /-/, $sim->{data_adesao}) : ''));
+      }
+      elsif (!grep { !$_ } @inf) { @c{qw(estado motivo)} = ('falha', 'a rede informou que não aderiu') }
+      else { @c{qw(estado motivo)} = ('depende', $k->{depende}) }
+    }
+    elsif (defined $k->{depende}) { @c{qw(estado motivo)} = ('depende', $k->{depende}) }
     else {
       my $v = $REGRAS{ $k->{confere} }->($e);
       @c{qw(estado motivo)} = !defined $v ? ('depende', 'o dado não diz (sem o dado no Censo ou no PDDE Info)')
@@ -130,10 +155,20 @@ sub _criterios ($e, $lista) {
   return ($estado, \@out, $sem_dado);
 }
 
+# #893/#894: as políticas de que o "depende" espera (a adesão da rede ainda
+# não informada) e se o "depende" é só da rede (todo critério pendente é uma
+# política). Sobre a lista de critérios já avaliada.
+sub _pendencia_rede ($l) {
+  my @dep = grep { $_->{estado} eq 'depende' } @$l;
+  my %p; my @ids = grep { !$p{$_}++ } map { @{ $_->{politica} // [] } } @dep;
+  return (\@ids, (@dep && !grep { !$_->{politica} } @dep) ? 1 : 0);
+}
+
 # Avalia todos os programas para os dados de uma escola (função pura).
 # Devolve [ {id, nome, norma, adesao, estado, recebe, criterios | grupos} ].
 sub avaliar ($class, $c, $e) {
   my @out;
+  my %nome_pol = map { ($_->{id} => $_->{nome}) } @{ $c->{politicas} // [] };
   for my $p (@{ $c->{programas} }) {
     my %r = (id => $p->{id}, nome => $p->{nome}, norma => $p->{norma}, adesao => $p->{adesao},
              recebe => (grep { my $re = $_; grep { _like($_, $re) } @{ $e->{destinacoes} // [] } } @{ $p->{recebe} }) ? 1 : 0);
@@ -143,8 +178,24 @@ sub avaliar ($class, $c, $e) {
       ($r{estado}) = sort { $ORDEM{$b} <=> $ORDEM{$a} } map { $_->{estado} } @g;
       # sem dado só se todos os grupos no melhor estado dependem do dado
       $r{sem_dado} = (grep { $_->{estado} eq $r{estado} && !$_->{sem_dado} } @g) ? 0 : 1;
+      # as políticas pendentes dos grupos no melhor estado
+      my (%v, $so) = ();
+      $so = 1;
+      for my $x (grep { $_->{estado} eq $r{estado} } @g) {
+        my ($ids, $s) = _pendencia_rede($x->{criterios});
+        $v{$_}++ for @$ids;
+        $so &&= $s;
+      }
+      $r{politicas_pendentes} = [ sort keys %v ];
+      $r{so_rede} = ($r{estado} eq 'depende' && $so) ? 1 : 0;
     }
-    else { @r{qw(estado criterios sem_dado)} = _criterios($e, $p->{lista}) }
+    else {
+      @r{qw(estado criterios sem_dado)} = _criterios($e, $p->{lista});
+      my ($ids, $so) = _pendencia_rede($r{criterios});
+      $r{politicas_pendentes} = $ids;
+      $r{so_rede} = ($r{estado} eq 'depende' && $so) ? 1 : 0;
+    }
+    $r{politicas_pendentes} = [ map { +{ id => $_, nome => $nome_pol{$_} // $_ } } @{ $r{politicas_pendentes} } ];
     push @out, \%r;
   }
   return \@out;
@@ -159,7 +210,7 @@ sub _like ($texto, $padrao) {
 # Os dados da escola que as regras leem. Undef se a escola não está no Censo.
 sub dados ($class, $dbh, $inep) {
   my $c = $dbh->selectrow_hashref(<<~'SQL', undef, 0 + $inep) or return undef;
-    SELECT nu_ano_censo, sg_uf, tp_dependencia, tp_situacao_funcionamento, tp_ocupacao_predio_escolar, tp_localizacao,
+    SELECT nu_ano_censo, sg_uf, tp_dependencia, co_municipio, tp_situacao_funcionamento, tp_ocupacao_predio_escolar, tp_localizacao,
            tp_localizacao_diferenciada, in_educacao_indigena, in_orgao_conselho_escolar, in_eja, no_mesorregiao
       FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1
     SQL
@@ -175,6 +226,15 @@ sub dados ($class, $dbh, $inep) {
   my ($inse) = $dbh->selectrow_array(q{SELECT to_regclass('clean.inse') IS NOT NULL})
     ? $dbh->selectrow_array('SELECT inse_classificacao FROM clean.inse WHERE id_escola = ? ORDER BY nu_ano_saeb DESC LIMIT 1', undef, 0 + $inep)
     : ();
+  # #894: a adesão da rede da escola às políticas (informada pela rede)
+  my %pol;
+  if ($dbh->selectrow_array(q{SELECT to_regclass('clean.rede_politicas_adesao') IS NOT NULL})) {
+    my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $c->{tp_dependencia}, $c->{co_municipio});
+      SELECT politica, aderiu, data_adesao::text AS data_adesao FROM clean.rede_politicas_adesao
+       WHERE tp_dependencia = ? AND co_municipio = ?
+      SQL
+    %pol = map { ($_->{politica} => { aderiu => $_->{aderiu} ? 1 : 0, data_adesao => $_->{data_adesao} }) } @$rows;
+  }
   my %romano = (I => 1, II => 2, III => 3, IV => 4, V => 5, VI => 6, VII => 7, VIII => 8);
   my ($nivel) = ($inse // '') =~ /N[íi]vel\s+([IVX]+)/;
   return {
@@ -185,6 +245,7 @@ sub dados ($class, $dbh, $inep) {
     mat_bas => $m->{qt_mat_bas}, mat_esp => $m->{qt_mat_esp}, mat_eja => $m->{qt_mat_eja},
     uex => $uex ? 1 : 0, inse_nivel => $nivel ? $romano{$nivel} : undef,
     pdde_ano => defined $ano ? 0 + $ano : undef, destinacoes => $dest,
+    tp_dependencia => 0 + $c->{tp_dependencia}, co_municipio => 0 + $c->{co_municipio}, politicas => \%pol,
   };
 }
 

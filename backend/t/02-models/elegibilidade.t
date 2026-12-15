@@ -60,6 +60,64 @@ subtest 'o semáforo' => sub {
   is $r{'escola-comunidade'}{estado}, 'depende', '…vale o melhor grupo';
 };
 
+subtest '#894 (AE-02): a adesão da rede às políticas' => sub {
+  my %pol = map { ($_->{id} => 1) } @{ $C->{politicas} };
+  ok $pol{$_}, "a política $_" for qw(pneei pnea_escolar pacto_eja pneerq pneei_tee pronacampo eti);
+  my $base = { situacao => 1, mat_bas => 100, mat_esp => 3, ocupacao => 1, uex => 1, localizacao => 1, diferenciada => 0, conselho => 1, dependencia => 3, uf => 'SP', inse_nivel => 3, destinacoes => [] };
+  my $r = sub ($pol) { +{ map { ($_->{id} => $_) } @{ $E->avaliar($C, { %$base, politicas => $pol }) } } };
+
+  my $x = $r->({});
+  is $x->{'diversidades-educacao-especial'}{estado}, 'depende', 'sem a adesão informada: depende';
+  is $x->{'diversidades-educacao-especial'}{so_rede}, 1, '…só da rede';
+  is [ map { $_->{id} } @{ $x->{'diversidades-educacao-especial'}{politicas_pendentes} } ], ['pneei'], '…a PNEEI pendente, com o nome';
+  like $x->{'diversidades-educacao-especial'}{politicas_pendentes}[0]{nome}, qr/PNEEI/, '…e o nome';
+  is $x->{'equidade-srm'}{so_rede}, 0, 'SRM: depende também do professor do AEE (não é só da rede)';
+
+  $x = $r->({ pneei => { aderiu => 1, data_adesao => '2026-03-10' } });
+  is $x->{'diversidades-educacao-especial'}{estado}, 'atende', 'a rede informou a adesão à PNEEI: atende';
+  my ($c) = grep { $_->{politica} } @{ $x->{'diversidades-educacao-especial'}{criterios} };
+  is [ @$c{qw(estado motivo)} ], [ 'ok', 'a rede informou a adesão em 10/03/2026' ], '…o critério com a data';
+  is $x->{'equidade-srm'}{estado}, 'depende', '…o SRM ainda depende do professor do AEE';
+  is $x->{'equidade-srm'}{politicas_pendentes}, [], '…mas não da PNEEI';
+
+  $x = $r->({ pneei => { aderiu => 0 } });
+  is $x->{'diversidades-educacao-especial'}{estado}, 'nao_atende', 'a rede informou que não aderiu: não atende';
+  ($c) = grep { $_->{politica} } @{ $x->{'diversidades-educacao-especial'}{criterios} };
+  is $c->{motivo}, 'a rede informou que não aderiu', '…com o motivo';
+
+  # o Água e Campo: basta uma das três políticas
+  my $campo = sub ($pol) { (grep { $_->{id} eq 'equidade-agua-campo' } @{ $E->avaliar($C, { %$base, localizacao => 2, politicas => $pol }) })[0] };
+  my ($v) = grep { $_->{politica} } @{ $campo->({ pneerq => { aderiu => 1 } })->{criterios} };
+  is $v->{estado}, 'ok', 'Água e Campo: aderiu a uma das três';
+  ($v) = grep { $_->{politica} } @{ $campo->({ pneerq => { aderiu => 0 } })->{criterios} };
+  is $v->{estado}, 'depende', '…não aderiu a uma, as outras sem informar: depende';
+  ($v) = grep { $_->{politica} } @{ $campo->({ map { ($_ => { aderiu => 0 }) } qw(pronacampo pneei_tee pneerq) })->{criterios} };
+  is $v->{estado}, 'falha', '…não aderiu a nenhuma: falha';
+
+  my $dir = tempdir;
+  my $f = $dir->child('e.yml');
+  $f->spew("versao: elegibilidade-v1\npoliticas:\n  - {id: p1, nome: P1}\nprogramas:\n  - {id: x, nome: X, norma: n, adesao: a, exercicio_de: 2026, recebe: ['%x%'], criterios: [{texto: t, dispositivo: d, depende: rede, politica: [p2]}]}\n");
+  like dies { $E->ler("$f") }, qr/política desconhecida: p2/, 'a política tem de estar no catálogo';
+  $f->spew("versao: elegibilidade-v1\npoliticas:\n  - {id: p1, nome: P1}\nprogramas:\n  - {id: x, nome: X, norma: n, adesao: a, exercicio_de: 2026, recebe: ['%x%'], criterios: [{texto: t, dispositivo: d, confere: uex, politica: [p1]}]}\n");
+  like dies { $E->ler("$f") }, qr/política em critério conferível/, 'política só em critério "depende"';
+};
+
+subtest '#893 (AE-01): o aponte de programas diz a que políticas perguntar' => sub {
+  my $el = { versao => 'elegibilidade-v3', censo_ano => 2025, pdde_ano => 2025, programas => [
+    { id => 'b', nome => 'PDDE Equidade, Programa B', estado => 'depende', recebe => 0, adesao => 'x', criterios => [], so_rede => 1,
+      politicas_pendentes => [ { id => 'pneei', nome => 'PNEEI' } ] },
+    { id => 'e', nome => 'Programa E', estado => 'depende', recebe => 0, adesao => 'x', criterios => [], so_rede => 1,
+      politicas_pendentes => [ { id => 'pneei', nome => 'PNEEI' }, { id => 'pacto_eja', nome => 'Pacto da EJA' } ] },
+  ] };
+  my ($s) = grep { $_->{sinal} eq 'programa_elegivel' } @{ EduMaps::Model::Assessor->sinais({ elegibilidade => $el }) };
+  like $s->{frase}, qr/Pergunte à secretaria se a rede aderiu a: PNEEI; Pacto da EJA\./, 'as políticas, sem repetir';
+  is $s->{dados}{fora_do_cartao}, 1, 'só "depende": fora do cartão';
+  is [ map { $_->{id} } @{ $s->{dados}{politicas_pendentes} } ], [qw(pneei pacto_eja)], '…as políticas no rastro';
+  $el->{programas}[0]{estado} = 'atende';
+  ($s) = grep { $_->{sinal} eq 'programa_elegivel' } @{ EduMaps::Model::Assessor->sinais({ elegibilidade => $el }) };
+  ok !$s->{dados}{fora_do_cartao}, 'com um programa atendido: no cartão';
+};
+
 subtest 'o gate (EL-08): nenhum "atende" indevido' => sub {
   my $r = $E->avaliar_conjunto($C, $E->caminho('avaliacao-elegibilidade-v1.yml'));
   ok $r->{casos} >= 30, "os casos ($r->{casos})";
@@ -101,6 +159,7 @@ my $limpar = sub {
   $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?', undef, $INEP);
   $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ?', undef, $INEP);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', undef, $INEP);
+  $dbh->do('DELETE FROM clean.rede_politicas_adesao WHERE co_municipio = 6086601');
 };
 $limpar->();
 END { $limpar->() if $dbh }
@@ -120,6 +179,11 @@ subtest 'os dados da escola no banco' => sub {
   is $r{'equidade-srm'}{recebe}, 1, 'recebeu o SRM no PDDE Info';
   is $r{'equidade-srm'}{estado}, 'depende', '…e o semáforo';
   is $E->dados($dbh, '60866999'), undef, 'a escola fora do Censo';
+  $dbh->do(q{INSERT INTO clean.rede_politicas_adesao (tp_dependencia, co_municipio, politica, aderiu, data_adesao) VALUES (3, 6086601, 'pneei', true, '2094-02-01')});
+  $d = $E->dados($dbh, $INEP);
+  is $d->{politicas}, { pneei => { aderiu => 1, data_adesao => '2094-02-01' } }, 'a adesão informada pela rede da escola (#894)';
+  %r = map { ($_->{id} => $_) } @{ $E->para_escola($dbh, $INEP)->{programas} };
+  is $r{'diversidades-educacao-especial'}{estado}, 'atende', '…decide o critério da PNEEI';
 };
 
 done_testing;

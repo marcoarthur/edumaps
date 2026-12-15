@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v8', data => '2026-12-15',
+    mudou => 'O cartão mostra primeiro o que a escola resolve (#893, rodada AE): entre os apontes sem prazo, uma ordem fixa e sem nota (a pendência no FNDE, depois o que a escola resolve, por último os convites de registrar o PDDE e dos programas); o aponte de programas que só depende (nenhum programa atendido) sai do cartão e fica em "ver todos", dizendo a que políticas perguntar à secretaria se a rede aderiu; a pendência diz quando o PDDE Info não registra pagamento à escola no exercício. A adesão da rede às políticas, informada por ela (#894, elegibilidade-v3), decide o critério de adesão.' },
   { versao => 'assessor-v7', data => '2026-12-11',
     mudou => 'A janela de adesão aberta (#869): a rede (para as suas escolas) e a administração do EduMaps (nacional) informam a janela de adesão a um programa do PDDE, com o link do aviso oficial; o aponte vai à escola compatível pelo semáforo da elegibilidade (atende ou depende), com o prazo no fim da janela, e some fora dela. Não há fonte oficial estruturada do calendário: sem janela informada, nada é dito.' },
   { versao => 'assessor-v6', data => '2026-12-11',

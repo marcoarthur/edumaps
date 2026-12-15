@@ -30,6 +30,28 @@ function exigeAdmin(request) {
   return null;
 }
 
+// #894: o quadro das políticas de uma rede de demonstração
+export const POLITICAS_REDE = {
+  versao: "elegibilidade-v3",
+  aviso: "A adesão é a que a rede informa; não há fonte oficial estruturada. Atender aos critérios não garante o recurso: a prioridade de quem recebe primeiro não é avaliada.",
+  redes: [{
+    tp_dependencia: 3, co_municipio: 1100205, municipio: "Porto Velho", uf: "RO", dependencia: "Municipal", n_escolas: 120, sem_dado: 0,
+    politicas: [
+      { id: "pneei", nome: "Política Nacional de Educação Especial Inclusiva (PNEEI)", norma: "Decreto nº 12.686/2025", escolas: 98,
+        programas: [{ id: "diversidades-educacao-especial", nome: "PDDE Equidade, Diversidades, Educação Especial", escolas: 98 },
+                    { id: "equidade-srm", nome: "PDDE Equidade, Sala de Recursos Multifuncionais (SRM)", escolas: 70 }], adesao: null },
+      { id: "pnea_escolar", nome: "Política Nacional de Educação Ambiental Escolar", norma: "citada na Res. CD/FNDE nº 8/2026, Anexo I", escolas: 95,
+        programas: [{ id: "diversidades-escolas-sustentaveis", nome: "PDDE Equidade, Diversidades, Escolas Sustentáveis", escolas: 95 }],
+        adesao: { aderiu: true, data_adesao: "2026-03-10", informado_em: "2026-12-14" } },
+      { id: "pronacampo", nome: "Novo Pronacampo", norma: "Portaria MEC nº 538/2025", escolas: 0, programas: [], adesao: null },
+    ],
+    programas: [
+      { id: "diversidades-educacao-especial", nome: "PDDE Equidade, Diversidades, Educação Especial", recebe: 4, atende: 0, depende_rede: 98, depende: 0, nao_atende: 18 },
+      { id: "diversidades-escolas-sustentaveis", nome: "PDDE Equidade, Diversidades, Escolas Sustentáveis", recebe: 0, atende: 95, depende_rede: 0, depende: 0, nao_atende: 25 },
+    ],
+  }],
+};
+
 export const redeHandlers = [
   // --- convite (anônimo) ---
   http.get("/api/rede/convite/:token", ({ params }) => {
@@ -177,6 +199,12 @@ export const redeHandlers = [
       aviso: "Apontes das regras assessor-v1 sobre os dados de cada escola. A rede só lê: o desfecho e o motivo são da escola.",
       sem_prazo: [{ tp_dependencia: 3, co_municipio: 1100205, municipio: "Porto Velho", dependencia: "Municipal" }],
       totais: { apontes: 3, ...est, dispensado: 1, sem_resposta: 1, nao_vista: 1 },
+      // #895: o resumo por sinal e de quem é a pendência
+      por_sinal: [
+        { sinal: "pdde_sem_registro", rotulo: "PDDE sem gasto registrado no plano", escolas: 2, apontes: 2, escolas_pendentes: 1, ...est, dispensado: 1, nao_vista: 1 },
+        { sinal: "pendencia_fnde", rotulo: "Pendência no FNDE", escolas: 1, apontes: 1, escolas_pendentes: 1, ...est, sem_resposta: 1,
+          responsavel: { escola: 1, rede: 0, ambas: 0 }, frase: "1 escola com pendência no FNDE em aberto: 1 da escola (UEx)." },
+      ],
       linhas: [
         { cod_inep: 11000023, escola: "EMEF Rede Um", sinal: "pdde_sem_registro", rotulo: "PDDE sem gasto registrado no plano", apontes: 1, ...est, dispensado: 1, pendente: false },
         { cod_inep: 11000023, escola: "EMEF Rede Um", sinal: "pendencia_fnde", rotulo: "Pendência no FNDE", apontes: 1, ...est, sem_resposta: 1, pendente: true },
@@ -204,6 +232,17 @@ export const redeHandlers = [
     ] });
   }),
   // #869: as janelas de adesão aos programas do PDDE
+  // #894: a que políticas aderir e quantas escolas isso abre
+  http.get("/api/rede/politicas", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json(POLITICAS_REDE);
+  }),
+  http.put("/api/rede/politicas", async ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const b = await request.json();
+    const adesao = b.aderiu === null ? null : { aderiu: b.aderiu, data_adesao: b.data_adesao ?? null, informado_em: "2026-12-15" };
+    return HttpResponse.json({ politica: b.politica, adesao });
+  }),
   http.get("/api/rede/adesoes", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json({ programas: [{ id: "equidade-srm", nome: "PDDE Equidade, Sala de Recursos Multifuncionais (SRM)" }],

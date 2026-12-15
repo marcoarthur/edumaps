@@ -84,6 +84,20 @@ subtest 'o desfecho por escola e sinal (AS-06)' => sub {
   ok !(grep { $_->{estado} ne 'dispensado' && defined $_->{motivo} } @{ $r->{apontes} }), 'motivo só no dispensado';
 };
 
+subtest '#895 (AE-04): o resumo por sinal e de quem é a pendência' => sub {
+  my %S = map { ($_->{sinal} => $_) } @{ $r->{por_sinal} };
+  is [ @{ $S{pdde_sem_registro} }{qw(escolas apontes escolas_pendentes)} ], [ 2, 2, 1 ], 'o PDDE sem registro: 2 escolas, 1 pendente (B)';
+  is $S{pendencia_fnde}{responsavel}, { escola => 1, rede => 0, ambas => 0 }, 'a pendência: de quem é';
+  is $S{pendencia_fnde}{frase}, '1 escola com pendência no FNDE em aberto: 1 da escola (UEx).', '…numa frase';
+  my ($p) = grep { $_->{sinal} eq 'pendencia_fnde' } @{ $r->{apontes} };
+  is $p->{responsavel}, 'escola', '…e no aponte';
+  my $csv = Mojo::Util::decode('UTF-8', $t->get_ok('/api/rede/assessor.csv', $H)->status_is(200)->tx->res->body);
+  like $csv, qr/Sinal;Escolas;Apontes;"Escolas sem resposta ou que não viram";Resumo/, 'o CSV traz o resumo por sinal';
+  like $csv, qr/"Pendência no FNDE";1;1;1;"1 escola com pendência no FNDE em aberto: 1 da escola \(UEx\)\."/, '…com a frase';
+  like $csv, qr/"De quem é a pendência"/, '…e a coluna de quem é a pendência';
+  like $csv, qr/"A Escola";60859001;"Pendência no FNDE";.*"da escola \(UEx\)"/, '…na linha';
+};
+
 subtest 'resolvido: o sinal deixou de valer' => sub {
   $dbh->do(q{UPDATE clean.pdde_fnde_repasse SET pc_texto = NULL WHERE codigo_inep = ?}, {}, $E{A});
   my $r2 = $t->get_ok('/api/rede/assessor', $H)->status_is(200)->tx->res->json;

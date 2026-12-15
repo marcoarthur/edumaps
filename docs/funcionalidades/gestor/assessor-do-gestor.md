@@ -50,7 +50,12 @@ telas; e, no agregado, a secretaria (P2).
 - Guardar o rastro de cada apontamento: a versão das regras, os dados que o
   dispararam e a data; o que deixa de valer é encerrado, não apagado.
 - Mostrar no painel da escola, em "O que merece atenção", no máximo três
-  apontamentos pelo prazo (sem nota), e os demais em "ver todos".
+  apontamentos pelo prazo (sem nota), e os demais em "ver todos". Sem prazo, a
+  ordem é fixa: primeiro a pendência no FNDE, depois o que a escola resolve e,
+  por último, os convites. Os programas que só dependem da rede ficam em
+  "ver todos", com a pergunta a fazer à secretaria.
+- Dizer, no aviso de pendência no FNDE, quando a escola não recebeu pagamento
+  do PDDE no exercício da pendência.
 - Transformar o apontamento em ação do plano (com a fonte e a natureza
   sugeridas e a origem no histórico da ação), em necessidade de manutenção, ou
   dispensá-lo com o motivo; o dispensado não volta enquanto o dado não mudar.
@@ -63,7 +68,13 @@ telas; e, no agregado, a secretaria (P2).
 - Manter o apontamento fora da prestação de contas como fundamento da despesa.
 - Mostrar à secretaria, na visão da rede, os apontamentos de cada escola e o
   desfecho que a escola deu (inclusive "ainda não viu" e "sem resposta"),
-  com o aviso quando a rede não informou o prazo da prestação de contas.
+  com o aviso quando a rede não informou o prazo da prestação de contas, o
+  resumo por tipo de apontamento e, na pendência no FNDE, quantas escolas
+  têm pendência da própria escola e quantas da rede.
+- Mostrar à secretaria a que políticas nacionais a rede deveria aderir e em
+  quantas escolas cada adesão decide um programa do PDDE. A secretaria informa
+  a adesão, e a elegibilidade de cada escola passa a seguir o que ela
+  informou.
 - Publicar as regras e a versão citável no catálogo de fontes.
 
 ## Valor

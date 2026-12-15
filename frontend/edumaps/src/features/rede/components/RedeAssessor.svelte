@@ -5,6 +5,8 @@
   // virou necessidade, dispensado (com o motivo), sem resposta, a escola ainda
   // não viu, resolvido. Sem nota composta. A rede só lê: o desfecho é da
   // escola. O aviso de prazo não informado leva à seção dos prazos.
+  // #895 (AE-04): o resumo por sinal (quantas escolas; clicar filtra), os
+  // totais que acompanham o filtro e, na pendência no FNDE, de quem ela é.
   import { onMount } from "svelte";
   import { getRedeAssessor, baixarRedeAssessorCsv } from "../api/redeApi.js";
 
@@ -32,6 +34,19 @@
   const linhas = $derived(
     (dados?.linhas ?? []).filter((l) => (!soPendentes || l.pendente) && (!sinal || l.sinal === sinal)),
   );
+  // os totais das linhas filtradas (sem filtro, os mesmos do servidor)
+  const totais = $derived.by(() => {
+    const t = { apontes: 0, escolas: new Set() };
+    for (const k of Object.keys(ESTADO)) t[k] = 0;
+    for (const l of linhas) {
+      t.apontes += l.apontes;
+      t.escolas.add(l.cod_inep);
+      for (const k of Object.keys(ESTADO)) t[k] += l[k] ?? 0;
+    }
+    return { ...t, escolas: t.escolas.size };
+  });
+  const filtrado = $derived(Boolean(sinal) || soPendentes);
+  const pendencia = $derived((dados?.por_sinal ?? []).find((x) => x.sinal === "pendencia_fnde"));
   const apontesDe = (l) => (dados?.apontes ?? []).filter((a) => a.cod_inep === l.cod_inep && a.sinal === l.sinal);
   const nomeVinculo = (v) => [v.dependencia, v.municipio].filter(Boolean).join(" de ") || `município ${v.co_municipio}`;
 
@@ -82,10 +97,38 @@
       </p>
     {/each}
     <p class="text-xs text-gray-700 border border-gray-200 rounded p-2 bg-white">{dados.aviso}</p>
-    <p class="text-sm text-gray-700">
-      {dados.totais.apontes} aponte(s) em {dados.n_escolas} escola(s): {dados.totais.nao_vista} que a escola ainda não viu,
-      {dados.totais.sem_resposta} sem resposta, {dados.totais.virou_acao} viraram ação, {dados.totais.virou_necessidade} viraram
-      necessidade, {dados.totais.dispensado} dispensado(s) e {dados.totais.resolvido} resolvido(s).
+    {#if pendencia?.frase}
+      <p class="text-sm text-red-900 bg-red-50 border border-red-200 rounded p-2" data-testid="assessor-pendencia-rede">
+        {pendencia.frase} A pendência pode suspender o repasse; a da rede (EEx/EM) é da prefeitura ou da secretaria.
+      </p>
+    {/if}
+    {#if (dados.por_sinal ?? []).length}
+      <div class="overflow-x-auto">
+        <table class="text-sm bg-white border border-gray-200" aria-label="Resumo por sinal" data-testid="assessor-por-sinal">
+          <thead class="bg-gray-50 text-xs text-gray-600">
+            <tr><th class="text-left px-3 py-2">Sinal</th><th class="text-right px-3">Escolas</th>
+              <th class="text-right px-3">Sem resposta ou não viram</th><th></th></tr>
+          </thead>
+          <tbody>
+            {#each dados.por_sinal as x (x.sinal)}
+              <tr class={`border-t ${sinal === x.sinal ? "bg-blue-50" : ""}`}>
+                <th scope="row" class="text-left font-normal px-3 py-1">{x.rotulo}</th>
+                <td class="px-3 text-right tabular-nums">{x.escolas}</td>
+                <td class="px-3 text-right tabular-nums">{x.escolas_pendentes}</td>
+                <td class="px-3 text-right">
+                  <button type="button" class="text-xs underline" aria-pressed={sinal === x.sinal}
+                    onclick={() => (sinal = sinal === x.sinal ? "" : x.sinal)}>{sinal === x.sinal ? "Ver todos" : "Filtrar"}</button>
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+    <p class="text-sm text-gray-700" data-testid="assessor-totais">
+      {filtrado ? "No filtro: " : ""}{totais.apontes} aponte(s) em {filtrado ? totais.escolas : dados.n_escolas} escola(s):
+      {totais.nao_vista} que a escola ainda não viu, {totais.sem_resposta} sem resposta, {totais.virou_acao} viraram ação,
+      {totais.virou_necessidade} viraram necessidade, {totais.dispensado} dispensado(s) e {totais.resolvido} resolvido(s).
     </p>
     {#if linhas.length === 0}
       <p class="text-sm text-gray-700">{soPendentes ? "Nenhum aponte sem resposta." : "Nenhum aponte nas escolas da rede."}</p>

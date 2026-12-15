@@ -17,6 +17,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
   import RedeAdesoes from "../components/RedeAdesoes.svelte";   // #869
+  import RedePoliticas from "../components/RedePoliticas.svelte";   // #894
   import RedeManutencao from "../components/RedeManutencao.svelte";
   import RedeDiretrizes from "../components/RedeDiretrizes.svelte";   // #842
   import RedeAssessor from "../components/RedeAssessor.svelte";   // #859
@@ -241,6 +242,8 @@
     <RedePddePrestacao />
 
     <RedeAdesoes />
+
+    <RedePoliticas />
 
     <RedeDiretrizes />
 
