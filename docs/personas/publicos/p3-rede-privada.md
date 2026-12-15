@@ -183,6 +183,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (iii) — a primeira semana do piloto da rede](ciclos/2026-12-15-primeira-semana-piloto.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Sem impacto.
 - [2026-12-15 (iv) — o documento da rede para o conselho](ciclos/2026-12-15-documento-do-conselho.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Sem impacto.
 - [2026-12-15 (v) — o Fundeb com versão, precisão e entre municípios](ciclos/2026-12-15-fundeb-entre-municipios.md#p3--rede-privada-mantenedor): adotaria, em piloto (mantido). Sem impacto.
+- [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p3--rede-privada-mantenedor): adotaria em piloto (mantido; condição do PV-01 atendida). Impacto alto: os concorrentes certos.
 
 ## Pendências
 
@@ -218,6 +219,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde o IDEB perde (2026-12-12): **não se aplica** (a rede privada quase não tem IDEB).
 
 ## Entradas
+
+### 2026-12-15 — As minhas unidades ou as concorrentes? (o mercado do grupo, modo autônomo)
+
+- **O que tentei:** ler o mercado em volta de uma unidade de Santo André e levar o raio do grupo para a diretoria.
+- **O que funciona:** as unidades do grupo à parte dos concorrentes, com a forma no mapa.
+- **Barreiras:**
+  - PV-01 (**impede**): o CNPJ fictício `99999999999999` liga 3.346 escolas de 594 municípios como se fossem uma mantenedora. Em Santo André, a 1 km, 22 das 30 escolas viram "a mesma mantenedora" e só 3 ficam como concorrentes;
+  - a exportação do raio e o painel do grupo não existem: são candidatos à camada paga (decisão do developer).
+- **Veredito:** adotaria em piloto (mantido), com a condição do PV-01. Consolidação em [`avaliacoes/2026-12-15-mercado-do-grupo.md`](avaliacoes/2026-12-15-mercado-do-grupo.md).
 
 ### 2026-12-09 — A geração da cidade muda a decisão de abrir a infantil? (rodada com todas as personas, DW)
 

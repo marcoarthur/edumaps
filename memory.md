@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (xii): modo autônomo, a rodada PV e o CNPJ fictício (#909)
+
+- **Modo autônomo** desde 18:37 (por 3h): decisões recomendadas, aviso a cada decisão, sem downloads. O merge da #910 foi autorizado pelo developer ("pode fazer o merge da PR quando o CI passar").
+- **Rodada PV** (`avaliacoes/2026-12-15-mercado-do-grupo.md`, P3):
+  - PV-01 (impede): o CNPJ `99999999999999` do Censo (3.346 privadas) ligava concorrentes como a mesma mantenedora;
+  - a exportação do raio e o painel do grupo ficam como decisão do developer (camada paga).
+- **PR #910 (mergeada em d464693e):** `Mercado->cnpj_valido` (dígitos verificadores). É o único CNPJ inválido entre os 33.938; Santo André passou de 22 e 3 para 0 e 25.
+- **Lição:** um identificador declarado precisa ser validado antes de servir de chave.
+- **Fechamento:** nota técnica 351; o ciclo `2026-12-15-cnpj-ficticio`; o plano v2.34 (rodada) e v2.35 (ciclo).
+
 ## Sessão 2026-12-15 (xi): o Fundeb com versão, precisão e entre municípios (#905 a #907)
 
 - **Decisões do developer (15/12):** abrir as issues da rodada FU; implementar as três, começando pela #905; o merge da #908.

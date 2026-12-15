@@ -38,6 +38,8 @@
 | v1.0 | 10/10/2026 | plano original (reconstruído do backup no git) |
 | v2.0 | 07/12/2026 | revisão com as funcionalidades de P1 a P6; Onda 1 vira validação com pilotos; §7.2 aberto × pago |
 | v2.1 | 08/12/2026 | rodada de 08/12: vereditos mantidos; DU-01 a DU-05 (#797 a #801) no "o que falta" de cada público |
+| v2.35 | 15/12/2026 | ciclo do CNPJ fictício (#909): PV-01 respondido; P3 alto |
+| v2.34 | 15/12/2026 | rodada PV: o mercado do grupo (P3 mantido, com condição); PV-01 (#909) |
 | v2.33 | 15/12/2026 | ciclo do Fundeb entre municípios (#905 a #907): FU respondidos; P4 e P6 alto |
 | v2.32 | 15/12/2026 | ciclo do documento do conselho (#901 a #903): CS respondidos; P5 alto, P2 médio |
 | v2.31 | 15/12/2026 | rodada FU: o Fundeb na pauta (P6, P4 mantidos); FU-01 a FU-03 no "o que falta" |
@@ -61,6 +63,20 @@
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-15 — Ciclo "o CNPJ fictício": a v2.35
+
+- **Gatilho:** o ciclo da #909 (PR #910, nota técnica 351), vindo da rodada PV; no modo autônomo, com o merge autorizado pelo developer.
+- **Leitura de negócio:** cai a condição que a P3 pôs na rodada PV. O mercado em volta, o argumento de venda da P3, volta a responder certo quem é concorrente.
+- **v2.35 (tag `v2.35`):** a linha "O que mudou"; a P3 "respondido na v2.35"; testes 2.752 / 1.914; 155 ciclos.
+- **Pendência (decisão do developer):** a camada paga da P3 (a exportação do raio, o painel do grupo).
+
+### 2026-12-15 — Rodada PV (o mercado do grupo): a v2.34
+
+- **Gatilho:** a rodada PV (P3; `avaliacoes/2026-12-15-mercado-do-grupo.md`), no modo autônomo.
+- **Leitura de negócio:** o mercado em volta é o argumento da P3, e ele errava a pergunta central (quem é concorrente) para quase 2 mil privadas. Corrigir antes do segundo piloto é condição. A medição dá o tamanho do painel do grupo: 481 mantenedoras com 4 unidades ou mais. É o insumo para o developer decidir a camada paga.
+- **v2.34 (tag `v2.34`):** a linha "O que mudou"; o "o que falta" da P3.
+- **Pendência (decisão do developer):** a exportação do raio e o painel do grupo, abertos ou pagos.
 
 ### 2026-12-15 — Ciclo "o Fundeb entre municípios": a v2.33
 

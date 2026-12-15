@@ -89,6 +89,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | A primeira semana do piloto da secretaria (2026-12-15) | ✅ | ✅ | — fora do piloto da P2 | — sem método novo | — o CACS entra depois da primeira semana | — sem tela pública | [2026-12-15](avaliacoes/2026-12-15-primeira-semana-piloto.md) |
 | O conselho no piloto: o documento do CACS (2026-12-15) | — a escola não lê o documento | ✅ | — sem Fundeb | — sem método novo | ✅ | — a página pública não muda | [2026-12-15](avaliacoes/2026-12-15-conselho-no-piloto.md) |
 | O Fundeb na pauta: quem depende mais da União (2026-12-15) | — a escola não lê o Fundeb do município | — avaliado na rodada CS | — sem Fundeb | ✅ (o método) | — avaliado na rodada CS | ✅ | [2026-12-15](avaliacoes/2026-12-15-fundeb-na-pauta.md) |
+| O mercado do grupo: as minhas unidades ou as concorrentes (2026-12-15) | — o mercado é da rede privada | — | ✅ | — | — | — | [2026-12-15](avaliacoes/2026-12-15-mercado-do-grupo.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 
