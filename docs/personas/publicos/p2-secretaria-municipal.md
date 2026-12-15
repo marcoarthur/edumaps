@@ -244,8 +244,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 - **O que tentei:** conferir o IDEB 2025 da rede com o número que o INEP divulgou, e ver quanto a rede mudou desde 2023.
 - **Barreiras:**
-  - IB-01 (**atrapalha**): o "IDEB da rede" é a média das escolas, não o IDEB oficial; em 1.067 redes a diferença é de 0,3 ponto ou mais;
-  - IB-02 (**atrapalha**): a variação desde 2023 não aparece.
+  - IB-01 (**atrapalha**; #915): o "IDEB da rede" é a média das escolas, não o IDEB oficial; em 1.067 redes a diferença é de 0,3 ponto ou mais;
+  - IB-02 (**atrapalha**; #916): a variação desde 2023 não aparece.
 - **Veredito:** adotaria em piloto (mantido), com a condição do IB-01. Consolidação em [`avaliacoes/2026-12-15-ideb-2025-na-tela.md`](avaliacoes/2026-12-15-ideb-2025-na-tela.md).
 
 ### 2026-12-15 — O Fundeb por matrícula da minha rede se compara? (modo autônomo)

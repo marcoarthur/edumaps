@@ -220,8 +220,8 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 - **O que tentei:** a pauta "as redes que mais melhoraram de 2023 para 2025".
 - **Barreiras:**
-  - IB-01 (**impede** a pauta): pela média das escolas, só 13 das 20 redes que mais melhoraram segundo o INEP aparecem na lista, e 655 redes mudam de sentido;
-  - IB-02: a variação não está na tela.
+  - IB-01 (**impede** a pauta; #915): pela média das escolas, só 13 das 20 redes que mais melhoraram segundo o INEP aparecem na lista, e 655 redes mudam de sentido;
+  - IB-02 (#916): a variação não está na tela.
 - **Veredito:** adotaria (mantido), com a condição do IB-01 para a pauta do IDEB. Consolidação em [`avaliacoes/2026-12-15-ideb-2025-na-tela.md`](avaliacoes/2026-12-15-ideb-2025-na-tela.md).
 
 ### 2026-12-15 — Quem depende mais da União no Fundeb? (o Fundeb na pauta)

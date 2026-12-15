@@ -287,7 +287,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 ### 2026-12-15 — O IDEB 2025 da rede contra a folha
 
 - **O que tentei:** ler a entrega da rede (o IDEB) com a edição nova.
-- **Barreira:** IB-01 (**atrapalha**): a média das escolas difere do IDEB oficial da rede em 1.067 redes. Um apontamento com o número que o INEP não publicou não se sustenta.
+- **Barreira:** IB-01 (**atrapalha**; #915): a média das escolas difere do IDEB oficial da rede em 1.067 redes. Um apontamento com o número que o INEP não publicou não se sustenta.
 - **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-15-ideb-2025-na-tela.md`](avaliacoes/2026-12-15-ideb-2025-na-tela.md).
 
 ### 2026-12-15 — A rede fora da curva no Fundeb por matrícula (modo autônomo)

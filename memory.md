@@ -12,9 +12,9 @@
   - Marcas da planilha: `-` e `ND*` viram NULL; `201,01*` (média estadual) entra como 201,01.
 - **Carga local:** feita no host, com `EDUMAPS_RAW_DIR` no scratchpad (o padrão `/srv/edumaps/raw` não existe no host) e `EDUMAPS_DB_HOST=127.0.0.1`. O diretório de trabalho `backend/data/ingestao` foi apagado depois.
 - **Rodada IB** (`avaliacoes/2026-12-15-ideb-2025-na-tela.md`):
-  - IB-01 (impede para a P6): o "IDEB da rede" é a média das escolas, não o oficial (1.067 redes a 0,3 ponto ou mais; 655 mudam de sentido em 2023–2025);
-  - IB-02: a variação entre edições não aparece.
-  - As issues esperam o OK do developer.
+  - IB-01 (#915, impede para a P6): o "IDEB da rede" é a média das escolas, não o oficial (1.067 redes a 0,3 ponto ou mais; 655 mudam de sentido em 2023–2025);
+  - IB-02 (#916): a variação entre edições não aparece.
+  - Issues #915 e #916 abertas com o OK do developer.
 - **Fechamento:** nota técnica 353; o ciclo `2026-12-15-ideb-2025`; o plano v2.38 (ciclo e rodada).
 
 ## Sessão 2026-12-15 (xiii): a rodada FR e o Fundeb com as conveniadas (#911)
