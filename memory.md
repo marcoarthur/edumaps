@@ -16,7 +16,13 @@
   - O Diversidades ficou de fora: falta conferir se o guia da SECADI deixa pagar a oficina.
   - Os nomes do OSM no banco vêm com mojibake ("PraÃ§a"), anterior a este trabalho.
 - **Dados da #932:** em `~/Data/edumaps_data/receita_cnpj/2026-12/` e `~/Data/edumaps_data/cnefe2022/`. A Receita está num Nextcloud público (a raiz `arquivos.receitafederal.gov.br` redireciona para o compartilhamento; WebDAV com o token como usuário). O município da Receita é o código TOM/SIAFI, não o do IBGE.
-- **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec`, além das anteriores.
+- **PR #935 (#932), mergeada:** o job `ReceitaAssociacoes` (`associacoes-v1`, `share/associacoes.yml`), a change `associacoes_entorno` (`clean.associacoes` e `clean.receita_municipio`, sem GRANT ao leitor) e o cartão `receita_associacoes` em `/fontes`. `assessor-v10`: as 10 mais perto a até 3 km, o total e a busca pelo nome nas 30.
+  - **Carga local:** 268.068 entidades (60.826 UEx fora); 45% pelo endereço, 47% pelo CEP, 8% sem ponto.
+  - **Armadilhas:** o app do runner de ingestão não tem `home` (usar `curfile`); `allow_loose_escapes` quebra o `parse`; `encode_json` codifica duas vezes no DBD::Pg (usar `to_json`); o `compose run --rm` sobrevive à morte do cliente (usar `docker wait`).
+  - Uma rodada da suíte local falhou intermitente (status 6) e as seguintes passaram.
+- **Decisão (19:07):** fechar o ciclo, fazer uma rodada nova e entrar em **modo autônomo por 5h** (até ~00:07 de 17/12): abrir issues, decidir a implementação, avisar no Telegram. **Sem merges nem downloads.**
+- **Fechamento:** nota técnica 356; o ciclo `2026-12-16-oscs-oficina`; o plano v2.41.
+- **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec` e `associacoes_entorno`, o backend, o frontend e a carga `ReceitaAssociacoes` (os ZIPs em `~/Data/edumaps_data`), além das pendências anteriores. Itens da literatura para o Zotero (o developer acrescenta).
 
 ## Sessão 2026-12-16 (i): as partes do IDEB da rede (#928, #929) e a rodada CR
 

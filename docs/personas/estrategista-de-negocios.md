@@ -67,6 +67,23 @@
 
 ## Entradas
 
+### 2026-12-16 — Rodada OS e ciclo "a oficina do Projeto de Formação": a v2.41
+
+- **Gatilho:**
+  - a rodada OS (P1, P2, P5, P6; `avaliacoes/2026-12-16-oscs-parceiras.md`) sobre a proposta do developer de um módulo de parcerias com OSCs;
+  - as **decisões do developer**: o CNPJ aberto da Receita como fonte (o Mapa das OSCs proíbe o uso comercial) e um aponte do assessor, não um módulo;
+  - o ciclo das #933 e #932 (PRs #934 e #935; nota técnica 356), com o merge autorizado.
+- **Leitura de negócio:**
+  - A proposta original era uma vitrine de OSCs. A rodada a trouxe de volta à pergunta do dinheiro que a escola já recebe: o PDDE Escola e Comunidade chegou a 28.771 escolas em 2025, e a diretora precisa de três orçamentos.
+  - A tela não indica ninguém, o que protege o produto do risco de favorecimento que o TCE-SP aponta nas cotações do PDDE. É o argumento para a P5.
+  - A licença decidiu a fonte: usar uma base não comercial travaria a oferta paga.
+- **v2.41 (tag `v2.41`):**
+  - a linha "O que mudou";
+  - a pergunta da P1 respondida (como contratar a oficina, e quem perto pode dar);
+  - os testes;
+  - 160 ciclos.
+- **Pendência de negócio:** nenhuma nova. A licença das fontes passa a ser um critério explícito de escolha de dados (decisão de 16/12).
+
 ### 2026-12-16 — Rodada CR e ciclo "as partes do IDEB da rede": a v2.40
 
 - **Gatilho:**
