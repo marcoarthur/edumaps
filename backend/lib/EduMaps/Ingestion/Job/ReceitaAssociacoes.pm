@@ -1,7 +1,7 @@
 package EduMaps::Ingestion::Job::ReceitaAssociacoes;
 use Mojo::Base 'EduMaps::Ingestion::Job::Base', -signatures;
 
-use Mojo::File qw(path);
+use Mojo::File qw(path curfile);
 use Mojo::JSON qw(to_json);
 use Text::CSV;
 use Unicode::Normalize qw(NFD);
@@ -66,7 +66,8 @@ use constant {
 
 sub lista ($self) {
   state %cache;
-  my $arq = path($self->app->home, 'share', 'associacoes.yml')->to_string;
+  # Pelo arquivo do módulo: o app do runner de ingestão não tem home
+  my $arq = curfile->dirname->dirname->dirname->dirname->dirname->child('share', 'associacoes.yml')->to_string;
   return $cache{$arq} //= do {
     my $y = YAML::XS::LoadFile($arq);
     my %area_de;
