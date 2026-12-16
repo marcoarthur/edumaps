@@ -14,8 +14,8 @@ my $dbh = $t->app->schema->storage->dbh;
 skip_all 'sem clean.ideb_redes (change ideb_redes_oficial)' unless $dbh->selectrow_array(q{SELECT to_regclass('clean.ideb_redes')});
 
 my $UF = 'ZQ';
-my %MUN = (A => 6009151, B => 6009161, C => 6009171);
-my @ESC = ([60091511, 'A', 5.0], [60091512, 'A', 6.0], [60091611, 'B', 4.4], [60091711, 'C', 4.0]);
+my %MUN = (A => 6009151, B => 6009161, C => 6009171, D => 6009181);
+my @ESC = ([60091511, 'A', 5.0], [60091512, 'A', 6.0], [60091611, 'B', 4.4], [60091711, 'C', 4.0], [60091811, 'D', 4.0]);
 
 my $limpar = sub {
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE sg_uf = ?', {}, $UF);
@@ -45,6 +45,22 @@ subtest 'a edição mais recente: o oficial; sem ele, a média das escolas' => s
     'B: sem o oficial, a média das escolas, marcada; a variação da média com a média';
   is $ideb->{ $MUN{C} }{anos_iniciais}{anterior}{origem}, 'media_escolas', 'C: a anterior só com a média';
   is $ideb->{ $MUN{C} }{anos_iniciais}{variacao}, undef, '#916: o oficial contra a média não vira variação';
+};
+
+# #929 (CR-02): D subiu pela aprovação, com a nota caindo (N e P oficiais).
+$dbh->do(q{INSERT INTO clean.ideb_redes (codigo_ibge, sg_uf, rede, etapa, ano, nota_media, indicador_rendimento, ideb_observado) VALUES
+           (?, ?, 'municipal', 'fundamental_i', 2023, 5.0, 0.80, 4.0), (?, ?, 'municipal', 'fundamental_i', 2025, 4.9, 0.95, 4.7)},
+         {}, $MUN{D}, $UF, $MUN{D}, $UF);
+
+subtest '#929: de onde veio a variação (a nota ou o rendimento)' => sub {
+  my ($ideb) = EduMaps::Model::Redes->ideb_redes($dbh, $UF);
+  my $d = $ideb->{ $MUN{D} }{anos_iniciais};
+  is $d->{variacao}, 0.7, 'a variação do IDEB publicado';
+  # ΔN·(P0+P1)/2 = −0,1 × 0,875 = −0,0875; ΔP·(N0+N1)/2 = 0,15 × 4,95 = 0,7425
+  is $d->{partes}, { nota => -0.09, rendimento => 0.74, mais => 'rendimento', nota_caiu => T(), n => [ 5.0, 4.9 ], p => [ 0.8, 0.95 ] },
+     'a parte da nota e a do rendimento; subiu pela aprovação, com a nota caindo';
+  ok !exists $ideb->{ $MUN{A} }{anos_iniciais}{partes}, 'A: sem N e P oficiais, sem partes';
+  ok !exists $ideb->{ $MUN{B} }{anos_iniciais}{partes}, 'B: a média das escolas não se decompõe';
 };
 
 subtest 'uma edição anterior e a rede estadual' => sub {

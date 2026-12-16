@@ -60,6 +60,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   anterior** (na etapa escolhida), ordenar as redes por essa variação e dizer
   quantas redes da UF subiram, ficaram iguais e caíram; só compara a mesma
   conta nas duas edições (o oficial com o oficial). Também no CSV.
+- Sistema pode **dizer se a variação do IDEB da rede veio da nota do SAEB
+  ou da aprovação**, rede a rede, e contar na UF quantas redes subiram mais
+  pela aprovação e quantas subiram com a nota caindo, com a nota padronizada
+  e o rendimento oficiais das duas edições. Também no CSV.
 - Sistema pode **dizer de quantas escolas vem o IDEB de cada rede**, no
   quadro, na tabela e no CSV, e avisar quando ele vem de uma escola só (varia
   muito de uma edição para outra), contando as redes selecionadas nessa

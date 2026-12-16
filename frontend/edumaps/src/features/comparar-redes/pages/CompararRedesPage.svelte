@@ -17,7 +17,7 @@
   import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
   import FundebRedes from "../components/FundebRedes.svelte";   // #906
   import PddeRetidoRedes from "../components/PddeRetidoRedes.svelte";   // #797
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, textoPartesVariacao, tituloPartesVariacao, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -411,7 +411,7 @@
                 <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
                 <td class="text-right whitespace-nowrap" data-testid="ideb-ai">{textoIdebCelula(r, "anos_iniciais")}</td>
                 <td class="text-right whitespace-nowrap" data-testid="ideb-af">{textoIdebCelula(r, "anos_finais")}</td>
-                <td class="text-right whitespace-nowrap" data-testid="ideb-variacao" title={motivoSemVariacao(r, etapa) || `IDEB dos ${rotEtapa}: ${dec(r.ideb?.[etapa]?.anterior?.ideb)} em ${r.ideb?.[etapa]?.anterior?.ano}`}>{textoVariacaoIdeb(r, etapa)}</td>
+                <td class="text-right whitespace-nowrap" data-testid="ideb-variacao" title={motivoSemVariacao(r, etapa) || `IDEB dos ${rotEtapa}: ${dec(r.ideb?.[etapa]?.anterior?.ideb)} em ${r.ideb?.[etapa]?.anterior?.ano}. ${tituloPartesVariacao(r, etapa)}`.trim()}>{textoVariacaoIdeb(r, etapa)}{#if textoPartesVariacao(r, etapa)}<span class="block text-xs font-normal text-gray-500" data-testid="ideb-variacao-partes">{textoPartesVariacao(r, etapa)}</span>{/if}</td>
                 <td class="text-right whitespace-nowrap" data-testid="inse-rede">{textoInse(r)}{#if r.inse?.baixo}<span class="ml-1 text-gray-500" title="No 1º quartil do INSE das redes da UF">▾</span>{/if}</td>
                 <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
               </tr>
@@ -455,7 +455,9 @@
             o IDEB da rede varia muito de uma edição para outra.</p>
           <p data-testid="nota-ideb-variacao"><strong>IDEB desde a edição anterior</strong>: a diferença, em pontos, entre o IDEB da rede na edição
             mais recente e na anterior, na etapa escolhida. Só quando as duas edições têm a mesma conta (o oficial do INEP nas duas, ou a média
-            das escolas nas duas); senão, "—". Com poucas escolas, a variação é instável.</p>
+            das escolas nas duas); senão, "—". Com poucas escolas, a variação é instável. Com a nota padronizada (N) e o rendimento (P) do INEP
+            nas duas edições, a linha abaixo diz de onde veio a variação: o IDEB é N × P, e a conta separa exatamente a parte da nota do SAEB e a do
+            rendimento (a aprovação). "A nota caiu" marca a rede que subiu ou ficou com a nota do SAEB menor.</p>
         </div>
       </section>
     {:else}
