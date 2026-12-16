@@ -7,7 +7,9 @@ use EduMaps::Model::Assessor;
 
 # #933 (rodada OS): a oficina do Projeto de Formação do PDDE Escola e
 # Comunidade. O aponte puro e, no banco, o perfil (o ano do pagamento, o
-# exercício corrente ou o passado, os equipamentos do entorno com nome).
+# exercício corrente ou o passado, os equipamentos do entorno com nome). O
+# Censo da escola é de 2005: um ano futuro viraria o max(nu_ano_censo) global
+# do ranking (Rank::School) e quebraria o ranking_recorte.t em paralelo.
 
 my $A = 'EduMaps::Model::Assessor';
 my $sinal = sub ($pr) { (grep { $_->{sinal} eq 'oficina_proec' } @{ $A->sinais({ manutencao => { essenciais_abertas => [] }, proec => $pr }) })[0] };
@@ -48,7 +50,7 @@ END { $limpar->() if $dbh }
 
 subtest 'no banco: o perfil' => sub {
   $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
-             VALUES (2093, ?, 'Escola Proec', 3, 6093301, 'Vila 933', 'ZZ', 1)}, undef, $INEP);
+             VALUES (2005, ?, 'Escola Proec', 3, 6093301, 'Vila 933', 'ZZ', 1)}, undef, $INEP);
   my $rep = sub ($ano, $dest, $v) {
     $dbh->do(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, destinacao, pago_custeio, pago_total, data_pagamento) VALUES (?, ?, ?, ?, ?, ?)},
              undef, $ano, $INEP, $dest, $v, $v, "$ano-09-10");
