@@ -34,8 +34,11 @@ Agregados de desempenho em exames (IDEB/SAEB) da rede de um município.
   - rede/etapa/ano: Identificação
   - numero_escolas: Escolas com IDEB no ano (as que estão na planilha do
     INEP sem nota não contam, #479); é o número de escolas da média ideb_medio
-  - ideb_medio, nota_matematica, nota_portugues, nota_media, aprovacao_media:
-    Médias da rede
+  - ideb_medio: o IDEB oficial da rede no município, como o INEP divulga
+    (#919); sem ele, a média das escolas. ideb_origem diz qual ('inep' ou
+    'media_escolas'); ideb_media_escolas é sempre a média das escolas
+  - nota_matematica, nota_portugues, nota_media, aprovacao_media: médias das
+    escolas da rede
 
 =back
 
@@ -93,6 +96,23 @@ sub performance($self, $params = {}) {
       aprovacao_media => $self->_num($row->{aprovacao_media}),
     };
   });
+
+  # #919 (IO-01): o IDEB oficial da rede (clean.ideb_redes) no lugar da média.
+  my $dbh = $self->schema->storage->dbh;
+  my %oficial;
+  if ($dbh->selectrow_array(q{SELECT to_regclass('clean.ideb_redes')})) {
+    my $o = $dbh->selectall_arrayref(<<~'SQL', undef, $params->{codigo_ibge});
+      SELECT rede, etapa, ano, ideb_observado::float FROM clean.ideb_redes
+       WHERE codigo_ibge = ?::int AND rede IN ('municipal', 'estadual', 'federal') AND ideb_observado IS NOT NULL
+      SQL
+    $oficial{"$_->[0]|$_->[1]|$_->[2]"} = $_->[3] for @$o;
+  }
+  for my $r (@out) {
+    $r->{ideb_media_escolas} = $r->{ideb_medio};
+    my $of = $oficial{ lc($r->{rede} // '') . "|$r->{etapa}|$r->{ano}" };
+    $r->{ideb_origem} = defined $of ? 'inep' : 'media_escolas';
+    $r->{ideb_medio} = sprintf('%.1f', $of) if defined $of;
+  }
 
   return \@out;
 }

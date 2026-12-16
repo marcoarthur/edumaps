@@ -18,7 +18,7 @@
   );
 
   const options = $derived({
-    title: "IDEB observado (média das escolas por rede e etapa)",
+    title: "IDEB da rede por etapa (o oficial do INEP)",
     axes: {
       left: { mapsTo: "value", title: "IDEB" },
       bottom: { mapsTo: "key", scaleType: "labels", title: "Ano" },
@@ -42,8 +42,9 @@
   {#if rows.length > 0}
     <LineChart data={rows} {options} height="340px" />
     <p class="text-xs text-gray-500 mt-2">
-      Média simples do IDEB das escolas da rede com nota em cada edição (cada escola com o
-      mesmo peso). Passe o mouse num ponto para ver em quantas escolas a média se apoia.
+      O IDEB oficial de cada rede no município, como o INEP divulga (calculado com os alunos
+      da rede). Onde o INEP não divulga a rede, a média simples das escolas com nota, marcada
+      com "*" no ponto. Passe o mouse num ponto para ver a origem e quantas escolas têm IDEB.
     </p>
   {:else}
     <h2 class="text-lg font-bold text-gray-900">IDEB observado</h2>

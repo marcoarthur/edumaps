@@ -160,6 +160,16 @@ describe("linha do IDEB: escolas por ponto (#479)", () => {
     expect(idebTooltipText({ ...rows[0], escolas: 1 })).toContain("(1 escola com IDEB)");
     expect(idebTooltipText({ ...rows[0], escolas: null })).toBe("Estadual · Ensino Médio, 2023: 3,72");
   });
+
+  it("#919: o IDEB oficial do INEP e a média de reserva, no tooltip", () => {
+    const rows = buildIdedTimeline([
+      { rede: "Municipal", etapa: "fundamental_i", ano: 2025, numero_escolas: 244, ideb_medio: "5.6", ideb_origem: "inep" },
+      { rede: "Federal", etapa: "ensino_medio", ano: 2025, numero_escolas: 1, ideb_medio: "6.40", ideb_origem: "media_escolas" },
+    ]);
+    expect(rows.map((r) => r.origem)).toEqual(["inep", "media_escolas"]);
+    expect(idebTooltipText(rows[0])).toBe("Municipal · Fundamental I, 2025: 5,6 (IDEB oficial do INEP; 244 escolas com IDEB)");
+    expect(idebTooltipText(rows[1])).toBe("Federal · Ensino Médio, 2025: 6,40* (média das escolas; o INEP não divulga a rede; 1 escola com IDEB)");
+  });
 });
 
 describe("buildAtendimentoInfantil (#533)", () => {

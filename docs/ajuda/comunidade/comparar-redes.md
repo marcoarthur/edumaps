@@ -91,12 +91,13 @@ Brasil.
   - Sem a população por idade do município, o quadro não aparece.
 - **Médias simples.** "Alunos por docente" e "% docentes com superior" são
   somas da rede (todas as matrículas sobre todos os docentes). As médias do
-  IDEB e do perfil são médias das escolas, cada escola com o mesmo peso, sem
+  perfil são médias das escolas, cada escola com o mesmo peso, sem
   ponderar por matrícula.
-- **Linha do IDEB.** Cada ponto é a média das escolas da rede com IDEB
-  naquela edição e etapa. Passe o mouse no ponto para ver em quantas escolas
-  a média se apoia. Uma escola que fechou depois continua na edição em que
-  teve nota.
+- **Linha do IDEB.** Cada ponto é o IDEB oficial da rede no município, como o
+  INEP divulga (calculado com os alunos da rede), naquela edição e etapa. Onde
+  o INEP não divulga a rede, o ponto é a média das escolas com IDEB, marcada
+  com "*" no tooltip. Passe o mouse no ponto para ver a origem e quantas
+  escolas da rede têm IDEB.
 - **Perfil analítico:**
   - **com qual Brasil:** com uma rede escolhida, a comparação é com a
     **mesma rede no país** (a rede municipal com as redes municipais do
