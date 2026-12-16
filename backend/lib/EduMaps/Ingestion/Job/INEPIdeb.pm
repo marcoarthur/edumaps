@@ -62,6 +62,7 @@ our @ARQUIVOS = qw(anos_iniciais anos_finais ensino_medio);
 
 # MVs que leem a tabela, na ordem de dependência.
 our @MVS = qw(clean.consistent_schools analytics.mv_rede_escolas analytics.mv_municipios_consolidado);
+use constant MV_MUNICIPIOS => 'analytics.mv_municipios_consolidado';   # #920: lê clean.ideb_redes
 
 our @COLS = qw(id_escola sg_uf co_municipio no_municipio no_escola rede ano etapa
   aprovacao_si_4 aprovacao_1 aprovacao_2 aprovacao_3 aprovacao_4 indicador_rendimento
@@ -172,6 +173,10 @@ sub _carga_redes ($self, $args, $dir, $ed) {
     sprintf('IDEB oficial da rede por município (INEP), edição %d, série %d–%d; redes municipal, estadual, pública e federal. '
       . 'Linhas município × rede nos arquivos: %s. "-" e "ND" = NULL. Loader: job INEPIdeb (#915).',
       $ed, ANO_INICIAL, $ed, join(', ', map { "$_: $lidas{$_}" } @ARQUIVOS)));
+  # #920: o IDEB do município (mv_municipios_consolidado) vem desta tabela.
+  my $dbh = $self->app->schema->storage->dbh;
+  $self->log_info('REFRESH MATERIALIZED VIEW ' . MV_MUNICIPIOS);
+  $dbh->do('REFRESH MATERIALIZED VIEW ' . MV_MUNICIPIOS);
   $self->log_info(sprintf('IDEB das redes: %d linhas (edição %d)', $n, $ed));
   return $n;
 }

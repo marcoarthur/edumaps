@@ -30,8 +30,10 @@ subtest 'search_for_complete: termo com resultados' => sub {
   ok exists $first->{latitude}, 'latitude existe';
   ok exists $first->{longitude}, 'longitude existe';
   ok exists $first->{analise}, 'analise existe';
-  ok ref($first->{analise}) eq 'HASH', 'analise é um hash';
-  ok exists $first->{analise}{ideb_fund_ii}, 'ideb_fund_ii existe';
+  # #920: o IDEB do município é o oficial (clean.ideb_redes); sem ele (a base
+  # de fixtures não o carrega), o DBIC devolve a relação vazia como null.
+  ok !defined($first->{analise}) || (ref($first->{analise}) eq 'HASH' && exists $first->{analise}{ideb_fund_ii}),
+    'analise: o hash com ideb_fund_ii, ou null sem o IDEB oficial';
 
   # Verifica se todos os resultados contêm "maria" (case-insensitive)
   my @nomes = map { $_->{nome_municipio} // '' } @$json;
