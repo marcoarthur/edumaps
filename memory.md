@@ -22,6 +22,17 @@
   - Uma rodada da suíte local falhou intermitente (status 6) e as seguintes passaram.
 - **Decisão (19:07):** fechar o ciclo, fazer uma rodada nova e entrar em **modo autônomo por 5h** (até ~00:07 de 17/12): abrir issues, decidir a implementação, avisar no Telegram. **Sem merges nem downloads.**
 - **Fechamento:** nota técnica 356; o ciclo `2026-12-16-oscs-oficina`; o plano v2.41.
+- **Rodada OF (modo autônomo, 19:10):** a oficina e as associações, medidas nas 29.750 escolas com o Escola e Comunidade (`avaliacoes/2026-12-16-oficina-associacoes.md`, OF-01 a OF-07).
+  - **Números:** 66% com 3 ou mais a até 3 km; 7.749 com nenhuma (5.742 rurais); 2.104 sem a coordenada da escola; 0 com o entorno do OSM levantado.
+  - **Issues:** #939, #936, #937, #938.
+  - **PRs abertas, sem merge:**
+    - **#940** (#939 + #936, `assessor-v11`): a escola sem ponto vê as do município; com menos de 3, a norma do Art. 23, § 6º, e as mais longe, até 20 km, à parte. O perfil passa a devolver `associacoes` como objeto. A consulta ficou 75 vezes mais rápida (caixa `&&`).
+    - **#941** (#937): o Escola e Comunidade na visão da rede. Na capital quase não há escola com menos de 3.
+    - **#942** (#938): "Levantar agora" no cartão da oficina.
+  - A #940 e a #942 tocam o mesmo `AponteOficina.svelte`: a segunda a entrar precisa de rebase.
+  - **Armadilha:** `ST_DWithin(geom::geography, …)` não usa o GiST em geometry; pôr `geom && ST_Expand(ponto, graus)` antes.
+  - O handler do `eventBus.on` recebe `(payload, event)`.
+  - **Docker local:** o backend ficou com o código da #941 e o frontend com o da #942. Reconstruir depois dos merges.
 - **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec` e `associacoes_entorno`, o backend, o frontend e a carga `ReceitaAssociacoes` (os ZIPs em `~/Data/edumaps_data`), além das pendências anteriores. Itens da literatura para o Zotero (o developer acrescenta).
 
 ## Sessão 2026-12-16 (i): as partes do IDEB da rede (#928, #929) e a rodada CR
