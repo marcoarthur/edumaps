@@ -99,11 +99,11 @@ export function tabelaMapa(dados) {
   const cabecalho = ["codigo_ibge", "municipio", "regiao_intermediaria", "rede", "indicador", "etapa", "periodo", "valor", "classe", "classe_texto", "versao"];
   // #825: o IDEB contra o INSE leva os termos da conta e a versão do método
   const comReta = dados?.indicador === "ideb_inse";
-  if (comReta) cabecalho.push("ideb", "inse", "ideb_esperado", "escolas", "versao_metodo");
+  if (comReta) cabecalho.push("ideb", "ideb_origem", "inse", "ideb_esperado", "escolas", "versao_metodo");   // #921: ideb_origem
   const linhas = (dados?.municipios ?? []).map((m) => [
     m.codigo_ibge, m.municipio, m.nm_rgint ?? "", dados.rede ?? "municipal", dados.indicador, dados.etapa ?? "", textoPeriodo(dados),
     m.valor ?? null, m.classe ?? "", textoClasse(dados, m.classe), dados.versao,
-    ...(comReta ? [m.ideb ?? null, m.inse ?? null, m.esperado ?? null, m.escolas ?? null, dados.reta?.versao ?? ""] : []),
+    ...(comReta ? [m.ideb ?? null, m.origem ?? null, m.inse ?? null, m.esperado ?? null, m.escolas ?? null, dados.reta?.versao ?? ""] : []),
   ]);
   return { cabecalho, linhas };
 }
@@ -122,7 +122,9 @@ export function textoReta(dados) {
 export function textoEsperado(m) {
   if (m?.esperado == null) return "";
   const f = (v) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `IDEB ${f(m.ideb)}; o esperado pelo INSE ${f(m.inse)} seria ${f(m.esperado)} (${m.escolas} ${m.escolas === 1 ? "escola" : "escolas"})`;
+  // #921: de onde vem o IDEB da rede (o oficial do INEP ou a média das escolas)
+  const origem = m.origem === "inep" ? " (oficial do INEP)" : m.origem === "media_escolas" ? " (média das escolas)" : "";
+  return `IDEB ${f(m.ideb)}${origem}; o esperado pelo INSE ${f(m.inse)} seria ${f(m.esperado)} (${m.escolas} ${m.escolas === 1 ? "escola" : "escolas"})`;
 }
 
 /** O nome do arquivo exportado (sem extensão). */

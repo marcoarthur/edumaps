@@ -72,16 +72,20 @@ A contagem simples favorece as regiões grandes. Em SP, São José do Rio Preto 
 - **A matrícula do ensino médio na rede estadual:** em SP, cai de 1.514.428 (2024) para 1.257.489 (2025), enquanto a educação profissional da rede sobe de 270.979 para 359.127 e os anos finais ficam estáveis. No país, a queda é de 6,6%. O mapa mostra a variação do Censo como ela é; a causa (classificação da etapa, oferta integrada ou perda real) não está apurada.
 - **A rede estadual no município:** o cartão do município leva ao contexto do IDEB e ao mapa do território da rede estadual (#826, `contexto-v4`).
 
-## O IDEB contra o esperado pelo INSE (`ideb-inse-uf-v1`)
+## O IDEB contra o esperado pelo INSE (`ideb-inse-uf-v2`)
 
 **A pergunta:** a rede está acima ou abaixo do que o nível socioeconômico dos
 seus alunos sugere? O IDEB sozinho põe no fundo as redes mais pobres.
 
 **A conta, por UF, etapa e rede (municipal ou estadual):**
-- **O ponto de cada rede:** o IDEB médio e o INSE médio das **mesmas
-  escolas**, as que têm IDEB na etapa (na edição mais recente da UF) e INSE (a
-  edição mais recente de cada escola). Entra a rede com **3 escolas ou mais**
-  com os dois.
+- **O ponto de cada rede:** o **IDEB oficial da rede** (o que o INEP divulga
+  por município, na edição mais recente da UF; onde o INEP não divulga a rede,
+  a média das escolas) e o INSE médio das escolas da rede que têm IDEB na
+  etapa e INSE (a edição mais recente de cada escola). Entra a rede com **3
+  escolas ou mais** com os dois.
+- **Versões:** `ideb-inse-uf-v2` (2026-12-16, #921) usa o IDEB oficial da
+  rede; a `ideb-inse-uf-v1` (2026-12-10, #825) usava o IDEB médio das
+  escolas.
 - **A reta:** mínimos quadrados do IDEB contra o INSE, entre as redes da UF,
   cada rede um ponto, sem peso. A pergunta é sobre a rede, não sobre o aluno.
   A reta precisa de **10 redes ou mais**; abaixo disso, o mapa avisa e não
@@ -92,8 +96,9 @@ seus alunos sugere? O IDEB sozinho põe no fundo as redes mais pobres.
   +0,6 ponto. A classe 1 (0,6 ponto ou mais abaixo do esperado) é a crítica.
 
 **Na tela:** o n e o R² da reta, com a frase de quanto o INSE explica; no
-cartão do município, o IDEB, o INSE, o esperado e o n de escolas. O CSV leva
-o IDEB, o INSE, o esperado, as escolas e a versão do método.
+cartão do município, o IDEB (com a origem: o oficial ou a média das escolas),
+o INSE, o esperado e o n de escolas. O CSV leva o IDEB, a origem dele
+(`ideb_origem`), o INSE, o esperado, as escolas e a versão do método.
 
 **O que o resíduo não é:** efeito da gestão. O INSE é um controle só; o
 resíduo mistura a gestão com tudo o que o INSE não mede (a cobertura do SAEB,
