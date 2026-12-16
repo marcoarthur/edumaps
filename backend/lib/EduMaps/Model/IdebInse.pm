@@ -10,8 +10,10 @@ use utf8;
 #
 # * Cada rede é um ponto, sem peso: a pergunta é sobre a rede, não sobre o
 #   aluno.
-# * O IDEB e o INSE são das MESMAS escolas: as que têm IDEB na etapa, na
-#   edição mais recente da UF, e INSE (a edição mais recente de cada escola).
+# * O IDEB da rede é o oficial do INEP (clean.ideb_redes, #921); sem ele, a
+#   média das escolas. O INSE é a média das escolas da rede que têm IDEB na
+#   etapa, na edição mais recente da UF, e INSE (a edição mais recente de cada
+#   escola).
 # * Entra a rede com $MIN_ESCOLAS escolas com os dois; a reta, com $MIN_REDES
 #   redes.
 # * O resíduo NÃO é efeito da gestão: o INSE é um controle só, e o que sobra
@@ -20,6 +22,7 @@ use utf8;
 our $MIN_ESCOLAS = 3;
 our $MIN_REDES   = 10;
 our @HISTORICO = (
+  { versao => 'ideb-inse-uf-v2', data => '2026-12-16', mudou => 'O IDEB de cada rede é o oficial do INEP (divulgado por município e rede), não mais a média das escolas; a média só onde o INEP não divulga a rede. O INSE segue a média das escolas da rede com IDEB e INSE, e a regra de entrada (3 escolas) e a da reta (10 redes) não mudam (#921).' },
   { versao => 'ideb-inse-uf-v1', data => '2026-12-10', mudou => 'A reta de mínimos quadrados do IDEB médio das redes da UF contra o INSE médio das mesmas escolas, por etapa e por rede (municipal ou estadual); o resíduo em pontos do IDEB; a rede com 3 escolas ou mais com IDEB e INSE; a reta com 10 redes ou mais (#825).' },
 );
 our $VERSAO = $HISTORICO[0]{versao};
@@ -53,7 +56,8 @@ sub ajustar ($class, $pontos) {
     my $res = $p->{ideb} - $esp;
     $sse += $res * $res;
     $r->{municipios}{$cod} = { ideb => _n($p->{ideb}, 2), inse => _n($p->{inse}, 2), esperado => _n($esp, 2),
-                               residuo => _n($res, 2), escolas => $p->{escolas} };
+                               residuo => _n($res, 2), escolas => $p->{escolas},
+                               (defined $p->{origem} ? (origem => $p->{origem}) : ()) };
   }
   $r->{a} = _n($a, 4);
   $r->{b} = _n($b, 4);
@@ -86,7 +90,18 @@ sub calcular ($class, $dbh, $uf, $etapa, $rede = 'municipal') {
         FROM e JOIN i ON i.id_escola = e.id_escola
        GROUP BY e.cod
       SQL
-    %p = map { ($_->[0] => { ideb => $_->[1], inse => $_->[2], escolas => $_->[3] }) } @$rows;
+    %p = map { ($_->[0] => { ideb => $_->[1], inse => $_->[2], escolas => $_->[3], origem => 'media_escolas' }) } @$rows;
+    # #921: o IDEB oficial da rede no lugar da média das escolas.
+    if (%p && $dbh->selectrow_array(q{SELECT to_regclass('clean.ideb_redes')})) {
+      my $of = $dbh->selectall_arrayref(<<~'SQL', undef, $rede, $et, $ed, $uf);
+        SELECT codigo_ibge::text, ideb_observado::float FROM clean.ideb_redes
+         WHERE rede = ? AND etapa = ? AND ano = ? AND sg_uf = ? AND ideb_observado IS NOT NULL
+        SQL
+      for (@$of) {
+        next unless $p{ $_->[0] };
+        @{ $p{ $_->[0] } }{qw(ideb origem)} = ($_->[1], 'inep');
+      }
+    }
   }
   my $r = $class->ajustar(\%p);
   $r->{edicao} = $ed ? 0 + $ed : undef;

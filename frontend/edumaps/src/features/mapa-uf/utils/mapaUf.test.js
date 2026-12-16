@@ -91,9 +91,12 @@ describe("mapaUf (#825)", () => {
     expect(textoReta({ ...d, reta: { ...d.reta, r2: null } })).toBe("");
     expect(textoReta(DADOS)).toBe("");
     expect(textoEsperado({ ideb: 5.7, inse: 5.44, esperado: 6.55, escolas: 1 })).toBe("IDEB 5,70; o esperado pelo INSE 5,44 seria 6,55 (1 escola)");
+    // #921: a origem do IDEB da rede
+    expect(textoEsperado({ ideb: 5.6, inse: 5.44, esperado: 6.55, escolas: 39, origem: "inep" })).toBe("IDEB 5,60 (oficial do INEP); o esperado pelo INSE 5,44 seria 6,55 (39 escolas)");
+    expect(textoEsperado({ ideb: 5.7, inse: 5.44, esperado: 6.55, escolas: 3, origem: "media_escolas" })).toContain("IDEB 5,70 (média das escolas);");
     const t = tabelaMapa(d);
-    expect(t.cabecalho.slice(-5)).toEqual(["ideb", "inse", "ideb_esperado", "escolas", "versao_metodo"]);
-    expect(t.linhas[0].slice(-5)).toEqual([5.7, 5.44, 6.55, 39, "ideb-inse-uf-v1"]);
+    expect(t.cabecalho.slice(-6)).toEqual(["ideb", "ideb_origem", "inse", "ideb_esperado", "escolas", "versao_metodo"]);
+    expect(t.linhas[0].slice(-6)).toEqual([5.7, null, 5.44, 6.55, 39, "ideb-inse-uf-v1"]);
     expect(tabelaMapa(DADOS).cabecalho).not.toContain("ideb_esperado");
   });
 });

@@ -78,7 +78,7 @@ our @INDICADORES = (
   { id => 'ideb_inse', rotulo => 'O IDEB da rede municipal contra o esperado pelo INSE', escala => 'divergente', unidade => 'ideb',
     etapas => [qw(anos_iniciais anos_finais)], fonte => "IDEB e INSE (INEP), na reta das redes da UF ($EduMaps::Model::IdebInse::VERSAO)",
     redes => [@REDES], etapas_rede => { estadual => [qw(anos_iniciais anos_finais medio)] },
-    explica => 'Quanto o IDEB médio das escolas municipais está acima ou abaixo do que o nível socioeconômico (INSE) delas sugere, em pontos do IDEB, pela reta das redes da UF. Não é efeito da gestão: o INSE é um controle só, e o resíduo mistura a gestão com tudo o que o INSE não mede.' },
+    explica => 'Quanto o IDEB oficial da rede municipal (a média das escolas municipais onde o INEP não divulga a rede) está acima ou abaixo do que o nível socioeconômico (INSE) das escolas municipais sugere, em pontos do IDEB, pela reta das redes da UF. Não é efeito da gestão: o INSE é um controle só, e o resíduo mistura a gestão com tudo o que o INSE não mede.' },
   { id => 'pdde_retido', rotulo => 'O PDDE retido sem pagamento', escala => 'pdde', unidade => 'pct',
     etapas => [], fonte => $FONTE_PDDE,
     explica => 'A parte do PDDE devido às escolas com pendência da prefeitura que ficou sem pagamento no exercício. A tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.' },

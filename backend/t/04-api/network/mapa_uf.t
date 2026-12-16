@@ -99,7 +99,7 @@ subtest 'a rede estadual (#826)' => sub {
 subtest '#825: o IDEB contra o esperado pelo INSE' => sub {
   $t->get_ok('/api/redes/mapa-uf?uf=SP&indicador=ideb_inse&etapa=anos_iniciais')->status_is(200)
     ->json_is('/unidade', 'ideb')->json_is('/quebras', [-0.6, -0.2, 0.2, 0.6])
-    ->json_is('/reta/versao', 'ideb-inse-uf-v1')->json_is('/reta/min_escolas', 3)->json_has('/reta/n')
+    ->json_is('/reta/versao', 'ideb-inse-uf-v2')->json_is('/reta/min_escolas', 3)->json_has('/reta/n')
     ->json_like('/explica', qr/Não é efeito da gestão/)->json_is('/classes/0/texto', '0,6 ponto ou mais abaixo do esperado');
   my $r = $t->tx->res->json;
   ok defined $r->{reta}{r2} || $r->{aviso} =~ /sem a reta/, 'a reta com o R², ou o aviso de poucas redes';
