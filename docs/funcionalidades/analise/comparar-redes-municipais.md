@@ -52,6 +52,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   selecionadas estão nele; e **dizer se a seleção resiste à comparação com
   redes de INSE parecido** (o mesmo porte e a mesma metade do INSE), com as
   redes que só entrariam nela.
+- Sistema pode **mostrar o IDEB oficial de cada rede**, o que o INEP divulga
+  por município (calculado com os alunos da rede), e não a média das escolas;
+  onde o INEP não divulga a rede, a média das escolas entra marcada com "*",
+  e o CSV diz a origem de cada número.
 - Sistema pode **dizer de quantas escolas vem o IDEB de cada rede**, no
   quadro, na tabela e no CSV, e avisar quando ele vem de uma escola só (varia
   muito de uma edição para outra), contando as redes selecionadas nessa

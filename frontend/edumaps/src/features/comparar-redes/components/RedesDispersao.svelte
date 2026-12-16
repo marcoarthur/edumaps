@@ -47,7 +47,7 @@
     <h2 class="text-base font-bold text-gray-900 mb-1">A folha por aluno e o IDEB das redes</h2>
     <p class="text-xs text-gray-500 mb-2">
       Cada ponto é uma rede municipal: a folha inteira{ano ? ` de ${ano}` : ""} por aluno da rede e o IDEB da rede nos
-      {rotulo.toLowerCase()}{edicao ? ` (${edicao})` : ""}, média das escolas municipais. O tamanho é a matrícula. Clique num ponto para abrir a folha e o Fundeb da rede.
+      {rotulo.toLowerCase()}{edicao ? ` (${edicao})` : ""}, o IDEB oficial da rede (a média das escolas onde o INEP não divulga a rede). O tamanho é a matrícula. Clique num ponto para abrir a folha e o Fundeb da rede.
     </p>
     <ul class="flex flex-wrap gap-4 text-xs text-gray-700 mb-2" data-testid="legenda-dispersao">
       <li class="inline-flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-full" style={`background:${COR}`}></span>Ano completo</li>

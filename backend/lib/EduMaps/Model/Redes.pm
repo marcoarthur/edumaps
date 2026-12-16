@@ -389,13 +389,20 @@ sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
   return $dados;
 }
 
-# O IDEB da rede municipal: média das escolas municipais na edição mais
-# recente de cada etapa na UF. Devolve ({ cod => { etapa => { ideb, escolas } } },
-# { etapa => edição }). Também o mapa da UF (#825); com a rede estadual
-# (#826), as escolas estaduais do município, com o ensino médio.
+# O IDEB da rede na edição mais recente de cada etapa na UF. Devolve
+# ({ cod => { etapa => { ideb, escolas, origem } } }, { etapa => edição }).
+# Também o mapa da UF (#825); com a rede estadual (#826), as escolas
+# estaduais do município, com o ensino médio.
+#
+# #915 (IB-01): o IDEB é o OFICIAL da rede, o que o INEP divulga por
+# município (clean.ideb_redes, origem 'inep'), calculado com os alunos da
+# rede. A média simples das escolas difere dele em 0,3 ponto ou mais em
+# 1.067 redes municipais (anos iniciais, 2025) e só entra onde o INEP não
+# divulga a rede (origem 'media_escolas'). "escolas" é sempre o número de
+# escolas da rede com IDEB na edição.
 my %IDEB_REDE = (municipal => 'municipal%', estadual => 'estadual%');
 sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
-  my $filtro = $IDEB_REDE{$rede} or die "rede inválida: $rede";
+  $IDEB_REDE{$rede} or die "rede inválida: $rede";
   my %etapas = (%ETAPA_IDEB, ($rede eq 'estadual' ? (medio => 'ensino_medio') : ()));
   my (%ideb, %edicao);
   for my $etapa (sort keys %etapas) {
@@ -404,15 +411,35 @@ sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
       undef, $etapas{$etapa}, $uf);
     next unless $ed;
     $edicao{$etapa} = 0 + $ed;
-    my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $etapas{$etapa}, $ed, $uf, $filtro);
-      SELECT co_municipio::text, avg(ideb_observado)::float, count(*)::int
-        FROM clean.ideb_notas_escolas
-       WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE ? AND ideb_observado IS NOT NULL
-       GROUP BY 1
-      SQL
-    $ideb{ $_->[0] }{$etapa} = { ideb => _num($_->[1], 1), escolas => $_->[2] } for @$rows;
+    my $v = $class->ideb_rede_edicao($dbh, $uf, $etapas{$etapa}, $ed, $rede);
+    $ideb{$_}{$etapa} = $v->{$_} for keys %$v;
   }
   return (\%ideb, \%edicao);
+}
+
+# #915: o IDEB de cada rede da UF numa edição e etapa: o oficial do INEP e,
+# onde ele não existe, a média das escolas. { cod => { ideb, escolas, origem } }.
+sub ideb_rede_edicao ($class, $dbh, $uf, $etapa_db, $ano, $rede = 'municipal') {
+  my $filtro = $IDEB_REDE{$rede} or die "rede inválida: $rede";
+  my %media = map { ($_->[0] => [ $_->[1], $_->[2] ]) } @{ $dbh->selectall_arrayref(<<~'SQL', undef, $etapa_db, $ano, $uf, $filtro) };
+    SELECT co_municipio::text, avg(ideb_observado)::float, count(*)::int
+      FROM clean.ideb_notas_escolas
+     WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE ? AND ideb_observado IS NOT NULL
+     GROUP BY 1
+    SQL
+  my %oficial = map { ($_->[0] => $_->[1]) } @{ $dbh->selectall_arrayref(<<~'SQL', undef, $etapa_db, $ano, $uf, $rede) };
+    SELECT codigo_ibge::text, ideb_observado::float
+      FROM clean.ideb_redes
+     WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede = ? AND ideb_observado IS NOT NULL
+    SQL
+  my %v;
+  for my $c (keys %{ { %media, %oficial } }) {
+    my $esc = $media{$c} ? $media{$c}[1] : 0;
+    $v{$c} = defined $oficial{$c}
+      ? { ideb => _num($oficial{$c}, 1), escolas => $esc, origem => 'inep' }
+      : { ideb => _num($media{$c}[0], 1), escolas => $esc, origem => 'media_escolas' };
+  }
+  return \%v;
 }
 
 sub _uf ($class, $dbh, $uf, $ano_pedido) {
@@ -637,13 +664,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
       SQL
     for my $ed (sort { $a <=> $b } @$eds) {
       push @{ $anteriores{$e} }, 0 + $ed;
-      my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ETAPA_IDEB{$e}, $ed, $uf);
-        SELECT co_municipio::text, avg(ideb_observado)::float, count(*)::int
-          FROM clean.ideb_notas_escolas
-         WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede ILIKE 'municipal%' AND ideb_observado IS NOT NULL
-         GROUP BY 1
-        SQL
-      my %v = map { ($_->[0] => { ideb => _num($_->[1], 1), escolas => $_->[2] }) } @$rows;
+      my %v = %{ $class->ideb_rede_edicao($dbh, $uf, $ETAPA_IDEB{$e}, $ed, 'municipal') };   # #915: o oficial
       my %p25;
       for my $porte (keys %por_porte) {
         my @vals = grep { defined } map { $v{ $_->{codigo_ibge} } ? $v{ $_->{codigo_ibge} }{ideb} : undef }
@@ -656,6 +677,7 @@ sub _uf ($class, $dbh, $uf, $ano_pedido) {
         my $ok = $x && $q && $q->{n} >= $GASTA_MIN_REDES && defined $q->{p25} && !$l->{declaracao_parcial};
         push @{ $l->{ideb_anteriores}{$e} }, {
           ano => 0 + $ed, ideb => ($x ? $x->{ideb} : undef), escolas => ($x ? $x->{escolas} : undef),
+          origem => ($x ? $x->{origem} : undef),
           p25 => ($q ? $q->{p25} : undef), n => ($q ? $q->{n} : 0),
           abaixo => ($ok ? ($x->{ideb} < $q->{p25} ? \1 : \0) : undef),
         };

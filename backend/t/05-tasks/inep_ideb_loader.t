@@ -36,6 +36,7 @@ sub mock_app { IdApp->new(schema => IdSchema->new(storage => IdStorage->new(dbh 
 
 my $AI = 't/fixtures/inep/ideb_anos_iniciais_2025_amostra.csv';
 my $EM = 't/fixtures/inep/ideb_ensino_medio_2025_amostra.csv';
+my $MUN = 't/fixtures/inep/ideb_municipios_anos_iniciais_2025_amostra.csv';   # #915
 
 subtest 'edição e anos' => sub {
   my $j = job();
@@ -131,6 +132,49 @@ subtest 'carga: substitui os anos numa transação; MVs depois' => sub {
   my $falha = IdDBH->new(falhar => 1);
   ok !eval { job(app => mock_app($falha))->carregar_ideb($r->{linhas}, [2025]); 1 }, 'falha na inserção';
   like $@, qr/nada gravado/, 'propaga';
+};
+
+subtest '#915: partes, URL das redes na allowlist' => sub {
+  my $j = job();
+  is_deeply $j->partes({}), { escolas => 1, redes => 1 }, 'padrão: as duas';
+  is_deeply $j->partes({ partes => 'redes' }), { redes => 1 }, 'só as redes';
+  ok !eval { $j->partes({ partes => 'tudo' }); 1 }, 'parte desconhecida';
+  is_deeply [ $j->tabelas({ partes => 'redes' }) ], ['clean.ideb_redes'], 'tabelas da parte';
+  is $j->url_redes('anos_iniciais', 2025),
+    'https://download.inep.gov.br/ideb/resultados/divulgacao_anos_iniciais_municipios_2025.zip', 'URL';
+  ok eval { $j->exigir_allowlist($j->url_redes($_, 2025)) }, "$_ permitido" or diag $@ for qw(anos_iniciais anos_finais ensino_medio);
+};
+
+subtest '#915: a planilha por município (amostra real: Salvador e uma linha em notação científica)' => sub {
+  my $r = job()->ler_redes($MUN, 'fundamental_i', 2025);
+  is $r->{redes}, 4, 'Salvador (estadual, municipal, pública) e Altamira (estadual)';
+  my %l = map { ("$_->{codigo_ibge}|$_->{rede}|$_->{ano}" => $_) } @{ $r->{linhas} };
+  is $l{'2927408|municipal|2025'}{ideb_observado}, 5.6, 'Salvador, rede municipal, 2025: o oficial do INEP';
+  is $l{'2927408|municipal|2023'}{ideb_observado}, 5.3, '2023';
+  is $l{'2927408|publica|2025'}{rede}, 'publica', '"Pública" vira publica';
+  is $l{'2927408|municipal|2021'}{ideb_projecao}, 5.1, 'a projeção até 2021';
+  is $l{'1505700|estadual|2007'}{indicador_rendimento}, 0.027385, '"2.7385E-2": notação científica';
+  is $l{'2927408|municipal|2025'}{sg_uf}, 'BA', 'a UF';
+
+  my $dbh = IdDBH->new;
+  my $n = job(app => mock_app($dbh))->carregar_redes($r->{linhas});
+  is $n, scalar @{ $r->{linhas} }, 'todas as linhas';
+  is $dbh->{dos}[0][0], 'DELETE FROM clean.ideb_redes', 'a tabela é substituída inteira (a série da edição)';
+  like $dbh->{dos}[1][0], qr/^INSERT INTO clean\.ideb_redes \(codigo_ibge, sg_uf/, 'insere';
+};
+
+subtest '#915: rede desconhecida e linha repetida morrem' => sub {
+  my $dir = tempdir;
+  my @l = split /\n/, path($MUN)->slurp;
+  my ($i) = grep { $l[$_] =~ /^BA,2927408,.*,Municipal,/ } 0 .. $#l;
+  my $x = $dir->child('rede.csv');
+  $x->spew(join "\n", map { $_ == $i ? $l[$_] =~ s/,Municipal,/,Comunitária,/r : $l[$_] } 0 .. $#l);
+  ok !eval { job()->ler_redes("$x", 'fundamental_i', 2025); 1 }, 'rede desconhecida';
+  like $@, qr/rede desconhecida/, 'diz qual';
+  my $d = $dir->child('dup.csv');
+  $d->spew(join("\n", @l[0 .. $i], $l[$i], @l[ $i + 1 .. $#l ]));
+  ok !eval { job()->ler_redes("$d", 'fundamental_i', 2025); 1 }, 'repetida';
+  like $@, qr/repetida/, 'diz qual';
 };
 
 done_testing;

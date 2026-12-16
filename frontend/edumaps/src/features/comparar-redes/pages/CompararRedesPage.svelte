@@ -443,9 +443,11 @@
           <p data-testid="nota-piso"><strong>Abaixo do piso</strong>: a parte dos profissionais do magistério que receberam 3 meses ou mais no ano com o salário base
             para 40 horas abaixo do piso no mês típico (ex.: "87% · 20 de 23"). A coluna ordena pela parte, não pelo número: a rede pequena com quase todos abaixo
             vem antes da grande com poucos. Não é a verificação legal do piso.</p>
-          <p><strong>IDEB</strong>: média das escolas municipais com nota na edição mais recente da etapa
-            {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}. Na tabela, ao lado do IDEB, o número de escolas
-            com nota ("5,1 · 1 esc."): com poucas escolas, o IDEB da rede varia muito de uma edição para outra.</p>
+          <p data-testid="nota-ideb-oficial"><strong>IDEB</strong>: o IDEB oficial da rede municipal, o que o INEP divulga por município
+            (calculado com os alunos da rede), na edição mais recente da etapa
+            {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}. Onde o INEP não divulga a rede, a média das escolas
+            municipais com nota, marcada com "*". Na tabela, ao lado do IDEB, o número de escolas com nota ("5,1 · 1 esc."): com poucas escolas,
+            o IDEB da rede varia muito de uma edição para outra.</p>
         </div>
       </section>
     {:else}

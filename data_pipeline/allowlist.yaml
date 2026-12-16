@@ -194,6 +194,10 @@ sources:
         method: GET
         description: "IDEB e notas do SAEB por escola e etapa — job INEPIdeb"
         license: "Não verificada (e-SIC INEP pendente; uso institucional interno, como o Censo e o IDEB)"
+      - path: "/ideb/resultados/divulgacao_*_municipios_*.zip"
+        method: GET
+        description: "IDEB oficial da rede por município (municipal, estadual, pública, federal) — job INEPIdeb (#915)"
+        license: "Não verificada (e-SIC INEP pendente; uso institucional interno, como o Censo e o IDEB)"
       # #376, medido em 2026-11-13: indicadores educacionais por escola
       # (agregados, sem dado pessoal), 2019-2025, um zip por ano com .xlsx e
       # .ods. Cadeia TLS incompleta no servidor: o job completa com o
