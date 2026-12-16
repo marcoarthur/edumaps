@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, idebOrigem, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, idebOrigem, idebVariacao, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -344,6 +344,27 @@ describe("comparar redes (#648)", () => {
     const col = t.cabecalho.indexOf("ideb_origem_anos_iniciais");
     expect(col).toBeGreaterThan(-1);
     expect(t.linhas.map((l) => l[col])).toEqual(["inep", "media_escolas"]);
+    expect(t.cabecalho.length).toBe(t.linhas[0].length);
+  });
+
+  it("#916: a variação do IDEB desde a edição anterior", () => {
+    const sobe = R({ codigo_ibge: "1", ideb: { anos_iniciais: { ideb: 5.6, origem: "inep", anterior: { ano: 2023, ideb: 5.3, origem: "inep" }, variacao: 0.3 } } });
+    const cai = R({ codigo_ibge: "2", ideb: { anos_iniciais: { ideb: 4.8, origem: "inep", anterior: { ano: 2023, ideb: 5.0, origem: "inep" }, variacao: -0.2 } } });
+    const igual = R({ codigo_ibge: "3", ideb: { anos_iniciais: { ideb: 5.0, origem: "inep", anterior: { ano: 2023, ideb: 5.0, origem: "inep" }, variacao: 0 } } });
+    const mista = R({ codigo_ibge: "4", ideb: { anos_iniciais: { ideb: 5.0, origem: "inep", anterior: { ano: 2023, ideb: 4.1, origem: "media_escolas" }, variacao: null } } });
+    const nova = R({ codigo_ibge: "5", ideb: { anos_iniciais: { ideb: 5.0, origem: "inep" } } });
+    expect([sobe, cai, igual, mista, nova].map((r) => textoVariacaoIdeb(r, "anos_iniciais"))).toEqual(["+0,3", "−0,2", "0,0", "—", "—"]);
+    expect(motivoSemVariacao(mista, "anos_iniciais")).toMatch(/não se comparam/);
+    expect(motivoSemVariacao(nova, "anos_iniciais")).toBe("sem IDEB na edição anterior");
+    expect(motivoSemVariacao(sobe, "anos_iniciais")).toBe("");
+    expect(fraseVariacaoIdeb([sobe, cai, igual, mista, nova], "anos_iniciais", "anos iniciais"))
+      .toBe("De 2023 para 2025, nos anos iniciais: 1 rede subiu, 1 ficou igual e 1 caiu no IDEB (das 3 com o IDEB nas duas edições).");
+    expect(fraseVariacaoIdeb([nova], "anos_iniciais", "anos iniciais")).toBe("");
+    expect(ordenar([cai, nova, sobe, igual], "variacao_ideb", "desc", "anos_iniciais").map((r) => r.codigo_ibge)).toEqual(["1", "3", "2", "5"]);
+    const t = tabelaComparacao({ uf: "BA", ano: 2025 }, [sobe, mista], "anos_iniciais");
+    const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
+    expect([l.ideb_anterior_ano, l.ideb_anterior_anos_iniciais, l.ideb_variacao_anos_iniciais]).toEqual([2023, 5.3, 0.3]);
+    expect(t.linhas[1][t.cabecalho.indexOf("ideb_variacao_anos_iniciais")]).toBeNull();
     expect(t.cabecalho.length).toBe(t.linhas[0].length);
   });
 

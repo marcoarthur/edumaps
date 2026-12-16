@@ -56,6 +56,10 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   por município (calculado com os alunos da rede), e não a média das escolas;
   onde o INEP não divulga a rede, a média das escolas entra marcada com "*",
   e o CSV diz a origem de cada número.
+- Sistema pode **mostrar quanto o IDEB de cada rede mudou desde a edição
+  anterior** (na etapa escolhida), ordenar as redes por essa variação e dizer
+  quantas redes da UF subiram, ficaram iguais e caíram; só compara a mesma
+  conta nas duas edições (o oficial com o oficial). Também no CSV.
 - Sistema pode **dizer de quantas escolas vem o IDEB de cada rede**, no
   quadro, na tabela e no CSV, e avisar quando ele vem de uma escola só (varia
   muito de uma edição para outra), contando as redes selecionadas nessa

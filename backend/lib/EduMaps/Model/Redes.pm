@@ -399,7 +399,8 @@ sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
 # rede. A média simples das escolas difere dele em 0,3 ponto ou mais em
 # 1.067 redes municipais (anos iniciais, 2025) e só entra onde o INEP não
 # divulga a rede (origem 'media_escolas'). "escolas" é sempre o número de
-# escolas da rede com IDEB na edição.
+# escolas da rede com IDEB na edição. #916: "anterior" ({ ano, ideb, origem })
+# e "variacao" (pontos; undef se as origens diferem) desde a edição anterior.
 my %IDEB_REDE = (municipal => 'municipal%', estadual => 'estadual%');
 sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
   $IDEB_REDE{$rede} or die "rede inválida: $rede";
@@ -413,6 +414,22 @@ sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
     $edicao{$etapa} = 0 + $ed;
     my $v = $class->ideb_rede_edicao($dbh, $uf, $etapas{$etapa}, $ed, $rede);
     $ideb{$_}{$etapa} = $v->{$_} for keys %$v;
+
+    # #916 (IB-02): a variação desde a edição anterior da UF, em pontos. Só
+    # com a MESMA origem nas duas edições (o oficial com o oficial, ou a
+    # média com a média): misturar as duas contas inventaria variação.
+    my ($ant) = $dbh->selectrow_array(
+      'SELECT max(ano) FROM clean.ideb_notas_escolas WHERE etapa = ? AND sg_uf = ? AND ano < ? AND ideb_observado IS NOT NULL',
+      undef, $etapas{$etapa}, $uf, $ed);
+    next unless $ant;
+    my $va = $class->ideb_rede_edicao($dbh, $uf, $etapas{$etapa}, $ant, $rede);
+    for my $c (keys %$v) {
+      my ($x, $y) = ($v->{$c}, $va->{$c});
+      next unless $y && defined $y->{ideb} && defined $x->{ideb};
+      $x->{anterior} = { ano => 0 + $ant, ideb => $y->{ideb}, origem => $y->{origem} };
+      my $d = $x->{origem} eq $y->{origem} ? _num($x->{ideb} - $y->{ideb}, 1) : undef;
+      $x->{variacao} = defined $d && $d == 0 ? 0 : $d;   # sem "-0"
+    }
   }
   return (\%ideb, \%edicao);
 }
