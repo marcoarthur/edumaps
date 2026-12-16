@@ -1,6 +1,6 @@
 # Ciclo 2026-12-15 (ix): o IDEB oficial da rede
 
-- **Período:** 2026-12-15 e 16 (modo autônomo da noite).
+- **Período:** 2026-12-15 (modo autônomo da noite).
 - **Histórias:** #915 (PR #917), #916 (PR #918), #920 (PR #922), #919 (PR #923), #921 (PR #924) e #925 (PR #926).
 - **Engenharia:** nota técnica 354.
 - **Rodadas de personas:**

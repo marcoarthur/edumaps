@@ -1,6 +1,6 @@
 # Nota técnica 354: o IDEB oficial da rede em todo o produto (#915, #916, #919 a #921, #925)
 
-Ciclo de 2026-12-15 e 16, depois da nota 353, quase todo no modo autônomo da noite. A rodada IB mostrou que o "IDEB da rede" era a média simples das escolas. O IDEB oficial do INEP por município e rede passou a ser carregado, e a rodada IO procurou as outras telas que ainda mostravam a média (ou pior).
+Ciclo de 2026-12-15, depois da nota 353, quase todo no modo autônomo da noite. A rodada IB mostrou que o "IDEB da rede" era a média simples das escolas. O IDEB oficial do INEP por município e rede passou a ser carregado, e a rodada IO procurou as outras telas que ainda mostravam a média (ou pior).
 
 | PR | Issue | O quê |
 |---|---|---|

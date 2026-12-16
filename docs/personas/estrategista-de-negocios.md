@@ -67,7 +67,7 @@
 
 ## Entradas
 
-### 2026-12-16 — Ciclo "o IDEB oficial da rede" e rodada IO: a v2.39
+### 2026-12-15 — Ciclo "o IDEB oficial da rede" e rodada IO: a v2.39
 
 - **Gatilho:**
   - o ciclo das #915, #916, #919, #920, #921 e #925 (PRs #917, #918, #922 a #924 e #926; nota técnica 354), no modo autônomo da noite, com o merge autorizado pelo developer;
