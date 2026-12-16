@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-16 — Ciclo "o IDEB oficial da rede" e rodada IO: a v2.39
+
+- **Gatilho:**
+  - o ciclo das #915, #916, #919, #920, #921 e #925 (PRs #917, #918, #922 a #924 e #926; nota técnica 354), no modo autônomo da noite, com o merge autorizado pelo developer;
+  - a rodada IO (P2, P4, P6; `avaliacoes/2026-12-15-ideb-oficial-outras-telas.md`), feita no meio do ciclo.
+- **Leitura de negócio:** cai o risco de credibilidade apontado na v2.38. O número da rede é o que o INEP publica, e a secretaria e a imprensa veem o mesmo valor que conferem. A rodada IO achou um erro maior, porque público: o "IDEB do município" da API era o máximo entre as escolas. Ele foi corrigido antes de qualquer usuário real. A pauta "quem mais melhorou" (P6) passa a ser respondida na tela.
+- **v2.39 (tag `v2.39`):** a linha "O que mudou"; a pauta da P6 respondida; os testes; 158 ciclos.
+- **Sem pendência de negócio nova.** O resumo das redes e o relatório "redes no território" também passaram ao oficial (#925, achado na implementação).
+
 ### 2026-12-15 — Ciclo "o IDEB 2025" e rodada IB: a v2.38
 
 - **Gatilho:** o ciclo da #913 e da #454 (PR #914, nota técnica 353), com o download e o merge autorizados pelo developer; e a rodada IB (P2, P5, P6; `avaliacoes/2026-12-15-ideb-2025-na-tela.md`), feita logo depois.

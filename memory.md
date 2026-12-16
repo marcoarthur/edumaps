@@ -4,6 +4,30 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-15 (xv): o IDEB oficial da rede (#915, #916, #919–#921, #925) e a rodada IO
+
+- **Decisões do developer:**
+  - (15/12) "implemente as duas, começando pela #915" e o merge da #915 quando o CI passar;
+  - às 20:51, o **modo autônomo de 8h** (até ~04:51 de 16/12): fechar o ciclo, uma rodada nova, abrir e implementar as issues dela, merge com CI verde, aviso no Telegram a cada decisão;
+  - sem downloads novos; os arquivos municipais do IDEB 2025 já tinham sido autorizados.
+- **PR #917 (#915):**
+  - `clean.ideb_redes`, com a change `ideb_redes_oficial` e a série 2005–2025 (338.900 linhas);
+  - a parte `redes` do job `INEPIdeb` (`--arg partes=redes`);
+  - o oficial na comparação das redes e no mapa da UF (`mapa-uf-v4`), e a média das escolas só como reserva, marcada.
+  - Correção na mesma PR: `t/04-api/rede/politicas.t` falhava no CI das 21h à meia-noite (data local contra UTC).
+- **PR #918 (#916):** a variação desde a edição anterior (coluna ordenável, frase da UF e CSV), só com a mesma origem nas duas edições.
+- **Rodada IO** (`avaliacoes/2026-12-15-ideb-oficial-outras-telas.md`, P2, P4 e P6), issues #919 a #921 abertas no modo autônomo:
+  - IO-01: a página da rede do município usava a média das escolas;
+  - IO-02: o "IDEB do município" da `mv_municipios_consolidado` era o **máximo** entre as escolas, de todas as redes e edições (+0,75 ponto em média);
+  - IO-03: o IDEB contra o INSE.
+- **PR #922 (#920):** change nova `ideb_municipio_oficial` (recria a MV com o oficial da rede pública e `ano_ideb`). Salvador: 7,5/7,9/7,1 → 5,6/3,9/3,5.
+- **PR #923 (#919):** a linha do IDEB por rede com o oficial (`ideb_origem`, `ideb_media_escolas`).
+- **PR #924 (#921):** `ideb-inse-uf-v2`.
+- **PR #926 (#925, IO-04, achado na implementação):** change `ideb_oficial_rede_escolas`; o IDEB da `mv_rede_escolas` é o oficial, com as colunas `ideb_origem_*`.
+- **Pendências:**
+  - LXC (depois de 18/12): `deploy_db_dev` com `ideb_redes_oficial`, `ideb_municipio_oficial` e `ideb_oficial_rede_escolas`, e a carga `INEPIdeb` com as duas partes.
+- **Fechamento:** nota técnica 354; o ciclo `2026-12-15-ideb-oficial-rede`; o plano v2.39 (rodada e ciclo).
+
 ## Sessão 2026-12-15 (xiv): o IDEB 2025 (#913, #454) e a rodada IB
 
 - **Download autorizado pelo developer** ("pode baixar o IDEB 2025"). Também foi baixada a divulgação por município (anos iniciais e finais), só para medir na rodada IB.

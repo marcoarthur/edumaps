@@ -190,6 +190,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: o IDEB 2025 da escola.
+- [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto baixo: o IDEB oficial da rede na página da rede.
 
 ## Pendências
 

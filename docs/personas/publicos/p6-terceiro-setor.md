@@ -183,6 +183,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto baixo.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto: o IDEB 2025 e o VJ-05 resolvido.
+- [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido; a condição do IB-01 atendida). Impacto alto: quem mais melhorou, pelo número do INEP.
 
 ## Pendências
 
@@ -215,6 +216,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2026-12-15 (noite) — O IDEB da rede estadual e da federal no município
+
+- **Pergunta:** posso citar o IDEB da rede estadual ou da federal de um município a partir da página da rede?
+- **Achados:**
+  - IO-01 (#919): não. É a média das escolas (a rede federal de Salvador, no ensino médio: 6,4 com uma escola, contra 4,7 no INEP);
+  - IO-02 (#920): o "IDEB do município" da API é o máximo entre as escolas.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-15-ideb-oficial-outras-telas.md`](avaliacoes/2026-12-15-ideb-oficial-outras-telas.md).
 
 ### 2026-12-15 — Quais redes mais melhoraram no IDEB 2025?
 

@@ -197,6 +197,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: sem o falso positivo.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio.
+- [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: a folha contra o IDEB oficial da rede.
 
 ## Pendências
 

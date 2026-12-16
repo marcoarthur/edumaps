@@ -189,6 +189,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vi) — o CNPJ fictício não liga concorrentes](ciclos/2026-12-15-cnpj-ficticio.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto.
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: as duas contagens no CSV.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio: a série 2005–2025 com a carga registrada.
+- [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p4--academia-pesquisadora): adotaria (mantido; a condição do IO-02 atendida). Impacto médio: a série oficial por rede e o IDEB do município corrigido na API.
 
 ## Pendências
 
@@ -324,6 +325,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde o IDEB perde (2026-12-12, **adotaria**): DX-02 → #881, entregue (#883).
 
 ## Entradas
+
+### 2026-12-15 (noite) — O IDEB do município na API
+
+- **Pergunta:** o "IDEB do município" que a API devolve é o do INEP?
+- **Achados:** IO-02 (#920). É o máximo entre as escolas, de todas as redes e edições: em média, 0,75 ponto acima do oficial da rede pública nos anos iniciais; em 1.874 municípios, 1 ponto ou mais.
+- **Veredito:** adotaria (mantido), com a condição do IO-02 para usar a API municipal. Consolidação em [`avaliacoes/2026-12-15-ideb-oficial-outras-telas.md`](avaliacoes/2026-12-15-ideb-oficial-outras-telas.md).
 
 ### 2026-12-15 — O Fundeb calculado se cita? (o Fundeb na pauta)
 
