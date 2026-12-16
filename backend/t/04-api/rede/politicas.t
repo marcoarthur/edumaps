@@ -41,8 +41,8 @@ END { $limpar->() if $dbh }
 my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas
   (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento,
    tp_ocupacao_predio_escolar, tp_localizacao, tp_localizacao_diferenciada, in_orgao_conselho_escolar)
-  VALUES (2094, ?, ?, 3, ?, 'Vila Políticas', 'ZZ', 1, 1, 1, 0, 1)});
-my $mat = $dbh->prepare(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp, qt_mat_eja) VALUES (2094, ?, 200, 5, 0)});
+  VALUES (2004, ?, ?, 3, ?, 'Vila Políticas', 'ZZ', 1, 1, 1, 0, 1)});
+my $mat = $dbh->prepare(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp, qt_mat_eja) VALUES (2004, ?, 200, 5, 0)});
 my $rep = $dbh->prepare(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao, programa, cnpj_uex, pago_custeio, pago_total)
   VALUES (2094, ?, 'ZZ', 'PDDE / PDDE Basico', 'TESTE', '12345678000199', 100, 100)});
 for my $k (sort keys %E) {

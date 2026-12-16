@@ -37,7 +37,7 @@ END { $limpar->() if $dbh }
 # sem conta de rede); G na outra rede.
 my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas
   (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
-  VALUES (2097, ?, ?, 3, ?, 'Vila Contas', 'ZZ', 1)});
+  VALUES (2007, ?, ?, 3, ?, 'Vila Contas', 'ZZ', 1)});
 $censo->execute($E{$_}, "$_ Escola", $_ eq 'F' ? $OUT : $_ eq 'G' ? 9989703 : $MUN) for sort keys %E;   # G: a outra rede
 
 my $pm = $t->app->model('Pesquisa');

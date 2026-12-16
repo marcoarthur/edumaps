@@ -39,11 +39,11 @@ END { $limpar->() if $dbh }
 my $censo = $dbh->prepare(q{INSERT INTO clean.censo_escolas
   (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento,
    tp_ocupacao_predio_escolar, tp_localizacao, tp_localizacao_diferenciada, in_orgao_conselho_escolar)
-  VALUES (2094, ?, ?, 3, ?, 'Vila 869', 'ZZ', 1, 1, ?, 0, 1)});
+  VALUES (2004, ?, ?, 3, ?, 'Vila 869', 'ZZ', 1, 1, ?, 0, 1)});
 $censo->execute($E{rural}, 'Escola do Campo', $MUN, 2);
 $censo->execute($E{urbana}, 'Escola Urbana', $MUN, 1);
 $censo->execute($E{fora}, 'Escola de Fora', $OUT, 2);
-$dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp) VALUES (2094, ?, 100, 0)}, {}, $_)
+$dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp) VALUES (2004, ?, 100, 0)}, {}, $_)
   for values %E;
 
 my $pm = $t->app->model('Pesquisa');

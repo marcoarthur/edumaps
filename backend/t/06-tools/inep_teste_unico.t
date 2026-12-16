@@ -12,6 +12,13 @@
 # INEP novo de teste: prefixo 60 (não há UF 60, nunca é escola real) e um
 # número ainda livre — este teste diz qual arquivo já usa o que estiver em
 # conflito.
+#
+# E nenhum teste grava Censo (clean.censo_escolas) num ano depois do atual
+# (#943): o ano mais recente do Censo é global (`max(nu_ano_censo)`, no ranking
+# e no cluster), e uma escola de teste em 2094 vira "o Censo atual" para os
+# outros arquivos que rodam ao mesmo tempo (o ranking_recorte.t falhava com
+# -j4). Ano de teste no passado (ex.: 2003 a 2007). Conferido o ano literal no
+# VALUES do INSERT e o laço `for my $ano (…)` antes dele.
 use strict;
 use warnings;
 use utf8;
@@ -19,6 +26,8 @@ use Test::More;
 use File::Find;
 
 my %dono;   # inep => [arquivos]
+my @futuro; # "arquivo: ano"
+my $ANO = (localtime)[5] + 1900;
 find({ no_chdir => 1, wanted => sub {
   return unless /\.t\z/ && -f;
   open my $fh, '<:encoding(UTF-8)', $_ or die "$_: $!";
@@ -27,6 +36,12 @@ find({ no_chdir => 1, wanted => sub {
   my %aqui;
   $aqui{$1} = 1 while $src =~ /\bmy\s+\$\w+\s*=\s*'(\d{8})'\s*;/g;
   push @{ $dono{$_} }, $File::Find::name for keys %aqui;
+  while ($src =~ /INSERT\s+INTO\s+clean\.censo_escolas\b[^;]*?VALUES\s*\(\s*(\d{4})\b/g) {
+    push @futuro, "$File::Find::name: $1" if $1 > $ANO;
+  }
+  while ($src =~ /for\s+my\s+\$ano\s*\(([\d\s,]+)\)[^}]*?INSERT\s+INTO\s+clean\.censo_escolas\b/g) {
+    push @futuro, "$File::Find::name: $_" for grep { $_ > $ANO } $1 =~ /(\d{4})/g;
+  }
 } }, 't');
 
 ok scalar(keys %dono) > 20, 'achou os INEPs de teste (conferência do próprio teste)';
@@ -37,5 +52,7 @@ for my $inep (sort keys %dono) {
 }
 ok !$dono{99999999}, '99999999 não é criada por nenhum teste'
   or diag "criada em: @{ $dono{99999999} }";
+
+ok !@futuro, 'nenhum teste grava Censo depois do ano atual (#943)' or diag join "\n", @futuro;
 
 done_testing;

@@ -116,6 +116,13 @@ um do outro com `-j4`. A `99999999` não é criada por teste nenhum: é a "escol
 que não existe" dos testes de 404 e o agregado da secretaria no SIOPE.
 `t/06-tools/inep_teste_unico.t` acusa as duas coisas.
 
+**Censo de teste no passado.** O Censo de uma escola de teste (e a matrícula
+do mesmo ano) vai num ano **passado** (ex.: 2003 a 2007), nunca futuro: o ano
+mais recente do Censo é global (`max(nu_ano_censo)`, no ranking e no
+cluster), e uma escola em 2094 vira "o Censo atual" para os outros arquivos
+que rodam ao mesmo tempo (#943). O mesmo `inep_teste_unico.t` acusa. Os anos
+do PDDE e do `hoje` podem seguir no futuro: não são globais.
+
 Alguns testes dependem de serviços externos e podem falhar por eles, não por
 regressão: `t/05-tasks/osm.t` (API Overpass do OpenStreetMap, às vezes lenta ou
 fora do ar) e `t/05-tasks/siope.t` (download do SIOPE). No CI eles são pulados
