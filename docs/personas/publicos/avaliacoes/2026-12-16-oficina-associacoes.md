@@ -68,3 +68,7 @@ A feature responde à P1 na cidade e falha onde a pergunta é mais difícil: no 
 - **Sem issue:** OF-06 e OF-07 ficam registrados.
 - **Sem merge:** as PRs ficam abertas, esperando o OK do developer.
 - **Issues abertas:** #939 (OF-01 e OF-03), #936 (OF-02), #937 (OF-05), #938 (OF-04). A #939 e a #936 vão numa PR só, porque mexem na mesma consulta e no mesmo cartão.
+- **PRs abertas (sem merge):** #940 (#939 + #936), #941 (#937), #942 (#938).
+- **Achados durante a implementação, com issue e PR:**
+  - #945 (PR #946): todo nome do OSM com acento estava com dupla codificação ("MarÃ§o"), e a #942 mostra esses nomes no cartão;
+  - #943 (PR #944): cinco testes gravavam Censo em ano futuro, o que muda o ano global do Censo nos testes paralelos.
