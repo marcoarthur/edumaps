@@ -19,8 +19,9 @@ my $MUN  = 9989401;
 my $OUT  = 9989402;
 my %E    = (A => '60894001', B => '60894002', C => '60894003');
 my $REDE = sprintf 'politicas.rede.%d@edumaps.test', $$;
-my @t    = localtime;
-my $HOJE = sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3];
+# O "hoje" do modelo é o de São Paulo; o relógio do CI é UTC (das 21h à 0h
+# os dois dias diferem). Pergunta ao banco, no mesmo fuso.
+my ($HOJE) = $dbh->selectrow_array(q{SELECT to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')});
 
 my $limpar = sub {
   my @i = values %E;
