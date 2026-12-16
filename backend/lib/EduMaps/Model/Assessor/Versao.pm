@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v9', data => '2026-12-16',
+    mudou => 'A oficina do Projeto de Formação (#933, rodada OS): novo aponte quando a escola recebeu o PDDE Escola e Comunidade no exercício corrente ou no passado. Diz o valor e a ordem de grandeza por ação (3 ações ou mais), o caminho e quem assina (a UEx contrata a oficina com os 3 melhores orçamentos, Res. CD/FNDE 15/2021, Art. 23, sem favorecimento, Art. 20; o conselheiro escolar valida; a parceria sem dinheiro ou com repasse da prefeitura é da secretaria), o modelo de orçamento, as vedações que o EduMaps não confere e as saídas de custo zero (a ação da própria escola; a visita guiada a equipamento público do entorno já levantado). Não recomenda ninguém e não promete efeito no IDEB; embasamento em docs/analises/assessor-oficinas-literatura.md.' },
   { versao => 'assessor-v8', data => '2026-12-15',
     mudou => 'O cartão mostra primeiro o que a escola resolve (#893, rodada AE): entre os apontes sem prazo, uma ordem fixa e sem nota (a pendência no FNDE, depois o que a escola resolve, por último os convites de registrar o PDDE e dos programas); o aponte de programas que só depende (nenhum programa atendido) sai do cartão e fica em "ver todos", dizendo a que políticas perguntar à secretaria se a rede aderiu; a pendência diz quando o PDDE Info não registra pagamento à escola no exercício. A adesão da rede às políticas, informada por ela (#894, elegibilidade-v3), decide o critério de adesão.' },
   { versao => 'assessor-v7', data => '2026-12-11',

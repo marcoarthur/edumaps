@@ -160,6 +160,26 @@ sub sinais ($class, $p, %o) {
     }
   }
 
+  # #933 (rodada OS): o Projeto de Formação do PDDE Escola e Comunidade. Diz o
+  # dinheiro, o caminho (a UEx contrata com 3 orçamentos; a parceria sem
+  # dinheiro ou com a prefeitura é da secretaria) e as saídas de custo zero.
+  # Não recomenda ninguém e não promete efeito no IDEB (literatura em
+  # docs/analises/assessor-oficinas-literatura.md).
+  if (my $pr = $p->{proec}) {
+    my $n = @{ $pr->{equipamentos} // [] };
+    # Dois ciclos pagos no mesmo ano são dois projetos: o "por ação" é o do
+    # ciclo mais recente, e a frase diz os ciclos.
+    my @c = grep { $_->{ciclo} } @{ $pr->{ciclos} // [] };
+    my $ultimo = @c ? $c[-1]{valor} : $pr->{valor};
+    my $quais = @c > 1 ? sprintf(' (ciclos %s, cada um com o seu projeto)', join(' e ', map { $_->{ciclo} } @c)) : '';
+    push @s, { sinal => 'oficina_proec', chave => "ano:$pr->{ano}",
+      frase => sprintf('A escola recebeu %s do PDDE Escola e Comunidade em %d%s para o Projeto de Formação: 3 ações ou mais com as famílias e a comunidade (oficina, palestra, visita guiada, roda de conversa), cerca de %s por ação se forem 3%s. A oficina paga é contratada pela UEx com 3 orçamentos; uma ação pode ter custo zero%s.',
+                       _brl($pr->{valor}), $pr->{ano}, $quais, _brl($ultimo / 3), @c > 1 ? " no ciclo $c[-1]{ciclo}" : '',
+                       $n ? sprintf(', como a visita guiada a %s do entorno', $n == 1 ? 'um equipamento público' : "$n equipamentos públicos") : ''),
+      dados => { %$pr, por_acao => 0 + sprintf('%.2f', $ultimo / 3), ($p->{associacoes} ? (associacoes => $p->{associacoes}) : ()) },
+      estavel => [ $pr->{ano}, $pr->{valor} ] };
+  }
+
   # A prestação de contas chegando, com ações sem consulta às normas ou com a
   # vedação sem decisão; o prazo da rede ou, sem ele, o fim do exercício (AS-05).
   for my $x (@{ $p->{prestacao} // [] }) {
@@ -253,7 +273,7 @@ sub _registrar_leitura ($class, $dbh, $inep, $V) {
 # escola resolve; por último os convites (registrar o PDDE, os programas).
 our %ORDEM_SEM_PRAZO = (pendencia_fnde => 0, saldo_parado => 1, necessidade_sem_fonte => 1, natureza_excede => 1,
                         inclusao_sem_recurso => 1, prestacao_chegando => 1, adesao_aberta => 1,
-                        pdde_sem_registro => 2, programa_elegivel => 3);
+                        pdde_sem_registro => 2, oficina_proec => 2, programa_elegivel => 3);
 
 sub ordenar ($class, $apontes) {
   return [ sort {
@@ -334,6 +354,11 @@ sub guia ($class, $sinal, $d) {
           acao => { descricao => @dep
             ? 'Conferir com a secretaria a adesão da rede aos programas do PDDE: ' . join('; ', map { $_->{nome} =~ s/^PDDE Equidade, //r } @dep)
             : 'Conferir com a secretaria como aderir aos programas do PDDE: ' . join('; ', map { $_->{nome} =~ s/^PDDE Equidade, //r } @{ $d->{programas} // [] }) });
+  }
+  elsif ($sinal eq 'oficina_proec') {
+    %g = (fonte => "PDDE Info (FNDE), $d->{ano}; Res. CD/FNDE 16/2024 e 15/2021", link => '/gestor/dinheiro', sem_necessidade => 1,
+          acao => { descricao => sprintf('Planejar as ações do Projeto de Formação com o PDDE Escola e Comunidade de %d (%s), com 3 orçamentos para cada oficina contratada', $d->{ano}, _brl($d->{valor})),
+                    fonte_recurso => 'pdde', natureza => 'custeio' });
   }
   elsif ($sinal eq 'pendencia_fnde') {
     %g = (fonte => "PDDE Info (FNDE), exercício $d->{exercicio}", link => '/gestor/dinheiro',

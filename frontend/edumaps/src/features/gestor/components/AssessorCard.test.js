@@ -309,3 +309,39 @@ describe("AssessorCard", () => {
     expect(within(fora).queryByTestId("aponte-normas")).not.toBeInTheDocument();
   });
 });
+
+// #933 (rodada OS): a oficina do Projeto de Formação.
+describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    logar();
+  });
+
+  const oficina = (dados) =>
+    aponte(9, null, "A escola recebeu R$ 2.500,00 do PDDE Escola e Comunidade em 2025", {
+      sinal: "oficina_proec",
+      dados: { ano: 2025, valor: 2500, por_acao: 833.33, equipamentos: [], associacoes: null, ...dados },
+    });
+
+  it("mostra o caminho, o orçamento, as vedações e o custo zero, sem recomendar", async () => {
+    servir([oficina({ equipamentos: [{ nome: "Biblioteca Parque", categoria: "amenity=library", distancia_m: 1250 }] })]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    expect(within(bloco).getByTestId("oficina-uex").textContent).toMatch(/3 melhores orçamentos/);
+    expect(within(bloco).getByTestId("oficina-secretaria").textContent).toMatch(/Lei 13\.019\/2014/);
+    expect(within(bloco).getByTestId("oficina-vedacoes").textContent).toMatch(/agente público da ativa/);
+    expect(within(bloco).getByTestId("oficina-orcamento").textContent).toMatch(/20 familiares/);
+    expect(within(bloco).getByTestId("oficina-equipamentos").textContent).toMatch(/Biblioteca Parque \(biblioteca, a 1,3 km\)/);
+    expect(within(bloco).getByTestId("oficina-associacoes").textContent).toMatch(/ainda não está disponível/);
+    expect(bloco.textContent).not.toMatch(/recomend|indicad/i);
+  });
+
+  it("sem equipamento levantado aponta o painel; sem associação perto diz isso", async () => {
+    servir([oficina({ associacoes: [] })]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    expect(within(bloco).queryByTestId("oficina-equipamentos")).toBeNull();
+    expect(within(bloco).getByTestId("oficina-custo-zero").textContent).toMatch(/ainda não foram levantados/);
+    expect(within(bloco).getByTestId("oficina-associacoes").textContent).toMatch(/Nenhuma associação/);
+  });
+});

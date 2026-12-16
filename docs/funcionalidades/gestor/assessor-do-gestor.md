@@ -42,6 +42,12 @@ telas; e, no agregado, a secretaria (P2).
   o material pedagógico nem a sala de atendimento especializado, com a
   matrícula e o ano do dado, e trazer essas faltas ao plano de manutenção sem
   o gestor abrir a tela.
+- Mostrar, quando a escola recebeu o PDDE Escola e Comunidade, como montar e
+  contratar as ações do Projeto de Formação: o valor e a ordem de grandeza por
+  ação, quem contrata e quem assina (a UEx com três orçamentos; a secretaria na
+  parceria com associações), o que pedir no orçamento, as vedações que o
+  sistema não confere e o que pode ter custo zero, como a visita guiada a um
+  equipamento público do entorno. Não indica nenhuma organização.
 - Avisar a janela de adesão aberta a um programa do PDDE, informada pela rede
   ou pela administração, à escola que atende aos critérios ou depende da
   adesão da rede, com o prazo e o link do aviso oficial.

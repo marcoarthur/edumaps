@@ -45,6 +45,46 @@ sub ler ($class, $dbh, $inep, %o) {
     natureza   => $class->_natureza($dbh, $inep, $hoje),
     elegibilidade => $class->_elegibilidade($dbh, $inep),
     adesoes    => $class->_adesoes($dbh, $inep, $hoje),
+    proec      => $class->_proec($dbh, $inep, $hoje),
+  };
+}
+
+# #933: o PDDE Escola e Comunidade (o Projeto de Formação) pago no exercício
+# corrente ou no passado, e os equipamentos de cultura e lazer do entorno já
+# levantados pelo OSM (as saídas de custo zero: a visita guiada). A destinação
+# traz o ano do ciclo no nome; o que conta aqui é o ano do pagamento.
+our @EQUIPAMENTOS_VISITA = qw(amenity=library amenity=theatre amenity=arts_centre amenity=community_centre
+                              amenity=cinema tourism=museum tourism=gallery leisure=park);
+sub _proec ($class, $dbh, $inep, $hoje) {
+  my $ex = 0 + substr($hoje, 0, 4);
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, $inep, $ex - 1) or return undef;
+    SELECT ano, sum(pago_total)::float8 AS valor, max(data_pagamento)::text AS ultimo_pagamento,
+           string_agg(DISTINCT destinacao, '; ') AS destinacao,
+           to_char(max(carregado_em) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS carga
+      FROM clean.pdde_fnde_repasse
+     WHERE codigo_inep = ? AND destinacao ~* 'Escola e Comunidade' AND ano >= ?
+     GROUP BY ano HAVING sum(pago_total) > 0 ORDER BY ano DESC LIMIT 1
+    SQL
+  # Num ano podem vir dois ciclos (o atrasado e o do ano): cada um é um projeto
+  my $ciclos = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, $r->{ano});
+    SELECT coalesce(substring(destinacao FROM '(\d{4})\s*$'), '') AS ciclo, sum(pago_total)::float8 AS valor
+      FROM clean.pdde_fnde_repasse WHERE codigo_inep = ? AND ano = ? AND destinacao ~* 'Escola e Comunidade'
+     GROUP BY 1 HAVING sum(pago_total) > 0 ORDER BY 1
+    SQL
+  my $eq = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, \@EQUIPAMENTOS_VISITA);
+    SELECT DISTINCT ON (f.osm_type, f.osm_id) f.category AS categoria, f.properties->>'name' AS nome,
+           round(s.distance_m)::int AS distancia_m
+      FROM clean.school_osm_feature s JOIN clean.osm_feature f USING (osm_type, osm_id)
+     WHERE s.co_entidade = ? AND f.category = ANY(?) AND f.properties->>'name' IS NOT NULL
+     ORDER BY f.osm_type, f.osm_id, s.nu_ano_censo DESC
+    SQL
+  my @eq = (sort { $a->{distancia_m} <=> $b->{distancia_m} } @$eq)[0 .. ($#$eq < 4 ? $#$eq : 4)];
+  return {
+    ano => 0 + $r->{ano}, valor => 0 + sprintf('%.2f', $r->{valor}), ultimo_pagamento => $r->{ultimo_pagamento},
+    destinacao => $r->{destinacao},
+    ciclos => [ map { +{ ciclo => $_->{ciclo} eq '' ? undef : 0 + $_->{ciclo}, valor => 0 + sprintf('%.2f', $_->{valor}) } } @$ciclos ],
+    equipamentos => [ grep { defined } @eq ],
+    procedencia => { fonte => 'PDDE Info (FNDE)', ano => 0 + $r->{ano}, carga => $r->{carga} },
   };
 }
 

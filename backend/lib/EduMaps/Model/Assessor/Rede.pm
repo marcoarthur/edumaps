@@ -33,6 +33,7 @@ our %ROTULO_SINAL = (
   programa_elegivel     => 'Programas do PDDE a que pode aderir',
   inclusao_sem_recurso  => 'Educação especial sem o recurso no Censo',
   adesao_aberta         => 'Adesão aberta a programa do PDDE',
+  oficina_proec         => 'A oficina do Projeto de Formação',
 );
 
 # #898 (PL-02): "a escola ainda não viu" só quando ela tem quem veja; sem

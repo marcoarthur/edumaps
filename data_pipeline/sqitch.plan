@@ -233,3 +233,4 @@ ideb_esperado_indices [rede_contas_escolas] 2026-12-15T18:30:00Z Marco Arthur <a
 ideb_redes_oficial [ideb_esperado_indices] 2026-12-15T21:00:00Z Marco Arthur <arthurpbs@gmail.com> # #915: o IDEB oficial da rede por município, como o INEP divulga
 ideb_municipio_oficial [ideb_redes_oficial analytics_municipios_consolidado] 2026-12-16T01:30:00Z Marco Arthur <arthurpbs@gmail.com> # #920: o IDEB do município é o oficial da rede pública, não o máximo das escolas
 ideb_oficial_rede_escolas [ideb_municipio_oficial rede_escolas_df] 2026-12-16T04:00:00Z Marco Arthur <arthurpbs@gmail.com> # #925: o IDEB da rede na mv_rede_escolas é o oficial do INEP, com a origem por etapa
+assessor_oficina_proec [adesao_janelas] 2026-12-16T15:00:00Z Marco Arthur <arthurpbs@gmail.com> # #933: o sinal oficina_proec do assessor (a oficina do Projeto de Formação)
