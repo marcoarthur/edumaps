@@ -175,7 +175,11 @@ sub sinais ($class, $p, %o) {
     push @s, { sinal => 'oficina_proec', chave => "ano:$pr->{ano}",
       frase => sprintf('A escola recebeu %s do PDDE Escola e Comunidade em %d%s para o Projeto de Formação: 3 ações ou mais com as famílias e a comunidade (oficina, palestra, visita guiada, roda de conversa), cerca de %s por ação se forem 3%s. A oficina paga é contratada pela UEx com 3 orçamentos; uma ação pode ter custo zero%s.',
                        _brl($pr->{valor}), $pr->{ano}, $quais, _brl($ultimo / 3), @c > 1 ? " no ciclo $c[-1]{ciclo}" : '',
-                       $n ? sprintf(', como a visita guiada a %s do entorno', $n == 1 ? 'um equipamento público' : "$n equipamentos públicos") : ''),
+                       ($n ? sprintf(', como a visita guiada a %s do entorno', $n == 1 ? 'um equipamento público' : "$n equipamentos públicos") : '')
+                       . (ref $p->{associacoes} && @{ $p->{associacoes} }
+                           ? sprintf('. Há %s de cultura, esporte ou educação a até 3 km, para pedir orçamento ou propor parceria',
+                                     @{ $p->{associacoes} } == 1 ? '1 associação' : scalar(@{ $p->{associacoes} }) . (@{ $p->{associacoes} } >= 10 ? ' associações ou mais' : ' associações'))
+                           : '')),
       dados => { %$pr, por_acao => 0 + sprintf('%.2f', $ultimo / 3), ($p->{associacoes} ? (associacoes => $p->{associacoes}) : ()) },
       estavel => [ $pr->{ano}, $pr->{valor} ] };
   }

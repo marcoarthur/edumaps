@@ -150,6 +150,20 @@ our @CATALOGO = (
     periodo   => ['2022', '2022'],
     telas     => [qw(mercado contexto_ideb base_analise)],   # #696
   },
+  # #932 (rodada OS): as associações do entorno, do CNPJ aberto da Receita
+  # (o Mapa das OSCs proíbe o uso comercial), localizadas pelo CNEFE 2022.
+  {
+    id        => 'receita_associacoes',
+    nome      => 'Associações de cultura, esporte e educação (CNPJ da Receita Federal)',
+    orgao     => 'Receita Federal e IBGE',
+    descricao => 'Associações e fundações privadas ativas com atividade (CNAE) de cultura e arte, esporte ou educação, sem as associações das próprias escolas (UEx do PDDE), pela lista curada associacoes-v1. '
+      . 'A localização vem do Cadastro Nacional de Endereços (CNEFE 2022, IBGE): o ponto do endereço ou, sem ele, o centro do CEP. '
+      . 'Só o dado institucional (sem telefone, e-mail, sócios nem endereço completo). A área vem da atividade declarada à Receita, que a entidade nem sempre atualiza: é um ponto de partida, não uma indicação.',
+    url       => 'https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/associacoes-entorno.md',
+    tabelas   => [qw(clean.associacoes clean.receita_municipio)],
+    telas     => [qw(painel_escola)],
+  },
   # #462 (RX-01): os seis índices calculados pelo EduMaps a partir do Censo.
   # Não é base de terceiros: a versão e o histórico vêm do registro em
   # EduMaps::Model::Rank::School, e a "carga" é a última materialização.
