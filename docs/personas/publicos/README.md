@@ -95,6 +95,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | O IDEB oficial nas outras telas (2026-12-15) | — o IDEB da escola já é o oficial | ✅ | — sem IDEB de rede | ✅ (a API municipal) | — a comparação das redes já foi corrigida | ✅ | [2026-12-15](avaliacoes/2026-12-15-ideb-oficial-outras-telas.md) |
 | Os componentes do IDEB da rede: nota ou aprovação? (2026-12-16) | — a escola já decompõe o IDEB oficial dela | ✅ | — sem IDEB de rede | ✅ (o método e a API) | — usa o IDEB, já oficial | ✅ | [2026-12-16](avaliacoes/2026-12-16-componentes-ideb-rede.md) |
 | As OSCs do entorno como parceiras da escola (proposta, 2026-12-16) | ✅ (o foco) | ✅ (quem assina pelo MROSC) | — contrata direto, sem PDDE nem MROSC | — não é dado de pesquisa (e a licença limita) | ✅ (o PDDE sem favorecimento) | ✅ (a OSC achada) | [2026-12-16](avaliacoes/2026-12-16-oscs-parceiras.md) |
+| A oficina do Projeto de Formação e as associações do entorno (rodada OF, 2026-12-16) | ✅ (o foco) | ✅ (a visão da rede) | — a escola privada não recebe o PDDE | — sem acesso pela API; a avaliação é da tela | ✅ (a cotação com menos de três) | ✅ (a associação na lista) | [2026-12-16](avaliacoes/2026-12-16-oficina-associacoes.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 

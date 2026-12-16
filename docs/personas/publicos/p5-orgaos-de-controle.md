@@ -287,6 +287,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
+
+- **Veredito:** adotaria em piloto (mantido). A lista é neutra e as vedações aparecem.
+- **O que falta:** com menos de três perto, a tela tem de dizer o que a norma prevê (Res. 15/2021, Art. 23, § 6º); é ali que a cotação de fachada aparece (OF-02).
+- Consolidação em [`avaliacoes/2026-12-16-oficina-associacoes.md`](avaliacoes/2026-12-16-oficina-associacoes.md).
+
 ### 2026-12-16 — As OSCs do entorno e o dinheiro do PDDE (proposta)
 
 - **Pergunta:** a lista de OSCs "parceiras" vira favorecimento na pesquisa de preços do PDDE (Res. 15/2021, Art. 20)?

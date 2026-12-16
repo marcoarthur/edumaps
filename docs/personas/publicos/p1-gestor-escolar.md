@@ -225,6 +225,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
+
+- **Material:** o aponte `oficina_proec` (`assessor-v10`) na escola 52091627 e a medição nas 29.750 escolas com o Escola e Comunidade.
+- **Veredito:** adotaria (mantido). Na escola urbana, a tela responde: quem assina, o que pedir, as vedações e as associações perto.
+- **O que falta:**
+  - a escola rural e a escola sem coordenada leem "nenhuma" e param (OF-01, OF-02);
+  - a visita guiada nunca aparece (OF-04).
+- Consolidação em [`avaliacoes/2026-12-16-oficina-associacoes.md`](avaliacoes/2026-12-16-oficina-associacoes.md).
+
 ### 2026-12-16 — As OSCs do entorno como parceiras (proposta)
 
 - **Pergunta:** "Recebi R$ 2.500 do Escola e Comunidade e o Projeto de Formação pede oficinas; quero capoeira. Quem, perto da escola, pode dar a oficina, e como contrato sem errar na prestação de contas?"

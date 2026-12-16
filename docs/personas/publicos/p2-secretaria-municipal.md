@@ -243,6 +243,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
+
+- **Veredito:** adotaria em piloto (mantido).
+- **O que falta:** a secretaria não vê quais escolas receberam o Escola e Comunidade nem quantas têm menos de três associações perto, o insumo do acordo de cooperação, que é dela (OF-05).
+- Consolidação em [`avaliacoes/2026-12-16-oficina-associacoes.md`](avaliacoes/2026-12-16-oficina-associacoes.md).
+
 ### 2026-12-16 — As OSCs do entorno como parceiras das escolas (proposta)
 
 - **Pergunta:** quais OSCs já atuam perto das escolas da rede, antes de um chamamento, sem que cada escola "feche parceria" sozinha?

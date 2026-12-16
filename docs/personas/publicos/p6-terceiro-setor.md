@@ -219,6 +219,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
+
+- **Veredito:** adotaria (mantido). A associação aparece para a escola perto, sem cadastro e só com o institucional; as religiosas na lista (4,6%) vêm com o aviso.
+- **O que falta:** na zona rural, onde a associação local mais faria diferença, o raio de 3 km quase nunca acha ninguém (OF-02).
+- Consolidação em [`avaliacoes/2026-12-16-oficina-associacoes.md`](avaliacoes/2026-12-16-oficina-associacoes.md).
+
 ### 2026-12-16 — A OSC achada pela escola (proposta)
 
 - **Pergunta:** do lado da ONG: ser achada pela escola, sem expor o endereço de casa do mestre nem o telefone pessoal.
