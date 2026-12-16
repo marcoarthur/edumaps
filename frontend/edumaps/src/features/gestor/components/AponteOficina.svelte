@@ -20,7 +20,10 @@
   };
   const distancia = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km` : `${m} m`);
   const equipamentos = $derived(dados.equipamentos ?? []);
-  const associacoes = $derived(dados.associacoes ?? null);
+  // #939, #936: { escola_sem_ponto, perto, total, longe, municipio_total, municipio, edicao }
+  const ctx = $derived(dados.associacoes ?? null);
+  const associacoes = $derived(ctx ? (ctx.escola_sem_ponto ? ctx.municipio ?? [] : ctx.perto ?? []) : null);
+  const longe = $derived(ctx?.longe ?? []);
   let busca = $state("");
   const semAcento = (t) => (t ?? "").normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
   // Sem busca, as 10 mais perto; a busca percorre as que vieram (até 30)
@@ -29,7 +32,9 @@
       ? (associacoes ?? []).filter((a) => semAcento(`${a.nome} ${a.razao_social}`).includes(semAcento(busca.trim())))
       : (associacoes ?? []).slice(0, 10),
   );
-  const total = $derived(dados.associacoes_total ?? associacoes?.length ?? 0);
+  const total = $derived(ctx ? (ctx.escola_sem_ponto ? ctx.municipio_total ?? 0 : ctx.total ?? 0) : 0);
+  const semPonto = $derived(!!ctx?.escola_sem_ponto);
+  const edicao = $derived(ctx?.edicao ?? associacoes?.[0]?.edicao);
 </script>
 
 <details class="text-xs text-gray-700" data-testid="aponte-oficina">
@@ -99,33 +104,63 @@
       <p class="font-medium text-gray-900">Associações perto da escola</p>
       {#if associacoes === null}
         <p>A lista das associações do entorno (CNPJ da Receita Federal) ainda não está disponível.</p>
-      {:else if associacoes.length === 0}
-        <p>Nenhuma associação de cultura, esporte ou educação a até 3 km da escola, pelo CNPJ da Receita Federal.</p>
       {:else}
-        <label class="block">
-          <span class="sr-only">Buscar pelo nome</span>
-          <input type="search" class="border border-gray-300 rounded px-2 py-1 w-full max-w-xs" placeholder="Buscar pelo nome (ex.: capoeira)"
-                 bind:value={busca} data-testid="oficina-busca" />
-        </label>
-        <ul class="list-disc pl-4" data-testid="oficina-lista">
-          {#each filtradas as a (a.cnpj)}
-            <li>
-              {a.nome} ({a.area}, a {distancia(a.distancia_m)}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})
-            </li>
-          {:else}
-            <li class="list-none">Nenhuma com esse nome perto da escola.</li>
-          {/each}
-        </ul>
-        {#if !busca.trim() && total > filtradas.length}
-          <p class="text-gray-600" data-testid="oficina-mais">
-            As {filtradas.length} mais perto de {total} a até 3 km{associacoes.length < total ? `; a busca procura entre as ${associacoes.length} mais perto` : "; use a busca para ver as outras"}.
+        {#if semPonto}
+          <p data-testid="oficina-sem-ponto">
+            A escola não tem localização no cadastro, então a distância não foi medida.
+            {total ? `Estas são as associações de cultura, esporte ou educação do município (${total}), pelo nome.` : "Nenhuma associação de cultura, esporte ou educação no município, pelo CNPJ da Receita Federal."}
+          </p>
+        {:else if associacoes.length === 0}
+          <p>Nenhuma associação de cultura, esporte ou educação a até 3 km da escola, pelo CNPJ da Receita Federal.</p>
+        {/if}
+        {#if !semPonto && total < 3}
+          <p class="text-gray-700" data-testid="oficina-menos-tres">
+            Com menos de 3 orçamentos, a UEx registra a justificativa nos autos e a aprova (Res. CD/FNDE 15/2021, Art. 23, § 6º).
+            {ctx.municipio_total ? `No município há ${ctx.municipio_total} ${ctx.municipio_total === 1 ? "associação" : "associações"} dessas áreas.` : ""}
           </p>
         {/if}
-        <p class="text-gray-500">
-          Até 3 km, pela distância, sem nota nem indicação: é um ponto de partida para pedir orçamento ou propor parceria. A área vem da
-          atividade declarada à Receita Federal (entidades religiosas ou de outros fins podem aparecer, se declararam uma atividade de cultura) (CNPJ, edição {associacoes[0]?.edicao}), que nem sempre está atualizada; confira se a
-          associação existe e atende.
-        </p>
+        {#if associacoes.length}
+          <label class="block">
+            <span class="sr-only">Buscar pelo nome</span>
+            <input type="search" class="border border-gray-300 rounded px-2 py-1 w-full max-w-xs" placeholder="Buscar pelo nome (ex.: capoeira)"
+                   bind:value={busca} data-testid="oficina-busca" />
+          </label>
+          <ul class="list-disc pl-4" data-testid="oficina-lista">
+            {#each filtradas as a (a.cnpj)}
+              <li>
+                {a.nome} ({a.area}{a.distancia_m != null ? `, a ${distancia(a.distancia_m)}` : ""}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})
+              </li>
+            {:else}
+              <li class="list-none">Nenhuma com esse nome {semPonto ? "no município" : "perto da escola"}.</li>
+            {/each}
+          </ul>
+          {#if !busca.trim() && total > filtradas.length}
+            <p class="text-gray-600" data-testid="oficina-mais">
+              {#if semPonto}
+                As {filtradas.length} primeiras pelo nome, de {total} no município; a busca procura entre as {associacoes.length} primeiras.
+              {:else}
+                As {filtradas.length} mais perto de {total} a até 3 km{associacoes.length < total ? `; a busca procura entre as ${associacoes.length} mais perto` : "; use a busca para ver as outras"}.
+              {/if}
+            </p>
+          {/if}
+        {/if}
+        {#if !semPonto && longe.length}
+          <div data-testid="oficina-longe">
+            <p class="font-medium text-gray-900">Mais longe, de 3 a 20 km</p>
+            <ul class="list-disc pl-4">
+              {#each longe as a (a.cnpj)}
+                <li>{a.nome} ({a.area}, a {distancia(a.distancia_m)}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})</li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
+        {#if associacoes.length || longe.length}
+          <p class="text-gray-500">
+            {semPonto ? "Do município, pelo nome" : "Até 3 km (e, à parte, as mais longe), pela distância"}, sem nota nem indicação: é um ponto de partida para pedir orçamento ou propor parceria. A área vem da
+            atividade declarada à Receita Federal (entidades religiosas ou de outros fins podem aparecer, se declararam uma atividade de cultura) (CNPJ, edição {edicao}), que nem sempre está atualizada; confira se a
+            associação existe e atende.
+          </p>
+        {/if}
       {/if}
       <p class="text-gray-600">
         A capoeira pode ser ensinada por capoeiristas e mestres tradicionais reconhecidos (Estatuto da Igualdade Racial, art. 22, § 2º),

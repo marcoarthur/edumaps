@@ -317,6 +317,7 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
     logar();
   });
 
+  const ctx = (o) => ({ escola_sem_ponto: 0, perto: [], total: 0, longe: [], municipio_total: 0, municipio: [], edicao: "2026-12", ...o });
   const oficina = (dados) =>
     aponte(9, null, "A escola recebeu R$ 2.500,00 do PDDE Escola e Comunidade em 2025", {
       sinal: "oficina_proec",
@@ -337,7 +338,7 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
   });
 
   it("sem equipamento levantado aponta o painel; sem associação perto diz isso", async () => {
-    servir([oficina({ associacoes: [] })]);
+    servir([oficina({ associacoes: ctx({}) })]);
     render(AssessorCard, { props: { inep: INEP } });
     const bloco = await screen.findByTestId("aponte-oficina");
     expect(within(bloco).queryByTestId("oficina-equipamentos")).toBeNull();
@@ -348,10 +349,11 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
   it("lista as associações perto, pela distância, com a busca pelo nome", async () => {
     servir([
       oficina({
-        associacoes: [
+        associacoes: ctx({ total: 3, perto: [
           { cnpj: "1", nome: "Grupo de Capoeira Axé", razao_social: "ASSOCIACAO AXE", area: "cultura e arte, esporte", distancia_m: 450, aproximada: 0, desde: "2010", edicao: "2026-12" },
           { cnpj: "2", nome: "Clube da Vila", razao_social: "CLUBE", area: "esporte", distancia_m: 2100, aproximada: 1, desde: null, edicao: "2026-12" },
-        ],
+          { cnpj: "3", nome: "Liga do Bairro", razao_social: "LIGA", area: "esporte", distancia_m: 2900, aproximada: 0, desde: null, edicao: "2026-12" },
+        ] }),
       }),
     ]);
     render(AssessorCard, { props: { inep: INEP } });
@@ -371,7 +373,7 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
       cnpj: String(i), nome: i === 11 ? "Grupo Capoeira Longe" : `Associação ${i}`, razao_social: "X", area: "esporte",
       distancia_m: 100 * (i + 1), aproximada: 0, desde: null, edicao: "2026-12",
     }));
-    servir([oficina({ associacoes: as, associacoes_total: 40 })]);
+    servir([oficina({ associacoes: ctx({ perto: as, total: 40 }) })]);
     render(AssessorCard, { props: { inep: INEP } });
     const bloco = await screen.findByTestId("aponte-oficina");
     const lista = within(bloco).getByTestId("oficina-lista");
@@ -379,5 +381,31 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
     expect(within(bloco).getByTestId("oficina-mais").textContent).toMatch(/As 10 mais perto de 40 a até 3 km; a busca procura entre as 12 mais perto/);
     await fireEvent.input(within(bloco).getByTestId("oficina-busca"), { target: { value: "capoeira" } });
     expect(lista.textContent).toMatch(/Grupo Capoeira Longe/);
+  });
+
+  it("com menos de 3 perto: a norma, as mais longe à parte e o total do município (#936)", async () => {
+    servir([oficina({ associacoes: ctx({
+      total: 1, municipio_total: 9,
+      perto: [{ cnpj: "1", nome: "Grupo Perto", razao_social: "X", area: "esporte", distancia_m: 800, aproximada: 0, desde: null }],
+      longe: [{ cnpj: "2", nome: "Clube Distante", razao_social: "Y", area: "cultura e arte", distancia_m: 7400, aproximada: 0, desde: "2001" }],
+    }) })]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    expect(within(bloco).getByTestId("oficina-menos-tres").textContent).toMatch(/Art\. 23, § 6º\).*No município há 9 associações/s);
+    expect(within(bloco).getByTestId("oficina-lista").textContent).not.toMatch(/Clube Distante/);
+    expect(within(bloco).getByTestId("oficina-longe").textContent).toMatch(/de 3 a 20 km.*Clube Distante \(cultura e arte, a 7,4 km; desde 2001\)/s);
+  });
+
+  it("escola sem coordenada: não diz \"nenhuma a até 3 km\"; mostra as do município (#939)", async () => {
+    servir([oficina({ associacoes: ctx({
+      escola_sem_ponto: 1, municipio_total: 2,
+      municipio: [{ cnpj: "1", nome: "Associação Alfa", razao_social: "X", area: "esporte", distancia_m: null, aproximada: 0, desde: null }],
+    }) })]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    expect(within(bloco).getByTestId("oficina-sem-ponto").textContent).toMatch(/não tem localização no cadastro.*do município \(2\)/s);
+    expect(within(bloco).getByTestId("oficina-lista").textContent).toMatch(/Associação Alfa \(esporte\)/);
+    expect(within(bloco).queryByTestId("oficina-menos-tres")).toBeNull();
+    expect(within(bloco).getByTestId("oficina-associacoes").textContent).not.toMatch(/a até 3 km da escola/);
   });
 });

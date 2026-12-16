@@ -49,7 +49,10 @@ telas; e, no agregado, a secretaria (P2).
   sistema não confere e o que pode ter custo zero, como a visita guiada a um
   equipamento público do entorno. Lista as associações de cultura, esporte e
   educação a até 3 km, pela distância e com a busca pelo nome, a partir do
-  cadastro público de CNPJ; não indica nenhuma organização.
+  cadastro público de CNPJ; não indica nenhuma organização. Com menos de três
+  perto, diz o que a norma prevê para menos de três orçamentos e mostra, à
+  parte, as mais perto até 20 km e o total do município; a escola sem
+  localização no cadastro vê as do município, sem distância.
 - Avisar a janela de adesão aberta a um programa do PDDE, informada pela rede
   ou pela administração, à escola que atende aos critérios ou depende da
   adesão da rede, com o prazo e o link do aviso oficial.

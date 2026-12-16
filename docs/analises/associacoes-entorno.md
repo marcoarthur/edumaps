@@ -55,6 +55,11 @@ O município: 5.475 códigos da Receita pelo de-para SIAFI, 42 pelo nome na UF e
 
 No aponte, a escola vê as 10 associações mais perto a até 3 km e o total; a busca pelo nome percorre as 30 mais perto.
 
+Desde a `assessor-v11` (#939, #936, rodada OF):
+- **Menos de 3 a até 3 km** (10.148 das 29.750 escolas com o Escola e Comunidade em 2025–2026; 5.742 rurais sem nenhuma): a norma (menos de 3 orçamentos só com justificativa, Res. 15/2021, Art. 23, § 6º) e, **à parte e marcadas como mais longe**, as 5 mais perto de 3 a 20 km, além do total do município. A lista dos 3 km nunca é completada com elas.
+- **A escola sem coordenada no cadastro** (2.104): a distância não é medida; o cartão diz isso e mostra as 30 primeiras do município, pelo nome.
+- A consulta usa o índice espacial (a caixa `&&` antes do `ST_DWithin` em `geography`): de 688 ms para 9 ms por escola.
+
 ## O que não guarda
 
 Só o institucional (OS-06): o CNPJ, a razão social, o nome fantasia, a natureza, as CNAEs, a data de início, o bairro, o CEP e o município. **O telefone, o e-mail, os sócios, o logradouro e o número não são gravados.** A tabela não é legível pelo papel do Assistente (`edumaps_leitor`).

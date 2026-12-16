@@ -24,6 +24,23 @@ sub _brl ($v) {
   return "R\$ $i,$d";
 }
 sub _data ($iso) { my ($a, $m, $d) = split /-/, $iso; "$d/$m/$a" }
+# #939, #936: o que a frase diz das associações (o cartão mostra as listas).
+# Sem a carga, nada. Começa com ". " para fechar a frase anterior.
+sub _frase_associacoes ($a) {
+  return '' unless $a;
+  my $pl = sub ($n) { $n == 1 ? '1 associação' : "$n associações" };
+  my $mun = $a->{municipio_total} ? sprintf(' (%s no município)', $pl->($a->{municipio_total})) : '';
+  return $a->{municipio_total}
+    ? sprintf('. A escola não tem localização no cadastro: há %s de cultura, esporte ou educação no município', $pl->($a->{municipio_total}))
+    : '' if $a->{escola_sem_ponto};
+  my $t = $a->{total} // 0;
+  return sprintf('. Há %s de cultura, esporte ou educação a até 3 km, para pedir orçamento ou propor parceria', $pl->($t)) if $t >= 3;
+  my $menos = 'com menos de 3 orçamentos, a norma pede a justificativa (Res. CD/FNDE 15/2021, Art. 23, § 6º)';
+  return $t
+    ? sprintf('. Só há %s de cultura, esporte ou educação a até 3 km%s: %s', $pl->($t), $mun, $menos)
+    : sprintf('. Não há associação de cultura, esporte ou educação a até 3 km%s: %s', $mun, $menos);
+}
+
 sub _mes ($aaaamm) { sprintf '%s de %s', $MESES[ substr($aaaamm, 4, 2) - 1 ], substr($aaaamm, 0, 4) }
 
 # Os sinais que disparam para o perfil: [ { sinal, chave, frase, prazo, dados } ].
@@ -176,11 +193,8 @@ sub sinais ($class, $p, %o) {
       frase => sprintf('A escola recebeu %s do PDDE Escola e Comunidade em %d%s para o Projeto de Formação: 3 ações ou mais com as famílias e a comunidade (oficina, palestra, visita guiada, roda de conversa), cerca de %s por ação se forem 3%s. A oficina paga é contratada pela UEx com 3 orçamentos; uma ação pode ter custo zero%s.',
                        _brl($pr->{valor}), $pr->{ano}, $quais, _brl($ultimo / 3), @c > 1 ? " no ciclo $c[-1]{ciclo}" : '',
                        ($n ? sprintf(', como a visita guiada a %s do entorno', $n == 1 ? 'um equipamento público' : "$n equipamentos públicos") : '')
-                       . (($p->{associacoes_total} // 0) > 0
-                           ? sprintf('. Há %s de cultura, esporte ou educação a até 3 km, para pedir orçamento ou propor parceria',
-                                     $p->{associacoes_total} == 1 ? '1 associação' : "$p->{associacoes_total} associações")
-                           : '')),
-      dados => { %$pr, por_acao => 0 + sprintf('%.2f', $ultimo / 3), ($p->{associacoes} ? (associacoes => $p->{associacoes}, associacoes_total => $p->{associacoes_total} // scalar @{ $p->{associacoes} }) : ()) },
+                       . _frase_associacoes($p->{associacoes})),
+      dados => { %$pr, por_acao => 0 + sprintf('%.2f', $ultimo / 3), ($p->{associacoes} ? (associacoes => $p->{associacoes}) : ()) },
       estavel => [ $pr->{ano}, $pr->{valor} ] };
   }
 
