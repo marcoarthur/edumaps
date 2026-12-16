@@ -84,7 +84,13 @@ A proposta acerta o público e a necessidade, mas parte do lugar errado. A pergu
 
 Por isso a curadoria propõe **reformular** a feature como um aponte do assessor ("oficinas do Projeto de Formação: quem pode dar"), e não como um módulo à parte. Ele seria ligado à destinação do PDDE e diria quem assina cada caminho.
 
-## Encaminhamento proposto (aguarda a aprovação do developer)
+## Decisões do developer (2026-12-16)
+
+- **A fonte (OS-01):** o CNPJ aberto da Receita Federal, e não o Mapa das OSCs. Sem as áreas de atuação do Mapa: a área sai da natureza jurídica e da CNAE.
+- **O enquadramento:** um aponte do assessor ligado ao PDDE, e não um módulo à parte.
+- **A literatura (OS-08):** lida antes da issue, em [`docs/analises/assessor-oficinas-literatura.md`](../../../analises/assessor-oficinas-literatura.md). O developer acrescenta os itens ao Zotero, que é somente leitura para o agente.
+
+## Encaminhamento proposto na rodada
 
 1. **Decisões do developer, antes de qualquer issue:**
    - a fonte (OS-01): consultar o Ipea sobre o uso no produto pago, ou começar só com o CNPJ aberto da Receita (sem as áreas de atuação do Mapa);
