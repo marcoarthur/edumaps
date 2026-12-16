@@ -60,6 +60,7 @@ sub summary($self, $params = {}) {
       total_docentes docentes_superior docentes_concursados
       ideb_fund_i ideb_fund_ii ideb_medio nota_media_fund_ii
       nota_matematica_fund_ii nota_portugues_fund_ii nota_media_medio ano_ideb
+      ideb_origem_fund_i ideb_origem_fund_ii ideb_origem_medio
       alunos_por_docente alunos_por_escola perc_docentes_superior perc_docentes_concursados
     /,
   ];

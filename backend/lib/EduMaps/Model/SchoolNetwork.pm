@@ -18,6 +18,7 @@ sub default_columns($self) {
       co_municipio no_municipio sg_uf no_regiao rede codigo_rede
       total_escolas total_etapas media_etapas total_matriculas total_docentes
       ideb_fund_i ideb_fund_ii ideb_medio ano_ideb
+      ideb_origem_fund_i ideb_origem_fund_ii ideb_origem_medio
     ),
   ];
 };

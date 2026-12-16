@@ -96,6 +96,13 @@ __PACKAGE__->add_columns(
   { data_type => "numeric", is_nullable => 1 },
   "ideb_medio",
   { data_type => "numeric", is_nullable => 1 },
+  # #925: de onde vem o IDEB de cada etapa ('inep' ou 'media_escolas')
+  "ideb_origem_fund_i",
+  { data_type => "text", is_nullable => 1 },
+  "ideb_origem_fund_ii",
+  { data_type => "text", is_nullable => 1 },
+  "ideb_origem_medio",
+  { data_type => "text", is_nullable => 1 },
   "nota_media_fund_ii",
   { data_type => "numeric", is_nullable => 1 },
   "nota_matematica_fund_ii",
