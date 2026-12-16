@@ -217,6 +217,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — "O IDEB subiu, mas a nota caiu"
+
+- **Pergunta:** a comparação das redes me deixa achar as redes que subiram pela aprovação, com a nota do SAEB caindo?
+- **Achado:** CR-02: a variação não diz de onde veio. Nos anos finais, 250 redes municipais subiram de 2023 a 2025 com a nota caindo, e não há como achá-las na tela.
+- **Veredito:** adotaria (mantido). Consolidação em [`avaliacoes/2026-12-16-componentes-ideb-rede.md`](avaliacoes/2026-12-16-componentes-ideb-rede.md).
+
 ### 2026-12-15 (noite) — O IDEB da rede estadual e da federal no município
 
 - **Pergunta:** posso citar o IDEB da rede estadual ou da federal de um município a partir da página da rede?

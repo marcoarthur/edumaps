@@ -93,6 +93,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | O Fundeb por matrícula se compara? (2026-12-15) | — não lê o Fundeb | ✅ | — sem Fundeb | — avaliou na rodada FU | ✅ | — avaliou na rodada FU | [2026-12-15](avaliacoes/2026-12-15-fundeb-por-matricula.md) |
 | O IDEB 2025 na tela: a rede melhorou? (2026-12-15) | — o IDEB da escola veio igual ao do INEP | ✅ | — sem IDEB de rede | — o IDEB por escola | ✅ | ✅ | [2026-12-15](avaliacoes/2026-12-15-ideb-2025-na-tela.md) |
 | O IDEB oficial nas outras telas (2026-12-15) | — o IDEB da escola já é o oficial | ✅ | — sem IDEB de rede | ✅ (a API municipal) | — a comparação das redes já foi corrigida | ✅ | [2026-12-15](avaliacoes/2026-12-15-ideb-oficial-outras-telas.md) |
+| Os componentes do IDEB da rede: nota ou aprovação? (2026-12-16) | — a escola já decompõe o IDEB oficial dela | ✅ | — sem IDEB de rede | ✅ (o método e a API) | — usa o IDEB, já oficial | ✅ | [2026-12-16](avaliacoes/2026-12-16-componentes-ideb-rede.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 

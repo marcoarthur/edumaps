@@ -241,6 +241,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — O IDEB da rede subiu: foi o aprendizado ou a aprovação?
+
+- **Pergunta:** com o IDEB oficial na tela, consigo dizer ao prefeito se a alta veio da nota do SAEB ou da aprovação?
+- **Achados:**
+  - CR-01: a série de "onde o IDEB perde" decompõe a escola mediana, e não a rede; em 383 de 2.870 redes (anos iniciais, de 2023 a 2025), ela vai para o lado oposto ao do IDEB oficial;
+  - CR-02: a variação na comparação das redes não diz de onde veio (nos anos finais, 871 das 2.198 redes que subiram o fizeram mais pela aprovação, e 250 com a nota caindo).
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-16-componentes-ideb-rede.md`](avaliacoes/2026-12-16-componentes-ideb-rede.md).
+
 ### 2026-12-15 (noite) — Onde mais o IDEB da rede não é o do INEP?
 
 - **Pergunta:** depois da #915, a página da rede do município e o mapa do IDEB contra o INSE mostram o IDEB oficial?

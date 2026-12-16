@@ -326,6 +326,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — As partes do IDEB da rede (N e P)
+
+- **Pergunta:** a decomposição do IDEB da rede usa N e P da rede? O desempenho pela API fecha a conta?
+- **Achados:**
+  - CR-01: a série da rede é a da escola mediana, com a composição mudando a cada edição; o INEP divulga N e P da rede;
+  - CR-03 (detalhe): na API do desempenho, o IDEB é oficial, mas a nota, o SAEB e a aprovação são médias das escolas (Salvador: 5,79 × 0,99 ≠ 5,6).
+- **Veredito:** adotaria (mantido), com a ressalva do CR-03. Consolidação em [`avaliacoes/2026-12-16-componentes-ideb-rede.md`](avaliacoes/2026-12-16-componentes-ideb-rede.md).
+
 ### 2026-12-15 (noite) — O IDEB do município na API
 
 - **Pergunta:** o "IDEB do município" que a API devolve é o do INEP?
