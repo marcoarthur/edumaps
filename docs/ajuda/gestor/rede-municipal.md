@@ -32,7 +32,8 @@ IDEB médio.
    - **Matrículas por etapa e rede**, com a opção **Perfil** (proporção) ou
      **Volume** (números absolutos);
    - gráficos de **Escolas por rede** e **Matrículas por rede**;
-   - **IDEB observado** (média das escolas por rede e etapa);
+   - **IDEB da rede por etapa**, o oficial do INEP (municipal, estadual e
+     federal), de 2005 até a edição mais recente;
    - uma tabela com Escolas, Matrículas, Docentes, Etapas, Alunos/docente e
      % de docentes com ensino superior;
    - um mapa em que você liga e desliga cada rede.
@@ -46,8 +47,10 @@ IDEB médio.
 
 ## Entendendo os números
 
-- **IDEB observado** é a média simples das escolas da rede que têm resultado na
-  etapa; escolas sem IDEB não entram na média (não contam como zero). Sem
+- **IDEB da rede** é o IDEB oficial que o INEP divulga para a rede no
+  município, calculado com os alunos da rede (o mesmo número da divulgação do
+  INEP). Onde o INEP não divulga a rede (redes pequenas), o ponto mostra a
+  média simples das escolas com resultado, marcada com "*" no tooltip. Sem
   resultado, a tela diz *"Sem resultados de IDEB disponíveis para este
   município"*.
 - **Alunos/docente** e **% doc. superior** vêm do Censo Escolar e ajudam a

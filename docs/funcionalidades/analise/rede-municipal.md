@@ -47,6 +47,10 @@ oferta educacional local.
 - Sistema pode **dizer em quantas escolas cada média se apoia**, no perfil
   analítico e em cada ponto da linha do IDEB, e mostrar no perfil o IDEB e a
   nota SAEB por etapa, comparados com o Brasil na mesma etapa.
+- Sistema pode **mostrar o IDEB oficial de cada rede no município**
+  (municipal, estadual e federal), o que o INEP divulga, na linha do IDEB de
+  2005 até a edição mais recente; a média das escolas só onde o INEP não
+  divulga a rede, marcada.
 
 ## Valor
 

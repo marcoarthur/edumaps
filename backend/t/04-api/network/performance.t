@@ -73,4 +73,29 @@ subtest '[API Network] performance - numero_escolas com IDEB (#479)' => sub {
   }
 };
 
+# #919 (IO-01): o IDEB da rede é o oficial do INEP (clean.ideb_redes); a média
+# das escolas só sem ele, e sempre em ideb_media_escolas.
+subtest '[API Network] performance - o IDEB oficial da rede (#919)' => sub {
+  my $dbh = $t->app->schema->storage->dbh;
+  skip_all 'sem clean.ideb_redes' unless $dbh->selectrow_array(q{SELECT to_regclass('clean.ideb_redes')});
+  my $json = $t->get_ok($path . '/performance')->status_is(200)->tx->res->json;
+  my ($p) = grep { defined $_->{ideb_medio} && $_->{rede} =~ /^(Municipal|Estadual)$/ } $json->@*;
+  skip_all 'sem IDEB no município' unless $p;
+  my @k = (3550308, lc $p->{rede}, $p->{etapa}, $p->{ano});
+  my ($of) = $dbh->selectrow_array(q{SELECT ideb_observado FROM clean.ideb_redes WHERE codigo_ibge = ? AND rede = ? AND etapa = ? AND ano = ?}, undef, @k);
+  my $inseri = !defined $of;
+  if ($inseri) {   # a base de fixtures não tem o oficial: um valor do teste
+    $of = 1.2;
+    $dbh->do(q{INSERT INTO clean.ideb_redes (codigo_ibge, sg_uf, rede, etapa, ano, ideb_observado) VALUES (?, 'SP', ?, ?, ?, ?)}, undef, @k, $of);
+  }
+  my ($q) = grep { $_->{rede} eq $p->{rede} && $_->{etapa} eq $p->{etapa} && $_->{ano} == $p->{ano} }
+    $t->get_ok($path . '/performance')->tx->res->json->@*;
+  is $q->{ideb_origem}, 'inep', 'a origem';
+  is $q->{ideb_medio}, sprintf('%.1f', $of), "o oficial ($q->{rede} · $q->{etapa} · $q->{ano})";
+  ok defined $q->{ideb_media_escolas}, 'a média das escolas segue ao lado';
+  my ($sem) = grep { $_->{ideb_origem} eq 'media_escolas' } $json->@*;
+  is $sem->{ideb_medio}, $sem->{ideb_media_escolas}, 'sem o oficial: a média das escolas' if $sem;
+  $dbh->do(q{DELETE FROM clean.ideb_redes WHERE codigo_ibge = ? AND rede = ? AND etapa = ? AND ano = ?}, undef, @k) if $inseri;
+};
+
 done_testing;
