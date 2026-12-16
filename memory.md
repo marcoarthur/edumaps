@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-16 (ii): as OSCs parceiras (rodada OS), o aponte da oficina (#933) e as associações (#932)
+
+- **Decisões do developer (16/12):**
+  - a curadoria avalia a proposta do "Módulo de Parcerias com OSCs", com foco no P1 (rodada OS, `avaliacoes/2026-12-16-oscs-parceiras.md`, OS-01 a OS-09);
+  - "comece com o CNPJ da Receita e o aponte do assessor": a fonte é o **CNPJ aberto da Receita** (o Mapa das OSCs/Ipea proíbe o uso comercial), e a feature é um **aponte do assessor**;
+  - "pode mergear e baixar os arquivos": o merge da #934 e os downloads da #932 (Receita 2026-12, cerca de 6,9 GB; CNEFE 2022 por UF, 3,92 GB).
+- **Literatura (OS-08):** em `docs/analises/assessor-oficinas-literatura.md`. Partir da ação do Projeto de Formação, não da oferta do entorno; candidatos a orçamento, nunca recomendação; nenhuma promessa sobre o IDEB (o Mais Educação teve efeito nulo ou negativo). **O developer acrescenta os itens ao Zotero** (somente leitura para o agente).
+- **PR #934 (#933), mergeada:** `assessor-v9`, sinal `oficina_proec` (change `assessor_oficina_proec`, que estende o CHECK de `clean.assessor_apontes`). Dois ciclos pagos no mesmo ano são dois projetos: o "por ação" é o do ciclo mais recente. Cartão `AponteOficina` com o caminho e quem assina, o orçamento, as vedações e o custo zero (equipamentos do OSM).
+  - **Armadilha:** teste com Censo em ano futuro vira o `max(nu_ano_censo)` global do `Rank::School` e quebra o `ranking_recorte.t` com `-j4`. O `assessor_inclusao.t` (2093/2094) tem o mesmo risco, ainda não corrigido.
+  - O Diversidades ficou de fora: falta conferir se o guia da SECADI deixa pagar a oficina.
+  - Os nomes do OSM no banco vêm com mojibake ("PraÃ§a"), anterior a este trabalho.
+- **Dados da #932:** em `~/Data/edumaps_data/receita_cnpj/2026-12/` e `~/Data/edumaps_data/cnefe2022/`. A Receita está num Nextcloud público (a raiz `arquivos.receitafederal.gov.br` redireciona para o compartilhamento; WebDAV com o token como usuário). O município da Receita é o código TOM/SIAFI, não o do IBGE.
+- **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec`, além das anteriores.
+
 ## Sessão 2026-12-16 (i): as partes do IDEB da rede (#928, #929) e a rodada CR
 
 - **Decisões do developer (16/12):** "faça uma nova rodada de curadoria"; depois "pode abrir as issues e implementar"; depois "pode mergear as duas e fechar o ciclo" (fora do modo autônomo, que terminou às 04:51).
