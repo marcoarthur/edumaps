@@ -45,8 +45,12 @@
     {#if onBaixar}<button type="button" class="h-8 px-3 text-xs rounded-md border border-gray-300 bg-white hover:bg-gray-50" onclick={onBaixar} data-testid="baixar-caso">Baixar CSV</button>{/if}
   </div>
   {#if dados.serie?.edicoes?.length > 1}
-    <h4 class="text-sm font-semibold text-gray-900 mt-2">A série da rede: a escola mediana</h4>
-    <SerieDecomposta edicoes={dados.serie.edicoes} frase={dados.serie.frase} aviso={dados.serie.aviso} rotulo="Série da rede, medianas" comEscolas />
+    {@const oficial = dados.serie.origem === "inep"}
+    <!-- #928 (ideb-decomposto-v2): a série oficial da rede (INEP); a escola mediana só onde o INEP não divulga a rede -->
+    <h4 class="text-sm font-semibold text-gray-900 mt-2">{oficial ? "A série da rede: o IDEB do INEP" : "A série da rede: a escola mediana"}</h4>
+    <SerieDecomposta edicoes={dados.serie.edicoes} frase={dados.serie.frase} aviso={dados.serie.aviso}
+      rotulo={oficial ? "Série da rede, INEP" : "Série da rede, medianas"} comEscolas={!oficial} />
+    {#if dados.serie.fonte}<p class="text-xs text-gray-500" data-testid="fonte-serie">Fonte da série: {dados.serie.fonte}.</p>{/if}
   {/if}
   <p class="text-xs text-gray-500">IDEB = N × P: a nota padronizada do SAEB (0 a 10) vezes o indicador de rendimento (0 a 1), que cai com a reprovação e o
     abandono. O fluxo tira N × (1 − P); "pesa" a partir de {num(dados.limiar, 1)} ponto. Fonte: {dados.fonte}, edição {dados.ano}. Método {dados.versao}.</p>

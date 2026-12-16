@@ -37,12 +37,19 @@ Agregados de desempenho em exames (IDEB/SAEB) da rede de um município.
   - ideb_medio: o IDEB oficial da rede no município, como o INEP divulga
     (#919); sem ele, a média das escolas. ideb_origem diz qual ('inep' ou
     'media_escolas'); ideb_media_escolas é sempre a média das escolas
-  - nota_matematica, nota_portugues, nota_media, aprovacao_media: médias das
-    escolas da rede
+  - nota_matematica, nota_portugues, nota_media, aprovacao_media: com o IDEB
+    oficial (ideb_origem 'inep'), as da rede como o INEP divulga (#928;
+    undef onde o INEP não divulga); sem ele, as médias das escolas.
+    nota_matematica_media_escolas, nota_portugues_media_escolas,
+    nota_media_escolas e aprovacao_media_escolas são sempre as médias
 
 =back
 
 =cut
+
+my @PARTES = qw(nota_matematica nota_portugues nota_media aprovacao_media);
+my %ESCOLAS = (nota_matematica => 'nota_matematica_media_escolas', nota_portugues => 'nota_portugues_media_escolas',
+               nota_media => 'nota_media_escolas', aprovacao_media => 'aprovacao_media_escolas');
 
 sub performance($self, $params = {}) {
   my $rs = $self->schema->resultset('IdebNotasEscolas');
@@ -102,16 +109,21 @@ sub performance($self, $params = {}) {
   my %oficial;
   if ($dbh->selectrow_array(q{SELECT to_regclass('clean.ideb_redes')})) {
     my $o = $dbh->selectall_arrayref(<<~'SQL', undef, $params->{codigo_ibge});
-      SELECT rede, etapa, ano, ideb_observado::float FROM clean.ideb_redes
+      SELECT rede, etapa, ano, ideb_observado::float, nota_matematica, nota_portugues, nota_media, aprovacao_si_4
+        FROM clean.ideb_redes
        WHERE codigo_ibge = ?::int AND rede IN ('municipal', 'estadual', 'federal') AND ideb_observado IS NOT NULL
       SQL
-    $oficial{"$_->[0]|$_->[1]|$_->[2]"} = $_->[3] for @$o;
+    $oficial{"$_->[0]|$_->[1]|$_->[2]"} = [ @$_[3 .. 7] ] for @$o;
   }
   for my $r (@out) {
     $r->{ideb_media_escolas} = $r->{ideb_medio};
     my $of = $oficial{ lc($r->{rede} // '') . "|$r->{etapa}|$r->{ano}" };
     $r->{ideb_origem} = defined $of ? 'inep' : 'media_escolas';
-    $r->{ideb_medio} = sprintf('%.1f', $of) if defined $of;
+    # #928 (CR-03): as partes (nota, SAEB e aprovação) da mesma fonte do IDEB
+    $r->{ $ESCOLAS{$_} } = $r->{$_} for @PARTES;
+    next unless defined $of;
+    $r->{ideb_medio} = sprintf('%.1f', $of->[0]);
+    @$r{@PARTES} = map { defined $_ ? sprintf('%.2f', $_) : undef } @$of[1 .. 4];
   }
 
   return \@out;

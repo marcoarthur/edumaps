@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/svelte";
 import IdebDecomposto from "./IdebDecomposto.svelte";
 
 const DADOS = {
-  versao: "ideb-decomposto-v1",
+  versao: "ideb-decomposto-v2",
   fonte: "IDEB e SAEB (INEP), por escola",
   etapas: [
     { etapa: "fundamental_i", rotulo: "anos iniciais", ano: 2023, n: 4.53, p: 0.986353, ideb: 4.5, sem_fluxo: 4.53, perda_fluxo: 0.06,
@@ -30,7 +30,7 @@ describe("IdebDecomposto (#871)", () => {
     expect(ai).toHaveTextContent("O que pesa: o aprendizado. Sem reprovação nem abandono, o IDEB seria 4,5.");
     expect(af).toHaveTextContent("Em 2023 não há o IDEB de anos finais (sem o SAEB da escola)");
     expect(within(af).queryByText(/Mediana do município/)).toBeNull();
-    expect(screen.getByText(/Método ideb-decomposto-v1/)).toBeInTheDocument();
+    expect(screen.getByText(/Método ideb-decomposto-v2/)).toBeInTheDocument();
     // #881: a série da nota e do rendimento
     const serie = within(ai).getByRole("table", { name: "Série da nota e do rendimento, anos iniciais" });
     expect(within(serie).getByRole("rowheader", { name: "2019" }).closest("tr")).toHaveTextContent("20195,030,964,8");

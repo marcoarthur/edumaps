@@ -9,7 +9,7 @@ use utf8;
 #      reprovação e o abandono.
 # Sem reprovação nem abandono (P = 1), o IDEB seria N: o fluxo tira N × (1 − P).
 #
-# O caso (ideb-decomposto-v1):
+# O caso (desde a ideb-decomposto-v1):
 #   aprendizado  o fluxo tira menos de $LIMIAR_FLUXO ponto: o IDEB é quase
 #                todo aprendizado;
 #   fluxo        tira $LIMIAR_FLUXO ou mais, e N está na mediana das escolas
@@ -17,7 +17,13 @@ use utf8;
 #   os_dois      tira $LIMIAR_FLUXO ou mais, e N está abaixo da mediana.
 # Sem o SAEB (sem N), não decompõe: diz que falta e mostra o P.
 
-our $VERSAO       = 'ideb-decomposto-v1';
+# v2 (#928, 2026-12-16): a série da rede usa N, P e o IDEB oficiais da rede
+# (clean.ideb_redes); a mediana das escolas só onde o INEP não divulga a rede.
+our $VERSAO       = 'ideb-decomposto-v2';
+our @HISTORICO = (
+  { versao => 'ideb-decomposto-v2', data => '2026-12-16', mudou => 'A série da rede usa a nota padronizada, o rendimento e o IDEB oficiais da rede (INEP), e não a escola mediana de cada edição.' },
+  { versao => 'ideb-decomposto-v1', data => '2026-12-12', mudou => 'IDEB = N × P por escola, o caso (aprendizado, fluxo, os dois) e a série das medianas da rede.' },
+);
 our $LIMIAR_FLUXO = 0.3;
 our $MIN_MUNICIPIO = 3;    # escolas para a mediana do município
 
@@ -180,17 +186,38 @@ sub para_rede ($class, $dbh, $codigo_ibge, $etapa, $rede = 'municipal') {
     versao => $VERSAO, fonte => 'IDEB e SAEB (INEP), por escola', etapa => $etapa, rede => $rede, ano => 0 + $ano,
     limiar => $LIMIAR_FLUXO, mediana_n => $med, contagem => \%cont, escolas => \@esc,
     sem_decompor => scalar(@ult) - scalar(@dec), frase => $frase,
-    serie => $class->serie_rede(\@dec_all, $rede),
+    serie => $class->serie_rede($dbh, $codigo_ibge, $et, $rede, \@dec_all),
   };
 }
 
-# #881: as medianas de N e P por edição, com o número de escolas de cada uma.
-sub serie_rede ($class, $rows, $rede = 'municipal') {
+# #928 (ideb-decomposto-v2): a série da rede, com N, P e o IDEB oficiais da
+# rede (clean.ideb_redes), nas edições em que o INEP divulga os três. Sem
+# nenhuma edição oficial (rede que o INEP não divulga), a série das medianas
+# das escolas (#881), marcada com origem 'mediana_escolas'. $rows: as linhas
+# decompostas das escolas da rede, para a reserva.
+sub serie_rede ($class, $dbh, $codigo_ibge, $etapa, $rede, $rows) {
+  my $of = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $codigo_ibge, $rede, $etapa);
+    SELECT ano, nota_media AS n, indicador_rendimento AS p, ideb_observado AS ideb
+      FROM clean.ideb_redes
+     WHERE codigo_ibge = ? AND rede = ? AND etapa = ?
+       AND nota_media IS NOT NULL AND indicador_rendimento IS NOT NULL AND ideb_observado IS NOT NULL
+     ORDER BY ano
+    SQL
+  return $class->serie_medianas($rows, $rede) unless @$of;
+  my @s = map { +{ ano => 0 + $_->{ano}, n => 0 + $_->{n}, p => 0 + $_->{p}, ideb => 0 + $_->{ideb} } } @$of;
+  my %r = (origem => 'inep', fonte => 'IDEB da rede (INEP), com a nota padronizada e o indicador de rendimento', edicoes => \@s);
+  $r{frase} = $class->frase_serie(\@s, "a rede $rede") if @s >= 2;
+  return \%r;
+}
+
+# #881: as medianas de N e P por edição, com o número de escolas de cada uma
+# (a reserva da série da rede desde a v2).
+sub serie_medianas ($class, $rows, $rede = 'municipal') {
   my %por;
   push @{ $por{ $_->{ano} } }, $_ for @$rows;
   my @s = map { my $l = $por{$_}; +{ ano => 0 + $_, escolas => scalar @$l, n => _mediana(map { $_->{n} } @$l),
                                      p => _mediana(map { $_->{p} } @$l), ideb => _mediana(map { $_->{ideb} } @$l) } } sort { $a <=> $b } keys %por;
-  my %r = (edicoes => \@s);
+  my %r = (origem => 'mediana_escolas', fonte => 'IDEB e SAEB (INEP), a escola mediana de cada edição: o INEP não divulga esta rede', edicoes => \@s);
   return \%r unless @s >= 2;
   $r{frase} = $class->frase_serie(\@s, sprintf('a escola mediana da rede %s', $rede));
   my ($min, $max) = (sort { $a <=> $b } map { $_->{escolas} } @s)[0, -1];
