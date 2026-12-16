@@ -25,9 +25,10 @@ subtest 'o aponte' => sub {
   like $sinal->({ ano => 2025, valor => 3000, equipamentos => [ ({ nome => 'X', distancia_m => 1 }) x 2 ] })->{frase},
     qr/a 2 equipamentos públicos do entorno\.$/, 'dois';
   ok !$sinal->(undef), 'sem o repasse: nada';
-  my $com = sub ($as) { (grep { $_->{sinal} eq 'oficina_proec' } @{ $A->sinais({ manutencao => { essenciais_abertas => [] }, proec => { ano => 2025, valor => 2500, equipamentos => [] }, associacoes => $as }) })[0] };
+  my $com = sub ($as, $tot = undef) { (grep { $_->{sinal} eq 'oficina_proec' } @{ $A->sinais({ manutencao => { essenciais_abertas => [] }, proec => { ano => 2025, valor => 2500, equipamentos => [] }, associacoes => $as, associacoes_total => $tot // ($as ? scalar @$as : undef) }) })[0] };
   like $com->([ { cnpj => 1 }, { cnpj => 2 } ])->{frase}, qr/custo zero\. Há 2 associações de cultura, esporte ou educação a até 3 km, para pedir orçamento ou propor parceria\.$/, 'as associações perto (v10)';
-  like $com->([ map { { cnpj => $_ } } 1 .. 10 ])->{frase}, qr/Há 10 associações ou mais/, 'o limite da lista';
+  like $com->([ map { { cnpj => $_ } } 1 .. 30 ], 57)->{frase}, qr/Há 57 associações de cultura/, 'o total a até 3 km, não o tamanho da lista';
+  is $com->([ { cnpj => 1 } ], 57)->{dados}{associacoes_total}, 57, '…e o cartão recebe o total';
   unlike $com->([])->{frase}, qr/associaç/, 'ninguém perto: a frase não fala delas (o cartão diz)';
   is $com->([])->{dados}{associacoes}, [], '…e o cartão recebe a lista vazia';
   ok !exists $com->(undef)->{dados}{associacoes}, 'sem a carga: sem a chave';
@@ -87,6 +88,7 @@ subtest 'no banco: o perfil' => sub {
   is scalar(@nossas), 1, 'só a que está a até 3 km';
   is [ @{ $nossas[0] }{qw(nome area desde aproximada)} ], [ 'ASSOCIACAO DE CAPOEIRA PERTO', 'cultura e arte, esporte', '2010', 1 ], 'o nome, a área, o ano e a marca de aproximada';
   cmp_ok abs($nossas[0]{distancia_m} - 1000), '<', 20, 'a distância (~1 km)';
+  cmp_ok $P->ler($dbh, $INEP, hoje => '2094-03-01')->{associacoes_total}, '>=', 1, 'o total a até 3 km';
 
   my $r = $A->atualizar($dbh, $INEP, hoje => '2094-03-01');
   my ($a) = grep { $_->{sinal} eq 'oficina_proec' } @{ $r->{apontes} };

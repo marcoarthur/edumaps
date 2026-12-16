@@ -365,4 +365,19 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
     await fireEvent.input(within(bloco).getByTestId("oficina-busca"), { target: { value: "xyz" } });
     expect(lista.textContent).toMatch(/Nenhuma com esse nome/);
   });
+
+  it("mostra as 10 mais perto e a busca percorre todas as que vieram", async () => {
+    const as = Array.from({ length: 12 }, (_, i) => ({
+      cnpj: String(i), nome: i === 11 ? "Grupo Capoeira Longe" : `Associação ${i}`, razao_social: "X", area: "esporte",
+      distancia_m: 100 * (i + 1), aproximada: 0, desde: null, edicao: "2026-12",
+    }));
+    servir([oficina({ associacoes: as, associacoes_total: 40 })]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    const lista = within(bloco).getByTestId("oficina-lista");
+    expect(lista.querySelectorAll("li").length).toBe(10);
+    expect(within(bloco).getByTestId("oficina-mais").textContent).toMatch(/As 10 mais perto de 40 a até 3 km; a busca procura entre as 12 mais perto/);
+    await fireEvent.input(within(bloco).getByTestId("oficina-busca"), { target: { value: "capoeira" } });
+    expect(lista.textContent).toMatch(/Grupo Capoeira Longe/);
+  });
 });

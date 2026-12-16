@@ -23,9 +23,13 @@
   const associacoes = $derived(dados.associacoes ?? null);
   let busca = $state("");
   const semAcento = (t) => (t ?? "").normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
+  // Sem busca, as 10 mais perto; a busca percorre as que vieram (até 30)
   const filtradas = $derived(
-    (associacoes ?? []).filter((a) => !busca.trim() || semAcento(`${a.nome} ${a.razao_social}`).includes(semAcento(busca.trim()))),
+    busca.trim()
+      ? (associacoes ?? []).filter((a) => semAcento(`${a.nome} ${a.razao_social}`).includes(semAcento(busca.trim())))
+      : (associacoes ?? []).slice(0, 10),
   );
+  const total = $derived(dados.associacoes_total ?? associacoes?.length ?? 0);
 </script>
 
 <details class="text-xs text-gray-700" data-testid="aponte-oficina">
@@ -112,9 +116,14 @@
             <li class="list-none">Nenhuma com esse nome perto da escola.</li>
           {/each}
         </ul>
+        {#if !busca.trim() && total > filtradas.length}
+          <p class="text-gray-600" data-testid="oficina-mais">
+            As {filtradas.length} mais perto de {total} a até 3 km{associacoes.length < total ? `; a busca procura entre as ${associacoes.length} mais perto` : "; use a busca para ver as outras"}.
+          </p>
+        {/if}
         <p class="text-gray-500">
           Até 3 km, pela distância, sem nota nem indicação: é um ponto de partida para pedir orçamento ou propor parceria. A área vem da
-          atividade declarada à Receita Federal (CNPJ, edição {associacoes[0]?.edicao}), que nem sempre está atualizada; confira se a
+          atividade declarada à Receita Federal (entidades religiosas ou de outros fins podem aparecer, se declararam uma atividade de cultura) (CNPJ, edição {associacoes[0]?.edicao}), que nem sempre está atualizada; confira se a
           associação existe e atende.
         </p>
       {/if}

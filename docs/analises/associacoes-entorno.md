@@ -27,7 +27,7 @@ A base pública das associações de cultura e arte, esporte e educação perto 
    - os CNPJs das UEx do PDDE, que são associações da própria escola (OS-04);
    - na v1, as CNAEs genéricas demais para dizer a área (9499-5/00, atividades associativas não especificadas; 9430-8/00, defesa de direitos sociais).
 
-A área vem da CNAE declarada à Receita, que a entidade escolhe e nem sempre atualiza (OS-03). Uma associação de capoeira pode estar em esporte, em cultura ou nas duas; a busca pelo nome ("capoeira") complementa.
+A área vem da CNAE declarada à Receita, que a entidade escolhe e nem sempre atualiza (OS-03). Uma associação de capoeira pode estar em esporte, em cultura ou nas duas; a busca pelo nome ("capoeira") complementa. Entidades de outros fins, como as religiosas, aparecem quando declararam uma CNAE de cultura (a 9493-6/00 é a mais comum); o cartão avisa.
 
 ## A localização
 
@@ -38,6 +38,22 @@ A área vem da CNAE declarada à Receita, que a entidade escolhe e nem sempre at
 | sem ponto | O CEP não está no CNEFE | Só "no município" |
 
 O IBGE não publica o centro do CEP: ele é calculado do próprio CNEFE.
+
+## A cobertura medida (edição 2026-12, carga de 2026-12-16)
+
+| | Entidades |
+|---|---|
+| Na base (ativas, com área, sem as UEx) | 268.068 |
+| UEx do PDDE tiradas (OS-04) | 60.826 |
+| Com o ponto do endereço | 121.532 (45%) |
+| Com o centro do CEP | 124.965 (47%) |
+| Sem ponto (o CEP não está no CNEFE) | 21.571 (8%) |
+| Por área (uma entidade pode ter mais de uma) | cultura e arte 211.215; esporte 62.365; educação 42.803 |
+| Com "capoeira" na razão social | 1.330 |
+
+O município: 5.475 códigos da Receita pelo de-para SIAFI, 42 pelo nome na UF e 2 sem correspondência (8 entidades sem município).
+
+No aponte, a escola vê as 10 associações mais perto a até 3 km e o total; a busca pelo nome percorre as 30 mais perto.
 
 ## O que não guarda
 
