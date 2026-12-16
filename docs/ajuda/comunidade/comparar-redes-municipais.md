@@ -406,8 +406,18 @@ dado, nunca zero.
 - Só há variação quando as duas edições usam a mesma conta: o oficial do INEP
   nas duas, ou a média das escolas nas duas. Se uma edição tem o oficial e a
   outra só a média, a célula mostra "—" (passe o mouse para ver o motivo).
-- No CSV: `ideb_anterior_ano`, `ideb_anterior_<etapa>` e
-  `ideb_variacao_<etapa>`.
+- **De onde veio a variação.** O IDEB é a nota padronizada do SAEB (N)
+  vezes o rendimento (P, que cai com a reprovação e o abandono). Quando o
+  INEP divulga N e P da rede nas duas edições, abaixo da variação aparece
+  "mais pela nota" ou "mais pela aprovação", e "a nota caiu" na rede que
+  subiu com a nota do SAEB menor. Passe o mouse para ver a conta: quanto a
+  nota e quanto o rendimento mudaram o índice. A frase acima da tabela conta,
+  entre as redes que subiram, quantas subiram mais pela aprovação e quantas
+  com a nota caindo. Uma alta só pela aprovação é real (menos reprovação e
+  abandono), mas não diz que os alunos aprenderam mais.
+- No CSV: `ideb_anterior_ano`, `ideb_anterior_<etapa>`,
+  `ideb_variacao_<etapa>`, `ideb_variacao_parte_nota_<etapa>` e
+  `ideb_variacao_parte_rendimento_<etapa>`.
 - Em redes de poucas escolas o IDEB oscila muito entre edições: uma variação
   grande nelas pede cautela.
 

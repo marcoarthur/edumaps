@@ -582,6 +582,31 @@ export function motivoSemVariacao(rede, etapa) {
   return "";
 }
 
+/** #929: de onde veio a variação ({ nota, rendimento, mais, nota_caiu, n, p }; null sem N e P oficiais nas duas edições). */
+export function partesVariacao(rede, etapa) {
+  const x = rede?.ideb?.[etapa];
+  return x?.variacao != null ? x.partes ?? null : null;
+}
+
+const sinal2 = (v) => (v === 0 ? "0,00" : `${v > 0 ? "+" : "−"}${Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const dec2 = (v) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** #929: a linha curta abaixo da variação: "mais pela aprovação", "mais pela nota", com "nota do SAEB caiu" quando o IDEB não caiu e a nota sim. */
+export function textoPartesVariacao(rede, etapa) {
+  const k = partesVariacao(rede, etapa);
+  if (!k || rede.ideb[etapa].variacao === 0) return "";
+  const base = k.mais === "rendimento" ? "mais pela aprovação" : "mais pela nota";
+  return k.nota_caiu && rede.ideb[etapa].variacao > 0 ? `${base}; a nota caiu` : base;
+}
+
+/** #929: a conta, para a dica da célula. */
+export function tituloPartesVariacao(rede, etapa) {
+  const k = partesVariacao(rede, etapa);
+  if (!k) return "";
+  return `Na conta do IDEB (N × P), a nota do SAEB mudou o índice em ${sinal2(k.nota)} e o rendimento (a aprovação) em ${sinal2(k.rendimento)}`
+    + ` (nota padronizada de ${dec2(k.n[0])} para ${dec2(k.n[1])}; rendimento de ${dec2(k.p[0])} para ${dec2(k.p[1])}).`;
+}
+
 /** #916: a frase da UF: quantas redes subiram, ficaram e caíram desde a edição anterior. */
 export function fraseVariacaoIdeb(redes, etapa, rot) {
   const vs = (redes ?? []).map((r) => idebVariacao(r, etapa)).filter((v) => v != null);
@@ -591,7 +616,18 @@ export function fraseVariacaoIdeb(redes, etapa, rot) {
   const sub = vs.filter((v) => v > 0).length, cai = vs.filter((v) => v < 0).length, igual = vs.length - sub - cai;
   const n = (k, s, p) => `${int(k)} ${k === 1 ? s : p}`;
   return `${ant != null ? `De ${ant} para ${atual}` : "Desde a edição anterior"}, nos ${rot}: ${n(sub, "rede subiu", "redes subiram")}, `
-    + `${n(igual, "ficou igual", "ficaram iguais")} e ${n(cai, "caiu", "caíram")} no IDEB (das ${int(vs.length)} com o IDEB nas duas edições).`;
+    + `${n(igual, "ficou igual", "ficaram iguais")} e ${n(cai, "caiu", "caíram")} no IDEB (das ${int(vs.length)} com o IDEB nas duas edições).`
+    + partesSubiram(redes, etapa, sub);
+}
+
+// #929: das que subiram, quantas subiram mais pela aprovação e quantas com a nota caindo (só as com N e P oficiais).
+function partesSubiram(redes, etapa, sub) {
+  if (!sub) return "";
+  const ks = (redes ?? []).filter((r) => idebVariacao(r, etapa) > 0).map((r) => partesVariacao(r, etapa)).filter(Boolean);
+  if (!ks.length) return "";
+  const aprov = ks.filter((k) => k.mais === "rendimento").length, caiu = ks.filter((k) => k.nota_caiu).length;
+  const das = `Das que subiram${ks.length === sub ? "" : " com a nota e o rendimento do INEP"} (${int(ks.length)})`;
+  return ` ${das}, ${int(aprov)} ${aprov === 1 ? "subiu" : "subiram"} mais pela aprovação que pela nota do SAEB, e ${int(caiu)} com a nota caindo.`;
 }
 
 /** #915: de onde vem o IDEB da rede: "inep" (o oficial) ou "media_escolas" (onde o INEP não divulga a rede). */
@@ -645,7 +681,8 @@ export function tabelaComparacao(dados, linhas, etapa) {
     "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados", "peso_estimativa_pct",
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
     "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", "ideb_origem_anos_iniciais", "ideb_origem_anos_finais",
-    "ideb_anterior_ano", "ideb_anterior_anos_iniciais", "ideb_variacao_anos_iniciais", "ideb_anterior_anos_finais", "ideb_variacao_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
+    "ideb_anterior_ano", "ideb_anterior_anos_iniciais", "ideb_variacao_anos_iniciais", "ideb_anterior_anos_finais", "ideb_variacao_anos_finais",
+    "ideb_variacao_parte_nota_anos_iniciais", "ideb_variacao_parte_rendimento_anos_iniciais", "ideb_variacao_parte_nota_anos_finais", "ideb_variacao_parte_rendimento_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
     `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, `ideb_anteriores_${etapa}`, `entrega_persistente_${etapa}`, `leituras_resiste_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
@@ -658,6 +695,8 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.ideb?.anos_iniciais?.anterior?.ano ?? r.ideb?.anos_finais?.anterior?.ano ?? null,   // #916
     r.ideb?.anos_iniciais?.anterior?.ideb ?? null, idebVariacao(r, "anos_iniciais"),
     r.ideb?.anos_finais?.anterior?.ideb ?? null, idebVariacao(r, "anos_finais"),
+    partesVariacao(r, "anos_iniciais")?.nota ?? null, partesVariacao(r, "anos_iniciais")?.rendimento ?? null,   // #929
+    partesVariacao(r, "anos_finais")?.nota ?? null, partesVariacao(r, "anos_finais")?.rendimento ?? null,
     r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não",
     marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",

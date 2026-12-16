@@ -1,6 +1,6 @@
 // src/features/comparar-redes/utils/comparar.test.js
 import { describe, it, expect } from "vitest";
-import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, idebOrigem, idebVariacao, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
+import { leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras, entregaPersistente, textoPersistencia, colunaPersistencia, textoRegraPersistencia, idebEscolas, idebOrigem, idebVariacao, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, partesVariacao, textoPartesVariacao, tituloPartesVariacao, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, resisteDuas, textoResumoQuadro, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoInse, inseBaixo, textoInseQuadro, fraseInseMarcadas, foraDaAvaliacao, alcance, textoAlcance, textoMotivoFora, cortesPorte, linhasCortes, textoRegraCortes, brlCorte, idebCorte, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, fragil, textoPeso, textoDependencia, temEstimada, avisos, ordenar, resumo, raio, endereco, anoCompleto, idebDa, textoParcial, quantil, faixaCentral, foraDaFaixa, textoFaixa, vsMediana, normalizar, posicionarNomes, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao } from "./comparar.js";
 
 const R = (o) => ({ codigo_ibge: "1", municipio: "X", meses: 12, meses_incompletos: [], fundeb_parte_70: 70, ...o });
 
@@ -344,6 +344,28 @@ describe("comparar redes (#648)", () => {
     const col = t.cabecalho.indexOf("ideb_origem_anos_iniciais");
     expect(col).toBeGreaterThan(-1);
     expect(t.linhas.map((l) => l[col])).toEqual(["inep", "media_escolas"]);
+    expect(t.cabecalho.length).toBe(t.linhas[0].length);
+  });
+
+  it("#929: de onde veio a variação (a nota ou a aprovação)", () => {
+    const partes = (nota, rendimento, mais, nota_caiu) => ({ nota, rendimento, mais, nota_caiu, n: [5.0, 4.9], p: [0.8, 0.95] });
+    const aprov = R({ codigo_ibge: "1", ideb: { anos_iniciais: { ideb: 4.7, origem: "inep", anterior: { ano: 2023, ideb: 4.0, origem: "inep" }, variacao: 0.7,
+      partes: partes(-0.09, 0.74, "rendimento", true) } } });
+    const nota = R({ codigo_ibge: "2", ideb: { anos_iniciais: { ideb: 5.6, origem: "inep", anterior: { ano: 2023, ideb: 5.3, origem: "inep" }, variacao: 0.3,
+      partes: partes(0.25, 0.05, "nota", false) } } });
+    const semNP = R({ codigo_ibge: "3", ideb: { anos_iniciais: { ideb: 5.6, origem: "inep", anterior: { ano: 2023, ideb: 5.3, origem: "inep" }, variacao: 0.3 } } });
+    const cai = R({ codigo_ibge: "4", ideb: { anos_iniciais: { ideb: 4.8, origem: "inep", anterior: { ano: 2023, ideb: 5.0, origem: "inep" }, variacao: -0.2,
+      partes: partes(-0.25, 0.05, "nota", true) } } });
+    expect([aprov, nota, semNP, cai].map((r) => textoPartesVariacao(r, "anos_iniciais"))).toEqual(["mais pela aprovação; a nota caiu", "mais pela nota", "", "mais pela nota"]);
+    expect(partesVariacao(semNP, "anos_iniciais")).toBeNull();
+    expect(tituloPartesVariacao(aprov, "anos_iniciais")).toBe("Na conta do IDEB (N × P), a nota do SAEB mudou o índice em −0,09 e o rendimento (a aprovação) em +0,74 (nota padronizada de 5,00 para 4,90; rendimento de 0,80 para 0,95).");
+    expect(fraseVariacaoIdeb([aprov, nota, cai], "anos_iniciais", "anos iniciais"))
+      .toBe("De 2023 para 2025, nos anos iniciais: 2 redes subiram, 0 ficaram iguais e 1 caiu no IDEB (das 3 com o IDEB nas duas edições). Das que subiram (2), 1 subiu mais pela aprovação que pela nota do SAEB, e 1 com a nota caindo.");
+    expect(fraseVariacaoIdeb([aprov, semNP], "anos_iniciais", "anos iniciais")).toMatch(/Das que subiram com a nota e o rendimento do INEP \(1\), 1 subiu mais pela aprovação/);
+    const t = tabelaComparacao({ uf: "BA", ano: 2025 }, [aprov, semNP], "anos_iniciais");
+    const l = Object.fromEntries(t.cabecalho.map((c, i) => [c, t.linhas[0][i]]));
+    expect([l.ideb_variacao_parte_nota_anos_iniciais, l.ideb_variacao_parte_rendimento_anos_iniciais]).toEqual([-0.09, 0.74]);
+    expect(t.linhas[1][t.cabecalho.indexOf("ideb_variacao_parte_nota_anos_iniciais")]).toBeNull();
     expect(t.cabecalho.length).toBe(t.linhas[0].length);
   });
 

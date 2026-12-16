@@ -5,6 +5,7 @@ use utf8;
 use EduMaps::BaseAnalise;
 use EduMaps::Porte;
 use List::Util ();
+use EduMaps::Model::IdebDecomposto ();
 
 # #648 (QG-04 da P5): comparar as redes municipais de uma UF, lado a lado.
 # Uma linha por rede municipal com folha do SIOPE no ano: a folha inteira
@@ -401,6 +402,8 @@ sub repasse_federal ($class, $dbh, $uf, $ano_pedido = undef) {
 # divulga a rede (origem 'media_escolas'). "escolas" é sempre o número de
 # escolas da rede com IDEB na edição. #916: "anterior" ({ ano, ideb, origem })
 # e "variacao" (pontos; undef se as origens diferem) desde a edição anterior.
+# #929: "partes" ({ nota, rendimento, mais, nota_caiu, n, p }) quando as duas
+# edições são oficiais e o INEP divulga N e P nas duas.
 my %IDEB_REDE = (municipal => 'municipal%', estadual => 'estadual%');
 sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
   $IDEB_REDE{$rede} or die "rede inválida: $rede";
@@ -423,15 +426,36 @@ sub ideb_redes ($class, $dbh, $uf, $rede = 'municipal') {
       undef, $etapas{$etapa}, $uf, $ed);
     next unless $ant;
     my $va = $class->ideb_rede_edicao($dbh, $uf, $etapas{$etapa}, $ant, $rede);
+    my ($np1, $np0) = map { $class->_np_oficial($dbh, $uf, $etapas{$etapa}, $_, $rede) } $ed, $ant;
     for my $c (keys %$v) {
       my ($x, $y) = ($v->{$c}, $va->{$c});
       next unless $y && defined $y->{ideb} && defined $x->{ideb};
       $x->{anterior} = { ano => 0 + $ant, ideb => $y->{ideb}, origem => $y->{origem} };
       my $d = $x->{origem} eq $y->{origem} ? _num($x->{ideb} - $y->{ideb}, 1) : undef;
       $x->{variacao} = defined $d && $d == 0 ? 0 : $d;   # sem "-0"
+      # #929 (CR-02): de onde veio a variação, com N e P oficiais das duas
+      # edições: ΔIDEB = ΔN·(P0+P1)/2 + ΔP·(N0+N1)/2 (a conta exata do
+      # produto, sobre o N × P sem o arredondamento do IDEB publicado).
+      next unless defined $x->{variacao} && $x->{origem} eq 'inep' && $np1->{$c} && $np0->{$c};
+      my ($n1, $p1, $n0, $p0) = (@{ $np1->{$c} }, @{ $np0->{$c} });
+      my $k = EduMaps::Model::IdebDecomposto->contribuicoes($n0, $p0, $n1, $p1);
+      my ($kn, $kp) = map { my $z = _num($_, 2); $z == 0 ? 0 : $z } @$k{qw(nota rendimento)};
+      $x->{partes} = { nota => $kn, rendimento => $kp, mais => (abs($k->{nota}) >= abs($k->{rendimento}) ? 'nota' : 'rendimento'),
+                       nota_caiu => ($n1 < $n0 ? \1 : \0), n => [ 0 + $n0, 0 + $n1 ], p => [ 0 + $p0, 0 + $p1 ] };
     }
   }
   return (\%ideb, \%edicao);
+}
+
+# #929: N e P oficiais de cada rede da UF numa edição e etapa
+# ({ cod => [n, p] }), só onde o INEP divulga os dois.
+sub _np_oficial ($class, $dbh, $uf, $etapa_db, $ano, $rede) {
+  return { map { ($_->[0] => [ $_->[1], $_->[2] ]) } @{ $dbh->selectall_arrayref(<<~'SQL', undef, $etapa_db, $ano, $uf, $rede) } };
+    SELECT codigo_ibge::text, nota_media::float, indicador_rendimento::float
+      FROM clean.ideb_redes
+     WHERE etapa = ? AND ano = ? AND sg_uf = ? AND rede = ?
+       AND nota_media IS NOT NULL AND indicador_rendimento IS NOT NULL AND ideb_observado IS NOT NULL
+    SQL
 }
 
 # #915: o IDEB de cada rede da UF numa edição e etapa: o oficial do INEP e,
