@@ -3,7 +3,7 @@ package EduMaps::Model::OSM;
 use Mojo::Base 'EduMaps::Model::Base', -signatures;
 use EduMaps::Services::OSM;
 use EduMaps::Services::OSM::Query;
-use Mojo::JSON qw(decode_json encode_json);
+use Mojo::JSON qw(decode_json encode_json to_json);
 use Time::Piece;
 use utf8;
 
@@ -496,9 +496,13 @@ sub _store_features($self, $query, $digest, $geojson) {
 
     my ($key, $value, $category) = $query->classify($props);
 
+    # #945: to_json (texto), não encode_json (bytes UTF-8): o DBD::Pg com
+    # pg_enable_utf8 codificaria os bytes de novo ("AÃ§Ã£o" no lugar de
+    # "Ação"). O raw_results do osm_query fica como está: a leitura dele
+    # (decode_json) desfaz a camada a mais, e o cache existente depende disso.
     $sth_feature->execute(
       $osm_type, $osm_id, $key, $value, $category,
-      encode_json($f->{geometry}), encode_json($props)
+      to_json($f->{geometry}), to_json($props)
     );
     $sth_link->execute($digest, $osm_type, $osm_id);
     $stored++;

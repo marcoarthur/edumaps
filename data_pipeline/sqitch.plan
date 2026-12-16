@@ -235,3 +235,4 @@ ideb_municipio_oficial [ideb_redes_oficial analytics_municipios_consolidado] 202
 ideb_oficial_rede_escolas [ideb_municipio_oficial rede_escolas_df] 2026-12-16T04:00:00Z Marco Arthur <arthurpbs@gmail.com> # #925: o IDEB da rede na mv_rede_escolas é o oficial do INEP, com a origem por etapa
 assessor_oficina_proec [adesao_janelas] 2026-12-16T15:00:00Z Marco Arthur <arthurpbs@gmail.com> # #933: o sinal oficina_proec do assessor (a oficina do Projeto de Formação)
 associacoes_entorno [assessor_oficina_proec] 2026-12-16T21:00:00Z Marco Arthur <arthurpbs@gmail.com> # #932: as associações do entorno (CNPJ da Receita, localizadas pelo CNEFE 2022)
+osm_feature_nomes_utf8 [associacoes_entorno] 2026-12-16T23:30:00Z Marco Arthur <arthurpbs@gmail.com> # #945: conserta os nomes do OSM gravados com dupla codificação
