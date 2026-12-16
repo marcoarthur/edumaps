@@ -231,3 +231,4 @@ rede_politicas_adesao [monitoramento_dados_abertos adesao_janelas] 2026-12-15T10
 rede_contas_escolas [rede_politicas_adesao rede_acesso assessor_apontes] 2026-12-15T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #897-#899: a conta da escola conferida pela rede, o último acesso e a leitura gravada do assessor
 ideb_esperado_indices [rede_contas_escolas] 2026-12-15T18:30:00Z Marco Arthur <arthurpbs@gmail.com> # #899: os índices da leitura do modelo do IDEB esperado (o INSE mais recente por escola)
 ideb_redes_oficial [ideb_esperado_indices] 2026-12-15T21:00:00Z Marco Arthur <arthurpbs@gmail.com> # #915: o IDEB oficial da rede por município, como o INEP divulga
+ideb_municipio_oficial [ideb_redes_oficial analytics_municipios_consolidado] 2026-12-16T01:30:00Z Marco Arthur <arthurpbs@gmail.com> # #920: o IDEB do município é o oficial da rede pública, não o máximo das escolas

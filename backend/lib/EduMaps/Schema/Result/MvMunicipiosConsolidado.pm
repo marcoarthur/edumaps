@@ -148,22 +148,28 @@ Total de docentes na educação básica
   data_type: 'numeric'
   is_nullable: 1
 
+IDEB oficial (INEP) da rede pública do município, anos iniciais, na edição ano_ideb (#920)
+
 =head2 ideb_fund_ii
 
   data_type: 'numeric'
   is_nullable: 1
 
-IDEB dos anos finais do fundamental (último ano disponível)
+IDEB oficial (INEP) da rede pública do município, anos finais, na edição ano_ideb (#920)
 
 =head2 ideb_medio
 
   data_type: 'numeric'
   is_nullable: 1
 
+IDEB oficial (INEP) da rede pública do município, ensino médio, na edição ano_ideb (#920)
+
 =head2 ano_ideb
 
   data_type: 'integer'
   is_nullable: 1
+
+Edição do IDEB das colunas ideb_* (a mais recente divulgada por município)
 
 =head2 populacao_estimada
 
