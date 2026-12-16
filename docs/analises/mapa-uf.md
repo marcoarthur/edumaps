@@ -83,7 +83,7 @@ seus alunos sugere? O IDEB sozinho põe no fundo as redes mais pobres.
   a média das escolas) e o INSE médio das escolas da rede que têm IDEB na
   etapa e INSE (a edição mais recente de cada escola). Entra a rede com **3
   escolas ou mais** com os dois.
-- **Versões:** `ideb-inse-uf-v2` (2026-12-16, #921) usa o IDEB oficial da
+- **Versões:** `ideb-inse-uf-v2` (2026-12-15, #921) usa o IDEB oficial da
   rede; a `ideb-inse-uf-v1` (2026-12-10, #825) usava o IDEB médio das
   escolas.
 - **A reta:** mínimos quadrados do IDEB contra o INSE, entre as redes da UF,

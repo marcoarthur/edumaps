@@ -22,7 +22,7 @@ use utf8;
 our $MIN_ESCOLAS = 3;
 our $MIN_REDES   = 10;
 our @HISTORICO = (
-  { versao => 'ideb-inse-uf-v2', data => '2026-12-16', mudou => 'O IDEB de cada rede é o oficial do INEP (divulgado por município e rede), não mais a média das escolas; a média só onde o INEP não divulga a rede. O INSE segue a média das escolas da rede com IDEB e INSE, e a regra de entrada (3 escolas) e a da reta (10 redes) não mudam (#921).' },
+  { versao => 'ideb-inse-uf-v2', data => '2026-12-15', mudou => 'O IDEB de cada rede é o oficial do INEP (divulgado por município e rede), não mais a média das escolas; a média só onde o INEP não divulga a rede. O INSE segue a média das escolas da rede com IDEB e INSE, e a regra de entrada (3 escolas) e a da reta (10 redes) não mudam (#921).' },
   { versao => 'ideb-inse-uf-v1', data => '2026-12-10', mudou => 'A reta de mínimos quadrados do IDEB médio das redes da UF contra o INSE médio das mesmas escolas, por etapa e por rede (municipal ou estadual); o resíduo em pontos do IDEB; a rede com 3 escolas ou mais com IDEB e INSE; a reta com 10 redes ou mais (#825).' },
 );
 our $VERSAO = $HISTORICO[0]{versao};
