@@ -67,3 +67,4 @@ A feature responde à P1 na cidade e falha onde a pergunta é mais difícil: no 
 - **OF-02:** o raio estendido vai até 20 km; a contagem do município é à parte; nada se mistura com a lista dos 3 km.
 - **Sem issue:** OF-06 e OF-07 ficam registrados.
 - **Sem merge:** as PRs ficam abertas, esperando o OK do developer.
+- **Issues abertas:** #939 (OF-01 e OF-03), #936 (OF-02), #937 (OF-05), #938 (OF-04). A #939 e a #936 vão numa PR só, porque mexem na mesma consulta e no mesmo cartão.
