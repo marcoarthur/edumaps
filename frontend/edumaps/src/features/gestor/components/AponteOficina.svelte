@@ -21,6 +21,15 @@
   const distancia = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km` : `${m} m`);
   const equipamentos = $derived(dados.equipamentos ?? []);
   const associacoes = $derived(dados.associacoes ?? null);
+  let busca = $state("");
+  const semAcento = (t) => (t ?? "").normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
+  // Sem busca, as 10 mais perto; a busca percorre as que vieram (até 30)
+  const filtradas = $derived(
+    busca.trim()
+      ? (associacoes ?? []).filter((a) => semAcento(`${a.nome} ${a.razao_social}`).includes(semAcento(busca.trim())))
+      : (associacoes ?? []).slice(0, 10),
+  );
+  const total = $derived(dados.associacoes_total ?? associacoes?.length ?? 0);
 </script>
 
 <details class="text-xs text-gray-700" data-testid="aponte-oficina">
@@ -91,14 +100,32 @@
       {#if associacoes === null}
         <p>A lista das associações do entorno (CNPJ da Receita Federal) ainda não está disponível.</p>
       {:else if associacoes.length === 0}
-        <p>Nenhuma associação de cultura, esporte ou educação encontrada perto da escola.</p>
+        <p>Nenhuma associação de cultura, esporte ou educação a até 3 km da escola, pelo CNPJ da Receita Federal.</p>
       {:else}
-        <ul class="list-disc pl-4">
-          {#each associacoes as a (a.cnpj)}
-            <li>{a.nome} ({a.area}{a.distancia_m != null ? `, a ${distancia(a.distancia_m)}` : ""})</li>
+        <label class="block">
+          <span class="sr-only">Buscar pelo nome</span>
+          <input type="search" class="border border-gray-300 rounded px-2 py-1 w-full max-w-xs" placeholder="Buscar pelo nome (ex.: capoeira)"
+                 bind:value={busca} data-testid="oficina-busca" />
+        </label>
+        <ul class="list-disc pl-4" data-testid="oficina-lista">
+          {#each filtradas as a (a.cnpj)}
+            <li>
+              {a.nome} ({a.area}, a {distancia(a.distancia_m)}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})
+            </li>
+          {:else}
+            <li class="list-none">Nenhuma com esse nome perto da escola.</li>
           {/each}
         </ul>
-        <p class="text-gray-500">Pela distância, sem nota nem indicação: é um ponto de partida para pedir orçamento ou propor parceria.</p>
+        {#if !busca.trim() && total > filtradas.length}
+          <p class="text-gray-600" data-testid="oficina-mais">
+            As {filtradas.length} mais perto de {total} a até 3 km{associacoes.length < total ? `; a busca procura entre as ${associacoes.length} mais perto` : "; use a busca para ver as outras"}.
+          </p>
+        {/if}
+        <p class="text-gray-500">
+          Até 3 km, pela distância, sem nota nem indicação: é um ponto de partida para pedir orçamento ou propor parceria. A área vem da
+          atividade declarada à Receita Federal (entidades religiosas ou de outros fins podem aparecer, se declararam uma atividade de cultura) (CNPJ, edição {associacoes[0]?.edicao}), que nem sempre está atualizada; confira se a
+          associação existe e atende.
+        </p>
       {/if}
       <p class="text-gray-600">
         A capoeira pode ser ensinada por capoeiristas e mestres tradicionais reconhecidos (Estatuto da Igualdade Racial, art. 22, § 2º),

@@ -47,7 +47,9 @@ telas; e, no agregado, a secretaria (P2).
   ação, quem contrata e quem assina (a UEx com três orçamentos; a secretaria na
   parceria com associações), o que pedir no orçamento, as vedações que o
   sistema não confere e o que pode ter custo zero, como a visita guiada a um
-  equipamento público do entorno. Não indica nenhuma organização.
+  equipamento público do entorno. Lista as associações de cultura, esporte e
+  educação a até 3 km, pela distância e com a busca pelo nome, a partir do
+  cadastro público de CNPJ; não indica nenhuma organização.
 - Avisar a janela de adesão aberta a um programa do PDDE, informada pela rede
   ou pela administração, à escola que atende aos critérios ou depende da
   adesão da rede, com o prazo e o link do aviso oficial.

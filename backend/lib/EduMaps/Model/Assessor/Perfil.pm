@@ -46,7 +46,38 @@ sub ler ($class, $dbh, $inep, %o) {
     elegibilidade => $class->_elegibilidade($dbh, $inep),
     adesoes    => $class->_adesoes($dbh, $inep, $hoje),
     proec      => $class->_proec($dbh, $inep, $hoje),
+    associacoes => $class->_associacoes($dbh, $inep),
+    associacoes_total => $class->_associacoes_total($dbh, $inep),
   };
+}
+
+# #932: as associações de cultura, esporte e educação perto da escola (CNPJ da
+# Receita localizado pelo CNEFE), pela distância, sem nota. undef sem a carga;
+# [] sem ninguém perto (não completa com quem está longe).
+our $ASSOCIACOES_RAIO_M = 3000;
+our $ASSOCIACOES_MAX    = 30;   # a busca pelo nome percorre estas; o cartão mostra 10
+sub _associacoes ($class, $dbh, $inep) {
+  return undef unless _existe($dbh, 'clean.associacoes')
+    && $dbh->selectrow_array('SELECT EXISTS (SELECT 1 FROM clean.associacoes)');
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, $ASSOCIACOES_RAIO_M, $ASSOCIACOES_MAX);
+    WITH e AS (SELECT geometry::geography AS g FROM clean.escolas WHERE codigo_inep = ? AND geometry IS NOT NULL LIMIT 1)
+    SELECT a.cnpj, coalesce(a.nome_fantasia, a.razao_social) AS nome, a.razao_social, a.areas, a.localizacao,
+           to_char(a.data_inicio, 'YYYY') AS desde, round(ST_Distance(a.geom::geography, e.g))::int AS distancia_m, a.edicao
+      FROM clean.associacoes a, e
+     WHERE a.geom IS NOT NULL AND ST_DWithin(a.geom::geography, e.g, ?)
+     ORDER BY 7, a.cnpj LIMIT ?
+    SQL
+  my %ROT = (cultura => 'cultura e arte', esporte => 'esporte', educacao => 'educação');
+  return [ map { +{ %$_, area => join(', ', map { $ROT{$_} // $_ } @{ $_->{areas} }), aproximada => $_->{localizacao} eq 'cep' ? 1 : 0 } } @$rows ];
+}
+
+# O total a até 3 km (a lista traz só as mais perto).
+sub _associacoes_total ($class, $dbh, $inep) {
+  return undef unless _existe($dbh, 'clean.associacoes');
+  return 0 + $dbh->selectrow_array(<<~'SQL', undef, $inep, $ASSOCIACOES_RAIO_M);
+    WITH e AS (SELECT geometry::geography AS g FROM clean.escolas WHERE codigo_inep = ? AND geometry IS NOT NULL LIMIT 1)
+    SELECT count(*) FROM clean.associacoes a, e WHERE a.geom IS NOT NULL AND ST_DWithin(a.geom::geography, e.g, ?)
+    SQL
 }
 
 # #933: o PDDE Escola e Comunidade (o Projeto de Formação) pago no exercício

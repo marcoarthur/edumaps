@@ -40,7 +40,7 @@ my %SENSIVEIS = map { $_ => 1 } qw(
   rede_vinculos rede_convites rede_auditoria idempotencia
   uex_escola_confirmacao uex_escola_auditoria rede_pdde_prazos adesao_janelas rede_politicas_adesao gestor_confirmacoes assessor_leituras manutencao_necessidades
   diretrizes_consultas
-  assessor_apontes
+  assessor_apontes associacoes receita_municipio
   event_store session_tracking
   minion_jobs minion_locks minion_schedules minion_workers mojo_migrations
 );

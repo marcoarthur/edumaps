@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v10', data => '2026-12-16',
+    mudou => 'As associações do entorno no aponte da oficina (#932): as associações e fundações privadas ativas de cultura e arte, esporte ou educação a até 3 km da escola (CNPJ aberto da Receita localizado pelo CNEFE 2022, lista associacoes-v1), pela distância, sem nota nem indicação, com a área, o ano de início e a marca de distância aproximada (pelo centro do CEP). Sem ninguém perto, o aponte diz isso, sem completar com quem está longe.' },
   { versao => 'assessor-v9', data => '2026-12-16',
     mudou => 'A oficina do Projeto de Formação (#933, rodada OS): novo aponte quando a escola recebeu o PDDE Escola e Comunidade no exercício corrente ou no passado. Diz o valor e a ordem de grandeza por ação (3 ações ou mais), o caminho e quem assina (a UEx contrata a oficina com os 3 melhores orçamentos, Res. CD/FNDE 15/2021, Art. 23, sem favorecimento, Art. 20; o conselheiro escolar valida; a parceria sem dinheiro ou com repasse da prefeitura é da secretaria), o modelo de orçamento, as vedações que o EduMaps não confere e as saídas de custo zero (a ação da própria escola; a visita guiada a equipamento público do entorno já levantado). Não recomenda ninguém e não promete efeito no IDEB; embasamento em docs/analises/assessor-oficinas-literatura.md.' },
   { versao => 'assessor-v8', data => '2026-12-15',

@@ -1,0 +1,50 @@
+# #932 (rodada OS): o que entra em clean.associacoes, a partir do CNPJ aberto
+# da Receita Federal. Curado à mão; mudou a lista → sobe a versão aqui e em
+# docs/analises/associacoes-entorno.md (t/05-tasks/receita_associacoes.t
+# confere). Fonte dos códigos: Naturezas.zip e Cnaes.zip da Receita (2026-12).
+versao: associacoes-v1
+naturezas:
+  '3999': Associação privada
+  '3069': Fundação privada
+# Uma entidade entra se a CNAE principal ou alguma secundária está numa área.
+areas:
+  cultura:
+    rotulo: cultura e arte
+    cnaes:
+      '9493600': Atividades de organizações associativas ligadas à cultura e à arte
+      '8592901': Ensino de dança
+      '8592902': Ensino de artes cênicas, exceto dança
+      '8592903': Ensino de música
+      '8592999': Ensino de arte e cultura não especificado anteriormente
+      '9001901': Produção teatral
+      '9001902': Produção musical
+      '9001903': Produção de espetáculos de dança
+      '9001904': Produção de espetáculos circenses, de marionetes e similares
+      '9001999': Artes cênicas, espetáculos e atividades complementares não especificadas anteriormente
+      '9002701': Atividades de artistas plásticos, jornalistas independentes e escritores
+      '9003500': Gestão de espaços para artes cênicas, espetáculos e outras atividades artísticas
+      '9101500': Atividades de bibliotecas e arquivos
+      '9102301': Atividades de museus e de exploração de lugares e prédios históricos e atrações similares
+  esporte:
+    rotulo: esporte
+    cnaes:
+      '8591100': Ensino de esportes
+      '9311500': Gestão de instalações de esportes
+      '9312300': Clubes sociais, esportivos e similares
+      '9319101': Produção e promoção de eventos esportivos
+      '9319199': Outras atividades esportivas não especificadas anteriormente
+  educacao:
+    rotulo: educação
+    cnaes:
+      '8550302': Atividades de apoio à educação, exceto caixas escolares
+      '8593700': Ensino de idiomas
+      '8599603': Treinamento em informática
+      '8599604': Treinamento em desenvolvimento profissional e gerencial
+      '8599699': Outras atividades de ensino não especificadas anteriormente
+# Fora, mesmo com CNAE de uma área: as caixas escolares (CNAE principal) e os
+# CNPJs das UEx do PDDE (clean.pdde_uex), que são associações da própria
+# escola (OS-04). A 9499-5/00 (atividades associativas não especificadas) e
+# a 9430-8/00 (defesa de direitos sociais) ficam fora da v1: são genéricas
+# demais para dizer a área.
+excluir_cnae_principal:
+  '8550301': Administração de caixas escolares

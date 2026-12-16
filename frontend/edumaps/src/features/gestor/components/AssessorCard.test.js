@@ -344,4 +344,40 @@ describe("AssessorCard — a oficina do Projeto de Formação (#933)", () => {
     expect(within(bloco).getByTestId("oficina-custo-zero").textContent).toMatch(/ainda não foram levantados/);
     expect(within(bloco).getByTestId("oficina-associacoes").textContent).toMatch(/Nenhuma associação/);
   });
+
+  it("lista as associações perto, pela distância, com a busca pelo nome", async () => {
+    servir([
+      oficina({
+        associacoes: [
+          { cnpj: "1", nome: "Grupo de Capoeira Axé", razao_social: "ASSOCIACAO AXE", area: "cultura e arte, esporte", distancia_m: 450, aproximada: 0, desde: "2010", edicao: "2026-12" },
+          { cnpj: "2", nome: "Clube da Vila", razao_social: "CLUBE", area: "esporte", distancia_m: 2100, aproximada: 1, desde: null, edicao: "2026-12" },
+        ],
+      }),
+    ]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    const lista = within(bloco).getByTestId("oficina-lista");
+    expect(lista.textContent).toMatch(/Grupo de Capoeira Axé \(cultura e arte, esporte, a 450 m; desde 2010\)/);
+    expect(lista.textContent).toMatch(/Clube da Vila \(esporte, a 2,1 km, aproximada pelo CEP\)/);
+    expect(within(bloco).getByTestId("oficina-associacoes").textContent).toMatch(/edição 2026-12/);
+    await fireEvent.input(within(bloco).getByTestId("oficina-busca"), { target: { value: "capoeira" } });
+    expect(lista.textContent).not.toMatch(/Clube da Vila/);
+    await fireEvent.input(within(bloco).getByTestId("oficina-busca"), { target: { value: "xyz" } });
+    expect(lista.textContent).toMatch(/Nenhuma com esse nome/);
+  });
+
+  it("mostra as 10 mais perto e a busca percorre todas as que vieram", async () => {
+    const as = Array.from({ length: 12 }, (_, i) => ({
+      cnpj: String(i), nome: i === 11 ? "Grupo Capoeira Longe" : `Associação ${i}`, razao_social: "X", area: "esporte",
+      distancia_m: 100 * (i + 1), aproximada: 0, desde: null, edicao: "2026-12",
+    }));
+    servir([oficina({ associacoes: as, associacoes_total: 40 })]);
+    render(AssessorCard, { props: { inep: INEP } });
+    const bloco = await screen.findByTestId("aponte-oficina");
+    const lista = within(bloco).getByTestId("oficina-lista");
+    expect(lista.querySelectorAll("li").length).toBe(10);
+    expect(within(bloco).getByTestId("oficina-mais").textContent).toMatch(/As 10 mais perto de 40 a até 3 km; a busca procura entre as 12 mais perto/);
+    await fireEvent.input(within(bloco).getByTestId("oficina-busca"), { target: { value: "capoeira" } });
+    expect(lista.textContent).toMatch(/Grupo Capoeira Longe/);
+  });
 });
