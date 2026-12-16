@@ -218,6 +218,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — A OSC achada pela escola (proposta)
+
+- **Pergunta:** do lado da ONG: ser achada pela escola, sem expor o endereço de casa do mestre nem o telefone pessoal.
+- **Achados:** OS-06 (só o institucional na tela) e OS-01 (a licença do Mapa das OSCs proíbe o uso comercial).
+- **Veredito:** adotaria (mantido), com a condição do OS-06. Consolidação em [`avaliacoes/2026-12-16-oscs-parceiras.md`](avaliacoes/2026-12-16-oscs-parceiras.md).
+
 ### 2026-12-16 — "O IDEB subiu, mas a nota caiu"
 
 - **Pergunta:** a comparação das redes me deixa achar as redes que subiram pela aprovação, com a nota do SAEB caindo?

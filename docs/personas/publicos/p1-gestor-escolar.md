@@ -224,6 +224,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — As OSCs do entorno como parceiras (proposta)
+
+- **Pergunta:** "Recebi R$ 2.500 do Escola e Comunidade e o Projeto de Formação pede oficinas; quero capoeira. Quem, perto da escola, pode dar a oficina, e como contrato sem errar na prestação de contas?"
+- **Funcionaria:** a lista do entorno, por distância e com o CNPJ ativo, ajuda a pesquisa de preços (as três propostas do mercado local).
+- **Barreiras:**
+  - **bloqueia** (OS-02): a proposta leva a "formalizar parceria", e a escola não celebra pelo MROSC; o caminho dela é o PDDE, pela UEx;
+  - atrapalha: a base legal mostra um PL não aprovado como se autorizasse (OS-07); "capoeira" não é filtro que o dado sustente (OS-03); a própria APM aparece como parceira (OS-04); a distância pode ser do centroide (OS-05).
+- **Veredito:** adotaria com ressalvas, se a pergunta for a do dinheiro do PDDE e a tela disser quem assina; como escrita, não adotaria. Consolidação em [`avaliacoes/2026-12-16-oscs-parceiras.md`](avaliacoes/2026-12-16-oscs-parceiras.md).
+
 ### 2026-12-15 — A conta da escola é só minha? (a primeira semana do piloto)
 
 - **O que tentei:** criar a conta da escola, como a secretaria vai pedir no piloto, e ver o que ela mostra.

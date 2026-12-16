@@ -286,6 +286,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — As OSCs do entorno e o dinheiro do PDDE (proposta)
+
+- **Pergunta:** a lista de OSCs "parceiras" vira favorecimento na pesquisa de preços do PDDE (Res. 15/2021, Art. 20)?
+- **Condição:** a lista é neutra (por distância, sem nota nem "melhores"), com a fonte e a data, e o sistema não guarda a escolha como indicação.
+- **Veredito:** adotaria em piloto (mantido). Consolidação em [`avaliacoes/2026-12-16-oscs-parceiras.md`](avaliacoes/2026-12-16-oscs-parceiras.md).
+
 ### 2026-12-15 — O IDEB 2025 da rede contra a folha
 
 - **O que tentei:** ler a entrega da rede (o IDEB) com a edição nova.

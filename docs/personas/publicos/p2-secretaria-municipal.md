@@ -242,6 +242,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-16 — As OSCs do entorno como parceiras das escolas (proposta)
+
+- **Pergunta:** quais OSCs já atuam perto das escolas da rede, antes de um chamamento, sem que cada escola "feche parceria" sozinha?
+- **Achado:** OS-02: a secretaria é quem celebra pelo MROSC e indica o articulador do Proec; a tela da escola tem de levar a ela quando o caminho não é o PDDE.
+- **Veredito:** adotaria em piloto (mantido), com a condição do OS-02. Consolidação em [`avaliacoes/2026-12-16-oscs-parceiras.md`](avaliacoes/2026-12-16-oscs-parceiras.md).
+
 ### 2026-12-16 — O IDEB da rede subiu: foi o aprendizado ou a aprovação?
 
 - **Pergunta:** com o IDEB oficial na tela, consigo dizer ao prefeito se a alta veio da nota do SAEB ou da aprovação?
