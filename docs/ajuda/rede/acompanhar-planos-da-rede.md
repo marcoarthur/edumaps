@@ -216,6 +216,16 @@ rede** abre a página com tudo:
   prazo**. Filtre por sinal ou só os sem resposta, não vistos ou sem conta; o
   CSV traz cada aponte com o desfecho.
 
+  Embaixo, **O Escola e Comunidade nas escolas da rede** lista as escolas
+  que receberam o PDDE Escola e Comunidade (o Projeto de Formação com as
+  famílias e a comunidade), com o ano, o valor e quantas associações de
+  cultura, esporte ou educação cada uma tem a até 3 km (pelo CNPJ da Receita
+  Federal). A escola contrata a oficina pela UEx, com três orçamentos; as com
+  **menos de 3** perto, ou sem localização no cadastro, aparecem primeiro e
+  podem ser filtradas. É ali que a parceria da secretaria ajuda: o acordo de
+  cooperação, sem dinheiro, ou o termo com repasse, com chamamento público
+  (Lei 13.019/2014). O EduMaps não indica associação.
+
   A seção lê os apontes já gravados e diz de quando é a leitura ("de 14/12 a
   15/12"). As regras rodam de novo quando a escola abre o painel, todo dia na
   primeira abertura da seção e quando você clica **Atualizar agora**. Numa rede

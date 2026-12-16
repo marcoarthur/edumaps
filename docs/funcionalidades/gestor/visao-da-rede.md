@@ -102,7 +102,10 @@ só lê: não altera nada do que a escola cadastra.
     quantas são da escola e quantas da rede (#895); a escola sem conta
     confirmada à parte da que não viu (#898); a leitura gravada, com a data,
     o "atualizar agora" em segundo plano e a atualização sozinha quando a
-    leitura passa de um dia (#899);
+    leitura passa de um dia (#899); e o PDDE Escola e Comunidade das escolas,
+    com quantas associações de cultura, esporte e educação cada uma tem a até
+    3 km e as com menos de três em destaque, onde a parceria da secretaria
+    ajuda (#937);
   - a manutenção das escolas;
   - as UEx sem escola ligada.
 
