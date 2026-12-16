@@ -5,7 +5,17 @@
   // que o EduMaps não confere e as saídas de custo zero. Lista neutra, pela
   // distância, sem nota nem selo; não recomenda ninguém (OS-07) e não promete
   // efeito no IDEB (docs/analises/assessor-oficinas-literatura.md).
-  let { dados } = $props();
+  // #938 (rodada OF, OF-04): sem o entorno levantado, o cartão levanta ali
+  // mesmo (a mesma API e o mesmo cache do painel "Equipamentos no entorno") e
+  // avisa o painel para recarregar.
+  import { onDestroy } from "svelte";
+  import { requestOsmPois, getOsmPoisStatus } from "../api/gestorApi.js";
+  import { watchJobProgress } from "@/shared/api/taskProgress.js";
+  import { ApiError } from "@/shared/api/client.js";
+  import { eventBus } from "@/shared/events";
+  import { OSM_EVENTS, OSM_DEFAULT_PROFILES, OSM_RAIO_DEFAULT } from "../constants/osm.js";
+
+  let { dados, inep = null } = $props();
 
   const brl = (v) => Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const TIPO = {
@@ -19,7 +29,50 @@
     "leisure=park": "parque ou praça",
   };
   const distancia = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km` : `${m} m`);
-  const equipamentos = $derived(dados.equipamentos ?? []);
+  let levantados = $state(null);
+  let levantando = $state(false);
+  let erroLevantar = $state(null);
+  let cancelar = null;
+  const equipamentos = $derived(levantados ?? dados.equipamentos ?? []);
+  // Os de visita guiada, com nome, os 5 mais perto (como o perfil do assessor)
+  const deVisita = (st) =>
+    (st?.geojson?.features ?? [])
+      .map((f) => f.properties ?? {})
+      .filter((p) => TIPO[p.category] && p.nome)
+      .sort((a, b) => (a.distance_m ?? 0) - (b.distance_m ?? 0))
+      .slice(0, 5)
+      .map((p) => ({ nome: p.nome, categoria: p.category, distancia_m: Math.round(p.distance_m ?? 0) }));
+  async function levantar() {
+    if (levantando || !inep) return;
+    levantando = true;
+    erroLevantar = null;
+    try {
+      const { job_id } = await requestOsmPois(inep, { raio: OSM_RAIO_DEFAULT, profiles: OSM_DEFAULT_PROFILES });
+      cancelar = watchJobProgress(job_id, {
+        onDone: async () => {
+          cancelar = null;
+          try {
+            levantados = deVisita(await getOsmPoisStatus(inep));
+          } catch {
+            erroLevantar = "O levantamento terminou, mas não foi possível ler o resultado.";
+          }
+          levantando = false;
+          eventBus.emit(OSM_EVENTS.DONE, { inep }, { source: "AponteOficina" });
+        },
+        onError: (msg) => {
+          cancelar = null;
+          levantando = false;
+          erroLevantar = msg || "Não foi possível levantar os equipamentos.";
+        },
+      });
+    } catch (err) {
+      levantando = false;
+      erroLevantar = err instanceof ApiError && (err.status === 401 || err.status === 403)
+        ? "Entre como gestor da escola para levantar os equipamentos do entorno."
+        : err instanceof ApiError ? err.message : "Não foi possível levantar os equipamentos.";
+    }
+  }
+  onDestroy(() => cancelar?.());
   // #939, #936: { escola_sem_ponto, perto, total, longe, municipio_total, municipio, edicao }
   const ctx = $derived(dados.associacoes ?? null);
   const associacoes = $derived(ctx ? (ctx.escola_sem_ponto ? ctx.municipio ?? [] : ctx.perto ?? []) : null);
@@ -92,9 +145,18 @@
                 <li>{e.nome} ({TIPO[e.categoria] ?? "equipamento"}, a {distancia(e.distancia_m)})</li>
               {/each}
             </ul>
+          {:else if levantados}
+            <span data-testid="oficina-sem-equipamento">Nenhuma biblioteca, museu, teatro, centro cultural ou praça com nome a até 1 km no OpenStreetMap.</span>
           {:else}
-            Os equipamentos do entorno ainda não foram levantados para esta escola: levante-os em
-            <a class="underline" href="#osm-pois">Equipamentos no entorno</a>, neste painel.
+            Os equipamentos do entorno ainda não foram levantados para esta escola.
+            {#if inep}
+              <button type="button" class="underline text-blue-700 disabled:text-gray-500" disabled={levantando} onclick={levantar}
+                      data-testid="oficina-levantar">{levantando ? "Levantando…" : "Levantar agora"}</button>
+              (OpenStreetMap, até 1 km; leva alguns segundos)
+            {:else}
+              Levante-os em <a class="underline" href="#osm-pois">Equipamentos no entorno</a>, neste painel.
+            {/if}
+            {#if erroLevantar}<span class="block text-red-800" role="alert" data-testid="oficina-levantar-erro">{erroLevantar}</span>{/if}
           {/if}
         </li>
       </ul>
