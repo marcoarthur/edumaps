@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-16 — Rodada CR e ciclo "as partes do IDEB da rede": a v2.40
+
+- **Gatilho:**
+  - a rodada CR (P2, P4, P6; `avaliacoes/2026-12-16-componentes-ideb-rede.md`), pedida pelo developer;
+  - o ciclo das #928 e #929 (PRs #930 e #931; nota técnica 355), com as issues e o merge autorizados pelo developer.
+- **Leitura de negócio:** depois do número oficial, a explicação oficial. A secretaria pode dizer ao prefeito se a alta veio do aprendizado ou da aprovação, e a imprensa acha "o IDEB subiu, mas a nota caiu" na tabela. É a leitura que diferencia o produto de uma planilha do INEP. "Onde o IDEB perde" deixa de contar uma história diferente da comparação das redes (13% das redes, antes).
+- **v2.40 (tag `v2.40`):** a linha "O que mudou"; a pergunta da P2 com a série da rede e a variação decomposta; a pauta da P6 respondida; os testes; 159 ciclos. Rodada e ciclo na mesma versão.
+- **Sem pendência de negócio nova.**
+
 ### 2026-12-15 — Ciclo "o IDEB oficial da rede" e rodada IO: a v2.39
 
 - **Gatilho:**

@@ -190,6 +190,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: as duas contagens no CSV.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p4--academia-pesquisadora): adotaria (mantido). Impacto médio: a série 2005–2025 com a carga registrada.
 - [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p4--academia-pesquisadora): adotaria (mantido; a condição do IO-02 atendida). Impacto médio: a série oficial por rede e o IDEB do município corrigido na API.
+- [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p4--academia-pesquisadora): adotaria (mantido; a ressalva do CR-03 atendida). Impacto médio: as partes oficiais na API e o método v2.
 
 ## Pendências
 

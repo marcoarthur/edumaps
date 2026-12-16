@@ -184,6 +184,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto baixo.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto: o IDEB 2025 e o VJ-05 resolvido.
 - [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido; a condição do IB-01 atendida). Impacto alto: quem mais melhorou, pelo número do INEP.
+- [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto: "o IDEB subiu, mas a nota caiu", na tabela.
 
 ## Pendências
 

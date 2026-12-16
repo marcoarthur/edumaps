@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-16 (i): as partes do IDEB da rede (#928, #929) e a rodada CR
+
+- **Decisões do developer (16/12):** "faça uma nova rodada de curadoria"; depois "pode abrir as issues e implementar"; depois "pode mergear as duas e fechar o ciclo" (fora do modo autônomo, que terminou às 04:51).
+- **Rodada CR** (`avaliacoes/2026-12-16-componentes-ideb-rede.md`, P2, P4 e P6; vereditos mantidos):
+  - CR-01: a série de "onde o IDEB perde" era a da escola mediana; em 383 de 2.870 redes (anos iniciais, 2023→2025) ia para o lado oposto ao do IDEB oficial;
+  - CR-02: a variação do IDEB não dizia se veio da nota ou da aprovação (anos finais: 871 de 2.198 subiram mais pela aprovação, 250 com a nota caindo);
+  - CR-03 (detalhe): a API do desempenho juntava o IDEB oficial e as partes das escolas.
+- **PR #930 (#928, CR-01 e CR-03):** `ideb-decomposto-v2` (série da rede de `clean.ideb_redes`; a mediana só como reserva, `origem = mediana_escolas`; `@HISTORICO`); o desempenho da rede com as partes oficiais e `*_media_escolas`.
+- **PR #931 (#929, CR-02):** `partes` da variação em `Redes->ideb_redes`; "mais pela nota/aprovação" e "a nota caiu" na tabela, a dica, a frase da UF e o CSV.
+- **Suíte local:** contra o banco de desenvolvimento, ~23 arquivos falham também no `main` (estado do banco, ex.: a configuração do Assistente gravada em 09/12). A referência é a suíte contra o banco do CI (porta 55432): 2.778 testes, PASS. Não mexi na configuração.
+- **Pendências:** LXC (depois de 18/12): backend e frontend, junto das pendências do ciclo anterior. Sem change nova.
+- **Fechamento:** nota técnica 355; o ciclo `2026-12-16-partes-ideb-rede`; o plano v2.40 (rodada e ciclo).
+
 ## Sessão 2026-12-15 (xv): o IDEB oficial da rede (#915, #916, #919–#921, #925) e a rodada IO
 
 - **Decisões do developer:**

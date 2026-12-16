@@ -70,8 +70,10 @@ A conta não fecha: 5,79 × 0,99 dá 5,7, e não o 5,6 que aparece na mesma linh
 | P6 | adotaria (mantido) |
 | P1, P3, P5 | não se aplica |
 
-## Encaminhamento proposto (aguarda a aprovação do developer)
+## Encaminhamento (issues #928 e #929)
 
-- **CR-01:** a série da rede em "onde o IDEB perde" passa a vir de `clean.ideb_redes` (N, P e o IDEB oficiais, da rede municipal ou da estadual). O aviso de composição sai, porque deixa de valer. A mediana das escolas fica como a referência da distribuição (os casos por escola). O método sobe para `ideb-decomposto-v2`, com o histórico.
-- **CR-02:** na comparação das redes, a variação do IDEB ganha a parte da nota e a do rendimento, por etapa: na dica da célula, na frase da UF (quantas redes subiram mais pela aprovação, e quantas com a nota caindo) e no CSV. Onde a variação é da média das escolas (origens diferentes), segue sem decompor.
-- **CR-03:** o desempenho da rede pela API passa a trazer a nota, o SAEB e a aprovação oficiais quando o IDEB é oficial (com a origem), e guarda as médias das escolas em campos próprios, como já faz com o `ideb_media_escolas`. Por ser detalhe, pode entrar junto do CR-01, sem issue própria.
+O developer aprovou as issues em 2026-12-16; entregues nas PRs #930 e #931 (ciclo [2026-12-16 (i)](../ciclos/2026-12-16-partes-ideb-rede.md)).
+
+- **CR-01 (#928):** a série da rede em "onde o IDEB perde" passa a vir de `clean.ideb_redes` (N, P e o IDEB oficiais, da rede municipal ou da estadual). O aviso de composição sai, porque deixa de valer. A mediana das escolas fica como a referência da distribuição (os casos por escola). O método sobe para `ideb-decomposto-v2`, com o histórico.
+- **CR-02 (#929):** na comparação das redes, a variação do IDEB ganha a parte da nota e a do rendimento, por etapa: na dica da célula, na frase da UF (quantas redes subiram mais pela aprovação, e quantas com a nota caindo) e no CSV. Onde a variação é da média das escolas (origens diferentes), segue sem decompor.
+- **CR-03 (#928):** o desempenho da rede pela API passa a trazer a nota, o SAEB e a aprovação oficiais quando o IDEB é oficial (com a origem), e guarda as médias das escolas em campos próprios, como já faz com o `ideb_media_escolas`. Por ser detalhe, pode entrar junto do CR-01, sem issue própria.

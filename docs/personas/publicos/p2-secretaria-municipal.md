@@ -190,6 +190,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (vii) — o Fundeb por matrícula com as conveniadas](ciclos/2026-12-15-fundeb-conveniadas.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a comparação justa.
 - [2026-12-15 (viii) — o IDEB 2025](ciclos/2026-12-15-ideb-2025.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto; o IDEB da rede ainda não é o oficial (IB-01).
 - [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido; a condição do IB-01 atendida). Impacto alto: o número da rede bate com o do INEP, e a variação desde 2023.
+- [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a série da rede oficial e se a alta veio da nota ou da aprovação.
 
 ## Pendências
 
