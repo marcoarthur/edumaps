@@ -1,6 +1,13 @@
-# Onde o IDEB perde: aprendizado e fluxo (`ideb-decomposto-v1`)
+# Onde o IDEB perde: aprendizado e fluxo (`ideb-decomposto-v2`)
 
-**Versão**: `ideb-decomposto-v1` (2026-12-12). Issues #871 (a escola), #880 (a rede), #881 (a série) e #882 (entre as redes), épico #689. Código: `EduMaps::Model::IdebDecomposto`.
+**Versão**: `ideb-decomposto-v2` (2026-12-16). Histórico:
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| `ideb-decomposto-v2` | 2026-12-16 | A série da rede usa N, P e o IDEB oficiais da rede (INEP, `clean.ideb_redes`), e não a escola mediana de cada edição (#928). |
+| `ideb-decomposto-v1` | 2026-12-12 | IDEB = N × P por escola, o caso (aprendizado, fluxo, os dois), a série das medianas da rede e o fluxo entre as redes. |
+
+Issues #871 (a escola), #880 (a rede), #881 (a série) e #882 (entre as redes), épico #689. Código: `EduMaps::Model::IdebDecomposto`.
 
 ## A pergunta
 
@@ -55,13 +62,23 @@ contadas à parte.
 
 ## A série (#881)
 
-A série mostra N e P de cada edição: na escola, por etapa; na rede, as
-medianas, com o número de escolas de cada edição. A frase separa a variação
+A série mostra N e P de cada edição: na escola, por etapa; na rede, desde a
+v2 (#928), N, P e o IDEB **da rede** como o INEP divulga, nas edições em que
+os três estão publicados. A frase separa a variação
 do IDEB entre a nota e o rendimento pela conta exata do produto:
 
 N1·P1 − N0·P0 = ΔN·(P0 + P1)/2 + ΔP·(N0 + N1)/2.
 
-Na rede, a conta usa as medianas (a escola mediana), uma aproximação. O
+**Por que a v2.** Na v1, a série da rede era a da escola mediana de cada
+edição. Na rodada CR (2026-12-16), nas redes municipais dos anos iniciais, de
+2023 a 2025, a escola mediana ia para o lado oposto ao do IDEB oficial da
+rede em 383 de 2.870 redes, e trocava a explicação (nota × rendimento) em
+405. Com N e P oficiais, a série conta a mesma história que a comparação
+das redes.
+
+**A reserva (a escola mediana).** Onde o INEP não divulga a rede (nenhuma
+edição com N, P e IDEB), a série volta a ser a das medianas, marcada com
+`origem = mediana_escolas`, e a tela diz isso no título e na fonte. O
 número de escolas com IDEB muda muito por edição, porque depende da
 participação no SAEB (na rede municipal de SP, anos finais: 537, 83, 431, 174
 e 330 escolas de 2015 a 2023, como no CSV do INEP). Quando a maior contagem

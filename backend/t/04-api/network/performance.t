@@ -82,19 +82,29 @@ subtest '[API Network] performance - o IDEB oficial da rede (#919)' => sub {
   my ($p) = grep { defined $_->{ideb_medio} && $_->{rede} =~ /^(Municipal|Estadual)$/ } $json->@*;
   skip_all 'sem IDEB no município' unless $p;
   my @k = (3550308, lc $p->{rede}, $p->{etapa}, $p->{ano});
-  my ($of) = $dbh->selectrow_array(q{SELECT ideb_observado FROM clean.ideb_redes WHERE codigo_ibge = ? AND rede = ? AND etapa = ? AND ano = ?}, undef, @k);
+  my ($of, $n, $ap, $mt) = $dbh->selectrow_array(q{SELECT ideb_observado, nota_media, aprovacao_si_4, nota_matematica
+    FROM clean.ideb_redes WHERE codigo_ibge = ? AND rede = ? AND etapa = ? AND ano = ?}, undef, @k);
   my $inseri = !defined $of;
-  if ($inseri) {   # a base de fixtures não tem o oficial: um valor do teste
-    $of = 1.2;
-    $dbh->do(q{INSERT INTO clean.ideb_redes (codigo_ibge, sg_uf, rede, etapa, ano, ideb_observado) VALUES (?, 'SP', ?, ?, ?, ?)}, undef, @k, $of);
+  if ($inseri) {   # a base de fixtures não tem o oficial: valores do teste
+    ($of, $n, $ap, $mt) = (1.2, 1.31, 91.5, undef);
+    $dbh->do(q{INSERT INTO clean.ideb_redes (codigo_ibge, sg_uf, rede, etapa, ano, ideb_observado, nota_media, aprovacao_si_4)
+      VALUES (?, 'SP', ?, ?, ?, ?, ?, ?)}, undef, @k, $of, $n, $ap);
   }
   my ($q) = grep { $_->{rede} eq $p->{rede} && $_->{etapa} eq $p->{etapa} && $_->{ano} == $p->{ano} }
     $t->get_ok($path . '/performance')->tx->res->json->@*;
   is $q->{ideb_origem}, 'inep', 'a origem';
   is $q->{ideb_medio}, sprintf('%.1f', $of), "o oficial ($q->{rede} · $q->{etapa} · $q->{ano})";
   ok defined $q->{ideb_media_escolas}, 'a média das escolas segue ao lado';
+  # #928 (CR-03): as partes vêm da mesma fonte do IDEB
+  is $q->{nota_media}, (defined $n ? sprintf('%.2f', $n) : undef), 'a nota padronizada oficial';
+  is $q->{aprovacao_media}, (defined $ap ? sprintf('%.2f', $ap) : undef), 'a aprovação oficial';
+  is $q->{nota_matematica}, (defined $mt ? sprintf('%.2f', $mt) : undef), 'a matemática oficial (undef se o INEP não divulga)';
+  ok exists $q->{nota_media_escolas} && exists $q->{aprovacao_media_escolas}, 'as médias das escolas ao lado';
   my ($sem) = grep { $_->{ideb_origem} eq 'media_escolas' } $json->@*;
-  is $sem->{ideb_medio}, $sem->{ideb_media_escolas}, 'sem o oficial: a média das escolas' if $sem;
+  if ($sem) {
+    is $sem->{ideb_medio}, $sem->{ideb_media_escolas}, 'sem o oficial: a média das escolas';
+    is $sem->{nota_media}, $sem->{nota_media_escolas}, '…e as partes também';
+  }
   $dbh->do(q{DELETE FROM clean.ideb_redes WHERE codigo_ibge = ? AND rede = ? AND etapa = ? AND ano = ?}, undef, @k) if $inseri;
 };
 

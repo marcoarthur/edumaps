@@ -101,7 +101,7 @@ export const ENTRE_SJC = {
 
 // #880/#881: a rede de SJC, anos iniciais, por caso, com a série das medianas
 export const DECOMPOSTO_SJC = {
-  versao: "ideb-decomposto-v1", fonte: "IDEB e SAEB (INEP), por escola", etapa: "anos_iniciais", rede: "municipal", ano: 2023,
+  versao: "ideb-decomposto-v2", fonte: "IDEB e SAEB (INEP), por escola", etapa: "anos_iniciais", rede: "municipal", ano: 2023,
   limiar: 0.3, mediana_n: 5.6, contagem: { aprendizado: 2, fluxo: 1, os_dois: 1 }, sem_decompor: 1,
   frase: "Nos anos iniciais de 2023, 4 escolas municipais com o IDEB decomposto: o fluxo (a reprovação e o abandono) tira 0,3 ponto ou mais em 2.",
   escolas: [
@@ -111,15 +111,28 @@ export const DECOMPOSTO_SJC = {
     { id_escola: 35000104, nome: "EMEF Jardim", n: 5.2, p: 0.98, ideb: 5.1, sem_fluxo: 5.2, perda_fluxo: 0.1, caso: "aprendizado" },
   ],
   serie: {
+    origem: "mediana_escolas",
+    fonte: "IDEB e SAEB (INEP), a escola mediana de cada edição: o INEP não divulga esta rede",
     edicoes: [{ ano: 2019, escolas: 30, n: 5.4, p: 0.91, ideb: 4.9 }, { ano: 2023, escolas: 4, n: 5.55, p: 0.95, ideb: 5.25 }],
     frase: "De 2019 a 2023, a escola mediana da rede municipal foi de 5,40 para 5,55 na nota padronizada e de 0,91 para 0,95 no rendimento.",
     aviso: "O número de escolas com IDEB muda de uma edição para outra (de 4 a 30), pela participação no SAEB: as medianas não comparam sempre as mesmas escolas.",
   },
 };
 
+// #928 (ideb-decomposto-v2): a mesma rede com a série oficial do INEP
+export const DECOMPOSTO_SJC_OFICIAL = {
+  ...DECOMPOSTO_SJC,
+  serie: {
+    origem: "inep",
+    fonte: "IDEB da rede (INEP), com a nota padronizada e o indicador de rendimento",
+    edicoes: [{ ano: 2019, n: 5.31, p: 0.94, ideb: 5.0 }, { ano: 2023, n: 5.62, p: 0.97, ideb: 5.5 }],
+    frase: "De 2019 a 2023, a rede municipal foi de 5,31 para 5,62 na nota padronizada e de 0,94 para 0,97 no rendimento.",
+  },
+};
+
 // #882: as redes pelo quanto o fluxo tira
 export const FLUXO_REDES = {
-  versao: "ideb-decomposto-v1", fonte: "IDEB e SAEB (INEP), por escola", etapa: "anos_finais", uf: null, ano: 2023,
+  versao: "ideb-decomposto-v2", fonte: "IDEB e SAEB (INEP), por escola", etapa: "anos_finais", uf: null, ano: 2023,
   min_escolas: 15, limiar: 0.5, limiar_escola: 0.3, n_redes: 2, redes_acima: 1,
   frase: "Nos anos finais de 2023, em 1 das 2 redes municipais do país com 15 escolas ou mais com IDEB, o fluxo (a reprovação e o abandono) tira 0,5 ponto ou mais do IDEB da escola mediana.",
   aviso: "O fluxo depende também da rede (a política de aprovação, o transporte, a distorção idade-série), não só da escola. A ordem é descritiva, não uma nota das redes.",

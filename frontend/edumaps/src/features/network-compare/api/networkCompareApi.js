@@ -21,7 +21,9 @@ export function getNetworkSummary(codigoIbge) {
  * @param {string|number} codigoIbge
  * @returns {Promise<Array<{ rede: string, etapa: string, ano: number,
  *   numero_escolas: number, ideb_medio?: number, nota_matematica?: number,
- *   nota_portugues?: number, nota_media?: number, aprovacao_media?: number }>>}
+ *   nota_portugues?: number, nota_media?: number, aprovacao_media?: number,
+ *   ideb_origem?: string, ideb_media_escolas?: number, nota_media_escolas?: number,
+ *   aprovacao_media_escolas?: number }>>} Com ideb_origem "inep", o IDEB, a nota e a aprovação são os oficiais da rede (#919, #928)
  */
 export function getNetworkPerformance(codigoIbge) {
   return apiClient.get(`${BASE}/${codigoIbge}/performance`);

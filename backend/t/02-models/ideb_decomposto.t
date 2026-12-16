@@ -66,7 +66,10 @@ subtest 'a decomposição bate com o IDEB publicado (o arredondamento do INEP)' 
 
 my %E   = (alvo => '60871001', b => '60871002', c => '60871003', d => '60871004');
 my $MUN = 9987101;
-my $limpar = sub { $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', undef, [ values %E ]) };
+my $limpar = sub {
+  $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', undef, [ values %E ]);
+  $dbh->do('DELETE FROM clean.ideb_redes WHERE codigo_ibge = ?', undef, $MUN);
+};
 $limpar->();
 END { $limpar->() if $dbh }
 
@@ -80,7 +83,7 @@ subtest 'para a escola: a mediana, as semelhantes e o sem SAEB' => sub {
   $ins->execute($E{c}, $MUN, 'C', 2021, 'fundamental_i', 5.5, 0.97, 5.3);
   $ins->execute($E{d}, $MUN, 'D', 2021, 'fundamental_i', 6.2, 0.99, 6.1);
   my $r = $M->para_escola($dbh, $E{alvo}, [ $E{c}, $E{d} ]);
-  is $r->{versao}, 'ideb-decomposto-v1', 'a versão';
+  is $r->{versao}, 'ideb-decomposto-v2', 'a versão';
   my ($ai) = @{ $r->{etapas} };
   is [ @$ai{qw(etapa ano caso)} ], [ 'fundamental_i', 2021, 'fluxo' ], 'a última edição com IDEB, e o fluxo pesa';
   is [ map { $_->{ano} } @{ $ai->{serie} } ], [ 2019, 2021 ], '#881: a série de N e P';
@@ -97,8 +100,26 @@ subtest 'para a escola: a mediana, as semelhantes e o sem SAEB' => sub {
   is $r2->{contagem}, { fluxo => 1, aprendizado => 3, os_dois => 0 }, 'as escolas por caso';
   is $r2->{escolas}[0]{nome}, 'Alvo', 'a ordem: o fluxo que mais tira primeiro';
   like $r2->{frase}, qr/^Nos anos iniciais de 2021, 4 escolas municipais com o IDEB decomposto: o fluxo .* tira 0,3 ponto ou mais em 1\. Nas outras 3/, 'a frase da rede';
+  # sem o IDEB oficial da rede (o INEP não divulga): a reserva das medianas
+  is $r2->{serie}{origem}, 'mediana_escolas', '#928: sem o oficial, a série das medianas';
   is [ map { [ $_->{ano}, $_->{escolas} ] } @{ $r2->{serie}{edicoes} } ], [ [ 2019, 1 ], [ 2021, 4 ] ], '#881: a série das medianas, com as escolas';
   like $r2->{serie}{aviso}, qr/de 1 a 4/, '…e o aviso da composição';
+
+  # #928 (CR-01): com o oficial, a série é a da rede (N, P e o IDEB do INEP)
+  my $insr = $dbh->prepare(q{INSERT INTO clean.ideb_redes (codigo_ibge, sg_uf, rede, etapa, ano, nota_media, indicador_rendimento, ideb_observado)
+                             VALUES (?, 'ZZ', 'municipal', 'fundamental_i', ?, ?, ?, ?)});
+  $insr->execute($MUN, 2017, 4.8, 0.95, 4.6);   # edição sem escola na base: entra pelo oficial
+  $insr->execute($MUN, 2019, 5.1, 0.9, 4.6);
+  $insr->execute($MUN, 2021, 5.6, 0.95, 5.3);
+  $dbh->do(q{INSERT INTO clean.ideb_redes (codigo_ibge, sg_uf, rede, etapa, ano, indicador_rendimento) VALUES (?, 'ZZ', 'municipal', 'fundamental_i', 2023, 0.97)}, undef, $MUN);
+  my $s = $M->para_rede($dbh, $MUN, 'anos_iniciais')->{serie};
+  is $s->{origem}, 'inep', 'a origem';
+  is [ map { [ @$_{qw(ano n p ideb)} ] } @{ $s->{edicoes} } ], [ [ 2017, 4.8, 0.95, 4.6 ], [ 2019, 5.1, 0.9, 4.6 ], [ 2021, 5.6, 0.95, 5.3 ] ],
+     'as edições com N, P e IDEB oficiais (2023, sem a nota, fica de fora)';
+  like $s->{frase}, qr/^De 2017 a 2021, a rede municipal foi de 4,80 para 5,60 na nota padronizada/, 'a frase fala da rede';
+  ok !exists $s->{aviso}, 'sem o aviso de composição';
+  ok !exists $s->{edicoes}[0]{escolas}, '…nem a contagem de escolas';
+  $t->get_ok("/api/redes/$MUN/ideb-decomposto?etapa=anos_iniciais")->status_is(200)->json_is('/serie/origem', 'inep');
   is $M->para_rede($dbh, $MUN, 'anos_finais'), undef, 'sem IDEB na etapa: nada';
 
   # #882: entre as redes (a UF de teste, mínimo baixado para o teste)

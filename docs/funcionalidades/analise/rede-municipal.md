@@ -50,7 +50,9 @@ oferta educacional local.
 - Sistema pode **mostrar o IDEB oficial de cada rede no município**
   (municipal, estadual e federal), o que o INEP divulga, na linha do IDEB de
   2005 até a edição mais recente; a média das escolas só onde o INEP não
-  divulga a rede, marcada.
+  divulga a rede, marcada. A nota do SAEB e a aprovação que acompanham esse
+  IDEB nos dados da rede vêm da mesma fonte (as oficiais da rede, com as
+  médias das escolas à parte), para que a conta N × P feche.
 
 ## Valor
 

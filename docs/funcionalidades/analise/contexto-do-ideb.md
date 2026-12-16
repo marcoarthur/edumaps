@@ -38,7 +38,9 @@ FFLCH-USP, 2025).
   das outras (#889 a #891).
 - Sistema pode separar, escola a escola, onde o IDEB da rede perde: no
   aprendizado (a nota do SAEB) ou no fluxo (a reprovação e o abandono), com a
-  série da rede que diz se o IDEB mudou por ensinar mais ou por aprovar mais.
+  série da rede que diz se o IDEB mudou por ensinar mais ou por aprovar mais
+  (com a nota e o rendimento oficiais da rede, do INEP; a escola mediana só
+  onde o INEP não divulga a rede).
 - Sistema pode ordenar as redes municipais da UF ou do país pelo quanto a
   reprovação e o abandono tiram do IDEB, com a nota e o rendimento de cada
   uma.

@@ -120,12 +120,15 @@ N × (1 − P)**. O bloco mostra, na última edição com IDEB da rede:
 - **a lista das escolas**, do fluxo que mais tira ao que menos tira, com N, P
   e o IDEB, e o link para o painel de cada uma;
 - **as escolas sem a nota do SAEB**, contadas à parte (não se decompõem);
-- **a série da rede:** a nota e o rendimento da escola mediana em cada
-  edição, com quantas escolas entram em cada uma. A frase diz se o IDEB
-  mudou mais pela nota ou pelo rendimento: a conta separa exatamente as
-  duas partes da variação de N × P. Quando o número de escolas muda muito
-  entre as edições (participação no SAEB), a tela avisa que as medianas
-  não comparam sempre as mesmas escolas.
+- **a série da rede:** a nota padronizada, o rendimento e o IDEB **da rede**
+  em cada edição, como o INEP divulga (o mesmo IDEB da comparação das
+  redes). A frase diz se o IDEB da rede mudou mais pela nota ou pelo
+  rendimento: a conta separa exatamente as duas partes da variação de N × P.
+  Só onde o INEP não divulga a rede, a série é a da escola mediana de cada
+  edição, com quantas escolas entram em cada uma, e a tela diz isso no título
+  e na fonte; quando o número de escolas muda muito entre as edições
+  (participação no SAEB), ela avisa que as medianas não comparam sempre as
+  mesmas escolas.
 
 O CSV leva a lista das escolas, com a versão do método
 (`ideb-decomposto-v1`). Para ver as redes em que o fluxo mais tira, use
