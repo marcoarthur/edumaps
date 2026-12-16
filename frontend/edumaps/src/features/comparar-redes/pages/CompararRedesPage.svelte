@@ -17,7 +17,7 @@
   import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
   import FundebRedes from "../components/FundebRedes.svelte";   // #906
   import PddeRetidoRedes from "../components/PddeRetidoRedes.svelte";   // #797
-  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
+  import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
   import { fontesDaTela } from "@/features/fontes/utils.js";
@@ -75,6 +75,7 @@
     { id: "abaixo_piso", label: "Abaixo do piso (% do magistério)", num: true },   // #655
     { id: "anos_iniciais", label: "IDEB anos iniciais", num: true },
     { id: "anos_finais", label: "IDEB anos finais", num: true },
+    { id: "variacao_ideb", label: "IDEB desde a edição anterior", num: true },   // #916 (na etapa escolhida)
     { id: "inse", label: "INSE (escolas com INSE)", num: true },   // #677
   ];
 
@@ -376,6 +377,9 @@
             <button type="button" class="text-blue-700 underline ml-1" onclick={() => { destaque = null; atualizaEndereco(); }}>tirar o destaque</button>
           </p>
         {/if}
+        {#if fraseVariacaoIdeb(linhas, etapa, rotEtapa)}
+          <p class="text-sm text-gray-700 mb-2" data-testid="frase-variacao-ideb">{fraseVariacaoIdeb(linhas, etapa, rotEtapa)}</p>
+        {/if}
         <table class="w-full text-sm" data-testid="tabela-redes">
           <thead>
             <tr class="text-left text-gray-500 text-xs">
@@ -407,6 +411,7 @@
                 <td class="text-right whitespace-nowrap">{textoPiso(r)}</td>
                 <td class="text-right whitespace-nowrap" data-testid="ideb-ai">{textoIdebCelula(r, "anos_iniciais")}</td>
                 <td class="text-right whitespace-nowrap" data-testid="ideb-af">{textoIdebCelula(r, "anos_finais")}</td>
+                <td class="text-right whitespace-nowrap" data-testid="ideb-variacao" title={motivoSemVariacao(r, etapa) || `IDEB dos ${rotEtapa}: ${dec(r.ideb?.[etapa]?.anterior?.ideb)} em ${r.ideb?.[etapa]?.anterior?.ano}`}>{textoVariacaoIdeb(r, etapa)}</td>
                 <td class="text-right whitespace-nowrap" data-testid="inse-rede">{textoInse(r)}{#if r.inse?.baixo}<span class="ml-1 text-gray-500" title="No 1º quartil do INSE das redes da UF">▾</span>{/if}</td>
                 <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
               </tr>
@@ -448,6 +453,9 @@
             {#if dados.ideb_edicao?.anos_iniciais}({dados.ideb_edicao.anos_iniciais}){/if}. Onde o INEP não divulga a rede, a média das escolas
             municipais com nota, marcada com "*". Na tabela, ao lado do IDEB, o número de escolas com nota ("5,1 · 1 esc."): com poucas escolas,
             o IDEB da rede varia muito de uma edição para outra.</p>
+          <p data-testid="nota-ideb-variacao"><strong>IDEB desde a edição anterior</strong>: a diferença, em pontos, entre o IDEB da rede na edição
+            mais recente e na anterior, na etapa escolhida. Só quando as duas edições têm a mesma conta (o oficial do INEP nas duas, ou a média
+            das escolas nas duas); senão, "—". Com poucas escolas, a variação é instável.</p>
         </div>
       </section>
     {:else}

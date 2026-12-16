@@ -126,7 +126,9 @@ const VALOR = {
  */
 export function ordenar(redes, coluna, sentido = "desc", etapa = "anos_iniciais") {
   // #654: o IDEB contra o porte segue a etapa escolhida
-  const v = coluna === "ideb_vs_porte" ? (r) => r.ideb_vs_mediana_porte?.[etapa] ?? null : (VALOR[coluna] ?? VALOR.folha_por_aluno);
+  const v = coluna === "ideb_vs_porte" ? (r) => r.ideb_vs_mediana_porte?.[etapa] ?? null
+    : coluna === "variacao_ideb" ? (r) => idebVariacao(r, etapa)   // #916
+    : (VALOR[coluna] ?? VALOR.folha_por_aluno);
   const s = sentido === "asc" ? 1 : -1;
   return [...(redes ?? [])].sort((a, b) => {
     const x = v(a), y = v(b);
@@ -558,6 +560,40 @@ export function textoIdebEscolas(rede, etapa) {
   return n === 1 ? "IDEB de uma escola: varia muito de uma edição para outra" : `IDEB de ${int(n)} escolas`;
 }
 
+/** #916: a variação do IDEB da rede desde a edição anterior, em pontos (null sem a anterior ou com origens diferentes). */
+export function idebVariacao(rede, etapa) {
+  return rede?.ideb?.[etapa]?.variacao ?? null;
+}
+
+/** #916: a célula da variação ("+0,3", "−0,2", "0,0"; "—" sem ela, com o motivo no title). */
+export function textoVariacaoIdeb(rede, etapa) {
+  const v = idebVariacao(rede, etapa);
+  if (v == null) return "—";
+  if (v === 0) return "0,0";
+  return `${v > 0 ? "+" : "−"}${dec(Math.abs(v))}`;
+}
+
+/** #916: por que não há variação. */
+export function motivoSemVariacao(rede, etapa) {
+  const x = rede?.ideb?.[etapa];
+  if (!x || x.ideb == null) return "sem IDEB na edição";
+  if (!x.anterior) return "sem IDEB na edição anterior";
+  if (x.variacao == null) return "uma edição com o IDEB oficial e a outra com a média das escolas: não se comparam";
+  return "";
+}
+
+/** #916: a frase da UF: quantas redes subiram, ficaram e caíram desde a edição anterior. */
+export function fraseVariacaoIdeb(redes, etapa, rot) {
+  const vs = (redes ?? []).map((r) => idebVariacao(r, etapa)).filter((v) => v != null);
+  if (!vs.length) return "";
+  const ant = (redes ?? []).map((r) => r?.ideb?.[etapa]?.anterior?.ano).find((a) => a != null);
+  const atual = ant != null ? ant + 2 : null;
+  const sub = vs.filter((v) => v > 0).length, cai = vs.filter((v) => v < 0).length, igual = vs.length - sub - cai;
+  const n = (k, s, p) => `${int(k)} ${k === 1 ? s : p}`;
+  return `${ant != null ? `De ${ant} para ${atual}` : "Desde a edição anterior"}, nos ${rot}: ${n(sub, "rede subiu", "redes subiram")}, `
+    + `${n(igual, "ficou igual", "ficaram iguais")} e ${n(cai, "caiu", "caíram")} no IDEB (das ${int(vs.length)} com o IDEB nas duas edições).`;
+}
+
 /** #915: de onde vem o IDEB da rede: "inep" (o oficial) ou "media_escolas" (onde o INEP não divulga a rede). */
 export function idebOrigem(rede, etapa) {
   return rede?.ideb?.[etapa]?.origem ?? null;
@@ -608,7 +644,8 @@ export function tabelaComparacao(dados, linhas, etapa) {
   const cabecalho = ["uf", "ano_folha", "codigo_ibge", "municipio", "porte", "matriculas", "variacao_matriculas_pct", "folha_total_declarada", "folha_total_estimada",
     "folha_por_aluno_estimada", "folha_por_aluno_declarada", "meses_estimados", "peso_estimativa_pct",
     "folha_vs_mediana_porte_pct", "mediana_porte", "fundeb_parte_70_estimada_pct", "fundeb_parte_70_declarada_pct", "abaixo_piso", "abaixo_piso_base", "abaixo_piso_pct",
-    "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", "ideb_origem_anos_iniciais", "ideb_origem_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
+    "ideb_anos_iniciais", "ideb_escolas_anos_iniciais", "ideb_anos_finais", "ideb_escolas_anos_finais", "ideb_origem_anos_iniciais", "ideb_origem_anos_finais",
+    "ideb_anterior_ano", "ideb_anterior_anos_iniciais", "ideb_variacao_anos_iniciais", "ideb_anterior_anos_finais", "ideb_variacao_anos_finais", `ideb_vs_mediana_porte_${etapa}`, `gasta_mais_entrega_menos_${etapa}`,
     `marcada_tambem_declarada_${etapa}`, `excluida_pela_estimativa_${etapa}`, "estimativa_fragil",
     `fora_da_avaliacao_${etapa}`, "escolas_sem_folha", "matriculas_sem_folha_pct", "inse_rede", "inse_escolas_com", "inse_escolas", "inse_1o_quartil_uf", `marcada_inse_parecido_${etapa}`, `resiste_declarada_e_inse_${etapa}`, `ideb_anteriores_${etapa}`, `entrega_persistente_${etapa}`, `leituras_resiste_${etapa}`, "porte_redes_folha", `porte_redes_ideb_${etapa}`, "corte_folha_p75_estimada", "corte_folha_p75_declarada", `corte_ideb_p25_${etapa}`,
     "declaracao_parcial_provavel", "meses_por_escola", "avisos", "data_carga", "sha256_planilha"];
@@ -618,6 +655,9 @@ export function tabelaComparacao(dados, linhas, etapa) {
     r.vs_mediana_porte, r.mediana_porte, r.fundeb_parte_70, r.fundeb_parte_70_declarada ?? r.fundeb_parte_70, r.abaixo_piso, r.piso_base, r.abaixo_piso_pct,
     idebDa(r, "anos_iniciais"), idebEscolas(r, "anos_iniciais"), idebDa(r, "anos_finais"), idebEscolas(r, "anos_finais"),   // #683
     idebOrigem(r, "anos_iniciais"), idebOrigem(r, "anos_finais"),   // #915
+    r.ideb?.anos_iniciais?.anterior?.ano ?? r.ideb?.anos_finais?.anterior?.ano ?? null,   // #916
+    r.ideb?.anos_iniciais?.anterior?.ideb ?? null, idebVariacao(r, "anos_iniciais"),
+    r.ideb?.anos_finais?.anterior?.ideb ?? null, idebVariacao(r, "anos_finais"),
     r.ideb_vs_mediana_porte?.[etapa] ?? null,
     marcada(r, etapa) ? "sim" : "não",
     marcada(r, etapa) ? (r.gasta_mais_entrega_menos_declarada?.[etapa] ? "sim" : "não") : "",

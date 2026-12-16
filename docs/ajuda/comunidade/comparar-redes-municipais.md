@@ -396,6 +396,20 @@ dado, nunca zero.
   Onde o INEP não divulga o IDEB da rede, a tela mostra a média das escolas
   municipais com nota, marcada com "*" (ex.: "4,9* · 3 esc."), e o CSV diz a
   origem na coluna `ideb_origem_<etapa>` (`inep` ou `media_escolas`).
+**O IDEB desde a edição anterior**
+
+- A coluna **IDEB desde a edição anterior** mostra, na etapa escolhida, a
+  diferença em pontos entre o IDEB da rede na edição mais recente e na
+  anterior (ex.: "+0,3"). Clique no título para ordenar: as que mais subiram
+  primeiro. Acima da tabela, uma frase conta quantas redes subiram, ficaram
+  iguais e caíram.
+- Só há variação quando as duas edições usam a mesma conta: o oficial do INEP
+  nas duas, ou a média das escolas nas duas. Se uma edição tem o oficial e a
+  outra só a média, a célula mostra "—" (passe o mouse para ver o motivo).
+- No CSV: `ideb_anterior_ano`, `ideb_anterior_<etapa>` e
+  `ideb_variacao_<etapa>`.
+- Em redes de poucas escolas o IDEB oscila muito entre edições: uma variação
+  grande nelas pede cautela.
 
 ## Limitações conhecidas
 
