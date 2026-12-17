@@ -2,6 +2,13 @@ package EduMaps::Controller::Rede;
 use Mojo::Base 'EduMaps::Controller::Gestor', -signatures;
 use utf8;
 use Scalar::Util qw(blessed);
+use EduMaps::Model::Mural::Rede;        # #961: o Mural das escolas da rede
+use EduMaps::Model::Mural::Plano;       # os tipos do Mural (os rótulos do feed do território)
+use EduMaps::Model::Mural::Documento;
+use EduMaps::Model::Mural::Parceria;
+use EduMaps::Model::Mural::Reuniao;
+use EduMaps::Model::Mural::Consulta;
+use EduMaps::Model::Mural::Pdde;
 
 # Visão da rede (#394, #375) — /api/rede. Sessão com papel `rede`
 # (under gestor#_require_rede). Toda rota com escola confere, A CADA PEDIDO,
@@ -435,6 +442,72 @@ sub adesao_remover ($self) {
   my $ok = grep { $M->remover($dbh, $self->param('id'), $_) } @$redes;
   return $self->render(json => { error => 'Janela não encontrada nas redes da sua conta.' }, status => 404) unless $ok;
   $self->render(json => { janelas => $M->listar($dbh, $redes) });
+}
+
+# ---------------------------------------------------------------------------
+# #961 (épico #962, MP-05): o Mural das escolas da rede. Ver (o painel e o
+# feed do território), suspender uma escola ou a rede, e o modo período
+# eleitoral. Só a rede de um vínculo ativo da conta.
+# ---------------------------------------------------------------------------
+
+sub _mural_rede_corpo ($self) {
+  my $in = $self->req->json;
+  $self->render(json => { error => 'Corpo JSON inválido' }, status => 400), return unless ref $in eq 'HASH';
+  my ($dep, $mun) = @{$in}{qw(tp_dependencia co_municipio)};
+  $self->render(json => { error => 'Informe a rede (tp_dependencia, co_municipio).' }, status => 400), return
+    unless ($dep // '') =~ /^[23]$/ && ($mun // '') =~ /^\d{7}$/;
+  my ($v) = $self->_redes_vinculo;
+  $self->render(json => { error => 'Esta rede não é de um vínculo ativo da sua conta.' }, status => 403), return
+    unless grep { $_->{tp_dependencia} == $dep && $_->{co_municipio} == $mun } @$v;
+  my $inep = $in->{cod_inep};
+  if (defined $inep) {
+    my $e = ($inep =~ /^\d{8}$/) && $self->instantiate_model(model => 'Pesquisa')->rede_escola($self->stash('gestor')->{id}, $inep);
+    $self->render(json => { error => 'Esta escola não é desta rede.' }, status => 403), return
+      unless $e && $e->{tp_dependencia} == $dep && $e->{co_municipio} == $mun;
+  }
+  return ($in, 0 + $dep, 0 + $mun, defined $inep ? 0 + $inep : undef);
+}
+
+sub _mural_painel_json ($self) {
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  my $gid = $self->stash('gestor')->{id};
+  EduMaps::Model::Mural::Rede->painel($self->app->schema->storage->dbh, $pm->rede_vinculos_ativos($gid), $pm->rede_escolas($gid));
+}
+
+sub mural ($self) { $self->render(json => $self->_mural_painel_json) }
+
+sub mural_feed ($self) {
+  my $esc = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => EduMaps::Model::Mural::Rede->territorio($self->app->schema->storage->dbh, $esc, $self->param('pagina')));
+}
+
+sub _mural_resposta ($self, $err) {
+  return $self->render(json => { error => $err->[1] }, status => $err->[0]) if $err;
+  $self->render(json => $self->_mural_painel_json);
+}
+
+sub mural_suspender ($self) {
+  my ($in, $dep, $mun, $inep) = $self->_mural_rede_corpo or return;
+  $self->_mural_resposta(EduMaps::Model::Mural::Rede->suspender(
+    $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun, $inep, $in->{motivo}));
+}
+
+sub mural_retomar ($self) {
+  my ($in, $dep, $mun, $inep) = $self->_mural_rede_corpo or return;
+  $self->_mural_resposta(EduMaps::Model::Mural::Rede->retomar(
+    $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun, $inep));
+}
+
+sub mural_periodo ($self) {
+  my ($in, $dep, $mun) = $self->_mural_rede_corpo or return;
+  $self->_mural_resposta(EduMaps::Model::Mural::Rede->periodo_definir(
+    $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun, @{$in}{qw(inicio fim)}));
+}
+
+sub mural_periodo_cancelar ($self) {
+  my ($in, $dep, $mun) = $self->_mural_rede_corpo or return;
+  $self->_mural_resposta(EduMaps::Model::Mural::Rede->periodo_cancelar(
+    $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun));
 }
 
 1;

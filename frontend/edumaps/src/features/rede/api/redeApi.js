@@ -163,3 +163,31 @@ export function postRedeContaEscolaConvite(id) {
 export function postRedeEscolaConvite(codInep, body) {
   return apiClient.post(`${BASE}/escolas/${codInep}/convite`, body);
 }
+
+/** #961 (MP-05): o Mural das escolas da rede (o painel, o estado e a próxima eleição). */
+export function getRedeMural() {
+  return apiClient.get(`${BASE}/mural`);
+}
+
+/** #961: o feed do território (as entradas publicadas das escolas da rede). */
+export function getRedeMuralFeed(pagina = 1) {
+  return apiClient.get(`${BASE}/mural/feed`, { pagina });
+}
+
+/** #961: suspende o Mural de uma escola (cod_inep) ou da rede inteira (sem cod_inep). */
+export function suspenderRedeMural(body) {
+  return apiClient.post(`${BASE}/mural/suspender`, body);
+}
+
+export function retomarRedeMural(body) {
+  return apiClient.post(`${BASE}/mural/retomar`, body);
+}
+
+/** #961: liga o modo período eleitoral ({tp_dependencia, co_municipio, inicio, fim}). */
+export function putRedeMuralPeriodo(body) {
+  return apiClient.put(`${BASE}/mural/periodo`, body);
+}
+
+export function cancelarRedeMuralPeriodo(body) {
+  return apiClient.delete(`${BASE}/mural/periodo`, body);
+}

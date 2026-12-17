@@ -19,6 +19,8 @@
   let lista = $state(null);
   let respostas = $state({});
   let ocupado = $state(false);
+  // #961: suspenso pela secretaria ou no período eleitoral
+  let foraDoAr = $state(null);
 
   const fmtData = (v) => (v ? v.split("-").reverse().join("/") : "");
 
@@ -27,6 +29,7 @@
       const r = await getMuralPainel(inep);
       c = r.contador;
       pendentes = r.contestacoes_pendentes ?? 0;
+      foraDoAr = r.fora_do_ar ?? null;
     } catch {
       c = null;
     }
@@ -70,6 +73,12 @@
         <a href="/gestor/planos" class="px-3 py-1.5 rounded-md bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Ver os planos</a>
       </div>
     </div>
+
+    {#if foraDoAr}
+      <p class="text-xs rounded-md bg-amber-50 border border-amber-200 text-amber-900 p-2" role="status" data-testid="mural-fora-do-ar">
+        {foraDoAr.texto} Você pode continuar preparando as publicações: elas voltam ao ar quando a secretaria liberar.
+      </p>
+    {/if}
 
     {#if pendentes > 0 || lista}
       <div class="rounded-md border border-amber-200 bg-amber-50 p-3 space-y-2" data-testid="mural-contestacoes">

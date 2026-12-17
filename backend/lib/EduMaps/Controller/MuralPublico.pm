@@ -34,7 +34,8 @@ sub pagina ($self) {
   $tipo = undef unless defined $tipo && $EduMaps::Model::Mural::TIPOS{$tipo};
   my $feed = $M->feed($dbh, $inep, tipo => $tipo, pagina => $self->param('pagina'));
   my $ultima = $feed->{total} ? int(($feed->{total} - 1) / $feed->{por_pagina}) + 1 : 1;
-  $self->res->headers->cache_control('public, max-age=60');
+  # #961 (MP-05): a suspensão sai do ar em menos de um segundo; sem cópia em cache.
+  $self->res->headers->cache_control('no-cache');
   $self->render(
     template => 'mural/escola',
     escola   => $esc,
@@ -52,6 +53,8 @@ sub pagina ($self) {
 # arquivo público. Qualquer outro caso: 404 (sem dizer se o documento existe).
 sub documento ($self) {
   my $dbh = $self->app->schema->storage->dbh;
+  require EduMaps::Model::Mural::Rede;    # #961: fora do ar, o arquivo também sai
+  return $self->reply->not_found if EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $self->param('cod_inep'));
   my $arq = EduMaps::Model::Mural::Documento->arquivo_publico($dbh, $self->param('cod_inep'), $self->param('id'));
   my $base = $self->app->config->{upload_dir} // './var/uploads';
   return $self->reply->not_found unless $arq && -f "$base/$arq->{caminho}";

@@ -18,7 +18,9 @@ function okAuth(request) {
 let publicados = new Map(); // "tipo:id" -> { estado, primeira_publicacao }
 let campos = new Map(); // "acao:id" -> { responsavel_cargo, mostrar_nome, resumo_publico }
 let contestacoes = [];
-export function resetMuralMock({ comContestacao = false } = {}) {
+let foraDoAr = null;
+export function resetMuralMock({ comContestacao = false, suspenso = false } = {}) {
+  foraDoAr = suspenso ? { motivo: "suspensa", texto: "O Mural desta escola está suspenso pela secretaria de educação. Nada foi apagado." } : null;
   publicados = new Map();
   campos = new Map();
   contestacoes = comContestacao
@@ -95,7 +97,7 @@ export const gestorMuralHandlers = [
     });
     const pub = entradas.filter((e) => e.estado === "publicado").length;
     return HttpResponse.json({ contador: { publicados: pub, publicaveis: 4, nao_publicados: Math.max(0, 4 - pub), por_tipo: {} }, entradas,
-      contestacoes_pendentes: contestacoes.filter((c) => !c.resposta).length });
+      contestacoes_pendentes: contestacoes.filter((c) => !c.resposta).length, fora_do_ar: foraDoAr });
   }),
   http.get(`${BASE}/contestacoes`, ({ request }) => {
     const n = okAuth(request); if (n) return n;

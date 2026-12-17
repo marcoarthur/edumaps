@@ -27,6 +27,7 @@
   .selo { margin: .6rem 0 0; font-size: .8rem; color: #6b7280; font-style: italic; }
   .vazio { color: #4b5563; background: #fff; border: 1px dashed #d1d5db; border-radius: .5rem; padding: 1.5rem; text-align: center; }
   .paginas { display: flex; justify-content: space-between; margin-top: 1rem; }
+  .fora-do-ar { background: #fef3c7; border: 1px solid #f59e0b; border-radius: .4rem; padding: .7rem .9rem; }
   .pdde { margin: .6rem 0 0; font-size: .9rem; }
   .pdde table { border-collapse: collapse; width: 100%; margin: .3rem 0; }
   .pdde th, .pdde td { text-align: left; padding: .15rem .4rem .15rem 0; border-bottom: 1px solid #e5e7eb; }
@@ -75,7 +76,9 @@
   </nav>
   % }
 
-  % if (!@{ $feed->{entradas} }) {
+  % if (my $off = $feed->{fora_do_ar}) {
+  <p class="fora-do-ar" role="status"><%= $off->{texto} %></p>
+  % } elsif (!@{ $feed->{entradas} }) {
   <p class="vazio">A escola ainda não publicou nada<%= $feed->{tipo} ? ' deste tipo' : '' %> no Mural.</p>
   % }
   % for my $e (@{ $feed->{entradas} }) {

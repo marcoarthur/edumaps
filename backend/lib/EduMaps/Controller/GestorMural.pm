@@ -7,6 +7,7 @@ use EduMaps::Model::Mural::Documento;   # #956: documentos
 use EduMaps::Model::Mural::Parceria;    # #957: parcerias e a contestação
 use EduMaps::Model::Mural::Reuniao;     # #958: as deliberações
 use EduMaps::Model::Mural::Consulta;    # #959: as pesquisas, agregadas
+use EduMaps::Model::Mural::Rede;        # #961: a rede suspende e o período eleitoral
 use EduMaps::Model::Mural::Pdde;        # #960: o demonstrativo do PDDE
 
 # #953 (épico #962): o Mural Público da Escola.
@@ -43,6 +44,7 @@ sub painel($self) {
     versao => $EduMaps::Model::Mural::VERSAO, selo => $EduMaps::Model::Mural::SELO,
     contador => $M->contador($dbh, $inep),
     contestacoes_pendentes => $M->contestacoes_pendentes($dbh, $inep),
+    fora_do_ar => EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $inep),   # #961
     entradas => [ map { $M->entrada($dbh, $_->[0]) } @$rows ],
   });
 }

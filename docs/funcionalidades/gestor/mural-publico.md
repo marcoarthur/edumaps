@@ -1,14 +1,14 @@
 ---
 titulo: Mural Público da Escola
 modulo: gestor
-status: parcial
+status: ativo
 audiencia: [gestor, comunidade, secretaria]
 relacionadas: [planos-gestao, documentos-planos, relacoes-institucionais, reunioes-atas, pesquisas, dinheiro-da-escola, visao-da-rede]
 ---
 
 # Mural Público da Escola
 
-> Módulo: `gestor` · Status: 🟡 parcial (épico #962) · Público: gestor, comunidade, secretaria
+> Módulo: `gestor` · Status: 🟢 ativo (épico #962) · Público: gestor, comunidade, secretaria
 
 ## O que é
 
@@ -42,7 +42,7 @@ O Mural é voluntário e não substitui o portal de transparência da prefeitura
 - **#958 (as deliberações das reuniões):** pronta. A ata nunca vai a público. Na reunião realizada, o gestor escreve à parte as "deliberações para o Mural" e, se houver, a data em que o conselho escolar as aprovou; a prévia mostra exatamente o texto publicado. Vão o título, a data e as deliberações; nunca a ata, a pauta, os participantes, o local ou o link.
 - **#959 (as pesquisas, como consulta à comunidade):** pronta. Vai só o resultado agregado: o título, o período, o total de respostas, a metodologia breve (a do gestor ou um texto padrão que diz que não é amostra estatística) e, das perguntas de escolha, a contagem e o percentual por opção. Precisa de pelo menos 10 respostas; a opção com menos de 3 respostas entra em "outras" (e "outras" com menos de 3 mostra só "menos de 3"); as respostas livres nunca vão. A conferir: o critério de divulgação do Saeb por escola, no documento do Inep.
 - **#960 (o demonstrativo do PDDE):** pronta. Por exercício, a versão digital do demonstrativo que a UEx já afixa na escola (Res. CD/FNDE 15/2021): o recebido, dado oficial do FNDE por destinação (custeio, capital e data do pagamento), com o selo e a fonte; o gasto, o total executado nas ações do plano de gestão pagas com o PDDE, com o selo de autodeclarado; o saldo estimado e uma nota opcional da escola. Só o agregado: nunca a lista do que foi comprado, o fornecedor ou a nota fiscal. Sem o gasto registrado no plano, o demonstrativo não vai ao ar.
-- **Ainda falta:** o controle da rede (#961).
+- **#961 (a rede):** pronta. A secretaria vê o Mural de todas as escolas da rede (quantas publicaram, quantas publicações, a situação de cada uma e as publicações mais recentes do território), suspende o Mural de uma escola ou da rede inteira (sai do ar na hora, com o motivo interno, e nada é apagado) e liga o modo período eleitoral com as datas, que tira do ar o Mural das escolas da rede, inclusive o já publicado. O produto sugere as datas e lembra a rede quando a eleição da sua esfera se aproxima; não liga sozinho. Se o Mural é publicidade institucional fica a confirmar com o jurídico.
 
 ## Referências
 

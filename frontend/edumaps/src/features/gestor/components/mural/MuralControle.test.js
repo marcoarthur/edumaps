@@ -65,6 +65,13 @@ describe("MuralContadorCard", () => {
     expect(await screen.findByTestId("mural-contador")).toHaveTextContent("0 publicado(s) de 4");
   });
 
+  it("avisa quando a secretaria suspendeu o Mural (#961)", async () => {
+    resetMuralMock({ suspenso: true });
+    setApiToken(SESSION_TOKEN);
+    render(MuralContadorCard, { inep: "60955001" });
+    expect(await screen.findByTestId("mural-fora-do-ar")).toHaveTextContent("suspenso pela secretaria");
+  });
+
   it("sem sessão o cartão não aparece", async () => {
     setApiToken(null);
     render(MuralContadorCard, { inep: "60955001" });

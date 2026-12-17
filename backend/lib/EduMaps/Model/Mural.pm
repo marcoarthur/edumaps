@@ -322,6 +322,13 @@ sub campos_texto ($class, $conteudo) {
 # O feed: só as publicadas, cronológico (a mais recente primeiro), filtro por
 # tipo, paginado; com o selo, o aviso e o denominador por tipo.
 sub feed ($class, $dbh, $cod_inep, %o) {
+  # #961 (MP-05): suspenso pela rede ou no período eleitoral, nada vai ao ar
+  # (sem apagar nada). Conferido a cada pedido: sai do ar na hora.
+  require EduMaps::Model::Mural::Rede;
+  if (my $off = EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $cod_inep)) {
+    return { cod_inep => 0 + $cod_inep, versao => $VERSAO, selo => $SELO, aviso => $AVISO, fora_do_ar => $off,
+             tipo => undef, pagina => 1, por_pagina => $POR_PAGINA, total => 0, denominador => {}, entradas => [] };
+  }
   $class->atualizar($dbh, $cod_inep);
   my $tipo   = (defined $o{tipo} && $TIPOS{ $o{tipo} }) ? $o{tipo} : undef;
   my $pg     = $o{pagina} // 1;
@@ -387,6 +394,8 @@ sub contestar ($class, $dbh, $cod_inep, $entrada_id, $texto, $origem_hash) {
     q{SELECT tipo FROM clean.mural_entradas WHERE id = ? AND cod_inep = ? AND estado = 'publicado'},
     undef, $entrada_id, $cod_inep);
   return { erro => 'Entrada não encontrada.', status => 404 } unless $tipo && ($TIPOS{$tipo} // {})->{contestavel};
+  require EduMaps::Model::Mural::Rede;
+  return { erro => 'O Mural está fora do ar.', status => 404 } if EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $cod_inep);
   $texto = '' unless defined $texto && !ref $texto;
   $texto =~ s/^\s+|\s+$//g;
   return { erro => 'Explique a contestação em 20 a 1000 caracteres.', status => 400 }
