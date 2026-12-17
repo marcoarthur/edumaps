@@ -269,6 +269,7 @@ sub contador ($class, $dbh, $cod_inep) {
 # A ordem e o rótulo de cada campo que os tipos projetam. Campo fora da lista
 # não aparece na página (o tipo novo acrescenta aqui o que mostra).
 our @CAMPOS = (
+  [ data => 'Data' ], [ deliberacoes => 'Deliberações' ], [ conselho => 'Conselho escolar' ],
   [ situacao => 'Situação' ], [ prazo => 'Prazo' ], [ concluida_em => 'Concluída em' ],
   [ plano => 'Plano' ], [ objetivo => 'Objetivo' ], [ meta => 'Meta' ],
   [ responsavel => 'Responsável' ], [ resumo => 'Resumo' ],

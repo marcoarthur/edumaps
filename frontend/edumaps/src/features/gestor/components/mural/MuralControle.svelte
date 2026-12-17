@@ -12,7 +12,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
 
-  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
+  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria"|"reuniao", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
   let { inep, tipo, origemId, titulo, publicado = false, onMudou = () => {} } = $props();
 
   let aberto = $state(false);
@@ -24,6 +24,7 @@
   let confirmar = $state(false);
 
   const ROTULOS = {
+    data: "Data", deliberacoes: "Deliberações", conselho: "Conselho escolar",
     situacao: "Situação", prazo: "Prazo", concluida_em: "Concluída em", plano: "Plano", objetivo: "Objetivo",
     meta: "Meta", responsavel: "Responsável", resumo: "Resumo", evidencias: "Evidências", indicador: "Indicador",
     unidade: "Unidade", sentido: "Sentido", linha_base: "Linha de base", alvo: "Alvo", ultima_medicao: "Última medição",
@@ -57,6 +58,8 @@
       item = await getMuralItem(inep, tipo, origemId);
       const c = item.previa.campos;
       form = !c ? null
+        : tipo === "reuniao"
+          ? { deliberacoes: c.deliberacoes ?? "", conselho_aprovou_em: c.conselho_aprovou_em ?? "" }
         : tipo === "parceria"
           ? { base_legal: c.base_legal ?? "" }
         : tipo === "documento"
@@ -72,7 +75,9 @@
   async function salvarCampos() {
     ocupado = true;
     try {
-      const campos = tipo === "parceria"
+      const campos = tipo === "reuniao"
+        ? { deliberacoes: form.deliberacoes.trim() || null, conselho_aprovou_em: form.conselho_aprovou_em || null }
+        : tipo === "parceria"
         ? { base_legal: form.base_legal.trim() || null }
         : tipo === "documento"
         ? { tipo_documento: form.tipo_documento || null, descricao_publica: form.descricao_publica.trim() || null,
@@ -141,7 +146,16 @@
           <p class="text-[11px] text-gray-500 italic">{item.previa.selo}</p>
         </div>
 
-        {#if form && tipo === "parceria"}
+        {#if form && tipo === "reuniao"}
+          <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
+            <legend class="font-semibold text-gray-700">O que vai ao Mural</legend>
+            <label class="block text-gray-600"><span class="block">Deliberações para o Mural (10 a 3000 caracteres; sem nome de aluno, família ou servidor)</span>
+              <textarea bind:value={form.deliberacoes} maxlength="3000" rows="4" placeholder="Ex.: 1. Aprovado o calendário de 2027." class="mt-0.5 w-full px-2 py-1 rounded-md border border-gray-300 text-sm"></textarea></label>
+            <label class="block text-gray-600"><span class="block">Aprovadas pelo conselho escolar em (opcional)</span>
+              <input type="date" bind:value={form.conselho_aprovou_em} class="mt-0.5 h-8 px-2 rounded-md border border-gray-300 text-sm" /></label>
+            <button type="button" disabled={ocupado} onclick={salvarCampos} class="px-2.5 py-1 rounded-md bg-gray-200 text-gray-800 font-medium hover:bg-gray-300 disabled:opacity-50">Salvar e ver a prévia</button>
+          </fieldset>
+        {:else if form && tipo === "parceria"}
           <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
             <legend class="font-semibold text-gray-700">O que só o Mural mostra</legend>
             <label class="block text-gray-600"><span class="block">Base legal (opcional, ex.: Lei 13.019/2014, termo de colaboração)</span>

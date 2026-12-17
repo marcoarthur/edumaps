@@ -38,7 +38,8 @@ O "N de M" compara o que a escola publicou (N) com o que ela registrou no EduMap
 
 - O Mural é uma publicação **voluntária** da escola. Ele não substitui o portal de transparência da prefeitura ou do estado.
 - Os dados oficiais da escola (Censo, Ideb, PDDE) ficam no painel da escola, não no Mural.
-- Por enquanto o Mural mostra ações e metas do plano, documentos e parcerias. Reuniões, pesquisas e o dinheiro do PDDE ainda vão entrar.
+- Por enquanto o Mural mostra ações e metas do plano, documentos, parcerias e as deliberações das reuniões. Pesquisas e o dinheiro do PDDE ainda vão entrar.
+- Das reuniões, o Mural mostra as deliberações que a escola escreveu para publicar, não a ata.
 - Quando a escola publica o arquivo de um documento, o link baixa sempre a versão atual.
 
 ## Privacidade

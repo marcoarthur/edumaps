@@ -37,6 +37,15 @@ function previa(tipo, id) {
     if (c.resumo_publico) conteudo.resumo = c.resumo_publico;
     return { tipo, rotulo: "Ação do plano", origem_id: Number(id), conteudo, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola", campos: { responsavel: "Maria", ...c } };
   }
+  if (tipo === "reuniao") {
+    const c = campos.get(`reuniao:${id}`) ?? { deliberacoes: null, conselho_aprovou_em: null };
+    const conteudo = { titulo: `Reunião ${id}`, data: "2026-12-10" };
+    if (c.deliberacoes) conteudo.deliberacoes = c.deliberacoes;
+    if (c.conselho_aprovou_em) conteudo.conselho = `Aprovada pelo conselho escolar em ${c.conselho_aprovou_em.split("-").reverse().join("/")}`;
+    return { tipo, rotulo: "Reunião", origem_id: Number(id), conteudo, pode: !!c.deliberacoes, problemas: [],
+      motivo: c.deliberacoes ? null : "Escreva as deliberações para o Mural (a ata nunca é publicada).",
+      selo: "Dado autodeclarado pela gestão da escola", campos: c };
+  }
   if (tipo === "documento") {
     const c = campos.get(`documento:${id}`) ?? { tipo_documento: null, descricao_publica: null, arquivo_publico: false };
     const conteudo = { titulo: `Documento ${id}`, versao: 1, versao_data: "2026-12-01" };
@@ -103,6 +112,10 @@ export const gestorMuralHandlers = [
     const b = await request.json();
     if (b.mostrar_nome && !b.responsavel_cargo) {
       return HttpResponse.json({ error: "Para mostrar o nome, informe também o cargo ou a função." }, { status: 400 });
+    }
+    if (params.tipo === "reuniao") {
+      campos.set(`reuniao:${params.id}`, { deliberacoes: b.deliberacoes || null, conselho_aprovou_em: b.conselho_aprovou_em || null });
+      return HttpResponse.json(item(params.tipo, params.id));
     }
     if (params.tipo === "documento") {
       if (b.arquivo_publico && !b.conferi_arquivo) {

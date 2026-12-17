@@ -111,3 +111,22 @@ describe("MuralContadorCard (contestações)", () => {
     await waitFor(() => expect(screen.getByTestId("mural-contestacoes")).toHaveTextContent("0 contestação(ões) sem resposta"));
   });
 });
+
+describe("MuralControle (reunião)", () => {
+  beforeEach(() => {
+    resetMuralMock();
+    setApiToken(SESSION_TOKEN);
+  });
+
+  it("publica as deliberações escritas para o Mural, com o conselho", async () => {
+    render(MuralControle, { inep: "60958001", tipo: "reuniao", origemId: 9, titulo: "Conselho de março" });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: Conselho de março" }));
+    expect(await screen.findByTestId("mural-bloqueio")).toHaveTextContent("a ata nunca é publicada");
+    await fireEvent.input(screen.getByLabelText(/Deliberações para o Mural/), { target: { value: "1. Aprovado o calendário." } });
+    await fireEvent.input(screen.getByLabelText(/Aprovadas pelo conselho/), { target: { value: "2026-12-10" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar e ver a prévia" }));
+    await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("Aprovado o calendário"));
+    expect(screen.getByTestId("mural-previa")).toHaveTextContent("Aprovada pelo conselho escolar em 10/12/2026");
+    expect(screen.getByRole("button", { name: "Publicar no Mural" })).toBeEnabled();
+  });
+});

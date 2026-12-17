@@ -39,7 +39,8 @@ O Mural é voluntário e não substitui o portal de transparência da prefeitura
 - **#956 (documentos):** pronta. Em "Documentos e planos", cada documento tem "Publicar no Mural". Vão o nome, o tipo (PPP, regimento, plano…), a versão atual com a data e uma descrição curta opcional. O arquivo só vai se o gestor escolher e confirmar que conferiu que ele não tem dado pessoal; o link público serve sempre a versão atual, e o histórico de versões fica privado. Ata não entra como documento: entra pela reunião.
 - **#957 (parcerias e a contestação):** pronta. Na relação institucional, "Publicar no Mural" só funciona para entidade com CNPJ válido; a relação com família ou pessoa física nunca vai. Vão o nome, o CNPJ, o assunto, a finalidade, a situação, a vigência e a base legal; com o CNPJ na base das associações, também o cadastro na Receita e a área de atuação. Nunca vão o responsável da entidade, o e-mail, o telefone e o endereço. Na página pública, qualquer pessoa pode "contestar esta informação", sem login; o gestor lê o texto no painel e responde, e a resposta aparece na página. Sem resposta em 15 dias (proposta; a definir com o developer), a entrada mostra que a escola não respondeu no prazo. O texto de quem contesta não aparece na página.
 - **Em aberto (decisão do developer):** a taxonomia da área temática da parceria (por ora, só a área da base das associações) e o prazo de resposta da contestação.
-- **Ainda faltam:** reuniões, pesquisas e PDDE (#958 a #960) e o controle da rede (#961).
+- **#958 (as deliberações das reuniões):** pronta. A ata nunca vai a público. Na reunião realizada, o gestor escreve à parte as "deliberações para o Mural" e, se houver, a data em que o conselho escolar as aprovou; a prévia mostra exatamente o texto publicado. Vão o título, a data e as deliberações; nunca a ata, a pauta, os participantes, o local ou o link.
+- **Ainda faltam:** pesquisas e PDDE (#959 e #960) e o controle da rede (#961).
 
 ## Referências
 
