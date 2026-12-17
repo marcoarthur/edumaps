@@ -36,8 +36,8 @@ O `run.sh` faz, nesta ordem:
 
 1. confere o **banco de fixtures do CI** na porta 55432 (`EDUMAPS_CI_PORT`) e o sobe com `db/fixtures/ci_db.sh up` se precisar;
 2. sobe o backend contra ele, na porta 3974 (`DEMO_BACKEND_PORT`);
-3. cria os dados fictícios com `backend/script/e2e_demo.pl seed`, que recusa rodar fora do banco de fixtures;
-4. roda `npm run e2e:demo -- <demo>` no contêiner do Playwright, com a rede do host. O config faz o build num diretório temporário e o `vite preview` faz o proxy de `/api` e `/mural` para o backend do passo 2;
+3. para cada demo, cria os dados fictícios da história dele com `backend/script/e2e_demo.pl seed <demo>`, que recusa rodar fora do banco de fixtures;
+4. e roda `npm run e2e:demo -- <demo>` no contêiner do Playwright, com a rede do host e o idioma `pt_BR` (sem ele, o campo de data mostra mm/dd/aaaa). O `vite preview` faz o proxy de `/api` e `/mural` para o backend do passo 2;
 5. converte o vídeo para MP4 (H.264) com o `ffmpeg` do host, apaga os dados e derruba o backend.
 
 Os comandos do `package.json` (`e2e:demo`, `e2e:demo -- <nome>` e `e2e:demo:clean`) rodam dentro do contêiner; quem prepara o banco, o backend e o seed é o `run.sh`.
@@ -50,7 +50,7 @@ Variáveis:
 | `DEMO_PAUSA` | `1000` | a pausa base entre os passos, em ms |
 | `DEMO_IMAGEM` | `mcr.microsoft.com/playwright:v1.66.0-noble` | a imagem do Playwright |
 
-Um demo leva cerca de 1 min e 10 s com o build.
+Cada demo leva de 30 s a 1 min, mais cerca de 10 s de contêiner; o build da SPA é feito uma vez, no primeiro (em `e2e-demo-output/.dist`).
 
 ## Os artefatos
 
@@ -112,8 +112,15 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 
 ## O que está pronto
 
-| Demo | Fluxo |
-|---|---|
-| `mural-publicar-acao` | a diretora publica uma ação do plano e a vê na página pública (#974) |
+| Demo | Fluxo | Para quem |
+|---|---|---|
+| `mural-publicar-acao` | a diretora publica uma ação do plano e a vê na página pública (#974) | gestor |
+| `mural-publicar-meta` | uma meta do plano, com a medição | gestor |
+| `mural-publicar-parceria` | a parceria com CNPJ válido e a base legal; o contato do responsável nunca vai | gestor, terceiro setor |
+| `mural-publicar-consulta` | com 9 respostas não publica; uma família responde pelo link; com 10, publica o agregado | gestor, conselho |
+| `mural-publicar-pdde` | o demonstrativo: o recebido oficial do FNDE, o gasto declarado e o saldo | gestor, conselho, controle |
+| `mural-pagina-publica` | a página sem login: o aviso, o "N de M", o filtro, o PDDE, a pesquisa e o selo | família, conselho |
+| `mural-rede` | a secretaria suspende e retoma o Mural de uma escola e liga o período eleitoral | secretaria |
+| `mural-contestar-parceria` | alguém contesta a parceria, a diretora responde pelo painel e a resposta aparece | terceiro setor, gestor |
 
-Os outros demos do Mural estão na #975. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).
+Os oito rodam em cerca de 6 minutos (#975). O seed de cada um fica em `backend/script/e2e_demo.pl seed <demo>`. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).
