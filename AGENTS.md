@@ -136,6 +136,10 @@ local, 857 mil. Tela ou rota que agrega a folha (ou outra tabela com essa
 diferença de volume) é **medida no LXC antes do merge**: no local ela abre em
 3 s e no produto passa de 3 minutos (`/fontes`, comparar redes da UF, base de
 análise). Agregar a folha a cada pedido não serve: ler de uma MV agregada.
+O banco do LXC tem **8 GB livres**: um `REFRESH` que ordena a folha inteira de
+uma vez enche o disco (`No space left on device`, #963). Agregado por pessoa
+ou por escola sobre a folha vai **aos pedaços** (ano e prefixo do INEP), como
+a `analytics.refresh_folha_escola_ano()`.
 
 Testes de SSE (`/api/task/progress`) precisam mandar
 `Accept: text/event-stream`, como o EventSource do navegador; sem o cabeçalho a

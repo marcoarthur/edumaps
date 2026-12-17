@@ -8,6 +8,7 @@
   | #950 | #947 |
   | #951 | #948 |
   | #952 | #949 |
+  | #964 | #963 (adendo) |
 
 - **Engenharia:** nota técnica 358.
 - **Rodadas de personas:**
@@ -42,7 +43,7 @@ A rede vai ver e suspender o Mural das escolas (decisão do developer, #961).
 - o dicionário e o CSV da folha da base de análise passaram de mais de 3 minutos para 5 s;
 - `/fontes`, onde se citam as versões, passou para 12 s.
 
-A base por escola de MT ainda leva de 17 s a 106 s.
+Adendo (#963): a base por escola com a remuneração também abre, em 5 s para MT e 8 s para SP, quando passava de 17 min.
 
 ## P5 — Órgãos de controle e conselhos
 

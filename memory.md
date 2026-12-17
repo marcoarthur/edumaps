@@ -18,10 +18,10 @@
   - a rodada MP (MP-01 a MP-11) e a literatura (`docs/analises/mural-publico-literatura.md`);
   - a spec v1.1 (`docs/analises/mural-publico-spec.md`) com as decisões de 17/12: a rede vê e suspende; o período eleitoral a critério da rede; o "N de M" público; o gestor responde à contestação; o demonstrativo do PDDE com o recebido e o gasto; a taxonomia, a moderação e a herança em aberto;
   - o épico #962 e as issues #953 a #961.
-- **Fechamento:** nota técnica 358, o ciclo `2026-12-17-produto-no-lxc` e o plano v2.43. Testes: 2.800 no backend.
+- **Fechamento:** nota técnica 358 (com o adendo da #963), o ciclo `2026-12-17-produto-no-lxc` e os planos v2.43 e v2.44. Testes: 2.804 no backend.
 - **Ambientes:** o Docker local foi reconstruído a partir do `main`, com o `pdde_eex_pendencia_idx` aplicado, o md5 batendo e os minions de pé. O LXC está com as três correções.
+- **#963 (PR #964, merge autorizado pelo developer no modo autônomo de 11:15):** a base por escola lê a `analytics.folha_escola_ano`, uma tabela preenchida aos pedaços (ano e prefixo do INEP). A MV encheu o disco do banco do LXC (8 GB livres) e foi trocada. No LXC, o resumo de MT foi de 108 s para 10 s, e o CSV de MT de mais de 17 min para 5 s. Equivalência 2.000/2.000. A regra do disco foi para o `AGENTS.md`.
 - **Pendências:**
-  - a issue da base de análise por escola (`$SQL_FOLHA`, de 17 a 106 s no LXC);
   - as telas com login no LXC;
   - a LX-06 (unit `edumaps-analytic`);
   - o `normas_busca.t`, instável com `-j4`.

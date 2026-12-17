@@ -57,14 +57,26 @@ Também no ciclo, só de documentação:
 
 ## O que fica
 
-- **A base de análise por escola** (`$SQL_FOLHA`): 17 s com o banco aquecido e 106 s com ele frio. Ainda agrega a folha do ano por escola; a issue está por abrir.
+- ~~A base de análise por escola~~: resolvida no adendo (#963).
 - **As telas com login no LXC:** ainda não foram vistas.
 - **A unit `edumaps-analytic` do host backend** (LX-06): quebrada e só registrada.
 - **A instabilidade do `t/05-tasks/normas_busca.t` com `-j4`:** falhou uma vez em quatro rodadas.
 - **O Mural (#962):** o épico com nove peças. A taxonomia da área temática, a moderação e a herança entre gestões ficam em aberto.
 
+## Adendo: a base por escola (#963, PR #964)
+
+Mesmo dia, depois do fechamento; o developer pediu a issue e autorizou o merge.
+- **O diagnóstico.** No LXC, o resumo da base de MT levava 108 s, e 98 s deles eram de contar as escolas com folha juntando o Censo com a folha inteira. O CSV com a remuneração passava de 17 min, porque agregava a folha do país por pessoa antes de filtrar a UF.
+- **A correção.** A tabela `analytics.folha_escola_ano` faz a mesma conta, por escola e ano, com as medianas do piso num array, sem CPF nem nome.
+- **Na mudança de rumo**, a primeira versão era uma MV, e o `REFRESH` encheu o disco do banco do LXC, que tem 8 GB livres. A transação voltou e o banco ficou intacto.
+  - Quase toda a folha é de 2025, então dividir só por ano não adiantava.
+  - A tabela é preenchida aos pedaços, por ano e pelo prefixo do INEP. Cada escola cai num pedaço só.
+  - A regra foi para o `AGENTS.md`.
+- **No LXC:** o resumo de MT foi de 108 s para cerca de 10 s, e o CSV de MT de mais de 17 min para 5 s. O de SP sai em 8 s.
+- **A equivalência no local:** 2.000 de 2.000 escolas-ano, sem nenhuma diferença.
+
 ## Estado
 
-- **Backend:** 288 arquivos e 2.800 testes, PASS com `-j4` contra o banco do CI.
-- **Changes:** 221 no plano, todas no LXC e no Docker local.
-- **Ambientes:** o LXC e o Docker local rodam o `main` (607bea5f).
+- **Backend:** 289 arquivos e 2.804 testes (com o adendo), PASS com `-j4` contra o banco do CI.
+- **Changes:** 222 no plano (com o adendo), todas no LXC e no Docker local.
+- **Ambientes:** o LXC e o Docker local rodam o `main` (41a8f3f1, com o adendo).

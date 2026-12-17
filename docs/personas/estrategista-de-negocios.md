@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2026-12-17 — Adendo do ciclo "o produto no LXC": a v2.44
+
+- **O que mudou:** a base de análise por escola com a remuneração abre no ambiente hospedado (#963, PR #964, com o OK do developer). O CSV de uma UF sai em 5 a 8 s, quando passava de 17 min; o resumo, em cerca de 10 s, quando levava 108 s.
+- **No plano:** o item "o que falta" da P4 foi marcado como respondido, e o próximo passo deixou de citar a base.
+- **Por público:** P4 alto e P6 médio, os dois que baixam a base; os outros sem impacto.
+- **Pendências:** as mesmas da v2.43.
+
 ### 2026-12-17 — O ambiente hospedado de volta, as rodadas LX e MP e o ciclo "o produto no LXC": a v2.43
 
 - **O que mudou:**
