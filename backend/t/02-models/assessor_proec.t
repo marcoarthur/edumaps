@@ -25,12 +25,15 @@ subtest 'o aponte' => sub {
   like $sinal->({ ano => 2025, valor => 3000, equipamentos => [ ({ nome => 'X', distancia_m => 1 }) x 2 ] })->{frase},
     qr/a 2 equipamentos públicos do entorno\.$/, 'dois';
   ok !$sinal->(undef), 'sem o repasse: nada';
-  my $com = sub ($as, $tot = undef) { (grep { $_->{sinal} eq 'oficina_proec' } @{ $A->sinais({ manutencao => { essenciais_abertas => [] }, proec => { ano => 2025, valor => 2500, equipamentos => [] }, associacoes => $as, associacoes_total => $tot // ($as ? scalar @$as : undef) }) })[0] };
-  like $com->([ { cnpj => 1 }, { cnpj => 2 } ])->{frase}, qr/custo zero\. Há 2 associações de cultura, esporte ou educação a até 3 km, para pedir orçamento ou propor parceria\.$/, 'as associações perto (v10)';
-  like $com->([ map { { cnpj => $_ } } 1 .. 30 ], 57)->{frase}, qr/Há 57 associações de cultura/, 'o total a até 3 km, não o tamanho da lista';
-  is $com->([ { cnpj => 1 } ], 57)->{dados}{associacoes_total}, 57, '…e o cartão recebe o total';
-  unlike $com->([])->{frase}, qr/associaç/, 'ninguém perto: a frase não fala delas (o cartão diz)';
-  is $com->([])->{dados}{associacoes}, [], '…e o cartão recebe a lista vazia';
+  my $com = sub ($as) { (grep { $_->{sinal} eq 'oficina_proec' } @{ $A->sinais({ manutencao => { essenciais_abertas => [] }, proec => { ano => 2025, valor => 2500, equipamentos => [] }, associacoes => $as }) })[0] };
+  my $ctx = sub (%o) { +{ escola_sem_ponto => 0, perto => [], total => 0, longe => [], municipio_total => 0, municipio => [], %o } };
+  like $com->($ctx->(total => 57, perto => [ map { { cnpj => $_ } } 1 .. 30 ]))->{frase}, qr/custo zero\. Há 57 associações de cultura, esporte ou educação a até 3 km, para pedir orçamento ou propor parceria\.$/, 'três ou mais: o total a até 3 km';
+  like $com->($ctx->(total => 2, municipio_total => 40))->{frase}, qr/Só há 2 associações de cultura, esporte ou educação a até 3 km \(40 associações no município\): com menos de 3 orçamentos, a norma pede a justificativa \(Res\. CD\/FNDE 15\/2021, Art\. 23, § 6º\)\.$/, 'menos de três: a norma (#936)';
+  like $com->($ctx->(total => 0, municipio_total => 1))->{frase}, qr/Não há associação de cultura, esporte ou educação a até 3 km \(1 associação no município\): com menos de 3/, 'nenhuma perto';
+  like $com->($ctx->(total => 0))->{frase}, qr/Não há associação .* a até 3 km: com menos de 3/, 'nenhuma, nem no município';
+  like $com->($ctx->(escola_sem_ponto => 1, municipio_total => 12))->{frase}, qr/\. A escola não tem localização no cadastro: há 12 associações de cultura, esporte ou educação no município\.$/, 'sem o ponto da escola: nunca "nenhuma a até 3 km" (#939)';
+  unlike $com->($ctx->(escola_sem_ponto => 1))->{frase}, qr/associaç/, 'sem ponto e sem nenhuma no município: a frase não fala delas';
+  is $com->($ctx->(total => 2))->{dados}{associacoes}{total}, 2, 'o cartão recebe o contexto';
   ok !exists $com->(undef)->{dados}{associacoes}, 'sem a carga: sem a chave';
   my $dois = $sinal->({ ano => 2025, valor => 5000, equipamentos => [], ciclos => [ { ciclo => 2024, valor => 2000 }, { ciclo => 2025, valor => 3000 } ] });
   like $dois->{frase}, qr/em 2025 \(ciclos 2024 e 2025, cada um com o seu projeto\) .* cerca de R\$ 1\.000,00 por ação se forem 3 no ciclo 2025\./, 'dois ciclos no ano: o por ação é o do mais recente';
@@ -77,18 +80,30 @@ subtest 'no banco: o perfil' => sub {
   # As associações: a 1 km entra (pelo CEP, aproximada), a 5 km não
   $dbh->do(q{INSERT INTO clean.escolas (codigo_inep, escola, geometry) VALUES (?, 'Escola Proec', ST_SetSRID(ST_MakePoint(-60.0, 2.0), 4674))}, undef, $INEP);
   my $assoc = sub ($cnpj, $nome, $lat, $loc) {
-    $dbh->do(q{INSERT INTO clean.associacoes (cnpj, razao_social, natureza_juridica, cnae_principal, cnaes, areas, data_inicio, sigla_uf, geom, localizacao, edicao, versao)
-               VALUES (?, ?, '3999', '9312300', '{9312300}', '{cultura,esporte}', '2010-03-15', 'ZZ', ST_SetSRID(ST_MakePoint(-60.0, ?), 4674), ?, '2093-12', 'associacoes-v1')},
+    $dbh->do(q{INSERT INTO clean.associacoes (cnpj, razao_social, natureza_juridica, cnae_principal, cnaes, areas, data_inicio, sigla_uf, codigo_ibge, geom, localizacao, edicao, versao)
+               VALUES (?, ?, '3999', '9312300', '{9312300}', '{cultura,esporte}', '2010-03-15', 'ZZ', '6093301', ST_SetSRID(ST_MakePoint(-60.0, ?), 4674), ?, '2093-12', 'associacoes-v1')},
              undef, $cnpj, $nome, $lat, $loc);
   };
   $assoc->('93300000000101', 'ASSOCIACAO DE CAPOEIRA PERTO', 2.009, 'cep');
   $assoc->('93300000000202', 'CLUBE LONGE', 2.045, 'endereco');
   my $as = $P->ler($dbh, $INEP, hoje => '2094-03-01')->{associacoes};
-  my @nossas = grep { $_->{cnpj} =~ /^9330000/ } @$as;
+  my @nossas = grep { $_->{cnpj} =~ /^9330000/ } @{ $as->{perto} };
   is scalar(@nossas), 1, 'só a que está a até 3 km';
   is [ @{ $nossas[0] }{qw(nome area desde aproximada)} ], [ 'ASSOCIACAO DE CAPOEIRA PERTO', 'cultura e arte, esporte', '2010', 1 ], 'o nome, a área, o ano e a marca de aproximada';
   cmp_ok abs($nossas[0]{distancia_m} - 1000), '<', 20, 'a distância (~1 km)';
-  cmp_ok $P->ler($dbh, $INEP, hoje => '2094-03-01')->{associacoes_total}, '>=', 1, 'o total a até 3 km';
+  is [ @$as{qw(escola_sem_ponto total)} ], [ 0, 1 ], 'com ponto; o total a até 3 km';
+  my @longe = grep { $_->{cnpj} =~ /^9330000/ } @{ $as->{longe} };
+  is [ map { $_->{nome} } @longe ], ['CLUBE LONGE'], 'menos de três perto: a de 5 km vem à parte, em "longe" (#936)';
+  cmp_ok abs($longe[0]{distancia_m} - 5000), '<', 50, '…com a distância';
+  is $as->{municipio_total}, 2, 'o total do município';
+
+  # #939: a escola sem coordenada não lê "nenhuma a até 3 km"
+  $dbh->do('UPDATE clean.escolas SET geometry = NULL WHERE codigo_inep = ?', undef, $INEP);
+  $as = $P->ler($dbh, $INEP, hoje => '2094-03-01')->{associacoes};
+  is [ @$as{qw(escola_sem_ponto total)} ], [ 1, 0 ], 'sem ponto: marcado';
+  is [ sort map { $_->{nome} } @{ $as->{municipio} } ], [ 'ASSOCIACAO DE CAPOEIRA PERTO', 'CLUBE LONGE' ], '…com as do município, pelo nome';
+  is $as->{perto}, [], '…e nada "perto"';
+  $dbh->do(q{UPDATE clean.escolas SET geometry = ST_SetSRID(ST_MakePoint(-60.0, 2.0), 4674) WHERE codigo_inep = ?}, undef, $INEP);
 
   my $r = $A->atualizar($dbh, $INEP, hoje => '2094-03-01');
   my ($a) = grep { $_->{sinal} eq 'oficina_proec' } @{ $r->{apontes} };

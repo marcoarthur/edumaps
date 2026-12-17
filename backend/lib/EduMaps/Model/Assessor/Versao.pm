@@ -16,6 +16,8 @@ use utf8;
 our $PRESTACAO_DIAS = 60;
 
 our @HISTORICO = (
+  { versao => 'assessor-v11', data => '2026-12-16',
+    mudou => 'As associações quando há poucas ou nenhuma (#939, #936, rodada OF): a escola sem coordenada no cadastro deixa de ler "nenhuma a até 3 km" (que não foi medido) e vê as associações do município, sem distância; com menos de 3 a até 3 km, a frase diz o que a norma prevê (menos de 3 orçamentos só com justificativa, Res. CD/FNDE 15/2021, Art. 23, § 6º), e o cartão mostra à parte, marcadas como mais longe, as 5 mais perto de 3 a 20 km, e o total do município. A lista dos 3 km nunca é completada com quem está longe. A consulta usa o índice espacial.' },
   { versao => 'assessor-v10', data => '2026-12-16',
     mudou => 'As associações do entorno no aponte da oficina (#932): as associações e fundações privadas ativas de cultura e arte, esporte ou educação a até 3 km da escola (CNPJ aberto da Receita localizado pelo CNEFE 2022, lista associacoes-v1), pela distância, sem nota nem indicação, com a área, o ano de início e a marca de distância aproximada (pelo centro do CEP). Sem ninguém perto, o aponte diz isso, sem completar com quem está longe.' },
   { versao => 'assessor-v9', data => '2026-12-16',
