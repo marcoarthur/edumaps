@@ -13,6 +13,20 @@
   - abrir as issues: **#974** (a base e o demo `mural-publicar-acao`, aceite pelo vídeo assistido) e **#975** (os sete demos do Mural, só depois do aceite da #974).
 - **Em aberto:** a regra "todo fluxo novo ganha demo" (depois de medir o custo); o canal no YouTube e a publicação (do developer).
 - Na CI do main, o `ingestion_runner.t` (teste do stall) falhou uma vez e passou na repetição: instável.
+- **Implementação (17/12, OK de merge por PR):**
+  - **#976 (fecha a #974):** a base no Playwright 1.66, em contêiner (imagem oficial `v1.66.0-noble`, 3,65 GB) e o demo `mural-publicar-acao`.
+  - **#977 (fecha a #975):** mais sete demos do Mural. Os oito rodam em 6 min 8 s, e a duração de cada um varia menos de 2% entre execuções.
+  - Ponto de entrada: `frontend/edumaps/e2e/demo/run.sh [demo]`. Ele roda contra o banco de fixtures do CI, faz o seed fictício (`backend/script/e2e_demo.pl seed <demo>`, INEP 60974001) e gera os artefatos em `frontend/edumaps/e2e-demo-output/`, fora do git.
+- **Armadilhas:**
+  - o cadastro de gestor tem limite por IP (429): o seed liga `EDUMAPS_AUTH_LIMITE_OFF` só no próprio processo;
+  - o campo de data do Chromium só sai em dd/mm/aaaa com `LANG=pt_BR` no contêiner;
+  - o painel do gestor lê o Censo de 2025, por isso o seed usa 2025, o mesmo ano máximo das fixtures.
+- **Narração (#978, decisões do developer):**
+  - Kokoro, imagem `ghcr.io/remsky/kokoro-fastapi-cpu:latest` (1,5 GB comprimida, 4,87 GB local; o Docker daqui não tem o runtime da NVIDIA);
+  - vozes pt-BR: `pf_dora`, `pm_alex` e `pm_santa`; sintetiza cerca de 2,5 vezes mais rápido que a fala;
+  - o Ollama local não tem `/v1/audio/speech`;
+  - o desenho é narrar primeiro e gravar depois, porque com o ritmo atual a fala não cabe em cerca de 70% dos passos.
+  - Amostras em `e2e-demo-output/amostras-voz/`.
 
 ## Sessão 2026-12-17 (iii): o Mural Público da Escola (épico #962, #953 a #961)
 
