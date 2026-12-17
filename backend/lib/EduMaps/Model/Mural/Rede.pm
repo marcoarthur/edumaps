@@ -2,7 +2,7 @@ package EduMaps::Model::Mural::Rede;
 use Mojo::Base -strict, -signatures;
 use utf8;
 use Time::Piece ();
-use Time::Seconds qw(ONE_DAY);
+use constant ONE_DAY => 86_400;   # segundos (sem Time::Seconds, fora do cpanfile)
 use List::Util ();
 use Mojo::JSON ();
 
