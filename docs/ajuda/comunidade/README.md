@@ -21,6 +21,7 @@ comunidade escolar.
 |---|---|
 | encontrar uma escola pelo nome ou no mapa | [Buscar escola](buscar-escola.md) |
 | ver os dados de uma escola | [Painel público da escola](painel-publico-da-escola.md) |
+| ver o que a própria escola publica (ações e metas) | [O Mural da escola](mural-da-escola.md) |
 | comparar a rede do meu município com outras | [Comparar redes](comparar-redes.md) |
 | comparar a folha por aluno, o Fundeb e o IDEB das redes municipais da UF | [Comparar as redes municipais da UF](comparar-redes-municipais.md) |
 | ver os repasses, o PDDE, a execução do orçamento e a folha da educação de um município | [O dinheiro da educação no município](dinheiro-da-educacao.md) |

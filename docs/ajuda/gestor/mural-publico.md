@@ -46,7 +46,7 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 - Plano em **rascunho** não publica: coloque o plano em vigor antes.
 - Quando o plano é **arquivado** ou a ação é **apagada**, o item sai do Mural sozinho. O registro de quem publicou e quando fica guardado.
 - Quando você muda a ação (por exemplo, a conclui), o Mural mostra a mudança e mantém a data da primeira publicação.
-- A página pública e os outros tipos de conteúdo (documentos, parcerias, reuniões, pesquisas, PDDE) ainda vão entrar.
+- Os outros tipos de conteúdo (documentos, parcerias, reuniões, pesquisas, PDDE) ainda vão entrar.
 
 ## Privacidade
 
@@ -58,6 +58,6 @@ O nome do responsável só aparece se você marcar **Mostrar também o nome**, e
 
 **Sou obrigado a publicar?** Não. O Mural é voluntário. O painel mostra o "N de M" para você acompanhar.
 
-**Quem vê o Mural?** Qualquer pessoa, sem login.
+**Quem vê o Mural?** Qualquer pessoa, sem login, no endereço `/mural/<INEP da escola>` ou pelo botão **Mural da escola** no painel da escola. A página também aparece nos buscadores.
 
 **Quem pode publicar?** O gestor da escola, com a conta dele.
