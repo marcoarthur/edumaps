@@ -1,5 +1,6 @@
 use Mojo::Base -strict, -signatures;
 use Test2::V0;
+use utf8;
 use lib qw(./lib);
 use EduMaps::Schema;
 use EduMaps::Model::OSM;
@@ -44,7 +45,7 @@ $Test::OSM::Offline::FIXTURE = {
       type => 'node', id => 987654,
       lat  => 0 + $school->{latitude},
       lon  => 0 + $school->{longitude},
-      tags => { amenity => 'library', name => 'Biblioteca Teste' },
+      tags => { amenity => 'library', name => 'Biblioteca Ação São João' },
     },
   ],
 };
@@ -74,6 +75,8 @@ subtest 'osm_for_school cacheia, persiste a feature e a relação (buffer)' => s
   ok $feat, 'osm_feature persistida';
   is $feat->tags_key,   'amenity', 'tags_key';
   is $feat->tags_value, 'library', 'tags_value';
+  my $nome = sub { $dbh->selectrow_array(q{SELECT properties->>'name' FROM clean.osm_feature WHERE osm_type = 'node' AND osm_id = 987654}) };
+  is $nome->(), 'Biblioteca Ação São João', 'o nome com acento gravado uma vez em UTF-8, sem "AÃ§Ã£o" (#945)';
 
   my $rel = $sch->resultset('SchoolOsmFeature')->search({
     co_entidade => $school->{co_entidade},
@@ -95,6 +98,8 @@ subtest 'segunda chamada usa o cache (HIT) e NÃO reconsulta o serviço' => sub 
   ok $res->{related} >= 1, 'relação mantida no cache';
   is $Test::OSM::Offline::RUNS, $antes,
     'cache HIT: o serviço NÃO foi executado de novo (#131, sem reconsulta)';
+  is scalar $dbh->selectrow_array(q{SELECT properties->>'name' FROM clean.osm_feature WHERE osm_type = 'node' AND osm_id = 987654}),
+    'Biblioteca Ação São João', 'o cache relido também grava o nome certo (#945)';
 };
 
 subtest 'school_features lê as features relacionadas' => sub {
