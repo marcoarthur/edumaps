@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-17: o LXC de volta, o deploy e a rodada LX
+
+- **Decisões do developer:** "já está disponível os contaires LXC, atualize ele agora e depois rode a curadoria"; aviso pelo Telegram a cada 20 min; os dados do LXC **copiados do banco local** (sem download); a curadoria é uma rodada de personas.
+- **Deploy (16 e 17/12):** `rex prepare`, `deploy_db_dev` (219 de 219 changes; eram 137, a última de 02/11; rsync de 12 GB para o `/data`), backend, minion, worker `analytics`, frontend e R, todos rc=0. O Rex trava o Rexfile: uma task por vez.
+- **Dados:** 18 tabelas copiadas do local (`\copy` local → LXC, colunas do LXC, sem as geradas), mais o registro de cargas. O IDEB 2025 e as matrículas por série de 2023 e 2024 entraram só nos anos que faltavam. A `inep_distorcao_escola` se corrompeu no caminho na 1ª vez e foi por arquivo na 2ª. Ficaram de fora os dados de uso do app (planos, apontes, vínculos, conversas), que são das contas de teste locais.
+- **Recálculos:** 12 MVs, `refresh_views_ingestao`, `bin/ranking.pl`, e os jobs `ligar_uex_escola`, `refresh_contexto_ideb_redes` e `refresh_escola_territorio` (todos finished). `vacuumdb --analyze-only` depois do restart (as estatísticas zeraram).
+- **Armadilha:** no LXC, a `remuneracao_municipal` tem **32,5 milhões de linhas** (no local, 857 mil). As telas que a agregam a cada pedido não abrem no produto.
+- **Rodada LX** (`avaliacoes/2026-12-17-produto-no-lxc.md`): LX-01 (`/fontes`, 137 s), LX-02 (comparar redes da UF, dicionário da base, CSV da folha: mais de 180 s), LX-03 (PDDE retido: 62 s), LX-04 (sem `statement_timeout`), LX-05 (a base local não representa o produto), LX-06 (unit `edumaps-analytic` quebrada no host do backend). P4 rebaixado a "adotaria com ressalva". **Issues esperando o OK do developer.**
+
 ## Sessão 2026-12-16 (iii): a oficina onde falta associação perto (rodada OF, #939, #936, #938, #937) e os achados #943, #945
 
 - **Decisões do developer (16/12):** "pode mergear a #944 e a #946"; depois "pode mergear a #940, a #942 e a #941". As cinco foram mergeadas, e as issues #936 a #939, #943 e #945 fecharam.
