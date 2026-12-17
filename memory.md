@@ -32,16 +32,15 @@
   - A #940 e a #942 tocam o mesmo `AponteOficina.svelte`: a segunda a entrar precisa de rebase.
   - **Armadilha:** `ST_DWithin(geom::geography, …)` não usa o GiST em geometry; pôr `geom && ST_Expand(ponto, graus)` antes.
   - O handler do `eventBus.on` recebe `(payload, event)`.
-  - **Mais duas PRs, sem merge:**
+  - **Mais duas PRs, mergeadas em 16/12 com o OK do developer ("pode mergear a #944 e a #946"):**
     - **#944** (#943): o Censo de teste no passado; gate no `inep_teste_unico.t`; regra no AGENTS.md.
     - **#946** (#945): os nomes do OSM sem dupla codificação, com `to_json` e a change `osm_feature_nomes_utf8`. O `raw_results` não muda, porque a leitura dele depende da camada a mais.
-  - **Docker local:** o backend e o `sqitch` ficaram com o código da #946 (a change aplicada), e o frontend com o da #942. Reconstruir depois dos merges.
-  - **Ordem sugerida de merge:**
-    1. #944 e #946, independentes;
-    2. #940;
-    3. #942, com rebase por causa do `AponteOficina.svelte`;
-    4. #941.
-- **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec` e `associacoes_entorno`, o backend, o frontend e a carga `ReceitaAssociacoes` (os ZIPs em `~/Data/edumaps_data`), além das pendências anteriores. Itens da literatura para o Zotero (o developer acrescenta).
+  - **Docker local:** `sqitch`, backend e minions reconstruídos do `main` depois desses merges (97731c43); o frontend segue com o da #942, para a validação visual dela.
+  - **Ordem sugerida para as que faltam:**
+    1. #940;
+    2. #942, com rebase por causa do `AponteOficina.svelte`;
+    3. #941.
+- **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec`, `associacoes_entorno` e `osm_feature_nomes_utf8`, o backend, o frontend e a carga `ReceitaAssociacoes` (os ZIPs em `~/Data/edumaps_data`), além das pendências anteriores. Itens da literatura para o Zotero (o developer acrescenta).
 
 ## Sessão 2026-12-16 (i): as partes do IDEB da rede (#928, #929) e a rodada CR
 
