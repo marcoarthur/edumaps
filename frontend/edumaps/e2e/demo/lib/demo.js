@@ -14,11 +14,17 @@ import { test as base, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { NARRACAO, VOZ, sintetizar, srt } from "./fala.js";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const SAIDA = path.resolve(AQUI, "../../../e2e-demo-output");
 const PAUSA = Number(process.env.DEMO_PAUSA || 1000);
 const LOCAIS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+// Narração (#978): depois da fala, uma folga e um respiro proporcional ao
+// fator da pausa (a cena de leitura respira mais).
+const CACHE_FALAS = path.join(SAIDA, ".falas");
+const FOLGA_MS = 250;
+const RESPIRO = 0.35;
 
 function lerSeed() {
   const f = process.env.DEMO_SEED || path.join(SAIDA, ".seed.json");
@@ -75,6 +81,32 @@ class Demo {
     this.texto = "";
   }
 
+  // --- narração: a síntese começa no início do passo, em paralelo com a
+  // rolagem e o anel; a fala começa quando o passo é marcado; o passo só
+  // termina quando a fala acaba. Sem narração, a pausa fixa de antes.
+  #iniciarFala(texto) {
+    if (!texto || !NARRACAO) return null;
+    const p = sintetizar(texto, CACHE_FALAS);
+    p.catch(() => {}); // o erro aparece no #terminar
+    return p;
+  }
+
+  #marcar(texto, fala) {
+    if (!texto) return null;
+    const a = { t_ms: this.agora(), texto };
+    this.#atual().acoes.push(a);
+    return { a, fala };
+  }
+
+  async #terminar(marca, fator = 1) {
+    if (!marca?.fala) return this.pausa(fator);
+    const f = await marca.fala;
+    marca.a.fala = f;
+    const resto = marca.a.t_ms + f.dur_ms + FOLGA_MS - this.agora();
+    if (resto > 0) await this.page.waitForTimeout(resto);
+    await this.pausa(RESPIRO * fator);
+  }
+
   agora() {
     return Date.now() - this.t0;
   }
@@ -109,11 +141,11 @@ class Demo {
   }
 
   async ir(url, texto) {
+    const fala = this.#iniciarFala(texto);
     await this.page.goto(url);
     await this.page.waitForLoadState("networkidle");
     await this.#rotulo();
-    if (texto) this.acao(texto);
-    await this.pausa();
+    await this.#terminar(this.#marcar(texto, fala));
   }
 
   /** Rola até o elemento com suavidade e espera ele parar. */
@@ -125,33 +157,35 @@ class Demo {
 
   /** Anel no alvo, sem clicar: para o espectador ler. */
   async destacar(alvo, texto, fator = 2) {
+    const fala = this.#iniciarFala(texto);
     await this.rolar(alvo);
     await this.#anel(alvo, true);
-    if (texto) this.acao(texto);
-    await this.pausa(fator);
+    await this.#terminar(this.#marcar(texto, fala), fator);
     await this.#anel(alvo, false);
   }
 
   async clicar(alvo, texto) {
+    const fala = this.#iniciarFala(texto);
     await this.rolar(alvo);
     await expect(alvo).toBeEnabled();
     await this.#anel(alvo, true);
+    const marca = this.#marcar(texto, fala);
     await this.pausa(0.8);
     await alvo.click();
     await this.#anel(alvo, false);
-    if (texto) this.acao(texto);
-    await this.pausa();
+    await this.#terminar(marca);
   }
 
   async digitar(alvo, valor, texto) {
+    const fala = this.#iniciarFala(texto);
     await this.rolar(alvo);
     await this.#anel(alvo, true);
+    const marca = this.#marcar(texto, fala);
     await alvo.click();
     await alvo.fill("");
     await alvo.pressSequentially(valor, { delay: 35 });
     await this.#anel(alvo, false);
-    if (texto) this.acao(texto);
-    await this.pausa(0.6);
+    await this.#terminar(marca, 0.6);
   }
 
   #atual() {
@@ -170,6 +204,27 @@ class Demo {
     }
     const box = await alvo.boundingBox();
     if (box) await this.page.evaluate(pintarAnel, box);
+  }
+
+  /**
+   * As falas do demo, na ordem: copia cada WAV para <demo>/falas/NN.wav,
+   * grava o legendas.srt e confere que nenhuma fala invade a seguinte.
+   */
+  #narracao(dir) {
+    const falas = this.cenas.flatMap((c) => c.acoes).filter((a) => a.fala);
+    const pasta = path.join(dir, "falas");
+    fs.rmSync(pasta, { recursive: true, force: true });
+    fs.rmSync(path.join(dir, "legendas.srt"), { force: true });
+    if (!falas.length) return null;
+    fs.mkdirSync(pasta, { recursive: true });
+    const lista = falas.map((a, i) => {
+      const arquivo = `falas/${String(i + 1).padStart(2, "0")}.wav`;
+      fs.copyFileSync(a.fala.arquivo, path.join(dir, arquivo));
+      return { t: relogio(a.t_ms), t_ms: a.t_ms, dur_ms: a.fala.dur_ms, texto: a.fala.texto, arquivo };
+    });
+    const sobreposicoes = lista.filter((f, i) => i + 1 < lista.length && f.t_ms + f.dur_ms > lista[i + 1].t_ms).length;
+    fs.writeFileSync(path.join(dir, "legendas.srt"), srt(lista));
+    return { motor: "Kokoro-82M (kokoro-fastapi)", voz: VOZ, idioma: "pt-BR", sobreposicoes, falas: lista };
   }
 
   /** Fecha a página (o vídeo só é gravado no fechamento) e grava os artefatos. */
@@ -207,6 +262,7 @@ class Demo {
       rede_externa_bloqueada: [...this.externos].sort(),
       cenas,
       passos: cenas.flatMap((c) => c.acoes.map((a) => ({ cena: c.ordem, t: a.t, acao: a.texto }))),
+      narracao: this.#narracao(dir),
     };
     fs.writeFileSync(path.join(dir, "metadata.json"), JSON.stringify(meta, null, 2) + "\n");
     fs.writeFileSync(path.join(dir, "script.md"), roteiro(meta));
@@ -237,6 +293,10 @@ export function roteiro(m) {
   L.push("- As pausas entre os passos existem para o corte: dá para acelerar sem perder o clique.");
   L.push("- O anel laranja marca o alvo de cada clique; o rótulo no canto inferior esquerdo, a cena.");
   L.push("- Dizer, na abertura ou na descrição, que é uma demonstração com dados fictícios.");
+  if (m.narracao) {
+    L.push(`- Narração com voz sintética (${m.narracao.motor}, voz ${m.narracao.voz}): \`video_narrado.mp4\` já mixado; as falas soltas em \`falas/\` e as legendas em \`legendas.srt\`.`);
+    L.push("- Uma fala por passo, no tempo do passo: cortar ou acelerar entre as falas, nunca no meio de uma.");
+  }
   L.push("");
   return L.join("\n");
 }

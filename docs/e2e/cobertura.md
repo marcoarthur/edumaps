@@ -8,6 +8,22 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-17 (VD-3) (a narração com o Kokoro, #978)
+
+Branch `test/e2e-demo-narracao`. Os oito demos narrados com o Kokoro
+(`pf_dora`), no ritmo da fala.
+
+| Verificação | Resultado |
+|---|---|
+| Os oito demos passam narrados (101 falas no total) | 🟢 |
+| Nenhuma fala invade a seguinte (`sobreposicoes` = 0 nos oito) | 🟢 |
+| A fala está no tempo do passo: o `silencedetect` no vídeo mixado do `mural-publicar-meta` acha cada fala a menos de 0,06 s do tempo do metadata | 🟢 |
+| Volume uniforme: de -17,1 a -17,4 LUFS nos oito | 🟢 |
+| `video_narrado.mp4` (H.264 e AAC), `legendas.srt` e `falas/` em cada demo | 🟢 |
+| Duas execuções: as mesmas falas; duração de cada demo dentro de 1% | 🟢 |
+| Tempo: 9,5 min de gravação, 11 min no total; vídeos 1,5 vez mais longos (523 s) | 🟢 (limite novo: 12 min) |
+| O Kokoro é derrubado no fim; sem rede externa | 🟢 |
+
 ## Rodada 2026-12-17 (VD-2) (os demos do Mural, #975)
 
 Branch `test/e2e-demos-mural`. Os oito demos no Playwright, contra o banco de

@@ -6,12 +6,13 @@
 #
 # O que faz, nesta ordem:
 #   1. confere o banco de fixtures do CI (db/fixtures/ci_db.sh up, se preciso);
-#   2. sobe o backend contra ele, numa porta própria (DEMO_BACKEND_PORT);
-#   3. cria os dados fictícios (backend/script/e2e_demo.pl seed);
-#   4. roda `npm run e2e:demo` no contêiner oficial do Playwright, com a rede
+#   2. sobe o backend contra ele, numa porta própria (DEMO_BACKEND_PORT), e o
+#      Kokoro, a voz da narração (#978; DEMO_NARRACAO=0 desliga);
+#   3. para cada demo, cria os dados fictícios (backend/script/e2e_demo.pl seed <demo>)
+#   4. e roda `npm run e2e:demo` no contêiner oficial do Playwright, com a rede
 #      do host (o preview do vite faz o proxy para o backend do passo 2);
-#   5. converte o vídeo para MP4 (se houver ffmpeg no host), apaga os dados e
-#      derruba o backend.
+#   5. converte o vídeo para MP4 e mixa a narração (mixar.py), com o ffmpeg do
+#      host; no fim, apaga os dados e derruba o backend e o Kokoro.
 # Nunca aponta para o banco do produto: o seed recusa rodar sem
 # EDUMAPS_FIXTURES=1.
 set -euo pipefail
@@ -24,6 +25,10 @@ IMAGEM=${DEMO_IMAGEM:-mcr.microsoft.com/playwright:v1.66.0-noble}
 PORTA_DB=${EDUMAPS_CI_PORT:-55432}
 PORTA_BACK=${DEMO_BACKEND_PORT:-3974}
 PERL=${EDUMAPS_PERL:-perl}
+# Narração (#978): o Kokoro em contêiner, só na máquina (DEMO_NARRACAO=0 desliga).
+NARRACAO=${DEMO_NARRACAO:-1}
+KOKORO=${DEMO_KOKORO_IMAGEM:-ghcr.io/remsky/kokoro-fastapi-cpu:latest}
+PORTA_TTS=${DEMO_TTS_PORTA:-8880}
 DOCKER=(docker)
 docker info >/dev/null 2>&1 || DOCKER=(sg docker -c)
 
@@ -49,7 +54,9 @@ fi
 mkdir -p "$SAIDA"
 cd "$RAIZ/backend"
 BACK_PID=
+TTS_NOSSO=
 limpar() {
+  [ -n "$TTS_NOSSO" ] && dk stop edumaps-demo-kokoro >/dev/null 2>&1 || true
   "${backend_env[@]}" "$PERL" -Ilib script/e2e_demo.pl limpar >/dev/null 2>&1 || echo "[demo] aviso: o limpar do seed falhou"
   rm -f "$SAIDA/.seed.json"
   [ -n "$BACK_PID" ] && kill "$BACK_PID" 2>/dev/null || true
@@ -66,6 +73,20 @@ for _ in $(seq 1 60); do
   kill -0 "$BACK_PID" 2>/dev/null || { echo "[demo] o backend não subiu:"; tail -20 "$SAIDA/.backend.log"; exit 1; }
   sleep 1
 done
+
+# 2b. o Kokoro (a voz da narração)
+if [ "$NARRACAO" != 0 ]; then
+  if ! (exec 3<>/dev/tcp/127.0.0.1/"$PORTA_TTS") 2>/dev/null; then
+    echo "[demo] Kokoro ($KOKORO) em 127.0.0.1:$PORTA_TTS"
+    dk run -d --rm --name edumaps-demo-kokoro -p "127.0.0.1:$PORTA_TTS:8880" "$KOKORO" >/dev/null
+    TTS_NOSSO=1
+  fi
+  for _ in $(seq 1 90); do
+    curl -sf -m 2 "http://127.0.0.1:$PORTA_TTS/v1/audio/voices" >/dev/null && break
+    sleep 2
+  done
+  curl -sf -m 2 "http://127.0.0.1:$PORTA_TTS/v1/audio/voices" >/dev/null || { echo "[demo] o Kokoro não respondeu"; exit 1; }
+fi
 
 # 3 e 4. um demo por vez: o seed da história dele e o Playwright no contêiner
 # (como root, igual ao vitest: o node_modules é do root). O build da SPA é
@@ -84,6 +105,7 @@ for d in "${DEMOS[@]}"; do
   dk run --rm --network host --ipc host -v "$FRONT:/src" -w /src \
     -e DEMO_GIT_SHA="$SHA" -e EDUMAPS_BACKEND_URL="http://127.0.0.1:$PORTA_BACK" \
     -e DEMO_RES="${DEMO_RES:-1280x720}" -e DEMO_PAUSA="${DEMO_PAUSA:-1000}" -e DEMO_BUILD="$BUILD" -e CI=1 -e LANG=pt_BR.UTF-8 -e LANGUAGE=pt_BR:pt \
+    -e DEMO_NARRACAO="$NARRACAO" -e DEMO_VOZ="${DEMO_VOZ:-pf_dora}" -e DEMO_VELOCIDADE="${DEMO_VELOCIDADE:-1}" -e DEMO_TTS_URL="http://127.0.0.1:$PORTA_TTS" \
     "$IMAGEM" sh -c "npm run e2e:demo -- e2e/demo/$d.spec.js; rc=\$?; chown -R $(id -u):$(id -g) e2e-demo-output; exit \$rc"
   r=$?
   set -e
@@ -97,7 +119,9 @@ if command -v ffmpeg >/dev/null; then
   for d in "${DEMOS[@]}"; do
     v="$SAIDA/$d/video.webm"
     [ -f "$v" ] || continue
-    ffmpeg -loglevel error -y -i "$v" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 25 "${v%.webm}.mp4" < /dev/null
+    ffmpeg -loglevel error -y -i "$v" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 25 "${v%.webm}.mp4" < /dev/null
+    # 6. a narração, mixada no MP4 (só se o demo gravou as falas)
+    [ "$NARRACAO" != 0 ] && { python3 "$AQUI/mixar.py" "$SAIDA/$d" || RC=1; }
   done
 fi
 ls -1 "$SAIDA"/*/ 2>/dev/null | sed 's/^/[demo] /'
