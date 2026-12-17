@@ -22,6 +22,8 @@ sub register ($self, $app, @args) {
   # #798 (DU-02): as escolas públicas vizinhas na mesma etapa, pública
   $api->get('/:cod_inep/matriculas/vizinhas' => $check)->to('school#matriculas_vizinhas')->name('school_matriculas_vizinhas');
   # #429 (AN-10 da P3): o mercado em volta da escola, público
+  # #953 (épico #962): o Mural Público da Escola, sem login (só o publicado).
+  $api->get('/:cod_inep/mural' => $check)->to('gestor_mural#feed')->name('school_mural');
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
   # #634 (fase 2 da #429): o mercado em volta de um ponto do mapa e a camada guia
   $r->get('/api/mercado/setores')->to('school#mercado_setores')->name('mercado_setores');
