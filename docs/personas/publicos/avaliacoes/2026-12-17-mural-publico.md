@@ -80,6 +80,8 @@
 
 ## Decisões
 
+**Literatura lida (17/12):** [`analises/mural-publico-literatura.md`](../../../analises/mural-publico-literatura.md). Ela confirma MP-01 a MP-06 e acrescenta: o Mural é voluntário e não substitui o portal da prefeitura; o mural do PDDE já existe em papel (Res. 15/2021, art. 6º); manter no ar no período eleitoral também é vedado; o "N de M publicados" é o que dá credibilidade ao autodeclarado.
+
 Sem issue nesta rodada; os achados viram issue só com o OK do developer. Proposta de caminho:
 1. **Literatura antes da issue:**
    - transparência ativa e accountability na escola pública;
