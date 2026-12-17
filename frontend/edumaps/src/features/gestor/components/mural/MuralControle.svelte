@@ -12,7 +12,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
 
-  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
+  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
   let { inep, tipo, origemId, titulo, publicado = false, onMudou = () => {} } = $props();
 
   let aberto = $state(false);
@@ -28,6 +28,8 @@
     meta: "Meta", responsavel: "Responsável", resumo: "Resumo", evidencias: "Evidências", indicador: "Indicador",
     unidade: "Unidade", sentido: "Sentido", linha_base: "Linha de base", alvo: "Alvo", ultima_medicao: "Última medição",
     tipo_documento: "Tipo", versao: "Versão", versao_data: "Data da versão", arquivo: "Arquivo",
+    cnpj: "CNPJ", assunto: "Assunto", finalidade: "Finalidade", vigencia: "Vigência", base_legal: "Base legal",
+    cadastro: "Cadastro", area: "Área de atuação",
   };
   const fmtData = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split("-").reverse().join("/") : v);
   function fmt(k, v) {
@@ -55,6 +57,8 @@
       item = await getMuralItem(inep, tipo, origemId);
       const c = item.previa.campos;
       form = !c ? null
+        : tipo === "parceria"
+          ? { base_legal: c.base_legal ?? "" }
         : tipo === "documento"
           ? { tipo_documento: c.tipo_documento ?? "", descricao_publica: c.descricao_publica ?? "", arquivo_publico: !!c.arquivo_publico, conferi_arquivo: !!c.arquivo_publico, tipos: c.tipos ?? [] }
           : { responsavel_cargo: c.responsavel_cargo ?? "", mostrar_nome: !!c.mostrar_nome, resumo_publico: c.resumo_publico ?? "", nome: c.responsavel ?? "" };
@@ -68,7 +72,9 @@
   async function salvarCampos() {
     ocupado = true;
     try {
-      const campos = tipo === "documento"
+      const campos = tipo === "parceria"
+        ? { base_legal: form.base_legal.trim() || null }
+        : tipo === "documento"
         ? { tipo_documento: form.tipo_documento || null, descricao_publica: form.descricao_publica.trim() || null,
             arquivo_publico: form.arquivo_publico, conferi_arquivo: form.conferi_arquivo }
         : { responsavel_cargo: form.responsavel_cargo.trim() || null, mostrar_nome: form.mostrar_nome,
@@ -135,7 +141,15 @@
           <p class="text-[11px] text-gray-500 italic">{item.previa.selo}</p>
         </div>
 
-        {#if form && tipo === "documento"}
+        {#if form && tipo === "parceria"}
+          <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
+            <legend class="font-semibold text-gray-700">O que só o Mural mostra</legend>
+            <label class="block text-gray-600"><span class="block">Base legal (opcional, ex.: Lei 13.019/2014, termo de colaboração)</span>
+              <input bind:value={form.base_legal} maxlength="200" class="mt-0.5 w-full h-8 px-2 rounded-md border border-gray-300 text-sm" /></label>
+            <p class="text-[11px] text-gray-500">Nunca vão: o responsável da entidade, o e-mail, o telefone e o endereço. Qualquer pessoa pode contestar a parceria na página; você responde pelo painel.</p>
+            <button type="button" disabled={ocupado} onclick={salvarCampos} class="px-2.5 py-1 rounded-md bg-gray-200 text-gray-800 font-medium hover:bg-gray-300 disabled:opacity-50">Salvar e ver a prévia</button>
+          </fieldset>
+        {:else if form && tipo === "documento"}
           <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
             <legend class="font-semibold text-gray-700">O que só o Mural mostra</legend>
             <label class="block text-gray-600"><span class="block">Tipo do documento</span>

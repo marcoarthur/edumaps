@@ -4,6 +4,7 @@ use utf8;
 use EduMaps::Model::Mural;
 use EduMaps::Model::Mural::Plano;   # #955: ação e meta do plano
 use EduMaps::Model::Mural::Documento;   # #956: documentos
+use EduMaps::Model::Mural::Parceria;    # #957: parcerias e a contestação
 
 # #953 (épico #962): o Mural Público da Escola.
 #
@@ -38,6 +39,7 @@ sub painel($self) {
   $self->render(json => {
     versao => $EduMaps::Model::Mural::VERSAO, selo => $EduMaps::Model::Mural::SELO,
     contador => $M->contador($dbh, $inep),
+    contestacoes_pendentes => $M->contestacoes_pendentes($dbh, $inep),
     entradas => [ map { $M->entrada($dbh, $_->[0]) } @$rows ],
   });
 }
@@ -75,6 +77,21 @@ sub campos($self) {
   my $r = $M->salvar_campos($self->_dbh, $inep, $tipo, $id, $dados);
   return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
   $self->render(json => { %{ $M->estado($self->_dbh, $inep, $tipo, $id) }, previa => $r->{previa} });
+}
+
+# #957: as contestações da escola (com o texto) e a resposta do gestor.
+sub contestacoes($self) {
+  return unless $self->_gestor_inep_ok;
+  $self->render(json => { prazo_dias => $EduMaps::Model::Mural::PRAZO_CONTESTACAO_DIAS,
+                          contestacoes => $M->contestacoes($self->_dbh, $self->param('cod_inep')) });
+}
+
+sub responder($self) {
+  return unless $self->_gestor_inep_ok;
+  my $b = $self->req->json // {};
+  my $r = $M->responder($self->_dbh, $self->param('cod_inep'), $self->param('id'), $b->{resposta}, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => { ok => \1 });
 }
 
 # Público: o feed da escola. Escola sem nada publicado responde 200 com a lista

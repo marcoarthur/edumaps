@@ -16,7 +16,7 @@ ultima_revisao: 2026-12-17
 
 ## Em 30 segundos
 
-O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão e documentos da escola. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
+O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão, documentos e parcerias. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
 
 ## Passo a passo
 
@@ -37,6 +37,14 @@ O arquivo **não** vai por padrão: vão só o nome, o tipo, a versão atual e a
 
 Atas não entram como documento: elas vão ao Mural pela reunião.
 
+### Parcerias
+
+Na tela de cada relação institucional, o mesmo botão publica a parceria. Só a entidade com **CNPJ válido** (informado no cadastro da entidade) pode ir ao Mural; a relação com família ou pessoa física nunca vai. Se quiser, informe a **base legal** (por exemplo, "Lei 13.019/2014, termo de colaboração").
+
+Nunca vão: o responsável da entidade, o e-mail, o telefone e o endereço.
+
+**Contestação.** Na página pública, qualquer pessoa pode contestar a parceria. O painel do gestor mostra as contestações sem resposta: você lê o texto e escreve a resposta, que aparece na página do Mural. A resposta é pública; não escreva nome, telefone ou e-mail. Sem resposta em 15 dias, a página mostra que a escola não respondeu no prazo.
+
 Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da página pública na hora, e o plano não muda.
 
 ## O que vai e o que não vai
@@ -54,7 +62,7 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 - Plano em **rascunho** não publica: coloque o plano em vigor antes.
 - Quando o plano é **arquivado** ou a ação é **apagada**, o item sai do Mural sozinho. O registro de quem publicou e quando fica guardado.
 - Quando você muda a ação (por exemplo, a conclui), o Mural mostra a mudança e mantém a data da primeira publicação.
-- Os outros tipos de conteúdo (parcerias, reuniões, pesquisas, PDDE) ainda vão entrar.
+- Os outros tipos de conteúdo (reuniões, pesquisas, PDDE) ainda vão entrar.
 
 ## Privacidade
 

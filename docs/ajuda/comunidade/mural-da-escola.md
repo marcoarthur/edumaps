@@ -26,6 +26,10 @@ O Mural é a página em que a própria escola conta o que está fazendo, como as
    - no topo, quanto a escola publicou de cada tipo, como "3 de 12: Ação do plano".
 3. **O que fazer:** filtre por tipo (por exemplo, só as ações) e passe as páginas.
 
+## Contestar uma parceria
+
+Se uma parceria publicada estiver errada, clique em **Contestar esta informação**, embaixo dela, e explique o que está errado (de 20 a 1000 caracteres). Não precisa de login. A escola lê e responde em até 15 dias, e a resposta aparece na própria página. O seu texto não aparece na página: aparecem só a data e a resposta. Não escreva nome, telefone ou e-mail.
+
 ## Entendendo os números
 
 O "N de M" compara o que a escola publicou (N) com o que ela registrou no EduMaps e poderia publicar (M). Um número baixo pode querer dizer só que a escola ainda não publicou, e não que não fez.
@@ -34,7 +38,7 @@ O "N de M" compara o que a escola publicou (N) com o que ela registrou no EduMap
 
 - O Mural é uma publicação **voluntária** da escola. Ele não substitui o portal de transparência da prefeitura ou do estado.
 - Os dados oficiais da escola (Censo, Ideb, PDDE) ficam no painel da escola, não no Mural.
-- Por enquanto o Mural mostra ações e metas do plano e documentos. Parcerias, reuniões, pesquisas e o dinheiro do PDDE ainda vão entrar.
+- Por enquanto o Mural mostra ações e metas do plano, documentos e parcerias. Reuniões, pesquisas e o dinheiro do PDDE ainda vão entrar.
 - Quando a escola publica o arquivo de um documento, o link baixa sempre a versão atual.
 
 ## Privacidade

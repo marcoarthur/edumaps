@@ -4,6 +4,8 @@ use utf8;
 use EduMaps::Model::Mural;
 use EduMaps::Model::Mural::Plano;   # os tipos registrados (#955)
 use EduMaps::Model::Mural::Documento;   # #956
+use EduMaps::Model::Mural::Parceria;    # #957
+use Digest::SHA qw(hmac_sha256_hex);
 
 # #954 (épico #962): a página pública do Mural da escola, GET /mural/:cod_inep.
 # HTML renderizado no servidor, sem login e sem JavaScript, para ser lida por
@@ -38,6 +40,8 @@ sub pagina ($self) {
     ultima   => $ultima,
     tipos    => [ map { [ $_, $feed->{denominador}{$_} ] } grep { $feed->{denominador}{$_} } @{ $M->tipos } ],
     campos   => sub ($c) { $M->campos_texto($c) },
+    aviso_contestacao => scalar $self->param('contestacao'),
+    prazo_contestacao => $EduMaps::Model::Mural::PRAZO_CONTESTACAO_DIAS,
   );
 }
 
@@ -50,6 +54,20 @@ sub documento ($self) {
   return $self->reply->not_found unless $arq && -f "$base/$arq->{caminho}";
   $self->res->headers->header('X-Content-Type-Options' => 'nosniff');
   $self->reply->file("$base/$arq->{caminho}", { filename => $arq->{nome} });
+}
+
+# #957 (MP-07): "contestar esta informação", formulário HTML sem login. O
+# campo "site" é isca para robôs (escondido; preenchido, descarta em silêncio).
+# Volta para a página com ?contestacao=ok|erro|limite.
+sub contestar ($self) {
+  my $inep = $self->param('cod_inep');
+  my $dest = sub ($st) { $self->redirect_to("/mural/$inep?contestacao=$st") };
+  return $dest->('ok') if length($self->param('site') // '');
+  my $ip   = $self->tx->remote_address // '';
+  my $hash = hmac_sha256_hex($ip, $self->app->secrets->[0] // 'mural');
+  my $r = $M->contestar($self->app->schema->storage->dbh, $inep, $self->param('entrada'), $self->param('texto'), $hash);
+  return $dest->('ok') if $r->{ok};
+  return $dest->($r->{status} == 429 ? 'limite' : $r->{status} == 400 ? 'curta' : 'erro');
 }
 
 1;
