@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-16 (iii): a oficina onde falta associação perto (rodada OF, #939, #936, #938, #937) e os achados #943, #945
+
+- **Decisões do developer (16/12):** "pode mergear a #944 e a #946"; depois "pode mergear a #940, a #942 e a #941". As cinco foram mergeadas, e as issues #936 a #939, #943 e #945 fecharam.
+- **Merges:**
+  - a #942 precisou de rebase depois da #940. Os conflitos no `AponteOficina.svelte` e no `o-que-merece-atencao.md` foram resolvidos mantendo os dois lados. Depois, o vitest do gestor deu 674 testes, PASS, e a CI ficou verde;
+  - a #941 tinha a CI de antes da #940. Antes do merge, a suíte foi rodada sobre o `main` com ela: 287 arquivos e 2.794 testes, PASS.
+- **Fechamento:** nota técnica 357; o ciclo `2026-12-16-oficina-entorno`; o plano v2.42. Testes: 2.794 no backend e 1.932 no frontend.
+- **Docker local:** `sqitch`, backend, minions e frontend reconstruídos a partir do `main`.
+- **Pendências:**
+  - a validação visual do "Levantar agora" pelo developer (depende do Overpass e do login de gestor);
+  - LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec`, `associacoes_entorno` e `osm_feature_nomes_utf8`; o backend, os minions e o frontend; as cargas `INEPIdeb` e `ReceitaAssociacoes`;
+  - o OF-06 e o OF-07 ficaram só registrados.
+
 ## Sessão 2026-12-16 (ii): as OSCs parceiras (rodada OS), o aponte da oficina (#933) e as associações (#932)
 
 - **Decisões do developer (16/12):**
@@ -36,10 +49,7 @@
     - **#944** (#943): o Censo de teste no passado; gate no `inep_teste_unico.t`; regra no AGENTS.md.
     - **#946** (#945): os nomes do OSM sem dupla codificação, com `to_json` e a change `osm_feature_nomes_utf8`. O `raw_results` não muda, porque a leitura dele depende da camada a mais.
   - **Docker local:** `sqitch`, backend e minions reconstruídos do `main` depois desses merges (97731c43); o frontend segue com o da #942, para a validação visual dela.
-  - **Ordem sugerida para as que faltam:**
-    1. #940;
-    2. #942, com rebase por causa do `AponteOficina.svelte`;
-    3. #941.
+  - As três que faltavam foram mergeadas na sessão (iii).
 - **Pendências:** LXC (depois de 18/12): `deploy_db_dev` com `assessor_oficina_proec`, `associacoes_entorno` e `osm_feature_nomes_utf8`, o backend, o frontend e a carga `ReceitaAssociacoes` (os ZIPs em `~/Data/edumaps_data`), além das pendências anteriores. Itens da literatura para o Zotero (o developer acrescenta).
 
 ## Sessão 2026-12-16 (i): as partes do IDEB da rede (#928, #929) e a rodada CR

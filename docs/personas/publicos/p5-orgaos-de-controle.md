@@ -200,6 +200,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: a folha contra o IDEB oficial da rede.
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto baixo: se a alta do IDEB veio da aprovação.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: a lista neutra e as vedações lembradas.
+- [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; ressalva da rodada OF atendida). Impacto médio: a norma dos menos de três orçamentos na tela.
 
 ## Pendências
 

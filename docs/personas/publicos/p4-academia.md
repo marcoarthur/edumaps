@@ -192,6 +192,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-15 (ix) — o IDEB oficial da rede](ciclos/2026-12-15-ideb-oficial-rede.md#p4--academia-pesquisadora): adotaria (mantido; a condição do IO-02 atendida). Impacto médio: a série oficial por rede e o IDEB do município corrigido na API.
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p4--academia-pesquisadora): adotaria (mantido; a ressalva do CR-03 atendida). Impacto médio: as partes oficiais na API e o método v2.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: a base das associações versionada, com a cobertura medida.
+- [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: a cobertura medida e os nomes do OSM corretos.
 
 ## Pendências
 

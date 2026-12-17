@@ -67,6 +67,22 @@
 
 ## Entradas
 
+### 2026-12-16 — Rodada OF e ciclo "a oficina onde falta associação perto": a v2.42
+
+- **Gatilho:**
+  - a rodada OF (P1, P2, P5, P6; `avaliacoes/2026-12-16-oficina-associacoes.md`), feita no modo autônomo, que mediu o aponte da oficina nas 29.750 escolas com o Escola e Comunidade;
+  - o ciclo das #939, #936, #938, #937, #943 e #945 (PRs #940 a #942, #944 e #946; nota técnica 357), com o merge autorizado pelo developer.
+- **Leitura de negócio:**
+  - Um terço das escolas com o Escola e Comunidade (10.148) tem menos de três associações a até 3 km, a maioria rural. A v2.41 respondia à P1 na cidade; a v2.42 responde também no campo, que é onde o recurso mais pesa.
+  - A visão da rede dá à P2 um motivo concreto para o chamamento ou o acordo de cooperação: a lista das escolas onde falta quem dê a oficina. Reforça a oferta do primeiro piloto.
+  - Citar a norma da justificativa, em vez de completar a lista com quem está longe, mantém o argumento de neutralidade para a P5.
+- **v2.42 (tag `v2.42`):**
+  - a linha "O que mudou";
+  - a pergunta da P1 atualizada e as perguntas novas da P2 e da P5;
+  - os testes (2.794 / 1.932);
+  - 161 ciclos.
+- **Pendência de negócio:** nenhuma nova.
+
 ### 2026-12-16 — Rodada OS e ciclo "a oficina do Projeto de Formação": a v2.41
 
 - **Gatilho:**
