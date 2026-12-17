@@ -167,12 +167,12 @@ END { $limpar->() if $dbh }
 subtest 'os dados da escola no banco' => sub {
   $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
              tp_situacao_funcionamento, tp_ocupacao_predio_escolar, tp_localizacao, tp_localizacao_diferenciada, in_orgao_conselho_escolar, no_mesorregiao)
-             VALUES (2094, ?, 'Escola Elegível', 3, 6086601, 'Vila 866', 'ZZ', 1, 1, 1, 0, 1, 'Marajó')}, undef, $INEP);
-  $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp, qt_mat_eja) VALUES (2094, ?, 300, 12, 0)}, undef, $INEP);
+             VALUES (2004, ?, 'Escola Elegível', 3, 6086601, 'Vila 866', 'ZZ', 1, 1, 1, 0, 1, 'Marajó')}, undef, $INEP);
+  $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp, qt_mat_eja) VALUES (2004, ?, 300, 12, 0)}, undef, $INEP);
   $dbh->do(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao, programa, cnpj_uex, pago_custeio, pago_capital, pago_total)
              VALUES (2094, ?, 'ZZ', 'PDDE EQUIDADE / PDDE SRM 2094', 'TESTE', '12345678000199', 100, 0, 100)}, undef, $INEP);
   my $d = $E->dados($dbh, $INEP);
-  is [ @$d{qw(censo_ano situacao ocupacao mat_bas mat_esp uex pdde_ano)} ], [ 2094, 1, 1, 300, 12, 1, 2094 ], 'o Censo, a matrícula e a UEx';
+  is [ @$d{qw(censo_ano situacao ocupacao mat_bas mat_esp uex pdde_ano)} ], [ 2004, 1, 1, 300, 12, 1, 2094 ], 'o Censo, a matrícula e a UEx';
   my %r = map { ($_->{id} => $_) } @{ $E->para_escola($dbh, $INEP)->{programas} };
   is $d->{mesorregiao}, 'Marajó', 'a mesorregião do IBGE no Censo (elegibilidade-v2)';
   is $r{'escola-comunidade'}{grupos}[0]{estado}, 'nao_atende', '…mas o Marajó só vale no Pará (a UF ZZ)';

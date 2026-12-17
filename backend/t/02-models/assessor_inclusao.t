@@ -43,17 +43,17 @@ $limpar->();
 END { $limpar->() if $dbh }
 
 subtest 'no banco: a sincronização e o "já resolvido"' => sub {
-  for my $ano (2093, 2094) {
+  for my $ano (2003, 2004) {
     $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
                tp_situacao_funcionamento, in_material_ped_edu_esp, in_sala_atendimento_especial)
                VALUES (?, ?, 'Escola Inclusão', 3, 6087001, 'Vila 870', 'ZZ', 1, 0, 1)}, undef, $ano, $INEP);
     $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_esp) VALUES (?, ?, 300, ?)},
-             undef, $ano, $INEP, $ano == 2093 ? 8 : 14);
+             undef, $ano, $INEP, $ano == 2003 ? 8 : 14);
   }
   my $r = $A->atualizar($dbh, $INEP);
   my ($a) = grep { $_->{sinal} eq 'inclusao_sem_recurso' } @{ $r->{apontes} };
   ok $a, 'o aponte, sem o gestor abrir o plano de manutenção';
-  like $a->{frase}, qr/^A educação especial passou de 8 para 14 alunos \(Censo 2093 a 2094\), e o Censo 2094 não declara material pedagógico de educação especial\./, '…com a matrícula e o ano (a sala de AEE o Censo declara)';
+  like $a->{frase}, qr/^A educação especial passou de 8 para 14 alunos \(Censo 2003 a 2004\), e o Censo 2004 não declara material pedagógico de educação especial\./, '…com a matrícula e o ano (a sala de AEE o Censo declara)';
   my ($n) = $dbh->selectrow_array(q{SELECT count(*) FROM clean.manutencao_necessidades WHERE cod_inep = ? AND chave = 'material_educacao_especial' AND situacao = 'aberta'}, undef, $INEP);
   is $n, 1, 'a necessidade no plano de manutenção';
   ok !(grep { $_->{sinal} eq 'necessidade_sem_fonte' && grep { $_->{descricao} =~ /educação especial/ } @{ $_->{dados}{necessidades} } } @{ $r->{apontes} }), 'não repete no aponte de necessidades sem fonte';
