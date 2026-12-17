@@ -35,3 +35,7 @@ __pycache__/
 
 # site de ajuda gerado por tools/help-wiki/build_pages.py
 _site/
+
+# Vídeos de demonstração (#974): artefatos gerados, só o README é versionado
+frontend/edumaps/e2e-demo-output/*
+!frontend/edumaps/e2e-demo-output/README.md

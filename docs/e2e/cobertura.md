@@ -8,6 +8,19 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-17 (VD) (o primeiro vídeo de demonstração, #974)
+
+Branch `test/e2e-demo-playwright`. O primeiro e2e roteirizado (Playwright, em
+contêiner), contra o banco de fixtures do CI com dados fictícios.
+
+| Verificação | Onde | Resultado |
+|---|---|---|
+| `mural-publicar-acao`: o painel, a prévia sem o nome, o custo e o fornecedor, o cargo e o resumo, publicar e confirmar, a página pública sem login, o contador em 1 | host (`run.sh`) | 🟢 |
+| Artefatos: `video.webm` (VP9) e `video.mp4` (H.264), 1280×720, 25 fps, 53,6 s; `metadata.json`; `script.md` com 4 capítulos | host | 🟢 |
+| Determinismo: duas execuções com as mesmas cenas e passos, 53,6 s e 53,6 s | host | 🟢 |
+| Sem rede externa: nenhuma requisição bloqueada | host | 🟢 |
+| O seed apagado no fim e o backend derrubado | banco de fixtures | 🟢 |
+
 ## Rodada 2026-11-10 (ar) (IQD corrigido e avaliado por construto)
 
 Branch `fix/iqd-qualificacao-docente`. Indicador da camada de análise, só usado

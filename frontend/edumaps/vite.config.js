@@ -1,5 +1,6 @@
 // vite.config.js
 import { defineConfig } from "vite";
+import { configDefaults } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { svelteTesting } from "@testing-library/svelte/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -8,6 +9,8 @@ import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig(({ mode }) => {
   const isDev = mode === "development";
+  // O backend do proxy: o padrão é o morbo local; os demos (#974) sobem o seu.
+  const backend = process.env.EDUMAPS_BACKEND_URL || "http://localhost:3000";
 
   return {
     plugins: [
@@ -64,6 +67,8 @@ export default defineConfig(({ mode }) => {
 
     test: {
       environment: "jsdom",
+      // e2e/ é do Playwright (#974), não do vitest.
+      exclude: [...configDefaults.exclude, "e2e/**"],
       setupFiles: ["./src/vitest-setup.js"],
       coverage: {
         provider: "v8",
@@ -79,13 +84,13 @@ export default defineConfig(({ mode }) => {
       allowedHosts: ["ubatexu.lan", "molehill-swirl-repair.ngrok-free.dev"],
       proxy: {
         "/api": {
-          target: "http://localhost:3000",
+          target: backend,
           changeOrigin: true,
           secure: false,
         },
         // #954: a página pública do Mural é HTML do backend
         "/mural": {
-          target: "http://localhost:3000",
+          target: backend,
           changeOrigin: true,
           secure: false,
         },
