@@ -111,19 +111,23 @@ sub _anterior ($class, $dbh, $ex, %e) { (grep { $_ < $ex } @{ $class->exercicios
 # da EEx/EM no exercício $ano, pelo pré-filtro do texto (evita ler as 107
 # mil escolas): ({ inep => {uex, eex, alguma, exercicio} }, { inep => mun }).
 # $uf restringe à UF.
+# #948: o mesmo predicado do índice parcial clean.ix_pdde_fnde_repasse_eex_pend
+# (change pdde_eex_pendencia_idx). Mudar aqui exige uma change nova do índice;
+# t/02-models/pdde_eex_indice.t confere os dois.
+our $EEX_PEND_RE = 'EEx[^|]*h[áa] pend';
 our %CACHE_EEX;   # #810: por exercício e UF, 10 min (o país e o "saiu" reusam)
 sub _eex_do_ano ($class, $dbh, $ano, $uf = undef) {
   my $k = join '|', $ano, $uf // '';
   my $c = $CACHE_EEX{$k};
   return @{ $c->[1] } if $c && time - $c->[0] < ($EduMaps::Model::PddePrestacao::CACHE_PAIS_TTL // 600);
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $uf, $uf, $ano, $uf, $uf);
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $uf, $uf, $ano, $uf, $uf);
     WITH e AS (
       SELECT co_entidade::bigint AS inep, co_municipio::text AS mun FROM clean.censo_escolas
        WHERE nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas)
          AND tp_dependencia = 3 AND tp_situacao_funcionamento = 1 AND (?::text IS NULL OR sg_uf = ?))
     SELECT DISTINCT ON (r.codigo_inep) r.codigo_inep, r.pc_texto, r.ano, e.mun
       FROM clean.pdde_fnde_repasse r JOIN e ON e.inep = r.codigo_inep
-     WHERE r.ano = ? AND (?::text IS NULL OR r.uf = ?) AND r.pc_texto ~* 'EEx[^|]*h[áa] pend'
+     WHERE r.ano = ? AND (?::text IS NULL OR r.uf = ?) AND r.pc_texto ~* '$EEX_PEND_RE'
      ORDER BY r.codigo_inep, r.carregado_em DESC
     SQL
   my (%p, %mun);
