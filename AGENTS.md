@@ -130,6 +130,13 @@ fora do ar) e `t/05-tasks/siope.t` (download do SIOPE). No CI eles são pulados
 (`minion_filas`), para o minion local não os disputar. Antes de atribuir uma
 falha a si mesmo, rodar o arquivo sem a mudança, em `git stash`.
 
+**A base local não representa o produto em volume** (rodada LX, 2026-12-17).
+No LXC, a `clean.remuneracao_municipal` tem 32,5 milhões de linhas; no Docker
+local, 857 mil. Tela ou rota que agrega a folha (ou outra tabela com essa
+diferença de volume) é **medida no LXC antes do merge**: no local ela abre em
+3 s e no produto passa de 3 minutos (`/fontes`, comparar redes da UF, base de
+análise). Agregar a folha a cada pedido não serve: ler de uma MV agregada.
+
 Testes de SSE (`/api/task/progress`) precisam mandar
 `Accept: text/event-stream`, como o EventSource do navegador; sem o cabeçalho a
 rota devolve o estado do job em JSON.
