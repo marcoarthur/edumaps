@@ -1,0 +1,85 @@
+% use utf8;
+% my $url = sub { my ($t, $p) = @_; my $q = join '&', grep { length } ($t ? "tipo=$t" : ''), ($p && $p > 1 ? "pagina=$p" : ''); "/mural/$cod_inep" . ($q ? "?$q" : '') };
+% my $data = sub { my ($v) = @_; ($v // '') =~ /^(\d{4})-(\d{2})-(\d{2})/ ? "$3/$2/$1" : '' };
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mural da <%= $escola->{nome} %> (<%= $escola->{municipio} %>/<%= $escola->{uf} %>) · EduMaps</title>
+<meta name="description" content="O que a <%= $escola->{nome} %> publica sobre o próprio trabalho: ações e metas do plano de gestão. Publicação voluntária da escola.">
+<link rel="canonical" href="<%= $url->($feed->{tipo}, $feed->{pagina}) %>">
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f9fafb; color: #111827; line-height: 1.5; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  .sub { color: #4b5563; margin: 0 0 1rem; }
+  .aviso { background: #fffbeb; border: 1px solid #fde68a; border-radius: .5rem; padding: .75rem; font-size: .9rem; }
+  nav.tipos { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+  nav.tipos a { padding: .3rem .7rem; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; color: #1f2937; text-decoration: none; font-size: .9rem; }
+  nav.tipos a[aria-current] { background: #1e40af; border-color: #1e40af; color: #fff; }
+  article { background: #fff; border: 1px solid #e5e7eb; border-radius: .5rem; padding: 1rem; margin: 0 0 .75rem; }
+  article .tipo { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; margin: 0; }
+  article h2 { font-size: 1.05rem; margin: .15rem 0 .5rem; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .75rem; margin: 0; font-size: .9rem; }
+  dt { color: #6b7280; } dd { margin: 0; }
+  .selo { margin: .6rem 0 0; font-size: .8rem; color: #6b7280; font-style: italic; }
+  .vazio { color: #4b5563; background: #fff; border: 1px dashed #d1d5db; border-radius: .5rem; padding: 1.5rem; text-align: center; }
+  .paginas { display: flex; justify-content: space-between; margin-top: 1rem; }
+  footer { margin-top: 2rem; font-size: .85rem; color: #6b7280; }
+  a { color: #1e40af; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mural da <%= $escola->{nome} %></h1>
+  <p class="sub"><%= $escola->{municipio} %>/<%= $escola->{uf} %> · INEP <%= $cod_inep %></p>
+  <p class="aviso"><%= $feed->{aviso} %></p>
+
+  % if (@$tipos) {
+  <section aria-label="O que a escola publicou">
+    <ul>
+    % for my $t (@$tipos) {
+      % my ($k, $d) = @$t;
+      <li data-tipo="<%= $k %>"><strong><%= $d->{publicados} %></strong> de <%= $d->{total} // '?' %>: <%= $d->{rotulo} %></li>
+    % }
+    </ul>
+  </section>
+  <nav class="tipos" aria-label="Filtrar por tipo">
+    <a href="<%= $url->(undef, 1) %>" <%== $feed->{tipo} ? '' : 'aria-current="page"' %>>Tudo</a>
+    % for my $t (@$tipos) {
+    <a href="<%= $url->($t->[0], 1) %>" <%== ($feed->{tipo} // '') eq $t->[0] ? 'aria-current="page"' : '' %>><%= $t->[1]{rotulo} %></a>
+    % }
+  </nav>
+  % }
+
+  % if (!@{ $feed->{entradas} }) {
+  <p class="vazio">A escola ainda não publicou nada<%= $feed->{tipo} ? ' deste tipo' : '' %> no Mural.</p>
+  % }
+  % for my $e (@{ $feed->{entradas} }) {
+  <article>
+    <p class="tipo"><%= $e->{rotulo} %> · publicado em <%= $data->($e->{primeira_publicacao}) %></p>
+    <h2><%= $e->{conteudo}{titulo} %></h2>
+    <dl>
+    % for my $c (@{ $campos->($e->{conteudo}) }) {
+      <dt><%= $c->[0] %></dt><dd><%= $c->[1] %></dd>
+    % }
+    </dl>
+    <p class="selo"><%= $feed->{selo} %></p>
+  </article>
+  % }
+
+  % if ($ultima > 1) {
+  <nav class="paginas" aria-label="Páginas">
+    <span><% if ($feed->{pagina} > 1) { %><a href="<%= $url->($feed->{tipo}, $feed->{pagina} - 1) %>" rel="prev">← Mais recentes</a><% } %></span>
+    <span>Página <%= $feed->{pagina} %> de <%= $ultima %></span>
+    <span><% if ($feed->{pagina} < $ultima) { %><a href="<%= $url->($feed->{tipo}, $feed->{pagina} + 1) %>" rel="next">Mais antigas →</a><% } %></span>
+  </nav>
+  % }
+
+  <footer>
+    <p>O conteúdo é publicado pela gestão da escola, que responde por ele. Os dados oficiais da escola (Censo, Ideb, PDDE) estão no <a href="/escola/panel?inep=<%= $cod_inep %>">painel da escola no EduMaps</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

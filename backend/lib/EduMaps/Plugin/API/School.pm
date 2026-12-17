@@ -24,6 +24,9 @@ sub register ($self, $app, @args) {
   # #429 (AN-10 da P3): o mercado em volta da escola, público
   # #953 (épico #962): o Mural Público da Escola, sem login (só o publicado).
   $api->get('/:cod_inep/mural' => $check)->to('gestor_mural#feed')->name('school_mural');
+  # #954: a página pública do Mural, em HTML renderizado no servidor (indexável,
+  # MP-08). Fora de /api: o nginx encaminha /mural/ ao backend.
+  $r->get('/mural/:cod_inep' => $check)->to('mural_publico#pagina')->name('mural_pagina');
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
   # #634 (fase 2 da #429): o mercado em volta de um ponto do mapa e a camada guia
   $r->get('/api/mercado/setores')->to('school#mercado_setores')->name('mercado_setores');

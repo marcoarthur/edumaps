@@ -256,6 +256,54 @@ sub contador ($class, $dbh, $cod_inep) {
 }
 
 # ---------------------------------------------------------------------------
+# Os campos da entrada em texto simples (#954: a página pública)
+# ---------------------------------------------------------------------------
+
+# A ordem e o rótulo de cada campo que os tipos projetam. Campo fora da lista
+# não aparece na página (o tipo novo acrescenta aqui o que mostra).
+our @CAMPOS = (
+  [ situacao => 'Situação' ], [ prazo => 'Prazo' ], [ concluida_em => 'Concluída em' ],
+  [ plano => 'Plano' ], [ objetivo => 'Objetivo' ], [ meta => 'Meta' ],
+  [ responsavel => 'Responsável' ], [ resumo => 'Resumo' ],
+  [ indicador => 'Indicador' ], [ unidade => 'Unidade' ], [ sentido => 'Sentido' ],
+  [ linha_base => 'Linha de base' ], [ alvo => 'Alvo' ], [ ultima_medicao => 'Última medição' ],
+  [ evidencias => 'Evidências' ],
+);
+
+sub _data_br ($v) { $v =~ /^(\d{4})-(\d{2})-(\d{2})/ ? "$3/$2/$1" : $v }
+
+sub _num_br ($v) {
+  my ($i, $d) = split /\./, (0 + $v) . '';
+  1 while $i =~ s/^(-?\d+)(\d{3})/$1.$2/;
+  return defined $d ? "$i,$d" : $i;
+}
+
+sub _valor_texto ($k, $v) {
+  return undef unless defined $v && $v ne '';
+  if (ref $v eq 'ARRAY') {
+    return undef unless @$v;
+    return join '; ', map { ref $_ eq 'HASH' ? ($_->{titulo} ? "$_->{tipo}: $_->{titulo}" : $_->{tipo}) : $_ } @$v;
+  }
+  if (ref $v eq 'HASH') {
+    return defined $v->{valor}
+      ? _num_br($v->{valor}) . ' (' . join(', ', grep { defined } _data_br($v->{referencia} // ''), $v->{origem}) . ')'
+      : undef;
+  }
+  return _num_br($v) if $v =~ /^-?\d+(?:\.\d+)?$/ && $k ne 'unidade';
+  return _data_br($v);
+}
+
+# [ [rótulo, texto], ... ] dos campos que a entrada tem, na ordem de @CAMPOS.
+sub campos_texto ($class, $conteudo) {
+  my @l;
+  for my $c (@CAMPOS) {
+    my $t = _valor_texto($c->[0], $conteudo->{ $c->[0] });
+    push @l, [ $c->[1], $t ] if defined $t;
+  }
+  return \@l;
+}
+
+# ---------------------------------------------------------------------------
 # A página pública
 # ---------------------------------------------------------------------------
 

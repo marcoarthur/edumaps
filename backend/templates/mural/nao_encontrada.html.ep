@@ -1,0 +1,9 @@
+% use utf8;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Escola não encontrada · EduMaps</title></head>
+<body style="font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem;">
+<h1>Escola não encontrada</h1>
+<p>Não há escola com o INEP <%= $cod_inep %> no Censo Escolar. <a href="/escola/search">Buscar uma escola</a>.</p>
+</body>
+</html>

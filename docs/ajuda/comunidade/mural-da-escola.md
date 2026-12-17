@@ -1,0 +1,41 @@
+---
+titulo: "O Mural da escola"
+publico: [comunidade]
+modulo: comunidade
+nivel: basico
+status: parcial
+relacionadas: [painel-publico-da-escola]
+funcionalidade: ../../funcionalidades/gestor/mural-publico.md
+ultima_revisao: 2026-12-17
+---
+
+# O Mural da escola
+
+> **Para quem:** famílias, conselho escolar e quem acompanha a escola
+> **Tempo de leitura:** ~2 min
+
+## Em 30 segundos
+
+O Mural é a página em que a própria escola conta o que está fazendo, como as ações e as metas do plano de gestão. É a escola quem escolhe o que publica. Por isso cada entrada leva o selo "Dado autodeclarado pela gestão da escola".
+
+## Passo a passo
+
+1. **Onde ir:** no painel da escola, clique em **Mural da escola**. Ou abra `/mural/<INEP da escola>`.
+2. **O que ver:**
+   - o que a escola publicou, a entrada mais recente primeiro;
+   - no topo, quanto a escola publicou de cada tipo, como "3 de 12: Ação do plano".
+3. **O que fazer:** filtre por tipo (por exemplo, só as ações) e passe as páginas.
+
+## Entendendo os números
+
+O "N de M" compara o que a escola publicou (N) com o que ela registrou no EduMaps e poderia publicar (M). Um número baixo pode querer dizer só que a escola ainda não publicou, e não que não fez.
+
+## Limitações conhecidas
+
+- O Mural é uma publicação **voluntária** da escola. Ele não substitui o portal de transparência da prefeitura ou do estado.
+- Os dados oficiais da escola (Censo, Ideb, PDDE) ficam no painel da escola, não no Mural.
+- Por enquanto o Mural mostra ações e metas do plano. Documentos, parcerias, reuniões, pesquisas e o dinheiro do PDDE ainda vão entrar.
+
+## Privacidade
+
+O Mural nunca mostra dados de alunos, contatos, texto de ata ou respostas de pesquisa. O responsável por uma ação aparece pelo cargo, como "Coordenação pedagógica".

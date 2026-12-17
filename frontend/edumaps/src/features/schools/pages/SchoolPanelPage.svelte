@@ -106,6 +106,15 @@
     </div>
     <div class="flex items-center gap-2">
       {#if inep}
+        <!-- #954: a página pública do Mural (HTML do servidor, fora da SPA) -->
+        <a
+          href={`/mural/${inep}`}
+          data-testid="link-mural"
+          class="px-4 py-2 bg-blue-50 text-blue-800 text-sm font-semibold rounded-md hover:bg-blue-100 transition-colors"
+          title="O que a própria escola publica sobre o seu trabalho (publicação voluntária)"
+        >
+          Mural da escola
+        </a>
         <a
           href={`/gestor?inep=${inep}`}
           class="px-4 py-2 bg-emerald-50 text-emerald-700 text-sm font-semibold rounded-md hover:bg-emerald-100 transition-colors"
