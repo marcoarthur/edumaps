@@ -3,6 +3,7 @@ use Mojo::Base 'EduMaps::Controller::Gestor', -signatures;
 use utf8;
 use EduMaps::Model::Mural;
 use EduMaps::Model::Mural::Plano;   # #955: ação e meta do plano
+use EduMaps::Model::Mural::Documento;   # #956: documentos
 
 # #953 (épico #962): o Mural Público da Escola.
 #

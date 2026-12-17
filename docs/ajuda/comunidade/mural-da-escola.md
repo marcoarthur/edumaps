@@ -16,7 +16,7 @@ ultima_revisao: 2026-12-17
 
 ## Em 30 segundos
 
-O Mural é a página em que a própria escola conta o que está fazendo, como as ações e as metas do plano de gestão. É a escola quem escolhe o que publica. Por isso cada entrada leva o selo "Dado autodeclarado pela gestão da escola".
+O Mural é a página em que a própria escola conta o que está fazendo, como as ações e as metas do plano de gestão e documentos como o projeto político-pedagógico. É a escola quem escolhe o que publica. Por isso cada entrada leva o selo "Dado autodeclarado pela gestão da escola".
 
 ## Passo a passo
 
@@ -34,7 +34,8 @@ O "N de M" compara o que a escola publicou (N) com o que ela registrou no EduMap
 
 - O Mural é uma publicação **voluntária** da escola. Ele não substitui o portal de transparência da prefeitura ou do estado.
 - Os dados oficiais da escola (Censo, Ideb, PDDE) ficam no painel da escola, não no Mural.
-- Por enquanto o Mural mostra ações e metas do plano. Documentos, parcerias, reuniões, pesquisas e o dinheiro do PDDE ainda vão entrar.
+- Por enquanto o Mural mostra ações e metas do plano e documentos. Parcerias, reuniões, pesquisas e o dinheiro do PDDE ainda vão entrar.
+- Quando a escola publica o arquivo de um documento, o link baixa sempre a versão atual.
 
 ## Privacidade
 

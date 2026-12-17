@@ -49,7 +49,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 |---|---|
 | guardar documentos e planos | [Documentos e planos](documentos-e-planos.md) |
 | acompanhar o plano da escola (metas, ações, prazos) | [Planos de gestão](planos-de-gestao.md) |
-| publicar ações e metas para as famílias (Mural Público) | [Mural Público](mural-publico.md) |
+| publicar ações, metas e documentos para as famílias (Mural Público) | [Mural Público](mural-publico.md) |
 | montar o inventário | [Inventário](inventario.md) |
 | listar o que consertar, com custo, e levar ao plano | [Plano de manutenção](plano-de-manutencao.md) |
 | registrar parcerias com outras instituições | [Relações institucionais](relacoes-institucionais.md) |

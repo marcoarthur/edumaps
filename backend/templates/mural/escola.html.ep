@@ -65,6 +65,9 @@
       <dt><%= $c->[0] %></dt><dd><%= $c->[1] %></dd>
     % }
     </dl>
+    % if (my $a = $e->{conteudo}{arquivo}) {
+    <p class="arquivo"><a href="<%= $a->{url} %>" rel="nofollow">Baixar o documento (<%= $a->{formato} %>, <%= $a->{tamanho} %>)</a></p>
+    % }
     <p class="selo"><%= $feed->{selo} %></p>
   </article>
   % }

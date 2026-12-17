@@ -32,10 +32,21 @@
   } from "../constants/documentos.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
   import DocumentosArvore from "../components/documentos/DocumentosArvore.svelte";
+  import { getMuralPainel } from "../api/gestorMuralApi.js";
   import VersoesModal from "../components/documentos/VersoesModal.svelte";
   import HistoricoModal from "../components/documentos/HistoricoModal.svelte";
 
   let inep = $state(null);
+  // #956: o que está no Mural ("documento:id" -> true); sem o Mural, nada marcado
+  let noMural = $state({});
+  async function carregarMural() {
+    try {
+      const r = await getMuralPainel(inep);
+      noMural = Object.fromEntries((r.entradas ?? []).map((e) => [`${e.tipo}:${e.origem_id}`, e.estado === "publicado"]));
+    } catch {
+      noMural = {};
+    }
+  }
   let carregando = $state(true);
   let error = $state(null);
   let precisaLogin = $state(false);
@@ -67,6 +78,7 @@
       const data = await getDocumentos(inep);
       pastas = data.pastas ?? [];
       documentos = data.documentos ?? [];
+      carregarMural();
       if (comToast) addToast("Documentos atualizados.", "success");
     } catch (err) {
       const msg = onApiError(err, "Não foi possível carregar os documentos.");
@@ -414,6 +426,9 @@
           {selecionada}
           onSelecionarPasta={(id) => (selecionada = id)}
           {onAcao}
+          {inep}
+          {noMural}
+          onMural={(id, pub) => (noMural = { ...noMural, [`documento:${id}`]: pub })}
         />
         <p class="text-xs text-gray-400 pt-1 border-t">
           # {qtdEm(selecionada)} itens em {pastaNome(selecionada)}. Sobrescrever um arquivo

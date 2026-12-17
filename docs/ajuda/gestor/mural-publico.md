@@ -1,5 +1,5 @@
 ---
-titulo: "Publicar ações e metas no Mural Público da escola"
+titulo: "Publicar no Mural Público da escola"
 publico: [gestor]
 modulo: gestor
 nivel: basico
@@ -9,14 +9,14 @@ funcionalidade: ../../funcionalidades/gestor/mural-publico.md
 ultima_revisao: 2026-12-17
 ---
 
-# Publicar ações e metas no Mural Público da escola
+# Publicar no Mural Público da escola
 
 > **Para quem:** gestor que quer mostrar às famílias e à comunidade o que a escola está fazendo
 > **Tempo de leitura:** ~3 min
 
 ## Em 30 segundos
 
-O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
+O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão e documentos da escola. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
 
 ## Passo a passo
 
@@ -28,6 +28,14 @@ O Mural Público é uma página aberta da escola. Você escolhe, item por item, 
    - Se quiser, escreva um **resumo para as famílias**, com até 280 caracteres. Clique em **Salvar e ver a prévia**.
    - Clique em **Publicar no Mural** e depois em **Confirmar**.
 4. **Como saber que deu certo:** o botão passa a mostrar **✓ No Mural**, e a prévia diz desde quando o item está publicado. O painel do gestor mostra quantos itens estão publicados de quantos poderiam estar.
+
+### Documentos
+
+Em `Documentos > Documentos e planos`, cada documento tem o mesmo botão. Antes de publicar, escolha o **tipo** do documento (PPP, regimento, plano…). Se quiser, escreva uma descrição curta.
+
+O arquivo **não** vai por padrão: vão só o nome, o tipo, a versão atual e a data. Para que as famílias possam baixar o arquivo, marque **Publicar também o arquivo** e confirme que conferiu que ele não tem dado pessoal. O EduMaps não lê o conteúdo do arquivo. Quem baixa recebe sempre a versão atual; as versões anteriores não aparecem.
+
+Atas não entram como documento: elas vão ao Mural pela reunião.
 
 Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da página pública na hora, e o plano não muda.
 
@@ -46,7 +54,7 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 - Plano em **rascunho** não publica: coloque o plano em vigor antes.
 - Quando o plano é **arquivado** ou a ação é **apagada**, o item sai do Mural sozinho. O registro de quem publicou e quando fica guardado.
 - Quando você muda a ação (por exemplo, a conclui), o Mural mostra a mudança e mantém a data da primeira publicação.
-- Os outros tipos de conteúdo (documentos, parcerias, reuniões, pesquisas, PDDE) ainda vão entrar.
+- Os outros tipos de conteúdo (parcerias, reuniões, pesquisas, PDDE) ainda vão entrar.
 
 ## Privacidade
 
