@@ -36,7 +36,7 @@ my $limpa = sub {
   $dbh->do('DELETE FROM clean.remuneracao_municipal WHERE cod_inep IN (?, ?, ?) OR (cod_municipio::text = ? AND ano IN (2001, 2002, 2003, 2004, 2005, 2026))', {}, @INEPS, '600039');
 };
 $limpa->();
-END { $limpa->() }
+END { $limpa->(); $dbh->do('SELECT analytics.refresh_salario_rede()') if $dbh }   # #947
 
 my $esc = $dbh->prepare('INSERT INTO clean.censo_escolas
    (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, tp_localizacao, co_municipio, no_municipio,
@@ -603,6 +603,7 @@ subtest 'remuneração do SIOPE por escola (#491)' => sub {
                     salario_outros     = CASE WHEN tipo <> ? AND categoria <> ? THEN salario_total ELSE 0 END
               WHERE cod_inep = ? AND ano = ?}, {}, $mag, $aux, $mag, $aux, $A, $SIOPE);
 
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
   my $r = $t->get_ok("/api/base-analise?uf=AC&codigo_ibge=$MUN")->tx->res->json;
   ok( (grep { $_ == $SIOPE } @{ $r->{anos}{siope} }), 'ano da folha no catálogo');
 
@@ -741,6 +742,7 @@ subtest 'mês com a folha pela metade (#557)' => sub {
     }
   }
 
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
   my $inc = EduMaps::BaseAnalise->meses_incompletos($dbh, '600039');
   is [ map { [ @$_{qw(mes nome registros categorias registros_habitual categorias_habitual)} ] } @{ $inc->{"600039|$ANO_F"} } ],
      [[5, 'maio', 1, 1, 4, 2]], 'só maio: uma categoria e um registro contra 2 e 4';
@@ -780,6 +782,7 @@ subtest 'mês da Secretaria não conta como por escola (#558)' => sub {
            ['Março', $A, 0.01], ['Março', 99999999, 5000], ['Abril', 99999999, 5000]);
   $f->execute($ANO_S, $_->[0], 'ANA', 'xxx.111.444-xx', $_->[1], '600039', 'Municipal', 'Docente', $mag, 40, $_->[2]) for @l;
 
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
   my $lugar = EduMaps::BaseAnalise->meses_por_lugar($dbh, '600039')->{"600039|$ANO_S"};
   is $lugar, { escola => [1, 2], secretaria => [3, 4] }, 'pela maior parte do valor';
 

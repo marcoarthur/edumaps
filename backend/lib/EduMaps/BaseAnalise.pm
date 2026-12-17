@@ -312,14 +312,13 @@ sub _mes_num ($col) {
     sprintf "WHEN '%s' THEN %d", ucfirst(substr($MESES[$_ - 1] =~ s/ç/c/r, 0, 3)), $_
   } 1 .. 12) . ' END';
 }
-my $MES_NUM = _mes_num('mes');
+# #947: da folha agregada por município e mês (no produto, a folha tem 32,5
+# milhões de linhas, e esta consulta, sem município, rodava sobre todas).
 my $SQL_MESES = <<~"SQL";
   WITH m AS (
-    SELECT cod_municipio::text AS cod6, ano::int AS ano, $MES_NUM AS mes,
-           count(*)::int AS registros, count(DISTINCT categoria)::int AS categorias
-      FROM clean.remuneracao_municipal
-     WHERE (?::text IS NULL OR cod_municipio::text = ?)
-     GROUP BY 1, 2, 3
+    SELECT cod6, ano::int AS ano, mes, registros, categorias
+      FROM analytics.mv_folha_mes_municipio
+     WHERE (?::text IS NULL OR cod6 = ?)
   ), a AS (
     SELECT cod6, ano,
            percentile_cont(0.5) WITHIN GROUP (ORDER BY registros) AS registros_habitual,
@@ -641,9 +640,9 @@ sub anos ($class, $dbh) {
 sub anos_siope ($class, $dbh) {
   my $rows = eval {
     $dbh->selectall_arrayref(q{
-      SELECT ano, max(meses) AS meses FROM (
-        SELECT ano, cod_municipio, count(DISTINCT left(mes, 3)) AS meses
-          FROM clean.remuneracao_municipal WHERE cod_inep <> 99999999
+      SELECT ano, max(meses) AS meses FROM (   -- #947: da folha agregada
+        SELECT ano, cod6, count(DISTINCT m3) AS meses
+          FROM analytics.mv_folha_mes WHERE cod_inep <> 99999999
          GROUP BY 1, 2) x
        GROUP BY ano ORDER BY ano DESC
     });
@@ -680,11 +679,11 @@ sub meses_incompletos ($class, $dbh, $cod6 = undef) {
 sub meses_por_lugar ($class, $dbh, $cod6 = undef) {
   my $rows = eval {
     $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $cod6, $cod6);
-      SELECT cod_municipio::text AS cod6, ano::int AS ano, $MES_NUM AS mes,
-             coalesce(sum(salario_total) FILTER (WHERE cod_inep <> 99999999), 0)::float8 AS escolas,
-             coalesce(sum(salario_total) FILTER (WHERE cod_inep = 99999999), 0)::float8 AS secretaria
-        FROM clean.remuneracao_municipal
-       WHERE (?::text IS NULL OR cod_municipio::text = ?)
+      SELECT cod6, ano::int AS ano, mes,   -- #947: da folha agregada
+             coalesce(sum(total) FILTER (WHERE cod_inep <> 99999999), 0)::float8 AS escolas,
+             coalesce(sum(total) FILTER (WHERE cod_inep = 99999999), 0)::float8 AS secretaria
+        FROM analytics.mv_folha_mes
+       WHERE (?::text IS NULL OR cod6 = ?)
        GROUP BY 1, 2, 3
        ORDER BY 1, 2, 3
       SQL
@@ -1027,12 +1026,12 @@ sub cobertura_siope ($class, $dbh, $uf = undef) {
       SELECT m.co_municipio::text AS codigo_ibge, m.no_municipio AS municipio, m.sg_uf AS uf,
              r.ano::int AS ano,
              -- meses com folha das escolas; só a Secretaria: os meses dela
-             COALESCE(NULLIF(count(DISTINCT left(r.mes, 3)) FILTER (WHERE r.cod_inep <> 99999999), 0),
-                      count(DISTINCT left(r.mes, 3)))::int AS meses,
+             COALESCE(NULLIF(count(DISTINCT r.m3) FILTER (WHERE r.cod_inep <> 99999999), 0),
+                      count(DISTINCT r.m3))::int AS meses,
              (count(DISTINCT r.cod_inep) FILTER (WHERE r.cod_inep <> 99999999))::int AS escolas
-        FROM clean.remuneracao_municipal r
+        FROM analytics.mv_folha_mes r   -- #947: da folha agregada
         JOIN (SELECT DISTINCT co_municipio, no_municipio, sg_uf FROM clean.censo_escolas) m
-          ON left(m.co_municipio::text, 6) = r.cod_municipio::text
+          ON left(m.co_municipio::text, 6) = r.cod6
        WHERE (?::text IS NULL OR m.sg_uf = ?)
        GROUP BY 1, 2, 3, 4
        ORDER BY 3, 2, 4 DESC
@@ -1084,20 +1083,20 @@ sub fechamento_folha ($class, $dbh, $uf, $ano_censo) {
         SELECT co_entidade FROM clean.censo_escolas
          WHERE nu_ano_censo = ? AND tp_situacao_funcionamento = 1 AND sg_uf = ?
       )
-      SELECT r.cod_municipio::text AS cod6, r.ano::int AS ano,
+      SELECT r.cod6, r.ano::int AS ano,
              CASE WHEN r.cod_inep = 99999999 THEN 'secretaria'
                   WHEN l.co_entidade IS NOT NULL THEN 'base'
                   ELSE 'fora' END AS parte,
              CASE WHEN r.cod_inep = 99999999 OR l.co_entidade IS NOT NULL THEN NULL
                   ELSE r.cod_inep::text END AS inep,
              max(r.escola) AS escola,
-             round(sum(r.salario_total))::float8 AS valor,
+             round(sum(r.total))::float8 AS valor,
              -- #579 (QG-01 da P6): a folha inteira por fonte
-             coalesce(sum(r.salario_fundeb_max), 0)::float8 AS f70,
-             coalesce(sum(r.salario_fundeb_min), 0)::float8 AS f30,
-             coalesce(sum(r.salario_outros), 0)::float8 AS fo
-        FROM clean.remuneracao_municipal r
-        JOIN mun m ON m.cod6 = r.cod_municipio::text
+             coalesce(sum(r.f70), 0)::float8 AS f70,
+             coalesce(sum(r.f30), 0)::float8 AS f30,
+             coalesce(sum(r.fo), 0)::float8 AS fo
+        FROM analytics.mv_folha_mes r   -- #947: da folha agregada
+        JOIN mun m ON m.cod6 = r.cod6
         LEFT JOIN lista l ON l.co_entidade = r.cod_inep
        GROUP BY 1, 2, 3, 4
        ORDER BY 1, 2, 3, valor DESC

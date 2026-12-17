@@ -28,7 +28,7 @@ sub limpar {
   }
 }
 limpar();
-END { limpar() if $dbh }
+END { if ($dbh) { limpar(); $dbh->do('SELECT analytics.refresh_salario_rede()') } }   # #947
 
 my ($censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas WHERE sg_uf = ?', {}, $UF);
 $censo //= 2025;
@@ -45,6 +45,7 @@ $dbh->do('INSERT INTO clean.remuneracao_municipal
    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', {},
   $ANO, 'Janeiro', 'HEL', 'xxx.HEL.656-xx', $INEP, "Escola $INEP", substr($MUN, 0, 6), 'Municipal', 'Docente',
   'Profissionais do magistério', 1000, 1000, 0, 0);
+$dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
 
 subtest 'o modelo' => sub {
   my $x = EduMaps::Model::Redes->escolas_sem_folha($dbh, $UF, $ANO, [ substr($MUN, 0, 6) ])->{ substr($MUN, 0, 6) };

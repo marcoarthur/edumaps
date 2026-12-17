@@ -35,6 +35,7 @@ if ($has_tables) {
       {}, $m, "Servidor $m", "xxx.$m.025-xx", $MUN, 'Municipal',
       'Docente habilitado em curso de pedagogia', 'Profissionais do magistério');
   }
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
 }
 
 END {
@@ -42,6 +43,7 @@ END {
   my $dbh = $t->app->schema->storage->dbh;
   $dbh->do('DELETE FROM clean.remuneracao_municipal WHERE cod_inep = 99999999 AND cod_municipio::text = ?', {}, $MUN);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = 2025', {}, $INEP);
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
 }
 
 subtest 'escola sem folha própria cai para o agregado da Secretaria' => sub {

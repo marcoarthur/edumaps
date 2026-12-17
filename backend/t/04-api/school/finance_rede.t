@@ -29,7 +29,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade IN (?, ?)', {}, $INEP_SEM, $INEP_COM);
 }
 limpar();
-END { limpar() }
+END { limpar(); $dbh->do('SELECT analytics.refresh_salario_rede()') if $dbh }   # #947
 
 my ($ano_censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 $dbh->do('INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, tp_situacao_funcionamento)
@@ -44,6 +44,7 @@ $f->execute('Janeiro', 'ANA', 'xxx.ANA.610-xx', $INEP_COM, 'ESCOLA COM FOLHA', $
 $f->execute('Janeiro', 'BIA', 'xxx.BIA.610-xx', $INEP_FORA, 'ESCOLA FORA', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 1000, 1000);
 $f->execute('Fevereiro', $_, "xxx.$_.610-xx", $SEC, 'SEC MUN', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 2000, 2000)
   for qw(ANA BIA CAIO);
+$dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
 
 subtest 'o painel da rede inteira' => sub {
   my $r = $t->get_ok("/api/school/$INEP_SEM/finance?ano=2026")->status_is(200)->tx->res->json;

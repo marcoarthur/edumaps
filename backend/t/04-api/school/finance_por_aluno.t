@@ -31,7 +31,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', {}, [@INEP]);
 }
 limpar();
-END { limpar() }
+END { limpar(); $dbh->do('SELECT analytics.refresh_salario_rede()') if $dbh }   # #947
 
 my ($ano_censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 my ($ano_mat)   = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_matriculas');
@@ -63,6 +63,7 @@ for my $m (@meses) {
     for [$INEP[0], 1000], [$INEP[1], 2000], [$INEP[2], 3000], [$INEP[3], 6000];
   $f->execute($m, 'SEC', 'xxx.SEC.612-xx', $SEC, 'SEC MUN', $MUN, 'Municipal', 'Docente', 'Profissionais do magistério', 500, 500);
 }
+$dbh->do('SELECT analytics.refresh_salario_rede()');   # #947: a folha agregada
 
 subtest 'a folha por aluno pelo INSE, com a creche à parte' => sub {
   my $x = $t->get_ok("/api/city/$CO_MUN/finance?ano=2025")->status_is(200)->tx->res->json->{folha_por_aluno};
