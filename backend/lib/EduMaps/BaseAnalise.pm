@@ -306,12 +306,6 @@ our $AUX_EDUCACIONAL = 'Auxiliar/Assistente Educacional';
 # (mais baixo, antes dos contratos do ano) não viram alarme. A causa não se
 # sabe (declaração do município ao SIOPE ou carga): só se marca.
 our @MESES = qw(janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro);
-# O número do mês (1 a 12) a partir do texto ("Março" também em latin1).
-sub _mes_num ($col) {
-  return "CASE left($col, 3) " . join(' ', map {
-    sprintf "WHEN '%s' THEN %d", ucfirst(substr($MESES[$_ - 1] =~ s/ç/c/r, 0, 3)), $_
-  } 1 .. 12) . ' END';
-}
 # #947: da folha agregada por município e mês (no produto, a folha tem 32,5
 # milhões de linhas, e esta consulta, sem município, rodava sobre todas).
 my $SQL_MESES = <<~"SQL";
@@ -358,59 +352,23 @@ sub piso_magisterio ($class, $ano) {
 # escola. O mês vem em texto, com um caso conhecido de latin1 ("Março"): as
 # três primeiras letras bastam. O agregado da Secretaria (99999999) fica de
 # fora: não é escola.
-my $MES_NUM_R = _mes_num('r.mes');
+# #963: no produto (32,5 milhões de linhas), agregar a folha do ano no país a
+# cada pedido levava mais de 10 minutos. A conta (por pessoa e mês, depois por
+# escola; o mês incompleto do #561; o piso do #563 e do #575) está na
+# analytics.folha_escola_ano, com a mesma regra; aqui só o piso do ano, que
+# fica no código: a MV guarda as medianas do salário base para 40 h de quem
+# conta para o piso (mds_base_40h), e se contam as abaixo dele.
 my $SQL_FOLHA = <<~"SQL";
-  WITH pm AS (
-    SELECT r.cod_inep, left(r.mes, 3) AS m, r.cpf, r.nome_profissional, r.tipo,
-                 r.categoria = '$AUX_EDUCACIONAL' AS aux,
-                 sum(r.salario_total) AS s, sum(r.carga_horaria) AS ch,
-                 sum(r.salario_fundeb_max) AS f70, sum(r.salario_fundeb_min) AS f30,
-                 sum(r.salario_outros) AS fo,
-                 sum(r.salario_base) AS b,   -- #563: o salário base (vencimento)
-                 bool_or(i.mes IS NOT NULL) AS inc   -- #561: mês incompleto do município (#557)
-            FROM clean.remuneracao_municipal r
-            LEFT JOIN ($SQL_MESES) i
-              ON i.cod6 = r.cod_municipio::text AND i.ano = r.ano AND i.mes = $MES_NUM_R
-           WHERE r.ano = ? AND r.cod_inep <> 99999999
-           GROUP BY 1, 2, 3, 4, 5, 6
-  ),
-  -- #563 (QQ-01 da P6): o piso do ano (vazio sem piso cadastrado) e, por
-  -- escola, quem tem o salário base para 40 horas abaixo dele no mês típico
-  -- (a mediana dos meses da pessoa, sem dezembro): o mês de admissão ou de
-  -- desconto sozinho não conta.
-  p AS (SELECT ?::float8 AS piso),
-  pp AS (
-    SELECT cod_inep, (count(*) FILTER (WHERE md < (SELECT piso FROM p)))::int AS abaixo
-      FROM (SELECT cod_inep, cpf, nome_profissional,
-                   percentile_cont(0.5) WITHIN GROUP (ORDER BY b / ch * 40) AS md
-              FROM pm
-             WHERE tipo = '$MAGISTERIO' AND m <> 'Dez' AND ch > 0 AND b IS NOT NULL
-             GROUP BY 1, 2, 3
-            HAVING count(*) >= $MESES_MIN_PISO) x   -- #575: 3 meses ou mais
-     GROUP BY 1
-  )
-  SELECT pm.cod_inep,
-         (count(DISTINCT (cpf, nome_profissional)) FILTER (WHERE tipo = '$MAGISTERIO'))::int AS prof_magisterio,
-         round((count(*) FILTER (WHERE tipo = '$MAGISTERIO'))::numeric / count(DISTINCT m), 1)::float8 AS prof_magisterio_mes,
-         (count(DISTINCT (cpf, nome_profissional)) FILTER (WHERE aux))::int AS aux_educacional,
-         round((count(*) FILTER (WHERE aux))::numeric / count(DISTINCT m), 1)::float8 AS aux_educacional_mes,
-         round(avg(s) FILTER (WHERE aux AND m <> 'Dez'))::float8 AS salario_aux,
-         round(avg(s) FILTER (WHERE tipo = '$MAGISTERIO' AND m <> 'Dez'))::float8 AS salario_medio,
-         round((avg(ch) FILTER (WHERE tipo = '$MAGISTERIO' AND m <> 'Dez'))::numeric, 1)::float8 AS carga_media,
-         round(avg(s / ch * 40) FILTER (WHERE tipo = '$MAGISTERIO' AND m <> 'Dez' AND ch > 0))::float8 AS salario_40h,
-         round(sum(s))::float8 AS gasto_ano,
-         round(sum(f70))::float8 AS gasto_fundeb_70,
-         round(sum(f30))::float8 AS gasto_fundeb_30,
-         round(sum(fo))::float8 AS gasto_outras,
-         count(DISTINCT m)::int AS meses,
-         -- #561 (QM-01 da P4): só os meses fora dos incompletos, para anualizar
-         (count(DISTINCT m) FILTER (WHERE NOT inc))::int AS meses_completos,
-         coalesce(round(sum(s) FILTER (WHERE NOT inc)), 0)::float8 AS gasto_completos,
-         round(avg(b / ch * 40) FILTER (WHERE tipo = '$MAGISTERIO' AND m <> 'Dez' AND ch > 0))::float8 AS salario_base_40h,
-         (SELECT piso FROM p) AS piso,
-         CASE WHEN (SELECT piso FROM p) IS NULL THEN NULL ELSE coalesce(max(pp.abaixo), 0) END AS abaixo_piso
-    FROM pm LEFT JOIN pp ON pp.cod_inep = pm.cod_inep
-   GROUP BY pm.cod_inep
+  WITH p AS (SELECT ?::float8 AS piso)
+  SELECT f.cod_inep, f.prof_magisterio, f.prof_magisterio_mes, f.aux_educacional, f.aux_educacional_mes,
+         f.salario_aux, f.salario_medio, f.carga_media, f.salario_40h,
+         f.gasto_ano, f.gasto_fundeb_70, f.gasto_fundeb_30, f.gasto_outras,
+         f.meses, f.meses_completos, f.gasto_completos, f.salario_base_40h,
+         p.piso,
+         CASE WHEN p.piso IS NULL THEN NULL
+              ELSE (SELECT count(*) FROM unnest(f.mds_base_40h) x WHERE x < p.piso)::int END AS abaixo_piso
+    FROM analytics.folha_escola_ano f CROSS JOIN p
+   WHERE f.ano = ?
   SQL
 
 sub _blocos {
@@ -1397,7 +1355,7 @@ sub contar_folha ($class, $dbh, $recorte) {
     $dbh->selectall_arrayref(qq{
       SELECT r.ano, count(DISTINCT e.co_entidade)
         FROM clean.censo_escolas e
-        JOIN clean.remuneracao_municipal r ON r.cod_inep = e.co_entidade
+        JOIN analytics.folha_escola_ano r ON r.cod_inep = e.co_entidade   -- #963: não a folha inteira
        WHERE $where
        GROUP BY 1
     }, undef, @b);
@@ -1522,8 +1480,8 @@ sub linhas ($class, $dbh, $recorte, $blocos, $ano_ideb = undef, $ano_siope = und
   }
   if ($tem{remuneracao}) {
     $joins .= " LEFT JOIN ($SQL_FOLHA) f ON f.cod_inep = e.co_entidade";
-    push @jb, undef, undef, $ano_siope // -1,   # meses incompletos (todos os municípios) e o ano
-              $class->piso_magisterio($ano_siope // -1);   # #563: o piso do ano (ou vazio)
+    push @jb, $class->piso_magisterio($ano_siope // -1),   # #563: o piso do ano (ou vazio)
+              $ano_siope // -1;                              # #963: o ano da folha
     # #572 (QI-02 da P3): a carga mais comum do município no ano e se ela não
     # parece em horas (as contas por 40 horas ficam vazias). Códigos de 6
     # dígitos e números vêm do banco; validados antes de entrar no SQL.
