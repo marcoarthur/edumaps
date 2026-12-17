@@ -4,7 +4,8 @@ Alguns testes E2E do EduMaps também **gravam um vídeo** do fluxo, para virar t
 
 1. **valida o fluxo** como qualquer e2e: se a tela mudar e o fluxo quebrar, o demo falha;
 2. **grava o vídeo bruto**: 1280×720, 25 fps, viewport fixo, com pausas para o corte;
-3. **gera o roteiro**: um `metadata.json` e um `script.md` com os capítulos marcados pelo relógio do teste.
+3. **gera o roteiro**: um `metadata.json` e um `script.md` com os capítulos marcados pelo relógio do teste;
+4. **narra** (#978): voz sintética em português, sincronizada passo a passo, com as legendas.
 
 Os demos não substituem a cobertura e2e de `docs/e2e/`. O canal no YouTube e a publicação de cada vídeo são decisão do developer.
 
@@ -38,7 +39,7 @@ O `run.sh` faz, nesta ordem:
 2. sobe o backend contra ele, na porta 3974 (`DEMO_BACKEND_PORT`);
 3. para cada demo, cria os dados fictícios da história dele com `backend/script/e2e_demo.pl seed <demo>`, que recusa rodar fora do banco de fixtures;
 4. e roda `npm run e2e:demo -- <demo>` no contêiner do Playwright, com a rede do host e o idioma `pt_BR` (sem ele, o campo de data mostra mm/dd/aaaa). O `vite preview` faz o proxy de `/api` e `/mural` para o backend do passo 2;
-5. converte o vídeo para MP4 (H.264) com o `ffmpeg` do host, apaga os dados e derruba o backend.
+5. converte o vídeo para MP4 (H.264) e mixa a narração com o `ffmpeg` do host; no fim, apaga os dados e derruba o backend e o Kokoro.
 
 Os comandos do `package.json` (`e2e:demo`, `e2e:demo -- <nome>` e `e2e:demo:clean`) rodam dentro do contêiner; quem prepara o banco, o backend e o seed é o `run.sh`.
 
@@ -69,6 +70,35 @@ Em `frontend/edumaps/e2e-demo-output/<demo>/`, fora do git:
 - as pausas existem para o corte: dá para acelerar sem perder o clique;
 - o anel laranja marca o alvo de cada clique, e o rótulo no canto inferior esquerdo, a cena;
 - o vídeo diz, na abertura ou na descrição, que é uma demonstração com dados fictícios.
+
+## A narração (#978)
+
+Os demos saem também **narrados**, com voz sintética em português do Brasil: o Kokoro-82M (licença Apache-2.0), voz `pf_dora`, servido pelo `kokoro-fastapi` num contêiner local (`ghcr.io/remsky/kokoro-fastapi-cpu`). O `run.sh` sobe o contêiner na porta 8880 e o derruba no fim; a narração não usa rede externa.
+
+**Narrar primeiro, gravar depois.** A fala não cabia no ritmo de pausas fixas: em cerca de 70% dos passos, o texto levava mais tempo para ser falado do que o passo durava. Por isso a fala comanda o ritmo:
+
+1. no início de cada passo (`ir`, `clicar`, `digitar`, `destacar`), a fixture pede a fala do texto ao Kokoro, em paralelo com a rolagem e o anel;
+2. a fala começa quando o passo é marcado (o anel aparece, ou a página carrega), e o passo só termina quando ela acaba, com uma folga de 250 ms e um respiro proporcional à pausa do passo;
+3. no fim, o `mixar.py` põe cada fala no tempo do seu passo (`adelay`), junta sem dividir o volume (`amix normalize=0`), normaliza o volume (`loudnorm`, cerca de -17 LUFS) e grava o `video_narrado.mp4` copiando o vídeo do `video.mp4`.
+
+A sincronia sai certa por construção: nenhuma fala invade a seguinte. O `metadata.json` registra as sobreposições, e o `mixar.py` recusa mixar se houver alguma.
+
+| Arquivo | O que é |
+|---|---|
+| `video_narrado.mp4` | o vídeo com a narração (H.264 e AAC) |
+| `legendas.srt` | as legendas, com os mesmos tempos e textos: para o YouTube e para a acessibilidade |
+| `falas/NN.wav` | cada fala solta, na ordem, para a edição |
+
+O texto da fala é o texto do passo, sem aspas nem símbolos. A fala de um texto vai para um cache (`e2e-demo-output/.falas/`, pelo hash da voz, da velocidade e do texto): mudar um texto só sintetiza aquele.
+
+| Variável | Padrão | O que muda |
+|---|---|---|
+| `DEMO_NARRACAO` | `1` | `0` grava sem narração, no ritmo de pausas fixas |
+| `DEMO_VOZ` | `pf_dora` | a voz (`pm_alex` e `pm_santa` são as outras do português do Brasil) |
+| `DEMO_VELOCIDADE` | `1` | a velocidade da fala |
+| `DEMO_TTS_PORTA` | `8880` | a porta do Kokoro (se já houver um nela, o `run.sh` o usa) |
+
+**Na edição:** corte ou acelere entre as falas, nunca no meio de uma. Diga na descrição do vídeo que a narração é sintética.
 
 ## Os dados
 
@@ -123,4 +153,4 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `mural-rede` | a secretaria suspende e retoma o Mural de uma escola e liga o período eleitoral | secretaria |
 | `mural-contestar-parceria` | alguém contesta a parceria, a diretora responde pelo painel e a resposta aparece | terceiro setor, gestor |
 
-Os oito rodam em cerca de 6 minutos (#975). O seed de cada um fica em `backend/script/e2e_demo.pl seed <demo>`. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).
+Sem narração, os oito rodam em cerca de 6 minutos (#975). Com a narração (#978), os vídeos ficam cerca de 1,5 vez mais longos (523 s no total, de 42 s a 89 s cada) e a execução completa leva cerca de 11 minutos: 9,5 de gravação, mais a conversão e a mixagem. A primeira execução também sintetiza as falas (cerca de 2,5 vezes mais rápido que a fala), e as seguintes as leem do cache. O seed de cada um fica em `backend/script/e2e_demo.pl seed <demo>`. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).
