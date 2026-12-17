@@ -28,6 +28,8 @@
   } from "../constants/reunioes.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
   import ConviteBox from "../components/reunioes/ConviteBox.svelte";
+  import MuralControle from "../components/mural/MuralControle.svelte";
+  import { getMuralPainel } from "../api/gestorMuralApi.js";
 
   const ANEXO_LABELS = { pauta: "Pauta", ata: "Ata" };
 
@@ -38,6 +40,8 @@
   let precisaLogin = $state(false);
 
   let reuniao = $state(null);
+  // #958: a reunião está no Mural? (vão as deliberações escritas para o Mural, nunca a ata)
+  let noMural = $state(false);
   let ataTexto = $state("");
   let salvandoAta = $state(false);
   let acaoOcupada = $state(false);
@@ -81,6 +85,9 @@
     try {
       reuniao = await getReuniao(inep, id);
       ataTexto = reuniao.ata_texto ?? "";
+      getMuralPainel(inep)
+        .then((r) => (noMural = (r.entradas ?? []).some((e) => e.tipo === "reuniao" && e.origem_id === Number(id) && e.estado === "publicado")))
+        .catch(() => (noMural = false));
     } catch (err) {
       const msg = onApiError(err, "Não foi possível carregar a reunião.");
       if (msg) error = msg;
@@ -386,6 +393,16 @@
           >{salvandoAta ? "Salvando…" : "Salvar ata"}</button>
         </div>
       </section>
+
+      <!-- #958: o Mural Público (as deliberações escritas para publicar; a ata nunca vai) -->
+      {#if reuniao.status === "realizada"}
+        <section class="space-y-1" data-testid="reuniao-mural">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-500">Mural Público</h2>
+          <p class="text-[11px] text-gray-500">A ata acima nunca é publicada. Para o Mural, escreva as deliberações à parte.</p>
+          <MuralControle {inep} tipo="reuniao" origemId={Number(id)} titulo={reuniao.titulo}
+            publicado={noMural} onMudou={(pub) => (noMural = pub)} />
+        </section>
+      {/if}
 
       <!-- status / ações -->
       <section class="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100">
