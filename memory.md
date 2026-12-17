@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-17 (ii): as telas lentas no LXC (#947–#949) e o Mural Público (rodada MP, épico #962)
+
+- **Decisões do developer (17/12):**
+  - "pode abrir as issues e implementar" (as da rodada LX);
+  - "pode mergear a #950 e seguir com a #948"; "pode mergear a #951 e seguir com a #949"; "pode mergear a #952 e fechar o ciclo". As três foram mergeadas com a CI verde, e as issues #947 a #949 fecharam.
+- **PRs:**
+  - **#950 (`folha_agregada`):** as MVs `analytics.mv_folha_mes` e `mv_folha_mes_municipio`, atualizadas pela `refresh_salario_rede()`. No LXC, as fontes, a comparação de GO, o dicionário e o CSV da folha passaram de 3 a 5 min para 5 a 12 s.
+  - **#951 (`pdde_eex_pendencia_idx`):** índice parcial com o mesmo regex de `$EEX_PEND_RE`, com um teste que confere os dois. O PDDE retido de GO foi de 62 s para 4 s.
+  - **#952 (`EduMaps::Plugin::LimiteConsulta`):** `SET`/`RESET statement_timeout` por pedido web, com 503 em JSON; `limite_consulta_web` padrão 120 s, ou `EDUMAPS_LIMITE_CONSULTA_WEB`.
+- **Medições no LXC:** cada PR foi levada ao LXC antes do merge (prepare, `deploy_db_dev`, backend e minions). O rex precisa do perlbrew no PATH; sem ele, falha com `Can't locate Rex/CLI.pm`.
+- **O Mural (proposta do developer):**
+  - a rodada MP (MP-01 a MP-11) e a literatura (`docs/analises/mural-publico-literatura.md`);
+  - a spec v1.1 (`docs/analises/mural-publico-spec.md`) com as decisões de 17/12: a rede vê e suspende; o período eleitoral a critério da rede; o "N de M" público; o gestor responde à contestação; o demonstrativo do PDDE com o recebido e o gasto; a taxonomia, a moderação e a herança em aberto;
+  - o épico #962 e as issues #953 a #961.
+- **Fechamento:** nota técnica 358, o ciclo `2026-12-17-produto-no-lxc` e o plano v2.43. Testes: 2.800 no backend.
+- **Ambientes:** o Docker local foi reconstruído a partir do `main`, com o `pdde_eex_pendencia_idx` aplicado, o md5 batendo e os minions de pé. O LXC está com as três correções.
+- **Pendências:**
+  - a issue da base de análise por escola (`$SQL_FOLHA`, de 17 a 106 s no LXC);
+  - as telas com login no LXC;
+  - a LX-06 (unit `edumaps-analytic`);
+  - o `normas_busca.t`, instável com `-j4`.
+
 ## Sessão 2026-12-17: o LXC de volta, o deploy e a rodada LX
 
 - **Decisões do developer:** "já está disponível os contaires LXC, atualize ele agora e depois rode a curadoria"; aviso pelo Telegram a cada 20 min; os dados do LXC **copiados do banco local** (sem download); a curadoria é uma rodada de personas.

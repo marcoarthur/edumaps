@@ -193,6 +193,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a série da rede oficial e se a alta veio da nota ou da aprovação.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo: o aponte no resumo da rede; a parceria é da secretaria.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido; ressalva da rodada OF atendida). Impacto médio: o Escola e Comunidade e as escolas com menos de três associações na visão da rede.
+- [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a comparação das redes da UF abre em 8 s (antes, mais de 5 min) e o PDDE retido em 4 s (antes, 62 s).
 
 ## Pendências
 

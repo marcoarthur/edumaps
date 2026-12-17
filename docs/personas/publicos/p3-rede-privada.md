@@ -190,6 +190,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p3--rede-privada-mantenedor): adotaria em piloto (mantido). Sem impacto: a rede privada não tem IDEB de rede.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p3--rede-privada-mantenedor): adotaria em piloto (mantido). Sem impacto: a escola privada não recebe o PDDE.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p3--rede-privada-mantenedor): adotaria em piloto (mantido). Sem impacto: a escola privada não recebe o PDDE.
+- [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p3--rede-privada-mantenedor): adotaria em piloto (mantido). Sem impacto: as telas corrigidas são das redes públicas.
 
 ## Pendências
 

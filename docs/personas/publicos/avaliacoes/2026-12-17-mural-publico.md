@@ -80,6 +80,16 @@
 
 ## Decisões
 
+**Decisões do developer (17/12):**
+1. A rede vê e suspende o Mural das escolas (MP-05).
+2. O modo período eleitoral fica a critério da rede.
+3. O número de publicados é público (MP-06).
+4. A contestação da parceria é respondida pelo gestor (MP-07).
+5. O demonstrativo do PDDE entra com o recebido e o gasto autodeclarado.
+6. A taxonomia, a moderação e a herança entre gestões ficam em aberto por ora.
+
+Daí a spec v1.1 ([`analises/mural-publico-spec.md`](../../../analises/mural-publico-spec.md)) e o épico.
+
 **Literatura lida (17/12):** [`analises/mural-publico-literatura.md`](../../../analises/mural-publico-literatura.md). Ela confirma MP-01 a MP-06 e acrescenta: o Mural é voluntário e não substitui o portal da prefeitura; o mural do PDDE já existe em papel (Res. 15/2021, art. 6º); manter no ar no período eleitoral também é vedado; o "N de M publicados" é o que dá credibilidade ao autodeclarado.
 
 Sem issue nesta rodada; os achados viram issue só com o OK do developer. Proposta de caminho:

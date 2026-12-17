@@ -194,6 +194,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Sem impacto: o painel da escola já decompunha o IDEB oficial dela.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido; ressalva da rodada OS atendida). Impacto alto: como contratar a oficina do Escola e Comunidade e quem perto pode dar.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido; ressalvas da rodada OF atendidas). Impacto alto: a escola rural e a sem ponto veem o que fazer, e o entorno se levanta no cartão.
+- [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto baixo: a página da cidade e as fontes abrem no produto; o Mural (#962) está planejado.
 
 ## Pendências
 

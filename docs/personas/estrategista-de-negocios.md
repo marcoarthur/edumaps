@@ -60,12 +60,35 @@
 
 ## Pendências
 
-- Ambiente hospedado fora do ar desde 03/11 (roteiro `docs/admin/deploy-lxc-2026-11-16.md`): quando subir, atualizar o risco nº 1 e a Fase 0.
+- Ambiente hospedado: de volta em 16/12 (atualizado na v2.43). Falta ver as telas com login lá.
 - Nenhum usuário real: quando houver um piloto, trocar o veredito simulado pelo observado.
 - Pacote pago por público ainda não escrito (decisão do developer).
 - Marketing e parecer de sprint de 10/10 sem revisão (só com o pedido do developer).
 
 ## Entradas
+
+### 2026-12-17 — O ambiente hospedado de volta, as rodadas LX e MP e o ciclo "o produto no LXC": a v2.43
+
+- **O que mudou:**
+  - **O ambiente hospedado (LXC) voltou em 16/12,** com o deploy completo. A rodada LX viu as telas públicas no volume real, e o ciclo de 17/12 corrigiu as que não abriam (#947 a #949; PRs #950 a #952, com o OK do developer).
+  - **A rodada MP e o Mural:** a rodada avaliou o Mural Público da Escola. Com a literatura e as decisões do developer, virou a spec v1.1 e o épico #962.
+- **No plano:**
+  - **corrigido na v2.43:** o plano dizia o ambiente hospedado fora do ar desde 03/11; a linha caiu do bloqueio principal, das lacunas, dos riscos e dos próximos passos;
+  - **o risco no lugar dele** é o desempenho no volume real, médio, mitigado por "medir no LXC antes do merge";
+  - **"o que falta":** o Mural entrou na P1, na P2 e na P5, e a base por escola na P4;
+  - **outra correção:** o cabeçalho do `publicos-alvo.md` dizia v2.23.
+- **Por público:** P2 e P4 com impacto alto; P5 e P6 médio; P1 baixo; P3 sem impacto. Vereditos mantidos.
+- **Decisões do developer (17/12):**
+  - a rede vê e suspende o Mural;
+  - o período eleitoral fica a critério da rede;
+  - o "N de M publicados" é público;
+  - o gestor responde à contestação;
+  - o demonstrativo do PDDE traz o recebido e o gasto;
+  - a taxonomia, a moderação e a herança ficam em aberto.
+- **Pendências:**
+  - ver as telas com login no LXC;
+  - o pacote pago por público;
+  - nenhum usuário real.
 
 ### 2026-12-16 — Rodada OF e ciclo "a oficina onde falta associação perto": a v2.42
 

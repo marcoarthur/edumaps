@@ -187,6 +187,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto alto: "o IDEB subiu, mas a nota caiu", na tabela.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio: a associação aparece para a escola perto como parceira possível.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio: a associação rural até 20 km aparece à parte.
+- [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio: a comparação das redes e o CSV da folha abrem.
 
 ## Pendências
 

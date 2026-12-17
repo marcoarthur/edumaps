@@ -193,6 +193,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (i) — as partes do IDEB da rede](ciclos/2026-12-16-partes-ideb-rede.md#p4--academia-pesquisadora): adotaria (mantido; a ressalva do CR-03 atendida). Impacto médio: as partes oficiais na API e o método v2.
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: a base das associações versionada, com a cobertura medida.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: a cobertura medida e os nomes do OSM corretos.
+- [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto: o dicionário e o CSV da folha da base de análise abrem em 5 s (antes, mais de 3 min); a base por escola de MT ainda leva de 17 a 106 s.
 
 ## Pendências
 
