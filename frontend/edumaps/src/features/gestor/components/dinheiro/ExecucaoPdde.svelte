@@ -9,6 +9,8 @@
   import { urlRegistrarPdde, TEXTO_SEM_PLANO } from "../../utils/registrarPdde.js";   // #759
   import { getExecucao } from "../../api/gestorPddeApi.js";
   import { ApiError } from "@/shared/api/client.js";
+  import MuralControle from "../mural/MuralControle.svelte";        // #960
+  import { getMuralPainel } from "../../api/gestorMuralApi.js";
   import { fmtMoeda, FONTE_RECURSO_LABEL } from "../../constants/planos.js";
 
   /** @type {{ inep: string|number }} */
@@ -27,11 +29,22 @@
     error = null;
     try {
       dados = await getExecucao(inep, ano);
+      atualizarMural();
     } catch (err) {
       error = err instanceof ApiError ? err.message : "Não foi possível carregar o recebido e o executado.";
     } finally {
       carregando = false;
     }
+  }
+
+  // #960: o demonstrativo do exercício está no Mural?
+  let noMural = $state(false);
+  function atualizarMural() {
+    const ano = Number(dados?.ano);
+    if (!ano) return;
+    getMuralPainel(inep)
+      .then((r) => (noMural = (r.entradas ?? []).some((e) => e.tipo === "pdde" && e.origem_id === ano && e.estado === "publicado")))
+      .catch(() => (noMural = false));
   }
 
   onMount(() => carregar());
@@ -121,6 +134,17 @@
         {#if dados.n_acoes_sem_executado}<li>{dados.n_acoes_sem_executado} {dados.n_acoes_sem_executado === 1 ? "ação" : "ações"} do ano sem o valor executado (não contam como zero).</li>{/if}
         {#if dados.n_executado_sem_data}<li>{dados.n_executado_sem_data} com o executado sem a data da execução, fora do ano.</li>{/if}
       </ul>
+    {/if}
+    {#if dados.ano}
+      <div class="space-y-1" data-testid="pdde-mural">
+        <p class="text-[11px] text-gray-500">
+          No Mural Público vai o demonstrativo de {dados.ano}: o recebido do FNDE (dado oficial) e o total gasto declarado no plano. Nunca a lista do que foi comprado.
+        </p>
+        {#key dados.ano}
+          <MuralControle {inep} tipo="pdde" origemId={Number(dados.ano)} titulo={`PDDE ${dados.ano}`}
+            publicado={noMural} onMudou={(pub) => (noMural = pub)} />
+        {/key}
+      </div>
     {/if}
   {/if}
 </section>

@@ -39,7 +39,7 @@ my %SENSIVEIS = map { $_ => 1 } qw(
   planos_metas_medicoes planos_alertas_envio planos_evidencias
   rede_vinculos rede_convites rede_auditoria idempotencia
   uex_escola_confirmacao uex_escola_auditoria rede_pdde_prazos adesao_janelas rede_politicas_adesao gestor_confirmacoes assessor_leituras manutencao_necessidades
-  diretrizes_consultas mural_entradas mural_auditoria mural_acao_publica mural_documento_publico mural_parceria_publica mural_contestacoes mural_reuniao_publica mural_consulta_publica
+  diretrizes_consultas mural_entradas mural_auditoria mural_acao_publica mural_documento_publico mural_parceria_publica mural_contestacoes mural_reuniao_publica mural_consulta_publica mural_pdde_publico
   assessor_apontes associacoes receita_municipio
   event_store session_tracking
   minion_jobs minion_locks minion_schedules minion_workers mojo_migrations

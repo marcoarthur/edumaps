@@ -148,3 +148,22 @@ describe("MuralControle (consulta)", () => {
     await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("Questionário enviado pelo grupo da turma."));
   });
 });
+
+describe("MuralControle (PDDE)", () => {
+  beforeEach(() => {
+    resetMuralMock();
+    setApiToken(SESSION_TOKEN);
+  });
+
+  it("mostra o recebido oficial e o gasto declarado, e grava a nota", async () => {
+    render(MuralControle, { inep: "60960001", tipo: "pdde", origemId: 2026, titulo: "PDDE 2026" });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: PDDE 2026" }));
+    const pdde = await screen.findByTestId("mural-previa-pdde");
+    expect(pdde.textContent.replace(/\s/g, " ")).toMatch(/Recebido do FNDE: R\$ 3\.705,00 \(Dado oficial do FNDE\)/);
+    expect(pdde).toHaveTextContent("Dado autodeclarado pela gestão da escola");
+    expect(pdde.textContent.replace(/\s/g, " ")).toMatch(/Saldo estimado: R\$ 1\.504,75/);
+    await fireEvent.input(screen.getByLabelText(/Nota da escola/), { target: { value: "O saldo vai para a reforma do pátio." } });
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar e ver a prévia" }));
+    await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("reforma do pátio"));
+  });
+});

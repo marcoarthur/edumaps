@@ -7,6 +7,7 @@ use EduMaps::Model::Mural::Documento;   # #956
 use EduMaps::Model::Mural::Parceria;    # #957
 use EduMaps::Model::Mural::Reuniao;     # #958: as deliberações
 use EduMaps::Model::Mural::Consulta;    # #959: as pesquisas, agregadas
+use EduMaps::Model::Mural::Pdde;        # #960: o demonstrativo do PDDE
 use Digest::SHA qw(hmac_sha256_hex);
 
 # #954 (épico #962): a página pública do Mural da escola, GET /mural/:cod_inep.

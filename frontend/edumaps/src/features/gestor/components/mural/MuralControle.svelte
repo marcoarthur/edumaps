@@ -12,7 +12,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
 
-  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria"|"reuniao"|"consulta", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
+  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria"|"reuniao"|"consulta"|"pdde", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
   let { inep, tipo, origemId, titulo, publicado = false, onMudou = () => {} } = $props();
 
   let aberto = $state(false);
@@ -26,6 +26,7 @@
   const ROTULOS = {
     data: "Data", deliberacoes: "Deliberações", conselho: "Conselho escolar",
     periodo: "Período", total_respostas: "Respostas", metodologia: "Metodologia",
+    exercicio: "Exercício", nota: "Nota da escola",
     situacao: "Situação", prazo: "Prazo", concluida_em: "Concluída em", plano: "Plano", objetivo: "Objetivo",
     meta: "Meta", responsavel: "Responsável", resumo: "Resumo", evidencias: "Evidências", indicador: "Indicador",
     unidade: "Unidade", sentido: "Sentido", linha_base: "Linha de base", alvo: "Alvo", ultima_medicao: "Última medição",
@@ -33,6 +34,7 @@
     cnpj: "CNPJ", assunto: "Assunto", finalidade: "Finalidade", vigencia: "Vigência", base_legal: "Base legal",
     cadastro: "Cadastro", area: "Área de atuação",
   };
+  const brl = (v) => Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const fmtData = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split("-").reverse().join("/") : v);
   function fmt(k, v) {
     if (v === null || v === undefined || v === "") return "—";
@@ -59,6 +61,8 @@
       item = await getMuralItem(inep, tipo, origemId);
       const c = item.previa.campos;
       form = !c ? null
+        : tipo === "pdde"
+          ? { nota: c.nota ?? "" }
         : tipo === "consulta"
           ? { metodologia: c.metodologia ?? "", padrao: c.metodologia_padrao ?? "" }
         : tipo === "reuniao"
@@ -78,7 +82,9 @@
   async function salvarCampos() {
     ocupado = true;
     try {
-      const campos = tipo === "consulta"
+      const campos = tipo === "pdde"
+        ? { nota: form.nota.trim() || null }
+        : tipo === "consulta"
         ? { metodologia: form.metodologia.trim() || null }
         : tipo === "reuniao"
         ? { deliberacoes: form.deliberacoes.trim() || null, conselho_aprovou_em: form.conselho_aprovou_em || null }
@@ -148,6 +154,19 @@
           <dl class="grid grid-cols-[auto,1fr] gap-x-3 gap-y-0.5">
             {#each linhas as [r, v] (r)}<dt class="text-gray-500">{r}</dt><dd class="text-gray-800">{v}</dd>{/each}
           </dl>
+          {#if item.previa.conteudo.recebido}
+            {@const rc = item.previa.conteudo.recebido}
+            <div class="pt-1 space-y-0.5" data-testid="mural-previa-pdde">
+              <p class="font-medium text-gray-800">Recebido do FNDE: {brl(rc.total)} <span class="text-emerald-700">({rc.selo})</span></p>
+              <ul class="list-disc pl-5 text-gray-700">
+                {#each rc.por_destinacao as d, i (i)}<li>{d.destinacao}{d.pago_em ? `, ${d.pago_em}` : ""}: {brl(d.total)}</li>{/each}
+              </ul>
+              {#if item.previa.conteudo.gasto}
+                <p class="font-medium text-gray-800">Gasto declarado: {brl(item.previa.conteudo.gasto.total)} ({item.previa.conteudo.gasto.n_acoes} ações) <span class="text-gray-500 font-normal">({item.previa.conteudo.gasto.selo})</span></p>
+                <p class="text-gray-700">Saldo estimado: {brl(item.previa.conteudo.saldo)}</p>
+              {/if}
+            </div>
+          {/if}
           {#each item.previa.conteudo.perguntas ?? [] as q, i (i)}
             <div class="pt-1" data-testid="mural-previa-pergunta">
               <p class="font-medium text-gray-800">{q.pergunta} <span class="text-gray-500 font-normal">({q.tipo}, {q.respondentes} responderam)</span></p>
@@ -160,7 +179,14 @@
           <p class="text-[11px] text-gray-500 italic">{item.previa.selo}</p>
         </div>
 
-        {#if form && tipo === "consulta"}
+        {#if form && tipo === "pdde"}
+          <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
+            <legend class="font-semibold text-gray-700">O que vai ao Mural</legend>
+            <label class="block text-gray-600"><span class="block">Nota da escola (opcional, 10 a 500 caracteres; sem dados pessoais)</span>
+              <textarea bind:value={form.nota} maxlength="500" rows="2" placeholder="Ex.: o saldo vai para a reforma do pátio." class="mt-0.5 w-full px-2 py-1 rounded-md border border-gray-300 text-sm"></textarea></label>
+            <button type="button" disabled={ocupado} onclick={salvarCampos} class="px-2.5 py-1 rounded-md bg-gray-200 text-gray-800 font-medium hover:bg-gray-300 disabled:opacity-50">Salvar e ver a prévia</button>
+          </fieldset>
+        {:else if form && tipo === "consulta"}
           <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
             <legend class="font-semibold text-gray-700">O que vai ao Mural</legend>
             <label class="block text-gray-600"><span class="block">Metodologia breve (opcional, 10 a 400 caracteres; em branco vai o texto padrão)</span>

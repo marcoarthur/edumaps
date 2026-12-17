@@ -1,5 +1,6 @@
 % use utf8;
 % my $url = sub { my ($t, $p) = @_; my $q = join '&', grep { length } ($t ? "tipo=$t" : ''), ($p && $p > 1 ? "pagina=$p" : ''); "/mural/$cod_inep" . ($q ? "?$q" : '') };
+% my $brl = sub { my ($v) = @_; my ($i, $d) = split /\./, sprintf('%.2f', $v // 0); my $neg = $i =~ s/^-//; 1 while $i =~ s/^(\d+)(\d{3})/$1.$2/; ($neg ? '-' : '') . "R\$ $i,$d" };
 % my $data = sub { my ($v) = @_; ($v // '') =~ /^(\d{4})-(\d{2})-(\d{2})/ ? "$3/$2/$1" : '' };
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -26,6 +27,11 @@
   .selo { margin: .6rem 0 0; font-size: .8rem; color: #6b7280; font-style: italic; }
   .vazio { color: #4b5563; background: #fff; border: 1px dashed #d1d5db; border-radius: .5rem; padding: 1.5rem; text-align: center; }
   .paginas { display: flex; justify-content: space-between; margin-top: 1rem; }
+  .pdde { margin: .6rem 0 0; font-size: .9rem; }
+  .pdde table { border-collapse: collapse; width: 100%; margin: .3rem 0; }
+  .pdde th, .pdde td { text-align: left; padding: .15rem .4rem .15rem 0; border-bottom: 1px solid #e5e7eb; }
+  .pdde td.n, .pdde th.n { text-align: right; }
+  .pdde .selo-of { font-size: .8rem; color: #065f46; font-weight: 600; }
   .perguntas { margin: .6rem 0 0; font-size: .9rem; }
   .perguntas h3 { font-size: .9rem; margin: .5rem 0 .2rem; }
   .perguntas ul { margin: 0; padding-left: 1.1rem; }
@@ -93,6 +99,28 @@
         <li>Outras opções: <%= $ou->{menos_de} ? "menos de $ou->{menos_de} respostas" : "$ou->{n} (" . ($ou->{pct} =~ s/\./,/r) . '%)' %></li>
         % }
       </ul>
+      % }
+    </div>
+    % }
+    % if (my $rc = $e->{conteudo}{recebido}) {
+    <div class="pdde">
+      <h3>Recebido do FNDE em <%= $e->{conteudo}{exercicio} %>: <%= $brl->($rc->{total}) %></h3>
+      <table>
+        <thead><tr><th>Destinação</th><th>Pago em</th><th class="n">Custeio</th><th class="n">Capital</th><th class="n">Total</th></tr></thead>
+        <tbody>
+        % for my $d (@{ $rc->{por_destinacao} }) {
+          <tr><td><%= $d->{destinacao} %></td><td><%= $d->{pago_em} // '' %></td><td class="n"><%= $brl->($d->{custeio}) %></td><td class="n"><%= $brl->($d->{capital}) %></td><td class="n"><%= $brl->($d->{total}) %></td></tr>
+        % }
+        </tbody>
+      </table>
+      <p class="selo-of"><%= $rc->{selo} %>. Fonte: <a href="<%= $rc->{fonte}{url} %>" rel="nofollow"><%= $rc->{fonte}{nome} %></a><%= $rc->{fonte}{atualizado} ? ", atualizado em $rc->{fonte}{atualizado}" : '' %>.</p>
+      % if (my $g = $e->{conteudo}{gasto}) {
+      <h3>Gasto declarado pela escola: <%= $brl->($g->{total}) %> <small>(<%= $g->{n_acoes} %> <%= $g->{n_acoes} == 1 ? 'ação' : 'ações' %>)</small></h3>
+      <p><%= $g->{base} %> <em><%= $g->{selo} %>.</em></p>
+      <p><strong>Saldo estimado:</strong> <%= $brl->($e->{conteudo}{saldo}) %> <small>(o recebido menos o gasto declarado; não é o extrato da conta)</small></p>
+      % }
+      % if (defined $e->{conteudo}{nota}) {
+      <p><strong>Nota da escola:</strong> <%= $e->{conteudo}{nota} %></p>
       % }
     </div>
     % }

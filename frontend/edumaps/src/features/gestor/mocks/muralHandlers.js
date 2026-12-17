@@ -37,6 +37,18 @@ function previa(tipo, id) {
     if (c.resumo_publico) conteudo.resumo = c.resumo_publico;
     return { tipo, rotulo: "Ação do plano", origem_id: Number(id), conteudo, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola", campos: { responsavel: "Maria", ...c } };
   }
+  if (tipo === "pdde") {
+    const c = campos.get(`pdde:${id}`) ?? { nota: null };
+    const conteudo = { titulo: `PDDE ${id}: o recebido e o gasto`, exercicio: Number(id),
+      recebido: { total: 3705, custeio: 2227.5, capital: 1477.5, selo: "Dado oficial do FNDE",
+        fonte: { nome: "FNDE, PDDE Info: repasses por escola", url: "https://www.fnde.gov.br/pddeinfo" },
+        por_destinacao: [{ destinacao: "PDDE Basico - 1 Parcela", custeio: 1227.5, capital: 1227.5, total: 2455, pago_em: "22/05/2026" },
+                         { destinacao: "PDDE Basico - 2 Parcela", custeio: 1000, capital: 250, total: 1250, pago_em: "26/09/2026" }] },
+      gasto: { total: 2200.25, n_acoes: 2, selo: "Dado autodeclarado pela gestão da escola" }, saldo: 1504.75 };
+    if (c.nota) conteudo.nota = c.nota;
+    return { tipo, rotulo: "Dinheiro do PDDE", origem_id: Number(id), conteudo, pode: true, problemas: [], motivo: null,
+      selo: "Dado autodeclarado pela gestão da escola", campos: c };
+  }
   if (tipo === "consulta") {
     const c = campos.get(`consulta:${id}`) ?? { metodologia: null };
     const padrao = "Pesquisa on-line aberta à comunidade escolar, uma resposta por dispositivo.";
@@ -122,6 +134,10 @@ export const gestorMuralHandlers = [
     const b = await request.json();
     if (b.mostrar_nome && !b.responsavel_cargo) {
       return HttpResponse.json({ error: "Para mostrar o nome, informe também o cargo ou a função." }, { status: 400 });
+    }
+    if (params.tipo === "pdde") {
+      campos.set(`pdde:${params.id}`, { nota: b.nota || null });
+      return HttpResponse.json(item(params.tipo, params.id));
     }
     if (params.tipo === "consulta") {
       campos.set(`consulta:${params.id}`, { metodologia: b.metodologia || null });
