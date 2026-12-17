@@ -16,6 +16,9 @@ use Mojo::JSON qw(encode_json decode_json);
 #                (opcional: a regra do tipo, ex. parceria só com CNPJ)
 #   total     => sub ($dbh, $cod_inep) -> quantos objetos publicáveis a escola tem
 #                (o denominador "N de M", público por decisão do developer)
+#   campos    => { ler    => sub ($dbh, $cod_inep, $origem_id) -> {..},
+#                  salvar => sub ($dbh, $cod_inep, $origem_id, $dados) -> undef ou o erro }
+#                (opcional: o que só o Mural usa, ex. o cargo do responsável da ação)
 #
 # A projeção passa SEMPRE pelo filtro de dados pessoais (pii_problemas) antes
 # de ir ao ar: CPF, e-mail, telefone e as chaves que nunca vão a público.
@@ -95,9 +98,23 @@ sub previa ($class, $dbh, $cod_inep, $tipo, $origem_id) {
   return {
     tipo => $tipo, rotulo => $t->{rotulo}, origem_id => 0 + $origem_id,
     conteudo => $proj, selo => $SELO,
+    ($t->{campos} ? (campos => $t->{campos}{ler}->($dbh, $cod_inep, $origem_id)) : ()),
     pode => (!@$prob && !defined $motivo) ? \1 : \0,
     problemas => $prob, motivo => $motivo,
   };
+}
+
+# Grava o que só o Mural usa (campos do tipo). Devolve { ok => 1, previa } ou { erro, status }.
+# A entrada já publicada acompanha (atualizar).
+sub salvar_campos ($class, $dbh, $cod_inep, $tipo, $origem_id, $dados) {
+  my $t = $class->_tipo($tipo) or return { erro => 'Tipo desconhecido.', status => 404 };
+  return { erro => 'Este tipo não tem campos próprios do Mural.', status => 404 } unless $t->{campos};
+  $t->{projetar}->($dbh, $cod_inep, $origem_id)
+    or return { erro => 'Objeto não encontrado nesta escola.', status => 404 };
+  my $erro = $t->{campos}{salvar}->($dbh, $cod_inep, $origem_id, $dados // {});
+  return { erro => $erro, status => 400 } if defined $erro;
+  $class->atualizar($dbh, $cod_inep);
+  return { ok => 1, previa => $class->previa($dbh, $cod_inep, $tipo, $origem_id) };
 }
 
 sub _auditar ($class, $dbh, $entrada_id, $acao, $gestor_id) {

@@ -10,6 +10,7 @@
   import InfluenciaPanel from "./InfluenciaPanel.svelte";
   import UexEscolaCard from "./UexEscolaCard.svelte";
   import AssessorCard from "./AssessorCard.svelte";
+  import MuralContadorCard from "./mural/MuralContadorCard.svelte";
   import IdebEsperadoEscolaCard from "./IdebEsperadoEscolaCard.svelte";
   import { resumoCards, formatInt } from "../utils/transformGestorData.js";
 
@@ -105,6 +106,8 @@
 
   <!-- #856: o que merece atenção (o assessor), logo depois do resumo -->
   <AssessorCard {inep} />
+
+  <MuralContadorCard {inep} />
 
   <!-- #891 (IE-03): o IDEB da escola e o esperado pelo contexto (só o gestor) -->
   <IdebEsperadoEscolaCard {inep} />

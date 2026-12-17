@@ -2,6 +2,7 @@ package EduMaps::Controller::GestorMural;
 use Mojo::Base 'EduMaps::Controller::Gestor', -signatures;
 use utf8;
 use EduMaps::Model::Mural;
+use EduMaps::Model::Mural::Plano;   # #955: ação e meta do plano
 
 # #953 (épico #962): o Mural Público da Escola.
 #
@@ -10,6 +11,7 @@ use EduMaps::Model::Mural;
 #   GET  /api/gestor/:cod_inep/mural/:tipo/:origem_id         o estado e a prévia (exatamente como vai ao ar)
 #   POST /api/gestor/:cod_inep/mural/:tipo/:origem_id/publicar
 #   POST /api/gestor/:cod_inep/mural/:tipo/:origem_id/despublicar
+#   PUT  /api/gestor/:cod_inep/mural/:tipo/:origem_id/campos    o que só o Mural usa (#955)
 # Público (sem login):
 #   GET  /api/school/:cod_inep/mural?tipo=&pagina=            o feed: só as publicadas
 
@@ -62,6 +64,16 @@ sub despublicar($self) {
   my $r = $M->despublicar($self->_dbh, $inep, $tipo, $id, $self->stash('gestor')->{id});
   return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
   $self->render(json => $r->{entrada});
+}
+
+sub campos($self) {
+  return unless $self->_gestor_inep_ok && $self->_tipo_ok;
+  my ($inep, $tipo, $id) = map { $self->param($_) } qw(cod_inep tipo origem_id);
+  my $dados = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400) unless ref $dados eq 'HASH';
+  my $r = $M->salvar_campos($self->_dbh, $inep, $tipo, $id, $dados);
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => { %{ $M->estado($self->_dbh, $inep, $tipo, $id) }, previa => $r->{previa} });
 }
 
 # Público: o feed da escola. Escola sem nada publicado responde 200 com a lista

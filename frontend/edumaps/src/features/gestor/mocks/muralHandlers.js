@@ -1,0 +1,80 @@
+// src/features/gestor/mocks/muralHandlers.js
+// MSW do Mural Público (lado do gestor, #953/#955). Estado em memória por
+// "tipo:id". Reproduz as regras que a tela precisa ver: a prévia com o
+// conteúdo, o 422 quando não pode, o cargo no lugar do nome (MP-04).
+import { http, HttpResponse } from "msw";
+import { SESSION_TOKEN } from "./fixtures.js";
+
+const BASE = "/api/gestor/:cod_inep/mural";
+
+function okAuth(request) {
+  const auth = request.headers.get("Authorization") ?? "";
+  if (auth !== `Bearer ${SESSION_TOKEN}`) {
+    return HttpResponse.json({ error: "Faça login como gestor." }, { status: 401 });
+  }
+  return null;
+}
+
+let publicados = new Map(); // "tipo:id" -> { estado, primeira_publicacao }
+let campos = new Map(); // "acao:id" -> { responsavel_cargo, mostrar_nome, resumo_publico }
+export function resetMuralMock() {
+  publicados = new Map();
+  campos = new Map();
+}
+resetMuralMock();
+
+const chave = (p) => `${p.tipo}:${p.origem_id}`;
+
+function previa(tipo, id) {
+  if (tipo === "acao") {
+    const c = campos.get(`acao:${id}`) ?? { responsavel_cargo: null, mostrar_nome: false, resumo_publico: null };
+    const conteudo = { titulo: `Ação ${id}`, situacao: "Em andamento", prazo: "2026-12-31", plano: "Plano", objetivo: "Objetivo", evidencias: [] };
+    if (c.responsavel_cargo) conteudo.responsavel = c.mostrar_nome ? `Maria (${c.responsavel_cargo})` : c.responsavel_cargo;
+    if (c.resumo_publico) conteudo.resumo = c.resumo_publico;
+    return { tipo, rotulo: "Ação do plano", origem_id: Number(id), conteudo, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola", campos: { responsavel: "Maria", ...c } };
+  }
+  return { tipo, rotulo: "Meta do plano", origem_id: Number(id), conteudo: { titulo: `Meta ${id}`, linha_base: 40, alvo: 70 }, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola" };
+}
+
+function item(tipo, id) {
+  const e = publicados.get(`${tipo}:${id}`);
+  return { publicado: e?.estado === "publicado", ...(e ? { estado: e.estado, primeira_publicacao: e.primeira_publicacao } : {}), previa: previa(tipo, id) };
+}
+
+export const gestorMuralHandlers = [
+  http.get(BASE, ({ request }) => {
+    const n = okAuth(request); if (n) return n;
+    const entradas = [...publicados.entries()].map(([k, v]) => {
+      const [tipo, id] = k.split(":");
+      return { tipo, origem_id: Number(id), estado: v.estado };
+    });
+    const pub = entradas.filter((e) => e.estado === "publicado").length;
+    return HttpResponse.json({ contador: { publicados: pub, publicaveis: 4, nao_publicados: Math.max(0, 4 - pub), por_tipo: {} }, entradas });
+  }),
+  http.get(`${BASE}/:tipo/:id`, ({ request, params }) => {
+    const n = okAuth(request); if (n) return n;
+    return HttpResponse.json(item(params.tipo, params.id));
+  }),
+  http.post(`${BASE}/:tipo/:id/publicar`, ({ request, params }) => {
+    const n = okAuth(request); if (n) return n;
+    const k = `${params.tipo}:${params.id}`;
+    publicados.set(k, { estado: "publicado", primeira_publicacao: publicados.get(k)?.primeira_publicacao ?? "2026-12-17T10:00:00" });
+    return HttpResponse.json({ estado: "publicado" });
+  }),
+  http.post(`${BASE}/:tipo/:id/despublicar`, ({ request, params }) => {
+    const n = okAuth(request); if (n) return n;
+    const k = `${params.tipo}:${params.id}`;
+    if (publicados.get(k)?.estado !== "publicado") return HttpResponse.json({ error: "Esta entrada não está no Mural." }, { status: 404 });
+    publicados.set(k, { ...publicados.get(k), estado: "despublicado" });
+    return HttpResponse.json({ estado: "despublicado" });
+  }),
+  http.put(`${BASE}/:tipo/:id/campos`, async ({ request, params }) => {
+    const n = okAuth(request); if (n) return n;
+    const b = await request.json();
+    if (b.mostrar_nome && !b.responsavel_cargo) {
+      return HttpResponse.json({ error: "Para mostrar o nome, informe também o cargo ou a função." }, { status: 400 });
+    }
+    campos.set(`acao:${params.id}`, { responsavel_cargo: b.responsavel_cargo || null, mostrar_nome: !!b.mostrar_nome, resumo_publico: b.resumo_publico || null });
+    return HttpResponse.json(item(params.tipo, params.id));
+  }),
+];

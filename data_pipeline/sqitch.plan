@@ -240,3 +240,4 @@ folha_agregada [osm_feature_nomes_utf8 analytics_salario_rede_situacao] 2026-12-
 pdde_eex_pendencia_idx [folha_agregada pdde_fnde] 2026-12-17T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #948: indice parcial das escolas com pendencia da EEx, para o PDDE retido da UF
 folha_escola_ano [pdde_eex_pendencia_idx folha_agregada] 2026-12-17T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #963: a folha do SIOPE por escola e ano, para a base de analise
 mural_publico [folha_escola_ano gestor_pesquisas] 2026-12-17T16:00:00Z Marco Arthur <arthurpbs@gmail.com> # #953: o Mural Publico da Escola, a projecao publicada e a auditoria
+mural_plano [mural_publico planos_gestao] 2026-12-17T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #955: o que a acao do plano mostra no Mural (cargo, resumo publico)

@@ -48,6 +48,8 @@
   import MetaHistorico from "../components/planos/MetaHistorico.svelte";
   import EvidenciaPicker from "../components/planos/EvidenciaPicker.svelte";
   import DiretrizesPainel from "../components/planos/DiretrizesPainel.svelte";
+  import MuralControle from "../components/mural/MuralControle.svelte";
+  import { getMuralPainel } from "../api/gestorMuralApi.js";
   import { decidirConsulta } from "../api/gestorDiretrizesApi.js";
   import { exercicioDaAcao, resumoDiretriz } from "../constants/diretrizes.js";
 
@@ -115,6 +117,7 @@
       const [p, ind] = await Promise.all([getPlano(me.cod_inep, planoId), getIndicadores(me.cod_inep)]);
       plano = p;
       indicadores = ind.indicadores ?? [];
+      carregarMural();
     } catch (err) {
       const msg = onApiError(err, "Não foi possível carregar o plano.");
       if (msg) error = msg;
@@ -122,6 +125,19 @@
       carregando = false;
     }
   }
+
+  // #955: o que está no Mural Público ("tipo:id" -> true). Sem o Mural
+  // (erro), o controle aparece como não publicado e a tela segue.
+  let noMural = $state({});
+  async function carregarMural() {
+    try {
+      const r = await getMuralPainel(inep);
+      noMural = Object.fromEntries((r.entradas ?? []).map((e) => [`${e.tipo}:${e.origem_id}`, e.estado === "publicado"]));
+    } catch {
+      noMural = {};
+    }
+  }
+  const marcarMural = (tipo, id) => (pub) => (noMural = { ...noMural, [`${tipo}:${id}`]: pub });
 
   async function recarregar() {
     plano = await getPlano(inep, planoId);
@@ -930,6 +946,7 @@
                     {/if}
                   {/if}
                   {@render evidencias(m.evidencias ?? [], "meta", m.id, m.descricao)}
+                  {#if !plano.arquivado_em}<MuralControle {inep} tipo="meta" origemId={m.id} titulo={m.descricao} publicado={!!noMural[`meta:${m.id}`]} onMudou={marcarMural("meta", m.id)} />{/if}
                 </li>
               {:else}
                 <li class="p-3 text-xs text-gray-400">Nenhuma meta neste objetivo.</li>
@@ -992,6 +1009,7 @@
                   {/if}
                   {/if}
                   <div class="w-full">{@render evidencias(a.evidencias ?? [], "acao", a.id, a.descricao)}</div>
+                  {#if !plano.arquivado_em}<div class="w-full"><MuralControle {inep} tipo="acao" origemId={a.id} titulo={a.descricao} publicado={!!noMural[`acao:${a.id}`]} onMudou={marcarMural("acao", a.id)} /></div>{/if}
                 </li>
               {:else}
                 <li class="p-3 text-xs text-gray-400">Nenhuma ação neste objetivo.</li>
