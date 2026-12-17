@@ -135,13 +135,9 @@ sub estimar_ano ($class, $mes, $incompletos) {
 # A total arredondada por mês: a comparação e o painel somam igual.
 sub meses_folha ($class, $dbh, $cod6s, $ano) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', undef, $ano, [ map {"$_"} @$cod6s ]);
-    SELECT cod_municipio::text,
-           CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
-             WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
-             WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END AS m,
-           round(sum(salario_total))::float8, coalesce(sum(salario_fundeb_max), 0)::float8
-      FROM clean.remuneracao_municipal
-     WHERE ano = ? AND cod_municipio::text = ANY(?)
+    SELECT cod6, mes AS m, round(sum(total))::float8, coalesce(sum(f70), 0)::float8
+      FROM analytics.mv_folha_mes   -- #947: da folha agregada
+     WHERE ano = ? AND cod6 = ANY(?)
      GROUP BY 1, 2
     SQL
   my %mes;
@@ -177,11 +173,11 @@ sub escolas_sem_folha ($class, $dbh, $uf, $ano, $cod6s = undef) {
              FROM clean.censo_escolas e CROSS JOIN censo
              LEFT JOIN clean.censo_matriculas m ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = censo.ano
             WHERE e.sg_uf = ? AND e.nu_ano_censo = censo.ano AND e.tp_dependencia = 3 AND e.tp_situacao_funcionamento = 1),
-         fol AS (SELECT DISTINCT cod_municipio::text AS cod6, cod_inep FROM clean.remuneracao_municipal
-                  WHERE ano = ? AND cod_inep IS NOT NULL)
+         -- #947: da folha agregada
+         fol AS (SELECT DISTINCT cod6, cod_inep FROM analytics.mv_folha_mes WHERE ano = ?)
     SELECT esc.cod6, esc.co_entidade, esc.no_entidade, esc.mat, (fol.cod_inep IS NOT NULL) AS com_folha
       FROM esc LEFT JOIN fol ON fol.cod6 = esc.cod6 AND fol.cod_inep = esc.co_entidade
-     WHERE esc.cod6 IN (SELECT DISTINCT cod_municipio::text FROM clean.remuneracao_municipal WHERE ano = ?)
+     WHERE esc.cod6 IN (SELECT DISTINCT cod6 FROM analytics.mv_folha_mes WHERE ano = ?)
        AND (?::text[] IS NULL OR esc.cod6 = ANY(?::text[]))
     SQL
   my %r;

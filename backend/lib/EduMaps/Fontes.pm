@@ -66,7 +66,8 @@ our @CATALOGO = (
     url       => 'https://www.gov.br/fnde/pt-br/assuntos/sistemas/siope',
     metodologia => 'https://www.gov.br/fnde/pt-br/assuntos/sistemas/siope',
     tabelas   => [qw(clean.remuneracao_municipal)],
-    periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM clean.remuneracao_municipal',
+    # #947: da folha agregada (no produto, a folha tem 32,5 milhões de linhas)
+    periodo_sql => 'SELECT min(ano)::text, max(ano)::text FROM analytics.mv_folha_mes',
     telas     => [qw(financeiro folha base_analise)],
   },
   {

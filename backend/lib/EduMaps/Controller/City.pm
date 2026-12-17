@@ -119,7 +119,7 @@ sub piso ($self) {
   my $cod6 = substr($ibge, 0, 6);
   my $dbh  = $self->app->schema->storage->dbh;
   my $ano  = $v->param('ano') // $dbh->selectrow_array(
-    'SELECT max(ano) FROM clean.remuneracao_municipal WHERE cod_municipio::text = ?', {}, $cod6);
+    'SELECT max(ano) FROM analytics.mv_folha_mes WHERE cod6 = ?', {}, $cod6);   # #947
   return $self->render(json => { error => 'Sem folha do município' }, status => 404) unless $ano;
   my $l = EduMaps::BaseAnalise->abaixo_piso_lista($dbh, $cod6, $ano);
   return $self->render(json => { error => $l->{erro} }, status => 404) if $l->{erro};
