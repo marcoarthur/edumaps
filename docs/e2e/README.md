@@ -5,6 +5,11 @@ Chrome DevTools Protocol (plugin `opencode-chrome-devtools`). Cobrem a SPA
 (`http://ubatexu.lan:8080`) e suas features — **exceto páginas unicamente de
 documentação ou solo-backend**.
 
+**Vídeos de demonstração (#974).** Além deste e2e conduzido pelo agente, há
+testes roteirizados no **Playwright** que validam um fluxo e gravam o vídeo
+para tutorial, com o roteiro: `frontend/edumaps/e2e/demo/` (README lá; rodar
+com `frontend/edumaps/e2e/demo/run.sh`, contra o banco de fixtures do CI).
+
 ## Setup (uma vez por sessão)
 
 ```bash
