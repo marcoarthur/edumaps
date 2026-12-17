@@ -67,6 +67,24 @@
 
 ## Entradas
 
+### 2026-12-17 — Ciclo "o Mural Público da Escola": a v2.45
+
+- **O que mudou:** o épico #962 (issues #953 a #961, PRs #965 a #973, cada merge com o OK do developer). A escola publica para as famílias, com a prévia e sob o selo de autodeclarado, parte do que já registra; a secretaria vê, suspende e liga o modo período eleitoral.
+- **No plano:**
+  - "o que falta" de P1, P2 e P5 marcado como respondido;
+  - perguntas novas em P1 e a nota da pauta em P6;
+  - §3.1 com o Mural na escola e na rede;
+  - §3.3, §6.1 e o sumário com 51 funcionalidades e os testes (2.943 / 1.947);
+  - o próximo passo de ver as telas com login inclui o Mural e a consulta ao jurídico.
+- **Corrigido na v2.45:**
+  - o plano contava 50 funcionalidades; com o Mural, que entrou na v2.43, eram 51;
+  - o cabeçalho do `business-plan.md` dizia v2.23, de 14/12.
+- **Por público:** P1 e P2 alto, com as condições da rodada MP atendidas; P5 médio; P3 e P6 baixo; P4 sem impacto. Vereditos mantidos.
+- **Pendências:**
+  - as propostas do Mural a confirmar com o developer: o prazo da contestação, a taxonomia das parcerias, os limiares do Saeb e o PDDE sem gasto;
+  - com o jurídico: se o Mural é publicidade institucional;
+  - as telas com login no ambiente hospedado.
+
 ### 2026-12-17 — Adendo do ciclo "o produto no LXC": a v2.44
 
 - **O que mudou:** a base de análise por escola com a remuneração abre no ambiente hospedado (#963, PR #964, com o OK do developer). O CSV de uma UF sai em 5 a 8 s, quando passava de 17 min; o resumo, em cerca de 10 s, quando levava 108 s.

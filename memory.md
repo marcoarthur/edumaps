@@ -4,6 +4,43 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-17 (iii): o Mural Público da Escola (épico #962, #953 a #961)
+
+- **Decisões do developer (17/12):** a partir de "pode mergear a #965 e seguir com a #955", uma issue por vez, com o OK de merge em cada PR, até "pode mergear a #973 e fechar o ciclo do épico". As nove issues e o épico #962 fecharam.
+- **PRs:**
+
+  | PR | Issue | O quê |
+  |---|---|---|
+  | #965 | #953 | a base (`mural_publico`) |
+  | #966 | #955 | ações e metas (`mural_plano`) |
+  | #967 | #954 | a página pública `/mural/:inep`, com o nginx |
+  | #968 | #956 | documentos (`mural_documento`) |
+  | #969 | #957 | parcerias e a contestação (`mural_parceria`) |
+  | #970 | #958 | reuniões (`mural_reuniao`) |
+  | #971 | #959 | pesquisas (`mural_consulta`) |
+  | #972 | #960 | PDDE (`mural_pdde`) |
+  | #973 | #961 | a rede (`mural_rede`) |
+
+  As tabelas `clean.mural_*` não têm GRANT ao leitor e estão na lista de sensíveis do `leitor_grants.t`.
+- **Arquitetura:**
+  - os tipos se registram em `EduMaps::Model::Mural` (`registrar_tipo`) e ficam em `Model/Mural/*.pm`. Os controllers `GestorMural`, `MuralPublico` e `Rede` fazem o `use` de todos os tipos;
+  - o filtro de dados pessoais é um só (`pii_problemas`);
+  - o `fora_do_ar` (`Model/Mural/Rede.pm`) é conferido no `feed`, na contestação e no documento;
+  - a página pública é `no-cache`.
+- **A CI pegou:** o `check_dependencies` acusou o `Time::Seconds` fora do `cpanfile` (#973). Módulo novo de fora do core precisa ir ao `cpanfile`.
+- **Fechamento:** a nota técnica 359, o ciclo `2026-12-17-mural-publico` e o plano v2.45 (local, com tag). Testes: 298 arquivos e 2.943 no backend; 228 arquivos e 1.947 no vitest.
+- **Ambientes:** o LXC recebeu cada PR antes do merge (prepare, db, backend e frontend). O Docker local foi reconstruído a partir do `main` depois de cada merge, com o md5 batendo e os minions de pé.
+- **Pendências:**
+  - as propostas a confirmar:
+    - o prazo de 15 dias da contestação (`$PRAZO_CONTESTACAO_DIAS`);
+    - a taxonomia da área das parcerias;
+    - os limiares do Saeb (10 e 3, em `Mural::Consulta`), com o documento do Inep não lido;
+    - o PDDE sem gasto não publica;
+  - com o jurídico: se o Mural é publicidade institucional;
+  - da spec, em aberto: a moderação e a herança (sucessão do gestor);
+  - a página não diz que o Mural não substitui a relação das parcerias do ente (Lei 13.019/2014);
+  - as telas com login no LXC (inclusive o Mural); a LX-06; o `normas_busca.t` instável.
+
 ## Sessão 2026-12-17 (ii): as telas lentas no LXC (#947–#949) e o Mural Público (rodada MP, épico #962)
 
 - **Decisões do developer (17/12):**

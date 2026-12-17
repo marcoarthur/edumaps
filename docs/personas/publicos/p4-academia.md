@@ -194,6 +194,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: a base das associações versionada, com a cobertura medida.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p4--academia-pesquisadora): adotaria (mantido). Impacto baixo: a cobertura medida e os nomes do OSM corretos.
 - [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto: o dicionário e o CSV da folha da base de análise abrem em 5 s (antes, mais de 3 min); com o adendo (#963), a base por escola com a remuneração também (MT em 5 s, antes mais de 17 min).
+- [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto: dado autodeclarado, seletivo e sem exportação na v1.
 
 ## Pendências
 

@@ -202,6 +202,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (ii) — a oficina do Projeto de Formação](ciclos/2026-12-16-oscs-oficina.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: a lista neutra e as vedações lembradas.
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido; ressalva da rodada OF atendida). Impacto médio: a norma dos menos de três orçamentos na tela.
 - [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: o PDDE retido da UF e as fontes abrem em segundos.
+- [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: o "N de M" público, as parcerias e deliberações com data e o PDDE com o recebido oficial ao lado do gasto declarado.
 
 ## Pendências
 
