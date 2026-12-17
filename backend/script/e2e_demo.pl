@@ -1,8 +1,8 @@
 #!/usr/bin/env perl
 # script/e2e_demo.pl
 #
-# Dados dos vídeos de demonstração (#974, rodada VD). Cria e apaga uma escola
-# fictícia, a gestora e o plano de gestão que o demo do Playwright percorre.
+# Dados dos vídeos de demonstração (#974, #975; rodada VD). Cria e apaga uma
+# escola fictícia, a gestora, o plano de gestão e o que cada demo precisa.
 # Nada aqui é de escola ou pessoa real: o INEP tem o prefixo 60 (não há UF
 # 60) e o município é o 9997401 da UF "ZZ". O Censo é de 2025 porque o
 # painel do gestor lê o Censo de 2025; o banco de fixtures já tem escolas de
@@ -10,8 +10,11 @@
 #
 # Uso (de backend/, apontando para o banco de fixtures do CI, nunca para o
 # banco do produto):
-#   perl -Ilib script/e2e_demo.pl seed     # imprime o JSON do seed (com o token)
+#   perl -Ilib script/e2e_demo.pl seed [<demo>]   # imprime o JSON do seed (com o token)
 #   perl -Ilib script/e2e_demo.pl limpar
+#
+# O <demo> é o nome do arquivo do teste (ex.: mural-pagina-publica); cada um
+# acrescenta à base (escola, gestora, plano) o que a sua história precisa.
 #
 # Só para teste: recusa rodar sem EDUMAPS_FIXTURES=1.
 use strict;
@@ -22,44 +25,92 @@ use FindBin;
 use lib "$FindBin::Bin/../lib";
 use Mojo::Base -strict, -signatures;
 use Test::Mojo;
-use Mojo::JSON qw(to_json);
+use Mojo::JSON qw(to_json encode_json);
 
 die "e2e_demo.pl: só roda com EDUMAPS_FIXTURES=1 (o banco de fixtures do CI)\n"
   unless ($ENV{EDUMAPS_FIXTURES} // '') eq '1';
 
 my $INEP   = '60974001';
+my $DEP    = 3;                   # municipal
+my $MUN    = 9997401;
 my $EMAIL  = 'diretora.demo@edumaps.test';
-my $SENHA  = 'demo-e2e-974';     # senha de teste, só do banco de fixtures
+my $REDE   = 'secretaria.demo@edumaps.test';
+my $SENHA  = 'demo-e2e-974';      # senha de teste, só do banco de fixtures
 my $ANO    = 2025;
+my $VERSAO = 'demonstração';      # marca a linha fictícia da base das associações (aparece na página)
 
-my $cmd = shift // '';
+# O seed cria a gestora e faz o login pela API, no app deste processo: sem o
+# limite de tentativas por IP (o backend do demo segue com o limite ligado).
+$ENV{EDUMAPS_AUTH_LIMITE_OFF} = 1;
+
+my ($cmd, $demo) = (shift // '', shift // '');
 my $t   = Test::Mojo->new('EduMaps');
 my $app = $t->app;
 $app->log->level('fatal');
 my $dbh = $app->schema->storage->dbh;
 
+# CNPJ fictício com os dígitos verificadores certos (a parceria só publica
+# com CNPJ válido).
+sub cnpj_dv ($base12) {
+  my @d = split //, $base12;
+  for my $pesos ([5,4,3,2,9,8,7,6,5,4,3,2], [6,5,4,3,2,9,8,7,6,5,4,3,2]) {
+    my $s = 0;
+    $s += $d[$_] * $pesos->[$_] for 0 .. $#$pesos;
+    my $r = $s % 11;
+    push @d, $r < 2 ? 0 : 11 - $r;
+  }
+  return join '', @d;
+}
+my $CNPJ = cnpj_dv('423189500001');
+
 sub limpar {
+  my $ids = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE email = ANY(?)', {}, [ $EMAIL, $REDE ]);
   $dbh->do('DELETE FROM clean.mural_entradas WHERE cod_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.mural_suspensoes WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
+  $dbh->do('DELETE FROM clean.mural_periodos_eleitorais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
-  $dbh->do('DELETE FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $dbh->do('DELETE FROM clean.gestor_pesquisas WHERE cod_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.relacoes WHERE cod_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.relacoes_entidades WHERE cod_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.associacoes WHERE versao = ?', {}, $VERSAO);
+  if (@$ids) {
+    $dbh->do('DELETE FROM clean.mural_auditoria WHERE gestor_id = ANY(?)', {}, $ids);
+    $dbh->do('DELETE FROM clean.rede_auditoria WHERE gestor_id = ANY(?)', {}, $ids);
+    $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $ids);
+  }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
 }
 
 if ($cmd eq 'limpar') { limpar(); say '{"ok":1}'; exit 0 }
-die "uso: e2e_demo.pl seed|limpar\n" unless $cmd eq 'seed';
+die "uso: e2e_demo.pl seed [<demo>] | limpar\n" unless $cmd eq 'seed';
 
 limpar();
 $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento, qt_salas_utilizadas)
-           VALUES (?, ?, 'Escola Municipal Ipê Amarelo', 3, 9997401, 'Vila Esperança', 'ZZ', 1, 8)}, {}, $ANO, $INEP);
+           VALUES (?, ?, 'Escola Municipal Ipê Amarelo', ?, ?, 'Vila Esperança', 'ZZ', 1, 8)}, {}, $ANO, $INEP, $DEP, $MUN);
 
 my $ua = $t->ua;
+sub api ($metodo, $url, $token, $json = undef) {
+  my $tx = $ua->build_tx($metodo => $url => { Authorization => "Bearer $token" } => ($json ? (json => $json) : ()));
+  my $r  = $ua->start($tx)->result;
+  die "$metodo $url: " . $r->code . ' ' . $r->body . "\n" unless $r->is_success;
+  return $r->json;
+}
+sub login ($email) {
+  my $r = $ua->post('/api/gestor/login' => json => { email => $email, senha => $SENHA })->result;
+  die 'login: ' . $r->code . "\n" unless $r->is_success;
+  return $r->json->{token};
+}
+
 my $r = $ua->post('/api/gestor/pesquisas/perfil' => json => { cod_inep => $INEP, nome => 'Diretora Helena', email => $EMAIL, senha => $SENHA })->result;
 die 'perfil: ' . $r->code . ' ' . $r->body . "\n" unless $r->is_success;
-$r = $ua->post('/api/gestor/login' => json => { email => $EMAIL, senha => $SENHA })->result;
-die 'login: ' . $r->code . "\n" unless $r->is_success;
-my $token = $r->json->{token};
+my $token = login($EMAIL);
 my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+my %out = (inep => $INEP, escola => 'Escola Municipal Ipê Amarelo', municipio => 'Vila Esperança', token => $token, papel => 'gestor');
 
+# --- a base: o plano de gestão vigente, com uma meta medida e uma ação paga
+# com o PDDE. O nome do responsável, o custo e o fornecedor ficam no plano e
+# nunca vão ao Mural.
 my $m     = $app->model('Gestor');
 my $plano = $m->plano_criar($INEP, $gid, { tipo => 'gestao', titulo => 'Plano de gestão 2025', situacao => 'rascunho', alertas_ativos => 0 });
 my $pid   = $plano->{id};
@@ -67,13 +118,101 @@ my $obj   = $m->objetivo_criar($INEP, $gid, $pid, { titulo => 'Ler com fluência
 my $meta  = $m->meta_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id}, descricao => 'Alunos do 2º ano leitores fluentes',
                                                 unidade => '%', sentido => 'aumentar', linha_base => 40, alvo => 70 });
 $m->medicao_criar($INEP, $gid, $pid, $meta->{id}, { data_ref => '2025-06-30', valor => 52 });
-# O nome do responsável, o custo e o fornecedor ficam no plano e nunca vão ao
-# Mural: o demo mostra isso na prévia.
 my $acao = $m->acao_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id}, meta_id => $meta->{id},
   descricao => 'Montar o cantinho de leitura no pátio', responsavel => 'Joana Lima', prazo => '2025-09-30',
   custo_previsto => 1200, fonte_recurso => 'pdde', custo_executado => 1150, executado_em => '2025-08-10',
   fornecedor_cnpj => '12345678000190', fornecedor_nome => 'Livraria Exemplo', documento_fiscal => 'NF 123' });
 $m->plano_atualizar($INEP, $gid, $pid, { situacao => 'vigente' });
+@out{qw(plano_id acao_id meta_id)} = ($pid, $acao->{id}, $meta->{id});
 
-say to_json({ inep => $INEP, escola => 'Escola Municipal Ipê Amarelo', municipio => 'Vila Esperança',
-                  token => $token, plano_id => $pid, acao_id => $acao->{id}, meta_id => $meta->{id} });
+# --- a parceria: uma associação com CNPJ válido (e a área, da base das
+# associações) e o contato do responsável, que nunca vai ao Mural.
+sub parceria {
+  $dbh->do(q{INSERT INTO clean.associacoes (cnpj, razao_social, natureza_juridica, cnae_principal, cnaes, areas, edicao, versao)
+             VALUES (?, 'ASSOCIACAO AMIGOS DA LEITURA', '399-9', '9493600', '{9493600}', '{cultura,educacao}', '2025-01', ?)
+             ON CONFLICT (cnpj) DO NOTHING}, {}, $CNPJ, $VERSAO);
+  my ($ent) = $dbh->selectrow_array(q{INSERT INTO clean.relacoes_entidades (cod_inep, tipo, nome, identificador, responsavel_externo, email, telefone, endereco)
+                                      VALUES (?, 'ONG', 'Associação Amigos da Leitura', ?, 'Carlos Pereira', 'carlos@amigosdaleitura.test', '(99) 99999-0000', 'Rua das Flores, 10')
+                                      RETURNING id}, {}, $INEP, sprintf('%s.%s.%s/%s-%s', unpack 'A2A3A3A4A2', $CNPJ));
+  my ($rel) = $dbh->selectrow_array(q{INSERT INTO clean.relacoes (cod_inep, entidade_id, assunto, finalidade, status, inicio, prazo, descricao)
+                                      VALUES (?, ?, 'Contação de histórias no recreio', 'Leitura', 'em_andamento', '2025-03-01', '2025-12-15',
+                                              'Falar com o Carlos às terças') RETURNING id}, {}, $INEP, $ent);
+  $out{relacao_id} = $rel;
+  return $rel;
+}
+
+# --- a pesquisa com as famílias: $n respostas (a 10ª vem pelo link, no demo).
+sub pesquisa ($n) {
+  my ($p, $tk) = $dbh->selectrow_array(q{INSERT INTO clean.gestor_pesquisas (cod_inep, gestor_id, titulo, status)
+                                          VALUES (?, ?, 'O que a escola deve priorizar em 2026?', 'publicada') RETURNING id, token}, {}, $INEP, $gid);
+  my $perg = sub ($ordem, $texto, $tipo, $ops) {
+    $dbh->selectrow_array(q{INSERT INTO clean.gestor_pesquisas_perguntas (pesquisa_id, ordem, texto, tipo, opcoes)
+                            VALUES (?, ?, ?, ?, ?::jsonb) RETURNING id}, {}, $p, $ordem, $texto, $tipo, $ops ? encode_json($ops) : undef);
+  };
+  my $q1 = $perg->(1, 'O horário de entrada está bom para a família?', 'unica',
+    [ { id => 'a', label => 'Sim' }, { id => 'b', label => 'Não' }, { id => 'c', label => 'Tanto faz' } ]);
+  my $q2 = $perg->(2, 'O que a escola deve melhorar primeiro?', 'multipla',
+    [ { id => 'd', label => 'A biblioteca' }, { id => 'e', label => 'O pátio' }, { id => 'f', label => 'A merenda' }, { id => 'g', label => 'A comunicação com as famílias' } ]);
+  my $q3 = $perg->(3, 'Sugestões', 'texto', undef);
+  for my $i (0 .. $n - 1) {
+    my ($rid) = $dbh->selectrow_array(q{INSERT INTO clean.gestor_pesquisas_respostas (pesquisa_id, identificador_dispositivo, respondida_em)
+                                        VALUES (?, ?, now() - make_interval(days => ?)) RETURNING id}, {}, $p, "e2e-demo-$i", 1 + $i);
+    my $o1 = $i < 7 ? 'a' : $i < 10 ? 'b' : 'c';
+    my @o2 = ($i < 8 ? ('d') : (), $i % 3 == 0 ? ('e') : (), $i == 4 ? ('g') : ());
+    $dbh->do(q{INSERT INTO clean.gestor_pesquisas_respostas_itens (resposta_id, pergunta_id, opcao_id) VALUES (?, ?, ?)}, {}, $rid, $q1, $o1);
+    $dbh->do(q{INSERT INTO clean.gestor_pesquisas_respostas_itens (resposta_id, pergunta_id, opcao_id) VALUES (?, ?, ?)}, {}, $rid, $q2, $_) for @o2;
+    $dbh->do(q{INSERT INTO clean.gestor_pesquisas_respostas_itens (resposta_id, pergunta_id, valor_texto) VALUES (?, ?, ?)},
+      {}, $rid, $q3, 'Sou a mãe da Ana, do 2º ano: mais livros, por favor.');
+  }
+  @out{qw(pesquisa_id pesquisa_token)} = ($p, $tk);
+  return $p;
+}
+
+# --- o PDDE de 2025: as duas parcelas pagas pelo FNDE.
+sub repasses {
+  my $rep = sub ($dest, $cust, $cap, $data) {
+    $dbh->do(q{INSERT INTO clean.pdde_fnde_repasse (ano, codigo_inep, uf, destinacao, programa, pago_custeio, pago_capital, pago_total, data_pagamento)
+               VALUES (?, ?, 'ZZ', ?, 'PDDE', ?, ?, ?, ?)}, {}, $ANO, $INEP, $dest, $cust, $cap, $cust + $cap, $data);
+  };
+  $rep->('PDDE / PDDE Basico - 1 Parcela', 1200, 800, '2025-05-22');
+  $rep->('PDDE / PDDE Basico - 2 Parcela', 900, 600, '2025-09-26');
+}
+
+my $U = "/api/gestor/$INEP/mural";
+sub publicar ($tipo, $id, $campos = undef) {
+  api(PUT => "$U/$tipo/$id/campos", $token, $campos) if $campos;
+  api(POST => "$U/$tipo/$id/publicar", $token);
+}
+my %ACAO = (responsavel_cargo => 'Coordenação pedagógica', resumo_publico => 'Um canto com livros e almofadas para ler no recreio.');
+
+if ($demo eq 'mural-publicar-parceria') {
+  parceria();
+}
+elsif ($demo eq 'mural-publicar-consulta') {
+  pesquisa(9);
+}
+elsif ($demo eq 'mural-publicar-pdde') {
+  repasses();
+}
+elsif ($demo eq 'mural-contestar-parceria') {
+  publicar(parceria => parceria(), { base_legal => 'Termo de colaboração (Lei 13.019/2014)' });
+}
+elsif ($demo eq 'mural-pagina-publica') {
+  repasses();
+  publicar(acao => $acao->{id}, \%ACAO);
+  publicar(meta => $meta->{id});
+  publicar(parceria => parceria(), { base_legal => 'Termo de colaboração (Lei 13.019/2014)' });
+  publicar(consulta => pesquisa(12));
+  publicar(pdde => $ANO, { nota => 'A 2ª parcela chegou em setembro; o saldo vai para a reforma do pátio.' });
+}
+elsif ($demo eq 'mural-rede') {
+  publicar(acao => $acao->{id}, \%ACAO);
+  publicar(meta => $meta->{id});
+  my $pm = $app->model('Pesquisa');
+  my $c  = $pm->rede_conta_criar(undef, { nome => 'Secretaria de Vila Esperança', email => $REDE, cargo => 'Técnica da secretaria' });
+  $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
+  $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
+  @out{qw(token papel token_gestor)} = (login($REDE), 'rede', $token);
+}
+
+say to_json(\%out);

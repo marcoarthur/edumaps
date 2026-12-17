@@ -67,24 +67,35 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 
-# 3. o seed (a última linha é o JSON)
-"${backend_env[@]}" "$PERL" -Ilib script/e2e_demo.pl seed 2>/dev/null < /dev/null | tail -1 > "$SAIDA/.seed.json"
-grep -q '"token"' "$SAIDA/.seed.json" || { echo "[demo] o seed falhou"; exit 1; }
-
-# 4. o Playwright (como root, igual ao vitest: o node_modules é do root)
+# 3 e 4. um demo por vez: o seed da história dele e o Playwright no contêiner
+# (como root, igual ao vitest: o node_modules é do root). O build da SPA é
+# feito uma vez, no primeiro, em e2e-demo-output/.dist.
+if [ -n "$FILTRO" ]; then DEMOS=("$FILTRO"); else
+  mapfile -t DEMOS < <(cd "$AQUI" && ls -1 *.spec.js | sed 's/\.spec\.js$//'); fi
 SHA=$(git -C "$RAIZ" rev-parse --short HEAD)$(git -C "$RAIZ" diff --quiet HEAD -- frontend backend || echo "-sujo")
-echo "[demo] Playwright ($IMAGEM), versão $SHA"
-set +e
-dk run --rm --network host --ipc host -v "$FRONT:/src" -w /src \
-  -e DEMO_GIT_SHA="$SHA" -e EDUMAPS_BACKEND_URL="http://127.0.0.1:$PORTA_BACK" \
-  -e DEMO_RES="${DEMO_RES:-1280x720}" -e DEMO_PAUSA="${DEMO_PAUSA:-1000}" -e CI=1 \
-  "$IMAGEM" sh -c "npm run e2e:demo -- $FILTRO; rc=\$?; chown -R $(id -u):$(id -g) e2e-demo-output; exit \$rc"
-RC=$?
-set -e
+echo "[demo] Playwright ($IMAGEM), versão $SHA, demos: ${DEMOS[*]}"
+RC=0; BUILD=1; INICIO=$SECONDS
+for d in "${DEMOS[@]}"; do
+  [ -f "$AQUI/$d.spec.js" ] || { echo "[demo] não existe: e2e/demo/$d.spec.js"; RC=1; continue; }
+  ("${backend_env[@]}" "$PERL" -Ilib script/e2e_demo.pl seed "$d" 2>"$SAIDA/.seed.err" < /dev/null | tail -1 > "$SAIDA/.seed.json") || true
+  grep -q '"token"' "$SAIDA/.seed.json" || {
+    echo "[demo] o seed de $d falhou:"; grep -v '^\[20' "$SAIDA/.seed.err" | tail -3; RC=1; continue; }
+  set +e
+  dk run --rm --network host --ipc host -v "$FRONT:/src" -w /src \
+    -e DEMO_GIT_SHA="$SHA" -e EDUMAPS_BACKEND_URL="http://127.0.0.1:$PORTA_BACK" \
+    -e DEMO_RES="${DEMO_RES:-1280x720}" -e DEMO_PAUSA="${DEMO_PAUSA:-1000}" -e DEMO_BUILD="$BUILD" -e CI=1 -e LANG=pt_BR.UTF-8 -e LANGUAGE=pt_BR:pt \
+    "$IMAGEM" sh -c "npm run e2e:demo -- e2e/demo/$d.spec.js; rc=\$?; chown -R $(id -u):$(id -g) e2e-demo-output; exit \$rc"
+  r=$?
+  set -e
+  [ $r -eq 0 ] || RC=$r
+  BUILD=0
+done
+echo "[demo] ${#DEMOS[@]} demo(s) em $((SECONDS - INICIO)) s"
 
-# 5. MP4 para a edição
+# 5. MP4 para a edição (só dos demos desta execução)
 if command -v ffmpeg >/dev/null; then
-  for v in "$SAIDA"/*/video.webm; do
+  for d in "${DEMOS[@]}"; do
+    v="$SAIDA/$d/video.webm"
     [ -f "$v" ] || continue
     ffmpeg -loglevel error -y -i "$v" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -r 25 "${v%.webm}.mp4" < /dev/null
   done

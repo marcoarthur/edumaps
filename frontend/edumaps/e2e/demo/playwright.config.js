@@ -8,6 +8,7 @@ import { defineConfig } from "@playwright/test";
 
 const [W, H] = (process.env.DEMO_RES || "1280x720").split("x").map(Number);
 const PORTA = Number(process.env.DEMO_PORT || 4974);
+const DIST = "e2e-demo-output/.dist";
 
 export default defineConfig({
   testDir: ".",
@@ -26,6 +27,9 @@ export default defineConfig({
     viewport: { width: W, height: H },
     deviceScaleFactor: 1,
     locale: "pt-BR",
+    // O locale do Playwright não chega ao campo de data do Chromium: sem o
+    // --lang, ele mostra mm/dd/aaaa.
+    launchOptions: { args: ["--lang=pt-BR"] },
     timezoneId: "America/Sao_Paulo",
     colorScheme: "light",
     // O service worker do PWA mostraria "Nova versão disponível" no vídeo.
@@ -37,9 +41,12 @@ export default defineConfig({
     trace: "off",
   },
   webServer: {
-    // O build vai para fora do dist/ do repositório; o preview faz o proxy de
+    // A SPA é construída uma vez por execução do run.sh (DEMO_BUILD=1 no
+    // primeiro demo), fora do dist/ do repositório; o preview faz o proxy de
     // /api e /mural para o backend do demo (EDUMAPS_BACKEND_URL).
-    command: `npx vite build --outDir /tmp/edumaps-demo-dist --emptyOutDir --logLevel error && npx vite preview --outDir /tmp/edumaps-demo-dist --host 127.0.0.1 --port ${PORTA} --strictPort`,
+    command:
+      (process.env.DEMO_BUILD === "0" ? "" : `npx vite build --outDir ${DIST} --emptyOutDir --logLevel error && `) +
+      `npx vite preview --outDir ${DIST} --host 127.0.0.1 --port ${PORTA} --strictPort`,
     cwd: "../..",
     url: `http://127.0.0.1:${PORTA}`,
     timeout: 240_000,

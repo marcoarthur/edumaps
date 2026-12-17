@@ -8,6 +8,25 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-17 (VD-2) (os demos do Mural, #975)
+
+Branch `test/e2e-demos-mural`. Os oito demos no Playwright, contra o banco de
+fixtures do CI, cada um com o seed fictício da sua história.
+
+| Demo | O que valida | Resultado |
+|---|---|---|
+| `mural-publicar-acao` | a prévia sem nome, custo e fornecedor; publicar; a página; o contador | 🟢 53 s |
+| `mural-publicar-meta` | a meta com a medição, publicada e na página | 🟢 26 s |
+| `mural-publicar-parceria` | CNPJ válido, a base legal; o contato do responsável nunca vai | 🟢 33 s |
+| `mural-publicar-consulta` | 9 respostas bloqueiam; a família responde pelo link; 10 publicam o agregado, sem a resposta livre | 🟢 44 s |
+| `mural-publicar-pdde` | o recebido oficial, o gasto declarado, o saldo e a nota; sem o fornecedor | 🟢 34 s |
+| `mural-pagina-publica` | o aviso, o "N de M", o filtro por tipo, o PDDE, a pesquisa e o selo, sem login | 🟢 37 s |
+| `mural-rede` | suspender (a página fica fora do ar), retomar, ligar o período eleitoral com as datas sugeridas | 🟢 47 s |
+| `mural-contestar-parceria` | a contestação sem login, a resposta pelo painel e a resposta na página | 🟢 46 s |
+| Os oito em sequência (com o build) | | 🟢 6 min 8 s |
+| Duas execuções: duração de cada demo dentro de 2% | | 🟢 |
+| Sem rede externa e o seed apagado no fim | | 🟢 |
+
 ## Rodada 2026-12-17 (VD) (o primeiro vídeo de demonstração, #974)
 
 Branch `test/e2e-demo-playwright`. O primeiro e2e roteirizado (Playwright, em

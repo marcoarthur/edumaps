@@ -252,18 +252,18 @@ export const test = base.extend({
       return route.abort();
     });
     await context.addInitScript(
-      ([token]) => {
+      ([token, papel]) => {
         try {
           localStorage.setItem("edumaps.tour.automatico", "off");
           if (token && !localStorage.getItem("edumaps_gestor_token")) {
             localStorage.setItem("edumaps_gestor_token", token);
-            localStorage.setItem("edumaps_sessao_papel", "gestor");
+            localStorage.setItem("edumaps_sessao_papel", papel || "gestor");
           }
         } catch {
           /* página sem storage (ex.: about:blank) */
         }
       },
-      [seed.token],
+      [seed.token, seed.papel],
     );
     d.t0 = Date.now();
     await use(d);

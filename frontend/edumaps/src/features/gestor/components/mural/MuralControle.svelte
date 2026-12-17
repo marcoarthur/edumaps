@@ -162,7 +162,7 @@
                 {#each rc.por_destinacao as d, i (i)}<li>{d.destinacao}{d.pago_em ? `, ${d.pago_em}` : ""}: {brl(d.total)}</li>{/each}
               </ul>
               {#if item.previa.conteudo.gasto}
-                <p class="font-medium text-gray-800">Gasto declarado: {brl(item.previa.conteudo.gasto.total)} ({item.previa.conteudo.gasto.n_acoes} ações) <span class="text-gray-500 font-normal">({item.previa.conteudo.gasto.selo})</span></p>
+                <p class="font-medium text-gray-800">Gasto declarado: {brl(item.previa.conteudo.gasto.total)} ({item.previa.conteudo.gasto.n_acoes} {item.previa.conteudo.gasto.n_acoes === 1 ? "ação" : "ações"}) <span class="text-gray-500 font-normal">({item.previa.conteudo.gasto.selo})</span></p>
                 <p class="text-gray-700">Saldo estimado: {brl(item.previa.conteudo.saldo)}</p>
               {/if}
             </div>
