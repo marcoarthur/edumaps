@@ -27,6 +27,17 @@
   - o Ollama local não tem `/v1/audio/speech`;
   - o desenho é narrar primeiro e gravar depois, porque com o ritmo atual a fala não cabe em cerca de 70% dos passos.
   - Amostras em `e2e-demo-output/amostras-voz/`.
+- **A narração (#979, fecha a #978, merge com o OK do developer):**
+  - a fala comanda o ritmo: a fixture pede a fala no início do passo e só termina quando ela acaba;
+  - o `mixar.py` (`adelay`, `amix normalize=0`, `loudnorm`) gera o `video_narrado.mp4`; cada demo tem também o `legendas.srt` e as `falas/`;
+  - resultado: 101 falas sem sobreposição, de -17,1 a -17,4 LUFS; vídeos 1,5 vez mais longos (523 s); 11 min no total;
+  - `DEMO_NARRACAO=0` grava sem a voz.
+- **Fechamento (17/12):** a nota técnica 360, o ciclo `2026-12-17-demos-em-video` e o plano v2.47 (local, com tag).
+- **Pendências:**
+  - o canal no YouTube e a publicação (do developer);
+  - a regra "todo fluxo novo ganha demo" (medir o custo antes);
+  - a pronúncia de siglas e ordinais, a conferir de ouvido;
+  - os demos fora do CI.
 
 ## Sessão 2026-12-17 (iii): o Mural Público da Escola (épico #962, #953 a #961)
 

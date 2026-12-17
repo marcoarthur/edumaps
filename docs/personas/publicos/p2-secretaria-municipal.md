@@ -195,6 +195,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido; ressalva da rodada OF atendida). Impacto médio: o Escola e Comunidade e as escolas com menos de três associações na visão da rede.
 - [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: a comparação das redes da UF abre em 8 s (antes, mais de 5 min) e o PDDE retido em 4 s (antes, 62 s).
 - [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: vê o Mural das escolas, suspende e liga o período eleitoral (a condição da rodada MP).
+- [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: o vídeo do lado da rede, a condição da rodada VD, e material para mandar às diretoras no piloto.
 
 ## Pendências
 

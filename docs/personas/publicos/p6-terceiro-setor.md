@@ -189,6 +189,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-16 (iii) — a oficina onde falta associação perto](ciclos/2026-12-16-oficina-entorno.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio: a associação rural até 20 km aparece à parte.
 - [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto médio: a comparação das redes e o CSV da folha abrem.
 - [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria (mantido). Impacto baixo: a OSC contesta a parceria e a escola responde em público; o feed do município segue fechado.
+- [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria com ressalva (mantido). Impacto baixo: o vídeo da contestação, para a OSC.
 
 ## Pendências
 

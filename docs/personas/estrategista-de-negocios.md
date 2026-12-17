@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-17 — Ciclo "os vídeos de demonstração do Mural": a v2.47
+
+- **O que mudou:** oito vídeos narrados do Mural, com legendas e dados fictícios, gerados por testes que validam cada fluxo (#974, #975, #978; PRs #976, #977, #979; nota técnica 360).
+- **No plano:** uma linha em "O que mudou" e, no go-to-market (§8, Fase 1), os vídeos como material do piloto da P2. O inventário de capacidades não muda (51): os demos são ferramenta de teste e de material, não funcionalidade.
+- **Por público:** P2 médio (o vídeo do lado da rede, a condição da rodada VD); P1, P5 e P6 baixo; P3 e P4 sem impacto. Vereditos mantidos.
+- **Pendências:**
+  - o canal no YouTube e a publicação de cada vídeo (decisão do developer; o marketing do plano segue histórico até ele pedir);
+  - a pronúncia das siglas, que precisa de ouvido humano.
+
 ### 2026-12-17 — Rodada VD (vídeos de demonstração): sem versão nova
 
 - **O que se avaliou:** a proposta de testes E2E que gravam vídeos para o canal do EduMaps no YouTube.
