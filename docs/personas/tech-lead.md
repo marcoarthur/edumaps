@@ -98,6 +98,13 @@ PY
 
 ## Entradas
 
+### 2026-12-17 — Proposta: testes E2E que gravam vídeos de demonstração (rodada VD)
+
+- **Contra o que existe:** o e2e do projeto é conduzido por agente via CDP, com o registro à mão; não há Playwright nem Cypress, e não há `node` no host. A proposta supõe um framework a reaproveitar (VD-01). Quatro dos nove fluxos são do "Seguir Murais", fora da v1 pela spec do Mural (VD-02).
+- **Viável com escopo cortado:** o Playwright no contêiner, contra o banco de fixtures do CI, com a SPA do build; o `ffmpeg` do host converte para MP4. O ganho maior é ter, enfim, um e2e scriptado e repetível.
+- **Direção [média]:** a issue A (a base e um demo ponta a ponta, aceite pelo vídeo assistido), depois a B (os demos do Mural). Medir o custo de manutenção antes de tornar "todo fluxo ganha demo" regra.
+- Consolidação em [`publicos/avaliacoes/2026-12-17-demos-em-video.md`](publicos/avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-10 — Proposta: o assessor do gestor, com o perfil da escola e os apontes proativos (#854)
 
 - **Gatilho:** a peça 0 da #854 (a DN-05 pediu "com as personas de novo").

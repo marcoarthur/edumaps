@@ -228,6 +228,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
+
+- **Pergunta:** "Consigo aprender a publicar no Mural vendo um vídeo de 3 minutos, sem som?"
+- **Funcionaria:** as cenas na ordem da ajuda (o plano, a prévia, a página, o contador).
+- **Barreiras:** atrapalha: sem o cursor, não vejo onde clicar (VD-05); a prévia, que mostra o que nunca vai a público, precisa de pausa e destaque (VD-06).
+- **Veredito:** adotaria com ressalvas. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
 
 - **Material:** o aponte `oficina_proec` (`assessor-v10`) na escola 52091627 e a medição nas 29.750 escolas com o Escola e Comunidade.

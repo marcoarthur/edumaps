@@ -228,6 +228,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
+
+- **Não se aplica:** os fluxos são da escola e da rede públicas. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-15 — As minhas unidades ou as concorrentes? (o mercado do grupo, modo autônomo)
 
 - **O que tentei:** ler o mercado em volta de uma unidade de Santo André e levar o raio do grupo para a diretoria.

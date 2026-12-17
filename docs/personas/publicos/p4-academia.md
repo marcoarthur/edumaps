@@ -331,6 +331,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
+
+- **Não se aplica:** o Mural é autodeclarado e sem exportação; vídeo de uso não muda a pesquisa. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-16 — As partes do IDEB da rede (N e P)
 
 - **Pergunta:** a decomposição do IDEB da rede usa N e P da rede? O desempenho pela API fecha a conta?

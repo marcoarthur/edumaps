@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2026-12-17 — Rodada VD (vídeos de demonstração): sem versão nova
+
+- **O que se avaliou:** a proposta de testes E2E que gravam vídeos para o canal do EduMaps no YouTube.
+- **No plano:** nada muda por ora. Os vereditos são os mesmos, e o canal e a publicação são decisão do developer (o plano trata o marketing como histórico até ele pedir). Se o developer decidir pelo canal, entra em §8 (go-to-market) como material do piloto da P2.
+- **O que pedi à rodada:** dado fictício nos vídeos (escola, município e gestora) e o aviso de demonstração.
+- Consolidação em [`publicos/avaliacoes/2026-12-17-demos-em-video.md`](publicos/avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-17 — Ciclo "o Mural Público da Escola": a v2.45
 
 - **O que mudou:** o épico #962 (issues #953 a #961, PRs #965 a #973, cada merge com o OK do developer). A escola publica para as famílias, com a prévia e sob o selo de autodeclarado, parte do que já registra; a secretaria vê, suspende e liga o modo período eleitoral.

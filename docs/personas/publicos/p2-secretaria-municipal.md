@@ -246,6 +246,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
+
+- **Pergunta:** "Posso mandar às diretoras o vídeo de como publicar, e ver como suspendo e ligo o período eleitoral?"
+- **Barreiras:** atrapalha: o lado da rede não está nos fluxos (VD-03); bloqueia: "seguir" e "descobrir por município" não existem, e vídeo de algo que o produto não faz vira promessa no piloto (VD-02).
+- **Veredito:** adotaria em piloto, com a condição do demo da rede e sem o Seguir Murais. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
 
 - **Veredito:** adotaria em piloto (mantido).

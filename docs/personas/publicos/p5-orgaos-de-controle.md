@@ -290,6 +290,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
+
+- **Pergunta:** "O conselheiro entende, pelo vídeo, o 'N de M', o selo e o PDDE?"
+- **Barreiras:** atrapalha: falta o demo do demonstrativo do PDDE e a regra das 10 respostas na consulta (VD-07).
+- **Veredito:** adotaria com ressalva. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
 
 - **Veredito:** adotaria em piloto (mantido). A lista é neutra e as vedações aparecem.

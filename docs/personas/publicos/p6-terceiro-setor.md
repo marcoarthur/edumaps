@@ -222,6 +222,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
+
+- **Pergunta (a OSC):** "Como contesto uma parceria que a escola declarou e não existe?"
+- **Barreira:** detalhe: a contestação não está entre os fluxos (VD-10). Para o jornalista, não se aplica.
+- **Veredito:** adotaria com ressalva (a OSC). Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).
+
 ### 2026-12-16 — A oficina do Projeto de Formação e as associações (rodada OF)
 
 - **Veredito:** adotaria (mantido). A associação aparece para a escola perto, sem cadastro e só com o institucional; as religiosas na lista (4,6%) vêm com o aviso.

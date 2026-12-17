@@ -98,6 +98,7 @@ de gestão (§6) recomenda mostrar a funcionalidade a 2 ou 3 gestores reais.
 | A oficina do Projeto de Formação e as associações do entorno (rodada OF, 2026-12-16) | ✅ (o foco) | ✅ (a visão da rede) | — a escola privada não recebe o PDDE | — sem acesso pela API; a avaliação é da tela | ✅ (a cotação com menos de três) | ✅ (a associação na lista) | [2026-12-16](avaliacoes/2026-12-16-oficina-associacoes.md) |
 | O produto no LXC, depois do deploy de 16 e 17/12 (rodada LX, 2026-12-17) | ✅ (o painel da escola; o assessor exige login) | ✅ (a comparação da UF) | ✅ (as conveniadas) | ✅ (fontes e dicionário) | ✅ (o PDDE retido) | ✅ (o CSV da folha) | [2026-12-17](avaliacoes/2026-12-17-produto-no-lxc.md) |
 | A proposta do Mural Público da Escola (rodada MP, 2026-12-17) | ✅ (publica) | ✅ (a rede e a comunicação da prefeitura) | ✅ (a vitrine) | — dado autodeclarado e sem exportação no MVP | ✅ (a transparência ativa) | ✅ (a parceria e a pauta) | [2026-12-17](avaliacoes/2026-12-17-mural-publico.md) |
+| Testes E2E que gravam vídeos de demonstração do Mural (rodada VD, proposta, 2026-12-17) | ✅ (aprender a publicar) | ✅ (o vídeo para as diretoras e o lado da rede) | — os fluxos são da escola pública | — o Mural é autodeclarado; vídeo de uso não muda a pesquisa | ✅ (o conselheiro lê o Mural e o PDDE) | ✅ (a OSC contesta; o jornalista, não) | [2026-12-17](avaliacoes/2026-12-17-demos-em-video.md) |
 
 Motivos de "não se aplica" para os planos de gestão:
 
