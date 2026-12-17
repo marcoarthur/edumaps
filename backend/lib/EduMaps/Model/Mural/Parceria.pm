@@ -15,8 +15,8 @@ use EduMaps::Model::Mural;
 #
 # A parceria é contestável (MP-07): ver EduMaps::Model::Mural::contestar.
 #
-# Em aberto (decisão do developer): a taxonomia da área temática. Por ora, a
-# área só aparece quando vem da base das associações.
+# A área temática só aparece quando vem da base das associações (decisão do
+# developer em 17/12: nem tags livres nem lista própria).
 
 my %STATUS = (aberta => 'Aberta', em_andamento => 'Em andamento', aguardando => 'Aguardando',
               concluida => 'Concluída', cancelada => 'Cancelada');

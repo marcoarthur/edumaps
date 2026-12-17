@@ -31,11 +31,7 @@
 - **Fechamento:** a nota técnica 359, o ciclo `2026-12-17-mural-publico` e o plano v2.45 (local, com tag). Testes: 298 arquivos e 2.943 no backend; 228 arquivos e 1.947 no vitest.
 - **Ambientes:** o LXC recebeu cada PR antes do merge (prepare, db, backend e frontend). O Docker local foi reconstruído a partir do `main` depois de cada merge, com o md5 batendo e os minions de pé.
 - **Pendências:**
-  - as propostas a confirmar:
-    - o prazo de 15 dias da contestação (`$PRAZO_CONTESTACAO_DIAS`);
-    - a taxonomia da área das parcerias;
-    - os limiares do Saeb (10 e 3, em `Mural::Consulta`), com o documento do Inep não lido;
-    - o PDDE sem gasto não publica;
+  - ~~as propostas a confirmar~~: **confirmadas pelo developer em 17/12** ("pode confirmar o prazo de 15 dias e as outras propostas"): o prazo de 15 dias da contestação (`$PRAZO_CONTESTACAO_DIAS`), a área das parcerias só da base das associações, os limiares 10 e 3 das pesquisas (o documento do Inep sobre o Saeb segue não lido) e o PDDE sem gasto não publica;
   - com o jurídico: se o Mural é publicidade institucional;
   - da spec, em aberto: a moderação e a herança (sucessão do gestor);
   - a página não diz que o Mural não substitui a relação das parcerias do ente (Lei 13.019/2014);

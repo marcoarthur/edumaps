@@ -94,7 +94,13 @@ A base é a "transparência por desenho" do guia CGU/ANPD (nov. 2026): separar d
 
 ## 9. Em aberto (decisão do developer, 17/12: "mantenha em aberto por hora")
 
-- A taxonomia da área temática das parcerias: tags livres ou lista controlada.
+**Confirmado pelo developer em 17/12, ao fechar o épico #962** (eram propostas da implementação):
+- **O prazo da contestação:** a escola responde em **15 dias**; passado o prazo, a página mostra que a escola não respondeu.
+- **A área temática das parcerias:** só a que vem da base das associações (CNPJ da Receita); nem tags livres nem lista própria.
+- **Os limiares das pesquisas:** mínimo de **10 respostas** para publicar e opção com **menos de 3** em "outras". O critério do Saeb por escola, no documento do Inep, segue não lido.
+- **O demonstrativo do PDDE** só vai ao ar com o gasto registrado no plano: o recebido sozinho daria a impressão de que a escola não gastou.
+
+Seguem em aberto:
 - A política de moderação, além da contestação respondida pelo gestor.
 - A herança entre gestões: quem edita o Mural quando a direção muda.
 

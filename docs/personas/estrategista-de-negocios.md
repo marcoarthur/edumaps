@@ -81,7 +81,7 @@
   - o cabeçalho do `business-plan.md` dizia v2.23, de 14/12.
 - **Por público:** P1 e P2 alto, com as condições da rodada MP atendidas; P5 médio; P3 e P6 baixo; P4 sem impacto. Vereditos mantidos.
 - **Pendências:**
-  - as propostas do Mural a confirmar com o developer: o prazo da contestação, a taxonomia das parcerias, os limiares do Saeb e o PDDE sem gasto;
+  - ~~as propostas do Mural~~: confirmadas pelo developer em 17/12 (o prazo de 15 dias, a área só da base das associações, os limiares 10 e 3, o PDDE sem gasto não publica); no plano, a v2.46;
   - com o jurídico: se o Mural é publicidade institucional;
   - as telas com login no ambiente hospedado.
 

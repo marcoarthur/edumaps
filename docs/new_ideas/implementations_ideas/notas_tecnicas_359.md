@@ -72,11 +72,15 @@ O build também passou. Um arquivo de teste por tipo (`t/04-api/gestor/mural*.t`
 
 - **#973:** o `check_dependencies` acusou o `Time::Seconds` fora do `cpanfile`; trocado pela constante de um dia (PR com o commit de correção).
 
-## Em aberto (propostas a confirmar com o developer)
+## Confirmado pelo developer (17/12, depois do merge)
 
+As quatro propostas da implementação viraram decisão:
 - o prazo de 15 dias para a escola responder à contestação;
-- a taxonomia da área temática das parcerias (hoje só a da base das associações);
-- os limiares do Saeb por escola (10 e 3), no documento do Inep, que ainda não foi lido;
-- o demonstrativo do PDDE sem gasto registrado não vai ao ar (proposta; a alternativa é publicar o recebido com o aviso);
+- a área temática das parcerias só da base das associações;
+- os limiares das pesquisas, 10 e 3 (o documento do Inep sobre o Saeb segue não lido);
+- o demonstrativo do PDDE sem gasto registrado não vai ao ar.
+
+## Em aberto
+
 - com o jurídico: se o Mural é publicidade institucional;
 - da spec v1.1, seguem em aberto a moderação e a herança.

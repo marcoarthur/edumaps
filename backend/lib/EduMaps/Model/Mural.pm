@@ -37,8 +37,8 @@ our %TIPOS;   # tipo => { rotulo, projetar, publicavel?, total? }
 
 our $POR_PAGINA = 20;
 
-# #957 (MP-07): o prazo de resposta da contestação (proposta: 15 dias; a issue
-# deixou a definir) e o limite de envios por origem em 24 horas.
+# #957 (MP-07): o prazo de resposta da contestação (15 dias, decisão do
+# developer em 17/12) e o limite de envios por origem em 24 horas.
 our $PRAZO_CONTESTACAO_DIAS = 15;
 our $LIMITE_CONTESTACOES_DIA = 3;
 

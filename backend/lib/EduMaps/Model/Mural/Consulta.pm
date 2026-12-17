@@ -14,8 +14,8 @@ use EduMaps::Model::Mural;
 #   * opção com menos de $CELULA (3) respostas vai para "outras"; se "outras"
 #     também tem menos de 3, mostra só "menos de 3", sem o número;
 #   * resposta livre (pergunta de texto) nunca vai.
-# A conferir: o critério de divulgação do Saeb por escola (Inep), citado na
-# literatura e não lido.
+# Os limiares (10 e 3) são decisão do developer (17/12). O critério de
+# divulgação do Saeb por escola (Inep), citado na literatura, segue não lido.
 
 our $MINIMO = 10;
 our $CELULA = 3;

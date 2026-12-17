@@ -83,6 +83,8 @@ sub projetar ($dbh, $inep, $ano) {
   };
 }
 
+# Sem o gasto registrado no plano, não vai ao ar (decisão do developer, 17/12):
+# o recebido sozinho daria a impressão de que a escola não gastou.
 sub publicavel ($dbh, $inep, $ano, $proj) {
   return 'Não há repasse do PDDE pago pelo FNDE neste exercício.' unless $proj && $proj->{recebido};
   return "Registre no plano de gestão o executado das ações pagas com o PDDE em $ano: o demonstrativo mostra o recebido e o gasto."
