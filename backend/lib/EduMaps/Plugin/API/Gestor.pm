@@ -304,6 +304,13 @@ sub register($self, $app, @args) {
 
   # --- o plano de manutenção (#718) ------------------------------------------
   my $mn_check = [ @$check, id => qr/\d{1,18}/ ];
+  # #953 (épico #962): o Mural Público da Escola (o controle de publicação).
+  my $mu_check = [ @$check, tipo => qr/[a-z]+/, origem_id => qr/\d+/ ];
+  $auth->get('/:cod_inep/mural' => $check)->to('gestor_mural#painel')->name('gestor_mural');
+  $auth->get('/:cod_inep/mural/:tipo/:origem_id' => $mu_check)->to('gestor_mural#mostrar')->name('gestor_mural_mostrar');
+  $auth->post('/:cod_inep/mural/:tipo/:origem_id/publicar' => $mu_check)->to('gestor_mural#publicar')->name('gestor_mural_publicar');
+  $auth->post('/:cod_inep/mural/:tipo/:origem_id/despublicar' => $mu_check)->to('gestor_mural#despublicar')->name('gestor_mural_despublicar');
+
   $auth->get('/:cod_inep/manutencao' => $check)->to('gestor_manutencao#listar')->name('gestor_manutencao');
   $auth->post('/:cod_inep/manutencao' => $check)->to('gestor_manutencao#criar')->name('gestor_manutencao_criar');
   $auth->put('/:cod_inep/manutencao/:id' => $mn_check)->to('gestor_manutencao#atualizar')->name('gestor_manutencao_atualizar');

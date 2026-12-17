@@ -31,6 +31,11 @@ Uma página pública da escola, sem login, com parte do que a gestão já regist
 
 O Mural é voluntário e não substitui o portal de transparência da prefeitura ou do estado.
 
+## Andamento
+
+- **#953 (a base):** pronta. O sistema guarda o que foi ao ar com a data e com quem publicou ou despublicou. Mostra a prévia antes de publicar e acompanha as mudanças da origem. Quando a origem é apagada, a entrada vira histórico interno. Um filtro barra CPF, e-mail, telefone e os campos que nunca vão a público. O contador e o feed público funcionam pela API.
+- **Ainda não visível:** nenhum tipo de conteúdo foi plugado; eles entram a partir da #955. A página pública é a #954.
+
 ## Referências
 
 - Spec v1.1: [`docs/analises/mural-publico-spec.md`](../../analises/mural-publico-spec.md)

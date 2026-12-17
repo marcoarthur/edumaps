@@ -1,0 +1,77 @@
+package EduMaps::Controller::GestorMural;
+use Mojo::Base 'EduMaps::Controller::Gestor', -signatures;
+use utf8;
+use EduMaps::Model::Mural;
+
+# #953 (épico #962): o Mural Público da Escola.
+#
+# Gestor (sessão + posse do cod_inep; outra escola: 403):
+#   GET  /api/gestor/:cod_inep/mural                          o contador e as entradas (todas as situações)
+#   GET  /api/gestor/:cod_inep/mural/:tipo/:origem_id         o estado e a prévia (exatamente como vai ao ar)
+#   POST /api/gestor/:cod_inep/mural/:tipo/:origem_id/publicar
+#   POST /api/gestor/:cod_inep/mural/:tipo/:origem_id/despublicar
+# Público (sem login):
+#   GET  /api/school/:cod_inep/mural?tipo=&pagina=            o feed: só as publicadas
+
+my $M = 'EduMaps::Model::Mural';
+
+sub _dbh($self) { $self->app->schema->storage->dbh }
+
+sub _tipo_ok($self) {
+  my $tipo = $self->param('tipo');
+  return 1 if grep { $_ eq $tipo } @{ $M->tipos };
+  $self->render(json => { error => 'Este tipo de conteúdo ainda não vai ao Mural.' }, status => 404);
+  return 0;
+}
+
+sub painel($self) {
+  return unless $self->_gestor_inep_ok;
+  my $dbh  = $self->_dbh;
+  my $inep = $self->param('cod_inep');
+  $M->atualizar($dbh, $inep);
+  my $rows = $dbh->selectall_arrayref(
+    q{SELECT id FROM clean.mural_entradas WHERE cod_inep = ? ORDER BY atualizado_em DESC, id DESC LIMIT 200},
+    undef, $inep);
+  $self->render(json => {
+    versao => $EduMaps::Model::Mural::VERSAO, selo => $EduMaps::Model::Mural::SELO,
+    contador => $M->contador($dbh, $inep),
+    entradas => [ map { $M->entrada($dbh, $_->[0]) } @$rows ],
+  });
+}
+
+sub mostrar($self) {
+  return unless $self->_gestor_inep_ok && $self->_tipo_ok;
+  my ($inep, $tipo, $id) = map { $self->param($_) } qw(cod_inep tipo origem_id);
+  my $pv = $M->previa($self->_dbh, $inep, $tipo, $id)
+    // return $self->render(json => { error => 'Objeto não encontrado nesta escola.' }, status => 404);
+  $self->render(json => { %{ $M->estado($self->_dbh, $inep, $tipo, $id) }, previa => $pv });
+}
+
+sub publicar($self) {
+  return unless $self->_gestor_inep_ok && $self->_tipo_ok;
+  my ($inep, $tipo, $id) = map { $self->param($_) } qw(cod_inep tipo origem_id);
+  my $r = $M->publicar($self->_dbh, $inep, $tipo, $id, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro}, ($r->{previa} ? (previa => $r->{previa}) : ()) }, status => $r->{status})
+    if $r->{erro};
+  $self->render(json => $r->{entrada});
+}
+
+sub despublicar($self) {
+  return unless $self->_gestor_inep_ok && $self->_tipo_ok;
+  my ($inep, $tipo, $id) = map { $self->param($_) } qw(cod_inep tipo origem_id);
+  my $r = $M->despublicar($self->_dbh, $inep, $tipo, $id, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $r->{entrada});
+}
+
+# Público: o feed da escola. Escola sem nada publicado responde 200 com a lista
+# vazia (o Mural existe para toda escola; vazio não é erro).
+sub feed($self) {
+  my $tipo = $self->param('tipo');
+  return $self->render(json => { error => 'Tipo desconhecido.' }, status => 400)
+    if defined $tipo && length $tipo && !grep { $_ eq $tipo } @EduMaps::Model::Mural::ORDEM;
+  $self->render(json => $M->feed($self->_dbh, $self->param('cod_inep'),
+    tipo => (length($tipo // '') ? $tipo : undef), pagina => $self->param('pagina')));
+}
+
+1;

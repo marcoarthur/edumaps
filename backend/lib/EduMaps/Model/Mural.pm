@@ -1,0 +1,276 @@
+package EduMaps::Model::Mural;
+use Mojo::Base -strict, -signatures;
+use utf8;
+use Mojo::JSON qw(encode_json decode_json);
+
+# #953 (épico #962): o Mural Público da Escola, a base.
+#
+# O Mural não cria conteúdo: publica a PROJEÇÃO de um objeto que a escola já
+# registra na gestão. Cada tipo (ação, meta, documento, parceria, reunião,
+# consulta, demonstrativo do PDDE; #955 a #960) se registra aqui com:
+#
+#   rotulo    => 'Ação do plano'
+#   projetar  => sub ($dbh, $cod_inep, $origem_id) -> { titulo, ... } ou undef
+#                (undef: a origem não existe mais, ou não é desta escola)
+#   publicavel=> sub ($dbh, $cod_inep, $origem_id, $projecao) -> undef ou o motivo
+#                (opcional: a regra do tipo, ex. parceria só com CNPJ)
+#   total     => sub ($dbh, $cod_inep) -> quantos objetos publicáveis a escola tem
+#                (o denominador "N de M", público por decisão do developer)
+#
+# A projeção passa SEMPRE pelo filtro de dados pessoais (pii_problemas) antes
+# de ir ao ar: CPF, e-mail, telefone e as chaves que nunca vão a público.
+# A entrada acompanha a origem (atualizar); se a origem some, vira histórico:
+# sai do feed e fica guardada com quem publicou e quando (MP-09).
+
+our $VERSAO = 'mural-v1';
+
+our $SELO  = 'Dado autodeclarado pela gestão da escola';
+our $AVISO = 'Publicação voluntária da escola. Não substitui o portal de transparência da prefeitura ou do estado.';
+
+our @ORDEM = qw(acao meta documento parceria reuniao consulta pdde);
+our %TIPOS;   # tipo => { rotulo, projetar, publicavel?, total? }
+
+our $POR_PAGINA = 20;
+
+sub registrar_tipo ($class, $tipo, %def) {
+  die "tipo do Mural desconhecido: $tipo" unless grep { $_ eq $tipo } @ORDEM;
+  die "tipo $tipo sem projetar" unless ref $def{projetar} eq 'CODE';
+  $TIPOS{$tipo} = { rotulo => $def{rotulo} // $tipo, %def };
+  return 1;
+}
+
+sub tipos ($class) { [ grep { $TIPOS{$_} } @ORDEM ] }
+
+# ---------------------------------------------------------------------------
+# O filtro de dados pessoais (o gate da LGPD, MP-01 a MP-04)
+# ---------------------------------------------------------------------------
+
+# Chaves que nunca vão a público, em qualquer nível da projeção.
+our %CHAVES_PROIBIDAS = map { $_ => 1 } qw(
+  cpf email e_mail telefone celular whatsapp contato contatos
+  responsavel_externo nome_responsavel_externo endereco_pessoal
+  ata ata_texto pauta_texto resposta respostas resposta_livre
+  participantes aluno alunos nome_aluno
+);
+
+my $RE_CPF   = qr/(?<![\d.\/-])(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?![\d\/-])/;
+my $RE_EMAIL = qr/[\w.+-]+@[\w-]+\.[\w.-]+/;
+my $RE_FONE  = qr/(?<!\d)(?:\(?\d{2}\)?\s?)?9?\d{4}-\d{4}(?!\d)/;
+
+# Lista de problemas da projeção ([] = pode ir ao ar). Cada um: { caminho, motivo }.
+sub pii_problemas ($class, $v, $caminho = '') {
+  my @p;
+  if (ref $v eq 'HASH') {
+    for my $k (sort keys %$v) {
+      my $c = length $caminho ? "$caminho.$k" : $k;
+      push @p, { caminho => $c, motivo => 'campo que nunca vai a público' } if $CHAVES_PROIBIDAS{ lc $k };
+      push @p, @{ $class->pii_problemas($v->{$k}, $c) };
+    }
+  }
+  elsif (ref $v eq 'ARRAY') {
+    my $i = 0;
+    push @p, @{ $class->pii_problemas($_, "$caminho\[" . $i++ . ']') } for @$v;
+  }
+  elsif (defined $v && !ref $v) {
+    push @p, { caminho => $caminho, motivo => 'parece um CPF' }      if $v =~ $RE_CPF;
+    push @p, { caminho => $caminho, motivo => 'parece um e-mail' }   if $v =~ $RE_EMAIL;
+    push @p, { caminho => $caminho, motivo => 'parece um telefone' } if $v =~ $RE_FONE;
+  }
+  return \@p;
+}
+
+# ---------------------------------------------------------------------------
+# Gestor: prévia, publicar, despublicar, estado
+# ---------------------------------------------------------------------------
+
+sub _tipo ($class, $tipo) { $TIPOS{ $tipo // '' } }
+
+# A projeção e se pode ir ao ar: { tipo, rotulo, origem_id, conteudo, pode, problemas, motivo }
+# undef se o tipo não existe ou a origem não é desta escola.
+sub previa ($class, $dbh, $cod_inep, $tipo, $origem_id) {
+  my $t = $class->_tipo($tipo) or return undef;
+  my $proj = $t->{projetar}->($dbh, $cod_inep, $origem_id) or return undef;
+  my $prob   = $class->pii_problemas($proj);
+  my $motivo = $t->{publicavel} ? $t->{publicavel}->($dbh, $cod_inep, $origem_id, $proj) : undef;
+  return {
+    tipo => $tipo, rotulo => $t->{rotulo}, origem_id => 0 + $origem_id,
+    conteudo => $proj, selo => $SELO,
+    pode => (!@$prob && !defined $motivo) ? \1 : \0,
+    problemas => $prob, motivo => $motivo,
+  };
+}
+
+sub _auditar ($class, $dbh, $entrada_id, $acao, $gestor_id) {
+  $dbh->do('INSERT INTO clean.mural_auditoria (entrada_id, acao, gestor_id) VALUES (?, ?, ?)',
+    undef, $entrada_id, $acao, $gestor_id);
+}
+
+# Publica (ou republica) a projeção. Devolve { ok => 1, entrada } ou { erro, status, previa }.
+sub publicar ($class, $dbh, $cod_inep, $tipo, $origem_id, $gestor_id) {
+  my $pv = $class->previa($dbh, $cod_inep, $tipo, $origem_id)
+    // return { erro => 'Objeto não encontrado nesta escola.', status => 404 };
+  return { erro => 'Esta entrada não pode ir ao Mural.', status => 422, previa => $pv } unless ${ $pv->{pode} };
+  my ($id) = $dbh->selectrow_array(<<~'SQL', undef, $cod_inep, $tipo, $origem_id, encode_json($pv->{conteudo}), $gestor_id);
+    INSERT INTO clean.mural_entradas (cod_inep, tipo, origem_id, conteudo, publicado_por)
+    VALUES (?, ?, ?, ?::jsonb, ?)
+    ON CONFLICT (cod_inep, tipo, origem_id) DO UPDATE
+       SET estado = 'publicado', conteudo = EXCLUDED.conteudo, publicado_em = now(),
+           atualizado_em = now(), publicado_por = EXCLUDED.publicado_por,
+           despublicado_em = NULL, despublicado_por = NULL
+    RETURNING id
+    SQL
+  $class->_auditar($dbh, $id, 'publicou', $gestor_id);
+  return { ok => 1, entrada => $class->entrada($dbh, $id) };
+}
+
+sub despublicar ($class, $dbh, $cod_inep, $tipo, $origem_id, $gestor_id) {
+  my ($id) = $dbh->selectrow_array(<<~'SQL', undef, $gestor_id, $cod_inep, $tipo, $origem_id);
+    UPDATE clean.mural_entradas
+       SET estado = 'despublicado', despublicado_em = now(), despublicado_por = ?, atualizado_em = now()
+     WHERE cod_inep = ? AND tipo = ? AND origem_id = ? AND estado = 'publicado'
+    RETURNING id
+    SQL
+  return { erro => 'Esta entrada não está no Mural.', status => 404 } unless $id;
+  $class->_auditar($dbh, $id, 'despublicou', $gestor_id);
+  return { ok => 1, entrada => $class->entrada($dbh, $id) };
+}
+
+sub _linha ($r) {
+  return undef unless $r;
+  return {
+    id => 0 + $r->{id}, tipo => $r->{tipo}, rotulo => ($TIPOS{ $r->{tipo} } // {})->{rotulo} // $r->{tipo},
+    origem_id => 0 + $r->{origem_id}, estado => $r->{estado},
+    conteudo => (ref $r->{conteudo} ? $r->{conteudo} : decode_json($r->{conteudo})),
+    primeira_publicacao => $r->{primeira_publicacao}, publicado_em => $r->{publicado_em},
+    atualizado_em => $r->{atualizado_em}, despublicado_em => $r->{despublicado_em},
+  };
+}
+
+my $COLS = q{id, tipo, origem_id, estado, conteudo::text AS conteudo,
+             to_char(primeira_publicacao AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') AS primeira_publicacao,
+             to_char(publicado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') AS publicado_em,
+             to_char(atualizado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') AS atualizado_em,
+             to_char(despublicado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') AS despublicado_em};
+
+sub entrada ($class, $dbh, $id) {
+  _linha($dbh->selectrow_hashref("SELECT $COLS FROM clean.mural_entradas WHERE id = ?", undef, $id));
+}
+
+# O estado de publicação de um objeto, para o controle na tela de origem:
+# { publicado => bool, publicado_em, primeira_publicacao } (nunca publicado: publicado falso).
+sub estado ($class, $dbh, $cod_inep, $tipo, $origem_id) {
+  my $e = _linha($dbh->selectrow_hashref(
+    "SELECT $COLS FROM clean.mural_entradas WHERE cod_inep = ? AND tipo = ? AND origem_id = ?",
+    undef, $cod_inep, $tipo, $origem_id));
+  return { publicado => \0 } unless $e;
+  return { publicado => ($e->{estado} eq 'publicado' ? \1 : \0), estado => $e->{estado},
+           publicado_em => $e->{publicado_em}, primeira_publicacao => $e->{primeira_publicacao} };
+}
+
+# ---------------------------------------------------------------------------
+# A entrada acompanha a origem
+# ---------------------------------------------------------------------------
+
+# Reprojeta as entradas publicadas da escola: a origem mudou, a entrada muda
+# (a primeira publicação fica); a origem sumiu, vira histórico; a projeção nova
+# não passa no filtro, sai do ar (despublicada pelo sistema). Devolve as contagens.
+sub atualizar ($class, $dbh, $cod_inep) {
+  my %n = (atualizadas => 0, historico => 0, retiradas => 0);
+  my $rows = $dbh->selectall_arrayref(
+    q{SELECT id, tipo, origem_id, conteudo::text AS conteudo FROM clean.mural_entradas WHERE cod_inep = ? AND estado = 'publicado'},
+    { Slice => {} }, $cod_inep);
+  for my $r (@$rows) {
+    my $t = $TIPOS{ $r->{tipo} } or next;   # tipo sem registro: fica como está
+    my $proj = $t->{projetar}->($dbh, $cod_inep, $r->{origem_id});
+    if (!$proj) {
+      $dbh->do(q{UPDATE clean.mural_entradas SET estado = 'historico', atualizado_em = now() WHERE id = ?}, undef, $r->{id});
+      $class->_auditar($dbh, $r->{id}, 'virou_historico', undef);
+      $n{historico}++;
+      next;
+    }
+    my $motivo = $t->{publicavel} ? $t->{publicavel}->($dbh, $cod_inep, $r->{origem_id}, $proj) : undef;
+    if (@{ $class->pii_problemas($proj) } || defined $motivo) {
+      $dbh->do(q{UPDATE clean.mural_entradas SET estado = 'despublicado', despublicado_em = now(), atualizado_em = now() WHERE id = ?},
+        undef, $r->{id});
+      $class->_auditar($dbh, $r->{id}, 'despublicou', undef);
+      $n{retiradas}++;
+      next;
+    }
+    my $novo = encode_json($proj);
+    next if _canon($novo) eq _canon($r->{conteudo});
+    $dbh->do(q{UPDATE clean.mural_entradas SET conteudo = ?::jsonb, atualizado_em = now() WHERE id = ?}, undef, $novo, $r->{id});
+    $class->_auditar($dbh, $r->{id}, 'atualizou', undef);
+    $n{atualizadas}++;
+  }
+  return \%n;
+}
+
+# JSON canônico (chaves ordenadas) para comparar a projeção nova com a guardada.
+sub _canon ($json) {
+  my $d = decode_json($json);
+  my $c; $c = sub ($v) {
+    return '{' . join(',', map { encode_json("$_") . ':' . $c->($v->{$_}) } sort keys %$v) . '}' if ref $v eq 'HASH';
+    return '[' . join(',', map { $c->($_) } @$v) . ']' if ref $v eq 'ARRAY';
+    return encode_json($v);
+  };
+  return $c->($d);
+}
+
+# ---------------------------------------------------------------------------
+# O contador (painel do gestor) e o denominador (página pública)
+# ---------------------------------------------------------------------------
+
+# { tipo => { rotulo, publicados, total } } e os totais. total: objetos
+# publicáveis que a escola tem (o denominador "3 de 12"), quando o tipo sabe contar.
+sub contador ($class, $dbh, $cod_inep) {
+  my %pub = map { ($_->[0] => 0 + $_->[1]) } @{ $dbh->selectall_arrayref(
+    q{SELECT tipo, count(*) FROM clean.mural_entradas WHERE cod_inep = ? AND estado = 'publicado' GROUP BY 1},
+    undef, $cod_inep) };
+  my %por;
+  my ($p, $t) = (0, 0);
+  for my $tipo (@{ $class->tipos }) {
+    my $def = $TIPOS{$tipo};
+    my $tot = $def->{total} ? 0 + $def->{total}->($dbh, $cod_inep) : undef;
+    $por{$tipo} = { rotulo => $def->{rotulo}, publicados => $pub{$tipo} // 0, total => $tot };
+    $p += $pub{$tipo} // 0;
+    $t += $tot // 0;
+  }
+  return { por_tipo => \%por, publicados => $p, publicaveis => $t, nao_publicados => ($t > $p ? $t - $p : 0) };
+}
+
+# ---------------------------------------------------------------------------
+# A página pública
+# ---------------------------------------------------------------------------
+
+# O feed: só as publicadas, cronológico (a mais recente primeiro), filtro por
+# tipo, paginado; com o selo, o aviso e o denominador por tipo.
+sub feed ($class, $dbh, $cod_inep, %o) {
+  $class->atualizar($dbh, $cod_inep);
+  my $tipo   = (defined $o{tipo} && $TIPOS{ $o{tipo} }) ? $o{tipo} : undef;
+  my $pg     = $o{pagina} // 1;
+  my $pagina = ($pg =~ /^\d+$/ && $pg > 0) ? 0 + $pg : 1;
+  my ($total) = $dbh->selectrow_array(
+    q{SELECT count(*) FROM clean.mural_entradas WHERE cod_inep = ? AND estado = 'publicado' AND (?::text IS NULL OR tipo = ?)},
+    undef, $cod_inep, $tipo, $tipo);
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $cod_inep, $tipo, $tipo, $POR_PAGINA, ($pagina - 1) * $POR_PAGINA);
+    SELECT $COLS FROM clean.mural_entradas
+     WHERE cod_inep = ? AND estado = 'publicado' AND (?::text IS NULL OR tipo = ?)
+     ORDER BY publicado_em DESC, id DESC
+     LIMIT ? OFFSET ?
+    SQL
+  my @ent = map {
+    my $e = _linha($_);
+    +{ map { ($_ => $e->{$_}) } qw(tipo rotulo conteudo primeira_publicacao atualizado_em) }
+  } @$rows;
+  my $c = $class->contador($dbh, $cod_inep);
+  return {
+    cod_inep => 0 + $cod_inep, versao => $VERSAO, selo => $SELO, aviso => $AVISO,
+    tipo => $tipo, pagina => $pagina, por_pagina => $POR_PAGINA, total => 0 + $total,
+    denominador => { map { ($_ => { rotulo => $c->{por_tipo}{$_}{rotulo},
+                                     publicados => $c->{por_tipo}{$_}{publicados},
+                                     total => $c->{por_tipo}{$_}{total} }) } keys %{ $c->{por_tipo} } },
+    entradas => \@ent,
+  };
+}
+
+1;
