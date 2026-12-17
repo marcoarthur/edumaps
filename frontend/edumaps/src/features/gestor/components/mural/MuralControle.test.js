@@ -72,3 +72,24 @@ describe("MuralContadorCard", () => {
     expect(screen.queryByTestId("mural-contador")).toBeNull();
   });
 });
+
+describe("MuralControle (documento)", () => {
+  beforeEach(() => {
+    resetMuralMock();
+    setApiToken(SESSION_TOKEN);
+  });
+
+  it("sem o tipo não publica; o arquivo pede a confirmação", async () => {
+    render(MuralControle, { inep: "60956001", tipo: "documento", origemId: 4, titulo: "ppp.pdf" });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: ppp.pdf" }));
+    expect(await screen.findByTestId("mural-bloqueio")).toHaveTextContent("tipo do documento");
+    expect(screen.getByRole("button", { name: "Publicar no Mural" })).toBeDisabled();
+    await fireEvent.change(screen.getByLabelText("Tipo do documento"), { target: { value: "ppp" } });
+    await fireEvent.click(screen.getByLabelText(/Publicar também o arquivo/));
+    expect(screen.getByLabelText(/Conferi o arquivo/)).not.toBeChecked();
+    await fireEvent.click(screen.getByLabelText(/Conferi o arquivo/));
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar e ver a prévia" }));
+    await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("qualquer pessoa pode baixar"));
+    expect(screen.getByRole("button", { name: "Publicar no Mural" })).toBeEnabled();
+  });
+});

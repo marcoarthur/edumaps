@@ -12,7 +12,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
 
-  /** @type {{ inep: string|number, tipo: "acao"|"meta", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
+  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
   let { inep, tipo, origemId, titulo, publicado = false, onMudou = () => {} } = $props();
 
   let aberto = $state(false);
@@ -27,12 +27,14 @@
     situacao: "Situação", prazo: "Prazo", concluida_em: "Concluída em", plano: "Plano", objetivo: "Objetivo",
     meta: "Meta", responsavel: "Responsável", resumo: "Resumo", evidencias: "Evidências", indicador: "Indicador",
     unidade: "Unidade", sentido: "Sentido", linha_base: "Linha de base", alvo: "Alvo", ultima_medicao: "Última medição",
+    tipo_documento: "Tipo", versao: "Versão", versao_data: "Data da versão", arquivo: "Arquivo",
   };
   const fmtData = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split("-").reverse().join("/") : v);
   function fmt(k, v) {
     if (v === null || v === undefined || v === "") return "—";
     if (k === "evidencias") return v.length ? v.map((e) => (e.titulo ? `${e.tipo}: ${e.titulo}` : e.tipo)).join("; ") : "nenhuma";
     if (k === "ultima_medicao") return `${v.valor} (${fmtData(v.referencia)}, ${v.origem})`;
+    if (k === "arquivo") return `${v.formato}, ${v.tamanho} (qualquer pessoa pode baixar)`;
     return String(fmtData(v));
   }
   const linhas = $derived(item ? Object.keys(ROTULOS).filter((k) => k in item.previa.conteudo).map((k) => [ROTULOS[k], fmt(k, item.previa.conteudo[k])]) : []);
@@ -52,7 +54,10 @@
     try {
       item = await getMuralItem(inep, tipo, origemId);
       const c = item.previa.campos;
-      form = c ? { responsavel_cargo: c.responsavel_cargo ?? "", mostrar_nome: !!c.mostrar_nome, resumo_publico: c.resumo_publico ?? "", nome: c.responsavel ?? "" } : null;
+      form = !c ? null
+        : tipo === "documento"
+          ? { tipo_documento: c.tipo_documento ?? "", descricao_publica: c.descricao_publica ?? "", arquivo_publico: !!c.arquivo_publico, conferi_arquivo: !!c.arquivo_publico, tipos: c.tipos ?? [] }
+          : { responsavel_cargo: c.responsavel_cargo ?? "", mostrar_nome: !!c.mostrar_nome, resumo_publico: c.resumo_publico ?? "", nome: c.responsavel ?? "" };
     } catch (e) {
       erro = msg(e, "Não foi possível abrir a prévia do Mural.");
     } finally {
@@ -63,11 +68,12 @@
   async function salvarCampos() {
     ocupado = true;
     try {
-      item = await salvarCamposMural(inep, tipo, origemId, {
-        responsavel_cargo: form.responsavel_cargo.trim() || null,
-        mostrar_nome: form.mostrar_nome,
-        resumo_publico: form.resumo_publico.trim() || null,
-      });
+      const campos = tipo === "documento"
+        ? { tipo_documento: form.tipo_documento || null, descricao_publica: form.descricao_publica.trim() || null,
+            arquivo_publico: form.arquivo_publico, conferi_arquivo: form.conferi_arquivo }
+        : { responsavel_cargo: form.responsavel_cargo.trim() || null, mostrar_nome: form.mostrar_nome,
+            resumo_publico: form.resumo_publico.trim() || null };
+      item = await salvarCamposMural(inep, tipo, origemId, campos);
       addToast("Prévia atualizada.", "success");
     } catch (e) {
       addToast(msg(e, "Não foi possível salvar."), "error");
@@ -129,7 +135,29 @@
           <p class="text-[11px] text-gray-500 italic">{item.previa.selo}</p>
         </div>
 
-        {#if form}
+        {#if form && tipo === "documento"}
+          <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
+            <legend class="font-semibold text-gray-700">O que só o Mural mostra</legend>
+            <label class="block text-gray-600"><span class="block">Tipo do documento</span>
+              <select bind:value={form.tipo_documento} class="mt-0.5 h-8 px-2 rounded-md border border-gray-300 text-sm bg-white">
+                <option value="">Escolha…</option>
+                {#each form.tipos as tp (tp.valor)}<option value={tp.valor}>{tp.rotulo}</option>{/each}
+              </select></label>
+            <label class="block text-gray-600"><span class="block">Descrição para as famílias (opcional, até 280 caracteres)</span>
+              <textarea bind:value={form.descricao_publica} maxlength="280" rows="2" class="mt-0.5 w-full px-2 py-1 rounded-md border border-gray-300 text-sm"></textarea></label>
+            <label class="flex items-start gap-1.5 text-gray-600">
+              <input type="checkbox" bind:checked={form.arquivo_publico} class="mt-0.5" />
+              <span>Publicar também o arquivo da versão atual (qualquer pessoa poderá baixar).</span>
+            </label>
+            {#if form.arquivo_publico}
+              <label class="flex items-start gap-1.5 text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-1.5">
+                <input type="checkbox" bind:checked={form.conferi_arquivo} class="mt-0.5" />
+                <span>Conferi o arquivo: não tem nome de aluno, CPF, telefone, endereço ou outro dado pessoal. O EduMaps não lê o conteúdo do arquivo.</span>
+              </label>
+            {/if}
+            <button type="button" disabled={ocupado} onclick={salvarCampos} class="px-2.5 py-1 rounded-md bg-gray-200 text-gray-800 font-medium hover:bg-gray-300 disabled:opacity-50">Salvar e ver a prévia</button>
+          </fieldset>
+        {:else if form}
           <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
             <legend class="font-semibold text-gray-700">O que só o Mural mostra</legend>
             <label class="block text-gray-600"><span class="block">Cargo ou função do responsável (vai no lugar do nome)</span>

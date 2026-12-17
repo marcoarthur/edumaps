@@ -33,6 +33,16 @@ function previa(tipo, id) {
     if (c.resumo_publico) conteudo.resumo = c.resumo_publico;
     return { tipo, rotulo: "Ação do plano", origem_id: Number(id), conteudo, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola", campos: { responsavel: "Maria", ...c } };
   }
+  if (tipo === "documento") {
+    const c = campos.get(`documento:${id}`) ?? { tipo_documento: null, descricao_publica: null, arquivo_publico: false };
+    const conteudo = { titulo: `Documento ${id}`, versao: 1, versao_data: "2026-12-01" };
+    if (c.tipo_documento) conteudo.tipo_documento = "Projeto político-pedagógico";
+    if (c.descricao_publica) conteudo.resumo = c.descricao_publica;
+    if (c.arquivo_publico) conteudo.arquivo = { url: `/mural/x/documento/${id}`, formato: "PDF", tamanho: "12 KB" };
+    return { tipo, rotulo: "Documento", origem_id: Number(id), conteudo, pode: !!c.tipo_documento, problemas: [],
+      motivo: c.tipo_documento ? null : "Informe o tipo do documento (PPP, regimento, plano…).", selo: "Dado autodeclarado pela gestão da escola",
+      campos: { ...c, tipos: [{ valor: "ppp", rotulo: "Projeto político-pedagógico" }, { valor: "outro", rotulo: "Outro" }] } };
+  }
   return { tipo, rotulo: "Meta do plano", origem_id: Number(id), conteudo: { titulo: `Meta ${id}`, linha_base: 40, alvo: 70 }, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola" };
 }
 
@@ -73,6 +83,13 @@ export const gestorMuralHandlers = [
     const b = await request.json();
     if (b.mostrar_nome && !b.responsavel_cargo) {
       return HttpResponse.json({ error: "Para mostrar o nome, informe também o cargo ou a função." }, { status: 400 });
+    }
+    if (params.tipo === "documento") {
+      if (b.arquivo_publico && !b.conferi_arquivo) {
+        return HttpResponse.json({ error: "Para publicar o arquivo, confirme que conferiu que ele não tem dado pessoal." }, { status: 400 });
+      }
+      campos.set(`documento:${params.id}`, { tipo_documento: b.tipo_documento || null, descricao_publica: b.descricao_publica || null, arquivo_publico: !!b.arquivo_publico });
+      return HttpResponse.json(item(params.tipo, params.id));
     }
     campos.set(`acao:${params.id}`, { responsavel_cargo: b.responsavel_cargo || null, mostrar_nome: !!b.mostrar_nome, resumo_publico: b.resumo_publico || null });
     return HttpResponse.json(item(params.tipo, params.id));

@@ -268,6 +268,7 @@ our @CAMPOS = (
   [ indicador => 'Indicador' ], [ unidade => 'Unidade' ], [ sentido => 'Sentido' ],
   [ linha_base => 'Linha de base' ], [ alvo => 'Alvo' ], [ ultima_medicao => 'Última medição' ],
   [ evidencias => 'Evidências' ],
+  [ tipo_documento => 'Tipo' ], [ versao => 'Versão' ], [ versao_data => 'Data da versão' ],
 );
 
 sub _data_br ($v) { $v =~ /^(\d{4})-(\d{2})-(\d{2})/ ? "$3/$2/$1" : $v }

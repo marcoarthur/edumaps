@@ -6,6 +6,7 @@
   e o container (página) executa a API e atualiza o estado.
 -->
 <script>
+  import MuralControle from "../mural/MuralControle.svelte";
   import { MIME_ROTULO, formatarTamanho } from "../../constants/documentos.js";
   import TagEditor from "./TagEditor.svelte";
 
@@ -15,6 +16,10 @@
     selecionada = null,
     onSelecionarPasta,
     onAcao,
+    // #956: o controle do Mural em cada documento (sem inep, não aparece)
+    inep = null,
+    noMural = {},
+    onMural = () => {},
   } = $props();
 
   // Pastas ficam abertas por padrão; o usuário recolhe as que quiser.
@@ -279,6 +284,12 @@
             <button type="button" aria-label={`Excluir documento ${n.doc.nome}`} onclick={() => onAcao("excluir-doc", { doc: n.doc })} class="px-1 text-gray-400 hover:text-red-600 text-sm" title="Excluir">🗑</button>
           </span>
         </div>
+        {#if inep}
+          <div class="pl-8 pb-1">
+            <MuralControle {inep} tipo="documento" origemId={n.doc.id} titulo={n.doc.nome}
+              publicado={!!noMural[`documento:${n.doc.id}`]} onMudou={(pub) => onMural(n.doc.id, pub)} />
+          </div>
+        {/if}
 
         {#if vazioEditorAberto("doc", n.doc.id) || (editor && editor.modo === "tags" && editor.doc?.id === n.doc.id)}
           {#if editor.modo === "renomear"}
