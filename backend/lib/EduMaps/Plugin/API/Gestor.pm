@@ -310,6 +310,7 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/mural/:tipo/:origem_id' => $mu_check)->to('gestor_mural#mostrar')->name('gestor_mural_mostrar');
   $auth->post('/:cod_inep/mural/:tipo/:origem_id/publicar' => $mu_check)->to('gestor_mural#publicar')->name('gestor_mural_publicar');
   $auth->post('/:cod_inep/mural/:tipo/:origem_id/despublicar' => $mu_check)->to('gestor_mural#despublicar')->name('gestor_mural_despublicar');
+  $auth->put('/:cod_inep/mural/:tipo/:origem_id/campos' => $mu_check)->to('gestor_mural#campos')->name('gestor_mural_campos');
 
   $auth->get('/:cod_inep/manutencao' => $check)->to('gestor_manutencao#listar')->name('gestor_manutencao');
   $auth->post('/:cod_inep/manutencao' => $check)->to('gestor_manutencao#criar')->name('gestor_manutencao_criar');

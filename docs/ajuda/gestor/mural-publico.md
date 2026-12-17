@@ -1,0 +1,63 @@
+---
+titulo: "Publicar ações e metas no Mural Público da escola"
+publico: [gestor]
+modulo: gestor
+nivel: basico
+status: parcial
+relacionadas: [planos-de-gestao, painel-do-gestor]
+funcionalidade: ../../funcionalidades/gestor/mural-publico.md
+ultima_revisao: 2026-12-17
+---
+
+# Publicar ações e metas no Mural Público da escola
+
+> **Para quem:** gestor que quer mostrar às famílias e à comunidade o que a escola está fazendo
+> **Tempo de leitura:** ~3 min
+
+## Em 30 segundos
+
+O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
+
+## Passo a passo
+
+1. **Onde ir:** `Gestão > Planos de gestão`. Abra um plano em vigor.
+2. **O que ver:** cada meta e cada ação têm o botão **Publicar no Mural**. Quando o item já está publicado, o botão diz **✓ No Mural**.
+3. **O que fazer:**
+   - Clique no botão para ver a **prévia**: é exatamente o que vai aparecer na página pública, com o selo "Dado autodeclarado pela gestão da escola".
+   - Na ação, informe o **cargo ou a função** do responsável (por exemplo, "Coordenação pedagógica"). É isso que aparece no lugar do nome.
+   - Se quiser, escreva um **resumo para as famílias**, com até 280 caracteres. Clique em **Salvar e ver a prévia**.
+   - Clique em **Publicar no Mural** e depois em **Confirmar**.
+4. **Como saber que deu certo:** o botão passa a mostrar **✓ No Mural**, e a prévia diz desde quando o item está publicado. O painel do gestor mostra quantos itens estão publicados de quantos poderiam estar.
+
+Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da página pública na hora, e o plano não muda.
+
+## O que vai e o que não vai
+
+| Vai | Não vai |
+|---|---|
+| Na ação: o título, a situação, o prazo, o plano, o objetivo e a meta ligada | O custo, o fornecedor e o documento fiscal |
+| O cargo ou a função do responsável | O nome do responsável, salvo escolha sua |
+| O resumo para as famílias | O texto das notas e das atas |
+| A lista das evidências (o tipo e o título) | |
+| Na meta: o indicador, a linha de base, o alvo e a última medição | A nota da medição |
+
+## Limitações conhecidas
+
+- Plano em **rascunho** não publica: coloque o plano em vigor antes.
+- Quando o plano é **arquivado** ou a ação é **apagada**, o item sai do Mural sozinho. O registro de quem publicou e quando fica guardado.
+- Quando você muda a ação (por exemplo, a conclui), o Mural mostra a mudança e mantém a data da primeira publicação.
+- A página pública e os outros tipos de conteúdo (documentos, parcerias, reuniões, pesquisas, PDDE) ainda vão entrar.
+
+## Privacidade
+
+Antes de ir ao ar, um filtro confere a entrada. Se encontrar algo que parece um CPF, um e-mail ou um telefone, ou um campo que nunca vai a público, a publicação é recusada e a prévia mostra o motivo. Se um dado assim aparecer depois no plano, o item sai do Mural sozinho.
+
+O nome do responsável só aparece se você marcar **Mostrar também o nome**, e só deve ser marcado para um servidor no exercício da função.
+
+## Perguntas frequentes
+
+**Sou obrigado a publicar?** Não. O Mural é voluntário. O painel mostra o "N de M" para você acompanhar.
+
+**Quem vê o Mural?** Qualquer pessoa, sem login.
+
+**Quem pode publicar?** O gestor da escola, com a conta dele.

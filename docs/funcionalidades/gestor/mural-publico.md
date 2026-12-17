@@ -1,14 +1,14 @@
 ---
 titulo: Mural Público da Escola
 modulo: gestor
-status: planejado
+status: parcial
 audiencia: [gestor, comunidade, secretaria]
 relacionadas: [planos-gestao, documentos-planos, relacoes-institucionais, reunioes-atas, pesquisas, dinheiro-da-escola, visao-da-rede]
 ---
 
 # Mural Público da Escola
 
-> Módulo: `gestor` · Status: ⚪ planejado (épico #962) · Público: gestor, comunidade, secretaria
+> Módulo: `gestor` · Status: 🟡 parcial (épico #962) · Público: gestor, comunidade, secretaria
 
 ## O que é
 
@@ -34,7 +34,8 @@ O Mural é voluntário e não substitui o portal de transparência da prefeitura
 ## Andamento
 
 - **#953 (a base):** pronta. O sistema guarda o que foi ao ar com a data e com quem publicou ou despublicou. Mostra a prévia antes de publicar e acompanha as mudanças da origem. Quando a origem é apagada, a entrada vira histórico interno. Um filtro barra CPF, e-mail, telefone e os campos que nunca vão a público. O contador e o feed público funcionam pela API.
-- **Ainda não visível:** nenhum tipo de conteúdo foi plugado; eles entram a partir da #955. A página pública é a #954.
+- **#955 (ações e metas do plano):** pronta. Na tela do plano, cada ação e cada meta têm "Publicar no Mural", com a prévia e a confirmação, e "Tirar do Mural", com confirmação. A ação mostra o cargo ou a função do responsável; o nome só aparece se o gestor escolher, e só para servidor no exercício da função. A ação pode ter um resumo curto para as famílias. Nunca vão o custo, o fornecedor nem o texto da nota ou da ata. A meta mostra o indicador, a linha de base, o alvo e a última medição. Plano em rascunho não publica; plano arquivado sai do Mural. O painel do gestor mostra quantos itens estão publicados de quantos poderiam estar.
+- **Ainda não visível ao público:** a página pública é a #954. Os outros tipos entram nas #956 a #960.
 
 ## Referências
 

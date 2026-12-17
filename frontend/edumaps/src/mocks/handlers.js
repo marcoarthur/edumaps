@@ -14,6 +14,7 @@ import { gestorOsmHandlers } from "@/features/gestor/mocks/osmHandlers.js";
 import { gestorInfluenciaHandlers } from "@/features/gestor/mocks/influenciaHandlers.js";
 import { gestorRelatoriosHandlers } from "@/features/gestor/mocks/relatoriosHandlers.js";
 import { gestorPlanosHandlers } from "@/features/gestor/mocks/planosHandlers.js";
+import { gestorMuralHandlers } from "@/features/gestor/mocks/muralHandlers.js";
 import { gestorAssessorHandlers } from "@/features/gestor/mocks/assessorHandlers.js";
 import { gestorIdebEsperadoHandlers } from "@/features/gestor/mocks/idebEsperadoHandlers.js";
 import { configHandlers } from "@/features/config/mocks/configHandlers.js";
@@ -32,6 +33,7 @@ export const handlers = [
   ...clusterGeotagHandlers,
   ...gestorPesquisasHandlers,
   ...gestorAssessorHandlers,
+  ...gestorMuralHandlers,
   ...gestorIdebEsperadoHandlers,
   ...gestorReunioesHandlers,
   ...gestorInventarioHandlers,

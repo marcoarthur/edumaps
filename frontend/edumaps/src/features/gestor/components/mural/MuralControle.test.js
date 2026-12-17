@@ -1,0 +1,74 @@
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
+import MuralControle from "./MuralControle.svelte";
+import MuralContadorCard from "./MuralContadorCard.svelte";
+import { resetMuralMock } from "../../mocks/muralHandlers.js";
+import { SESSION_TOKEN } from "../../mocks/fixtures.js";
+import { setApiToken } from "@/shared/api/client.js";
+
+vi.mock("@/shared/stores/toastStore.js", () => ({ addToast: vi.fn() }));
+
+// #955 (épico #962): o controle de publicação no Mural e o contador.
+describe("MuralControle", () => {
+  beforeEach(() => {
+    resetMuralMock();
+    setApiToken(SESSION_TOKEN);
+  });
+
+  it("abre a prévia, pede confirmação e publica", async () => {
+    const onMudou = vi.fn();
+    render(MuralControle, { inep: "60955001", tipo: "acao", origemId: 7, titulo: "Cantinho de leitura", onMudou });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: Cantinho de leitura" }));
+    expect(await screen.findByTestId("mural-previa")).toHaveTextContent("Ação 7");
+    expect(screen.getByText("Dado autodeclarado pela gestão da escola")).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "Publicar no Mural" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(onMudou).toHaveBeenCalledWith(true));
+    expect(await screen.findByRole("button", { name: "Tirar do Mural" })).toBeInTheDocument();
+  });
+
+  it("o cargo vai no lugar do nome; o nome só com a escolha", async () => {
+    render(MuralControle, { inep: "60955001", tipo: "acao", origemId: 8, titulo: "Horta" });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: Horta" }));
+    const cargo = await screen.findByLabelText(/Cargo ou função/);
+    await fireEvent.input(cargo, { target: { value: "Direção" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar e ver a prévia" }));
+    await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("Direção"));
+    expect(screen.getByTestId("mural-previa")).not.toHaveTextContent("Maria");
+    await fireEvent.click(screen.getByLabelText(/Mostrar também o nome/));
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar e ver a prévia" }));
+    await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("Maria (Direção)"));
+  });
+
+  it("tirar do Mural pede confirmação", async () => {
+    const onMudou = vi.fn();
+    render(MuralControle, { inep: "60955001", tipo: "meta", origemId: 3, titulo: "Fluência", onMudou });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: Fluência" }));
+    await fireEvent.click(await screen.findByRole("button", { name: "Publicar no Mural" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    const tirar = await screen.findByRole("button", { name: "Tirar do Mural" });
+    const conf = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await fireEvent.click(tirar);
+    expect(onMudou).toHaveBeenCalledTimes(1);
+    await fireEvent.click(tirar);
+    await waitFor(() => expect(onMudou).toHaveBeenLastCalledWith(false));
+    conf.mockRestore();
+  });
+});
+
+describe("MuralContadorCard", () => {
+  beforeEach(() => resetMuralMock());
+
+  it("mostra publicados de publicáveis", async () => {
+    setApiToken(SESSION_TOKEN);
+    render(MuralContadorCard, { inep: "60955001" });
+    expect(await screen.findByTestId("mural-contador")).toHaveTextContent("0 publicado(s) de 4");
+  });
+
+  it("sem sessão o cartão não aparece", async () => {
+    setApiToken(null);
+    render(MuralContadorCard, { inep: "60955001" });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByTestId("mural-contador")).toBeNull();
+  });
+});
