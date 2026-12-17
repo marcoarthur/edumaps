@@ -153,4 +153,16 @@ describe("OsmPoisPanel", () => {
       screen.queryByRole("button", { name: /Buscar equipamentos/ }),
     ).not.toBeInTheDocument();
   });
+
+  it("#938: recarrega quando o cartão da oficina termina o levantamento", async () => {
+    let n = 0;
+    server.use(http.get("/api/gestor/11000040/osm/pois", () => { n += 1; return HttpResponse.json(OSM_POIS_STATUS_RECENT_FIXTURE); }));
+    render(OsmPoisPanel, { inep: "11000040" });
+    await waitFor(() => expect(n).toBe(1));
+    eventBus.emit("gestor/osm-pois-done", { inep: "11000040" }, { source: "AponteOficina" });
+    await waitFor(() => expect(n).toBe(2));
+    eventBus.emit("gestor/osm-pois-done", { inep: "99" }, { source: "AponteOficina" });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(n).toBe(2);
+  });
 });

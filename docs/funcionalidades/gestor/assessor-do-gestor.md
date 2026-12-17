@@ -47,7 +47,8 @@ telas; e, no agregado, a secretaria (P2).
   ação, quem contrata e quem assina (a UEx com três orçamentos; a secretaria na
   parceria com associações), o que pedir no orçamento, as vedações que o
   sistema não confere e o que pode ter custo zero, como a visita guiada a um
-  equipamento público do entorno. Lista as associações de cultura, esporte e
+  equipamento público do entorno (que o próprio cartão levanta, se o entorno
+  da escola ainda não foi levantado). Lista as associações de cultura, esporte e
   educação a até 3 km, pela distância e com a busca pelo nome, a partir do
   cadastro público de CNPJ; não indica nenhuma organização. Com menos de três
   perto, diz o que a norma prevê para menos de três orçamentos e mostra, à

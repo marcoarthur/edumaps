@@ -160,7 +160,14 @@
     restaurarSessao();
     loadStatus();
   });
-  onDestroy(() => cancelWatch?.());
+  // #938: o cartão da oficina pode levantar o entorno; o painel recarrega
+  const pararOuvir = eventBus.on(OSM_EVENTS.DONE, (payload, ev) => {
+    if (ev?.source !== "OsmPoisPanel" && String(payload?.inep) === String(inep) && !busy) loadStatus();
+  });
+  onDestroy(() => {
+    cancelWatch?.();
+    pararOuvir();
+  });
 </script>
 
 <section id="osm-pois" class="space-y-4 scroll-mt-4" aria-label="Equipamentos no entorno (OSM)">
