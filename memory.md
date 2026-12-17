@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-17 (iv): rodada VD, os vídeos de demonstração
+
+- **Proposta do developer:** testes E2E que gravam screencasts do Mural para o YouTube. Rodada VD em `docs/personas/publicos/avaliacoes/2026-12-17-demos-em-video.md` (VD-01 a VD-10).
+- **Decisões do developer (17/12):**
+  - adotar o **Playwright** (o primeiro e2e roteirizado do projeto; roda em contêiner, o download da imagem ou dos navegadores está autorizado);
+  - tirar o "Seguir Murais" (fora da v1 da spec);
+  - abrir as issues: **#974** (a base e o demo `mural-publicar-acao`, aceite pelo vídeo assistido) e **#975** (os sete demos do Mural, só depois do aceite da #974).
+- **Em aberto:** a regra "todo fluxo novo ganha demo" (depois de medir o custo); o canal no YouTube e a publicação (do developer).
+- Na CI do main, o `ingestion_runner.t` (teste do stall) falhou uma vez e passou na repetição: instável.
+
 ## Sessão 2026-12-17 (iii): o Mural Público da Escola (épico #962, #953 a #961)
 
 - **Decisões do developer (17/12):** a partir de "pode mergear a #965 e seguir com a #955", uma issue por vez, com o OK de merge em cada PR, até "pode mergear a #973 e fechar o ciclo do épico". As nove issues e o épico #962 fecharam.

@@ -117,7 +117,15 @@ A especialista geoespacial não se aplica: nenhum fluxo é de análise espacial.
 2. **Issue B, os demos do Mural**, depois do aceite da A: a meta, a parceria com CNPJ, a consulta (9 e 10 respostas), o PDDE, a página pública sem login, a rede e a contestação.
 3. **Fora:** o Seguir Murais (sem spec), o canal e a publicação (decisão do developer).
 
-## Decisões pedidas ao developer
+## Decisões do developer (17/12)
+
+"Pode adotar o Playwright, tirar o Seguir Murais e abrir as issues":
+- o Playwright é adotado (VD-01), com o download da imagem ou dos navegadores;
+- o "Seguir Murais" sai do escopo (VD-02);
+- issues abertas: **#974** (a base e o primeiro demo, `mural-publicar-acao`) e **#975** (os sete demos do Mural, com a rede, o PDDE e a contestação), na ordem: a #975 só depois do aceite da #974;
+- a regra "todo fluxo novo ganha demo" não foi decidida: fica, como proposto, para depois de medir o custo de três ou quatro demos.
+
+## Decisões pedidas ao developer (respondidas acima)
 
 1. Adotar o Playwright como framework E2E scriptado (VD-01), com o download da imagem ou dos navegadores (cerca de 2 GB)?
 2. Tirar o "Seguir Murais" do escopo dos demos (VD-02)? Ou abrir antes uma spec para ele?
