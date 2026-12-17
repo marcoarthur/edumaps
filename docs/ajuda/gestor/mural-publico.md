@@ -16,7 +16,7 @@ ultima_revisao: 2026-12-17
 
 ## Em 30 segundos
 
-O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão, documentos, parcerias, as deliberações das reuniões e o resultado das pesquisas. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
+O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Ações e metas do plano de gestão, documentos, parcerias, as deliberações das reuniões, o resultado das pesquisas e o dinheiro do PDDE. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
 
 ## Passo a passo
 
@@ -51,6 +51,15 @@ Nos **resultados** da pesquisa, a seção do Mural publica só o **resultado agr
 
 Você pode escrever uma **metodologia breve** (como a pesquisa foi divulgada). Em branco, vai um texto padrão que avisa que a pesquisa mostra quem quis responder, não uma amostra da comunidade.
 
+### O dinheiro do PDDE
+
+Em **Dinheiro**, no quadro do recebido e do executado, a seção do Mural publica o **demonstrativo do exercício** escolhido: é a versão digital do demonstrativo que a UEx já afixa na escola.
+
+- **O recebido** vem do FNDE (dado oficial), por parcela, com o custeio, o capital e a data do pagamento.
+- **O gasto** é o total executado nas ações do plano de gestão pagas com o PDDE naquele ano, com o selo de **autodeclarado**. Registre no plano o valor e a data da execução: sem isso, o demonstrativo não vai ao ar.
+- O **saldo estimado** é o recebido menos o gasto declarado (não é o extrato da conta).
+- **Nunca vai** a lista do que foi comprado, o fornecedor ou a nota fiscal: só os totais. Você pode escrever uma **nota** curta (por exemplo, para onde vai o saldo).
+
 ### Parcerias
 
 Na tela de cada relação institucional, o mesmo botão publica a parceria. Só a entidade com **CNPJ válido** (informado no cadastro da entidade) pode ir ao Mural; a relação com família ou pessoa física nunca vai. Se quiser, informe a **base legal** (por exemplo, "Lei 13.019/2014, termo de colaboração").
@@ -76,7 +85,6 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 - Plano em **rascunho** não publica: coloque o plano em vigor antes.
 - Quando o plano é **arquivado** ou a ação é **apagada**, o item sai do Mural sozinho. O registro de quem publicou e quando fica guardado.
 - Quando você muda a ação (por exemplo, a conclui), o Mural mostra a mudança e mantém a data da primeira publicação.
-- O PDDE ainda vai entrar.
 
 ## Privacidade
 

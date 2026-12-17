@@ -245,3 +245,4 @@ mural_documento [mural_publico gestor_documentos] 2026-12-17T20:00:00Z Marco Art
 mural_parceria [mural_documento relacoes_escolar] 2026-12-17T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #957: parcerias no Mural (so com CNPJ) e a contestacao
 mural_reuniao [mural_parceria gestor_reunioes] 2026-12-17T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #958: as deliberacoes da reuniao para o Mural
 mural_consulta [mural_reuniao gestor_respostas] 2026-12-18T00:00:00Z Marco Arthur <arthurpbs@gmail.com> # #959: o resultado agregado das pesquisas no Mural
+mural_pdde [mural_consulta] 2026-12-18T01:00:00Z Marco Arthur <arthurpbs@gmail.com> # #960: o demonstrativo do PDDE no Mural

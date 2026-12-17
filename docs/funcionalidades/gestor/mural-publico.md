@@ -41,7 +41,8 @@ O Mural é voluntário e não substitui o portal de transparência da prefeitura
 - **Em aberto (decisão do developer):** a taxonomia da área temática da parceria (por ora, só a área da base das associações) e o prazo de resposta da contestação.
 - **#958 (as deliberações das reuniões):** pronta. A ata nunca vai a público. Na reunião realizada, o gestor escreve à parte as "deliberações para o Mural" e, se houver, a data em que o conselho escolar as aprovou; a prévia mostra exatamente o texto publicado. Vão o título, a data e as deliberações; nunca a ata, a pauta, os participantes, o local ou o link.
 - **#959 (as pesquisas, como consulta à comunidade):** pronta. Vai só o resultado agregado: o título, o período, o total de respostas, a metodologia breve (a do gestor ou um texto padrão que diz que não é amostra estatística) e, das perguntas de escolha, a contagem e o percentual por opção. Precisa de pelo menos 10 respostas; a opção com menos de 3 respostas entra em "outras" (e "outras" com menos de 3 mostra só "menos de 3"); as respostas livres nunca vão. A conferir: o critério de divulgação do Saeb por escola, no documento do Inep.
-- **Ainda faltam:** PDDE (#960) e o controle da rede (#961).
+- **#960 (o demonstrativo do PDDE):** pronta. Por exercício, a versão digital do demonstrativo que a UEx já afixa na escola (Res. CD/FNDE 15/2021): o recebido, dado oficial do FNDE por destinação (custeio, capital e data do pagamento), com o selo e a fonte; o gasto, o total executado nas ações do plano de gestão pagas com o PDDE, com o selo de autodeclarado; o saldo estimado e uma nota opcional da escola. Só o agregado: nunca a lista do que foi comprado, o fornecedor ou a nota fiscal. Sem o gasto registrado no plano, o demonstrativo não vai ao ar.
+- **Ainda falta:** o controle da rede (#961).
 
 ## Referências
 
