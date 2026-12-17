@@ -49,7 +49,7 @@ ok $M->publicar($dbh, $A, 'meta', $meta->{id}, undef)->{ok}, 'meta publicada';
 
 subtest 'a página' => sub {
   $t->get_ok("/mural/$A")->status_is(200)->content_type_like(qr{text/html})
-    ->text_is('h1', 'Mural da Escola Mural Aberto')
+    ->text_is('h1', 'Mural da escola')->text_is('p.sub strong', 'Escola Mural Aberto')
     ->text_like('p.aviso', qr/Publicação voluntária da escola/)
     ->element_count_is('article', 2)
     ->element_count_is('p.selo', 2)

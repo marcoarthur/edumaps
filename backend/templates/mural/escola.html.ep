@@ -6,8 +6,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mural da <%= $escola->{nome} %> (<%= $escola->{municipio} %>/<%= $escola->{uf} %>) · EduMaps</title>
-<meta name="description" content="O que a <%= $escola->{nome} %> publica sobre o próprio trabalho: ações e metas do plano de gestão. Publicação voluntária da escola.">
+<title>Mural da escola: <%= $escola->{nome} %> (<%= $escola->{municipio} %>/<%= $escola->{uf} %>) · EduMaps</title>
+<meta name="description" content="O que a escola <%= $escola->{nome} %> publica sobre o próprio trabalho: ações e metas do plano de gestão. Publicação voluntária da escola.">
 <link rel="canonical" href="<%= $url->($feed->{tipo}, $feed->{pagina}) %>">
 <style>
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f9fafb; color: #111827; line-height: 1.5; }
@@ -32,8 +32,8 @@
 </head>
 <body>
 <main>
-  <h1>Mural da <%= $escola->{nome} %></h1>
-  <p class="sub"><%= $escola->{municipio} %>/<%= $escola->{uf} %> · INEP <%= $cod_inep %></p>
+  <h1>Mural da escola</h1>
+  <p class="sub"><strong><%= $escola->{nome} %></strong> · <%= $escola->{municipio} %>/<%= $escola->{uf} %> · INEP <%= $cod_inep %></p>
   <p class="aviso"><%= $feed->{aviso} %></p>
 
   % if (@$tipos) {
