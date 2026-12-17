@@ -270,6 +270,7 @@ sub contador ($class, $dbh, $cod_inep) {
 # não aparece na página (o tipo novo acrescenta aqui o que mostra).
 our @CAMPOS = (
   [ data => 'Data' ], [ deliberacoes => 'Deliberações' ], [ conselho => 'Conselho escolar' ],
+  [ periodo => 'Período' ], [ total_respostas => 'Respostas' ], [ metodologia => 'Metodologia' ],
   [ situacao => 'Situação' ], [ prazo => 'Prazo' ], [ concluida_em => 'Concluída em' ],
   [ plano => 'Plano' ], [ objetivo => 'Objetivo' ], [ meta => 'Meta' ],
   [ responsavel => 'Responsável' ], [ resumo => 'Resumo' ],

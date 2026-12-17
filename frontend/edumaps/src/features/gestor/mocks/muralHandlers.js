@@ -37,6 +37,16 @@ function previa(tipo, id) {
     if (c.resumo_publico) conteudo.resumo = c.resumo_publico;
     return { tipo, rotulo: "Ação do plano", origem_id: Number(id), conteudo, pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola", campos: { responsavel: "Maria", ...c } };
   }
+  if (tipo === "consulta") {
+    const c = campos.get(`consulta:${id}`) ?? { metodologia: null };
+    const padrao = "Pesquisa on-line aberta à comunidade escolar, uma resposta por dispositivo.";
+    return { tipo, rotulo: "Consulta à comunidade", origem_id: Number(id),
+      conteudo: { titulo: `Pesquisa ${id}`, periodo: "01/12/2026 a 10/12/2026", total_respostas: 12, metodologia: c.metodologia ?? padrao,
+        perguntas: [{ pergunta: "O horário está bom?", tipo: "escolha única", respondentes: 12,
+          opcoes: [{ opcao: "Sim", n: 7, pct: 58.3 }, { opcao: "Não", n: 4, pct: 33.3 }], outras: { menos_de: 3 } }] },
+      pode: true, problemas: [], motivo: null, selo: "Dado autodeclarado pela gestão da escola",
+      campos: { metodologia: c.metodologia, metodologia_padrao: padrao } };
+  }
   if (tipo === "reuniao") {
     const c = campos.get(`reuniao:${id}`) ?? { deliberacoes: null, conselho_aprovou_em: null };
     const conteudo = { titulo: `Reunião ${id}`, data: "2026-12-10" };
@@ -112,6 +122,10 @@ export const gestorMuralHandlers = [
     const b = await request.json();
     if (b.mostrar_nome && !b.responsavel_cargo) {
       return HttpResponse.json({ error: "Para mostrar o nome, informe também o cargo ou a função." }, { status: 400 });
+    }
+    if (params.tipo === "consulta") {
+      campos.set(`consulta:${params.id}`, { metodologia: b.metodologia || null });
+      return HttpResponse.json(item(params.tipo, params.id));
     }
     if (params.tipo === "reuniao") {
       campos.set(`reuniao:${params.id}`, { deliberacoes: b.deliberacoes || null, conselho_aprovou_em: b.conselho_aprovou_em || null });
