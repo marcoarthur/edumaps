@@ -307,6 +307,9 @@ sub register($self, $app, @args) {
   # #953 (épico #962): o Mural Público da Escola (o controle de publicação).
   my $mu_check = [ @$check, tipo => qr/[a-z]+/, origem_id => qr/\d+/ ];
   $auth->get('/:cod_inep/mural' => $check)->to('gestor_mural#painel')->name('gestor_mural');
+  # #957: as contestações (antes das rotas :tipo/:origem_id)
+  $auth->get('/:cod_inep/mural/contestacoes' => $check)->to('gestor_mural#contestacoes')->name('gestor_mural_contestacoes');
+  $auth->post('/:cod_inep/mural/contestacoes/:id/responder' => [ @$check, id => qr/\d+/ ])->to('gestor_mural#responder')->name('gestor_mural_responder');
   $auth->get('/:cod_inep/mural/:tipo/:origem_id' => $mu_check)->to('gestor_mural#mostrar')->name('gestor_mural_mostrar');
   $auth->post('/:cod_inep/mural/:tipo/:origem_id/publicar' => $mu_check)->to('gestor_mural#publicar')->name('gestor_mural_publicar');
   $auth->post('/:cod_inep/mural/:tipo/:origem_id/despublicar' => $mu_check)->to('gestor_mural#despublicar')->name('gestor_mural_despublicar');

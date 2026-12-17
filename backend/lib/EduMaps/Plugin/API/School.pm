@@ -27,6 +27,8 @@ sub register ($self, $app, @args) {
   # #954: a página pública do Mural, em HTML renderizado no servidor (indexável,
   # MP-08). Fora de /api: o nginx encaminha /mural/ ao backend.
   $r->get('/mural/:cod_inep' => $check)->to('mural_publico#pagina')->name('mural_pagina');
+  # #957: contestar uma entrada (formulário HTML, sem login)
+  $r->post('/mural/:cod_inep/contestar' => $check)->to('mural_publico#contestar')->name('mural_contestar');
   # #956: o arquivo da versão atual de um documento publicado (com o arquivo público)
   $r->get('/mural/:cod_inep/documento/:id' => [ @$check, id => qr/\d+/ ])->to('mural_publico#documento')->name('mural_documento');
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');

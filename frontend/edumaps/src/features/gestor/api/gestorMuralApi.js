@@ -25,6 +25,16 @@ export function despublicarDoMural(inep, tipo, id) {
   return apiClient.post(`${ITEM(inep, tipo, id)}/despublicar`, {});
 }
 
+/** #957: { prazo_dias, contestacoes: [{ id, texto, resposta, titulo, em, prazo, respondida_em }] } */
+export function getContestacoes(inep) {
+  return apiClient.get(`${BASE(inep)}/contestacoes`);
+}
+
+/** #957: a resposta é pública (passa pelo filtro de dados pessoais: 422). */
+export function responderContestacao(inep, id, resposta) {
+  return apiClient.post(`${BASE(inep)}/contestacoes/${id}/responder`, { resposta });
+}
+
 /** O que só o Mural usa (ação: responsavel_cargo, mostrar_nome, resumo_publico). Devolve o mesmo que getMuralItem. */
 export function salvarCamposMural(inep, tipo, id, campos) {
   return apiClient.put(`${ITEM(inep, tipo, id)}/campos`, campos);

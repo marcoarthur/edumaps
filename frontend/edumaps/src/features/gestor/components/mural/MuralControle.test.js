@@ -93,3 +93,21 @@ describe("MuralControle (documento)", () => {
     expect(screen.getByRole("button", { name: "Publicar no Mural" })).toBeEnabled();
   });
 });
+
+describe("MuralContadorCard (contestações)", () => {
+  beforeEach(() => {
+    resetMuralMock({ comContestacao: true });
+    setApiToken(SESSION_TOKEN);
+  });
+
+  it("mostra as pendentes e publica a resposta", async () => {
+    render(MuralContadorCard, { inep: "60957001" });
+    expect(await screen.findByTestId("mural-contestacoes")).toHaveTextContent("1 contestação(ões) sem resposta");
+    await fireEvent.click(screen.getByRole("button", { name: "Ver e responder" }));
+    expect(await screen.findByText(/A parceria terminou em agosto/)).toBeInTheDocument();
+    await fireEvent.input(screen.getByLabelText(/Resposta \(pública/), { target: { value: "O termo foi prorrogado." } });
+    await fireEvent.click(screen.getByRole("button", { name: "Publicar a resposta" }));
+    expect(await screen.findByText(/Sua resposta .*O termo foi prorrogado/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("mural-contestacoes")).toHaveTextContent("0 contestação(ões) sem resposta"));
+  });
+});

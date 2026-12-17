@@ -31,6 +31,8 @@
     RELACAO_LIMITS as L,
   } from "../constants/relacoes.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
+  import MuralControle from "../components/mural/MuralControle.svelte";
+  import { getMuralPainel } from "../api/gestorMuralApi.js";
 
   const relacaoId = Number(new URL(location.href).pathname.match(/\/(\d+)$/)?.[1]);
 
@@ -41,6 +43,8 @@
   let precisaLogin = $state(false);
 
   let relacao = $state(null);
+  // #957: a relação está no Mural? (só a entidade com CNPJ válido publica)
+  let noMural = $state(false);
   let interacoes = $state([]);
   let documentos = $state([]);
   let tarefas = $state([]);
@@ -68,6 +72,9 @@
       gestor = me;
       const det = await getRelacao(me.cod_inep, relacaoId);
       relacao = det;
+      getMuralPainel(me.cod_inep)
+        .then((r) => (noMural = (r.entradas ?? []).some((e) => e.tipo === "parceria" && e.origem_id === Number(relacaoId) && e.estado === "publicado")))
+        .catch(() => (noMural = false));
       interacoes = det.interacoes ?? [];
       documentos = det.documentos ?? [];
       tarefas = det.tarefas ?? [];
@@ -294,6 +301,8 @@
   {:else if relacao}
     <!-- resumo -->
     <section class="rounded-card bg-white border border-gray-200 shadow-card p-4 space-y-2" data-tour="relacao-resumo">
+      <MuralControle {inep} tipo="parceria" origemId={Number(relacaoId)} titulo={relacao.entidade_nome ?? relacao.assunto}
+        publicado={noMural} onMudou={(pub) => (noMural = pub)} />
       <div class="flex flex-wrap items-center gap-2">
         <span class={`px-2 py-0.5 rounded-full text-[11px] font-medium ${RELACAO_STATUS_BADGE[relacao.status] ?? "bg-gray-100 text-gray-600"}`}>{RELACAO_STATUS_LABELS[relacao.status] ?? relacao.status}</span>
         <span class={`px-2 py-0.5 rounded-full text-[11px] font-medium ${RELACAO_PRIORIDADE_BADGE[relacao.prioridade] ?? "bg-gray-100 text-gray-600"}`}>{RELACAO_PRIORIDADE_LABELS[relacao.prioridade] ?? relacao.prioridade}</span>

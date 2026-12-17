@@ -242,3 +242,4 @@ folha_escola_ano [pdde_eex_pendencia_idx folha_agregada] 2026-12-17T23:00:00Z Ma
 mural_publico [folha_escola_ano gestor_pesquisas] 2026-12-17T16:00:00Z Marco Arthur <arthurpbs@gmail.com> # #953: o Mural Publico da Escola, a projecao publicada e a auditoria
 mural_plano [mural_publico planos_gestao] 2026-12-17T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #955: o que a acao do plano mostra no Mural (cargo, resumo publico)
 mural_documento [mural_publico gestor_documentos] 2026-12-17T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #956: o que o documento mostra no Mural (tipo, descricao publica, arquivo)
+mural_parceria [mural_documento relacoes_escolar] 2026-12-17T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #957: parcerias no Mural (so com CNPJ) e a contestacao

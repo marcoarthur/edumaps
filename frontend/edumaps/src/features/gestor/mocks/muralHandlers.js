@@ -17,9 +17,13 @@ function okAuth(request) {
 
 let publicados = new Map(); // "tipo:id" -> { estado, primeira_publicacao }
 let campos = new Map(); // "acao:id" -> { responsavel_cargo, mostrar_nome, resumo_publico }
-export function resetMuralMock() {
+let contestacoes = [];
+export function resetMuralMock({ comContestacao = false } = {}) {
   publicados = new Map();
   campos = new Map();
+  contestacoes = comContestacao
+    ? [{ id: 1, texto: "A parceria terminou em agosto.", resposta: null, titulo: "Instituto Ler Mais", em: "2026-12-10", prazo: "2026-12-25", respondida_em: null }]
+    : [];
 }
 resetMuralMock();
 
@@ -59,7 +63,23 @@ export const gestorMuralHandlers = [
       return { tipo, origem_id: Number(id), estado: v.estado };
     });
     const pub = entradas.filter((e) => e.estado === "publicado").length;
-    return HttpResponse.json({ contador: { publicados: pub, publicaveis: 4, nao_publicados: Math.max(0, 4 - pub), por_tipo: {} }, entradas });
+    return HttpResponse.json({ contador: { publicados: pub, publicaveis: 4, nao_publicados: Math.max(0, 4 - pub), por_tipo: {} }, entradas,
+      contestacoes_pendentes: contestacoes.filter((c) => !c.resposta).length });
+  }),
+  http.get(`${BASE}/contestacoes`, ({ request }) => {
+    const n = okAuth(request); if (n) return n;
+    return HttpResponse.json({ prazo_dias: 15, contestacoes });
+  }),
+  http.post(`${BASE}/contestacoes/:id/responder`, async ({ request, params }) => {
+    const n = okAuth(request); if (n) return n;
+    const { resposta } = await request.json();
+    if (/\d{4}-\d{4}/.test(resposta ?? "")) {
+      return HttpResponse.json({ error: "A resposta é pública e parece um telefone. Tire o dado pessoal." }, { status: 422 });
+    }
+    const c = contestacoes.find((x) => x.id === Number(params.id));
+    if (!c) return HttpResponse.json({ error: "Contestação não encontrada." }, { status: 404 });
+    Object.assign(c, { resposta, respondida_em: "2026-12-17" });
+    return HttpResponse.json({ ok: true });
   }),
   http.get(`${BASE}/:tipo/:id`, ({ request, params }) => {
     const n = okAuth(request); if (n) return n;

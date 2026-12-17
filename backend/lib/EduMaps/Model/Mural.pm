@@ -19,6 +19,8 @@ use Mojo::JSON qw(encode_json decode_json);
 #   campos    => { ler    => sub ($dbh, $cod_inep, $origem_id) -> {..},
 #                  salvar => sub ($dbh, $cod_inep, $origem_id, $dados) -> undef ou o erro }
 #                (opcional: o que só o Mural usa, ex. o cargo do responsável da ação)
+#   contestavel => 1   (opcional: a página pública oferece "contestar esta
+#                informação", MP-07; #957, a parceria)
 #
 # A projeção passa SEMPRE pelo filtro de dados pessoais (pii_problemas) antes
 # de ir ao ar: CPF, e-mail, telefone e as chaves que nunca vão a público.
@@ -34,6 +36,11 @@ our @ORDEM = qw(acao meta documento parceria reuniao consulta pdde);
 our %TIPOS;   # tipo => { rotulo, projetar, publicavel?, total? }
 
 our $POR_PAGINA = 20;
+
+# #957 (MP-07): o prazo de resposta da contestação (proposta: 15 dias; a issue
+# deixou a definir) e o limite de envios por origem em 24 horas.
+our $PRAZO_CONTESTACAO_DIAS = 15;
+our $LIMITE_CONTESTACOES_DIA = 3;
 
 sub registrar_tipo ($class, $tipo, %def) {
   die "tipo do Mural desconhecido: $tipo" unless grep { $_ eq $tipo } @ORDEM;
@@ -268,6 +275,8 @@ our @CAMPOS = (
   [ indicador => 'Indicador' ], [ unidade => 'Unidade' ], [ sentido => 'Sentido' ],
   [ linha_base => 'Linha de base' ], [ alvo => 'Alvo' ], [ ultima_medicao => 'Última medição' ],
   [ evidencias => 'Evidências' ],
+  [ cnpj => 'CNPJ' ], [ assunto => 'Assunto' ], [ finalidade => 'Finalidade' ], [ vigencia => 'Vigência' ],
+  [ base_legal => 'Base legal' ], [ cadastro => 'Cadastro' ], [ area => 'Área de atuação' ],
   [ tipo_documento => 'Tipo' ], [ versao => 'Versão' ], [ versao_data => 'Data da versão' ],
 );
 
@@ -326,7 +335,12 @@ sub feed ($class, $dbh, $cod_inep, %o) {
     SQL
   my @ent = map {
     my $e = _linha($_);
-    +{ map { ($_ => $e->{$_}) } qw(tipo rotulo conteudo primeira_publicacao atualizado_em) }
+    my $o = +{ map { ($_ => $e->{$_}) } qw(tipo rotulo conteudo primeira_publicacao atualizado_em) };
+    if (($TIPOS{ $e->{tipo} } // {})->{contestavel}) {
+      $o->{contestar} = $e->{id};    # o que o formulário de contestação envia
+      $o->{contestacoes} = $class->_contestacoes_publicas($dbh, $e->{id});
+    }
+    $o;
   } @$rows;
   my $c = $class->contador($dbh, $cod_inep);
   return {
@@ -337,6 +351,90 @@ sub feed ($class, $dbh, $cod_inep, %o) {
                                      total => $c->{por_tipo}{$_}{total} }) } keys %{ $c->{por_tipo} } },
     entradas => \@ent,
   };
+}
+
+# ---------------------------------------------------------------------------
+# A contestação (#957, MP-07)
+# ---------------------------------------------------------------------------
+
+# O que a página pública mostra de cada contestação: a data e a resposta da
+# escola; sem resposta, "aguardando" até o prazo e "sem_resposta" depois. O
+# texto de quem contestou não vai (fica para o gestor).
+sub _contestacoes_publicas ($class, $dbh, $entrada_id) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $PRAZO_CONTESTACAO_DIAS, $PRAZO_CONTESTACAO_DIAS, $entrada_id);
+    SELECT to_char(criada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS em,
+           to_char((criada_em + make_interval(days => ?)) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS prazo,
+           resposta,
+           to_char(respondida_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS respondida_em,
+           (resposta IS NULL AND now() > criada_em + make_interval(days => ?)) AS vencida
+      FROM clean.mural_contestacoes WHERE entrada_id = ? ORDER BY criada_em, id
+    SQL
+  return [ map {
+    +{ em => $_->{em},
+       (defined $_->{resposta}
+         ? (estado => 'respondida', resposta => $_->{resposta}, respondida_em => $_->{respondida_em})
+         : (estado => ($_->{vencida} ? 'sem_resposta' : 'aguardando'), prazo => $_->{prazo})) }
+  } @$rows ];
+}
+
+# Registra a contestação de uma entrada publicada e contestável. origem_hash
+# identifica a origem sem guardar o IP (o limite de envios por dia).
+sub contestar ($class, $dbh, $cod_inep, $entrada_id, $texto, $origem_hash) {
+  return { erro => 'Entrada não encontrada.', status => 404 } unless defined $entrada_id && $entrada_id =~ /^\d+$/;
+  my ($tipo) = $dbh->selectrow_array(
+    q{SELECT tipo FROM clean.mural_entradas WHERE id = ? AND cod_inep = ? AND estado = 'publicado'},
+    undef, $entrada_id, $cod_inep);
+  return { erro => 'Entrada não encontrada.', status => 404 } unless $tipo && ($TIPOS{$tipo} // {})->{contestavel};
+  $texto = '' unless defined $texto && !ref $texto;
+  $texto =~ s/^\s+|\s+$//g;
+  return { erro => 'Explique a contestação em 20 a 1000 caracteres.', status => 400 }
+    if length $texto < 20 || length $texto > 1000;
+  my ($n) = $dbh->selectrow_array(
+    q{SELECT count(*) FROM clean.mural_contestacoes WHERE origem_hash = ? AND criada_em > now() - interval '24 hours'},
+    undef, $origem_hash);
+  return { erro => 'Muitas contestações enviadas daqui hoje. Tente amanhã.', status => 429 } if $n >= $LIMITE_CONTESTACOES_DIA;
+  $dbh->do(q{INSERT INTO clean.mural_contestacoes (entrada_id, texto, origem_hash) VALUES (?, ?, ?)},
+    undef, $entrada_id, $texto, $origem_hash);
+  return { ok => 1 };
+}
+
+# As contestações da escola, para o gestor (com o texto), as sem resposta primeiro.
+sub contestacoes ($class, $dbh, $cod_inep) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $PRAZO_CONTESTACAO_DIAS, $cod_inep);
+    SELECT c.id, c.texto, c.resposta, e.tipo, e.conteudo->>'titulo' AS titulo, e.estado AS entrada_estado,
+           to_char(c.criada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS em,
+           to_char((c.criada_em + make_interval(days => ?)) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS prazo,
+           to_char(c.respondida_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS respondida_em
+      FROM clean.mural_contestacoes c JOIN clean.mural_entradas e ON e.id = c.entrada_id
+     WHERE e.cod_inep = ?
+     ORDER BY (c.resposta IS NULL) DESC, c.criada_em DESC, c.id DESC
+     LIMIT 200
+    SQL
+  return [ map { +{ %$_, id => 0 + $_->{id} } } @$rows ];
+}
+
+sub contestacoes_pendentes ($class, $dbh, $cod_inep) {
+  my ($n) = $dbh->selectrow_array(<<~'SQL', undef, $cod_inep);
+    SELECT count(*) FROM clean.mural_contestacoes c JOIN clean.mural_entradas e ON e.id = c.entrada_id
+     WHERE e.cod_inep = ? AND c.resposta IS NULL
+    SQL
+  return 0 + $n;
+}
+
+# O gestor responde (a resposta é pública: passa pelo filtro de dados pessoais).
+sub responder ($class, $dbh, $cod_inep, $id, $resposta, $gestor_id) {
+  $resposta = '' unless defined $resposta && !ref $resposta;
+  $resposta =~ s/^\s+|\s+$//g;
+  return { erro => 'A resposta tem de 5 a 1000 caracteres.', status => 400 } if length $resposta < 5 || length $resposta > 1000;
+  my $prob = $class->pii_problemas({ resposta_publica => $resposta });
+  return { erro => 'A resposta é pública e ' . $prob->[0]{motivo} . '. Tire o dado pessoal.', status => 422 } if @$prob;
+  my $n = $dbh->do(<<~'SQL', undef, $resposta, $gestor_id, $id, $cod_inep);
+    UPDATE clean.mural_contestacoes c SET resposta = ?, respondida_em = now(), respondida_por = ?
+      FROM clean.mural_entradas e
+     WHERE c.id = ? AND e.id = c.entrada_id AND e.cod_inep = ?
+    SQL
+  return { erro => 'Contestação não encontrada.', status => 404 } unless $n && $n > 0;
+  return { ok => 1 };
 }
 
 1;

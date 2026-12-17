@@ -26,6 +26,12 @@
   .selo { margin: .6rem 0 0; font-size: .8rem; color: #6b7280; font-style: italic; }
   .vazio { color: #4b5563; background: #fff; border: 1px dashed #d1d5db; border-radius: .5rem; padding: 1.5rem; text-align: center; }
   .paginas { display: flex; justify-content: space-between; margin-top: 1rem; }
+  .contestacao { margin: .5rem 0 0; font-size: .85rem; border-left: 3px solid #f59e0b; padding: .25rem .5rem; background: #fffbeb; }
+  .contestacao.respondida { border-color: #10b981; background: #ecfdf5; }
+  details.contestar { margin-top: .5rem; font-size: .85rem; }
+  details.contestar textarea { width: 100%; box-sizing: border-box; font: inherit; margin: .25rem 0; }
+  .isca { position: absolute; left: -10000px; }
+  .msg { border-radius: .5rem; padding: .6rem .75rem; font-size: .9rem; margin: 0 0 1rem; background: #eff6ff; border: 1px solid #bfdbfe; }
   footer { margin-top: 2rem; font-size: .85rem; color: #6b7280; }
   a { color: #1e40af; }
 </style>
@@ -35,6 +41,13 @@
   <h1>Mural da escola</h1>
   <p class="sub"><strong><%= $escola->{nome} %></strong> · <%= $escola->{municipio} %>/<%= $escola->{uf} %> · INEP <%= $cod_inep %></p>
   <p class="aviso"><%= $feed->{aviso} %></p>
+  % my %MSG = (ok => 'Contestação registrada. A escola responde aqui mesmo, nesta página.',
+  %            curta => 'A contestação precisa ter de 20 a 1000 caracteres.',
+  %            limite => 'Muitas contestações enviadas daqui hoje. Tente amanhã.',
+  %            erro => 'Não foi possível registrar a contestação.');
+  % if ($aviso_contestacao && $MSG{$aviso_contestacao}) {
+  <p class="msg" role="status"><%= $MSG{$aviso_contestacao} %></p>
+  % }
 
   % if (@$tipos) {
   <section aria-label="O que a escola publicou">
@@ -69,6 +82,28 @@
     <p class="arquivo"><a href="<%= $a->{url} %>" rel="nofollow">Baixar o documento (<%= $a->{formato} %>, <%= $a->{tamanho} %>)</a></p>
     % }
     <p class="selo"><%= $feed->{selo} %></p>
+    % for my $ct (@{ $e->{contestacoes} // [] }) {
+      % if ($ct->{estado} eq 'respondida') {
+    <p class="contestacao respondida">Contestada em <%= $data->($ct->{em}) %>. Resposta da escola (<%= $data->($ct->{respondida_em}) %>): <%= $ct->{resposta} %></p>
+      % } elsif ($ct->{estado} eq 'sem_resposta') {
+    <p class="contestacao">Contestada em <%= $data->($ct->{em}) %>. A escola não respondeu no prazo.</p>
+      % } else {
+    <p class="contestacao">Contestada em <%= $data->($ct->{em}) %>. A escola tem até <%= $data->($ct->{prazo}) %> para responder.</p>
+      % }
+    % }
+    % if ($e->{contestar}) {
+    <details class="contestar">
+      <summary>Contestar esta informação</summary>
+      <form method="post" action="/mural/<%= $cod_inep %>/contestar">
+        <input type="hidden" name="entrada" value="<%= $e->{contestar} %>">
+        <label class="isca" aria-hidden="true">Não preencha <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+        <label>O que está errado? (20 a 1000 caracteres; não escreva nome, telefone ou e-mail)
+          <textarea name="texto" rows="3" minlength="20" maxlength="1000" required></textarea></label>
+        <button type="submit">Enviar</button>
+        <small>A escola vê o texto e responde em até <%= $prazo_contestacao %> dias. Na página aparecem só a data e a resposta.</small>
+      </form>
+    </details>
+    % }
   </article>
   % }
 
