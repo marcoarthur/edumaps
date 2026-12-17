@@ -24,6 +24,12 @@ sub register ($self, $app, @args) {
   $auth->get('/custos')->to('rede#custos')->name('rede_custos');
   $auth->get('/pdde/saldo-parado')->to('rede#pdde_saldo_parado')->name('rede_pdde_saldo_parado');   # #716
   $auth->get('/pdde/prazos')->to('rede#pdde_prazos')->name('rede_pdde_prazos');                    # #717
+  $auth->get('/mural')->to('rede#mural')->name('rede_mural');                                        # #961
+  $auth->get('/mural/feed')->to('rede#mural_feed')->name('rede_mural_feed');
+  $auth->post('/mural/suspender')->to('rede#mural_suspender')->name('rede_mural_suspender');
+  $auth->post('/mural/retomar')->to('rede#mural_retomar')->name('rede_mural_retomar');
+  $auth->put('/mural/periodo')->to('rede#mural_periodo')->name('rede_mural_periodo');
+  $auth->delete('/mural/periodo')->to('rede#mural_periodo_cancelar')->name('rede_mural_periodo_cancelar');
   $auth->put('/pdde/prazos')->to('rede#pdde_prazos_definir')->name('rede_pdde_prazos_definir');
   $auth->get('/adesoes')->to('rede#adesoes')->name('rede_adesoes');                                  # #869
   $auth->get('/politicas')->to('rede#politicas')->name('rede_politicas');                            # #894

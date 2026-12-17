@@ -17,6 +17,7 @@
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeDinheiroCartao from "../components/RedeDinheiroCartao.svelte";
   import RedeContasEscolas from "../components/RedeContasEscolas.svelte";   // #897, #898
+  import RedeMural from "../components/RedeMural.svelte";   // #961
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #780
 
   let carregando = $state(true);
@@ -179,6 +180,7 @@
       </section>
 
       <RedeContasEscolas />
+      <RedeMural />
 
       <section class="space-y-2" aria-label="Escolas da rede">
         <div class="flex flex-wrap items-end gap-3">

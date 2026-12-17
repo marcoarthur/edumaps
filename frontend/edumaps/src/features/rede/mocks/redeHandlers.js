@@ -31,7 +31,27 @@ function contasEscolasResumo() {
   });
   return { totais: tot, escolas };
 }
+// #961: o Mural das escolas da rede (estado em memória).
+let mural;
+function muralPainel() {
+  const r = mural.rede;
+  const escolas = mural.escolas.map((e) => ({ ...e,
+    fora_do_ar: e.suspensa ? "suspensa" : r.suspensa ? "rede_suspensa" : r.periodos.some((p) => p.vigente) ? "eleitoral" : null }));
+  return { redes: [r], escolas,
+    totais: { escolas: escolas.length, com_mural: escolas.filter((e) => e.publicados).length,
+              publicados: escolas.reduce((s, e) => s + e.publicados, 0), fora_do_ar: escolas.filter((e) => e.fora_do_ar).length } };
+}
 export function resetRedeMock() {
+  mural = {
+    rede: { tp_dependencia: 3, co_municipio: 1100205, dependencia: "Municipal", municipio: "Porto Velho", uf: "RO",
+            suspensa: null, periodos: [],
+            proxima_eleicao: { ano: 2028, esfera: "municipal", primeiro_turno: "2028-10-01", inicio: "2028-07-01", fim: "2028-10-29" },
+            lembrete: "A eleição municipal de 2028 é em 01/10/2028 (1º turno). O período eleitoral sugerido começa em 01/07/2028." },
+    escolas: [
+      { cod_inep: 11000023, nome: "EMEF Rede Um", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 3, suspensa: null },
+      { cod_inep: 11000031, nome: "EMEF Rede Dois", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 0, suspensa: null },
+    ],
+  };
   contasEscolas = [
     { cod_inep: 11000023, nome: "EMEF Rede Um", municipio: "Porto Velho", uf: "RO",
       contas: [{ id: 901, nome: "Diretora Um", cargo: "Diretora", situacao: "confirmada", ultimo_acesso_em: "2026-12-14T10:00:00-03:00" }] },
@@ -80,6 +100,30 @@ export const POLITICAS_REDE = {
 };
 
 export const redeHandlers = [
+  http.get("/api/rede/mural", () => HttpResponse.json(muralPainel())),
+  http.get("/api/rede/mural/feed", () => HttpResponse.json({ pagina: 1, por_pagina: 20, total: 1,
+    entradas: [{ cod_inep: 11000023, escola: "EMEF Rede Um", tipo: "reuniao", rotulo: "Reunião", titulo: "Conselho de março", publicado_em: "2026-12-10 10:00:00-03" }] })),
+  http.post("/api/rede/mural/suspender", async ({ request }) => {
+    const b = await request.json();
+    if (!b.motivo || b.motivo.trim().length < 10) return HttpResponse.json({ error: "Escreva o motivo da suspensão (10 a 500 caracteres)." }, { status: 400 });
+    const s = { motivo: b.motivo, em: "2026-12-17 20:00:00-03", por: "Rede Demo" };
+    if (b.cod_inep) mural.escolas.find((e) => e.cod_inep === b.cod_inep).suspensa = s;
+    else mural.rede.suspensa = s;
+    return HttpResponse.json(muralPainel());
+  }),
+  http.post("/api/rede/mural/retomar", async ({ request }) => {
+    const b = await request.json();
+    if (b.cod_inep) mural.escolas.find((e) => e.cod_inep === b.cod_inep).suspensa = null;
+    else mural.rede.suspensa = null;
+    return HttpResponse.json(muralPainel());
+  }),
+  http.put("/api/rede/mural/periodo", async ({ request }) => {
+    const b = await request.json();
+    if (b.fim < b.inicio) return HttpResponse.json({ error: "O fim não pode ser antes do início." }, { status: 400 });
+    mural.rede.periodos = [{ id: 1, inicio: b.inicio, fim: b.fim, vigente: false, definido_por: "Rede Demo" }];
+    return HttpResponse.json(muralPainel());
+  }),
+  http.delete("/api/rede/mural/periodo", () => { mural.rede.periodos = []; return HttpResponse.json(muralPainel()); }),
   // --- convite (anônimo) ---
   http.get("/api/rede/convite/:token", ({ params }) => {
     const c = convites[params.token];

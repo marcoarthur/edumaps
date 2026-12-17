@@ -60,7 +60,7 @@ subtest 'a página' => sub {
     ->content_like(qr/Linha de base/)
     ->content_unlike(qr/Sarau das famílias/, 'o não publicado não aparece')
     ->content_unlike(qr/Maria|1234|1\.234/, 'nem o nome, nem o custo');
-  like $t->tx->res->headers->cache_control, qr/max-age=60/;
+  is $t->tx->res->headers->cache_control, 'no-cache', 'sem cópia em cache: a suspensão sai do ar na hora (#961)';
 };
 
 subtest 'filtro e paginação' => sub {
