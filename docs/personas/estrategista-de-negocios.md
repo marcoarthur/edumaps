@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2026-12-17 — Rodada PZ (a personalização do Mural) e a decisão do canal: a v2.48
+
+- **Decisão do developer:** o canal no YouTube fica para o futuro, com planejamento cuidadoso e vídeos cobrindo 95% das funcionalidades antes de abrir.
+- **Rodada PZ:** a foto da escola, a galeria e os links das redes sociais. Vereditos: P1 com ressalvas (bloqueio: aluno identificável, PZ-01); P2 em piloto com condição (bloqueio: promoção pessoal, PZ-02); P3, P5 e P6 com ressalva; P4 não se aplica.
+- **No plano:** uma linha em "O que mudou"; no go-to-market, o canal com a condição dos 95%; nos riscos, a foto de criança sem autorização num piloto.
+- **Pendências:** as quatro decisões da rodada (aluno identificável, retirada, ordem das issues, domínios).
+
 ### 2026-12-17 — Ciclo "os vídeos de demonstração do Mural": a v2.47
 
 - **O que mudou:** oito vídeos narrados do Mural, com legendas e dados fictícios, gerados por testes que validam cada fluxo (#974, #975, #978; PRs #976, #977, #979; nota técnica 360).

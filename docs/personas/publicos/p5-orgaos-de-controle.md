@@ -291,6 +291,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
+
+- **Pergunta:** "Vejo a foto da obra feita com o PDDE ao lado do demonstrativo?"
+- **Barreiras:** atrapalha: a galeria solta vira propaganda (PZ-06); a foto de equipamento mostra o que roubar (PZ-07).
+- **Veredito:** adotaria com ressalva. Consolidação em [`avaliacoes/2026-12-17-mural-personalizacao.md`](avaliacoes/2026-12-17-mural-personalizacao.md).
+
 ### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
 
 - **Pergunta:** "O conselheiro entende, pelo vídeo, o 'N de M', o selo e o PDDE?"

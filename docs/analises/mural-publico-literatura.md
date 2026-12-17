@@ -152,3 +152,32 @@ Nada aqui é parecer jurídico: o que toca o direito está marcado **a confirmar
 15. CGU e ANPD (2026), *Guia de Transparência e Proteção de Dados Pessoais*.
 16. CGU, Nota Técnica nº 1136/2022.
 17. ANPD, Nota Técnica nº 4/2026.
+
+## Rodada PZ (2026-12-17): a personalização do Mural
+
+Leitura para a rodada PZ ([`avaliacoes/2026-12-17-mural-personalizacao.md`](../personas/publicos/avaliacoes/2026-12-17-mural-personalizacao.md)): a foto da escola, a galeria de imagens e os links para as redes sociais da escola. Leitura feita por um agente; nada aqui é parecer jurídico.
+
+### O que foi lido
+
+- **Constituição, art. 37, §1º e §2º.** Lido. A publicidade dos órgãos públicos é educativa, informativa ou de orientação social, e dela não podem constar "nomes, símbolos ou imagens que caracterizem promoção pessoal". O §2º prevê a nulidade do ato e a punição da autoridade.
+  - Para o Mural: a foto do diretor, do prefeito ou do secretário na capa ou na galeria, e o slogan da gestão, são o maior risco.
+- **ECA (Lei 8.069/1990).** Lido em parte (arts. 17, 100, 143, 245, 247).
+  - Art. 17: o direito ao respeito inclui a preservação da imagem e da identidade.
+  - Art. 100, parágrafo único, V: a proteção respeita a intimidade e o direito à imagem.
+  - Arts. 143 e 247: vedam a divulgação de imagem que identifique criança envolvida em ato infracional. Não se aplicam a foto comum, mas pesam numa galeria sem moderação.
+- **ECA Digital (Lei 15.211/2025), em vigor desde 17/03/2026.** Lido. Não trata de escola nem de foto de aluno.
+  - Vale para serviço "direcionado" a crianças ou de "acesso provável" por elas (art. 1º). Se o Mural entra, é interpretação: **a confirmar com o jurídico**.
+  - Art. 29: retirada de conteúdo que viola direito de criança depois de comunicação, sem ordem judicial, com canal de notificação público e de fácil acesso (§3º).
+  - Arts. 22 e 26: vedam perfilamento de criança para publicidade comercial. Não falam de widget de rede social; pesam contra embutir o feed de terceiros, que rastreia quem lê.
+- **LGPD, art. 14.** Lido na rodada MP. Dado de criança exige o consentimento específico e em destaque de um dos pais ou responsável. A imagem identificável é dado pessoal.
+- **CGM São Paulo (2026), Manual de Condutas Vedadas.** Lido em parte na rodada MP: a "permanência" da publicidade institucional no período vedado também é ilícita (TSE, AgR-AREspe 060026291 e 060003965, de 2022).
+- **Cartilha do defeso eleitoral 2026 da SECOM-PR.** Não lida: só o resumo da busca. Orienta arquivar os posts ou suspender o perfil oficial no período.
+- **TSE, Temas Selecionados, propaganda institucional na internet; ICO (Reino Unido) e Webwise (Irlanda), fotos em escolas; guia do CONSED sobre o ECA Digital.** Não lidos: as páginas responderam 403 e o PDF do CONSED não teve texto legível. Pelo resumo da busca: o ICO aceita outra base legal que não o consentimento, mas a família pode se opor; o Webwise pede autorização escrita e nunca o nome completo junto da foto.
+
+### O que a leitura muda na proposta
+
+1. **Imagem de aluno identificável fica fora do Mural na v1.** O consentimento do art. 14 é da família, específico e revogável, e o EduMaps não teria como conferi-lo. A escola que publica foto de aluno já faz isso no Instagram, sob a autorização que ela colhe; o Mural leva até lá pelo link.
+2. **Nenhuma pessoa em destaque, nenhum nome na legenda.** Pelo art. 37, §1º, nem o diretor, nem autoridade, nem slogan de gestão.
+3. **Links, nunca o feed embutido.** O link simples não carrega rastreador de terceiros e mantém a página sem JavaScript (MP-08).
+4. **Canal de remoção.** Qualquer pessoa pode pedir a retirada de uma imagem, e a imagem sai do ar até a análise (ECA Digital, art. 29, por analogia).
+5. **O período eleitoral já cobre tudo.** O Mural sai do ar inteiro no modo período eleitoral (#961), com a foto, a galeria e os links.

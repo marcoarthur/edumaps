@@ -229,6 +229,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
+
+- **Pergunta:** "Consigo pôr a foto da escola, as fotos das festas e o link do nosso Instagram no Mural?"
+- **Funcionaria:** o link do Instagram, onde as fotos dos alunos já estão sob as autorizações da escola.
+- **Barreiras:** bloqueia: a galeria com aluno põe em mim um consentimento que não consigo provar (PZ-01); atrapalha: a foto do celular é grande (PZ-04).
+- **Veredito:** adotaria com ressalvas. Consolidação em [`avaliacoes/2026-12-17-mural-personalizacao.md`](avaliacoes/2026-12-17-mural-personalizacao.md).
+
 ### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
 
 - **Pergunta:** "Consigo aprender a publicar no Mural vendo um vídeo de 3 minutos, sem som?"

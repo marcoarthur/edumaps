@@ -332,6 +332,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
+
+- **Não se aplica:** imagem e link não são dado de pesquisa.
+
 ### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
 
 - **Não se aplica:** o Mural é autodeclarado e sem exportação; vídeo de uso não muda a pesquisa. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).

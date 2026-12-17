@@ -38,6 +38,8 @@
   - a regra "todo fluxo novo ganha demo" (medir o custo antes);
   - a pronúncia de siglas e ordinais, a conferir de ouvido;
   - os demos fora do CI.
+- **Canal no YouTube (decisão do developer, 17/12):** fica para o futuro, com planejamento cuidadoso e vídeos cobrindo **95% das funcionalidades** antes de abrir (hoje: 8 vídeos, só do Mural; 51 funcionalidades).
+- **Rodada PZ (17/12): a personalização do Mural** (foto, galeria, links das redes). Achados PZ-01 a PZ-10, dois bloqueios: aluno identificável (LGPD art. 14, ECA art. 17) e promoção pessoal (CF art. 37 §1º). Proposta: issue A (links, capa, retirada) e B (galeria ligada a entradas). Issues só com o OK.
 
 ## Sessão 2026-12-17 (iii): o Mural Público da Escola (épico #962, #953 a #961)
 

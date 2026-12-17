@@ -229,6 +229,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
+
+- **Pergunta:** "A foto e o Instagram fazem do Mural uma vitrine da minha escola?"
+- **Barreira:** atrapalha: as regras (sem pessoa em destaque) são mais restritivas que o marketing; aceita, porque o Mural é transparência.
+- **Veredito:** adotaria com ressalva. Consolidação em [`avaliacoes/2026-12-17-mural-personalizacao.md`](avaliacoes/2026-12-17-mural-personalizacao.md).
+
 ### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
 
 - **Não se aplica:** os fluxos são da escola e da rede públicas. Consolidação em [`avaliacoes/2026-12-17-demos-em-video.md`](avaliacoes/2026-12-17-demos-em-video.md).

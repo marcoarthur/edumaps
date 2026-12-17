@@ -125,6 +125,8 @@ A especialista geoespacial não se aplica: nenhum fluxo é de análise espacial.
 - issues abertas: **#974** (a base e o primeiro demo, `mural-publicar-acao`) e **#975** (os sete demos do Mural, com a rede, o PDDE e a contestação), na ordem: a #975 só depois do aceite da #974;
 - a regra "todo fluxo novo ganha demo" não foi decidida: fica, como proposto, para depois de medir o custo de três ou quatro demos.
 
+**O canal (17/12, depois do ciclo dos vídeos):** "o canal ainda fica pro futuro". Ele exige planejamento cuidadoso e uma boa quantidade de material: **vídeos cobrindo 95% das funcionalidades** antes de abrir. Hoje são 8 vídeos, todos do Mural, e o catálogo tem 51 funcionalidades.
+
 ## Decisões pedidas ao developer (respondidas acima)
 
 1. Adotar o Playwright como framework E2E scriptado (VD-01), com o download da imagem ou dos navegadores (cerca de 2 GB)?

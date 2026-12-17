@@ -223,6 +223,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
+
+- **Pergunta:** "Este é o perfil oficial da escola? Como peço a retirada da foto de uma criança?"
+- **Barreiras:** atrapalha: perfil pessoal ou falso ligado (PZ-03); falta canal de retirada de imagem (PZ-08).
+- **Veredito:** adotaria com ressalva. Consolidação em [`avaliacoes/2026-12-17-mural-personalizacao.md`](avaliacoes/2026-12-17-mural-personalizacao.md).
+
 ### 2026-12-17 — Os vídeos de demonstração do Mural (rodada VD, proposta)
 
 - **Pergunta (a OSC):** "Como contesto uma parceria que a escola declarou e não existe?"
