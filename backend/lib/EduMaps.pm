@@ -33,6 +33,9 @@ sub startup ($self) {
   $self->plugin('EduMaps::Plugin::Sentry');
   # #416: POST autenticado com Idempotency-Key não cria duas vezes.
   $self->plugin('EduMaps::Plugin::Idempotencia');
+  # #949: limite de tempo por consulta só nos pedidos web (os jobs do Minion
+  # não passam pelo dispatch); tempo esgotado responde 503.
+  $self->plugin('EduMaps::Plugin::LimiteConsulta');
   $self->plugin("EduMaps::Task::$_") for qw/Siope OSM Clustering Similarity SchoolEmbedding CityAnalytics GruposFolha Chat Relatorio SchoolProfile TelegramPolling CanaisRetencao CanaisEnvio GestorSenha Influencia Entorno Ivet PlanosAlertas PlanosOficiais Territorio ContextoIdebRedes UexEscola Diretrizes DadosAbertosMonitor AssessorRede/;
   # Session ANTES de Cache::SchoolSearch: o cache curto-circuita o
   # around_dispatch em HIT (não chama $next), então qualquer middleware
