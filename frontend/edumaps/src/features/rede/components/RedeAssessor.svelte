@@ -10,8 +10,10 @@
   // #898 (PL-02): "a escola não tem conta confirmada" separado de "não viu".
   // #899 (PL-03): a leitura gravada, de quando é, e "atualizar agora" (o job
   // em segundo plano; a seção acompanha até terminar).
+  // #937 (OF-05): o Escola e Comunidade das escolas e as associações perto.
   import { onMount, onDestroy } from "svelte";
   import { getRedeAssessor, baixarRedeAssessorCsv, postRedeAssessorAtualizar } from "../api/redeApi.js";
+  import RedeEscolaComunidade from "./RedeEscolaComunidade.svelte";
 
   let dados = $state(null);
   let erro = $state(false);
@@ -240,5 +242,6 @@
         </table>
       </div>
     {/if}
+    <RedeEscolaComunidade ec={dados.escola_comunidade} />
   {/if}
 </section>

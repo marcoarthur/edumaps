@@ -163,6 +163,52 @@ sub resumo ($class, $dbh, $escolas, $vinculos, %o) {
     por_sinal => \@por_sinal,
     linhas => \@linhas,
     apontes => \@apontes,
+    escola_comunidade => $class->escola_comunidade($dbh, [ keys %esc ], $ano, { map { ($_ => $esc{$_}{nome}) } keys %esc }),
+  };
+}
+
+# #937 (rodada OF, OF-05): o PDDE Escola e Comunidade das escolas da rede (o
+# ano mais recente pago no exercício ou no anterior) e quantas associações de
+# cultura, esporte e educação cada uma tem a até 3 km. A parceria (acordo de
+# cooperação, termo com repasse, chamamento) é da secretaria; as escolas com
+# menos de 3 perto são onde ela mais ajuda. Sem nota: a lista é pelo número de
+# associações. Sem a carga das associações, `associacoes` é undef.
+our $EC_RAIO_M = 3000;
+our $EC_MIN    = 3;
+sub escola_comunidade ($class, $dbh, $ineps, $ano, $nomes = {}) {
+  return { escolas => [], n_escolas => 0, n_menos_tres => 0, n_sem_ponto => 0, valor => 0, ano => undef } unless @$ineps;
+  my $tem = $dbh->selectrow_array(q{SELECT to_regclass('clean.associacoes') IS NOT NULL})
+    && $dbh->selectrow_array('SELECT EXISTS (SELECT 1 FROM clean.associacoes)');
+  my $assoc = $tem
+    ? 'CASE WHEN e.geometry IS NULL THEN NULL ELSE (SELECT count(*) FROM clean.associacoes a WHERE a.geom && ST_Expand(e.geometry, 0.04) AND ST_DWithin(a.geom::geography, e.geometry::geography, ?)) END'
+    : 'NULL::bigint';
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, [ map { 0 + $_ } @$ineps ], $ano - 1, ($tem ? ($EC_RAIO_M) : ()));
+    WITH pr AS (
+      SELECT codigo_inep AS inep, ano, sum(pago_total)::float8 AS valor,
+             row_number() OVER (PARTITION BY codigo_inep ORDER BY ano DESC) AS o
+        FROM clean.pdde_fnde_repasse
+       WHERE codigo_inep = ANY(?) AND destinacao ~* 'Escola e Comunidade' AND ano >= ?
+       GROUP BY codigo_inep, ano HAVING sum(pago_total) > 0)
+    SELECT pr.inep, pr.ano, pr.valor, e.geometry IS NOT NULL AS tem_ponto, coalesce(e.escola, '') AS escola, $assoc AS associacoes
+      FROM pr LEFT JOIN clean.escolas e ON e.codigo_inep = pr.inep
+     WHERE pr.o = 1
+    SQL
+  my @esc = map {
+    my $n = defined $_->{associacoes} ? 0 + $_->{associacoes} : undef;
+    +{ cod_inep => 0 + $_->{inep}, escola => $nomes->{ $_->{inep} } // $_->{escola}, ano => 0 + $_->{ano}, valor => 0 + sprintf('%.2f', $_->{valor}),
+       sem_ponto => $_->{tem_ponto} ? 0 : 1, associacoes => $n,
+       menos_de_tres => defined $n && $n < $EC_MIN ? 1 : 0 }
+  } @$rows;
+  @esc = sort { ($a->{associacoes} // -1) <=> ($b->{associacoes} // -1) || $a->{escola} cmp $b->{escola} } @esc;
+  my $v = 0; $v += $_->{valor} for @esc;
+  my %anos = map { ($_->{ano} => 1) } @esc;
+  return {
+    escolas => \@esc, n_escolas => scalar(@esc), valor => 0 + sprintf('%.2f', $v),
+    ano => %anos ? (sort { $b <=> $a } keys %anos)[0] : undef,
+    n_menos_tres => scalar(grep { $_->{menos_de_tres} } @esc),
+    n_sem_ponto => scalar(grep { $_->{sem_ponto} } @esc),
+    associacoes_carregadas => $tem ? 1 : 0,
+    raio_m => $EC_RAIO_M,
   };
 }
 

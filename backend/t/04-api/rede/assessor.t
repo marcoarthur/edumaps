@@ -69,6 +69,7 @@ my $H = { Authorization => "Bearer $tok" };
 
 $t->get_ok('/api/rede/assessor')->status_is(401);
 my $r0 = $t->get_ok('/api/rede/assessor', $H)->status_is(200)->tx->res->json;
+is ref $r0->{escola_comunidade}, 'HASH', '#937: o Escola e Comunidade das escolas vem na resposta';
 subtest '#899 (PL-03): lê o gravado; a escola nunca lida vai para o job' => sub {
   is $r0->{leitura}{escolas_sem_leitura}, 1, 'B nunca foi lida';
   is $r0->{leitura}{atualizando}, Mojo::JSON::true, 'a tela diz que está atualizando';
