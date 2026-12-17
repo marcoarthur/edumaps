@@ -130,3 +130,21 @@ describe("MuralControle (reunião)", () => {
     expect(screen.getByRole("button", { name: "Publicar no Mural" })).toBeEnabled();
   });
 });
+
+describe("MuralControle (consulta)", () => {
+  beforeEach(() => {
+    resetMuralMock();
+    setApiToken(SESSION_TOKEN);
+  });
+
+  it("mostra o agregado na prévia e grava a metodologia", async () => {
+    render(MuralControle, { inep: "60959001", tipo: "consulta", origemId: 5, titulo: "esta pesquisa" });
+    await fireEvent.click(screen.getByRole("button", { name: "Mural: esta pesquisa" }));
+    const previa = await screen.findByTestId("mural-previa");
+    expect(previa).toHaveTextContent("Sim: 7 (58,3%)");
+    expect(previa).toHaveTextContent("Outras opções: menos de 3 respostas");
+    await fireEvent.input(screen.getByLabelText(/Metodologia breve/), { target: { value: "Questionário enviado pelo grupo da turma." } });
+    await fireEvent.click(screen.getByRole("button", { name: "Salvar e ver a prévia" }));
+    await waitFor(() => expect(screen.getByTestId("mural-previa")).toHaveTextContent("Questionário enviado pelo grupo da turma."));
+  });
+});

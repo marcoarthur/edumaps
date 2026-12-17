@@ -16,7 +16,7 @@ ultima_revisao: 2026-12-17
 
 ## Em 30 segundos
 
-O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão, documentos, parcerias e as deliberações das reuniões. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
+O Mural Público é uma página aberta da escola. Você escolhe, item por item, o que vai para ela. Por enquanto, ações e metas do plano de gestão, documentos, parcerias, as deliberações das reuniões e o resultado das pesquisas. Publicar é voluntário, e você tira do ar quando quiser. O Mural não substitui o portal de transparência da prefeitura ou do estado.
 
 ## Passo a passo
 
@@ -40,6 +40,16 @@ Atas não entram como documento: elas vão ao Mural pela reunião.
 ### Reuniões
 
 A **ata nunca é publicada**: ela é o registro interno e cita pessoas. Na reunião **realizada**, a seção **Mural Público** pede as **deliberações para o Mural**, escritas para as famílias lerem (por exemplo, "1. Aprovado o calendário de 2027"). Não escreva nome de aluno, família ou servidor. Se o conselho escolar aprovou as deliberações, informe a data: a página mostra "Aprovada pelo conselho escolar em dd/mm/aaaa".
+
+### Pesquisas (consulta à comunidade)
+
+Nos **resultados** da pesquisa, a seção do Mural publica só o **resultado agregado**: quantas pessoas responderam e quantas escolheram cada opção, com o percentual. Para proteger quem respondeu:
+
+- a pesquisa precisa de **pelo menos 10 respostas**;
+- uma opção com **menos de 3 respostas** entra em "outras opções";
+- as **respostas livres** (perguntas de texto) **nunca** são publicadas.
+
+Você pode escrever uma **metodologia breve** (como a pesquisa foi divulgada). Em branco, vai um texto padrão que avisa que a pesquisa mostra quem quis responder, não uma amostra da comunidade.
 
 ### Parcerias
 
@@ -66,7 +76,7 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 - Plano em **rascunho** não publica: coloque o plano em vigor antes.
 - Quando o plano é **arquivado** ou a ação é **apagada**, o item sai do Mural sozinho. O registro de quem publicou e quando fica guardado.
 - Quando você muda a ação (por exemplo, a conclui), o Mural mostra a mudança e mantém a data da primeira publicação.
-- Os outros tipos de conteúdo (pesquisas e PDDE) ainda vão entrar.
+- O PDDE ainda vai entrar.
 
 ## Privacidade
 

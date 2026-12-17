@@ -244,3 +244,4 @@ mural_plano [mural_publico planos_gestao] 2026-12-17T18:00:00Z Marco Arthur <art
 mural_documento [mural_publico gestor_documentos] 2026-12-17T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #956: o que o documento mostra no Mural (tipo, descricao publica, arquivo)
 mural_parceria [mural_documento relacoes_escolar] 2026-12-17T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #957: parcerias no Mural (so com CNPJ) e a contestacao
 mural_reuniao [mural_parceria gestor_reunioes] 2026-12-17T23:00:00Z Marco Arthur <arthurpbs@gmail.com> # #958: as deliberacoes da reuniao para o Mural
+mural_consulta [mural_reuniao gestor_respostas] 2026-12-18T00:00:00Z Marco Arthur <arthurpbs@gmail.com> # #959: o resultado agregado das pesquisas no Mural

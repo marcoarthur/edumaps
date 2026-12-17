@@ -17,6 +17,8 @@
   } from "../utils/gestorSession.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
   import OpcaoBars from "../components/survey/OpcaoBars.svelte";
+  import MuralControle from "../components/mural/MuralControle.svelte";
+  import { getMuralPainel } from "../api/gestorMuralApi.js";
   import { ANSWER_TYPE_LABELS } from "../constants/pesquisas.js";
 
   let pesquisaId = $state(null);
@@ -26,6 +28,8 @@
   let carregando = $state(true);
   let error = $state(null);
   let precisaLogin = $state(false);
+  // #959: a consulta está no Mural? (só o resultado agregado; respostas livres nunca)
+  let noMural = $state(false);
 
   async function carregarResultados() {
     if (!pesquisaId) return;
@@ -37,6 +41,9 @@
       dados = res;
       gestor = me;
       inep = me.cod_inep;
+      getMuralPainel(inep)
+        .then((r) => (noMural = (r.entradas ?? []).some((e) => e.tipo === "consulta" && e.origem_id === Number(pesquisaId) && e.estado === "publicado")))
+        .catch(() => (noMural = false));
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         precisaLogin = true;
@@ -146,6 +153,14 @@
           Pesquisa publicada
         </span>
       </div>
+
+      <section class="space-y-1" data-testid="pesquisa-mural">
+        <p class="text-[11px] text-gray-500">
+          No Mural Público vai só o resultado agregado, com pelo menos 10 respostas: a opção com menos de 3 respostas entra em "outras", e as respostas livres nunca vão.
+        </p>
+        <MuralControle {inep} tipo="consulta" origemId={Number(pesquisaId)} titulo="esta pesquisa"
+          publicado={noMural} onMudou={(pub) => (noMural = pub)} />
+      </section>
 
       {#if dados.n_respostas === 0}
         <p class="text-sm text-gray-500 text-center py-8">

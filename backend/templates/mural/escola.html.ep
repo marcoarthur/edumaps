@@ -26,6 +26,9 @@
   .selo { margin: .6rem 0 0; font-size: .8rem; color: #6b7280; font-style: italic; }
   .vazio { color: #4b5563; background: #fff; border: 1px dashed #d1d5db; border-radius: .5rem; padding: 1.5rem; text-align: center; }
   .paginas { display: flex; justify-content: space-between; margin-top: 1rem; }
+  .perguntas { margin: .6rem 0 0; font-size: .9rem; }
+  .perguntas h3 { font-size: .9rem; margin: .5rem 0 .2rem; }
+  .perguntas ul { margin: 0; padding-left: 1.1rem; }
   .contestacao { margin: .5rem 0 0; font-size: .85rem; border-left: 3px solid #f59e0b; padding: .25rem .5rem; background: #fffbeb; }
   .contestacao.respondida { border-color: #10b981; background: #ecfdf5; }
   details.contestar { margin-top: .5rem; font-size: .85rem; }
@@ -78,6 +81,21 @@
       <dt><%= $c->[0] %></dt><dd><%= $c->[1] %></dd>
     % }
     </dl>
+    % if (@{ $e->{conteudo}{perguntas} // [] }) {
+    <div class="perguntas">
+      % for my $q (@{ $e->{conteudo}{perguntas} }) {
+      <h3><%= $q->{pergunta} %> <small>(<%= $q->{tipo} %>, <%= $q->{respondentes} %> responderam)</small></h3>
+      <ul>
+        % for my $o (@{ $q->{opcoes} }) {
+        <li><%= $o->{opcao} %>: <%= $o->{n} %> (<%= ($o->{pct} =~ s/\./,/r) %>%)</li>
+        % }
+        % if (my $ou = $q->{outras}) {
+        <li>Outras opções: <%= $ou->{menos_de} ? "menos de $ou->{menos_de} respostas" : "$ou->{n} (" . ($ou->{pct} =~ s/\./,/r) . '%)' %></li>
+        % }
+      </ul>
+      % }
+    </div>
+    % }
     % if (my $a = $e->{conteudo}{arquivo}) {
     <p class="arquivo"><a href="<%= $a->{url} %>" rel="nofollow">Baixar o documento (<%= $a->{formato} %>, <%= $a->{tamanho} %>)</a></p>
     % }

@@ -12,7 +12,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
 
-  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria"|"reuniao", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
+  /** @type {{ inep: string|number, tipo: "acao"|"meta"|"documento"|"parceria"|"reuniao"|"consulta", origemId: number, titulo: string, publicado?: boolean, onMudou?: (publicado: boolean) => void }} */
   let { inep, tipo, origemId, titulo, publicado = false, onMudou = () => {} } = $props();
 
   let aberto = $state(false);
@@ -25,6 +25,7 @@
 
   const ROTULOS = {
     data: "Data", deliberacoes: "Deliberações", conselho: "Conselho escolar",
+    periodo: "Período", total_respostas: "Respostas", metodologia: "Metodologia",
     situacao: "Situação", prazo: "Prazo", concluida_em: "Concluída em", plano: "Plano", objetivo: "Objetivo",
     meta: "Meta", responsavel: "Responsável", resumo: "Resumo", evidencias: "Evidências", indicador: "Indicador",
     unidade: "Unidade", sentido: "Sentido", linha_base: "Linha de base", alvo: "Alvo", ultima_medicao: "Última medição",
@@ -58,6 +59,8 @@
       item = await getMuralItem(inep, tipo, origemId);
       const c = item.previa.campos;
       form = !c ? null
+        : tipo === "consulta"
+          ? { metodologia: c.metodologia ?? "", padrao: c.metodologia_padrao ?? "" }
         : tipo === "reuniao"
           ? { deliberacoes: c.deliberacoes ?? "", conselho_aprovou_em: c.conselho_aprovou_em ?? "" }
         : tipo === "parceria"
@@ -75,7 +78,9 @@
   async function salvarCampos() {
     ocupado = true;
     try {
-      const campos = tipo === "reuniao"
+      const campos = tipo === "consulta"
+        ? { metodologia: form.metodologia.trim() || null }
+        : tipo === "reuniao"
         ? { deliberacoes: form.deliberacoes.trim() || null, conselho_aprovou_em: form.conselho_aprovou_em || null }
         : tipo === "parceria"
         ? { base_legal: form.base_legal.trim() || null }
@@ -143,10 +148,26 @@
           <dl class="grid grid-cols-[auto,1fr] gap-x-3 gap-y-0.5">
             {#each linhas as [r, v] (r)}<dt class="text-gray-500">{r}</dt><dd class="text-gray-800">{v}</dd>{/each}
           </dl>
+          {#each item.previa.conteudo.perguntas ?? [] as q, i (i)}
+            <div class="pt-1" data-testid="mural-previa-pergunta">
+              <p class="font-medium text-gray-800">{q.pergunta} <span class="text-gray-500 font-normal">({q.tipo}, {q.respondentes} responderam)</span></p>
+              <ul class="list-disc pl-5 text-gray-700">
+                {#each q.opcoes as o (o.opcao)}<li>{o.opcao}: {o.n} ({String(o.pct).replace(".", ",")}%)</li>{/each}
+                {#if q.outras}<li>Outras opções: {q.outras.menos_de ? `menos de ${q.outras.menos_de} respostas` : `${q.outras.n} (${String(q.outras.pct).replace(".", ",")}%)`}</li>{/if}
+              </ul>
+            </div>
+          {/each}
           <p class="text-[11px] text-gray-500 italic">{item.previa.selo}</p>
         </div>
 
-        {#if form && tipo === "reuniao"}
+        {#if form && tipo === "consulta"}
+          <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
+            <legend class="font-semibold text-gray-700">O que vai ao Mural</legend>
+            <label class="block text-gray-600"><span class="block">Metodologia breve (opcional, 10 a 400 caracteres; em branco vai o texto padrão)</span>
+              <textarea bind:value={form.metodologia} maxlength="400" rows="2" placeholder={form.padrao} class="mt-0.5 w-full px-2 py-1 rounded-md border border-gray-300 text-sm"></textarea></label>
+            <button type="button" disabled={ocupado} onclick={salvarCampos} class="px-2.5 py-1 rounded-md bg-gray-200 text-gray-800 font-medium hover:bg-gray-300 disabled:opacity-50">Salvar e ver a prévia</button>
+          </fieldset>
+        {:else if form && tipo === "reuniao"}
           <fieldset class="space-y-1.5 border-t border-emerald-100 pt-2">
             <legend class="font-semibold text-gray-700">O que vai ao Mural</legend>
             <label class="block text-gray-600"><span class="block">Deliberações para o Mural (10 a 3000 caracteres; sem nome de aluno, família ou servidor)</span>

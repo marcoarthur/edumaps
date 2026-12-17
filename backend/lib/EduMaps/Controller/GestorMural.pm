@@ -6,6 +6,7 @@ use EduMaps::Model::Mural::Plano;   # #955: ação e meta do plano
 use EduMaps::Model::Mural::Documento;   # #956: documentos
 use EduMaps::Model::Mural::Parceria;    # #957: parcerias e a contestação
 use EduMaps::Model::Mural::Reuniao;     # #958: as deliberações
+use EduMaps::Model::Mural::Consulta;    # #959: as pesquisas, agregadas
 
 # #953 (épico #962): o Mural Público da Escola.
 #
