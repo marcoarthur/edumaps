@@ -17,6 +17,7 @@
 - **Instável:** `t/02-models/canal_envio.t` ("até 00:05 (São Paulo)") falha se a suíte roda perto da meia-noite; isolado, passa.
 - **Ciclo fechado:** nota técnica 362, `ciclos/2026-12-18-mural-retirada-e-fila.md`, plano v2.51 (local, com tag).
 - **Pendente:** #986 (os textos da imagem: PE-04 a PE-06), só quando o developer pedir.
+- **#989 aberta (18/12, pedido direto do developer, sem rodada):** ligar as associações do entorno (`associacoes-v1`) às Relações institucionais: "Registrar nas relações" no cartão da oficina e "Procurar perto da escola" no cadastro da entidade, com a neutralidade e a LGPD da rodada OS e a medida OS-09 interna. Fora: as áreas do Mapa das OSCs (OS-01, consulta ao Ipea não feita).
 
 ## Sessão 2026-12-17 (vi): rodada PE, a personalização do Mural entregue
 
