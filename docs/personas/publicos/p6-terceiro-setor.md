@@ -224,6 +224,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural entregue (rodada PE)
+
+- **Tentou:** achar o perfil oficial da escola e pedir a retirada de uma imagem.
+- **Funciona:** o link com o aviso "Perfis mantidos pela escola" e a retirada sem login.
+- **Detalhe (PE-06):** na galeria, a legenda repete o texto alternativo; o leitor de tela lê duas vezes.
+- **Veredito:** **adotaria com ressalva** (mantido). [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)
+
 ### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
 
 - **Pergunta:** "Este é o perfil oficial da escola? Como peço a retirada da foto de uma criança?"

@@ -292,6 +292,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural entregue (rodada PE)
+
+- **Tentou:** ver a foto da obra do PDDE ao lado do demonstrativo.
+- **Funciona:** a foto dentro do demonstrativo, com a data; ela sai do ar junto com a publicação.
+- **Detalhe (PE-05):** a data aparece como fato, sem "informada pela escola"; a galeria geral não tem o selo de autodeclarado.
+- **Veredito:** **adotaria com ressalva** (mantido). [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)
+
 ### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
 
 - **Pergunta:** "Vejo a foto da obra feita com o PDDE ao lado do demonstrativo?"

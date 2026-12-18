@@ -230,6 +230,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural entregue (rodada PE)
+
+- **Tentou:** pôr a foto da fachada pelo celular, ligar a foto da obra à ação, mudar a ordem e repor uma foto com pedido de retirada.
+- **Funciona:** a redução no próprio celular, a regra na tela, a ordem, a capa trocada sem mexer na galeria, a foto dentro da ação.
+- **Barreiras:**
+  - **atrapalha (PE-02):** só descobre a foto fora do ar no cartão da foto; o cartão do Mural, no alto, não avisa;
+  - **atrapalha (PE-01):** depois de repor, um pedido novo derruba a mesma foto; dá para mantê-la fora do ar indefinidamente.
+- **Veredito:** **adotaria** (antes, com ressalvas: o bloqueio PZ-01 foi resolvido). [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)
+
 ### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
 
 - **Pergunta:** "Consigo pôr a foto da escola, as fotos das festas e o link do nosso Instagram no Mural?"

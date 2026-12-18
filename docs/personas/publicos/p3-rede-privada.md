@@ -230,6 +230,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural entregue (rodada PE)
+
+- **Veredito:** **adotaria com ressalva** (mantido). A foto e o Instagram são a vitrine que pediu; as regras da escola pública seguem aceitas. Nada novo. [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)
+
 ### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
 
 - **Pergunta:** "A foto e o Instagram fazem do Mural uma vitrine da minha escola?"

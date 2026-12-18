@@ -248,6 +248,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-17 — A personalização do Mural entregue (rodada PE)
+
+- **Tentou:** desligar uma rede social e a galeria, achar a foto com pedido e retirar a foto de uma inauguração.
+- **Funciona:** as opções por rede, sem apagar nada; retirar com o motivo, que a escola não desfaz.
+- **Barreiras:**
+  - **atrapalha (PE-04):** a legenda aceita o nome do prefeito; a regra da PZ-02 está na tela, mas não é aplicada ao texto;
+  - **atrapalha (PE-03):** a lista mostra todas as fotos de todas as escolas; numa rede de 100 escolas, até 1.300.
+- **Veredito:** **adotaria em piloto** (mantido; a condição da PZ atendida em parte). [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)
+
 ### 2026-12-17 — A personalização do Mural (rodada PZ, proposta)
 
 - **Pergunta:** "Uma escola pode publicar a foto do prefeito na inauguração?"

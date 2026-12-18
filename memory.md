@@ -4,6 +4,23 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-17 (vi): rodada PE, a personalização do Mural entregue
+
+- **Rodada PE** (`docs/personas/publicos/avaliacoes/2026-12-17-mural-personalizacao-entregue.md`): confere o entregue nas #980 e #981 contra a PZ. Oito dos dez achados da PZ foram atendidos; PZ-02 e PZ-08 em parte.
+- **Achados (atrapalha):**
+  - PE-01: a imagem revisada e reposta cai de novo a cada pedido;
+  - PE-02: a diretora não é avisada da foto fora do ar (o cartão do Mural avisa da contestação, não da imagem);
+  - PE-03: o quadro da rede lista todas as imagens, com uma consulta por imagem;
+  - PE-04: a legenda aceita o nome de autoridade.
+- **Achados (detalhe):** PE-05 (a data e a galeria sem o selo de autodeclarado) e PE-06 (a legenda repete o texto alternativo no leitor de tela).
+- **Vereditos:** P1 passa a adotaria; P2 em piloto; P3, P5 e P6 com ressalva; P4 não se aplica.
+- **Não é achado:**
+  - a imagem responde 304;
+  - o rsync do deploy não apaga as imagens;
+  - o disco do LXC comporta cerca de mil escolas.
+- **Plano:** v2.50 (local, com tag).
+- **Pendente do developer:** a decisão PE-01 (a revisão vale nos pedidos seguintes?) e as issues A (retirada: PE-01, PE-02), B (quadro da rede: PE-03) e C (textos: PE-04 a PE-06).
+
 ## Sessão 2026-12-17 (v): a personalização do Mural (#980, #981)
 
 - **#982 (fecha a #980), merge com o OK do developer:**

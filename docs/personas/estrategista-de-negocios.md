@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2026-12-17 — Rodada PE (a personalização do Mural entregue): a v2.50
+
+- **Rodada PE:** confere o entregue nas #980 e #981 contra a PZ. Oito dos dez achados atendidos. Achados novos: PE-01 (a imagem revisada cai de novo a cada pedido), PE-02 (a diretora não é avisada da foto fora do ar), PE-03 (o quadro da rede em escala), PE-04 (o nome de autoridade na legenda); PE-05 e PE-06 são detalhe.
+- **Vereditos:** P1 de "com ressalvas" para **adotaria**; P2 em piloto (mantido, condição atendida em parte); P3, P5 e P6 com ressalva (mantido); P4 não se aplica.
+- **No plano:** uma linha em "O que mudou"; no risco "Imagem no Mural", o abuso da retirada e a foto que some sem aviso.
+- **Pendências:** a decisão PE-01 e as três issues propostas (só com o OK do developer).
+
 ### 2026-12-17 — Ciclo "a personalização do Mural": a v2.49
 
 - **O que mudou:** a foto da escola, os links das redes sociais e a galeria ligada às publicações, sem pessoa identificável, com a retirada sem login e o controle da secretaria (#980, #981; PRs #982, #983; nota técnica 361).
