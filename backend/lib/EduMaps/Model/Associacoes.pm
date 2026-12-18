@@ -72,27 +72,21 @@ sub entorno ($class, $dbh, $inep, %o) {
       SQL
     return \%r;
   }
-  my $ESC = 'WITH e AS (SELECT geometry AS p, geometry::geography AS g FROM clean.escolas WHERE codigo_inep = ? AND geometry IS NOT NULL LIMIT 1)';
-  $r{perto} = $L->($dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $inep, $RAIO_M, @fb, $MAX));
-    $ESC
-    SELECT $COLS, round(ST_Distance(a.geom::geography, e.g))::int AS distancia_m
-      FROM clean.associacoes a, e
-     WHERE a.geom && ST_Expand(e.p, 0.04) AND ST_DWithin(a.geom::geography, e.g, ?)$F
-     ORDER BY distancia_m, a.cnpj LIMIT ?
-    SQL
-  $r{total} = 0 + $dbh->selectrow_array(<<~"SQL", undef, $inep, $RAIO_M, @fb);
-    $ESC
-    SELECT count(*) FROM clean.associacoes a, e WHERE a.geom && ST_Expand(e.p, 0.04) AND ST_DWithin(a.geom::geography, e.g, ?)$F
-    SQL
+  # O raio primeiro (o índice espacial), num CTE materializado, e só depois o
+  # nome e a área: com o filtro junto, o planejador trocava o índice por uma
+  # varredura da tabela (LXC, a escola mais densa de São Paulo: 687 → 63 ms).
+  my $RAIO = sub ($expand, $longe = 0) {
+    'WITH e AS (SELECT geometry AS p, geometry::geography AS g FROM clean.escolas WHERE codigo_inep = ? AND geometry IS NOT NULL LIMIT 1), '
+    . "a AS MATERIALIZED (SELECT a.*, round(ST_Distance(a.geom::geography, e.g))::int AS distancia_m FROM clean.associacoes a, e "
+    . "WHERE a.geom && ST_Expand(e.p, $expand) AND ST_DWithin(a.geom::geography, e.g, ?)"
+    . ($longe ? ' AND NOT ST_DWithin(a.geom::geography, e.g, ?)' : '') . ') ';
+  };
+  $r{perto} = $L->($dbh->selectall_arrayref($RAIO->(0.04) . "SELECT $COLS, a.distancia_m FROM a WHERE true$F ORDER BY distancia_m, a.cnpj LIMIT ?",
+    { Slice => {} }, $inep, $RAIO_M, @fb, $MAX));
+  $r{total} = 0 + $dbh->selectrow_array($RAIO->(0.04) . "SELECT count(*) FROM a WHERE true$F", undef, $inep, $RAIO_M, @fb);
   if ($r{total} < $MIN) {
-    $r{longe} = $L->($dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $inep, $LONGE_M, $RAIO_M, @fb));
-      $ESC
-      SELECT $COLS, round(ST_Distance(a.geom::geography, e.g))::int AS distancia_m
-        FROM clean.associacoes a, e
-       WHERE a.geom && ST_Expand(e.p, 0.25) AND ST_DWithin(a.geom::geography, e.g, ?)
-         AND NOT ST_DWithin(a.geom::geography, e.g, ?)$F
-       ORDER BY distancia_m, a.cnpj LIMIT 5
-      SQL
+    $r{longe} = $L->($dbh->selectall_arrayref($RAIO->(0.25, 1) . "SELECT $COLS, a.distancia_m FROM a WHERE true$F ORDER BY distancia_m, a.cnpj LIMIT 5",
+      { Slice => {} }, $inep, $LONGE_M, $RAIO_M, @fb));
   }
   return \%r;
 }
