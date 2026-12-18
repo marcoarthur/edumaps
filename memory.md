@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (vi): a trilha de formação em gestão (#993) e a corrida do teste (#996)
+
+- **#997 (fecha a #993), merge com o OK do developer:**
+  - change `formacoes_gestao` (interna, em `%SENSIVEIS` do `leitor_grants.t`); `EduMaps::Model::FormacoesGestao` (`para_escola`, `para_rede`, `para_admin`; ordem rede → UF → nacional → nome; `antiga` com mais de 6 meses);
+  - rotas `/api/gestor/:inep/formacoes` (conta confirmada), `/api/rede/formacoes` e `/api/admin/formacoes` (CRUD; a rede não põe UF; o admin não toca na da rede);
+  - telas `/gestor/formacao` (link no cartão do Censo), `RedeFormacoes` na página Rede, `/config/formacoes`;
+  - demo `formacao-gestao`: o seed põe ofertas com URL `https://exemplo.test/demo-993/…` e a conta da rede confirma a da escola (`token_rede` no seed; o spec troca o `localStorage`).
+- **Catálogo vazio no LXC (decisão "só dado real"):** o AVAMEC exige login (até a API `ava-mec-ws`); a página do MEC sobre o PRODITEC diz "Mentoria para Diretores Escolares", sem carga, de 05/2025. A administração cadastra depois de conferir.
+- **#996:** já registrado na sessão (v).
+- **Ciclo fechado:** nota técnica 366, `ciclos/2026-12-18-trilha-formacao.md`, plano v2.57 (local, com tag).
+- **Pendente:** cadastrar as primeiras ofertas conferidas; #994 (a literatura); OS-01 espera a consulta ao Ipea.
+
 ## Sessão 2026-12-18 (v): a gestão da escola no Censo (#992)
 
 - **#995 (fecha a #992), merge com o OK do developer:**

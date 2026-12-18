@@ -201,6 +201,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p4--academia-pesquisadora): sem impacto: a medida é da escola e não vira dado de pesquisa.
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p4--academia-pesquisadora): sem impacto: os textos da imagem não viram dado de pesquisa.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p4--academia-pesquisadora): sem impacto: o Censo dos gestores já é público no INEP.
+- [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p4--academia-pesquisadora): sem impacto: o catálogo não é dado de pesquisa.
 
 ## Pendências
 

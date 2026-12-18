@@ -67,6 +67,16 @@
 
 ## Entradas
 
+### 2026-12-18 — Ciclo "a trilha de formação em gestão": a v2.57
+
+- **Ciclo:** #993 (PR #997) e #996 (um teste), nota técnica 366, [`ciclos/2026-12-18-trilha-formacao.md`](publicos/ciclos/2026-12-18-trilha-formacao.md).
+- **No plano:**
+  - P1: "onde faço as 80 horas?" respondida, com a ressalva de que o catálogo nasce vazio;
+  - P2: a pergunta da formação da rede;
+  - "O que mudou" ganha uma linha;
+  - vereditos mantidos.
+- **Pendências:** cadastrar as primeiras ofertas conferidas (a administração); a #994.
+
 ### 2026-12-18 — Ciclo "a gestão da escola no Censo": a v2.56
 
 - **Ciclo:** #992 (PR #995), nota técnica 365, [`ciclos/2026-12-18-gestao-no-censo.md`](publicos/ciclos/2026-12-18-gestao-no-censo.md).

@@ -209,6 +209,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: a parceria vai ao Mural com o CNPJ da base pública.
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: a vedação de promoção pessoal conferida no texto; a galeria com o selo.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p5--órgãos-de-controle-e-conselhos): sem impacto: não é prestação de contas.
+- [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p5--órgãos-de-controle-e-conselhos): sem impacto: não é prestação de contas.
 
 ## Pendências
 

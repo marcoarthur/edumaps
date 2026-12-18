@@ -202,6 +202,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: acha a associação perto da escola pelo nome e pela área e registra a parceria com um clique, sem redigitar.
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto baixo: o texto com o cargo é recusado na hora, com o que escrever no lugar.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: o Censo da gestão da escola ao lado da rede, só para a diretora e sem nota.
+- [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: onde fazer a formação em gestão, do cartão do Censo à oferta oficial, sem ranking.
 
 ## Pendências
 

@@ -195,6 +195,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p6--terceiro-setor-e-jornalismo-de-dados): mantido. Impacto médio: a associação do bairro fica visível para a escola, pela distância, sem ranking; só o dado institucional.
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p6--terceiro-setor-e-jornalismo-de-dados): mantido. Impacto baixo: a data da foto é "informada pela escola", não fato apurado.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
+- [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 
 ## Pendências
 

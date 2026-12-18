@@ -201,6 +201,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo: a rede não vê a carteira da escola; a parceria no Mural traz o CNPJ conferido.
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a promoção pessoal pela foto ganha uma barreira no envio.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a proporção das diretoras com formação em gestão, sem ver a escola.
+- [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a rede divulga a formação dela às diretoras.
 
 ## Pendências
 
