@@ -202,10 +202,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a promoção pessoal pela foto ganha uma barreira no envio.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a proporção das diretoras com formação em gestão, sem ver a escola.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a rede divulga a formação dela às diretoras.
+- [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a rede pequena vê a UF como referência.
 
 ## Pendências
 
-- Rodada GM (2026-12-18, **adotaria, em piloto**): GM-06 e GM-07, à espera da decisão do developer.
+- Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 à espera da decisão do developer.
 - P2-RD-01 (custo por exercício), P2-RD-02 (documento consolidado da rede),
   P2-RD-03 (valores oficiais sem a escola abrir o plano): #404 (entregue no
   PR #409), #405 (entregue no PR #410) e #406 (entregue no PR

@@ -67,6 +67,14 @@
 
 ## Entradas
 
+### 2026-12-18 — Ciclo da rodada GM (#998, #999): a v2.59
+
+- **Ciclo:** [ciclos/2026-12-18-gm-filtro-e-trilha.md](publicos/ciclos/2026-12-18-gm-filtro-e-trilha.md); nota técnica 367.
+- **No plano:**
+  - uma linha em "O que mudou";
+  - no "o que falta" da P1, a trilha resolvida (GM-04, GM-05) e o GM-01 fora da lista.
+- **Pendências:** o GM-03 e o GM-06 (decisão do developer); cadastrar as primeiras ofertas da trilha.
+
 ### 2026-12-18 — Rodada GM (a gestão e o Mural, como entregues): a v2.58
 
 - **Rodada:** [avaliação](publicos/avaliacoes/2026-12-18-gestao-e-mural-entregues.md). Vereditos mantidos: P1 adotaria, P2 em piloto, P5 com ressalva.

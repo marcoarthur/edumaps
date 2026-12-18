@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (viii): o nome da escola no Mural e a trilha com oferta
+
+- **PR #1000 (#998, GM-01 e GM-02):** `Mural::Identidade->autoridade($texto, $nome_escola)`.
+  - Isenta a regra de lugar (`$HOMENAGEM`) e o nome da escola, lido do Censo (`_nome_escola`).
+  - Barra primeira-dama, ministro, presidente da República e emenda parlamentar.
+  - Sobre os 2.927 nomes reais com cargo: 0 recusas; a "visita do prefeito" segue recusada nas 2.927.
+- **PR #1001 (#999, GM-04, GM-05 e GM-07):**
+  - o `gestao-censo` traz `formacoes`, a contagem;
+  - o `formacoes` não exige a conta confirmada: sem ela, não traz a rede e leva o `rede_oculta`;
+  - a rede suprimida leva `escolas`, e a tabela mostra só a UF.
+- **O limite do PWA:** no `main`, o bundle principal tinha 2.096.750 bytes, a 400 do limite de 2 MiB do precache. O `maximumFileSizeToCacheInBytes` foi a 3 MiB. **Pendência:** dividir o bundle.
+- Os merges tiveram o OK do developer. Nota técnica 367; plano v2.59 (local, com tag).
+- **Pendências:**
+  - o GM-03 (as retiradas para o conselho, no documento da rede "para o conselho") e o GM-06 ("a rede indica") esperam a decisão do developer;
+  - cadastrar as ofertas conferidas da trilha.
+
 ## Sessão 2026-12-18 (vii): rodada GM, a gestão e o Mural entregues
 
 - Avaliação em `docs/personas/publicos/avaliacoes/2026-12-18-gestao-e-mural-entregues.md`. P1, P2, P5 e P6; P3 e P4 não se aplicam. Vereditos mantidos.

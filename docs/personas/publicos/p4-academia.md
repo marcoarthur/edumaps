@@ -202,6 +202,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p4--academia-pesquisadora): sem impacto: os textos da imagem não viram dado de pesquisa.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p4--academia-pesquisadora): sem impacto: o Censo dos gestores já é público no INEP.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p4--academia-pesquisadora): sem impacto: o catálogo não é dado de pesquisa.
+- [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p4--academia-pesquisadora): sem impacto: nada muda no dado de pesquisa.
 
 ## Pendências
 

@@ -203,10 +203,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto baixo: o texto com o cargo é recusado na hora, com o que escrever no lugar.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: o Censo da gestão da escola ao lado da rede, só para a diretora e sem nota.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: onde fazer a formação em gestão, do cartão do Censo à oferta oficial, sem ranking.
+- [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: a fachada com o nome da escola passa no Mural; a trilha diz quantas ofertas há, e o nacional aparece antes da confirmação.
 
 ## Pendências
 
-- Rodada GM (2026-12-18, **adotaria**): GM-01, GM-04, GM-05 e GM-06, à espera da decisão do developer. Reavaliar a trilha quando houver ofertas no catálogo.
+- Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 à espera da decisão do developer. Reavaliar a trilha quando houver ofertas no catálogo.
 - Conferir com 2 ou 3 diretoras reais o veredito da reavaliação (adotaria).
 - P1-PG-06 e -07 corrigidos no PR #390.
 - P1-RD-01 (aviso na tela de que a secretaria lê o plano): entregue no PR #408 (#407).

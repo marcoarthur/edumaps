@@ -196,6 +196,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p6--terceiro-setor-e-jornalismo-de-dados): mantido. Impacto baixo: a data da foto é "informada pela escola", não fato apurado.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
+- [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 
 ## Pendências
 

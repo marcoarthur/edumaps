@@ -199,6 +199,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p3--rede-privada-mantenedor): sem impacto: o Mural é da escola pública.
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p3--rede-privada-mantenedor): sem impacto: o mantenedor escolhe o diretor.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p3--rede-privada-mantenedor): sem impacto: o mantenedor forma o diretor por conta própria.
+- [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p3--rede-privada-mantenedor): sem impacto: o Mural é da escola pública, e o mantenedor forma o diretor.
 
 ## Pendências
 
