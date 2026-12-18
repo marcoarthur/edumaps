@@ -14,6 +14,7 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeDocumentoDinheiro from "../components/RedeDocumentoDinheiro.svelte";   // #763
+  import RedeDocumentoMural from "../components/RedeDocumentoMural.svelte";         // #1004
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #903
 
   let carregando = $state(true);
@@ -250,6 +251,7 @@
         {@render blocoMatriculas()}
         {@render blocoPlanos()}
         {@render blocoMetas()}
+        <RedeDocumentoMural />
       {:else}
         {@render blocoPlanos()}
         <RedeDocumentoDinheiro />
@@ -273,6 +275,9 @@
           rede". Cada bloco traz a sua fonte; "—" ou "sem registro" é ausência de dado, nunca R$ 0.
         </p>
         <p>As matrículas: Censo Escolar (INEP), as mesmas de "As matrículas da rede" no painel.</p>
+        {#if modo === "conselho"}
+          <p>As fotos do Mural: os pedidos de retirada que chegaram no ano, nas escolas da rede, e o que foi decidido. Fonte: EduMaps.</p>
+        {/if}
       </footer>
     </article>
   {/if}

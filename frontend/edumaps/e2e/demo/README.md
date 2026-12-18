@@ -153,7 +153,7 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `mural-publicar-consulta` | com 9 respostas não publica; uma família responde pelo link; com 10, publica o agregado | gestor, conselho |
 | `mural-publicar-pdde` | o demonstrativo: o recebido oficial do FNDE, o gasto declarado e o saldo | gestor, conselho, controle |
 | `mural-pagina-publica` | a página sem login: o aviso, o "N de M", o filtro, o PDDE, a pesquisa e o selo | família, conselho |
-| `mural-rede` | a secretaria decide a fila das fotos (mantém a revisada e abre as fotos da escola, #985), suspende e retoma o Mural de uma escola e liga o período eleitoral | secretaria |
+| `mural-rede` | a secretaria decide a fila das fotos (mantém a revisada e abre as fotos da escola, #985), suspende e retoma o Mural de uma escola, liga o período eleitoral e mostra as retiradas ao conselho (#1004) | secretaria |
 | `mural-contestar-parceria` | alguém contesta a parceria, a diretora responde pelo painel e a resposta aparece | terceiro setor, gestor |
 | `mural-identidade` | a diretora põe a foto da escola (um desenho fictício, sem pessoas) e os links das redes; alguém pede a retirada da foto, que sai do ar; a diretora lê o motivo e repõe (#980); um pedido novo sobre a foto revisada vai à fila, o cartão do Mural avisa e ela mantém (#984) | gestor, família, secretaria |
 | `mural-galeria` | a diretora põe duas imagens (desenhos fictícios, sem pessoas): uma ligada à ação do plano, que aparece nela com a data, e outra na galeria da página; muda a ordem (#981); o texto que cita o prefeito é recusado, e a galeria tem o selo e a data informada pela escola (#986) | gestor, família, conselho |

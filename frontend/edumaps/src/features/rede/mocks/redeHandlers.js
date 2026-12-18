@@ -144,6 +144,10 @@ export const redeHandlers = [
     if (!e) return HttpResponse.json({ error: "Esta escola não é de uma rede da sua conta." }, { status: 403 });
     return HttpResponse.json({ cod_inep: e.cod_inep, imagens: e.imagens ?? [] });
   }),
+  // #1004: os pedidos de retirada do ano, só os totais (dados fictícios)
+  http.get("/api/rede/mural/retiradas", () => HttpResponse.json({ ano: 2026, pedidos: 5, fotos: 3, em_aberto: 1, mantidos_pela_rede: 2,
+    mantidos_pela_escola: 1, apagados_pela_escola: 1, fora_do_ar_pela_rede: 1,
+    regra: "A foto do Mural não pode mostrar pessoa identificável nem nomes, símbolos ou slogans de gestão: é promoção pessoal (Constituição, art. 37, § 1º). Qualquer pessoa pode pedir a retirada, sem login; a foto sai do ar no primeiro pedido, a escola revisa, e a secretaria decide por último. Só os totais da rede: nunca a escola, o texto do pedido ou a foto." })),
   http.get("/api/rede/mural/feed", () => HttpResponse.json({ pagina: 1, por_pagina: 20, total: 1,
     entradas: [{ cod_inep: 11000023, escola: "EMEF Rede Um", tipo: "reuniao", rotulo: "Reunião", titulo: "Conselho de março", publicado_em: "2026-12-10 10:00:00-03" }] })),
   http.post("/api/rede/mural/suspender", async ({ request }) => {

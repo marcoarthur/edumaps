@@ -192,6 +192,11 @@ export function getRedeMural() {
 }
 
 /** #961: o feed do território (as entradas publicadas das escolas da rede). */
+// #1004 (GM-03): os pedidos de retirada do ano, em totais da rede
+export function getRedeMuralRetiradas(ano) {
+  return apiClient.get(`${BASE}/mural/retiradas`, ano ? { ano } : undefined);
+}
+
 export function getRedeMuralFeed(pagina = 1) {
   return apiClient.get(`${BASE}/mural/feed`, { pagina });
 }

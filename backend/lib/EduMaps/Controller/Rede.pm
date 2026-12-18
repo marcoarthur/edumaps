@@ -620,6 +620,17 @@ sub mural_escola_imagens ($self) {
     imagens => EduMaps::Model::Mural::Identidade->escola_rede($self->app->schema->storage->dbh, $inep) });
 }
 
+# #1004 (GM-03): os pedidos de retirada do ano, em totais da rede, para o
+# documento "para o conselho". ?ano=AAAA (padrão: o ano corrente).
+sub mural_retiradas ($self) {
+  require EduMaps::Model::Mural::Identidade;
+  my $ano = $self->param('ano') // (localtime)[5] + 1900;
+  return $self->render(json => { error => 'Ano inválido (AAAA).' }, status => 400) unless $ano =~ /^20\d\d$/;
+  my $esc = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => EduMaps::Model::Mural::Identidade->retiradas_ano($self->app->schema->storage->dbh,
+    [ map { $_->{cod_inep} } @$esc ], $ano));
+}
+
 sub mural_feed ($self) {
   my $esc = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
   $self->render(json => EduMaps::Model::Mural::Rede->territorio($self->app->schema->storage->dbh, $esc, $self->param('pagina')));

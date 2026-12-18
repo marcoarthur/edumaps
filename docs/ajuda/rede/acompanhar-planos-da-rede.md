@@ -312,6 +312,13 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   lista dos planos traz só as escolas com plano vigente; as sem plano ficam
   numa linha ("N de M escolas sem plano vigente"). O endereço da página com
   `?para=conselho` já abre neste modo.
+  No fim vem **"As fotos do Mural"**: os pedidos de retirada de foto que
+  chegaram no ano, nas escolas da rede, e o que foi decidido (quantos a
+  secretaria manteve ou repôs, quantos a escola manteve, repôs ou apagou,
+  quantos seguem sem decisão e quantas fotos a secretaria retirou). São só
+  os totais da rede: nunca a escola, o texto do pedido ou a foto. É o
+  conselho acompanhando o que a secretaria decide sobre a promoção pessoal
+  (Constituição, art. 37, § 1º).
 
 Nos dois modos, se nenhuma escola tem plano vigente, a lista vira uma linha
 ("0 de M escolas com plano vigente"), em vez de uma página por escola.

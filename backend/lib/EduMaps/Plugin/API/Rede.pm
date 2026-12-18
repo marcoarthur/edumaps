@@ -26,6 +26,7 @@ sub register ($self, $app, @args) {
   $auth->get('/pdde/prazos')->to('rede#pdde_prazos')->name('rede_pdde_prazos');                    # #717
   $auth->get('/mural')->to('rede#mural')->name('rede_mural');                                        # #961
   $auth->get('/mural/feed')->to('rede#mural_feed')->name('rede_mural_feed');
+  $auth->get('/mural/retiradas')->to('rede#mural_retiradas')->name('rede_mural_retiradas');                # #1004
   $auth->post('/mural/suspender')->to('rede#mural_suspender')->name('rede_mural_suspender');
   $auth->post('/mural/retomar')->to('rede#mural_retomar')->name('rede_mural_retomar');
   $auth->put('/mural/periodo')->to('rede#mural_periodo')->name('rede_mural_periodo');
