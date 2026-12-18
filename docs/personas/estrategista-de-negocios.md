@@ -67,6 +67,16 @@
 
 ## Entradas
 
+### 2026-12-18 — Rodada PD (PDI, trilha e onboarding do gestor): a v2.54
+
+- **Rodada:** proposta do developer, foco na P1 ([avaliação](publicos/avaliacoes/2026-12-18-pdi-trilha-onboarding.md)).
+  - O diagnóstico do Censo e a trilha curta: adotaria.
+  - O plano de desenvolvimento: com ressalvas, só se for privado da diretora.
+  - O onboarding pela via de acesso: não adotaria.
+  - A P2 quer a trilha da rede e o agregado.
+- **No plano:** uma linha em "O que mudou" e, em públicos-alvo, a pergunta nova da P1 no "o que falta". Proposta, não decisão.
+- **Pendências:** a decisão do developer sobre PD-01 a PD-06 (o plano só da diretora ou também o PDI da rede; o índice de capacidade gestora com a via de acesso); a literatura sobre a formação e a indução de diretores.
+
 ### 2026-12-18 — Ciclo "os textos da imagem no Mural": a v2.53
 
 - **Ciclo:** #986 (PR #991, merge com o OK do developer; nota técnica 364; [ciclo](publicos/ciclos/2026-12-18-mural-textos-imagem.md)). O texto da imagem recusa os cargos de autoridade (o órgão passa); a galeria leva o selo e a data "informada pela escola"; o leitor de tela lê a descrição uma vez. A rodada PE fica sem achado aberto.

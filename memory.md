@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (iv): rodada PD, PDI, trilha e onboarding do gestor (foco P1)
+
+- Proposta do developer (PDI → trilha → onboarding por via de acesso). Avaliação em `docs/personas/publicos/avaliacoes/2026-12-18-pdi-trilha-onboarding.md`; plano v2.54.
+- **Medido no LXC (Censo 2025, `clean.censo_gestor`, só o ano 2025 na base):** formação em gestão ≥ 80 h em 27,0% (municipal), 23,1% (estadual), 7,2% (federal) e 19,2% (privada); 95,1% das escolas municipais têm um gestor só, ou seja, o dado da escola é o da diretora.
+- **Fontes:** a Lei SP 18.221/2024, art. 44-A (PDI imposto ao mal avaliado), confere; o AVAMEC Gestão Escolar 80 h e a Mentoria de Diretores 180 h (SEB/MEC, PRODITEC, não Enap) conferem; a TDPG do ES e a frase do PDI no Referencial do MEC não foram achadas. O Zotero e `docs/` não têm literatura sobre a formação ou a indução de diretores.
+- **Achados PD-01 a PD-06, à espera do developer (issues só com o OK):**
+  - PD-01: o PDI lido pela rede bloqueia;
+  - PD-02: o diagnóstico na tela;
+  - PD-03: a via de acesso, com o `indices-v6` dando zero à indicação;
+  - PD-04: a formação no Mural é promoção pessoal;
+  - PD-05: o dado é da escola e de maio;
+  - PD-06: a data da oferta.
+
 ## Sessão 2026-12-18 (iii): os textos da imagem no Mural (#986)
 
 - **#991 (fecha a #986), merge com o OK do developer (modo autônomo de 2 h a partir de 08:53, sem merge autorizado; o OK veio em chat):**
