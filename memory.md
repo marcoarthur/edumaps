@@ -4,6 +4,24 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (vii): rodada GM, a gestão e o Mural entregues
+
+- Avaliação em `docs/personas/publicos/avaliacoes/2026-12-18-gestao-e-mural-entregues.md`. P1, P2, P5 e P6; P3 e P4 não se aplicam. Vereditos mantidos.
+- **Medido no LXC:**
+  - 1.355 redes municipais (24,3%) têm menos de 5 gestores: o agregado some, com 3.768 escolas;
+  - entre as redes com 5 gestores ou mais, a formação em gestão tem mediana de 19,4%, e 923 redes têm zero;
+  - 2.782 escolas públicas em atividade (2,0%) têm prefeito, governador, deputado, senador ou vereador no nome;
+  - o catálogo da trilha está vazio; o Mural e as contas de rede reais, também (0).
+- **Achados, à espera do developer (issues só com o OK):**
+  - GM-01 (bloqueia): o `$RE_AUTORIDADE` recusa o nome da escola e logradouros ("Avenida Governador…");
+  - GM-02: passam primeira-dama, ministro, presidente da República e emenda parlamentar;
+  - GM-03: a contagem das retiradas para o conselho. Não há página pública do Mural da rede: o lugar recomendado é o documento da rede no modo "para o conselho" (#902);
+  - GM-04: o link da trilha com o catálogo vazio;
+  - GM-05: o nacional pede a conta confirmada;
+  - GM-06: "a minha rede reconhece?" (recomendado: "a rede indica");
+  - GM-07: a rede suprimida perde a UF.
+- Plano v2.58 (local, com tag).
+
 ## Sessão 2026-12-18 (vi): a trilha de formação em gestão (#993) e a corrida do teste (#996)
 
 - **#997 (fecha a #993), merge com o OK do developer:**

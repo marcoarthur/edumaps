@@ -213,6 +213,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 e GM-03, à espera da decisão do developer.
 - Planos de gestão: **não se aplica** por ora (motivo na matriz do
   [`README.md`](README.md)). Se a decisão de posicionamento incluir o
   fiscal, avaliar o relatório do plano como **peça recebida** na prestação de
@@ -296,6 +297,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
+
+### 2026-12-18 — O Mural depois da rodada PE (rodada GM)
+
+- **Perguntas:** "O filtro barra a promoção pessoal comum?"; "Quem decide o pedido de retirada por propaganda, e eu fico sabendo?"
+- **Funciona:** o cargo recusado com a regra da Constituição; o selo e a data "informada pela escola".
+- **Barreiras:**
+  - **atrapalha (GM-02):** passam "a primeira-dama", "o ministro", "o presidente da República" e "a emenda parlamentar do Fulano";
+  - **atrapalha (GM-03):** a secretaria do prefeito decide manter a foto denunciada como propaganda, e o conselho não vê quantos pedidos houve nem o que foi decidido.
+- **A gestão no Censo e a trilha:** não se aplica (não é prestação de contas).
+- **Veredito:** **adotaria com ressalva** (mantido). [avaliação](avaliacoes/2026-12-18-gestao-e-mural-entregues.md)
 
 ### 2026-12-17 — A personalização do Mural entregue (rodada PE)
 

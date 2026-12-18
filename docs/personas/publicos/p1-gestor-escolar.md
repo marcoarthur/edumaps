@@ -206,6 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada GM (2026-12-18, **adotaria**): GM-01, GM-04, GM-05 e GM-06, à espera da decisão do developer. Reavaliar a trilha quando houver ofertas no catálogo.
 - Conferir com 2 ou 3 diretoras reais o veredito da reavaliação (adotaria).
 - P1-PG-06 e -07 corrigidos no PR #390.
 - P1-RD-01 (aviso na tela de que a secretaria lê o plano): entregue no PR #408 (#407).
@@ -235,6 +236,17 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-18 — A gestão da escola e o Mural, como entregues (rodada GM)
+
+- **Perguntas:** "Onde estou na formação em gestão?"; "Onde faço as 80 horas, e a minha rede reconhece?"; "Consigo descrever a fachada com o nome da escola?"
+- **Funciona:** "0 de 1" ao lado da rede e da UF, sem nota; a trilha pela rede, a UF e o nacional, com a data; a foto revisada não cai de novo, e o aviso no painel.
+- **Barreiras:**
+  - **bloqueia (GM-01):** o texto da imagem recusa o nome da própria escola ("EM Senador Dinarte Mariz") e o da rua ("Avenida Governador…"). Atinge 2.782 escolas públicas (2,0%);
+  - **atrapalha (GM-04):** o link da trilha leva a uma página vazia (0 ofertas no LXC);
+  - **atrapalha (GM-05):** sem a conta confirmada, não vejo nem as ofertas nacionais;
+  - **atrapalha (GM-06):** "a minha rede reconhece?" segue sem resposta.
+- **Veredito:** **adotaria** (mantido), nas duas frentes. [avaliação](avaliacoes/2026-12-18-gestao-e-mural-entregues.md)
 
 ### 2026-12-18 — PDI, trilha de formação e onboarding (rodada PD, proposta)
 

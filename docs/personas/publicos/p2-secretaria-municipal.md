@@ -205,6 +205,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada GM (2026-12-18, **adotaria, em piloto**): GM-06 e GM-07, à espera da decisão do developer.
 - P2-RD-01 (custo por exercício), P2-RD-02 (documento consolidado da rede),
   P2-RD-03 (valores oficiais sem a escola abrir o plano): #404 (entregue no
   PR #409), #405 (entregue no PR #410) e #406 (entregue no PR
@@ -252,6 +253,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-18 — A gestão da escola e o Mural, como entregues (rodada GM)
+
+- **Perguntas:** "Quantas das nossas diretoras têm formação em gestão?"; "Como mostro a elas a formação que a rede oferece, e os cursos nacionais que aceitamos?"; "O que está na fila do Mural?"
+- **Funciona:** a proporção da rede ao lado da UF, sem a escola; cadastrar a formação da rede; a fila das fotos primeiro.
+- **Barreiras:**
+  - **atrapalha (GM-07):** numa rede com menos de 5 gestores (1.355 municípios, 24,3%), some também a UF;
+  - **atrapalha (GM-06):** não há como indicar um curso nacional às diretoras sem recadastrá-lo como da rede;
+  - **bloqueia (GM-01), por tabela:** a diretora não consegue publicar a foto com o nome da escola, e a reclamação chega à secretaria.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-18-gestao-e-mural-entregues.md)
 
 ### 2026-12-18 — PDI, trilha de formação e onboarding (rodada PD, proposta)
 

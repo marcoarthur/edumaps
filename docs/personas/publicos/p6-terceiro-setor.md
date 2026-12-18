@@ -199,6 +199,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada GM (2026-12-18, mantido): acompanhar o GM-03.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
 - Análises públicas: reavaliada em 2026-11-15 (adotaria). RV-01 e RV-04
@@ -228,6 +229,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2026-12-18 — O Mural depois da rodada PE (rodada GM)
+
+- **Funciona:** a data "informada pela escola" e o selo evitam citar a foto como registro oficial.
+- **Interessa:** o GM-03 (a contagem das retiradas para o conselho) também é pauta.
+- **A gestão no Censo e a trilha:** não se aplica (nada público muda).
+- **Veredito:** mantido, sem achado próprio. [avaliação](avaliacoes/2026-12-18-gestao-e-mural-entregues.md)
 
 ### 2026-12-17 — A personalização do Mural entregue (rodada PE)
 

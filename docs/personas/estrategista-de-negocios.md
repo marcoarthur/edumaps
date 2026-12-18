@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-18 — Rodada GM (a gestão e o Mural, como entregues): a v2.58
+
+- **Rodada:** [avaliação](publicos/avaliacoes/2026-12-18-gestao-e-mural-entregues.md). Vereditos mantidos: P1 adotaria, P2 em piloto, P5 com ressalva.
+- **No plano:** uma linha em "O que mudou"; no "o que falta" da P1, a trilha (GM-04 a GM-06) e a foto com o nome da escola (GM-01).
+- **Pendências:** a decisão do developer sobre GM-01 a GM-07; cadastrar as primeiras ofertas da trilha.
+
 ### 2026-12-18 — Ciclo "a trilha de formação em gestão": a v2.57
 
 - **Ciclo:** #993 (PR #997) e #996 (um teste), nota técnica 366, [`ciclos/2026-12-18-trilha-formacao.md`](publicos/ciclos/2026-12-18-trilha-formacao.md).
