@@ -10,6 +10,7 @@
   // avisa o painel para recarregar.
   import { onDestroy } from "svelte";
   import { requestOsmPois, getOsmPoisStatus } from "../api/gestorApi.js";
+  import { registrarAssociacao } from "../api/gestorRelacoesApi.js";
   import { watchJobProgress } from "@/shared/api/taskProgress.js";
   import { ApiError } from "@/shared/api/client.js";
   import { eventBus } from "@/shared/events";
@@ -78,6 +79,19 @@
   const associacoes = $derived(ctx ? (ctx.escola_sem_ponto ? ctx.municipio ?? [] : ctx.perto ?? []) : null);
   const longe = $derived(ctx?.longe ?? []);
   let busca = $state("");
+  // #989: do "achei" ao "estou tratando": a associação vira entidade e relação
+  let registradas = $state({});   // cnpj → id da relação
+  let erroRegistrar = $state(null);
+  async function registrar(a) {
+    if (!inep) return;
+    erroRegistrar = null;
+    try {
+      const r = await registrarAssociacao(inep, a.cnpj);
+      registradas = { ...registradas, [a.cnpj]: r.relacao.id };
+    } catch (e) {
+      erroRegistrar = e instanceof ApiError ? e.message : "Não foi possível registrar nas relações.";
+    }
+  }
   const semAcento = (t) => (t ?? "").normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
   // Sem busca, as 10 mais perto; a busca percorre as que vieram (até 30)
   const filtradas = $derived(
@@ -191,6 +205,11 @@
             {#each filtradas as a (a.cnpj)}
               <li>
                 {a.nome} ({a.area}{a.distancia_m != null ? `, a ${distancia(a.distancia_m)}` : ""}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})
+                {#if registradas[a.cnpj]}
+                  · <a href={`/gestor/relacoes/${registradas[a.cnpj]}`} class="text-emerald-700 font-medium hover:underline">nas relações</a>
+                {:else if inep}
+                  · <button type="button" class="underline text-blue-700" onclick={() => registrar(a)}>Registrar nas relações</button>
+                {/if}
               </li>
             {:else}
               <li class="list-none">Nenhuma com esse nome {semPonto ? "no município" : "perto da escola"}.</li>
@@ -206,12 +225,19 @@
             </p>
           {/if}
         {/if}
+        {#if erroRegistrar}<p class="text-red-700" role="alert">{erroRegistrar}</p>{/if}
         {#if !semPonto && longe.length}
           <div data-testid="oficina-longe">
             <p class="font-medium text-gray-900">Mais longe, de 3 a 20 km</p>
             <ul class="list-disc pl-4">
               {#each longe as a (a.cnpj)}
-                <li>{a.nome} ({a.area}, a {distancia(a.distancia_m)}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})</li>
+                <li>{a.nome} ({a.area}, a {distancia(a.distancia_m)}{a.aproximada ? ", aproximada pelo CEP" : ""}{a.desde ? `; desde ${a.desde}` : ""})
+                  {#if registradas[a.cnpj]}
+                    · <a href={`/gestor/relacoes/${registradas[a.cnpj]}`} class="text-emerald-700 font-medium hover:underline">nas relações</a>
+                  {:else if inep}
+                    · <button type="button" class="underline text-blue-700" onclick={() => registrar(a)}>Registrar nas relações</button>
+                  {/if}
+                </li>
               {/each}
             </ul>
           </div>

@@ -42,6 +42,10 @@ our %CATEGORIAS_PADRAO = (
 );
 
 our @STATUS     = qw(aberta em_andamento aguardando concluida cancelada);
+
+# #989: a origem das entidades e relações vindas da busca das associações
+our $ORIGEM_ASSOCIACOES = 'associacoes-v1';
+our $TIPO_ASSOCIACAO    = 'Instituições parceiras';   # a categoria padrão do eixo entidade
 our @PRIORIDADES = qw(baixa media alta urgente);
 
 # ---------------------------------------------------------------------------
@@ -604,7 +608,18 @@ sub indicadores_relacoes ($self, $cod_inep) {
     $inep,
   ) // {};
 
+  # #989 (OS-09): as relações abertas a partir da busca das associações,
+  # só para a própria escola (nem a rede, nem o público, nem um ranking).
+  my $busca = $self->_row(
+    'SELECT COUNT(*) AS total,
+            COUNT(*) FILTER (WHERE status NOT IN (\'concluida\', \'cancelada\')) AS abertas,
+            COUNT(*) FILTER (WHERE status = \'concluida\') AS concluidas
+     FROM clean.relacoes WHERE cod_inep = ? AND atributos->>\'origem\' = ?',
+    $inep, $ORIGEM_ASSOCIACOES,
+  ) // {};
+
   return {
+    da_busca_associacoes => { map { ($_ => ($busca->{$_} // 0) + 0) } qw(total abertas concluidas) },
     resumo => {
       relacoes_abertas    => ($resumo->{abertas} // 0) + 0,
       vencidas            => ($resumo->{vencidas} // 0) + 0,
@@ -706,6 +721,88 @@ sub _entidade_out ($self, $r) {
     updated_at          => $r->{updated_at},
   };
 }
+
+# ---------------------------------------------------------------------------
+# #989: as associações do entorno nas relações (do "achei" ao "estou tratando")
+# ---------------------------------------------------------------------------
+
+
+# { cnpj (14 dígitos) => entidade_id } das entidades da escola com CNPJ.
+sub entidades_por_cnpj ($self, $cod_inep) {
+  my $rows = $self->_rows(<<~'SQL', $cod_inep + 0);
+    SELECT id, regexp_replace(identificador, '\D', '', 'g') AS cnpj
+      FROM clean.relacoes_entidades WHERE cod_inep = ? AND identificador IS NOT NULL
+    SQL
+  return { map { ($_->{cnpj} => $_->{id} + 0) } grep { $_->{cnpj} =~ /^\d{14}$/ } @$rows };
+}
+
+# Registra a associação $a (EduMaps::Model::Associacoes->por_cnpj) como
+# entidade da escola e abre a relação de parceria. Reaproveita a entidade com
+# o mesmo CNPJ (ou com o mesmo nome e sem identificador) e a relação aberta
+# que já veio da busca. Só o institucional da base (OS-06): o nome, o CNPJ, a
+# área e o bairro; contato e endereço, a escola completa.
+# Devolve { entidade, relacao, entidade_nova, relacao_nova } ou
+# { conflito => 'mensagem' } quando o nome já é de outra entidade com outro CNPJ.
+sub registrar_associacao ($self, $cod_inep, $gestor_id, $a) {
+  my $inep = $cod_inep + 0;
+  my %out;
+  $self->_txn(sub {
+    my $ent = $self->_row(<<~'SQL', $inep, $a->{cnpj});
+      SELECT id FROM clean.relacoes_entidades
+       WHERE cod_inep = ? AND regexp_replace(coalesce(identificador, ''), '\D', '', 'g') = ?
+       ORDER BY id LIMIT 1
+      SQL
+    my $attr = { origem => $ORIGEM_ASSOCIACOES, cnpj => $a->{cnpj}, edicao => $a->{edicao},
+                 area => $a->{area}, (defined $a->{bairro} ? (bairro => $a->{bairro}) : ()) };
+    unless ($ent) {
+      my $mesmo = $self->_row(
+        'SELECT id, identificador FROM clean.relacoes_entidades WHERE cod_inep = ? AND lower(nome) = lower(?)', $inep, $a->{nome});
+      if ($mesmo) {
+        (my $id_dig = $mesmo->{identificador} // '') =~ s/\D//g;
+        if (length $id_dig) {
+          $out{conflito} = "Já existe a entidade \"$a->{nome}\" com outro CNPJ nas relações da escola.";
+          return;
+        }
+        $self->_row(q{UPDATE clean.relacoes_entidades SET identificador = ?, atributos = atributos || ?::jsonb, updated_at = NOW()
+                      WHERE id = ? RETURNING id}, _cnpj_fmt($a->{cnpj}), Mojo::JSON::encode_json($attr), $mesmo->{id});
+        $ent = $mesmo;
+      } else {
+        $ent = $self->_row(<<~'SQL', $inep, $self->_gestor_bind($gestor_id), $TIPO_ASSOCIACAO, $a->{nome}, _cnpj_fmt($a->{cnpj}),
+          INSERT INTO clean.relacoes_entidades (cod_inep, gestor_id, tipo, nome, identificador, observacoes, atributos)
+          VALUES (?, ?, ?, ?, ?, ?, ?::jsonb) RETURNING id
+          SQL
+          "Do cadastro público de CNPJ (Receita Federal, edição $a->{edicao}): $a->{razao_social}; área: $a->{area}."
+          . (defined $a->{bairro} ? " Bairro: $a->{bairro}." : '') . ' Contato e endereço: a associação informa.',
+          Mojo::JSON::encode_json($attr));
+        $out{entidade_nova} = 1;
+      }
+    }
+    my $rel = $self->_row(<<~'SQL', $inep, $ent->{id}, $ORIGEM_ASSOCIACOES);
+      SELECT id FROM clean.relacoes
+       WHERE cod_inep = ? AND entidade_id = ? AND atributos->>'origem' = ? AND status NOT IN ('concluida', 'cancelada')
+       ORDER BY id LIMIT 1
+      SQL
+    unless ($rel) {
+      $rel = $self->_row(<<~'SQL', $inep, $self->_gestor_bind($gestor_id), $ent->{id}, "Parceria com $a->{nome}",
+        INSERT INTO clean.relacoes (cod_inep, gestor_id, entidade_id, finalidade, assunto, status, prioridade, proxima_acao, atributos)
+        VALUES (?, ?, ?, 'Parceria', ?, 'aberta', 'media', ?, ?::jsonb) RETURNING id
+        SQL
+        'Confirmar se a associação existe e atende; pedir orçamento ou propor a parceria.',
+        Mojo::JSON::encode_json({ origem => $ORIGEM_ASSOCIACOES, cnpj => $a->{cnpj} }));
+      $out{relacao_nova} = 1;
+    }
+    @out{qw(entidade_id relacao_id)} = ($ent->{id} + 0, $rel->{id} + 0);
+  });
+  return { conflito => $out{conflito} } if $out{conflito};
+  return {
+    entidade => $self->entidade_detail($out{entidade_id}, $inep),
+    relacao  => $self->relacao_detail($out{relacao_id}, $inep),
+    entidade_nova => $out{entidade_nova} ? 1 : 0,
+    relacao_nova  => $out{relacao_nova} ? 1 : 0,
+  };
+}
+
+sub _cnpj_fmt ($d) { $d =~ s/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/$1.$2.$3\/$4-$5/r }
 
 # ---------------------------------------------------------------------------
 # helpers privados

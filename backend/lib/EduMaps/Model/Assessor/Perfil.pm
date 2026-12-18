@@ -50,65 +50,11 @@ sub ler ($class, $dbh, $inep, %o) {
   };
 }
 
-# #932, #939, #936: as associações de cultura, esporte e educação em volta da
-# escola (CNPJ da Receita localizado pelo CNEFE), pela distância, sem nota.
-# undef sem a carga. Senão:
-#   { escola_sem_ponto, perto (até 30, a até 3 km), total (a até 3 km),
-#     longe (até 5, de 3 a 20 km, só com menos de três perto),
-#     municipio_total, municipio (até 30 pelo nome, só sem o ponto), edicao }
-# A lista dos 3 km nunca é completada com quem está longe: "longe" vem à parte.
-# A caixa (&&) usa o índice espacial; 0,04° e 0,25° cobrem 3 e 20 km em
-# qualquer latitude do Brasil (#939: 688 ms → 9 ms).
-our $ASSOCIACOES_RAIO_M   = 3000;
-our $ASSOCIACOES_LONGE_M  = 20000;
-our $ASSOCIACOES_MAX      = 30;   # a busca pelo nome percorre estas; o cartão mostra 10
-our $ASSOCIACOES_MIN      = 3;    # os três orçamentos (Res. 15/2021, Art. 23)
-my %ROT_AREA = (cultura => 'cultura e arte', esporte => 'esporte', educacao => 'educação');
-sub _assoc_linha ($r) {
-  +{ %$r, area => join(', ', map { $ROT_AREA{$_} // $_ } @{ $r->{areas} }),
-     aproximada => ($r->{localizacao} // '') eq 'cep' ? 1 : 0 };
-}
+# #932, #939, #936: as associações em volta da escola. A lista mora em
+# EduMaps::Model::Associacoes, que serve também às Relações (#989).
 sub _associacoes ($class, $dbh, $inep) {
-  return undef unless _existe($dbh, 'clean.associacoes')
-    && $dbh->selectrow_array('SELECT EXISTS (SELECT 1 FROM clean.associacoes)');
-  my $COLS = q{a.cnpj, coalesce(a.nome_fantasia, a.razao_social) AS nome, a.razao_social, a.areas, a.localizacao,
-               to_char(a.data_inicio, 'YYYY') AS desde, a.edicao};
-  my ($mun) = $dbh->selectrow_array(
-    'SELECT co_municipio::text FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1', undef, $inep);
-  my ($edicao) = $dbh->selectrow_array('SELECT max(edicao) FROM clean.associacoes');
-  my $mun_total = defined $mun ? 0 + $dbh->selectrow_array('SELECT count(*) FROM clean.associacoes WHERE codigo_ibge = ?', undef, $mun) : 0;
-  my $tem_ponto = $dbh->selectrow_array('SELECT 1 FROM clean.escolas WHERE codigo_inep = ? AND geometry IS NOT NULL', undef, $inep);
-  my %r = (escola_sem_ponto => $tem_ponto ? 0 : 1, municipio_total => $mun_total, edicao => $edicao,
-           perto => [], total => 0, longe => [], municipio => []);
-  unless ($tem_ponto) {
-    $r{municipio} = [ map { _assoc_linha($_) } @{ $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $mun, $ASSOCIACOES_MAX) } ] if defined $mun;
-      SELECT $COLS FROM clean.associacoes a WHERE a.codigo_ibge = ? ORDER BY 2, a.cnpj LIMIT ?
-      SQL
-    return \%r;
-  }
-  my $ESC = 'WITH e AS (SELECT geometry AS p, geometry::geography AS g FROM clean.escolas WHERE codigo_inep = ? AND geometry IS NOT NULL LIMIT 1)';
-  $r{perto} = [ map { _assoc_linha($_) } @{ $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $inep, $ASSOCIACOES_RAIO_M, $ASSOCIACOES_MAX) } ];
-    $ESC
-    SELECT $COLS, round(ST_Distance(a.geom::geography, e.g))::int AS distancia_m
-      FROM clean.associacoes a, e
-     WHERE a.geom && ST_Expand(e.p, 0.04) AND ST_DWithin(a.geom::geography, e.g, ?)
-     ORDER BY distancia_m, a.cnpj LIMIT ?
-    SQL
-  $r{total} = 0 + $dbh->selectrow_array(<<~"SQL", undef, $inep, $ASSOCIACOES_RAIO_M);
-    $ESC
-    SELECT count(*) FROM clean.associacoes a, e WHERE a.geom && ST_Expand(e.p, 0.04) AND ST_DWithin(a.geom::geography, e.g, ?)
-    SQL
-  if ($r{total} < $ASSOCIACOES_MIN) {
-    $r{longe} = [ map { _assoc_linha($_) } @{ $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $inep, $ASSOCIACOES_LONGE_M, $ASSOCIACOES_RAIO_M) } ];
-      $ESC
-      SELECT $COLS, round(ST_Distance(a.geom::geography, e.g))::int AS distancia_m
-        FROM clean.associacoes a, e
-       WHERE a.geom && ST_Expand(e.p, 0.25) AND ST_DWithin(a.geom::geography, e.g, ?)
-         AND NOT ST_DWithin(a.geom::geography, e.g, ?)
-       ORDER BY distancia_m, a.cnpj LIMIT 5
-      SQL
-  }
-  return \%r;
+  require EduMaps::Model::Associacoes;
+  EduMaps::Model::Associacoes->entorno($dbh, $inep);
 }
 
 # #933: o PDDE Escola e Comunidade (o Projeto de Formação) pago no exercício

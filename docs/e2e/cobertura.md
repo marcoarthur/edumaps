@@ -52,6 +52,7 @@ fixtures do CI, cada um com o seed fictício da sua história.
 | `mural-publicar-pdde` | o recebido oficial, o gasto declarado, o saldo e a nota; sem o fornecedor | 🟢 34 s |
 | `mural-pagina-publica` | o aviso, o "N de M", o filtro por tipo, o PDDE, a pesquisa e o selo, sem login | 🟢 37 s |
 | `mural-rede` | a fila das fotos (manter a revisada, abrir as fotos da escola), suspender (a página fica fora do ar), retomar, ligar o período eleitoral com as datas sugeridas | 🟢 123 s |
+| `relacoes-associacoes` | (#989) a busca pela distância e pelo nome, sem nota; registrar nas relações (a entidade com o CNPJ e a relação de parceria); a parceria ao Mural com o CNPJ da busca | 🟢 105 s |
 | `mural-contestar-parceria` | a contestação sem login, a resposta pelo painel e a resposta na página | 🟢 46 s |
 | Os oito em sequência (com o build) | | 🟢 6 min 8 s |
 | Duas execuções: duração de cada demo dentro de 2% | | 🟢 |

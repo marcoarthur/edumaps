@@ -60,7 +60,57 @@ function relacaoOut(estab, r) {
   };
 }
 
+// #989: as associações do entorno (fictícias) e o registro nas relações
+export const ASSOCIACOES_ENTORNO = [
+  { cnpj: "98900001000155", nome: "Capoeira Água de Beber", razao_social: "ASSOCIACAO DE CAPOEIRA AGUA DE BEBER",
+    areas: ["cultura", "esporte"], area: "cultura e arte, esporte", bairro: "Jardim das Flores", desde: "2010",
+    edicao: "2026-11", distancia_m: 540, aproximada: 0 },
+  { cnpj: "98900002000107", nome: "Leitura Viva", razao_social: "INSTITUTO LEITURA VIVA",
+    areas: ["educacao"], area: "educação", bairro: "Centro", desde: "2015", edicao: "2026-11", distancia_m: 1200, aproximada: 0 },
+];
+function buscaAssociacoes(estab, q, area) {
+  const sem = (t) => (t ?? "").normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
+  const reg = Object.fromEntries(estab.entidades.filter((e) => e.identificador).map((e) => [e.identificador.replace(/\D/g, ""), e.id]));
+  const perto = ASSOCIACOES_ENTORNO
+    .filter((a) => (!q || sem(`${a.nome} ${a.razao_social}`).includes(sem(q))) && (!area || a.areas.includes(area)))
+    .map((a) => ({ ...a, entidade_id: reg[a.cnpj] ?? null }));
+  return { disponivel: true, escola_sem_ponto: 0, perto, total: perto.length, longe: [], municipio: [], municipio_total: 9,
+           edicao: "2026-11", areas: [{ area: "cultura" }, { area: "esporte" }, { area: "educacao" }] };
+}
+
 export const gestorRelacoesHandlers = [
+  http.get(`${BASE}/associacoes`, ({ request, params }) => {
+    const denied = okAuth(request);
+    if (denied) return denied;
+    const u = new URL(request.url);
+    return HttpResponse.json(buscaAssociacoes(stateFor(params.cod_inep), u.searchParams.get("q"), u.searchParams.get("area")));
+  }),
+  http.post(`${BASE}/associacoes/:cnpj`, ({ request, params }) => {
+    const denied = okAuth(request);
+    if (denied) return denied;
+    const a = ASSOCIACOES_ENTORNO.find((x) => x.cnpj === params.cnpj);
+    if (!a) return HttpResponse.json({ error: "Associação não encontrada." }, { status: 404 });
+    const estab = stateFor(params.cod_inep);
+    let ent = estab.entidades.find((e) => (e.identificador ?? "").replace(/\D/g, "") === a.cnpj);
+    const entidade_nova = !ent;
+    if (!ent) {
+      ent = { id: estab.proximos.entidade++, tipo: "Instituições parceiras", nome: a.nome, identificador: a.cnpj, responsavel_externo: null,
+              email: null, telefone: null, site: null, endereco: null, observacoes: null,
+              atributos: { origem: "associacoes-v1", cnpj: a.cnpj, bairro: a.bairro }, n_relacoes: 0, updated_at: new Date().toISOString() };
+      estab.entidades.push(ent);
+    }
+    let rel = estab.relacoes.find((r) => r.entidade_id === ent.id && r.atributos?.origem === "associacoes-v1" && !["concluida", "cancelada"].includes(r.status));
+    const relacao_nova = !rel;
+    if (!rel) {
+      rel = { id: estab.proximos.relacao++, entidade_id: ent.id, finalidade: "Parceria", assunto: `Parceria com ${a.nome}`, descricao: null,
+              status: "aberta", prioridade: "media", responsavel_interno: null, inicio: null, proxima_acao: null, prazo: null, vencida: 0,
+              atributos: { origem: "associacoes-v1" }, interacoes: [], documentos: [], tarefas: [], updated_at: new Date().toISOString() };
+      estab.relacoes.push(rel);
+      ent.n_relacoes += 1;
+    }
+    return HttpResponse.json({ entidade: ent, relacao: relacaoOut(estab, rel), entidade_nova: entidade_nova ? 1 : 0, relacao_nova: relacao_nova ? 1 : 0 },
+                             { status: relacao_nova ? 201 : 200 });
+  }),
   // ------------------------------ índice -----------------------------------
   http.get(BASE, ({ request, params }) => {
     const denied = okAuth(request);

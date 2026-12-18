@@ -34,6 +34,7 @@
     RELACAO_LIMITS as L,
   } from "../constants/relacoes.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
+  import ProcurarAssociacoes from "../components/relacoes/ProcurarAssociacoes.svelte";
 
   const ABAS = [
     { key: "relacoes", label: "Relações" },
@@ -48,6 +49,20 @@
   let error = $state(null);
   let precisaLogin = $state(false);
   let aba = $state("relacoes");
+
+  // #989: a busca das associações do entorno, aberta na aba das entidades
+  let procurando = $state(false);
+  async function aoRegistrar(res) {
+    addToast(res.entidade_nova ? `"${res.entidade.nome}" cadastrada, com a relação de parceria.` : `"${res.entidade.nome}" já estava nas relações.`, "success");
+    try {
+      const data = await getRelacoes(inep);
+      entidades = data.entidades;
+      relacoes = data.relacoes;
+      indicadores = await getIndicadores(inep);
+    } catch {
+      /* a lista volta no próximo carregamento */
+    }
+  }
 
   let categorias = $state([]);
   let entidades = $state([]);
@@ -538,6 +553,14 @@
               <p class="text-xs text-gray-500">Tarefas vencidas</p>
               <p class="text-2xl font-bold text-red-600">{r.tarefas_vencidas}</p>
             </div>
+            {#if indicadores.da_busca_associacoes?.total}
+              <!-- #989 (OS-09): só a própria escola vê -->
+              <div class="rounded-card border border-gray-200 bg-white p-4" data-testid="indicador-busca-associacoes">
+                <p class="text-xs text-gray-500">Parcerias a partir da busca de associações</p>
+                <p class="text-2xl font-bold text-gray-900">{indicadores.da_busca_associacoes.total}</p>
+                <p class="text-xs text-gray-500">{indicadores.da_busca_associacoes.abertas} em aberto · {indicadores.da_busca_associacoes.concluidas} concluída(s)</p>
+              </div>
+            {/if}
             <div class="rounded-card border border-gray-200 bg-white p-4">
               <p class="text-xs text-gray-500">Tempo médio até 1ª interação</p>
               <p class="text-2xl font-bold text-gray-900">
@@ -588,10 +611,14 @@
           <div class="flex items-center gap-2">
             <button type="button" onclick={() => (novaCategoria = { aberto: true, eixo: "entidade", nome: "" })}
               class="px-3 py-1.5 rounded-md bg-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-300 transition-colors">+ Categoria</button>
+            <button type="button" onclick={() => (procurando = !procurando)} aria-expanded={procurando}
+              class="px-3 py-2 rounded-md bg-white border border-blue-300 text-blue-700 text-sm font-medium hover:bg-blue-50">Procurar perto da escola</button>
             <button type="button" onclick={() => abrirEntidade()}
               class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors">+ Nova entidade</button>
           </div>
         </div>
+
+        {#if procurando && inep}<ProcurarAssociacoes {inep} onregistrada={aoRegistrar} />{/if}
 
         {#if novaCategoria.aberto}
           <div class="flex flex-wrap items-end gap-2 rounded-md border border-blue-200 bg-blue-50 p-3">

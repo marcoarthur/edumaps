@@ -33,6 +33,17 @@ histórico.
    Conselhos e representação (você pode digitar outro, ou criar um com
    **+ Categoria**). Há também identificador (CNPJ/registro), responsável
    externo, telefone, e-mail, site, endereço e observações. **Salvar**.
+   - **Procurar perto da escola:** em **Entidades externas**, **Procurar perto
+     da escola** lista as associações de cultura, esporte e educação a até
+     3 km, da mais perto para a mais longe, pelo cadastro público de CNPJ da
+     Receita Federal. Filtre pelo **Nome** (ex.: capoeira) e pela **Área**.
+     Com menos de três perto, as mais longe (até 20 km) aparecem à parte; se a
+     escola não tem localização no cadastro, aparecem as do município, sem
+     distância. **Registrar nas relações** cadastra a entidade (o nome, o CNPJ,
+     a área e o bairro) e abre a relação de parceria, com a próxima ação:
+     confirmar se a associação existe e atende. O telefone, o e-mail e o
+     endereço, a associação informa a você. O mesmo botão está no cartão da
+     oficina do Projeto de Formação, em "O que merece atenção".
 3. **Registrar a relação:** em **Relações**, **+ Nova relação**. Escolha a
    **Entidade externa** e informe o **Assunto** (obrigatórios), a
    **Finalidade**, o **Responsável (interno)**, **Status**, **Prioridade**,
@@ -64,6 +75,9 @@ histórico.
   **Demandas por grupo** e **Relações sem atividade recente (60 dias)**.
 - **Tempo médio até 1ª interação** aparece como “—” quando ainda não há
   interação registrada: é falta de dado (n/d), não zero dias.
+- **Parcerias a partir da busca de associações** conta as relações abertas
+  com **Registrar nas relações**, as em aberto e as concluídas. Só a escola vê;
+  a secretaria e o público, não.
 - Os números refletem só o que foi registrado aqui. Uma relação sem
   interações registradas pode ter tido contato fora da plataforma.
 
@@ -74,6 +88,9 @@ histórico.
   mude as relações antes.
 - Documentos aceitos: PDF, Word (.docx), Excel (.xlsx), imagens PNG/JPG e
   texto (.txt), até 10 MB cada.
+- A lista das associações não é completa nem garante que a associação existe
+  e atende: a área vem da atividade declarada à Receita Federal, que nem
+  sempre está atualizada. Não há nota nem ordem por qualidade: só a distância.
 - Não é uma ferramenta de vendas nem de atendimento: o centro é a relação
   institucional da escola, não o contato individual.
 
@@ -89,6 +106,11 @@ histórico.
   anexe só o que a escola precisa guardar.
 
 ## Perguntas frequentes
+
+- **A associação que procuro não aparece.** A busca cobre só as associações e
+  fundações ativas com atividade de cultura, esporte ou educação no cadastro de
+  CNPJ, sem as APMs e os caixas escolares. Cadastre a entidade à mão em
+  **+ Nova entidade**.
 
 - **Não encontro a entidade ao criar a relação.** Ela precisa estar cadastrada
   antes, em **Entidades externas**.
