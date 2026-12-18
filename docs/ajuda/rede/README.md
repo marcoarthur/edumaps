@@ -21,6 +21,7 @@ acompanha as escolas da rede com uma conta de rede.
 | imprimir o documento da rede para o conselho municipal | [Acompanhar os planos da rede → Documento da rede](acompanhar-planos-da-rede.md#documento-da-rede-para-o-conselho) |
 | ver se cada escola está dentro, acima ou abaixo do IDEB esperado pelo nível socioeconômico dos alunos | [O IDEB das escolas e o esperado pelo contexto](ideb-esperado.md) |
 | saber quantos gestores da rede têm formação em gestão de 80 horas, e como chegaram ao cargo | [A gestão das escolas no Censo](gestao-no-censo.md) |
+| cadastrar a formação em gestão que a rede oferece às diretoras | [Cadastrar a formação em gestão da rede](formacao-da-rede.md) |
 | acompanhar o que as escolas publicam no Mural Público, suspender o Mural de uma escola ou da rede, ou tirá-lo do ar no período eleitoral | [O Mural Público das escolas da rede](mural-das-escolas.md) |
 | saber a que políticas nacionais a rede precisa aderir para as escolas receberem programas do PDDE, e informar a adesão | [As políticas da rede e os programas do PDDE](politicas-da-rede.md) |
 | ver o custo previsto e o executado por fonte de recurso, na rede e por escola | [Acompanhar os planos da rede → Custo por fonte](acompanhar-planos-da-rede.md#custo-por-fonte-de-recurso) |

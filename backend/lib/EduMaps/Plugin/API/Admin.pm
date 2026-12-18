@@ -25,6 +25,12 @@ sub register ($self, $app, @args) {
   $auth->post('/adesoes')->to('admin#adesao_criar')->name('admin_adesao_criar');
   $auth->delete('/adesoes/:id' => [ id => qr/\d{1,18}/ ])->to('admin#adesao_remover')->name('admin_adesao_remover');
 
+  # #993: a trilha de formação em gestão, as ofertas nacionais e de UF.
+  $auth->get('/formacoes')->to('admin#formacoes')->name('admin_formacoes');
+  $auth->post('/formacoes')->to('admin#formacao_criar')->name('admin_formacao_criar');
+  $auth->put('/formacoes/:id' => [ id => qr/\d{1,18}/ ])->to('admin#formacao_editar')->name('admin_formacao_editar');
+  $auth->delete('/formacoes/:id' => [ id => qr/\d{1,18}/ ])->to('admin#formacao_remover')->name('admin_formacao_remover');
+
   # Bot Telegram: envio de mensagem de teste (Fase 1B — #183).
   $auth->post('/bot/telegram/test')->to('admin#bot_telegram_test')->name('admin_bot_telegram_test');
 

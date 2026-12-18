@@ -214,6 +214,23 @@ export function removerAdesaoNacional(id) {
   return apiClient.delete(`/api/admin/adesoes/${id}`);
 }
 
+/** #993: a trilha de formação em gestão, as ofertas nacionais e de UF (admin). */
+export function listFormacoesNacionais() {
+  return apiClient.get("/api/admin/formacoes");
+}
+
+export function criarFormacaoNacional(body) {
+  return apiClient.post("/api/admin/formacoes", body);
+}
+
+export function editarFormacaoNacional(id, body) {
+  return apiClient.put(`/api/admin/formacoes/${id}`, body);
+}
+
+export function removerFormacaoNacional(id) {
+  return apiClient.delete(`/api/admin/formacoes/${id}`);
+}
+
 /** A ajuda do painel, item a item (#887): árvore com introduções por
  * categoria e grupo e, por folha, { o_que, quando, padrao?, cuidado? }.
  * Só para admin (401/403 como o resto de /api/admin/config).

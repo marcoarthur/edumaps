@@ -1,0 +1,45 @@
+---
+titulo: "Cadastrar a formação em gestão da rede"
+publico: [rede]
+modulo: gestor
+nivel: basico
+status: ativo
+relacionadas: [gestao-no-censo]
+funcionalidade: ../../funcionalidades/gestor/formacao-em-gestao.md
+ultima_revisao: 2026-12-18
+---
+
+# Cadastrar a formação em gestão da rede
+
+> **Para quem:** a secretaria, com a conta de rede.
+
+## Em 30 segundos
+
+Na página **Rede**, a seção **"Formações em gestão da rede"** cadastra a
+formação que a rede oferece às diretoras. Ela aparece no topo da trilha de
+formação das escolas da rede, e só delas.
+
+## Passo a passo
+
+1. Abra a página **Rede** e vá à seção **"Formações em gestão da rede"**.
+2. Preencha:
+   - o nome e quem oferece;
+   - o link oficial (`https://`);
+   - a carga horária declarada, a modalidade e se é gratuita;
+   - a fonte (onde a oferta foi conferida) e a data da conferência.
+3. Se quiser, escreva uma observação: a turma ou como se inscrever.
+4. Clique em **Cadastrar formação**. Para mudar ou tirar, use **Editar** e
+   **Remover** no item.
+
+## Como ler sem errar
+
+- **Só as escolas da rede veem** a formação da rede.
+- **As nacionais e as da UF** são cadastradas pela administração do EduMaps:
+  aparecem na lista sem os botões de editar.
+- **Atualize a data da conferência** quando conferir a oferta de novo. Com
+  mais de seis meses, as escolas veem o aviso "confira se ainda há turmas".
+- A lista não ordena por qualidade: a rede, a UF, o nacional e o nome.
+
+## Veja também
+
+- [A gestão das escolas no Censo](gestao-no-censo.md)

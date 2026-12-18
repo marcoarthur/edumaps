@@ -147,6 +147,7 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `mural-publicar-acao` | a diretora publica uma ação do plano e a vê na página pública (#974) | gestor |
 | `mural-publicar-meta` | uma meta do plano, com a medição | gestor |
 | `mural-publicar-parceria` | a parceria com CNPJ válido e a base legal; o contato do responsável nunca vai | gestor, terceiro setor |
+| `formacao-gestao` | a diretora acha onde fazer a formação em gestão; a secretaria cadastra a formação da rede (#993) | gestor, secretaria |
 | `gestao-censo` | a diretora lê o que o Censo registrou sobre a gestão da escola, ao lado da rede e da UF (#992) | gestor, secretaria |
 | `relacoes-associacoes` | a diretora procura as associações perto da escola, registra uma nas relações e publica a parceria no Mural (#989) | gestor, terceiro setor |
 | `mural-publicar-consulta` | com 9 respostas não publica; uma família responde pelo link; com 10, publica o agregado | gestor, conselho |

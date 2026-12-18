@@ -18,6 +18,7 @@ import { gestorMuralHandlers } from "@/features/gestor/mocks/muralHandlers.js";
 import { gestorAssessorHandlers } from "@/features/gestor/mocks/assessorHandlers.js";
 import { gestorIdebEsperadoHandlers } from "@/features/gestor/mocks/idebEsperadoHandlers.js";
 import { gestorGestaoCensoHandlers } from "@/features/gestor/mocks/gestaoCensoHandlers.js";   // #992
+import { gestorFormacoesHandlers } from "@/features/gestor/mocks/formacoesHandlers.js";   // #993
 import { configHandlers } from "@/features/config/mocks/configHandlers.js";
 import { redeHandlers } from "@/features/rede/mocks/redeHandlers.js";
 import { telemetryHandlers } from "@/features/admin/mocks/telemetryHandlers.js";
@@ -37,6 +38,7 @@ export const handlers = [
   ...gestorMuralHandlers,
   ...gestorIdebEsperadoHandlers,
   ...gestorGestaoCensoHandlers,
+  ...gestorFormacoesHandlers,
   ...gestorReunioesHandlers,
   ...gestorInventarioHandlers,
   ...gestorRelacoesHandlers,

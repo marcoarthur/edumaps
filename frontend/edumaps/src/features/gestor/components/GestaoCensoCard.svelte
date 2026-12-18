@@ -91,6 +91,8 @@
       <p class="text-xs text-gray-500">
         O Censo pergunta à escola pela formação continuada de 80 horas ou mais, por tema; a gestão escolar é um dos temas.
       </p>
+      <a href="/gestor/formacao" class="inline-block text-sm text-blue-800 underline" data-testid="gestao-censo-trilha">
+        Onde fazer a formação em gestão →</a>
     {/if}
   </section>
 {/if}

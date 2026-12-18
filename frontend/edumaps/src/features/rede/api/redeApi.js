@@ -147,6 +147,23 @@ export function deleteRedeAdesao(id) {
   return apiClient.delete(`${BASE}/adesoes/${id}`);
 }
 
+/** #993: a trilha de formação em gestão (as da rede, editáveis; as da UF e as nacionais, só para ver). */
+export function getRedeFormacoes() {
+  return apiClient.get(`${BASE}/formacoes`);
+}
+
+export function postRedeFormacao(body) {
+  return apiClient.post(`${BASE}/formacoes`, body);
+}
+
+export function putRedeFormacao(id, body) {
+  return apiClient.put(`${BASE}/formacoes/${id}`, body);
+}
+
+export function deleteRedeFormacao(id) {
+  return apiClient.delete(`${BASE}/formacoes/${id}`);
+}
+
 // #899 (PL-03): "atualizar agora" — a leitura do assessor em segundo plano.
 export function postRedeAssessorAtualizar() {
   return apiClient.post(`${BASE}/assessor/atualizar`, {});

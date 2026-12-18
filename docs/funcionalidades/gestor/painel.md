@@ -36,6 +36,8 @@ Gestores escolares.
   Cada item vem ao lado da mesma rede no município e na UF. A leitura é
   descritiva, sem nota, com o aviso de que o dado é de maio e pode ser de
   quem dirigia a escola antes. A secretaria vê só o número da rede.
+- Sistema pode levar o gestor, a partir desse cartão, à
+  [trilha de formação em gestão](formacao-em-gestao.md) (#993).
 
 ## Valor
 

@@ -179,6 +179,7 @@ sub register($self, $app, @args) {
   # #891 (IE-03, D5 revista): a própria escola vê a sua faixa do IDEB esperado.
   $auth->get('/:cod_inep/ideb-esperado' => $check)->to('gestor#ideb_esperado')->name('gestor_ideb_esperado');
   $auth->get('/:cod_inep/gestao-censo' => $check)->to('gestor#gestao_censo')->name('gestor_gestao_censo');   # #992
+  $auth->get('/:cod_inep/formacoes' => $check)->to('gestor#formacoes')->name('gestor_formacoes');             # #993: a trilha
   $auth->get('/:cod_inep/relacoes' => $check)->to('gestor#relacoes_index')->name('gestor_relacoes');
 
   $auth->post('/:cod_inep/relacoes/categorias' => $check)

@@ -38,7 +38,7 @@ my %SENSIVEIS = map { $_ => 1 } qw(
   planos_gestao planos_objetivos planos_metas planos_acoes planos_auditoria
   planos_metas_medicoes planos_alertas_envio planos_evidencias
   rede_vinculos rede_convites rede_auditoria idempotencia
-  uex_escola_confirmacao uex_escola_auditoria rede_pdde_prazos adesao_janelas rede_politicas_adesao gestor_confirmacoes assessor_leituras manutencao_necessidades
+  uex_escola_confirmacao uex_escola_auditoria rede_pdde_prazos adesao_janelas formacoes_gestao rede_politicas_adesao gestor_confirmacoes assessor_leituras manutencao_necessidades
   diretrizes_consultas mural_entradas mural_auditoria mural_acao_publica mural_documento_publico mural_parceria_publica mural_contestacoes mural_reuniao_publica mural_consulta_publica mural_pdde_publico mural_suspensoes mural_periodos_eleitorais mural_identidade mural_imagens mural_imagem_pedidos mural_rede_redes_sociais mural_rede_galeria
   assessor_apontes associacoes receita_municipio
   event_store session_tracking
