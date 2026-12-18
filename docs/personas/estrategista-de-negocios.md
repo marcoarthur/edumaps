@@ -72,7 +72,7 @@
 - **Rodada PE:** confere o entregue nas #980 e #981 contra a PZ. Oito dos dez achados atendidos. Achados novos: PE-01 (a imagem revisada cai de novo a cada pedido), PE-02 (a diretora não é avisada da foto fora do ar), PE-03 (o quadro da rede em escala), PE-04 (o nome de autoridade na legenda); PE-05 e PE-06 são detalhe.
 - **Vereditos:** P1 de "com ressalvas" para **adotaria**; P2 em piloto (mantido, condição atendida em parte); P3, P5 e P6 com ressalva (mantido); P4 não se aplica.
 - **No plano:** uma linha em "O que mudou"; no risco "Imagem no Mural", o abuso da retirada e a foto que some sem aviso.
-- **Pendências:** a decisão PE-01 e as três issues propostas (só com o OK do developer).
+- **Decisão do developer (17/12):** a imagem revisada fica no ar nos pedidos seguintes (PE-01); issues #984, #985 e #986 abertas. Sem nova versão do plano: é regra de produto, já descrita na v2.50.
 
 ### 2026-12-17 — Ciclo "a personalização do Mural": a v2.49
 

@@ -19,7 +19,9 @@
   - o rsync do deploy não apaga as imagens;
   - o disco do LXC comporta cerca de mil escolas.
 - **Plano:** v2.50 (local, com tag).
-- **Pendente do developer:** a decisão PE-01 (a revisão vale nos pedidos seguintes?) e as issues A (retirada: PE-01, PE-02), B (quadro da rede: PE-03) e C (textos: PE-04 a PE-06).
+- **Decisões do developer (17/12):**
+  - PE-01: a imagem revisada e mantida fica no ar nos pedidos seguintes; o pedido vai à fila, e a rede segue podendo retirar; trocar o arquivo zera a revisão.
+  - Issues abertas: **#984** (retirada: PE-01, PE-02), **#985** (quadro da rede: PE-03) e **#986** (textos: PE-04 a PE-06).
 
 ## Sessão 2026-12-17 (v): a personalização do Mural (#980, #981)
 

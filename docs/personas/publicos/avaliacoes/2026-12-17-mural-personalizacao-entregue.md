@@ -99,7 +99,16 @@ A P4 não se aplica: imagem e link não são dado de pesquisa.
 2. **Issue B: o quadro da rede em escala (PE-03).** A fila dos pedidos primeiro, as demais por escola, e a consulta única, medida no LXC.
 3. **Issue C: os textos da imagem (PE-04, PE-05, PE-06).** Os cargos de autoridade, o selo e a data informada, e a legenda sem repetição para o leitor de tela.
 
-## Decisões pedidas ao developer
+## Decisões do developer (17/12)
+
+"Pode confirmar a decisão da PE-01 e abrir as issues":
+1. **PE-01:** a imagem revisada e mantida fica no ar nos pedidos seguintes. O pedido vai à fila da escola e da rede, e a rede segue podendo retirar. Trocar o arquivo zera a revisão.
+2. **As issues abertas:**
+   - **#984:** a retirada no piloto (PE-01, PE-02);
+   - **#985:** o quadro da rede em escala (PE-03);
+   - **#986:** os textos da imagem (PE-04 a PE-06).
+
+## Decisões pedidas ao developer (respondidas acima)
 
 1. **PE-01:** a imagem revisada e mantida fica no ar nos pedidos seguintes (o pedido vai à fila; a rede segue podendo retirar)? Ou fica a regra atual, de sair do ar a cada pedido?
 2. **As três issues** (A, B e C), nessa ordem?
