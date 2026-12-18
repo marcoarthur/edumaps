@@ -133,3 +133,21 @@ export function updateTarefa(inep, relacaoId, tarefaId, tarefa) {
 export function deleteTarefa(inep, relacaoId, tarefaId) {
   return apiClient.delete(`${BASE(inep)}/${relacaoId}/tarefas/${tarefaId}`);
 }
+
+// ---------------------------------------------------------------------------
+// #989: as associações do entorno (CNPJ aberto da Receita) nas relações
+// ---------------------------------------------------------------------------
+
+/**
+ * A busca: { disponivel, perto, total, longe, municipio, municipio_total,
+ * escola_sem_ponto, edicao, areas }; cada linha traz entidade_id se já é
+ * entidade da escola.
+ */
+export function buscarAssociacoes(inep, { q = "", area = "" } = {}) {
+  return apiClient.get(`${BASE(inep)}/associacoes`, { q, area });
+}
+
+/** Registra a associação (entidade + relação de parceria): { entidade, relacao, entidade_nova, relacao_nova }. */
+export function registrarAssociacao(inep, cnpj) {
+  return apiClient.post(`${BASE(inep)}/associacoes/${cnpj}`, {});
+}

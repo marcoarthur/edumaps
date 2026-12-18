@@ -81,6 +81,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.relacoes_entidades WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.associacoes WHERE versao = ?', {}, $VERSAO);
+  $dbh->do('DELETE FROM clean.escolas WHERE codigo_inep = ?', {}, $INEP);   # #989: o ponto da escola
   if (@$ids) {
     $dbh->do('DELETE FROM clean.mural_auditoria WHERE gestor_id = ANY(?)', {}, $ids);
     $dbh->do('DELETE FROM clean.rede_auditoria WHERE gestor_id = ANY(?)', {}, $ids);
@@ -194,6 +195,24 @@ my %ACAO = (responsavel_cargo => 'Coordenação pedagógica', resumo_publico => 
 
 if ($demo eq 'mural-publicar-parceria') {
   parceria();
+}
+elsif ($demo eq 'relacoes-associacoes') {
+  # #989: a escola com localização e quatro associações fictícias em volta
+  # (o CNPJ com os dígitos certos, para a parceria ir ao Mural).
+  my ($lon, $lat) = (-62.9, 5.1);
+  $dbh->do(q{INSERT INTO clean.escolas (codigo_inep, escola, geometry) VALUES (?, 'Escola Municipal Ipê Amarelo', ST_SetSRID(ST_MakePoint(?, ?), 4674))},
+           {}, $INEP, $lon, $lat);
+  my $n = 0;
+  for my $a (['ASSOCIACAO CULTURAL DE CAPOEIRA RAIZES DO QUILOMBO', 'Capoeira Raízes do Quilombo', '{cultura,esporte}', 0.004, 'Jardim Primavera'],
+             ['ESPORTE CLUBE VILA ESPERANCA', undef, '{esporte}', 0.008, 'Centro'],
+             ['INSTITUTO CONTADORES DE HISTORIAS', 'Contadores de Histórias', '{educacao,cultura}', 0.013, 'Vila Nova'],
+             ['ASSOCIACAO DE MORADORES E CULTURA DO BAIRRO ALTO', undef, '{cultura}', 0.021, 'Bairro Alto']) {
+    $dbh->do(q{INSERT INTO clean.associacoes (cnpj, razao_social, nome_fantasia, natureza_juridica, cnae_principal, cnaes, areas, data_inicio,
+                                              bairro, sigla_uf, codigo_ibge, geom, localizacao, edicao, versao)
+               VALUES (?, ?, ?, '3999', '9312300', '{9312300}', ?, '2012-05-10', ?, 'ZZ', ?, ST_SetSRID(ST_MakePoint(?, ?), 4674), 'endereco', '2025-01', ?)
+               ON CONFLICT (cnpj) DO NOTHING},
+             {}, cnpj_dv(sprintf '9890%04d0001', ++$n), $a->[0], $a->[1], $a->[2], $a->[4], $MUN, $lon, $lat + $a->[3], $VERSAO);
+  }
 }
 elsif ($demo eq 'mural-publicar-consulta') {
   pesquisa(9);

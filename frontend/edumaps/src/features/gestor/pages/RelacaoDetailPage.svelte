@@ -281,7 +281,7 @@
     <div>
       <h1 class="text-2xl font-bold text-gray-900">{relacao?.assunto ?? "Relação"}</h1>
       <p class="text-sm text-gray-600 mt-1">
-        {#if relacao}{relacao.entidade_nome}{#if relacao.entidade_tipo} ({relacao.entidade_tipo}){/if}{/if}
+        {#if relacao}{relacao.entidade_nome}{#if relacao.entidade_tipo}{" "}({relacao.entidade_tipo}){/if}{/if}
       </p>
     </div>
     <div class="flex items-center gap-2">

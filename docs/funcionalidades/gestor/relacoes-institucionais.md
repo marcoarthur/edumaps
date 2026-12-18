@@ -32,6 +32,18 @@ das relações da escola.
   **documentos** (ofícios, contratos, notas).
 - Sistema pode gerir **tarefas** de cada relação e ler **indicadores** da carteira
   (demandas por grupo, relações sem atividade, tempo até o primeiro contato).
+- Sistema pode **procurar as associações de cultura, esporte e educação perto da
+  escola** (#989), a partir do cadastro público de CNPJ da Receita Federal: até
+  3 km pela distância, com a busca pelo nome e pela área; com menos de três
+  perto, as mais perto até 20 km à parte; a escola sem localização vê as do
+  município. A lista não dá nota nem indica nenhuma associação.
+- Sistema pode **registrar a associação encontrada** com um clique, na busca ou
+  no cartão da oficina do assessor: ela vira entidade da escola, com o CNPJ, e
+  abre a relação de parceria. Só vem o dado institucional (nome, CNPJ, área,
+  bairro); contato e endereço, a associação informa. Com o CNPJ, a parceria
+  pode ir ao Mural Público sem redigitar.
+- Sistema pode contar, só para a própria escola, quantas parcerias nasceram da
+  busca e em que situação estão (nem a rede nem o público veem).
 
 ## Valor
 

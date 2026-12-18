@@ -198,6 +198,10 @@ sub register($self, $app, @args) {
   $auth->delete('/:cod_inep/relacoes/entidades/:id' => $id_check)
     ->to('gestor#relacoes_entidade_destroy')->name('gestor_relacoes_entidade_destroy');
 
+  # #989: as associações do entorno (CNPJ da Receita) nas relações
+  $auth->get('/:cod_inep/relacoes/associacoes' => $check)->to('gestor#relacoes_associacoes')->name('gestor_relacoes_associacoes');
+  $auth->post('/:cod_inep/relacoes/associacoes/:cnpj' => $check)
+    ->to('gestor#relacoes_associacao_registrar')->name('gestor_relacoes_associacao_registrar');
   $auth->post('/:cod_inep/relacoes' => $check)->to('gestor#relacoes_create')->name('gestor_relacoes_create');
   # agenda e indicadores (derivados) antes de /:id para ganhar na especificidade.
   $auth->get('/:cod_inep/relacoes/agenda' => $check)->to('gestor#relacoes_agenda')->name('gestor_relacoes_agenda');

@@ -1582,6 +1582,43 @@ sub relacoes_entidade_destroy($self) {
   $self->render(status => 204, text => '');
 }
 
+# --- #989: as associações do entorno ---------------------------------------
+
+# A busca: a mesma lista do cartão da oficina (até 3 km pela distância; com
+# menos de três, as mais longe à parte; sem localização, as do município),
+# filtrada por q (o nome) e area. Cada uma diz se já é entidade da escola.
+sub relacoes_associacoes($self) {
+  return unless $self->_gestor_inep_ok;
+  require EduMaps::Model::Associacoes;
+  my $inep = $self->param('cod_inep');
+  my $dbh  = $self->app->schema->storage->dbh;
+  my $r = EduMaps::Model::Associacoes->entorno($dbh, $inep, q => $self->param('q'), area => $self->param('area'));
+  return $self->render(json => { disponivel => \0 }) unless $r;
+  my $reg = $self->instantiate_model(model => 'Gestor')->entidades_por_cnpj($inep);
+  for my $l (map { @{ $r->{$_} } } qw(perto longe municipio)) {
+    $l->{entidade_id} = $reg->{ $l->{cnpj} };
+    delete @{$l}{qw(localizacao)};
+  }
+  $self->render(json => { disponivel => \1, %$r, areas => [ map { +{ area => $_, rotulo => $EduMaps::Model::Associacoes::AREAS{$_} } } qw(cultura esporte educacao) ] });
+}
+
+# Registrar: a entidade (só o institucional) e a relação de parceria.
+sub relacoes_associacao_registrar($self) {
+  return unless $self->_gestor_inep_ok;
+  require EduMaps::Model::Associacoes;
+  (my $cnpj = $self->param('cnpj') // '') =~ s/\D//g;
+  return $self->render(json => { error => 'CNPJ inválido: informe os 14 dígitos.' }, status => 400) unless $cnpj =~ /^\d{14}$/;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $a = EduMaps::Model::Associacoes->por_cnpj($dbh, $cnpj)
+    or return $self->_render_not_found('Associação não encontrada no cadastro das associações de cultura, esporte e educação.');
+  my $r = $self->_guard_api(sub {
+    $self->instantiate_model(model => 'Gestor')->registrar_associacao($self->param('cod_inep'), $self->stash('gestor')->{id}, $a);
+  });
+  return if $self->stash('guard_rendered');
+  return $self->render(json => { error => $r->{conflito} }, status => 409) if $r->{conflito};
+  $self->render(status => ($r->{relacao_nova} ? 201 : 200), json => $r);
+}
+
 # --- relações --------------------------------------------------------------
 
 sub relacoes_agenda($self) {

@@ -5,6 +5,8 @@ import { http, HttpResponse } from "msw";
 import { eventBus } from "@/shared/events";
 import { OSM_EVENTS } from "../constants/osm.js";
 import AponteOficina from "./AponteOficina.svelte";
+import { setApiToken } from "@/shared/api/client.js";
+import { SESSION_TOKEN } from "../mocks/fixtures.js";
 
 // #938 (rodada OF, OF-04): levantar o entorno pelo cartão da oficina
 const mocks = vi.hoisted(() => ({ watchJobProgress: vi.fn() }));
@@ -65,5 +67,16 @@ describe("AponteOficina: levantar o entorno (#938)", () => {
     render(AponteOficina, { props: { dados } });
     expect(screen.queryByTestId("oficina-levantar")).toBeNull();
     expect(screen.getByTestId("oficina-custo-zero").textContent).toMatch(/Equipamentos no entorno/);
+  });
+
+  it("registra a associação nas relações pelo cartão (#989)", async () => {
+    setApiToken(SESSION_TOKEN);
+    const comAssoc = { ...dados, associacoes: { escola_sem_ponto: 0, total: 1, longe: [], municipio_total: 5, edicao: "2026-11",
+      perto: [{ cnpj: "98900001000155", nome: "Capoeira Água de Beber", razao_social: "X", area: "cultura e arte, esporte", distancia_m: 540 }] } };
+    render(AponteOficina, { props: { dados: comAssoc, inep: INEP } });
+    await fireEvent.click(screen.getByRole("button", { name: "Registrar nas relações" }));
+    const link = await screen.findByRole("link", { name: "nas relações" });
+    expect(link.getAttribute("href")).toMatch(/^\/gestor\/relacoes\/\d+$/);
+    setApiToken(null);
   });
 });
