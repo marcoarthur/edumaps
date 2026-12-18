@@ -52,15 +52,20 @@ my $dbh = $t->app->schema->storage->dbh;
 skip_all('indicador_rendimento ausente (migration nao aplicada)')
   unless $dbh->selectrow_array(q{SELECT 1 FROM information_schema.columns WHERE table_schema = 'clean' AND table_name = 'ideb_notas_escolas' AND column_name = 'indicador_rendimento'});
 
+# Só as escolas reais: o INEP começa pelo código de uma UF (11 a 53). Os
+# outros testes gravam IDEB sem rendimento em INEPs de teste (prefixo 60, que
+# não é UF) e, com -j4, essas linhas aparecem no meio desta conferência.
+my $REAIS = q{id_escola::text ~ '^(1[1-7]|2[1-9]|3[1-5]|4[1-3]|5[0-3])[0-9]{6}$'};
+
 subtest 'a decomposição bate com o IDEB publicado (o arredondamento do INEP)' => sub {
-  my ($n, $fora) = $dbh->selectrow_array(<<~'SQL');
+  my ($n, $fora) = $dbh->selectrow_array(<<~"SQL");
     SELECT count(*), count(*) FILTER (WHERE abs(nota_media * indicador_rendimento - ideb_observado) > 0.06)
       FROM clean.ideb_notas_escolas
-     WHERE nota_media IS NOT NULL AND indicador_rendimento IS NOT NULL AND ideb_observado IS NOT NULL
+     WHERE nota_media IS NOT NULL AND indicador_rendimento IS NOT NULL AND ideb_observado IS NOT NULL AND $REAIS
     SQL
   ok $n > 0, "as linhas com N, P e IDEB ($n)";
   is $fora, 0, 'N × P a até 0,06 do IDEB (a N guardada tem duas casas)';
-  my ($sem_p) = $dbh->selectrow_array('SELECT count(*) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL AND indicador_rendimento IS NULL');
+  my ($sem_p) = $dbh->selectrow_array("SELECT count(*) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL AND indicador_rendimento IS NULL AND $REAIS");
   is $sem_p, 0, 'todo IDEB tem o rendimento';
 };
 
