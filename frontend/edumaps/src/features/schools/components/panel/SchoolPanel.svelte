@@ -58,7 +58,7 @@
         {school.municipio} · {school.uf} · INEP {school.id_escola}
       </p>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
       <SchoolSummary network={school.rede} enrollments={school.matriculas} anoCenso={school.anoCenso} />
       <a
         href={`/escola/perfil?inep=${school.id_escola}`}

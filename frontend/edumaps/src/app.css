@@ -49,6 +49,29 @@
   table {
     font-variant-numeric: tabular-nums;
   }
+  /* #1009: nenhum campo passa da largura de quem o contém (opções longas
+     de <select> alargavam a página no celular) */
+  label,
+  select,
+  input,
+  textarea {
+    max-width: 100%;
+  }
+  select {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+
+/* #1009: a caixa que rola de lado é a referência de posição dos filhos.
+   Sem isto, um .sr-only (absolute) num <th> se posiciona fora dela e alarga
+   a página inteira no celular. Na camada base: quem também é absolute,
+   fixed ou sticky (as listas de sugestão) mantém a sua utilitária. */
+@layer base {
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
 }
 
 /* Leaflet precisa dessas overrides globais — mantido fora do @layer
