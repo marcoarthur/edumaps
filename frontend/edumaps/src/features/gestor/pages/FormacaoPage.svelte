@@ -64,12 +64,24 @@
     <GestorLoginCard onLogin={onLogin} mensagem="Entre com a conta da escola." />
   {:else if semAcesso}
     <div class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-sm p-4">
-      Esta página é da conta da escola, com a conta confirmada pela rede.
+      Esta página é da conta da escola.
     </div>
   {:else if error}
     <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm p-4">{error}</div>
   {:else}
     <p class="rounded-md bg-gray-50 border border-gray-200 text-gray-700 text-sm p-3" data-testid="formacao-aviso">{dados.aviso}</p>
+    {#if dados.rede_oculta}
+      <!-- #999 (GM-05): o nacional e a UF aparecem; a formação da rede espera a confirmação. -->
+      <p class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3" data-testid="formacao-rede-oculta">
+        {#if dados.rede_oculta.situacao === "recusada"}
+          A formação da sua rede não aparece: a secretaria{dados.rede_oculta.rede ? ` (${dados.rede_oculta.rede})` : ""} não reconheceu
+          esta conta como da escola. Fale com a secretaria.
+        {:else}
+          A formação da sua rede aparece depois que a secretaria{dados.rede_oculta.rede ? ` (${dados.rede_oculta.rede})` : ""} confirmar
+          esta conta. Abaixo, as ofertas nacionais e as da UF.
+        {/if}
+      </p>
+    {/if}
     {#if dados.formacoes.length}
       <FormacoesLista formacoes={dados.formacoes} />
     {:else}

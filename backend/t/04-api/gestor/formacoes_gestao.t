@@ -138,6 +138,21 @@ subtest 'o gestor: a rede dele, a UF e as nacionais' => sub {
   is $f{'Mentoria da UF'}{oitenta_ou_mais}, F(), '40 h: não';
   is [ @{ $f{'Mentoria da UF'} }{qw(gratuito modalidade_rotulo)} ], [ F(), 'híbrida' ], 'paga, híbrida';
   ok !grep({ exists $_->{nota} || exists $_->{recomendado} } @minhas), 'sem nota nem recomendado';
+  ok !exists $j->{rede_oculta}, 'a conta confirmada vê tudo';
+
+  # #999 (GM-04): o cartão do Censo diz quantas ofertas há.
+  my $gc = $t->get_ok("/api/gestor/$I{aqui}/gestao-censo", $H{escola})->status_is(200)->tx->res->json;
+  cmp_ok $gc->{formacoes}, '>=', 4, 'o gestao-censo conta as ofertas da escola';
+
+  # #999 (GM-05): sem a conta confirmada, o nacional e a UF; a da rede, não.
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL{escola});
+  $t->put_ok("/api/rede/contas-escolas/$gid", $H{rede}, json => { situacao => 'recusada' })->status_is(200);
+  my $j3 = $t->get_ok("/api/gestor/$I{aqui}/formacoes", $H{escola})->status_is(200, 'a conta não confirmada abre a trilha')->tx->res->json;
+  is [ map { $_->{nome} } grep { $_->{url} =~ /\Q$MARCA\E/ } @{ $j3->{formacoes} } ], [ 'Mentoria da UF', 'Alfa nacional', 'Zeta nacional' ],
+    '…com a UF e o nacional, sem a da rede';
+  is $j3->{rede_oculta}{situacao}, 'recusada', '…e diz por que a da rede não aparece';
+  $t->get_ok("/api/gestor/$I{aqui}/gestao-censo", $H{escola})->status_is(403, 'o Censo da gestão segue pedindo a conta confirmada');
+  $t->put_ok("/api/rede/contas-escolas/$gid", $H{rede}, json => { situacao => 'confirmada' })->status_is(200);
 
   $j = $t->get_ok("/api/gestor/$I{outra}/formacoes", $H{vizinha})->status_is(200)->tx->res->json;
   ok !grep({ $_->{nome} =~ /Formação da rede/ } @{ $j->{formacoes} }), 'a escola de outra rede não vê a formação desta';

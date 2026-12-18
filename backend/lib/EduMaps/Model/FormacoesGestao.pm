@@ -97,11 +97,14 @@ sub para_rede ($class, $dbh, $redes, $hoje) { _listar($dbh, $hoje, _ufs_das_rede
 
 # A escola: a rede dela, a UF dela e as nacionais. A escola privada não tem
 # rede pública: só a UF e as nacionais.
-sub para_escola ($class, $dbh, $inep, $hoje) {
+# #999 (GM-05): sem a conta confirmada pela rede (rede => 0), só as nacionais
+# e as da UF, que são públicas; a da rede é para as escolas dela.
+sub para_escola ($class, $dbh, $inep, $hoje, %o) {
+  my $com_rede = exists $o{rede} ? $o{rede} : 1;
   my $e = $dbh->selectrow_hashref(
     'SELECT tp_dependencia, co_municipio, sg_uf FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1',
     undef, 0 + $inep);
-  my @redes = $e && $e->{tp_dependencia} =~ /^[123]$/ ? ([ $e->{tp_dependencia}, $e->{co_municipio} ]) : ();
+  my @redes = $com_rede && $e && $e->{tp_dependencia} =~ /^[123]$/ ? ([ $e->{tp_dependencia}, $e->{co_municipio} ]) : ();
   return _listar($dbh, $hoje, $e && $e->{sg_uf} ? [ $e->{sg_uf} ] : [], \@redes);
 }
 

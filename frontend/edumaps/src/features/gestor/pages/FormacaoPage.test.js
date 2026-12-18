@@ -34,9 +34,21 @@ describe("FormacaoPage (#993)", () => {
     expect(await screen.findByTestId("formacao-vazia")).toHaveTextContent("depois de conferidas no site oficial");
   });
 
-  it("a conta não confirmada recebe o recado, não um erro", async () => {
-    server.use(http.get("/api/gestor/:inep/formacoes", () => HttpResponse.json({ error: "x", motivo: "conta_nao_confirmada" }, { status: 403 })));
+  it("a conta de outra escola recebe o recado, não um erro", async () => {
+    server.use(http.get("/api/gestor/:inep/formacoes", () => HttpResponse.json({ error: "x" }, { status: 403 })));
     render(FormacaoPage);
-    expect(await screen.findByText(/com a conta confirmada pela rede/)).toBeInTheDocument();
+    expect(await screen.findByText(/Esta página é da conta da escola/)).toBeInTheDocument();
+  });
+
+  it("a conta a confirmar vê o nacional e a UF, e o aviso da formação da rede (#999, GM-05)", async () => {
+    server.use(http.get("/api/gestor/:inep/formacoes", () => HttpResponse.json({
+      aviso: "As ofertas são de quem as oferece; não é ranking nem recomendação.",
+      formacoes: [{ id: 3, nome: "Curso nacional de gestão escolar", ofertante: "MEC", url: "https://exemplo.test/nacional", escopo: "nacional",
+        carga_horaria: 180, modalidade_rotulo: "online", gratuito: true, oitenta_ou_mais: true, antiga: false, conferido_em: "2026-12-01", fonte: "Página do curso" }],
+      rede_oculta: { situacao: "pendente", rede: "rede municipal de Vila Esperança" } })));
+    render(FormacaoPage);
+    expect(await screen.findByTestId("formacao-rede-oculta")).toHaveTextContent(
+      "A formação da sua rede aparece depois que a secretaria (rede municipal de Vila Esperança) confirmar esta conta");
+    expect(screen.getAllByTestId("formacao-item")).toHaveLength(1);
   });
 });

@@ -91,8 +91,11 @@
       <p class="text-xs text-gray-500">
         O Censo pergunta à escola pela formação continuada de 80 horas ou mais, por tema; a gestão escolar é um dos temas.
       </p>
-      <a href="/gestor/formacao" class="inline-block text-sm text-blue-800 underline" data-testid="gestao-censo-trilha">
-        Onde fazer a formação em gestão →</a>
+      <!-- #999 (GM-04): a trilha só é apontada quando há oferta para a escola. -->
+      {#if dados.formacoes > 0}
+        <a href="/gestor/formacao" class="inline-block text-sm text-blue-800 underline" data-testid="gestao-censo-trilha">
+          Onde fazer a formação em gestão: {dados.formacoes} {dados.formacoes === 1 ? "oferta" : "ofertas"} →</a>
+      {/if}
     {/if}
   </section>
 {/if}

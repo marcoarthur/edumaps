@@ -31,7 +31,8 @@ têm formação em gestão?" e ajuda a planejar a formação da rede.
 - **É sempre a rede, nunca uma escola.** A secretaria não vê o dado de uma
   escola: em 95% das escolas municipais há um gestor só, e o dado seria o de
   uma pessoa. Cada diretora vê o da própria escola no Painel do Gestor.
-- **Com menos de 5 gestores**, o número não aparece.
+- **Com menos de 5 gestores**, a proporção da rede não aparece. A seção diz
+  quantas escolas da rede têm gestor no Censo e mostra a UF como referência.
 - **O dado é do Censo, de maio**, como as escolas informaram.
 - **Não é nota nem avaliação.** Nenhuma via de acesso é melhor que outra
   nesta leitura.

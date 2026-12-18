@@ -35,7 +35,11 @@ EduMaps as nacionais e as de cada UF.
 - Sistema pode avisar "confira se ainda há turmas" quando a oferta foi
   conferida há mais de seis meses.
 - Sistema pode levar a diretora do que o Censo registrou sobre a gestão da
-  escola à trilha.
+  escola à trilha, com quantas ofertas há; sem oferta para a escola, o
+  cartão não aponta uma página vazia (#999).
+- Sistema pode mostrar as ofertas nacionais e as da UF a qualquer conta da
+  escola; a formação da rede aparece só depois que a rede confirma a conta,
+  e a página diz por quê (#999).
 - Sistema pode deixar a rede cadastrar, editar e remover a formação que ela
   oferece às diretoras; só as escolas da rede a veem.
 - Sistema pode deixar a administração cadastrar as ofertas nacionais e as de

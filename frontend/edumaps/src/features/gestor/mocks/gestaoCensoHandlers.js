@@ -17,6 +17,7 @@ export const GESTAO_CENSO = {
     { chave: "selecao", rotulo: "Processo seletivo e nomeação", escola: 0, rede: 33.3, uf: 29.1 },
     { chave: "eleicao", rotulo: "Eleição com a comunidade", escola: 0, rede: 25.0, uf: 13.1 },
   ],
+  formacoes: 3,
 };
 
 export const gestorGestaoCensoHandlers = [
