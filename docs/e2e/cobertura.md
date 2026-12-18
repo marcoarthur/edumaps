@@ -15,7 +15,7 @@ Os demos `mural-identidade` e `mural-galeria`, narrados, no Chromium do Playwrig
 | Verificação | Resultado |
 |---|---|
 | `mural-identidade`: a regra, a foto reduzida no navegador, os links, a página pública com a foto e os links, o pedido de retirada (a foto sai do ar), a escola repõe (106 s, 22 falas, nenhuma sobreposição) | 🟢 |
-| `mural-galeria`: a imagem ligada à ação aparece dentro dela com a data; a outra vai à galeria da página; a ordem muda (76 s, 16 falas, nenhuma sobreposição) | 🟢 |
+| `mural-galeria`: o texto com o prefeito é recusado (#986); a imagem ligada à ação aparece dentro dela com a data "informada pela escola"; a outra vai à galeria da página, com o selo; a ordem muda (99 s, 21 falas, nenhuma sobreposição; 18/12) | 🟢 |
 | O botão de escolher a foto em português (o do navegador saía "Choose File") | 🟢 |
 | O título da publicação com acento no seletor da galeria (saía "pÃ¡tio" antes da correção) | 🟢 |
 | O seed e os arquivos de imagem apagados no fim | 🟢 |

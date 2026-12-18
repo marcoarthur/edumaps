@@ -96,7 +96,8 @@
   % for my $g (@$imgs) {
     <li><figure data-imagem="<%= $g->{id} %>">
       <img src="<%= $g->{url} %>" alt="<%= $g->{texto_alt} %>" width="<%= $g->{largura} %>" height="<%= $g->{altura} %>" loading="lazy">
-      <figcaption><%= $g->{texto_alt} %><% if ($g->{data_foto}) { %> · <%= $data->($g->{data_foto}) %><% } %></figcaption>
+      %# A legenda repete o texto alternativo: o leitor de tela já o leu na imagem (PE-06).
+      <figcaption><span aria-hidden="true"><%= $g->{texto_alt} %></span><% if ($g->{data_foto}) { %> <span class="data-foto">· foto de <%= $data->($g->{data_foto}) %>, informada pela escola</span><% } %></figcaption>
       %= $retirada->($g)
     </figure></li>
   % }
@@ -142,6 +143,7 @@
   <section class="galeria-escola" aria-labelledby="galeria-titulo">
     <h2 id="galeria-titulo">A escola em imagens</h2>
     %= $galeria->($identidade->{galeria}, 'A escola em imagens')
+    <p class="selo"><%= $feed->{selo} %></p>
   </section>
   % }
 

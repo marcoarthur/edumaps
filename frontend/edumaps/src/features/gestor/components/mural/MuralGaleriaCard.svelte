@@ -261,7 +261,7 @@
             {/if}
             {#if erroFoto}<p class="text-red-700" role="alert">{erroFoto}</p>{/if}
             <label class="block"><span class="block text-gray-700">
-              Descreva a imagem para quem não a vê ({d.regras.alt_min} a {d.regras.alt_max} caracteres, sem nomes)</span>
+              Descreva a imagem para quem não a vê ({d.regras.alt_min} a {d.regras.alt_max} caracteres, sem nomes nem autoridades)</span>
               <textarea bind:value={alt} rows="2" maxlength={d.regras.alt_max} data-testid="mural-galeria-alt"
                 placeholder="Ex.: Canteiros da horta, com as mudas de alface e a cerca de bambu."
                 class="mt-0.5 w-full px-2 py-1 rounded-md border border-gray-300 text-sm"></textarea></label>
