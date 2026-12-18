@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-18 — Ciclo "as associações nas Relações institucionais": a v2.52
+
+- **Ciclo:** #989 (PR #990, merge com o OK do developer; nota técnica 363; [ciclo](publicos/ciclos/2026-12-18-associacoes-nas-relacoes.md)).
+  - A busca das associações perto da escola sai do cartão do PDDE e vai às Relações, para qualquer escola, com o nome e a área, pela distância e sem nota.
+  - Um clique registra a associação (com o CNPJ, só o dado institucional) e abre a relação de parceria, que vai ao Mural sem redigitar. A medida OS-09 fica só para a escola.
+- **Vereditos mantidos.** P1 impacto alto; P6 médio; P2 e P5 baixo; P3 e P4 sem impacto.
+- **No plano:** uma linha em "O que mudou"; §3.3 com os testes (304 arquivos e 3.023 no backend); em públicos-alvo, a pergunta da oficina da P1 ganha a v2.52.
+- **Pendências:** a #986 (PE-04 a PE-06); as áreas do Mapa das OSCs (OS-01) seguem dependendo da consulta ao Ipea.
+
 ### 2026-12-18 — Ciclo "a retirada de imagem e a fila da rede": a v2.51
 
 - **Ciclo:** #984 e #985 (PRs #987 e #988, merge com o OK do developer; nota técnica 362; [ciclo](publicos/ciclos/2026-12-18-mural-retirada-e-fila.md)).

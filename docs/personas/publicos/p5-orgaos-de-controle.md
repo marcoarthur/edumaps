@@ -206,6 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: os vídeos do PDDE e da regra das 10 respostas, para formar o conselheiro quando publicados.
 - [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: a foto da obra do PDDE ligada ao demonstrativo, com a data; autodeclarada.
 - [2026-12-18 — a retirada de imagem no piloto e a fila da rede](ciclos/2026-12-18-mural-retirada-e-fila.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: o pedido de retirada fica registrado com a decisão e quem revisou; a trilha não é pública.
+- [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: a parceria vai ao Mural com o CNPJ da base pública.
 
 ## Pendências
 

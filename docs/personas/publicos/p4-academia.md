@@ -198,6 +198,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p4--academia-pesquisadora): sem impacto: vídeo de uso não muda a pesquisa.
 - [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p4--academia-pesquisadora): sem impacto: a imagem não vira dado de pesquisa.
 - [2026-12-18 — a retirada de imagem no piloto e a fila da rede](ciclos/2026-12-18-mural-retirada-e-fila.md#p4--academia-pesquisadora): sem impacto: a retirada de imagem não vira dado de pesquisa.
+- [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p4--academia-pesquisadora): sem impacto: a medida é da escola e não vira dado de pesquisa.
 
 ## Pendências
 

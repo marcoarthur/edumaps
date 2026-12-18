@@ -4,6 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (ii): as associações nas Relações institucionais (#989)
+
+- **#990 (fecha a #989), merge com o OK do developer:**
+  - `EduMaps::Model::Associacoes` (`entorno`, `por_cnpj`) serve o cartão da oficina e a busca; filtros `q` (unaccent, `%`/`_` escapados) e `area`;
+  - `GET/POST /api/gestor/:cod_inep/relacoes/associacoes[/:cnpj]`: o registro cria a entidade ("Instituições parceiras", CNPJ formatado, só dado institucional; origem em `atributos`) e a relação de parceria, reaproveitando as que existem; 409 para nome de outra entidade com outro CNPJ;
+  - OS-09 em `indicadores_relacoes.da_busca_associacoes` (só a escola);
+  - **medido no LXC:** com nome e área no mesmo WHERE o planejador varria a tabela (687 ms); raio num CTE `MATERIALIZED` e filtro depois → 60 a 90 ms (escola 35177374, 2.489 associações a 3 km);
+  - vídeo novo `relacoes-associacoes` (105 s); o seed dá ponto à escola do demo e quatro associações fictícias (versão `demonstração`).
+- **Ciclo fechado:** nota técnica 363, `ciclos/2026-12-18-associacoes-nas-relacoes.md`, plano v2.52 (local, com tag).
+- **Pendente:** #986 (PE-04 a PE-06), só quando o developer pedir; OS-01 (Mapa das OSCs) depende da consulta ao Ipea.
+
 ## Sessão 2026-12-18: a retirada de imagem e a fila da rede (#984, #985)
 
 - **#987 (fecha a #984), merge com o OK do developer:**
