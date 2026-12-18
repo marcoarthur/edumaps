@@ -428,3 +428,15 @@ Issues abertas, na ordem de execução:
 | #1013 | comparar redes em tabela e `/fontes` com índice e busca |
 | #1014 | home e menu por público |
 | #1015 | a auditoria de telas como verificação |
+
+## Entregue: a base visual (#1008)
+
+- Tokens no `@theme` de `frontend/edumaps/src/app.css` (as seis cores, a
+  escala `text-secao`/`text-pagina`/`text-resposta`/`text-destaque`) e a
+  fonte Atkinson Hyperlegible Next, variável e auto-hospedada
+  (`@fontsource-variable`, OFL-1.1; só latin e latin-ext).
+- Componentes em `src/shared/ui`: `Secao`, `Resposta`, `ComoLer`, `Aviso`
+  e `IndiceSecoes`.
+- O guia visual em `/estilo` (fora do menu), com um painel de exemplo.
+- O "→" dos botões e os metadados com "·" saem página a página, nas
+  issues #1010 a #1014 (mexem em 56 testes que conferem esses textos).

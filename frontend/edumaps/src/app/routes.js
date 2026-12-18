@@ -4,6 +4,7 @@ import HomePage from "@/features/home";
 import { NetworkComparePage, NetworkProfilePage } from "@/features/network-compare";
 import { ClusterGeotagPage } from "@/features/cluster-geotag";
 import { FontesPage } from "@/features/fontes";
+import { EstiloPage } from "@/features/estilo";
 import { CompararRedesPage } from "@/features/comparar-redes";
 import { ContextoIdebPage, FluxoRedesPage } from "@/features/contexto-ideb";
 import { MapaUfPage } from "@/features/mapa-uf";
@@ -65,6 +66,7 @@ export const routes = [
   { path: "/", component: HomePage },
   { path: "/privacidade", component: PrivacidadePage },
   { path: "/fontes", component: FontesPage },
+  { path: "/estilo", component: EstiloPage },   // #1008: guia visual, fora do menu
   { path: "/ranking", component: RankingRecortePage },
   { path: "/base-analise", component: BaseAnalisePage },
   { path: "/privacidade/exclusao/:token", component: ExclusaoPage },

@@ -5,6 +5,7 @@ import { initSentry } from "@/shared/sentry";
 import { registerToastEventBridge } from "@/shared/stores/toastEventBridge.js";
 import { startTelemetry } from "@/app/telemetry.js";
 import { atualizador, instalarRecargaDeChunk } from "@/shared/pwa/atualizacao.js";
+import "@fontsource-variable/atkinson-hyperlegible-next";   // #1008: a fonte, auto-hospedada
 import "./app.css";
 import "@carbon/charts-svelte/styles.css";
 import App from "./app/App.svelte";
