@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (iii): os textos da imagem no Mural (#986)
+
+- **#991 (fecha a #986), merge com o OK do developer (modo autônomo de 2 h a partir de 08:53, sem merge autorizado; o OK veio em chat):**
+  - `Mural::Identidade->autoridade` no `_alt_erro` (capa, galeria, edição): prefeito/vice, "secretário de"/"secretária municipal de", vereador, deputado, governador, senador, presidente da Câmara; "secretaria" sem acento é o órgão e passa;
+  - template `mural/escola.html.ep`: selo na seção da galeria, `span.data-foto` "foto de …, informada pela escola", texto da legenda em `span[aria-hidden=true]` (o `text_like` do Test::Mojo lê só o texto direto: testar o `span`);
+  - `t/02-models/mural_autoridade.t` (25); vídeo `mural-galeria` regravado (99 s).
+- **Ciclo fechado:** nota técnica 364, `ciclos/2026-12-18-mural-textos-imagem.md`, plano v2.53 (local, com tag). A rodada PE fica sem achado aberto.
+- **Pendente:** OS-01 (Mapa das OSCs) depende da consulta ao Ipea, a cargo do developer.
+
 ## Sessão 2026-12-18 (ii): as associações nas Relações institucionais (#989)
 
 - **#990 (fecha a #989), merge com o OK do developer:**

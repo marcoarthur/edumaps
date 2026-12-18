@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2026-12-18 — Ciclo "os textos da imagem no Mural": a v2.53
+
+- **Ciclo:** #986 (PR #991, merge com o OK do developer; nota técnica 364; [ciclo](publicos/ciclos/2026-12-18-mural-textos-imagem.md)). O texto da imagem recusa os cargos de autoridade (o órgão passa); a galeria leva o selo e a data "informada pela escola"; o leitor de tela lê a descrição uma vez. A rodada PE fica sem achado aberto.
+- **Vereditos mantidos.** P2 impacto médio; P1, P5 e P6 baixo; P3 e P4 sem impacto.
+- **No plano:** uma linha em "O que mudou"; §3.3 com os testes (305 arquivos e 3.048 no backend); o risco "Imagem no Mural" sem a ressalva da PE-04 (resta o nome próprio sem o cargo).
+- **Pendência:** as áreas do Mapa das OSCs (OS-01), à espera da consulta ao Ipea pelo developer.
+
 ### 2026-12-18 — Ciclo "as associações nas Relações institucionais": a v2.52
 
 - **Ciclo:** #989 (PR #990, merge com o OK do developer; nota técnica 363; [ciclo](publicos/ciclos/2026-12-18-associacoes-nas-relacoes.md)).

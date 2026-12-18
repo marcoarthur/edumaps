@@ -193,6 +193,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p6--terceiro-setor-e-jornalismo-de-dados): adotaria com ressalva (mantido). Impacto baixo: a imagem da ação feita na parceria; a foto datada como registro a conferir.
 - [2026-12-18 — a retirada de imagem no piloto e a fila da rede](ciclos/2026-12-18-mural-retirada-e-fila.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: o que o público consulta não muda.
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p6--terceiro-setor-e-jornalismo-de-dados): mantido. Impacto médio: a associação do bairro fica visível para a escola, pela distância, sem ranking; só o dado institucional.
+- [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p6--terceiro-setor-e-jornalismo-de-dados): mantido. Impacto baixo: a data da foto é "informada pela escola", não fato apurado.
 
 ## Pendências
 
