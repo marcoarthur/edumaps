@@ -4,6 +4,18 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (v): a gestão da escola no Censo (#992)
+
+- **#995 (fecha a #992), merge com o OK do developer:**
+  - `EduMaps::Model::GestaoCenso` sobre `clean.censo_gestor`: formação em gestão ≥ 80 h, nenhum curso, pós, via de acesso (só pública); a escola em contagem, a rede (mesma dependência no município) e a UF em proporção; `$MIN_GESTORES = 5` suprime o recorte; ano por escola/rede, não o `max` global;
+  - rotas `GET /api/gestor/:inep/gestao-censo` (`_gestor_inep_ok` + `_conta_confirmada_ok`) e `GET /api/rede/gestao-censo` (só o agregado dos vínculos);
+  - telas `GestaoCensoCard` (painel, depois do IDEB esperado) e `RedeGestaoCenso` (página Rede);
+  - teste `t/04-api/gestor/gestao_censo.t` (UF de teste `ZK`; a `ZQ` já é de `ideb_inse.t`/`ideb_rede_oficial.t`); seed do demo `gestao-censo` com INEPs `60974050`–`60974074`.
+  - LXC: 113 ms a quente na UF de SP, sem MV.
+- **CI flaky (pré-existente):** `ideb_decomposto.t` varre `clean.ideb_notas_escolas` inteira enquanto `ideb_inse.t` grava IDEB sem rendimento em paralelo (`-j4`). Falhou uma vez no PR, passou no rerun. Corrigir em PR à parte.
+- **Ciclo fechado:** nota técnica 365, `ciclos/2026-12-18-gestao-no-censo.md`, plano v2.56 (local, com tag).
+- **Pendente:** #993 (a trilha curta), #994 (a literatura, Tech Lead); OS-01 espera a consulta ao Ipea.
+
 ## Sessão 2026-12-18 (iv): rodada PD, PDI, trilha e onboarding do gestor (foco P1)
 
 - Proposta do developer (PDI → trilha → onboarding por via de acesso). Avaliação em `docs/personas/publicos/avaliacoes/2026-12-18-pdi-trilha-onboarding.md`; plano v2.54.

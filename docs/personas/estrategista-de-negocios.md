@@ -67,6 +67,16 @@
 
 ## Entradas
 
+### 2026-12-18 — Ciclo "a gestão da escola no Censo": a v2.56
+
+- **Ciclo:** #992 (PR #995), nota técnica 365, [`ciclos/2026-12-18-gestao-no-censo.md`](publicos/ciclos/2026-12-18-gestao-no-censo.md).
+- **No plano:**
+  - P1: uma pergunta nova respondida ("tenho a formação em gestão que as outras diretoras têm?"); o "o que falta" da rodada PD marca o diagnóstico como respondido.
+  - P2: a pergunta do agregado da rede.
+  - "O que mudou" ganha uma linha.
+  - Vereditos mantidos.
+- **Pendências:** a trilha curta (#993) e a literatura (#994).
+
 ### 2026-12-18 — Decisão do developer sobre a rodada PD: a v2.55
 
 - O plano de desenvolvimento é só da diretora; o EduMaps não atende ao PDI imposto pela rede. O índice de capacidade gestora mantém a via de acesso.

@@ -200,6 +200,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 — a retirada de imagem no piloto e a fila da rede](ciclos/2026-12-18-mural-retirada-e-fila.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: o quadro abre pela fila das fotos, com a escola; as demais por escola; 3 consultas com 1.300 imagens.
 - [2026-12-18 (ii) — as associações nas Relações institucionais](ciclos/2026-12-18-associacoes-nas-relacoes.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto baixo: a rede não vê a carteira da escola; a parceria no Mural traz o CNPJ conferido.
 - [2026-12-18 (iii) — os textos da imagem no Mural](ciclos/2026-12-18-mural-textos-imagem.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a promoção pessoal pela foto ganha uma barreira no envio.
+- [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a proporção das diretoras com formação em gestão, sem ver a escola.
 
 ## Pendências
 
