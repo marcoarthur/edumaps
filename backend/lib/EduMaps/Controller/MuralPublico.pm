@@ -8,7 +8,10 @@ use EduMaps::Model::Mural::Parceria;    # #957
 use EduMaps::Model::Mural::Reuniao;     # #958: as deliberações
 use EduMaps::Model::Mural::Consulta;    # #959: as pesquisas, agregadas
 use EduMaps::Model::Mural::Pdde;        # #960: o demonstrativo do PDDE
+use EduMaps::Model::Mural::Identidade; # #980: a capa e os links
+use EduMaps::Controller::GestorMural ();
 use Digest::SHA qw(hmac_sha256_hex);
+use EduMaps::Util::ClientIP qw(client_ip_app);   # o IP real atrás do nginx (#335)
 
 # #954 (épico #962): a página pública do Mural da escola, GET /mural/:cod_inep.
 # HTML renderizado no servidor, sem login e sem JavaScript, para ser lida por
@@ -45,6 +48,8 @@ sub pagina ($self) {
     tipos    => [ map { [ $_, $feed->{denominador}{$_} ] } grep { $feed->{denominador}{$_} } @{ $M->tipos } ],
     campos   => sub ($c) { $M->campos_texto($c) },
     aviso_contestacao => scalar $self->param('contestacao'),
+    identidade => EduMaps::Model::Mural::Identidade->publico($dbh, $inep),   # #980
+    aviso_retirada => scalar $self->param('retirada'),
     prazo_contestacao => $EduMaps::Model::Mural::PRAZO_CONTESTACAO_DIAS,
   );
 }
@@ -62,6 +67,30 @@ sub documento ($self) {
   $self->reply->file("$base/$arq->{caminho}", { filename => $arq->{nome} });
 }
 
+# #980: a imagem no ar (a capa). Retirada, removida ou fora do ar: 404. Sem
+# cópia em cache, para a retirada valer na hora.
+sub imagem ($self) {
+  my $dbh = $self->app->schema->storage->dbh;
+  my $arq = EduMaps::Model::Mural::Identidade->arquivo_publico($dbh, $self->param('cod_inep'), $self->param('id'));
+  my $abs = $arq && ($self->app->config->{upload_dir} // './var/uploads') . "/$arq->{caminho}";
+  return $self->reply->not_found unless $arq && -f $abs;
+  EduMaps::Controller::GestorMural::_servir_imagem($self, $abs, $arq->{mime}, 'no-cache');
+}
+
+# #980 (PZ-08): "pedir a retirada desta imagem", formulário HTML sem login.
+# A imagem sai do ar no primeiro pedido. Isca e limite por origem como a
+# contestação. Volta para a página com ?retirada=ok|curta|limite|erro.
+sub retirada ($self) {
+  my $inep = $self->param('cod_inep');
+  my $dest = sub ($st) { $self->redirect_to("/mural/$inep?retirada=$st") };
+  return $dest->('ok') if length($self->param('site') // '');
+  my $hash = hmac_sha256_hex(client_ip_app($self), $self->app->secrets->[0] // 'mural');
+  my $r = EduMaps::Model::Mural::Identidade->pedir_retirada($self->app->schema->storage->dbh, $inep,
+    $self->param('id'), $self->param('motivo'), $hash);
+  return $dest->('ok') if $r->{ok};
+  return $dest->($r->{status} == 429 ? 'limite' : $r->{status} == 400 ? 'curta' : 'erro');
+}
+
 # #957 (MP-07): "contestar esta informação", formulário HTML sem login. O
 # campo "site" é isca para robôs (escondido; preenchido, descarta em silêncio).
 # Volta para a página com ?contestacao=ok|erro|limite.
@@ -69,7 +98,7 @@ sub contestar ($self) {
   my $inep = $self->param('cod_inep');
   my $dest = sub ($st) { $self->redirect_to("/mural/$inep?contestacao=$st") };
   return $dest->('ok') if length($self->param('site') // '');
-  my $ip   = $self->tx->remote_address // '';
+  my $ip   = client_ip_app($self);   # #980: atrás do nginx, remote_address é o do nginx
   my $hash = hmac_sha256_hex($ip, $self->app->secrets->[0] // 'mural');
   my $r = $M->contestar($self->app->schema->storage->dbh, $inep, $self->param('entrada'), $self->param('texto'), $hash);
   return $dest->('ok') if $r->{ok};

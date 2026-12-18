@@ -66,6 +66,12 @@ my $CNPJ = cnpj_dv('423189500001');
 sub limpar {
   my $ids = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE email = ANY(?)', {}, [ $EMAIL, $REDE ]);
   $dbh->do('DELETE FROM clean.mural_entradas WHERE cod_inep = ?', {}, $INEP);
+  # #980: as imagens (e os arquivos), os links e as redes sociais da rede
+  my $base = $app->config->{upload_dir} // './var/uploads';
+  unlink "$base/$_" for @{ $dbh->selectcol_arrayref('SELECT caminho FROM clean.mural_imagens WHERE cod_inep = ?', {}, $INEP) };
+  $dbh->do('DELETE FROM clean.mural_imagens WHERE cod_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.mural_identidade WHERE cod_inep = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.mural_rede_redes_sociais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.mural_suspensoes WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.mural_periodos_eleitorais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
@@ -204,6 +210,9 @@ elsif ($demo eq 'mural-pagina-publica') {
   publicar(parceria => parceria(), { base_legal => 'Termo de colaboração (Lei 13.019/2014)' });
   publicar(consulta => pesquisa(12));
   publicar(pdde => $ANO, { nota => 'A 2ª parcela chegou em setembro; o saldo vai para a reforma do pátio.' });
+}
+elsif ($demo eq 'mural-identidade') {
+  publicar(acao => $acao->{id}, \%ACAO);
 }
 elsif ($demo eq 'mural-rede') {
   publicar(acao => $acao->{id}, \%ACAO);

@@ -10,6 +10,22 @@
 <title>Mural da escola: <%= $escola->{nome} %> (<%= $escola->{municipio} %>/<%= $escola->{uf} %>) · EduMaps</title>
 <meta name="description" content="O que a escola <%= $escola->{nome} %> publica sobre o próprio trabalho: ações e metas do plano de gestão. Publicação voluntária da escola.">
 <link rel="canonical" href="<%= $url->($feed->{tipo}, $feed->{pagina}) %>">
+% my $capa = $identidade->{capa};
+% my $abs = sub { my ($p) = @_; url_for($p)->to_abs };
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="EduMaps">
+<meta property="og:title" content="Mural da escola: <%= $escola->{nome} %> (<%= $escola->{municipio} %>/<%= $escola->{uf} %>)">
+<meta property="og:description" content="O que a escola publica sobre o próprio trabalho. Publicação voluntária da escola.">
+<meta property="og:url" content="<%= $abs->("/mural/$cod_inep") %>">
+% if ($capa) {
+<meta property="og:image" content="<%= $abs->($capa->{url}) %>">
+<meta property="og:image:type" content="<%= $capa->{mime} %>">
+<meta property="og:image:width" content="<%= $capa->{largura} %>">
+<meta property="og:image:height" content="<%= $capa->{altura} %>">
+<meta property="og:image:alt" content="<%= $capa->{texto_alt} %>">
+<meta name="twitter:card" content="summary_large_image">
+% }
 <style>
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f9fafb; color: #111827; line-height: 1.5; }
   main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
@@ -42,15 +58,55 @@
   details.contestar textarea { width: 100%; box-sizing: border-box; font: inherit; margin: .25rem 0; }
   .isca { position: absolute; left: -10000px; }
   .msg { border-radius: .5rem; padding: .6rem .75rem; font-size: .9rem; margin: 0 0 1rem; background: #eff6ff; border: 1px solid #bfdbfe; }
+  .capa { margin: 0 0 1rem; }
+  .capa img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: cover; border-radius: .5rem; background: #e5e7eb; }
+  .capa details { font-size: .8rem; margin-top: .3rem; color: #4b5563; }
+  .capa textarea { width: 100%; box-sizing: border-box; font: inherit; margin: .25rem 0; }
+  .redes { margin: .25rem 0 1rem; font-size: .9rem; }
+  .redes ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .25rem 0; }
+  .redes a { display: inline-block; padding: .25rem .7rem; border: 1px solid #d1d5db; border-radius: 999px; background: #fff; text-decoration: none; }
+  .redes small { color: #6b7280; }
   footer { margin-top: 2rem; font-size: .85rem; color: #6b7280; }
   a { color: #1e40af; }
 </style>
 </head>
 <body>
 <main>
+  % if ($capa) {
+  <figure class="capa">
+    <img src="<%= $capa->{url} %>" alt="<%= $capa->{texto_alt} %>" width="<%= $capa->{largura} %>" height="<%= $capa->{altura} %>">
+    <details>
+      <summary>Pedir a retirada desta imagem</summary>
+      <form method="post" action="/mural/<%= $cod_inep %>/imagem/<%= $capa->{id} %>/retirada">
+        <label class="isca" aria-hidden="true">Não preencha <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+        <label>Por que a imagem deve sair? (10 a 1000 caracteres; ex.: mostra uma criança ou uma pessoa sem autorização)
+          <textarea name="motivo" rows="2" minlength="10" maxlength="1000" required></textarea></label>
+        <button type="submit">Pedir a retirada</button>
+        <small>A imagem sai do ar na hora, até a escola ou a secretaria de educação revisar.</small>
+      </form>
+    </details>
+  </figure>
+  % }
   <h1>Mural da escola</h1>
   <p class="sub"><strong><%= $escola->{nome} %></strong> · <%= $escola->{municipio} %>/<%= $escola->{uf} %> · INEP <%= $cod_inep %></p>
+  % if (@{ $identidade->{links} }) {
+  <nav class="redes" aria-label="A escola nas redes sociais">
+    <ul>
+    % for my $l (@{ $identidade->{links} }) {
+      <li><a href="<%= $l->{url} %>" rel="nofollow noopener noreferrer" data-rede="<%= $l->{rede} %>"><%= $l->{rotulo} %></a></li>
+    % }
+    </ul>
+    <small><%= $identidade->{aviso_links} %></small>
+  </nav>
+  % }
   <p class="aviso"><%= $feed->{aviso} %></p>
+  % my %RET = (ok => 'Pedido registrado. A imagem saiu do ar até a escola ou a secretaria de educação revisar.',
+  %            curta => 'Explique o motivo em 10 a 1000 caracteres.',
+  %            limite => 'Muitos pedidos enviados daqui hoje. Tente amanhã.',
+  %            erro => 'Não foi possível registrar o pedido.');
+  % if ($aviso_retirada && $RET{$aviso_retirada}) {
+  <p class="msg" role="status"><%= $RET{$aviso_retirada} %></p>
+  % }
   % my %MSG = (ok => 'Contestação registrada. A escola responde aqui mesmo, nesta página.',
   %            curta => 'A contestação precisa ter de 20 a 1000 caracteres.',
   %            limite => 'Muitas contestações enviadas daqui hoje. Tente amanhã.',

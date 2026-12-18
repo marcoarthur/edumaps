@@ -26,6 +26,12 @@ O Mural é a página em que a própria escola conta o que está fazendo, como as
    - no topo, quanto a escola publicou de cada tipo, como "3 de 12: Ação do plano".
 3. **O que fazer:** filtre por tipo (por exemplo, só as ações) e passe as páginas.
 
+## A foto e as redes sociais da escola
+
+No alto da página pode aparecer uma foto da escola e, abaixo do nome, os links para as redes sociais. Os perfis são mantidos pela escola; o EduMaps não confere o que eles publicam. A foto não mostra pessoas identificáveis.
+
+**Pedir a retirada de uma imagem:** se a foto mostra uma criança, uma pessoa sem autorização ou algo que não devia estar ali, clique em **Pedir a retirada desta imagem**, embaixo dela, e diga o motivo (de 10 a 1000 caracteres). Não precisa de login. A foto sai do ar na hora, até a escola ou a secretaria de educação revisar.
+
 ## Contestar uma parceria
 
 Se uma parceria publicada estiver errada, clique em **Contestar esta informação**, embaixo dela, e explique o que está errado (de 20 a 1000 caracteres). Não precisa de login. A escola lê e responde em até 15 dias, e a resposta aparece na própria página. O seu texto não aparece na página: aparecem só a data e a resposta. Não escreva nome, telefone ou e-mail.

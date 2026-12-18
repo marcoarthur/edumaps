@@ -30,6 +30,10 @@ sub register ($self, $app, @args) {
   $auth->post('/mural/retomar')->to('rede#mural_retomar')->name('rede_mural_retomar');
   $auth->put('/mural/periodo')->to('rede#mural_periodo')->name('rede_mural_periodo');
   $auth->delete('/mural/periodo')->to('rede#mural_periodo_cancelar')->name('rede_mural_periodo_cancelar');
+  $auth->put('/mural/redes-sociais')->to('rede#mural_redes_sociais')->name('rede_mural_redes_sociais');           # #980
+  $auth->get('/mural/imagens/:id' => [ id => qr/\d+/ ])->to('rede#mural_imagem')->name('rede_mural_imagem');
+  $auth->post('/mural/imagens/:id/retirar' => [ id => qr/\d+/ ])->to('rede#mural_imagem_retirar')->name('rede_mural_imagem_retirar');
+  $auth->post('/mural/imagens/:id/repor' => [ id => qr/\d+/ ])->to('rede#mural_imagem_repor')->name('rede_mural_imagem_repor');
   $auth->put('/pdde/prazos')->to('rede#pdde_prazos_definir')->name('rede_pdde_prazos_definir');
   $auth->get('/adesoes')->to('rede#adesoes')->name('rede_adesoes');                                  # #869
   $auth->get('/politicas')->to('rede#politicas')->name('rede_politicas');                            # #894

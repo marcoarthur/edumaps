@@ -59,3 +59,37 @@ describe("RedeMural (#961)", () => {
     expect(linhaDe("EMEF Rede Dois")).toHaveTextContent("suspenso (a rede inteira)");
   });
 });
+
+// #980 (PZ-05, PZ-02, PZ-08): as redes sociais, as fotos e os pedidos de retirada.
+describe("RedeMural: as fotos e as redes sociais (#980)", () => {
+  beforeEach(() => {
+    resetRedeMock();
+    setApiToken(REDE_TOKEN);
+  });
+
+  it("mostra o pedido de retirada, retira pela secretaria com o motivo e repõe", async () => {
+    render(RedeMural);
+    expect(await screen.findByTestId("mural-pedidos-total")).toHaveTextContent("1 pedido(s) de retirada de foto");
+    const foto = screen.getByTestId("mural-foto");
+    expect(foto).toHaveTextContent("fora do ar (pedido de retirada)");
+    expect(foto).toHaveTextContent('"Aparece uma criança na janela."');
+    await fireEvent.click(within(foto).getByRole("button", { name: "Retirar pela secretaria" }));
+    await fireEvent.click(within(foto).getByRole("button", { name: "Retirar a foto" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Escreva o motivo");
+    await fireEvent.input(within(foto).getByRole("textbox"), { target: { value: "Foto da inauguração com o prefeito." } });
+    await fireEvent.click(within(foto).getByRole("button", { name: "Retirar a foto" }));
+    await waitFor(() => expect(screen.getByTestId("mural-foto")).toHaveTextContent("retirada pela secretaria"));
+    await fireEvent.click(within(screen.getByTestId("mural-foto")).getByRole("button", { name: "Repor a foto" }));
+    await waitFor(() => expect(screen.getByTestId("mural-foto")).toHaveTextContent("no ar"));
+    expect(screen.queryByTestId("mural-pedidos-total")).not.toBeInTheDocument();
+  });
+
+  it("a rede desmarca uma rede social", async () => {
+    render(RedeMural);
+    const fs = await screen.findByTestId("mural-redes-sociais");
+    const tiktok = within(fs).getByRole("checkbox", { name: "TikTok" });
+    expect(tiktok).toBeChecked();
+    await fireEvent.click(tiktok);
+    await waitFor(() => expect(within(screen.getByTestId("mural-redes-sociais")).getByRole("checkbox", { name: "TikTok" })).not.toBeChecked());
+  });
+});

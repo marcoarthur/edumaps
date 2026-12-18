@@ -28,6 +28,8 @@ Cada escola pode publicar no seu **Mural Público** parte do que registra na ges
 3. **Suspender uma escola:** clique em **Suspender** na linha da escola e escreva o motivo. O motivo fica só para a rede; a página da escola diz apenas que o Mural está suspenso pela secretaria. Para devolver, clique em **Retomar**.
 4. **Suspender a rede inteira:** **Suspender o Mural da rede inteira**, com o motivo. Todas as escolas saem do ar até você clicar em **Retomar o Mural da rede**.
 5. **O modo período eleitoral:** em **Modo período eleitoral**, as datas já vêm sugeridas para a próxima eleição da esfera da rede (municipal ou estadual): de três meses antes do 1º turno ao último domingo de outubro. Confira, ajuste e clique em **Ligar o modo período eleitoral**. Entre as datas, o Mural de todas as escolas da rede fica fora do ar, inclusive o que já estava publicado. **Desligar** cancela.
+6. **As redes sociais:** em **Redes sociais que as escolas podem ligar no Mural**, desmarque as que a prefeitura não permite às escolas. O link some do Mural das escolas na hora.
+7. **As fotos das escolas:** em **As fotos das escolas no Mural**, cada foto com a situação e os pedidos de retirada. A foto com pedido já está fora do ar, e a escola revisa. A rede pode **Retirar pela secretaria**, com o motivo (a escola vê o motivo e só a rede repõe), ou **Repor a foto**.
 
 ## O que você vai ver
 
@@ -37,6 +39,7 @@ Cada escola pode publicar no seu **Mural Público** parte do que registra na ges
 ## Cuidados
 
 - A vedação de publicidade institucional nos três meses antes da eleição alcança também o que já estava publicado (Lei 9.504/1997, art. 73, VI, "b"). **Se o Mural é publicidade institucional, confirme com o jurídico da rede.** A vedação vale só para a esfera em disputa.
+- A foto da escola não pode mostrar pessoas identificáveis, nem nomes, símbolos ou slogans de gestão: foto de autoridade é promoção pessoal (Constituição, art. 37, §1º). Retire a que descumprir a regra.
 - Suspender não é apagar: as publicações, as contestações e as respostas ficam guardadas.
 - O Mural é uma publicação voluntária da escola e não substitui o portal de transparência da prefeitura ou do estado.
 

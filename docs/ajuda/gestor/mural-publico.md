@@ -70,6 +70,17 @@ Nunca vão: o responsável da entidade, o e-mail, o telefone e o endereço.
 
 Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da página pública na hora, e o plano não muda.
 
+### A foto da escola e as redes sociais
+
+1. **Onde ir:** o painel do gestor, cartão **A escola no Mural: a foto e as redes sociais**.
+2. **A foto:**
+   - **a regra:** a foto **não pode mostrar pessoas identificáveis** (alunos, professores, a direção, autoridades), nem nomes, símbolos ou slogans de gestão. Mostre a fachada, os espaços, a horta, a obra. Foto com alunos fica nas redes sociais da escola, onde a escola colhe a autorização das famílias;
+   - clique em **Escolher a foto**. O EduMaps reduz a foto no próprio navegador e tira a localização gravada pelo celular;
+   - descreva a foto para quem não a vê (de 10 a 200 caracteres, sem nomes);
+   - marque a declaração e clique em **Publicar a foto no Mural**. Para trocar, envie outra: a antiga é apagada.
+3. **As redes sociais:** preencha o endereço do **perfil oficial da escola** em cada rede e clique em **Salvar os links**. Valem Instagram, Facebook, YouTube, TikTok e o site oficial (`.gov.br` ou `.edu.br`), se a secretaria permitir. O Mural mostra só o link, nunca as publicações da rede.
+4. **Se alguém pedir a retirada da foto:** ela sai do ar na hora. O cartão mostra o motivo. Se a foto mostra uma pessoa identificável, **apague**; se não, **reponha**. Se foi a secretaria que retirou, só ela repõe.
+
 ## O que vai e o que não vai
 
 | Vai | Não vai |
@@ -92,9 +103,14 @@ Antes de ir ao ar, um filtro confere a entrada. Se encontrar algo que parece um 
 
 O nome do responsável só aparece se você marcar **Mostrar também o nome**, e só deve ser marcado para um servidor no exercício da função.
 
+
+A foto da escola nunca mostra pessoas: a imagem de criança e de adolescente exige a autorização da família (LGPD, art. 14; ECA, art. 17), e a de autoridade com nome ou slogan é promoção pessoal (Constituição, art. 37, §1º).
+
 ## Perguntas frequentes
 
 **Sou obrigado a publicar?** Não. O Mural é voluntário. O painel mostra o "N de M" para você acompanhar.
+
+**Posso pôr foto da festa junina com os alunos?** No Mural, não. Publique nas redes sociais da escola, com a autorização das famílias, e ponha o link no Mural.
 
 **Quem vê o Mural?** Qualquer pessoa, sem login, no endereço `/mural/<INEP da escola>` ou pelo botão **Mural da escola** no painel da escola. A página também aparece nos buscadores.
 

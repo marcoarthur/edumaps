@@ -1,6 +1,7 @@
 package EduMaps::Controller::Rede;
 use Mojo::Base 'EduMaps::Controller::Gestor', -signatures;
 use utf8;
+use List::Util ();
 use Scalar::Util qw(blessed);
 use EduMaps::Model::Mural::Rede;        # #961: o Mural das escolas da rede
 use EduMaps::Model::Mural::Plano;       # os tipos do Mural (os rótulos do feed do território)
@@ -471,7 +472,58 @@ sub _mural_rede_corpo ($self) {
 sub _mural_painel_json ($self) {
   my $pm = $self->instantiate_model(model => 'Pesquisa');
   my $gid = $self->stash('gestor')->{id};
-  EduMaps::Model::Mural::Rede->painel($self->app->schema->storage->dbh, $pm->rede_vinculos_ativos($gid), $pm->rede_escolas($gid));
+  my $dbh = $self->app->schema->storage->dbh;
+  my $p = EduMaps::Model::Mural::Rede->painel($dbh, $pm->rede_vinculos_ativos($gid), $pm->rede_escolas($gid));
+  # #980 (PZ-05, PZ-08, PZ-02): as redes sociais permitidas, as imagens de cada
+  # escola (inclusive a retirada) e os pedidos de retirada abertos.
+  require EduMaps::Model::Mural::Identidade;
+  my $ID = 'EduMaps::Model::Mural::Identidade';
+  $_->{redes_sociais} = $ID->redes_permitidas($dbh, $_->{tp_dependencia}, $_->{co_municipio}) for @{ $p->{redes} };
+  $p->{redes_sociais_def} = $ID->redes_def;
+  my $img = $ID->rede($dbh, [ map { $_->{cod_inep} } @{ $p->{escolas} } ]);
+  $_->{imagens} = $img->{ $_->{cod_inep} } // [] for @{ $p->{escolas} };
+  $p->{totais}{pedidos_retirada} = List::Util::sum0(map { scalar @{ $_->{pedidos} } } map { @{ $_->{imagens} } } @{ $p->{escolas} });
+  return $p;
+}
+
+# #980: as redes sociais que as escolas da rede podem ligar no Mural.
+sub mural_redes_sociais ($self) {
+  my ($in, $dep, $mun) = $self->_mural_rede_corpo or return;
+  require EduMaps::Model::Mural::Identidade;
+  $self->_mural_resposta(EduMaps::Model::Mural::Identidade->definir_redes(
+    $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun, $in->{redes}));
+}
+
+# #980: a imagem de uma escola da rede (para a rede ver, inclusive retirada).
+sub mural_imagem ($self) {
+  require EduMaps::Model::Mural::Identidade;
+  require EduMaps::Controller::GestorMural;
+  my $dbh = $self->app->schema->storage->dbh;
+  my ($inep) = $dbh->selectrow_array(q{SELECT cod_inep FROM clean.mural_imagens WHERE id = ? AND removida_em IS NULL}, undef, $self->param('id'));
+  my $e = $inep && $self->instantiate_model(model => 'Pesquisa')->rede_escola($self->stash('gestor')->{id}, $inep);
+  return $self->render(json => { error => 'Imagem não encontrada nas escolas da sua rede.' }, status => 404) unless $e;
+  my $r = EduMaps::Model::Mural::Identidade->imagem($dbh, $inep, $self->param('id'));
+  my $abs = ($self->app->config->{upload_dir} // './var/uploads') . "/$r->{caminho}";
+  return $self->render(json => { error => 'Imagem não encontrada.' }, status => 404) unless -f $abs;
+  EduMaps::Controller::GestorMural::_servir_imagem($self, $abs, $r->{mime}, 'private, no-store');
+}
+
+# #980 (PZ-02): a rede retira (com o motivo) ou repõe uma imagem de uma escola
+# da rede. Corpo: { tp_dependencia, co_municipio, cod_inep, motivo? }.
+sub mural_imagem_retirar ($self) {
+  my ($in, $dep, $mun, $inep) = $self->_mural_rede_corpo or return;
+  return $self->render(json => { error => 'Informe a escola (cod_inep).' }, status => 400) unless defined $inep;
+  require EduMaps::Model::Mural::Identidade;
+  $self->_mural_resposta(EduMaps::Model::Mural::Identidade->retirar_rede(
+    $self->app->schema->storage->dbh, $inep, $self->param('id'), $in->{motivo}, $self->stash('gestor')->{id}));
+}
+
+sub mural_imagem_repor ($self) {
+  my ($in, $dep, $mun, $inep) = $self->_mural_rede_corpo or return;
+  return $self->render(json => { error => 'Informe a escola (cod_inep).' }, status => 400) unless defined $inep;
+  require EduMaps::Model::Mural::Identidade;
+  $self->_mural_resposta(EduMaps::Model::Mural::Identidade->repor_rede(
+    $self->app->schema->storage->dbh, $inep, $self->param('id'), $self->stash('gestor')->{id}));
 }
 
 sub mural ($self) { $self->render(json => $self->_mural_painel_json) }

@@ -39,3 +39,40 @@ export function responderContestacao(inep, id, resposta) {
 export function salvarCamposMural(inep, tipo, id, campos) {
   return apiClient.put(`${ITEM(inep, tipo, id)}/campos`, campos);
 }
+
+// ---------------------------------------------------------------------------
+// #980 (rodada PZ): a identidade da escola no Mural (a capa, os links, a retirada)
+// ---------------------------------------------------------------------------
+
+/** { capa: {id, largura, altura, texto_alt, retirada, pedidos}|null, links: [{rede, url}], redes, redes_permitidas, regras, aviso_links } */
+export function getMuralIdentidade(inep) {
+  return apiClient.get(`${BASE(inep)}/identidade`);
+}
+
+/** Grava a lista inteira de links ([{ rede, url }]). Devolve o mesmo que getMuralIdentidade. */
+export function salvarMuralLinks(inep, links) {
+  return apiClient.put(`${BASE(inep)}/identidade/links`, { links });
+}
+
+/** A capa: o arquivo já reduzido (Blob JPEG ou WebP), o texto alternativo e a declaração. */
+export function enviarMuralCapa(inep, { blob, nome, texto_alt, declaracao }) {
+  const form = new FormData();
+  form.append("imagem", blob, nome);
+  form.append("texto_alt", texto_alt);
+  form.append("declaracao", declaracao ? "1" : "0");
+  return apiClient.upload(`${BASE(inep)}/identidade/capa`, form);
+}
+
+/** O arquivo da imagem com a sessão (a prévia, inclusive retirada): { blob }. */
+export function baixarMuralImagem(inep, id) {
+  return apiClient.download(`${BASE(inep)}/imagens/${id}`);
+}
+
+/** Repõe a imagem retirada por pedido (a retirada pela rede só a rede repõe: 403). */
+export function reporMuralImagem(inep, id) {
+  return apiClient.post(`${BASE(inep)}/imagens/${id}/repor`, {});
+}
+
+export function apagarMuralImagem(inep, id) {
+  return apiClient.delete(`${BASE(inep)}/imagens/${id}`);
+}

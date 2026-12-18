@@ -191,3 +191,22 @@ export function putRedeMuralPeriodo(body) {
 export function cancelarRedeMuralPeriodo(body) {
   return apiClient.delete(`${BASE}/mural/periodo`, body);
 }
+
+/** #980 (PZ-05): as redes sociais que as escolas podem ligar no Mural. Devolve o painel. */
+export function putRedeMuralRedesSociais(body) {
+  return apiClient.put(`${BASE}/mural/redes-sociais`, body);
+}
+
+/** #980 (PZ-02): a rede retira uma imagem (com o motivo) ou repõe. Corpo: { tp_dependencia, co_municipio, cod_inep, motivo? }. */
+export function retirarRedeMuralImagem(id, body) {
+  return apiClient.post(`${BASE}/mural/imagens/${id}/retirar`, body);
+}
+
+export function reporRedeMuralImagem(id, body) {
+  return apiClient.post(`${BASE}/mural/imagens/${id}/repor`, body);
+}
+
+/** O arquivo da imagem com a sessão (a rede vê inclusive a retirada): { blob }. */
+export function baixarRedeMuralImagem(id) {
+  return apiClient.download(`${BASE}/mural/imagens/${id}`);
+}

@@ -310,6 +310,14 @@ sub register($self, $app, @args) {
   # #957: as contestações (antes das rotas :tipo/:origem_id)
   $auth->get('/:cod_inep/mural/contestacoes' => $check)->to('gestor_mural#contestacoes')->name('gestor_mural_contestacoes');
   $auth->post('/:cod_inep/mural/contestacoes/:id/responder' => [ @$check, id => qr/\d+/ ])->to('gestor_mural#responder')->name('gestor_mural_responder');
+  # #980 (rodada PZ): a identidade da escola no Mural (a capa, os links, a retirada)
+  my $mi_check = [ @$check, id => qr/\d+/ ];
+  $auth->get('/:cod_inep/mural/identidade' => $check)->to('gestor_mural#identidade')->name('gestor_mural_identidade');
+  $auth->put('/:cod_inep/mural/identidade/links' => $check)->to('gestor_mural#links')->name('gestor_mural_links');
+  $auth->post('/:cod_inep/mural/identidade/capa' => $check)->to('gestor_mural#capa')->name('gestor_mural_capa');
+  $auth->get('/:cod_inep/mural/imagens/:id' => $mi_check)->to('gestor_mural#imagem_arquivo')->name('gestor_mural_imagem');
+  $auth->post('/:cod_inep/mural/imagens/:id/repor' => $mi_check)->to('gestor_mural#imagem_repor')->name('gestor_mural_imagem_repor');
+  $auth->delete('/:cod_inep/mural/imagens/:id' => $mi_check)->to('gestor_mural#imagem_apagar')->name('gestor_mural_imagem_apagar');
   $auth->get('/:cod_inep/mural/:tipo/:origem_id' => $mu_check)->to('gestor_mural#mostrar')->name('gestor_mural_mostrar');
   $auth->post('/:cod_inep/mural/:tipo/:origem_id/publicar' => $mu_check)->to('gestor_mural#publicar')->name('gestor_mural_publicar');
   $auth->post('/:cod_inep/mural/:tipo/:origem_id/despublicar' => $mu_check)->to('gestor_mural#despublicar')->name('gestor_mural_despublicar');
