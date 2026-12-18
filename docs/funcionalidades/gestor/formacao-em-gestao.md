@@ -42,6 +42,9 @@ EduMaps as nacionais e as de cada UF.
   e a página diz por quê (#999).
 - Sistema pode deixar a rede cadastrar, editar e remover a formação que ela
   oferece às diretoras; só as escolas da rede a veem.
+- Sistema pode deixar a rede indicar às suas escolas uma oferta nacional ou
+  da UF. A diretora vê "a sua rede indica", com a data. É um fato declarado,
+  sem efeito de carreira, e não muda a ordem (#1003).
 - Sistema pode deixar a administração cadastrar as ofertas nacionais e as de
   uma UF, conferidas no site oficial.
 

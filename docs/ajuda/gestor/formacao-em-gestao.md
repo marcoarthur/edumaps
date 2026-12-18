@@ -40,6 +40,8 @@ leva ao site de quem oferece, onde se faz a inscrição e o curso.
 - **A carga horária é a que a oferta declara.** O Censo Escolar pergunta à
   escola pela formação continuada de 80 horas ou mais, e quem responde é a
   escola. A página não promete o que o Censo vai contar.
+- **"A sua rede indica (desde…)"** é o que a secretaria declarou às escolas
+  da rede. Não diz se o curso conta para a carreira: pergunte à secretaria.
 - **"Confira se ainda há turmas"** aparece quando a oferta foi conferida há
   mais de seis meses: a turma pode ter acabado.
 

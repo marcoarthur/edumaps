@@ -84,6 +84,11 @@
     {/if}
     {#if dados.formacoes.length}
       <FormacoesLista formacoes={dados.formacoes} />
+      {#if dados.formacoes.some((f) => f.indicada_pela_rede)}
+        <p class="text-xs text-gray-500" data-testid="formacao-indicada-nota">
+          "A sua rede indica" é o que a secretaria declarou às escolas. Não diz se o curso conta para a carreira: pergunte à secretaria.
+        </p>
+      {/if}
     {:else}
       <p class="text-sm text-gray-600" data-testid="formacao-vazia">
         Ainda não há formação cadastrada para a sua escola. As ofertas entram aqui depois de conferidas no site oficial, pela
