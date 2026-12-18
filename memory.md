@@ -12,7 +12,7 @@
   - telas `GestaoCensoCard` (painel, depois do IDEB esperado) e `RedeGestaoCenso` (página Rede);
   - teste `t/04-api/gestor/gestao_censo.t` (UF de teste `ZK`; a `ZQ` já é de `ideb_inse.t`/`ideb_rede_oficial.t`); seed do demo `gestao-censo` com INEPs `60974050`–`60974074`.
   - LXC: 113 ms a quente na UF de SP, sem MV.
-- **CI flaky (pré-existente):** `ideb_decomposto.t` varre `clean.ideb_notas_escolas` inteira enquanto `ideb_inse.t` grava IDEB sem rendimento em paralelo (`-j4`). Falhou uma vez no PR, passou no rerun. Corrigir em PR à parte.
+- **CI flaky (pré-existente):** `ideb_decomposto.t` varre `clean.ideb_notas_escolas` inteira enquanto `ideb_inse.t` grava IDEB sem rendimento em paralelo (`-j4`). Falhou uma vez no PR, passou no rerun. **Corrigido no #996** (merge com OK): as duas consultas filtram INEP de UF real (`^(1[1-7]|2[1-9]|3[1-5]|4[1-3]|5[0-3])[0-9]{6}$`); teste que confere a tabela inteira deve ignorar os INEPs de teste (prefixo 60/77).
 - **Ciclo fechado:** nota técnica 365, `ciclos/2026-12-18-gestao-no-censo.md`, plano v2.56 (local, com tag).
 - **Pendente:** #993 (a trilha curta), #994 (a literatura, Tech Lead); OS-01 espera a consulta ao Ipea.
 
