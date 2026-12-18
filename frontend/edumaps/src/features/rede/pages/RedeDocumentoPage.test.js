@@ -87,6 +87,15 @@ describe("RedeDocumentoPage", () => {
     expect(within(tab).queryByText(/Sem plano vigente/)).not.toBeInTheDocument();
     expect(doc.getByTestId("doc-sem-plano")).toHaveTextContent("1 de 3 escolas sem plano vigente (fora da lista).");
     expect(await within(mat).findByText(/Educação básica \(total\)/)).toBeInTheDocument();
+    // #1004 (GM-03): as fotos do Mural, só os totais da rede
+    const mural = screen.getByTestId("doc-mural");
+    expect(await within(mural).findByRole("table", { name: "Os pedidos de retirada das fotos do Mural" })).toBeInTheDocument();
+    expect(mural).toHaveTextContent("As fotos do Mural em 2026");
+    expect(mural).toHaveTextContent(/Pedidos de retirada recebidos\s*5 sobre 3 fotos/);
+    expect(mural).toHaveTextContent(/Mantidas ou repostas pela secretaria\s*2 pedidos/);
+    expect(mural).toHaveTextContent(/Ainda sem decisão\s*1 pedido(?!s)/);
+    expect(mural).toHaveTextContent("a secretaria decide por último");
+    expect(mural).not.toHaveTextContent(/EMEF|INEP/);
 
     await fireEvent.click(screen.getByTestId("doc-modo-planos"));
     expect(window.location.search).toBe("");
@@ -94,6 +103,7 @@ describe("RedeDocumentoPage", () => {
     expect(within(tab2).getAllByRole("row")).toHaveLength(4);
     expect(tab2.compareDocumentPosition(screen.getByTestId("doc-dinheiro")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("doc-matriculas")).toBeInTheDocument();
+    expect(screen.queryByTestId("doc-mural")).not.toBeInTheDocument();
   });
 
   it("rede sem nenhum plano vigente: uma linha no lugar da lista, também pela URL", async () => {

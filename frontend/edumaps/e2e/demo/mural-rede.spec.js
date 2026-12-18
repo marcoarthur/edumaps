@@ -70,5 +70,14 @@ test("mural-rede @demo", async ({ demo, page }) => {
   await demo.clicar(periodo.getByRole("button", { name: "Ligar o modo período eleitoral" }), "Liga o modo período eleitoral com as datas sugeridas.");
   await expect(periodo.getByTestId("mural-periodo")).toContainText("Agendado");
   await demo.destacar(periodo.getByTestId("mural-periodo"), "O período fica agendado: nessas datas, o Mural das escolas da rede sai do ar.", 3);
+
+  // Cena 6 — #1004 (GM-03): o conselho vê os pedidos de retirada do ano.
+  await demo.cena("O conselho vê as retiradas", "No documento da rede para o conselho");
+  await demo.ir("/rede/documento?para=conselho", "A secretaria abre o documento da rede para o conselho.");
+  const mural = page.getByTestId("doc-mural");
+  await expect(mural.getByRole("table")).toBeVisible();
+  await mural.scrollIntoViewIfNeeded();
+  await demo.destacar(mural, "As fotos do Mural: quantos pedidos de retirada chegaram no ano e o que foi decidido, pela escola ou pela secretaria.", 4);
+  demo.nota("Só os totais da rede: nunca a escola, o texto do pedido ou a foto.");
   await demo.pausa(1);
 });

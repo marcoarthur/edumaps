@@ -677,6 +677,36 @@ sub contagem_rede ($class, $dbh, $ineps) {
   return { map { ($_->{cod_inep} => { imagens => 0 + $_->{imagens}, na_fila => 0 + $_->{na_fila} }) } @$rows };
 }
 
+# #1004 (rodada GM, GM-03): os pedidos de retirada das fotos do Mural no ano,
+# nas escolas $ineps, para o documento da rede "para o conselho". Só os totais
+# da rede: nunca por escola, nem o texto do pedido, nem a foto. Os pedidos
+# são contados pela data em que chegaram (hora de Brasília); a decisão é a
+# do pedido, e quem decidiu sai do papel da conta (a rede ou a escola).
+sub retiradas_ano ($class, $dbh, $ineps, $ano) {
+  my $r = $dbh->selectrow_hashref(<<~'SQL', undef, $ineps, $ano);
+    SELECT count(*) AS pedidos,
+           count(*) FILTER (WHERE p.resolvido_em IS NULL) AS em_aberto,
+           count(*) FILTER (WHERE p.decisao = 'apagar') AS apagados_pela_escola,
+           count(*) FILTER (WHERE p.decisao IN ('repor', 'manter') AND g.access_role = 'rede') AS mantidos_pela_rede,
+           count(*) FILTER (WHERE p.decisao IN ('repor', 'manter') AND g.access_role IS DISTINCT FROM 'rede') AS mantidos_pela_escola,
+           count(DISTINCT p.imagem_id) AS fotos
+      FROM clean.mural_imagem_pedidos p
+      JOIN clean.mural_imagens i ON i.id = p.imagem_id
+      LEFT JOIN clean.gestores g ON g.id = p.resolvido_por
+     WHERE i.cod_inep = ANY(?) AND extract(year FROM p.criado_em AT TIME ZONE 'America/Sao_Paulo') = ?
+    SQL
+  my ($rede) = $dbh->selectrow_array(<<~'SQL', undef, $ineps, $ano);
+    SELECT count(*) FROM clean.mural_imagens
+     WHERE cod_inep = ANY(?) AND retirada_por = 'rede' AND removida_em IS NULL
+       AND extract(year FROM retirada_em AT TIME ZONE 'America/Sao_Paulo') = ?
+    SQL
+  my %o = map { ($_ => 0 + ($r->{$_} // 0)) } qw(pedidos em_aberto apagados_pela_escola mantidos_pela_rede mantidos_pela_escola fotos);
+  return { ano => 0 + $ano, %o, fora_do_ar_pela_rede => 0 + ($rede // 0),
+    regra => 'A foto do Mural não pode mostrar pessoa identificável nem nomes, símbolos ou slogans de gestão: é promoção pessoal '
+           . '(Constituição, art. 37, § 1º). Qualquer pessoa pode pedir a retirada, sem login; a foto sai do ar no primeiro pedido, '
+           . 'a escola revisa, e a secretaria decide por último. Só os totais da rede: nunca a escola, o texto do pedido ou a foto.' };
+}
+
 # Todas as imagens de uma escola, para a rede (inclusive as retiradas): a capa
 # primeiro, depois a galeria na ordem da escola.
 sub escola_rede ($class, $dbh, $inep) {

@@ -51,7 +51,7 @@ fixtures do CI, cada um com o seed fictício da sua história.
 | `mural-publicar-consulta` | 9 respostas bloqueiam; a família responde pelo link; 10 publicam o agregado, sem a resposta livre | 🟢 44 s |
 | `mural-publicar-pdde` | o recebido oficial, o gasto declarado, o saldo e a nota; sem o fornecedor | 🟢 34 s |
 | `mural-pagina-publica` | o aviso, o "N de M", o filtro por tipo, o PDDE, a pesquisa e o selo, sem login | 🟢 37 s |
-| `mural-rede` | a fila das fotos (manter a revisada, abrir as fotos da escola), suspender (a página fica fora do ar), retomar, ligar o período eleitoral com as datas sugeridas | 🟢 123 s |
+| `mural-rede` | a fila das fotos (manter a revisada, abrir as fotos da escola), suspender (a página fica fora do ar), retomar, ligar o período eleitoral com as datas sugeridas, e as retiradas no documento para o conselho (#1004) | 🟢 139 s |
 | `formacao-gestao` | (#993) do cartão do Censo à trilha de formação: as ofertas da UF e as nacionais, com a carga declarada, a fonte e o aviso da conferência antiga; a secretaria cadastra a formação da rede, que aparece primeiro para a diretora, e indica um curso nacional, que a diretora vê como "a sua rede indica" (#1003) | 🟢 96 s |
 | `gestao-censo` | (#992) o que o Censo registrou sobre a gestão da escola, ao lado da rede e da UF, com o aviso da data; a via de acesso sem julgamento; só a diretora vê a escola | 🟢 48 s |
 | `relacoes-associacoes` | (#989) a busca pela distância e pelo nome, sem nota; registrar nas relações (a entidade com o CNPJ e a relação de parceria); a parceria ao Mural com o CNPJ da busca | 🟢 105 s |
