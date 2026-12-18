@@ -200,6 +200,21 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_PAINEL));
   }),
+  // #993: a trilha de formação (dados fictícios); a rede edita só as suas
+  http.get("/api/rede/formacoes", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ aviso: "Não é ranking nem recomendação.", redes: [{ tp_dependencia: 3, co_municipio: 9999999, municipio: "Vila Esperança", dependencia: "Municipal" }],
+      formacoes: [
+        { id: 1, nome: "Curso nacional de gestão escolar", ofertante: "Ofertante nacional fictício", url: "https://exemplo.test/nacional", carga_horaria: 80,
+          modalidade: "online", modalidade_rotulo: "a distância (on-line)", gratuito: true, escopo: "nacional", fonte: "Página do curso",
+          conferido_em: "2026-12-01", antiga: false, oitenta_ou_mais: true },
+      ] });
+  }),
+  http.post("/api/rede/formacoes", async ({ request }) => {
+    const b = await request.json();
+    return HttpResponse.json({ id: 9, aviso: "", formacoes: [{ ...b, id: 9, escopo: "rede", modalidade_rotulo: b.modalidade, antiga: false,
+      oitenta_ou_mais: b.carga_horaria >= 80 }] }, { status: 201 });
+  }),
   // #992: a gestão no Censo, só o agregado (dados fictícios)
   http.get("/api/rede/gestao-censo", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

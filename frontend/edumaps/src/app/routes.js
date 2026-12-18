@@ -11,7 +11,7 @@ import { AnalisesPage } from "@/features/analises";
 import { RankingRecortePage } from "@/features/ranking-recorte";
 import { BaseAnalisePage } from "@/features/base-analise";
 import { ChatPage, ChatHistoricoPage } from "@/features/chat";
-import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisPage, ConfigAjudaPage } from "@/features/config";
+import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisPage, FormacoesNacionaisPage, ConfigAjudaPage } from "@/features/config";
 import { RedePage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
@@ -34,6 +34,7 @@ import {
   GestorDinheiroPage,
   GestorPrestacaoRelatorioPage,
   GestorManutencaoPage,
+  GestorFormacaoPage,
   GestorPlanoDetailPage,
   GestorPlanoRelatorioPage,
   GestorDocumentosPage,
@@ -100,6 +101,7 @@ export const routes = [
   { path: "/config/consentimento", component: ConsentimentoVersoesPage },
   { path: "/config/rede", component: RedeContasPage },
   { path: "/config/adesoes", component: AdesoesNacionaisPage },   // #869
+  { path: "/config/formacoes", component: FormacoesNacionaisPage },   // #993
   { path: "/config/ajuda", component: ConfigAjudaPage },   // #887
   { path: "/rede", component: RedePage },
   { path: "/rede/convite/:token", component: RedeConvitePage },
@@ -123,6 +125,7 @@ export const routes = [
   { path: "/gestor/dinheiro", component: GestorDinheiroPage },
   { path: "/gestor/dinheiro/prestacao", component: GestorPrestacaoRelatorioPage },
   { path: "/gestor/manutencao", component: GestorManutencaoPage },
+  { path: "/gestor/formacao", component: GestorFormacaoPage },   // #993
   { path: "/gestor/planos", component: GestorPlanosPage },
   { path: "/gestor/planos/:id", component: GestorPlanoDetailPage },
   { path: "/gestor/planos/:id/relatorio", component: GestorPlanoRelatorioPage },

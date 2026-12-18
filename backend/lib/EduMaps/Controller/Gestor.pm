@@ -820,6 +820,18 @@ sub gestao_censo($self) {
   $self->render(json => EduMaps::Model::GestaoCenso->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
 }
 
+# #993 (rodada PD): a trilha curta de formação em gestão. As ofertas da rede
+# da escola, da UF e as nacionais. Só o gestor da própria escola.
+sub formacoes($self) {
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  my @t = localtime;
+  my $hoje = sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3];
+  $self->render(json => { aviso => $M->aviso,
+    formacoes => $M->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep'), $hoje) });
+}
+
 sub agenda_transferir($self) {
   return unless $self->_gestor_inep_ok;
   my $input = $self->_input or return $self->render(json => {error => 'Corpo JSON inválido'}, status => 400);

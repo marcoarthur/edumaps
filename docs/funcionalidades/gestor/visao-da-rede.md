@@ -138,6 +138,10 @@ só lê: não altera nada do que a escola cadastra.
   curso de 80 horas, com pós-graduação, e por via de acesso ao cargo, com a
   mesma rede na UF ao lado. Nunca uma escola; com menos de 5 gestores, o
   número não aparece, para não expor uma pessoa.
+- **A formação em gestão da rede (#993):** a rede cadastra, edita e remove
+  a formação que oferece às diretoras, com o link oficial, a carga
+  declarada, a fonte e a data da conferência; só as escolas da rede a veem
+  na [trilha de formação](formacao-em-gestao.md).
 
 ## Valor
 

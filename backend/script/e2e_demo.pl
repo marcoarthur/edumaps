@@ -37,7 +37,8 @@ my $EMAIL  = 'diretora.demo@edumaps.test';
 my $REDE   = 'secretaria.demo@edumaps.test';
 my $SENHA  = 'demo-e2e-974';      # senha de teste, só do banco de fixtures
 my $ANO    = 2025;
-my $VERSAO = 'demonstração';      # marca a linha fictícia da base das associações (aparece na página)
+my $VERSAO = 'demonstração';
+my $URL_FORMACAO = 'https://exemplo.test/demo-993';   # #993: as ofertas fictícias do vídeo      # marca a linha fictícia da base das associações (aparece na página)
 
 # O seed cria a gestora e faz o login pela API, no app deste processo: sem o
 # limite de tentativas por IP (o backend do demo segue com o limite ligado).
@@ -91,6 +92,8 @@ sub limpar {
   # #992: os gestores da escola e das vizinhas fictícias da rede
   my @viz = map { sprintf '609740%02d', $_ } 50 .. 74;
   $dbh->do('DELETE FROM clean.censo_gestor WHERE co_entidade = ANY(?)', {}, [ $INEP, @viz ]);
+  # #993: as ofertas fictícias do vídeo e a formação que a rede cadastra nele
+  $dbh->do('DELETE FROM clean.formacoes_gestao WHERE url LIKE ? OR co_municipio = ?', {}, "$URL_FORMACAO/%", $MUN);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@viz);
 }
 
@@ -116,6 +119,25 @@ sub login ($email) {
 
 my $r = $ua->post('/api/gestor/pesquisas/perfil' => json => { cod_inep => $INEP, nome => 'Diretora Helena', email => $EMAIL, senha => $SENHA })->result;
 die 'perfil: ' . $r->code . ' ' . $r->body . "\n" unless $r->is_success;
+# #992: o Censo dos gestores da escola (uma diretora, por indicação, com
+# pós e sem formação em gestão de 80 h) e de 25 vizinhas fictícias: 12 na
+# rede do município e 13 em outro município da mesma UF.
+sub censo_gestao {
+  my $g = $dbh->prepare(q{INSERT INTO clean.censo_gestor (nu_ano_censo, co_entidade, qt_gest_bas, qt_gest_bas_diretor, qt_gest_bas_espec_gestao,
+    qt_gest_bas_espec_nenhum, qt_gest_bas_esco_sup_pos_nenhum, qt_gest_bas_acesso_cargo_indic, qt_gest_bas_acesso_cargo_sel,
+    qt_gest_bas_acesso_cargo_eleic) VALUES (?, ?, 1, 1, ?, ?, ?, ?, ?, ?)});
+  $g->execute($ANO, $INEP, 0, 1, 0, 1, 0, 0);
+  my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+    tp_situacao_funcionamento) VALUES (?, ?, ?, ?, ?, ?, 'ZZ', 1)});
+  for my $i (0 .. 24) {
+    my $inep = sprintf '609740%02d', 50 + $i;
+    my $aqui = $i < 12;
+    $e->execute($ANO, $inep, "Escola fictícia $i", $DEP, ($aqui ? $MUN : $MUN + 1), ($aqui ? 'Vila Esperança' : 'Vale Fictício'));
+    my $via = $i % 3;   # indicação, seleção, eleição, em rodízio
+    $g->execute($ANO, $inep, ($i % 3 == 0 ? 1 : 0), ($i % 4 == 0 ? 1 : 0), ($i % 5 == 0 ? 1 : 0), $via == 0 ? 1 : 0, $via == 1 ? 1 : 0, $via == 2 ? 1 : 0);
+  }
+}
+
 my $token = login($EMAIL);
 my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
 my %out = (inep => $INEP, escola => 'Escola Municipal Ipê Amarelo', municipio => 'Vila Esperança', token => $token, papel => 'gestor');
@@ -219,22 +241,27 @@ elsif ($demo eq 'relacoes-associacoes') {
   }
 }
 elsif ($demo eq 'gestao-censo') {
-  # #992: o Censo dos gestores da escola (uma diretora, por indicação, com
-  # pós e sem formação em gestão de 80 h) e de 25 vizinhas fictícias: 12 na
-  # rede do município e 13 em outro município da mesma UF.
-  my $g = $dbh->prepare(q{INSERT INTO clean.censo_gestor (nu_ano_censo, co_entidade, qt_gest_bas, qt_gest_bas_diretor, qt_gest_bas_espec_gestao,
-    qt_gest_bas_espec_nenhum, qt_gest_bas_esco_sup_pos_nenhum, qt_gest_bas_acesso_cargo_indic, qt_gest_bas_acesso_cargo_sel,
-    qt_gest_bas_acesso_cargo_eleic) VALUES (?, ?, 1, 1, ?, ?, ?, ?, ?, ?)});
-  $g->execute($ANO, $INEP, 0, 1, 0, 1, 0, 0);
-  my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
-    tp_situacao_funcionamento) VALUES (?, ?, ?, ?, ?, ?, 'ZZ', 1)});
-  for my $i (0 .. 24) {
-    my $inep = sprintf '609740%02d', 50 + $i;
-    my $aqui = $i < 12;
-    $e->execute($ANO, $inep, "Escola fictícia $i", $DEP, ($aqui ? $MUN : $MUN + 1), ($aqui ? 'Vila Esperança' : 'Vale Fictício'));
-    my $via = $i % 3;   # indicação, seleção, eleição, em rodízio
-    $g->execute($ANO, $inep, ($i % 3 == 0 ? 1 : 0), ($i % 4 == 0 ? 1 : 0), ($i % 5 == 0 ? 1 : 0), $via == 0 ? 1 : 0, $via == 1 ? 1 : 0, $via == 2 ? 1 : 0);
-  }
+  censo_gestao();
+}
+elsif ($demo eq 'formacao-gestao') {
+  # #993: a trilha de formação. O Censo da gestão (o cartão leva à trilha),
+  # três ofertas fictícias (duas nacionais e uma da UF, conferida há mais de
+  # 6 meses) e a conta da secretaria, que confirma a conta da escola e
+  # cadastra a formação da rede no vídeo.
+  censo_gestao();
+  my $f = $dbh->prepare(q{INSERT INTO clean.formacoes_gestao (nome, ofertante, url, carga_horaria, modalidade, gratuito, sg_uf, fonte, conferido_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'Página do curso (exemplo fictício)', ?)});
+  $f->execute('Curso de gestão escolar (exemplo)', 'Ofertante nacional fictício', "$URL_FORMACAO/nacional", 80, 'online', 1, undef, '2026-12-01');
+  $f->execute('Especialização em gestão escolar (exemplo)', 'Universidade fictícia', "$URL_FORMACAO/especializacao", 360, 'hibrida', 1, undef, '2026-11-20');
+  $f->execute('Gestão democrática na UF (exemplo)', 'Escola de governo fictícia', "$URL_FORMACAO/uf", 40, 'presencial', 0, 'ZZ', '2025-03-10');
+  my $pm = $app->model('Pesquisa');
+  my $c  = $pm->rede_conta_criar(undef, { nome => 'Secretaria de Vila Esperança', email => $REDE, cargo => 'Técnica da secretaria' });
+  $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
+  $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
+  my $rede = login($REDE);
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  api(PUT => "/api/rede/contas-escolas/$gid", $rede, { situacao => 'confirmada' });
+  $out{token_rede} = $rede;
 }
 elsif ($demo eq 'mural-publicar-consulta') {
   pesquisa(9);

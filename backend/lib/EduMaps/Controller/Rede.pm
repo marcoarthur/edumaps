@@ -391,6 +391,61 @@ sub gestao_censo ($self) {
   $self->render(json => EduMaps::Model::GestaoCenso->para_rede($self->app->schema->storage->dbh, $v));
 }
 
+# #993 (rodada PD): a trilha de formação em gestão. A rede cadastra, edita e
+# remove só as formações das próprias redes; as nacionais e as da UF (da
+# administração) aparecem só para ver.
+sub _hoje { my @t = localtime; sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3] }
+
+sub _formacoes_lista ($self, $redes) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  return { aviso => $M->aviso, formacoes => $M->para_rede($self->app->schema->storage->dbh, $redes, _hoje()) };
+}
+
+sub formacoes ($self) {
+  my ($v, $redes) = $self->_redes_vinculo;
+  $self->render(json => { %{ $self->_formacoes_lista($redes) }, redes => [ map { +{ tp_dependencia => 0 + $_->{tp_dependencia},
+    co_municipio => 0 + $_->{co_municipio}, municipio => $_->{municipio}, dependencia => $_->{dependencia} } } @$v ] });
+}
+
+sub formacao_criar ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  my $in = $self->req->json;
+  my ($d, $erro) = $M->validar($in, _hoje());
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  my ($dep, $mun) = @{$in}{qw(tp_dependencia co_municipio)};
+  return $self->render(json => { error => 'Informe a rede (tp_dependencia, co_municipio).' }, status => 400)
+    unless ($dep // '') =~ /^[123]$/ && ($mun // '') =~ /^\d{7}$/;
+  my (undef, $redes) = $self->_redes_vinculo;
+  return $self->render(json => { error => 'Esta rede não é de um vínculo ativo da sua conta.' }, status => 403)
+    unless grep { $_->[0] == $dep && $_->[1] == $mun } @$redes;
+  my $id = $M->criar($self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $d, [ $dep, $mun ]);
+  $self->render(json => { id => $id, %{ $self->_formacoes_lista($redes) } }, status => 201);
+}
+
+sub formacao_editar ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  my ($d, $erro) = $M->validar($self->req->json, _hoje());
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  my (undef, $redes) = $self->_redes_vinculo;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ok = grep { $M->atualizar($dbh, $self->stash('gestor')->{id}, $self->param('id'), $d, $_) } @$redes;
+  return $self->render(json => { error => 'Formação não encontrada nas redes da sua conta.' }, status => 404) unless $ok;
+  $self->render(json => $self->_formacoes_lista($redes));
+}
+
+sub formacao_remover ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  my (undef, $redes) = $self->_redes_vinculo;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ok = grep { $M->remover($dbh, $self->param('id'), $_) } @$redes;
+  return $self->render(json => { error => 'Formação não encontrada nas redes da sua conta.' }, status => 404) unless $ok;
+  $self->render(json => $self->_formacoes_lista($redes));
+}
+
 # #894 (AE-02): a que políticas a rede deveria aderir, quantas escolas isso
 # abre para os programas do PDDE, e a adesão que a rede informa.
 sub politicas ($self) {

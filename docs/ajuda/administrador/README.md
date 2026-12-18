@@ -19,6 +19,7 @@ cuida dos dados pessoais.
 | ajustar as configurações da plataforma | [Configurações da plataforma](configuracoes-da-plataforma.md) |
 | dar acesso a uma secretaria (conta de rede) | [Contas de rede](contas-de-rede.md) |
 | informar a janela de adesão nacional a um programa do PDDE | [Janelas de adesão](janelas-de-adesao.md) |
+| cadastrar as ofertas nacionais e da UF de formação em gestão | [Formações em gestão](formacoes-nacionais.md) |
 | configurar e acompanhar o bot do Telegram | [Bot Telegram](bot-telegram.md) |
 | ver de onde vêm os dados e quando foram atualizados | [Fontes de dados](fontes-de-dados.md) |
 | acompanhar as cargas e tarefas agendadas | [Execução de jobs](execucao-de-jobs.md) |

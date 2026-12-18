@@ -528,4 +528,44 @@ sub adesao_remover ($self) {
   $self->render(json => { janelas => $M->listar($dbh, []) });
 }
 
+
+# #993 (rodada PD): a trilha de formação em gestão. A administração cadastra
+# as ofertas nacionais e as de UF (as das redes, cada rede cadastra).
+sub _hoje { my @t = localtime; sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3] }
+
+sub _formacoes_lista ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  return { aviso => $M->aviso, ufs => \@EduMaps::Model::FormacoesGestao::UFS,
+    formacoes => $M->para_admin($self->app->schema->storage->dbh, _hoje()) };
+}
+
+sub formacoes ($self) { $self->render(json => $self->_formacoes_lista) }
+
+sub formacao_criar ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  my ($d, $erro) = $M->validar($self->req->json, _hoje(), uf => 1);
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  my $id = $M->criar($self->app->schema->storage->dbh, ($self->stash('gestor') // {})->{id}, $d);
+  $self->render(json => { id => $id, %{ $self->_formacoes_lista } }, status => 201);
+}
+
+sub formacao_editar ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $M = 'EduMaps::Model::FormacoesGestao';
+  my ($d, $erro) = $M->validar($self->req->json, _hoje(), uf => 1);
+  return $self->render(json => { error => $erro }, status => 400) unless $d;
+  return $self->render(json => { error => 'Formação nacional ou de UF não encontrada.' }, status => 404)
+    unless $M->atualizar($self->app->schema->storage->dbh, ($self->stash('gestor') // {})->{id}, $self->param('id'), $d);
+  $self->render(json => $self->_formacoes_lista);
+}
+
+sub formacao_remover ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  return $self->render(json => { error => 'Formação nacional ou de UF não encontrada.' }, status => 404)
+    unless EduMaps::Model::FormacoesGestao->remover($self->app->schema->storage->dbh, $self->param('id'));
+  $self->render(json => $self->_formacoes_lista);
+}
+
 1;

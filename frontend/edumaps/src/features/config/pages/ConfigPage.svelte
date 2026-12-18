@@ -192,6 +192,13 @@
         Janelas de adesão
       </a>
       <a
+        href="/config/formacoes"
+        use:link
+        class="px-4 py-2 border border-indigo-200 text-indigo-700 text-sm font-medium rounded-md hover:bg-indigo-50"
+      >
+        Formação em gestão
+      </a>
+      <a
         href="/config/ajuda"
         target="_blank"
         rel="noopener"
