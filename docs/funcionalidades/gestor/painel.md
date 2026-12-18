@@ -26,6 +26,16 @@ Gestores escolares.
 - Sistema pode apresentar o retrato da escola e, a partir dele, abrir os módulos
   de gestão.
 - Sistema pode servir de "casa" do gestor dentro da plataforma.
+- Sistema pode mostrar ao gestor, só para a conta da escola, **o que o Censo
+  Escolar registrou sobre a gestão da escola** (#992, rodada PD):
+  - a formação continuada em gestão de 80 horas ou mais;
+  - nenhum curso de 80 horas;
+  - a pós-graduação;
+  - a via de acesso ao cargo.
+
+  Cada item vem ao lado da mesma rede no município e na UF. A leitura é
+  descritiva, sem nota, com o aviso de que o dado é de maio e pode ser de
+  quem dirigia a escola antes. A secretaria vê só o número da rede.
 
 ## Valor
 

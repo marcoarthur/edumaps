@@ -88,6 +88,10 @@ sub limpar {
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $ids);
   }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
+  # #992: os gestores da escola e das vizinhas fictícias da rede
+  my @viz = map { sprintf '609740%02d', $_ } 50 .. 74;
+  $dbh->do('DELETE FROM clean.censo_gestor WHERE co_entidade = ANY(?)', {}, [ $INEP, @viz ]);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@viz);
 }
 
 if ($cmd eq 'limpar') { limpar(); say '{"ok":1}'; exit 0 }
@@ -212,6 +216,24 @@ elsif ($demo eq 'relacoes-associacoes') {
                VALUES (?, ?, ?, '3999', '9312300', '{9312300}', ?, '2012-05-10', ?, 'ZZ', ?, ST_SetSRID(ST_MakePoint(?, ?), 4674), 'endereco', '2025-01', ?)
                ON CONFLICT (cnpj) DO NOTHING},
              {}, cnpj_dv(sprintf '9890%04d0001', ++$n), $a->[0], $a->[1], $a->[2], $a->[4], $MUN, $lon, $lat + $a->[3], $VERSAO);
+  }
+}
+elsif ($demo eq 'gestao-censo') {
+  # #992: o Censo dos gestores da escola (uma diretora, por indicação, com
+  # pós e sem formação em gestão de 80 h) e de 25 vizinhas fictícias: 12 na
+  # rede do município e 13 em outro município da mesma UF.
+  my $g = $dbh->prepare(q{INSERT INTO clean.censo_gestor (nu_ano_censo, co_entidade, qt_gest_bas, qt_gest_bas_diretor, qt_gest_bas_espec_gestao,
+    qt_gest_bas_espec_nenhum, qt_gest_bas_esco_sup_pos_nenhum, qt_gest_bas_acesso_cargo_indic, qt_gest_bas_acesso_cargo_sel,
+    qt_gest_bas_acesso_cargo_eleic) VALUES (?, ?, 1, 1, ?, ?, ?, ?, ?, ?)});
+  $g->execute($ANO, $INEP, 0, 1, 0, 1, 0, 0);
+  my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+    tp_situacao_funcionamento) VALUES (?, ?, ?, ?, ?, ?, 'ZZ', 1)});
+  for my $i (0 .. 24) {
+    my $inep = sprintf '609740%02d', 50 + $i;
+    my $aqui = $i < 12;
+    $e->execute($ANO, $inep, "Escola fictícia $i", $DEP, ($aqui ? $MUN : $MUN + 1), ($aqui ? 'Vila Esperança' : 'Vale Fictício'));
+    my $via = $i % 3;   # indicação, seleção, eleição, em rodízio
+    $g->execute($ANO, $inep, ($i % 3 == 0 ? 1 : 0), ($i % 4 == 0 ? 1 : 0), ($i % 5 == 0 ? 1 : 0), $via == 0 ? 1 : 0, $via == 1 ? 1 : 0, $via == 2 ? 1 : 0);
   }
 }
 elsif ($demo eq 'mural-publicar-consulta') {

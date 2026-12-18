@@ -812,6 +812,14 @@ sub ideb_esperado($self) {
   $self->render(json => EduMaps::Model::IdebEsperado->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
 }
 
+# #992 (PD-02): a gestão da escola no Censo, ao lado da rede. Só o gestor
+# da própria escola (a rede vê só o agregado, em /api/rede/gestao-censo).
+sub gestao_censo($self) {
+  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;
+  require EduMaps::Model::GestaoCenso;
+  $self->render(json => EduMaps::Model::GestaoCenso->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
+}
+
 sub agenda_transferir($self) {
   return unless $self->_gestor_inep_ok;
   my $input = $self->_input or return $self->render(json => {error => 'Corpo JSON inválido'}, status => 400);
