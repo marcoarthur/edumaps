@@ -255,7 +255,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 - **Funcionaria:** a trilha com as formações da rede ao lado das do MEC; o número da rede ("27% das nossas diretoras com formação em gestão") na visão da rede.
 - **Atrapalha:** a lei de SP obriga a rede a fazer o PDI dos diretores mal avaliados; o plano voluntário e privado da diretora não cumpre a lei, e um PDI da rede afasta a P1 (PD-01).
-- **Veredito:** adotaria a trilha e o agregado da rede; o PDI da rede fica fora, por decisão do developer. [avaliação](avaliacoes/2026-12-18-pdi-trilha-onboarding.md)
+- **Veredito:** adotaria a trilha e o agregado da rede. O PDI da rede fica fora: decisão do developer, 2026-12-18 (o plano é só da diretora). A trilha da rede → #993; o agregado da rede → #992. [avaliação](avaliacoes/2026-12-18-pdi-trilha-onboarding.md)
 
 ### 2026-12-17 — A personalização do Mural entregue (rodada PE)
 

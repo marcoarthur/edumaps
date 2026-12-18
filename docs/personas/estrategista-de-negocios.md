@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-18 — Decisão do developer sobre a rodada PD: a v2.55
+
+- O plano de desenvolvimento é só da diretora; o EduMaps não atende ao PDI imposto pela rede. O índice de capacidade gestora mantém a via de acesso.
+- Issues: #992 (a gestão da escola no Censo), #993 (a trilha curta) e #994 (a literatura, antes do plano privado e do primeiro ano no cargo).
+- **No plano:** "O que mudou" e o "o que falta" da P1.
+
 ### 2026-12-18 — Rodada PD (PDI, trilha e onboarding do gestor): a v2.54
 
 - **Rodada:** proposta do developer, foco na P1 ([avaliação](publicos/avaliacoes/2026-12-18-pdi-trilha-onboarding.md)).

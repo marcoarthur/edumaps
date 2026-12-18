@@ -131,3 +131,15 @@ A ordem muda. A proposta põe o PDI primeiro, porque ele organiza as outras duas
 - e se o índice de capacidade gestora continua pontuando a via de acesso (PD-03) quando o produto passar a falar com o gestor sobre ela.
 
 **Achados viram issue só com a aprovação do developer.**
+
+## A decisão do developer (2026-12-18)
+
+1. **O plano de desenvolvimento é só da diretora.** O EduMaps não atende ao PDI imposto pela rede (o de São Paulo). O plano voluntário e privado entra depois da literatura.
+2. **O índice de capacidade gestora mantém a via de acesso** (`indices-v6`, 10%). O cartão do Censo mostra a via de acesso como informação, sem julgamento.
+3. **As issues abertas:**
+
+   | Issue | O quê | Achados |
+   |---|---|---|
+   | #992 | A gestão da escola no Censo, ao lado da rede | PD-02, PD-05 |
+   | #993 | A trilha curta de formação em gestão | PD-06 |
+   | #994 | O Tech Lead levanta a literatura sobre a formação e a indução de diretores | antes do plano privado (PD-01, PD-04) e do primeiro ano no cargo (PD-03) |

@@ -16,6 +16,7 @@
   - PD-04: a formação no Mural é promoção pessoal;
   - PD-05: o dado é da escola e de maio;
   - PD-06: a data da oferta.
+- **Decisão do developer (18/12):** o plano de desenvolvimento é só da diretora (sem o PDI da rede); o `indices-v6` mantém a via de acesso. Issues: #992 (a gestão da escola no Censo; PD-02, PD-05), #993 (a trilha curta; PD-06), #994 (a literatura, pelo Tech Lead; os downloads com permissão item a item). O plano privado e o primeiro ano no cargo esperam a #994.
 
 ## Sessão 2026-12-18 (iii): os textos da imagem no Mural (#986)
 
