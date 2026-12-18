@@ -150,7 +150,8 @@ subtest 'a entrada sai do ar: a imagem ligada sai também' => sub {
 };
 
 subtest 'o pedido de retirada vale para a galeria' => sub {
-  $t->post_ok("/mural/$A/imagem/$G2/retirada", form => { motivo => 'A foto mostra uma criança de rosto.' })->status_is(302);
+  # origem própria: o limite por origem vale em todas as escolas (ver mural_identidade.t)
+  $t->post_ok("/mural/$A/imagem/$G2/retirada", { 'X-Real-IP' => '192.0.2.81' }, form => { motivo => 'A foto mostra uma criança de rosto.' })->status_is(302);
   $t->get_ok("/mural/$A/imagem/$G2")->status_is(404);
   $t->get_ok("/api/rede/mural", $HR)->status_is(200)->json_is('/totais/pedidos_retirada', 1);
   $t->post_ok("/api/gestor/$A/mural/imagens/$G2/repor", $HA)->status_is(200);
