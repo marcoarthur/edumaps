@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-18 — Ciclo "a retirada de imagem e a fila da rede": a v2.51
+
+- **Ciclo:** #984 e #985 (PRs #987 e #988, merge com o OK do developer; nota técnica 362; [ciclo](publicos/ciclos/2026-12-18-mural-retirada-e-fila.md)).
+  - A revisão vale: a foto mantida segue no ar nos pedidos seguintes, e o painel avisa a diretora (PE-01, PE-02).
+  - O quadro da secretaria abre pela fila: 3 consultas em 21 ms com 1.300 imagens, em vez de 1.301 em 286 ms (PE-03).
+- **Vereditos mantidos.** P1 e P2 com impacto médio; P5 baixo; P3, P4 e P6 sem impacto.
+- **No plano:** uma linha em "O que mudou"; §3.3 com os testes (303 arquivos e 3.006 testes no backend); o risco "Imagem no Mural" com PE-01 e PE-02 resolvidos.
+- **Pendência:** a #986 (os textos da imagem: PE-04 a PE-06).
+
 ### 2026-12-17 — Rodada PE (a personalização do Mural entregue): a v2.50
 
 - **Rodada PE:** confere o entregue nas #980 e #981 contra a PZ. Oito dos dez achados atendidos. Achados novos: PE-01 (a imagem revisada cai de novo a cada pedido), PE-02 (a diretora não é avisada da foto fora do ar), PE-03 (o quadro da rede em escala), PE-04 (o nome de autoridade na legenda); PE-05 e PE-06 são detalhe.

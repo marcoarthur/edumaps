@@ -197,6 +197,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: vê o Mural das escolas, suspende e liga o período eleitoral (a condição da rodada MP).
 - [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: o vídeo do lado da rede, a condição da rodada VD, e material para mandar às diretoras no piloto.
 - [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: escolhe as redes e liga ou desliga a galeria; vê, retira e repõe as imagens com pedido.
+- [2026-12-18 — a retirada de imagem no piloto e a fila da rede](ciclos/2026-12-18-mural-retirada-e-fila.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: o quadro abre pela fila das fotos, com a escola; as demais por escola; 3 consultas com 1.300 imagens.
 
 ## Pendências
 

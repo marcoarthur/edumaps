@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18: a retirada de imagem e a fila da rede (#984, #985)
+
+- **#987 (fecha a #984), merge com o OK do developer:**
+  - a revisão vale: a imagem reposta ou mantida fica `revisada` (migração `mural_retirada_revisada`), e o pedido seguinte vai à fila sem tirá-la do ar; decisão `manter` no pedido;
+  - o painel do gestor traz `imagens_pendentes` e o cartão do Mural avisa; vídeo `mural-identidade`, cena 7.
+- **#988 (fecha a #985), merge com o OK do developer:**
+  - `/api/rede/mural` traz `fila` (fora do ar ou com pedido aberto) e a contagem por escola; as demais imagens via `GET /api/rede/mural/escolas/:cod_inep/imagens` (403 fora da rede);
+  - os pedidos numa consulta só; `t/04-api/rede/mural_fila.t` conta as consultas com callbacks do DBI (`prepare`, `prepare_cached`, `do`);
+  - medido: 1.300 imagens, 1.301 consultas/286 ms → 3/21 ms (banco de fixtures, transação desfeita); no LXC, 0 imagens, 1.712 escolas da maior rede, ~1 ms;
+  - vídeo `mural-rede`, cena 2, com três fotos fictícias no seed (só as linhas, sem arquivo).
+- **Instável:** `t/02-models/canal_envio.t` ("até 00:05 (São Paulo)") falha se a suíte roda perto da meia-noite; isolado, passa.
+- **Ciclo fechado:** nota técnica 362, `ciclos/2026-12-18-mural-retirada-e-fila.md`, plano v2.51 (local, com tag).
+- **Pendente:** #986 (os textos da imagem: PE-04 a PE-06), só quando o developer pedir.
+
 ## Sessão 2026-12-17 (vi): rodada PE, a personalização do Mural entregue
 
 - **Rodada PE** (`docs/personas/publicos/avaliacoes/2026-12-17-mural-personalizacao-entregue.md`): confere o entregue nas #980 e #981 contra a PZ. Oito dos dez achados da PZ foram atendidos; PZ-02 e PZ-08 em parte.

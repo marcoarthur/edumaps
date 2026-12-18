@@ -194,6 +194,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p3--rede-privada-mantenedor): adotaria em piloto (mantido). Impacto baixo: a escola privada com conta pode usar o Mural como vitrine; o controle de rede é das públicas.
 - [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p3--rede-privada-mantenedor): sem impacto: os fluxos são da escola e da rede públicas.
 - [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p3--rede-privada-mantenedor): sem impacto: o Mural é da escola pública.
+- [2026-12-18 — a retirada de imagem no piloto e a fila da rede](ciclos/2026-12-18-mural-retirada-e-fila.md#p3--rede-privada-mantenedor): sem impacto: o Mural é da escola pública.
 
 ## Pendências
 
