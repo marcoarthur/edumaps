@@ -80,6 +80,8 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
    - marque a declaração e clique em **Publicar a foto no Mural**. Para trocar, envie outra: a antiga é apagada.
 3. **As redes sociais:** preencha o endereço do **perfil oficial da escola** em cada rede e clique em **Salvar os links**. Valem Instagram, Facebook, YouTube, TikTok e o site oficial (`.gov.br` ou `.edu.br`), se a secretaria permitir. O Mural mostra só o link, nunca as publicações da rede.
 4. **Se alguém pedir a retirada da foto:** ela sai do ar na hora. O cartão mostra o motivo. Se a foto mostra uma pessoa identificável, **apague**; se não, **reponha**. Se foi a secretaria que retirou, só ela repõe.
+   - **Depois que você revisou, a foto não cai mais a cada pedido:** um pedido novo sobre a mesma foto vai para a sua fila e a da secretaria, e a foto segue no ar. Leia o motivo e clique em **Manter a foto** ou apague. Trocar a foto por outra começa de novo: a foto nova sai do ar no primeiro pedido.
+   - O cartão **Mural Público da escola**, no alto do painel, avisa quando há imagem fora do ar ou pedido novo, com o atalho até a foto ou a galeria.
 
 ### A galeria
 

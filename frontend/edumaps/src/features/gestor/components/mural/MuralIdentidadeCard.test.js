@@ -86,4 +86,16 @@ describe("reduzirImagem: caber", () => {
     expect(caber(800, 600)).toEqual({ largura: 800, altura: 600 });
     expect(caber(4000, 3000, 1024)).toEqual({ largura: 1024, altura: 768 });
   });
+
+  it("revisada com pedido novo: segue no ar, o motivo e manter (#984)", async () => {
+    resetIdentidadeMock({ capa: { id: 31, largura: 1600, altura: 900, texto_alt: ALT, enviada_em: "2026-12-15", retirada: null,
+      revisada: { em: "2026-12-16", pela: "escola" },
+      pedidos: [{ id: 2, motivo: "Pedido de novo sobre a foto.", em: "2026-12-17", aberto: true, decisao: null }] } });
+    render(MuralIdentidadeCard, { inep: "60980001" });
+    expect(await screen.findByTestId("mural-capa-no-ar")).toHaveTextContent("Revisada em 16/12/2026");
+    const f = screen.getByTestId("mural-capa-fila");
+    expect(f).toHaveTextContent('"Pedido de novo sobre a foto."');
+    await fireEvent.click(within(f).getByRole("button", { name: "Manter a foto" }));
+    await waitFor(() => expect(screen.queryByTestId("mural-capa-fila")).toBeNull());
+  });
 });

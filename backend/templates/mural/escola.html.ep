@@ -123,6 +123,7 @@
   % }
   <p class="aviso"><%= $feed->{aviso} %></p>
   % my %RET = (ok => 'Pedido registrado. A imagem saiu do ar até a escola ou a secretaria de educação revisar.',
+  %            revisada => 'Pedido registrado. A escola já revisou esta imagem e a manteve; a escola e a secretaria de educação vão ver o seu pedido.',
   %            curta => 'Explique o motivo em 10 a 1000 caracteres.',
   %            limite => 'Muitos pedidos enviados daqui hoje. Tente amanhã.',
   %            erro => 'Não foi possível registrar o pedido.');

@@ -47,7 +47,7 @@ function muralPainel() {
               publicados: escolas.reduce((s, e) => s + e.publicados, 0), fora_do_ar: escolas.filter((e) => e.fora_do_ar).length,
               pedidos_retirada: escolas.reduce((s, e) => s + (e.imagens ?? []).reduce((t, i) => t + i.pedidos.length, 0), 0) } };
 }
-export function resetRedeMock() {
+export function resetRedeMock({ revisadaNaFila = false } = {}) {
   mural = {
     rede: { tp_dependencia: 3, co_municipio: 1100205, dependencia: "Municipal", municipio: "Porto Velho", uf: "RO",
             suspensa: null, periodos: [], redes_sociais: ["instagram", "facebook", "youtube", "tiktok", "site"], galeria_permitida: true,
@@ -56,7 +56,9 @@ export function resetRedeMock() {
     escolas: [
       { cod_inep: 11000023, nome: "EMEF Rede Um", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 3, suspensa: null,
         imagens: [{ id: 41, papel: "capa", texto_alt: "Fachada da escola com o portão azul.", largura: 1600, altura: 900, enviada_em: "2026-12-15",
-                    retirada: { em: "2026-12-16", por: "pedido", motivo: null }, url: "/api/rede/mural/imagens/41",
+                    // #984: revisada, a imagem fica no ar e o pedido novo vai à fila
+                    retirada: revisadaNaFila ? null : { em: "2026-12-16", por: "pedido", motivo: null }, url: "/api/rede/mural/imagens/41",
+                    revisada: revisadaNaFila ? { em: "2026-12-16", pela: "escola" } : null,
                     pedidos: [{ id: 7, motivo: "Aparece uma criança na janela.", em: "2026-12-16", aberto: true, decisao: null }] }] },
       { cod_inep: 11000031, nome: "EMEF Rede Dois", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 0, suspensa: null },
     ],

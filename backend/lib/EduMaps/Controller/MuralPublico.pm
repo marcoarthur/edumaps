@@ -87,7 +87,7 @@ sub retirada ($self) {
   my $hash = hmac_sha256_hex(client_ip_app($self), $self->app->secrets->[0] // 'mural');
   my $r = EduMaps::Model::Mural::Identidade->pedir_retirada($self->app->schema->storage->dbh, $inep,
     $self->param('id'), $self->param('motivo'), $hash);
-  return $dest->('ok') if $r->{ok};
+  return $dest->($r->{revisada} ? 'revisada' : 'ok') if $r->{ok};   # #984: a revisada fica no ar
   return $dest->($r->{status} == 429 ? 'limite' : $r->{status} == 400 ? 'curta' : 'erro');
 }
 

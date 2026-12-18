@@ -81,7 +81,7 @@ subtest 'ver: o painel e o feed do território' => sub {
   is [ sort map { $_->{cod_inep} } @{ $p->{escolas} } ], [ sort map { 0 + $_ } @E{qw(A B)} ], 'só as escolas da rede';
   my ($a) = grep { $_->{cod_inep} == $E{A} } @{ $p->{escolas} };
   is [ @{$a}{qw(publicados suspensa fora_do_ar tp_dependencia co_municipio)} ], [ 1, undef, undef, 3, $MUN ];
-  is $p->{totais}, { escolas => 2, com_mural => 1, publicados => 1, fora_do_ar => 0, pedidos_retirada => 0 };
+  is $p->{totais}, { escolas => 2, com_mural => 1, publicados => 1, fora_do_ar => 0, pedidos_retirada => 0, imagens_na_fila => 0 };
   is $p->{redes}[0]{suspensa}, undef;
   ok $p->{redes}[0]{proxima_eleicao}{ano} >= 2028, 'a próxima eleição municipal';
   $t->get_ok('/api/rede/mural/feed', $H)->status_is(200)->json_is('/total', 1)

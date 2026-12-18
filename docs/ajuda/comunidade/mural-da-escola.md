@@ -32,7 +32,7 @@ No alto da página pode aparecer uma foto da escola e, abaixo do nome, os links 
 
 A escola também pode ter uma **galeria**: imagens dos espaços e das obras. Algumas aparecem dentro de uma publicação (uma ação do plano, por exemplo), com a data, como registro do que foi feito.
 
-**Pedir a retirada de uma imagem:** se a foto mostra uma criança, uma pessoa sem autorização ou algo que não devia estar ali, clique em **Pedir a retirada desta imagem**, embaixo dela (vale para a foto da escola e para cada imagem da galeria), e diga o motivo (de 10 a 1000 caracteres). Não precisa de login. A foto sai do ar na hora, até a escola ou a secretaria de educação revisar.
+**Pedir a retirada de uma imagem:** se a foto mostra uma criança, uma pessoa sem autorização ou algo que não devia estar ali, clique em **Pedir a retirada desta imagem**, embaixo dela (vale para a foto da escola e para cada imagem da galeria), e diga o motivo (de 10 a 1000 caracteres). Não precisa de login. A foto sai do ar na hora, até a escola ou a secretaria de educação revisar. Se a escola já revisou aquela foto e a manteve, ela segue no ar, e o seu pedido vai para a escola e para a secretaria, que podem retirá-la.
 
 ## Contestar uma parceria
 

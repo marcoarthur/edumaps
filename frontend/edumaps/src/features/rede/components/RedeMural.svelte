@@ -208,13 +208,16 @@
                   <strong>{e.nome}</strong>
                   <span class="text-gray-500">{img.papel === "galeria" ? "galeria" : "foto da escola"}</span>
                   <span class="text-gray-600">"{img.texto_alt}"</span>
-                  <span>{img.retirada ? (img.retirada.por === "rede" ? "retirada pela secretaria" : "fora do ar (pedido de retirada)") : "no ar"}</span>
+                  <span>{img.retirada ? (img.retirada.por === "rede" ? "retirada pela secretaria" : "fora do ar (pedido de retirada)") : img.pedidos.length ? "no ar (já revisada; pedido na fila)" : "no ar"}</span>
                   {#if vistas[img.id]}<img src={vistas[img.id]} alt={img.texto_alt} class="w-40 h-24 object-cover rounded border" />
                   {:else}<button type="button" class="underline" onclick={() => ver(img)}>Ver a foto</button>{/if}
                 </div>
                 {#each img.pedidos as pd (pd.id)}<p class="text-amber-900">Pedido de retirada em {fmt(pd.em)}: "{pd.motivo}"</p>{/each}
                 {#if img.retirada}
                   <button type="button" disabled={ocupado} onclick={() => repor(e, img)} class="underline">Repor a foto</button>
+                {:else if img.pedidos.length}
+                  <!-- #984 (PE-01): a revisada segue no ar; a rede mantém (resolve o pedido) ou retira -->
+                  <button type="button" disabled={ocupado} onclick={() => repor(e, img)} class="underline">Manter a foto</button>
                 {/if}
                 {#if img.retirada?.por !== "rede"}
                   {#if retirada?.imagem.id === img.id}

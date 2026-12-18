@@ -181,6 +181,17 @@
                   Na galeria da página.
                 {/if}
               </p>
+              {#if !g.retirada && (g.pedidos ?? []).some((p) => p.aberto)}
+                <!-- #984 (PE-01): a revisada fica no ar; o pedido novo vai à fila -->
+                <div class="text-amber-900 space-y-1" role="status" data-testid="mural-galeria-fila">
+                  <p>Você já revisou esta imagem, e ela segue no ar. Pedido novo de retirada:</p>
+                  <ul class="list-disc pl-4">
+                    {#each g.pedidos.filter((p) => p.aberto) as p (p.id)}<li>"{p.motivo}"</li>{/each}
+                  </ul>
+                  <button type="button" disabled={ocupado} onclick={() => agir(() => reporMuralImagem(inep, g.id), "A imagem segue no ar.")}
+                    class="px-2 py-0.5 rounded-md bg-white border border-amber-300 font-semibold">Manter a imagem</button>
+                </div>
+              {/if}
               {#if g.retirada?.por === "rede"}
                 <p class="text-red-900" role="status">A secretaria retirou esta imagem em {fmtData(g.retirada.em)}: {g.retirada.motivo}. Só ela pode repor.</p>
               {:else if g.retirada}
