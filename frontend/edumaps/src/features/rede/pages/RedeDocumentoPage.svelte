@@ -104,6 +104,7 @@
         {#if modo === "conselho" && painel.totais.sem_plano_vigente}
           <p data-testid="doc-sem-plano">{painel.totais.sem_plano_vigente} de {painel.totais.escolas} escolas sem plano vigente (fora da lista).</p>
         {/if}
+        <div class="overflow-x-auto print:overflow-visible">
         <table class="w-full border-collapse text-xs" aria-label="Escolas e planos">
           <thead>
             <tr>
@@ -137,6 +138,7 @@
             {/each}
           </tbody>
         </table>
+        </div>
         {/if}
       </section>
 

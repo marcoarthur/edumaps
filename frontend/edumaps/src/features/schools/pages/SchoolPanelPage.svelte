@@ -97,14 +97,14 @@
 </script>
 
 <div class="space-y-6">
-  <header class="flex items-center justify-between">
+  <header class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Painel da Escola</h1>
       {#if school}
         <p class="text-gray-600 text-sm mt-1">{school.nome} · INEP {school.id_escola}</p>
       {/if}
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       {#if inep}
         <!-- #954: a página pública do Mural (HTML do servidor, fora da SPA) -->
         <a
