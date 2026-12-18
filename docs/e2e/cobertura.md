@@ -19,6 +19,7 @@ Os demos `mural-identidade` e `mural-galeria`, narrados, no Chromium do Playwrig
 | O botão de escolher a foto em português (o do navegador saía "Choose File") | 🟢 |
 | O título da publicação com acento no seletor da galeria (saía "pÃ¡tio" antes da correção) | 🟢 |
 | O seed e os arquivos de imagem apagados no fim | 🟢 |
+| #984: o `mural-identidade` ganha a cena da revisão: um pedido novo sobre a foto revisada não a tira do ar, o cartão do Mural avisa e a diretora mantém | 🟢 |
 
 ## Rodada 2026-12-17 (VD-3) (a narração com o Kokoro, #978)
 

@@ -19,7 +19,9 @@ let publicados = new Map(); // "tipo:id" -> { estado, primeira_publicacao }
 let campos = new Map(); // "acao:id" -> { responsavel_cargo, mostrar_nome, resumo_publico }
 let contestacoes = [];
 let foraDoAr = null;
-export function resetMuralMock({ comContestacao = false, suspenso = false } = {}) {
+let imagensPendentes = { fora_do_ar: 0, na_fila: 0 };
+export function resetMuralMock({ comContestacao = false, suspenso = false, imagens = { fora_do_ar: 0, na_fila: 0 } } = {}) {
+  imagensPendentes = imagens;
   foraDoAr = suspenso ? { motivo: "suspensa", texto: "O Mural desta escola está suspenso pela secretaria de educação. Nada foi apagado." } : null;
   publicados = new Map();
   campos = new Map();
@@ -77,7 +79,9 @@ const identidadeHandlers = [
     const id = Number(params.id);
     const img = identidade.capa?.id === id ? identidade.capa : identidade.galeria.find((g) => g.id === id);
     if (img?.retirada?.por === "rede") return HttpResponse.json({ error: "A secretaria de educação retirou esta imagem; só ela pode repor." }, { status: 403 });
-    const reposta = { ...img, retirada: null, pedidos: (img.pedidos ?? []).map((p) => ({ ...p, aberto: false, decisao: "repor" })) };
+    const decisao = img.retirada ? "repor" : "manter";   // #984: no ar com pedido na fila, mantém
+    const reposta = { ...img, retirada: null, revisada: { em: "2026-12-17", pela: "escola" },
+      pedidos: (img.pedidos ?? []).map((p) => ({ ...p, aberto: false, decisao })) };
     if (identidade.capa?.id === id) identidade.capa = reposta;
     else identidade.galeria = identidade.galeria.map((g) => (g.id === id ? reposta : g));
     return HttpResponse.json(identidade);
@@ -187,7 +191,7 @@ export const gestorMuralHandlers = [
     });
     const pub = entradas.filter((e) => e.estado === "publicado").length;
     return HttpResponse.json({ contador: { publicados: pub, publicaveis: 4, nao_publicados: Math.max(0, 4 - pub), por_tipo: {} }, entradas,
-      contestacoes_pendentes: contestacoes.filter((c) => !c.resposta).length, fora_do_ar: foraDoAr });
+      contestacoes_pendentes: contestacoes.filter((c) => !c.resposta).length, fora_do_ar: foraDoAr, imagens_pendentes: imagensPendentes });
   }),
   http.get(`${BASE}/contestacoes`, ({ request }) => {
     const n = okAuth(request); if (n) return n;

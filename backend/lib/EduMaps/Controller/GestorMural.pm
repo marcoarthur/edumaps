@@ -23,6 +23,7 @@ use EduMaps::Model::Mural::Identidade;  # #980: a capa, os links e a retirada
 #   GET  /api/school/:cod_inep/mural?tipo=&pagina=            o feed: só as publicadas
 
 my $M = 'EduMaps::Model::Mural';
+my $ID = 'EduMaps::Model::Mural::Identidade';
 
 sub _dbh($self) { $self->app->schema->storage->dbh }
 
@@ -45,6 +46,7 @@ sub painel($self) {
     versao => $EduMaps::Model::Mural::VERSAO, selo => $EduMaps::Model::Mural::SELO,
     contador => $M->contador($dbh, $inep),
     contestacoes_pendentes => $M->contestacoes_pendentes($dbh, $inep),
+    imagens_pendentes => $ID->pendencias($dbh, $inep),   # #984 (PE-02)
     fora_do_ar => EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $inep),   # #961
     entradas => [ map { $M->entrada($dbh, $_->[0]) } @$rows ],
   });
@@ -104,7 +106,6 @@ sub responder($self) {
 # #980 (rodada PZ): a identidade da escola no Mural
 # ---------------------------------------------------------------------------
 
-my $ID = 'EduMaps::Model::Mural::Identidade';
 
 sub _base($self) { $self->app->config->{upload_dir} // './var/uploads' }
 

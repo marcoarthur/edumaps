@@ -134,7 +134,19 @@
           <div class="text-xs space-y-1 flex-1 min-w-48">
             <p class="text-gray-700">"{d.capa.texto_alt}" · enviada em {fmtData(d.capa.enviada_em)} · {d.capa.largura}×{d.capa.altura}</p>
             {#if !d.capa.retirada}
-              <p class="text-emerald-700 font-medium" data-testid="mural-capa-no-ar">No ar no Mural.</p>
+              <p class="text-emerald-700 font-medium" data-testid="mural-capa-no-ar">No ar no Mural.{#if d.capa.revisada}{" "}<span class="text-gray-500 font-normal">Revisada em {fmtData(d.capa.revisada.em)}.</span>{/if}</p>
+              {#if (d.capa.pedidos ?? []).some((p) => p.aberto)}
+                <!-- #984 (PE-01): a revisada fica no ar; o pedido novo vai à fila -->
+                <div class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 p-2 space-y-1" role="status" data-testid="mural-capa-fila">
+                  <p>Você já revisou esta foto, e ela segue no ar. Chegou um pedido novo de retirada:</p>
+                  <ul class="list-disc pl-4">
+                    {#each d.capa.pedidos.filter((p) => p.aberto) as p (p.id)}<li>"{p.motivo}"</li>{/each}
+                  </ul>
+                  <p>Se a foto mostra uma pessoa identificável, apague. Se não, mantenha.</p>
+                  <button type="button" disabled={ocupado} onclick={() => agir(() => reporMuralImagem(inep, d.capa.id), "A foto segue no ar.")}
+                    class="px-2.5 py-1 rounded-md bg-white border border-amber-300 font-semibold hover:bg-amber-100">Manter a foto</button>
+                </div>
+              {/if}
             {:else if d.capa.retirada.por === "rede"}
               <p class="rounded-md bg-red-50 border border-red-200 text-red-900 p-2" role="status" data-testid="mural-capa-retirada">
                 A secretaria de educação retirou esta foto em {fmtData(d.capa.retirada.em)}: {d.capa.retirada.motivo}. Só ela pode repor; você pode apagar e enviar outra.

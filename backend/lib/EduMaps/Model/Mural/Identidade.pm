@@ -156,7 +156,8 @@ sub salvar_links ($class, $dbh, $inep, $links, $gid) {
 
 my $COLS_IMG = q{id, cod_inep, papel, caminho, mime, largura, altura, tamanho, texto_alt, ordem, entrada_id, data_foto::text AS data_foto,
   to_char(enviada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS enviada_em,
-  to_char(retirada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS retirada_em, retirada_por, retirada_motivo};
+  to_char(retirada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS retirada_em, retirada_por, retirada_motivo,
+  to_char(revisada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS revisada_em, revisada_pela};
 
 sub _imagem_json ($r, %o) {
   return undef unless $r;
@@ -165,6 +166,8 @@ sub _imagem_json ($r, %o) {
   $i->{retirada} = defined $r->{retirada_em}
     ? { em => $r->{retirada_em}, por => $r->{retirada_por}, motivo => ($r->{retirada_por} eq 'rede' ? $r->{retirada_motivo} : undef) }
     : undef;
+  # #984 (PE-01): revisada, a imagem fica no ar nos pedidos seguintes
+  $i->{revisada} = defined $r->{revisada_em} ? { em => $r->{revisada_em}, pela => $r->{revisada_pela} } : undef;
   if ($r->{papel} eq 'galeria') {
     $i->{ordem} = 0 + ($r->{ordem} // 0);
     $i->{entrada_id} = defined $r->{entrada_id} ? 0 + $r->{entrada_id} : undef;
@@ -377,20 +380,32 @@ sub apagar ($class, $dbh, $inep, $id, $base, $gid) {
   return { ok => 1 };
 }
 
-# A escola repõe a imagem retirada por pedido (a retirada pela rede, não).
+sub _abertos ($dbh, $id) {
+  ($dbh->selectrow_array(q{SELECT count(*) FROM clean.mural_imagem_pedidos WHERE imagem_id = ? AND resolvido_em IS NULL}, undef, $id))[0];
+}
+
+# A escola repõe a imagem retirada por pedido (a retirada pela rede, não) ou,
+# com a imagem no ar e pedidos na fila (#984), a mantém. Nos dois casos, a
+# imagem fica revisada pela escola.
 sub repor_escola ($class, $dbh, $inep, $id, $gid) {
   my $r = $class->imagem($dbh, $inep, $id) // return { erro => 'Imagem não encontrada.', status => 404 };
-  return { erro => 'A imagem não está retirada.', status => 409 } unless defined $r->{retirada_em};
-  return { erro => 'A secretaria de educação retirou esta imagem; só ela pode repor.', status => 403 } if $r->{retirada_por} eq 'rede';
-  $class->_repor($dbh, $r->{id}, $gid);
+  return { erro => 'A secretaria de educação retirou esta imagem; só ela pode repor.', status => 403 }
+    if ($r->{retirada_por} // '') eq 'rede';
+  return { erro => 'A imagem está no ar e não tem pedido aberto.', status => 409 }
+    unless defined $r->{retirada_em} || _abertos($dbh, $r->{id});
+  $class->_repor($dbh, $r, $gid, 'escola');
   return { imagem => _imagem_json($class->imagem($dbh, $inep, $id)) };
 }
 
-sub _repor ($class, $dbh, $id, $gid) {
-  $dbh->do(q{UPDATE clean.mural_imagens SET retirada_em = NULL, retirada_por = NULL, retirada_gestor = NULL, retirada_motivo = NULL
-              WHERE id = ?}, undef, $id);
-  $dbh->do(q{UPDATE clean.mural_imagem_pedidos SET resolvido_em = now(), resolvido_por = ?, decisao = 'repor'
-              WHERE imagem_id = ? AND resolvido_em IS NULL}, undef, $gid, $id);
+# Repõe (retirada) ou mantém (no ar, com pedidos na fila); resolve os pedidos e
+# marca a revisão (#984).
+sub _repor ($class, $dbh, $r, $gid, $pela) {
+  my $decisao = defined $r->{retirada_em} ? 'repor' : 'manter';
+  $dbh->do(q{UPDATE clean.mural_imagens SET retirada_em = NULL, retirada_por = NULL, retirada_gestor = NULL, retirada_motivo = NULL,
+                     revisada_em = now(), revisada_por = ?, revisada_pela = ?
+              WHERE id = ?}, undef, $gid, $pela, $r->{id});
+  $dbh->do(q{UPDATE clean.mural_imagem_pedidos SET resolvido_em = now(), resolvido_por = ?, decisao = ?
+              WHERE imagem_id = ? AND resolvido_em IS NULL}, undef, $gid, $decisao, $r->{id});
 }
 
 # A rede retira (com o motivo) ou repõe. undef (ok) ou [status, erro].
@@ -405,8 +420,8 @@ sub retirar_rede ($class, $dbh, $inep, $id, $motivo, $gid) {
 
 sub repor_rede ($class, $dbh, $inep, $id, $gid) {
   my $r = $class->imagem($dbh, $inep, $id) // return [ 404, 'Imagem não encontrada.' ];
-  return [ 409, 'A imagem não está retirada.' ] unless defined $r->{retirada_em};
-  $class->_repor($dbh, $r->{id}, $gid);
+  return [ 409, 'A imagem está no ar e não tem pedido aberto.' ] unless defined $r->{retirada_em} || _abertos($dbh, $r->{id});
+  $class->_repor($dbh, $r, $gid, 'rede');
   return undef;
 }
 
@@ -427,12 +442,29 @@ sub pedir_retirada ($class, $dbh, $inep, $id, $motivo, $origem_hash) {
   return { erro => 'Muitos pedidos enviados daqui hoje. Tente amanhã.', status => 429 } if $n >= $LIMITE_PEDIDOS_DIA;
   $dbh->begin_work;
   $dbh->do(q{INSERT INTO clean.mural_imagem_pedidos (imagem_id, motivo, origem_hash) VALUES (?, ?, ?)}, undef, $r->{id}, $motivo, $origem_hash);
-  $dbh->do(q{UPDATE clean.mural_imagens SET retirada_em = now(), retirada_por = 'pedido' WHERE id = ? AND retirada_em IS NULL}, undef, $r->{id});
+  # #984 (PE-01): a imagem revisada fica no ar; o pedido vai à fila
+  my $revisada = defined $r->{revisada_em};
+  $dbh->do(q{UPDATE clean.mural_imagens SET retirada_em = now(), retirada_por = 'pedido' WHERE id = ? AND retirada_em IS NULL}, undef, $r->{id})
+    unless $revisada;
   $dbh->commit;
-  return { ok => 1 };
+  return { ok => 1, revisada => $revisada ? 1 : 0 };
 }
 
 # Os pedidos de uma imagem (para a escola e a rede), os abertos primeiro.
+# #984 (PE-02): o que a escola precisa revisar, para o aviso no cartão do Mural:
+# { fora_do_ar => imagens retiradas (por pedido ou pela rede), na_fila => imagens
+# no ar (revisadas) com pedido aberto }.
+sub pendencias ($class, $dbh, $inep) {
+  my ($fora, $fila) = $dbh->selectrow_array(<<~'SQL', undef, $inep);
+    SELECT count(*) FILTER (WHERE i.retirada_em IS NOT NULL),
+           count(*) FILTER (WHERE i.retirada_em IS NULL AND EXISTS (
+             SELECT 1 FROM clean.mural_imagem_pedidos p WHERE p.imagem_id = i.id AND p.resolvido_em IS NULL))
+      FROM clean.mural_imagens i
+     WHERE i.cod_inep = ? AND i.removida_em IS NULL
+    SQL
+  return { fora_do_ar => 0 + ($fora // 0), na_fila => 0 + ($fila // 0) };
+}
+
 sub pedidos ($class, $dbh, $id) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $id);
     SELECT id, motivo, to_char(criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS em, decisao,

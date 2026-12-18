@@ -113,5 +113,24 @@ test("mural-identidade @demo", async ({ demo, page }) => {
   await demo.clicar(retirada.getByRole("button", { name: "Repor a foto" }), "Então ela repõe a foto.");
   await expect(page.getByTestId("mural-capa-no-ar")).toBeVisible();
   await demo.destacar(page.getByTestId("mural-capa"), "A foto volta ao ar. Se mostrasse uma criança, ela apagaria.", 2);
+
+  // Cena 7 — A revisão vale (#984).
+  await demo.cena("A revisão vale", "A foto revisada não cai a cada pedido");
+  await demo.ir(`/mural/${inep}`, "Se alguém pedir de novo a retirada da mesma foto...");
+  await page.locator("figure.capa summary").click();
+  await demo.digitar(page.locator("figure.capa textarea"), "Pedido repetido para tirar a foto do ar.", "...o pedido é registrado.");
+  await demo.clicar(page.locator("figure.capa button[type=submit]"), "Envia.");
+  await expect(page.locator("p.msg")).toContainText("já revisou");
+  await expect(page.locator("figure.capa")).toHaveCount(1);
+  await demo.destacar(page.locator("p.msg"), "Mas a foto já revisada segue no ar. A escola e a secretaria veem o pedido.", 2.5);
+  await demo.ir(`/gestor/painel?inep=${inep}`, "No painel, o cartão do Mural avisa a diretora.");
+  const aviso = page.getByTestId("mural-imagens-pendentes");
+  await expect(aviso).toBeVisible();
+  await demo.destacar(aviso, "Um pedido novo sobre uma foto já revisada.", 2);
+  const fila = page.getByTestId("mural-capa-fila");
+  await demo.clicar(aviso.getByRole("button", { name: "Ver a foto da escola" }), "Ela vai até a foto.");
+  await demo.destacar(fila, "Lê o motivo. A foto é só a fachada.", 2);
+  await demo.clicar(fila.getByRole("button", { name: "Manter a foto" }), "E mantém a foto.");
+  await expect(fila).toHaveCount(0);
   await demo.pausa(1);
 });

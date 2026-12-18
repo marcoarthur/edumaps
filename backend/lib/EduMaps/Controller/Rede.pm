@@ -483,7 +483,10 @@ sub _mural_painel_json ($self) {
   $_->{galeria_permitida} = ($ID->galeria_permitida($dbh, $_->{tp_dependencia}, $_->{co_municipio}) ? \1 : \0) for @{ $p->{redes} };
   my $img = $ID->rede($dbh, [ map { $_->{cod_inep} } @{ $p->{escolas} } ]);
   $_->{imagens} = $img->{ $_->{cod_inep} } // [] for @{ $p->{escolas} };
-  $p->{totais}{pedidos_retirada} = List::Util::sum0(map { scalar @{ $_->{pedidos} } } map { @{ $_->{imagens} } } @{ $p->{escolas} });
+  my @todas = map { @{ $_->{imagens} } } @{ $p->{escolas} };
+  $p->{totais}{pedidos_retirada} = List::Util::sum0(map { scalar @{ $_->{pedidos} } } @todas);
+  # #984 (PE-01): as imagens revisadas que seguem no ar com pedido na fila
+  $p->{totais}{imagens_na_fila} = scalar grep { !$_->{retirada} && @{ $_->{pedidos} } } @todas;
   return $p;
 }
 
