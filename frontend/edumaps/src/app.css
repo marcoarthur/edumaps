@@ -27,8 +27,8 @@
   --color-emdia: #15803d;   /* só o que está resolvido */
 
   /* Atkinson Hyperlegible: desenhada para baixa visão; distingue 1/l/I e 0/O
-     (INEP, códigos e valores). Sem a fonte instalada, cai na do sistema. */
-  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+     (INEP, códigos e valores). Auto-hospedada (@fontsource-variable, importada no main.js): sem CDN. */
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* Escala 14 / 16 / 20 / 25 / 31 */
   --text-secao: 1.25rem;
