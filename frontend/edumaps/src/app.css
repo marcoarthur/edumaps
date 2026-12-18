@@ -16,11 +16,38 @@
 
   --radius-card: 0.75rem;
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  /* A base visual (#1008, docs/design/2026-12-18-revisao-ux-por-publico.md).
+     Seis cores, cada uma com um papel só: a cor significa algo, não enfeita. */
+  --color-tinta: #1b2a41;   /* texto e títulos */
+  --color-papel: #f6f7f9;   /* fundo; seções separam-se por régua e espaço */
+  --color-regua: #d3d9e1;   /* divisórias e bordas de tabela */
+  --color-acao: #1e40af;    /* só ação e link (o azul EduMaps) */
+  --color-atencao: #b45309; /* só o que pede ação, sempre com ícone e texto */
+  --color-emdia: #15803d;   /* só o que está resolvido */
+
+  /* Atkinson Hyperlegible: desenhada para baixa visão; distingue 1/l/I e 0/O
+     (INEP, códigos e valores). Sem a fonte instalada, cai na do sistema. */
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala 14 / 16 / 20 / 25 / 31 */
+  --text-secao: 1.25rem;
+  --text-secao--line-height: 1.4;
+  --text-pagina: 1.5625rem;
+  --text-pagina--line-height: 1.3;
+  --text-resposta: 1.5625rem;
+  --text-resposta--line-height: 1.35;
+  --text-destaque: 1.9375rem;
+  --text-destaque--line-height: 1.25;
 }
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-papel text-tinta antialiased;
+  }
+  /* números de tabela alinham coluna a coluna */
+  table {
+    font-variant-numeric: tabular-nums;
   }
 }
 
