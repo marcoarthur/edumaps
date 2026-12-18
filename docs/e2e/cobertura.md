@@ -20,6 +20,7 @@ Os demos `mural-identidade` e `mural-galeria`, narrados, no Chromium do Playwrig
 | O título da publicação com acento no seletor da galeria (saía "pÃ¡tio" antes da correção) | 🟢 |
 | O seed e os arquivos de imagem apagados no fim | 🟢 |
 | #984: o `mural-identidade` ganha a cena da revisão: um pedido novo sobre a foto revisada não a tira do ar, o cartão do Mural avisa e a diretora mantém | 🟢 |
+| #985: o `mural-rede` ganha a cena da fila das fotos: a fila no alto, a secretaria mantém a foto revisada e abre as fotos da escola | 🟢 |
 
 ## Rodada 2026-12-17 (VD-3) (a narração com o Kokoro, #978)
 
@@ -50,7 +51,7 @@ fixtures do CI, cada um com o seed fictício da sua história.
 | `mural-publicar-consulta` | 9 respostas bloqueiam; a família responde pelo link; 10 publicam o agregado, sem a resposta livre | 🟢 44 s |
 | `mural-publicar-pdde` | o recebido oficial, o gasto declarado, o saldo e a nota; sem o fornecedor | 🟢 34 s |
 | `mural-pagina-publica` | o aviso, o "N de M", o filtro por tipo, o PDDE, a pesquisa e o selo, sem login | 🟢 37 s |
-| `mural-rede` | suspender (a página fica fora do ar), retomar, ligar o período eleitoral com as datas sugeridas | 🟢 47 s |
+| `mural-rede` | a fila das fotos (manter a revisada, abrir as fotos da escola), suspender (a página fica fora do ar), retomar, ligar o período eleitoral com as datas sugeridas | 🟢 123 s |
 | `mural-contestar-parceria` | a contestação sem login, a resposta pelo painel e a resposta na página | 🟢 46 s |
 | Os oito em sequência (com o build) | | 🟢 6 min 8 s |
 | Duas execuções: duração de cada demo dentro de 2% | | 🟢 |

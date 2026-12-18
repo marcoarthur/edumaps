@@ -76,6 +76,7 @@ Decisões do developer em 17/12 ([`avaliacoes/2026-12-17-mural-personalizacao.md
 - **Os links das redes sociais:** só links, nunca o feed; Instagram, Facebook, YouTube, TikTok e sites `.gov.br` e `.edu.br`; a rede escolhe quais as escolas podem ligar.
 - **A retirada:** qualquer pessoa, sem login. A imagem sai do ar no primeiro pedido, até a escola ou a rede revisar. A rede retira e repõe; o que a rede retira, só a rede repõe.
 - **A revisão vale (#984, rodada PE, decisão do developer 17/12):** a imagem revisada e mantida fica no ar nos pedidos seguintes; o pedido vai à fila da escola e da rede, e a rede segue podendo retirar. Uma imagem nova (outro arquivo) volta à regra do primeiro pedido. O cartão do Mural avisa a escola das imagens fora do ar e dos pedidos na fila.
+- **O quadro da rede em escala (#985, rodada PE):** a fila primeiro (as imagens fora do ar ou com pedido aberto, o pedido mais antigo no alto); as demais, por escola e sob demanda, numa rota que confere o vínculo. Os pedidos vêm numa consulta só: o número de consultas não cresce com o número de imagens.
 - **A galeria** (#981): até 12 imagens, com as mesmas regras da foto da escola. A imagem pode ser ligada a uma ação, meta, parceria ou ao PDDE publicados e aparece dentro da publicação, com a data (PZ-06); com a publicação fora do ar, a imagem sai junto. A rede pode desligar a galeria (PZ-05).
 
 ## 6. O painel do gestor

@@ -211,6 +211,11 @@ export function reporRedeMuralImagem(id, body) {
   return apiClient.post(`${BASE}/mural/imagens/${id}/repor`, body);
 }
 
+/** #985 (PE-03): as imagens de uma escola da rede, sob demanda: { cod_inep, imagens }. */
+export function getRedeMuralEscolaImagens(inep) {
+  return apiClient.get(`${BASE}/mural/escolas/${inep}/imagens`);
+}
+
 /** O arquivo da imagem com a sessão (a rede vê inclusive a retirada): { blob }. */
 export function baixarRedeMuralImagem(id) {
   return apiClient.download(`${BASE}/mural/imagens/${id}`);

@@ -80,8 +80,27 @@ describe("RedeMural: as fotos e as redes sociais (#980)", () => {
     await fireEvent.click(within(foto).getByRole("button", { name: "Retirar a foto" }));
     await waitFor(() => expect(screen.getByTestId("mural-foto")).toHaveTextContent("retirada pela secretaria"));
     await fireEvent.click(within(screen.getByTestId("mural-foto")).getByRole("button", { name: "Repor a foto" }));
-    await waitFor(() => expect(screen.getByTestId("mural-foto")).toHaveTextContent("no ar"));
+    expect(await screen.findByTestId("mural-fila-vazia")).toBeInTheDocument();
     expect(screen.queryByTestId("mural-pedidos-total")).not.toBeInTheDocument();
+  });
+
+  it("a fila primeiro; as fotos de cada escola sob demanda (#985)", async () => {
+    render(RedeMural);
+    const fila = await screen.findByTestId("mural-fila");
+    expect(within(fila).getAllByTestId("mural-foto")).toHaveLength(1);
+    expect(fila).toHaveTextContent("EMEF Rede Um");
+    const esc = screen.getByTestId("mural-fotos-escola");
+    expect(esc).toHaveTextContent("EMEF Rede Um · 2 foto(s), 1 na fila");
+    expect(screen.queryByText(/A horta da escola/)).toBeNull();
+    await fireEvent.click(within(esc).getByRole("button", { name: "Ver as fotos desta escola" }));
+    await waitFor(() => expect(within(esc).getAllByTestId("mural-foto")).toHaveLength(2));
+    expect(esc).toHaveTextContent("A horta da escola com os canteiros novos.");
+    // repor na fila atualiza também a escola aberta
+    await fireEvent.click(within(fila).getByRole("button", { name: "Repor a foto" }));
+    expect(await screen.findByTestId("mural-fila-vazia")).toBeInTheDocument();
+    await waitFor(() => expect(within(esc).getAllByTestId("mural-foto")[0]).not.toHaveTextContent("fora do ar"));
+    await fireEvent.click(within(esc).getByRole("button", { name: "Fechar" }));
+    expect(within(esc).queryAllByTestId("mural-foto")).toHaveLength(0);
   });
 
   it("a rede desmarca uma rede social", async () => {
@@ -99,7 +118,7 @@ describe("RedeMural: as fotos e as redes sociais (#980)", () => {
     const foto = await screen.findByTestId("mural-foto");
     expect(foto).toHaveTextContent("no ar (já revisada; pedido na fila)");
     await fireEvent.click(within(foto).getByRole("button", { name: "Manter a foto" }));
-    await waitFor(() => expect(screen.getByTestId("mural-foto")).not.toHaveTextContent("pedido na fila"));
+    expect(await screen.findByTestId("mural-fila-vazia")).toBeInTheDocument();
   });
 
   it("a rede desliga a galeria das escolas (#981)", async () => {

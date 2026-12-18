@@ -40,12 +40,16 @@ const REDES_SOCIAIS = [
 ];
 function muralPainel() {
   const r = mural.rede;
+  // #985 (PE-03): a fila (fora do ar ou com pedido) e a contagem por escola
+  const naFila = (i) => i.retirada || i.pedidos.length;
   const escolas = mural.escolas.map((e) => ({ ...e,
+    imagens: { imagens: (e.imagens ?? []).length, na_fila: (e.imagens ?? []).filter(naFila).length },
     fora_do_ar: e.suspensa ? "suspensa" : r.suspensa ? "rede_suspensa" : r.periodos.some((p) => p.vigente) ? "eleitoral" : null }));
-  return { redes: [r], escolas, redes_sociais_def: REDES_SOCIAIS,
+  const fila = mural.escolas.flatMap((e) => (e.imagens ?? []).filter(naFila).map((i) => ({ ...i, cod_inep: e.cod_inep, escola: e.nome })));
+  return { redes: [r], escolas, fila, redes_sociais_def: REDES_SOCIAIS,
     totais: { escolas: escolas.length, com_mural: escolas.filter((e) => e.publicados).length,
               publicados: escolas.reduce((s, e) => s + e.publicados, 0), fora_do_ar: escolas.filter((e) => e.fora_do_ar).length,
-              pedidos_retirada: escolas.reduce((s, e) => s + (e.imagens ?? []).reduce((t, i) => t + i.pedidos.length, 0), 0) } };
+              pedidos_retirada: fila.reduce((t, i) => t + i.pedidos.length, 0) } };
 }
 export function resetRedeMock({ revisadaNaFila = false } = {}) {
   mural = {
@@ -59,7 +63,9 @@ export function resetRedeMock({ revisadaNaFila = false } = {}) {
                     // #984: revisada, a imagem fica no ar e o pedido novo vai à fila
                     retirada: revisadaNaFila ? null : { em: "2026-12-16", por: "pedido", motivo: null }, url: "/api/rede/mural/imagens/41",
                     revisada: revisadaNaFila ? { em: "2026-12-16", pela: "escola" } : null,
-                    pedidos: [{ id: 7, motivo: "Aparece uma criança na janela.", em: "2026-12-16", aberto: true, decisao: null }] }] },
+                    pedidos: [{ id: 7, motivo: "Aparece uma criança na janela.", em: "2026-12-16", aberto: true, decisao: null }] },
+                  { id: 42, papel: "galeria", texto_alt: "A horta da escola com os canteiros novos.", largura: 1200, altura: 800, enviada_em: "2026-12-15",
+                    retirada: null, revisada: null, url: "/api/rede/mural/imagens/42", pedidos: [] }] },
       { cod_inep: 11000031, nome: "EMEF Rede Dois", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 0, suspensa: null },
     ],
   };
@@ -132,6 +138,11 @@ export const redeHandlers = [
     img.retirada = null;
     img.pedidos = [];
     return HttpResponse.json(muralPainel());
+  }),
+  http.get("/api/rede/mural/escolas/:inep/imagens", ({ params }) => {
+    const e = mural.escolas.find((x) => x.cod_inep === Number(params.inep));
+    if (!e) return HttpResponse.json({ error: "Esta escola não é de uma rede da sua conta." }, { status: 403 });
+    return HttpResponse.json({ cod_inep: e.cod_inep, imagens: e.imagens ?? [] });
   }),
   http.get("/api/rede/mural/feed", () => HttpResponse.json({ pagina: 1, por_pagina: 20, total: 1,
     entradas: [{ cod_inep: 11000023, escola: "EMEF Rede Um", tipo: "reuniao", rotulo: "Reunião", titulo: "Conselho de março", publicado_em: "2026-12-10 10:00:00-03" }] })),

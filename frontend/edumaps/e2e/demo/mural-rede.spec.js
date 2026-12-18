@@ -1,8 +1,9 @@
 // e2e/demo/mural-rede.spec.js
 //
-// Demo (#975): a secretaria vê o Mural das escolas da rede, suspende o de uma
-// escola (sai do ar na hora, nada é apagado), retoma e liga o modo período
-// eleitoral com as datas sugeridas. Dados fictícios do seed.
+// Demo (#975): a secretaria vê o Mural das escolas da rede, decide a fila das
+// fotos (#985), suspende o de uma escola (sai do ar na hora, nada é apagado),
+// retoma e liga o modo período eleitoral com as datas sugeridas. Dados
+// fictícios do seed.
 import { test, expect } from "./lib/demo.js";
 
 test("mural-rede @demo", async ({ demo, page }) => {
@@ -10,7 +11,7 @@ test("mural-rede @demo", async ({ demo, page }) => {
   demo.meta({
     titulo: "Mural Público: o que a secretaria vê e faz no Mural das escolas",
     descricao:
-      "A secretaria de educação vê o Mural Público das escolas da rede, suspende o de uma escola com o motivo interno (sai do ar na hora e nada é apagado), retoma e liga o modo período eleitoral com as datas que o EduMaps sugere.",
+      "A secretaria de educação vê o Mural Público das escolas da rede, decide primeiro a fila das fotos com pedido de retirada, suspende o de uma escola com o motivo interno (sai do ar na hora e nada é apagado), retoma e liga o modo período eleitoral com as datas que o EduMaps sugere.",
     funcionalidade: "Mural Público da Escola: a rede",
     publicos: ["secretaria"],
   });
@@ -24,7 +25,25 @@ test("mural-rede @demo", async ({ demo, page }) => {
   await demo.destacar(secao.getByTestId("mural-totais"), "Quantas escolas têm o Mural e quantas publicações a rede tem.", 2.5);
   await demo.destacar(linha, "A Escola Municipal Ipê Amarelo, com 2 publicações, no ar.", 2);
 
-  // Cena 2 — Suspender uma escola.
+  // Cena 2 — A fila das fotos (#985).
+  await demo.cena("A fila das fotos", "Primeiro o que precisa de decisão");
+  const fila = secao.getByTestId("mural-fila");
+  await expect(fila.getByTestId("mural-foto")).toHaveCount(2);
+  await demo.destacar(fila, "No alto ficam só as fotos fora do ar ou com pedido de retirada, o pedido mais antigo primeiro.", 3);
+  const horta = fila.getByTestId("mural-foto").filter({ hasText: "horta" });
+  await demo.destacar(horta, "A foto da horta saiu do ar com um pedido: aparece uma criança. A escola revisa, e a secretaria também pode retirar.", 2.5);
+  const quadra = fila.getByTestId("mural-foto").filter({ hasText: "quadra" });
+  await demo.destacar(quadra, "A foto da quadra a escola já revisou: segue no ar, com um pedido novo.", 2.5);
+  await demo.clicar(quadra.getByRole("button", { name: "Manter a foto" }), "A foto só mostra a quadra. A técnica mantém a foto.");
+  await expect(fila.getByTestId("mural-foto")).toHaveCount(1);
+  const fotosEscola = secao.getByTestId("mural-fotos-escola").filter({ hasText: escola });
+  await demo.destacar(fotosEscola, "As outras fotos ficam por escola, sem carregar a rede inteira.", 2);
+  await demo.clicar(fotosEscola.getByRole("button", { name: "Ver as fotos desta escola" }), "Ela abre as fotos da escola.");
+  await expect(fotosEscola.getByTestId("mural-foto")).toHaveCount(3);
+  await demo.destacar(fotosEscola, "A fachada, a horta e a quadra, cada uma com a sua situação.", 2.5);
+  await demo.clicar(fotosEscola.getByRole("button", { name: "Fechar" }), "E fecha.");
+
+  // Cena 3 — Suspender uma escola.
   await demo.cena("Suspender o Mural de uma escola", "Sai do ar na hora; nada é apagado");
   await demo.clicar(linha.getByRole("button", { name: /Suspender o Mural de/ }), "Clica em Suspender, na linha da escola.");
   const form = secao.getByTestId("mural-suspender-form");
@@ -36,14 +55,14 @@ test("mural-rede @demo", async ({ demo, page }) => {
   await expect(page.locator(".fora-do-ar")).toBeVisible();
   await demo.destacar(page.locator(".fora-do-ar"), "A família vê o aviso de que o Mural está fora do ar; as publicações não aparecem.", 2.5);
 
-  // Cena 3 — Retomar.
+  // Cena 4 — Retomar.
   await demo.cena("Retomar", "As publicações voltam como estavam");
   await demo.ir("/rede", "Volta ao painel da rede.");
   await demo.clicar(linha.getByRole("button", { name: "Retomar" }), "Clica em Retomar.");
   await expect(linha).toContainText("no ar");
   await demo.destacar(linha, "A escola volta ao ar, com as mesmas publicações.", 1.5);
 
-  // Cena 4 — O período eleitoral.
+  // Cena 5 — O período eleitoral.
   await demo.cena("O modo período eleitoral", "A critério da rede, com as datas sugeridas");
   const periodo = secao.getByRole("group", { name: "Modo período eleitoral" });
   await demo.destacar(periodo, "O EduMaps sugere as datas do período eleitoral da próxima eleição municipal; quem liga é a rede.", 3.5);

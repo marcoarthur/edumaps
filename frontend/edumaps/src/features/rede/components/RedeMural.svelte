@@ -9,7 +9,7 @@
   import {
     getRedeMural, getRedeMuralFeed, suspenderRedeMural, retomarRedeMural,
     putRedeMuralPeriodo, cancelarRedeMuralPeriodo,
-    putRedeMuralRedesSociais, putRedeMuralGaleria, retirarRedeMuralImagem, reporRedeMuralImagem, baixarRedeMuralImagem,
+    putRedeMuralRedesSociais, putRedeMuralGaleria, retirarRedeMuralImagem, reporRedeMuralImagem, baixarRedeMuralImagem, getRedeMuralEscolaImagens,
   } from "../api/redeApi.js";
 
   let dados = $state(null);
@@ -59,7 +59,26 @@
   // escolas, os pedidos de retirada; a rede retira (com o motivo) e repõe.
   let retirada = $state(null);   // { imagem, escola, motivo }
   let vistas = $state({});       // id da imagem → URL do blob
-  const comImagens = $derived(dados?.escolas?.filter((e) => e.imagens?.length) ?? []);
+  // #985 (PE-03): a fila primeiro (fora do ar ou com pedido aberto); as fotos
+  // de cada escola, só quando a secretaria abre a escola.
+  const fila = $derived(dados?.fila ?? []);
+  const comImagens = $derived(dados?.escolas?.filter((e) => e.imagens?.imagens) ?? []);
+  const escolaDe = (inep) => dados.escolas.find((e) => e.cod_inep === inep);
+  let abertas = $state({});      // cod_inep → imagens da escola
+  async function abrirEscola(e) {
+    if (abertas[e.cod_inep]) { const { [e.cod_inep]: _, ...resto } = abertas; abertas = resto; return; }
+    try {
+      abertas = { ...abertas, [e.cod_inep]: (await getRedeMuralEscolaImagens(e.cod_inep)).imagens };
+    } catch (x) {
+      erro = x instanceof ApiError ? x.message : "Não foi possível abrir as fotos da escola.";
+    }
+  }
+  async function recarregarAbertas() {
+    const ineps = Object.keys(abertas);
+    if (!ineps.length) return;
+    const r = await Promise.all(ineps.map((i) => getRedeMuralEscolaImagens(i).catch(() => null)));
+    abertas = Object.fromEntries(ineps.map((i, k) => [i, r[k]?.imagens ?? []]));
+  }
   const permitida = (r, rede) => r.redes_sociais?.includes(rede);
   function alternarRede(r, rede) {
     const lista = permitida(r, rede) ? r.redes_sociais.filter((x) => x !== rede) : [...(r.redes_sociais ?? []), rede];
@@ -74,8 +93,8 @@
   }
   const retirar = () =>
     agir((b) => retirarRedeMuralImagem(retirada.imagem.id, b), { ...chave(retirada.escola), cod_inep: retirada.escola.cod_inep, motivo: retirada.motivo })
-      .then(() => { if (!erro) retirada = null; });
-  const repor = (e, img) => agir((b) => reporRedeMuralImagem(img.id, b), { ...chave(e), cod_inep: e.cod_inep });
+      .then(() => { if (!erro) retirada = null; }).then(recarregarAbertas);
+  const repor = (e, img) => agir((b) => reporRedeMuralImagem(img.id, b), { ...chave(e), cod_inep: e.cod_inep }).then(recarregarAbertas);
 
   onMount(carregar);
 </script>
@@ -193,46 +212,71 @@
       </table>
     </div>
 
-    {#if comImagens.length}
+    {#snippet foto(e, img, comEscola)}
+    <li class="text-xs rounded-md border p-2 space-y-1 {img.pedidos.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200'}" data-testid="mural-foto">
+      <div class="flex flex-wrap items-center gap-2">
+        {#if comEscola}<strong>{e.nome}</strong>{/if}
+        <span class="text-gray-500">{img.papel === "galeria" ? "galeria" : "foto da escola"}</span>
+        <span class="text-gray-600">"{img.texto_alt}"</span>
+        <span>{img.retirada ? (img.retirada.por === "rede" ? "retirada pela secretaria" : "fora do ar (pedido de retirada)") : img.pedidos.length ? "no ar (já revisada; pedido na fila)" : "no ar"}</span>
+        {#if vistas[img.id]}<img src={vistas[img.id]} alt={img.texto_alt} class="w-40 h-24 object-cover rounded border" />
+        {:else}<button type="button" class="underline" onclick={() => ver(img)}>Ver a foto</button>{/if}
+      </div>
+      {#each img.pedidos as pd (pd.id)}<p class="text-amber-900">Pedido de retirada em {fmt(pd.em)}: "{pd.motivo}"</p>{/each}
+      <div class="flex flex-wrap items-center gap-3">
+        {#if img.retirada}
+          <button type="button" disabled={ocupado} onclick={() => repor(e, img)} class="underline">Repor a foto</button>
+        {:else if img.pedidos.length}
+          <!-- #984 (PE-01): a revisada segue no ar; a rede mantém (resolve o pedido) ou retira -->
+          <button type="button" disabled={ocupado} onclick={() => repor(e, img)} class="underline">Manter a foto</button>
+        {/if}
+        {#if img.retirada?.por !== "rede"}
+          {#if retirada?.imagem.id === img.id}
+            <label class="block w-full"><span class="block text-gray-700">Motivo da retirada (a escola vê; 10 a 500 caracteres)</span>
+              <textarea bind:value={retirada.motivo} rows="2" maxlength="500" class="mt-0.5 w-full px-2 py-1 rounded border border-gray-300"></textarea></label>
+            <button type="button" disabled={ocupado} onclick={retirar} class="px-2 py-1 rounded-md bg-red-700 text-white disabled:opacity-40">Retirar a foto</button>
+            <button type="button" onclick={() => (retirada = null)} class="px-2 py-1 rounded-md border border-gray-300">Cancelar</button>
+          {:else}
+            <button type="button" class="underline text-red-700" onclick={() => (retirada = { imagem: img, escola: e, motivo: "" })}>Retirar pela secretaria</button>
+          {/if}
+        {/if}
+      </div>
+    </li>
+    {/snippet}
+
+    {#if fila.length || comImagens.length}
       <div class="space-y-2 border-t border-gray-100 pt-2" data-testid="mural-fotos">
         <p class="text-xs font-medium text-gray-800">As fotos das escolas no Mural</p>
         <p class="text-xs text-gray-600">
           Nenhuma pessoa identificável, nem nomes, símbolos ou slogans de gestão (promoção pessoal: Constituição, art. 37, §1º).
           A foto com pedido de retirada já está fora do ar; a escola revisa, e a secretaria pode retirar ou repor qualquer foto.
         </p>
-        <ul class="space-y-2">
-          {#each comImagens as e (e.cod_inep)}
-            {#each e.imagens as img (img.id)}
-              <li class="text-xs rounded-md border p-2 space-y-1 {img.pedidos.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200'}" data-testid="mural-foto">
-                <div class="flex flex-wrap items-center gap-2">
-                  <strong>{e.nome}</strong>
-                  <span class="text-gray-500">{img.papel === "galeria" ? "galeria" : "foto da escola"}</span>
-                  <span class="text-gray-600">"{img.texto_alt}"</span>
-                  <span>{img.retirada ? (img.retirada.por === "rede" ? "retirada pela secretaria" : "fora do ar (pedido de retirada)") : img.pedidos.length ? "no ar (já revisada; pedido na fila)" : "no ar"}</span>
-                  {#if vistas[img.id]}<img src={vistas[img.id]} alt={img.texto_alt} class="w-40 h-24 object-cover rounded border" />
-                  {:else}<button type="button" class="underline" onclick={() => ver(img)}>Ver a foto</button>{/if}
-                </div>
-                {#each img.pedidos as pd (pd.id)}<p class="text-amber-900">Pedido de retirada em {fmt(pd.em)}: "{pd.motivo}"</p>{/each}
-                {#if img.retirada}
-                  <button type="button" disabled={ocupado} onclick={() => repor(e, img)} class="underline">Repor a foto</button>
-                {:else if img.pedidos.length}
-                  <!-- #984 (PE-01): a revisada segue no ar; a rede mantém (resolve o pedido) ou retira -->
-                  <button type="button" disabled={ocupado} onclick={() => repor(e, img)} class="underline">Manter a foto</button>
-                {/if}
-                {#if img.retirada?.por !== "rede"}
-                  {#if retirada?.imagem.id === img.id}
-                    <label class="block"><span class="block text-gray-700">Motivo da retirada (a escola vê; 10 a 500 caracteres)</span>
-                      <textarea bind:value={retirada.motivo} rows="2" maxlength="500" class="mt-0.5 w-full px-2 py-1 rounded border border-gray-300"></textarea></label>
-                    <button type="button" disabled={ocupado} onclick={retirar} class="px-2 py-1 rounded-md bg-red-700 text-white disabled:opacity-40">Retirar a foto</button>
-                    <button type="button" onclick={() => (retirada = null)} class="px-2 py-1 rounded-md border border-gray-300">Cancelar</button>
-                  {:else}
-                    <button type="button" class="underline text-red-700" onclick={() => (retirada = { imagem: img, escola: e, motivo: "" })}>Retirar pela secretaria</button>
-                  {/if}
+        <!-- #985 (PE-03): a fila primeiro, o pedido mais antigo no alto -->
+        <p class="text-xs font-medium text-gray-800">Na fila: fora do ar ou com pedido de retirada ({fila.length})</p>
+        {#if fila.length}
+          <ul class="space-y-2" data-testid="mural-fila">
+            {#each fila as img (img.id)}{@render foto(escolaDe(img.cod_inep) ?? { cod_inep: img.cod_inep, nome: img.escola }, img, true)}{/each}
+          </ul>
+        {:else}
+          <p class="text-xs text-gray-500" data-testid="mural-fila-vazia">Nenhuma foto fora do ar nem com pedido de retirada.</p>
+        {/if}
+        {#if comImagens.length}
+          <p class="text-xs font-medium text-gray-800 pt-1">As fotos de cada escola</p>
+          <ul class="space-y-1">
+            {#each comImagens as e (e.cod_inep)}
+              <li class="text-xs" data-testid="mural-fotos-escola">
+                <span class="font-medium">{e.nome}</span> · {e.imagens.imagens} foto(s){#if e.imagens.na_fila}, {e.imagens.na_fila} na fila{/if}
+                <button type="button" class="underline ml-1" aria-expanded={!!abertas[e.cod_inep]} onclick={() => abrirEscola(e)}>
+                  {abertas[e.cod_inep] ? "Fechar" : "Ver as fotos desta escola"}</button>
+                {#if abertas[e.cod_inep]}
+                  <ul class="mt-1 space-y-2">
+                    {#each abertas[e.cod_inep] as img (img.id)}{@render foto(e, img, false)}{/each}
+                  </ul>
                 {/if}
               </li>
             {/each}
-          {/each}
-        </ul>
+          </ul>
+        {/if}
       </div>
     {/if}
 

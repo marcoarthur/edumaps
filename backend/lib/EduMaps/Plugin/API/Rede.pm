@@ -32,6 +32,7 @@ sub register ($self, $app, @args) {
   $auth->delete('/mural/periodo')->to('rede#mural_periodo_cancelar')->name('rede_mural_periodo_cancelar');
   $auth->put('/mural/galeria')->to('rede#mural_galeria')->name('rede_mural_galeria');                              # #981
   $auth->put('/mural/redes-sociais')->to('rede#mural_redes_sociais')->name('rede_mural_redes_sociais');           # #980
+  $auth->get('/mural/escolas/:cod_inep/imagens' => [ cod_inep => qr/\d{8}/ ])->to('rede#mural_escola_imagens')->name('rede_mural_escola_imagens');
   $auth->get('/mural/imagens/:id' => [ id => qr/\d+/ ])->to('rede#mural_imagem')->name('rede_mural_imagem');
   $auth->post('/mural/imagens/:id/retirar' => [ id => qr/\d+/ ])->to('rede#mural_imagem_retirar')->name('rede_mural_imagem_retirar');
   $auth->post('/mural/imagens/:id/repor' => [ id => qr/\d+/ ])->to('rede#mural_imagem_repor')->name('rede_mural_imagem_repor');
