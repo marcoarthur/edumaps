@@ -4,6 +4,21 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-18 (ix): fecha a rodada GM
+
+- **PRs mergeados com o OK do developer:**
+  - #1005 (#1002): o chunk `vendor`; o bundle principal tem 1,79 MB, e o limite do precache volta a 2 MiB;
+  - #1006 (#1003, GM-06): `clean.formacoes_gestao_indicacoes` (interna, em `%SENSIVEIS`) e `PUT /api/rede/formacoes/:id/indicacao`;
+  - #1007 (#1004, GM-03): `GET /api/rede/mural/retiradas`, com a seção "As fotos do Mural" no documento para o conselho.
+- **Sem chunk por feature:** as features se importam em ciclo.
+- **Incidente:** o loop de merge apagou o branch do #1007 depois de um 405 (conflito), e o PR fechou. Resolvi o conflito, publiquei o branch de novo, reabri o PR e fiz o merge com o CI verde. **Regra:** apagar o branch só com `merged == true`.
+- O LXC e o Docker local foram refeitos a partir do `main`.
+- Nota técnica 368; plano v2.60 (local, com tag).
+- **Pendências:**
+  - cadastrar as ofertas conferidas da trilha;
+  - #994 (a literatura; cada download precisa de permissão);
+  - OS-01 (a consulta ao Ipea, do developer).
+
 ## Sessão 2026-12-18 (viii): o nome da escola no Mural e a trilha com oferta
 
 - **PR #1000 (#998, GM-01 e GM-02):** `Mural::Identidade->autoridade($texto, $nome_escola)`.

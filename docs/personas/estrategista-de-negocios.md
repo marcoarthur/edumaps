@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-18 — Fecha a rodada GM (#1002 a #1004): a v2.60
+
+- **Ciclo:** [ciclos/2026-12-18-gm-indica-e-conselho.md](publicos/ciclos/2026-12-18-gm-indica-e-conselho.md); nota técnica 368.
+- **No plano:** uma linha em "O que mudou"; o "o que falta" da P1 deixa de citar o GM-06.
+- **Decisões do developer, registradas:** "a rede indica", sem efeito de carreira; as retiradas vão ao documento do conselho, só em totais.
+- **Pendências:**
+  - conferir com um conselho real se os totais bastam;
+  - cadastrar as ofertas conferidas da trilha.
+
 ### 2026-12-18 — Ciclo da rodada GM (#998, #999): a v2.59
 
 - **Ciclo:** [ciclos/2026-12-18-gm-filtro-e-trilha.md](publicos/ciclos/2026-12-18-gm-filtro-e-trilha.md); nota técnica 367.

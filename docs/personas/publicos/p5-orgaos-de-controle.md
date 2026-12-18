@@ -211,10 +211,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p5--órgãos-de-controle-e-conselhos): sem impacto: não é prestação de contas.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p5--órgãos-de-controle-e-conselhos): sem impacto: não é prestação de contas.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: o filtro barra a primeira-dama, o ministro e a emenda parlamentar; o GM-03 segue aberto.
+- [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto médio: o conselho vê os pedidos de retirada e quem decidiu (GM-03).
 
 ## Pendências
 
-- Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 à espera da decisão do developer.
+- Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 → #1004, entregue (#1007). Conferir com um conselho real se os totais bastam.
 - Planos de gestão: **não se aplica** por ora (motivo na matriz do
   [`README.md`](README.md)). Se a decisão de posicionamento incluir o
   fiscal, avaliar o relatório do plano como **peça recebida** na prestação de

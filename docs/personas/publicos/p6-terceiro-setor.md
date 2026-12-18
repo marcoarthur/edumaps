@@ -197,10 +197,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (iv) — a gestão da escola no Censo](ciclos/2026-12-18-gestao-no-censo.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
+- [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p6--terceiro-setor-e-jornalismo-de-dados): impacto baixo: os totais chegam pelo conselho, não por página pública.
 
 ## Pendências
 
-- Rodada GM (2026-12-18, mantido): acompanhar o GM-03.
+- Rodada GM (2026-12-18, mantido): GM-03 entregue (#1007), no documento do conselho.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
 - Análises públicas: reavaliada em 2026-11-15 (adotaria). RV-01 e RV-04
