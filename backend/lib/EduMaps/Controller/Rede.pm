@@ -384,6 +384,13 @@ sub ideb_esperado ($self) {
   $self->render(json => EduMaps::Model::IdebEsperado->para_rede($self->app->schema->storage->dbh, $v));
 }
 
+# #992 (PD-02): a gestão no Censo, só o agregado de cada rede vinculada.
+sub gestao_censo ($self) {
+  require EduMaps::Model::GestaoCenso;
+  my ($v) = $self->_redes_vinculo;
+  $self->render(json => EduMaps::Model::GestaoCenso->para_rede($self->app->schema->storage->dbh, $v));
+}
+
 # #894 (AE-02): a que políticas a rede deveria aderir, quantas escolas isso
 # abre para os programas do PDDE, e a adesão que a rede informa.
 sub politicas ($self) {

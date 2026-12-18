@@ -14,6 +14,7 @@
   import MuralIdentidadeCard from "./mural/MuralIdentidadeCard.svelte";   // #980
   import MuralGaleriaCard from "./mural/MuralGaleriaCard.svelte";         // #981
   import IdebEsperadoEscolaCard from "./IdebEsperadoEscolaCard.svelte";
+  import GestaoCensoCard from "./GestaoCensoCard.svelte";   // #992
   import { resumoCards, formatInt } from "../utils/transformGestorData.js";
 
   /**
@@ -115,6 +116,9 @@
 
   <!-- #891 (IE-03): o IDEB da escola e o esperado pelo contexto (só o gestor) -->
   <IdebEsperadoEscolaCard {inep} />
+
+  <!-- #992 (PD-02): a gestão da escola no Censo, ao lado da rede (só o gestor) -->
+  <GestaoCensoCard {inep} />
 
   <section id="matriculas" class="space-y-4 scroll-mt-4" data-tour="gestor-matriculas">
     <h2 class="text-lg font-bold text-gray-900">Matrículas</h2>

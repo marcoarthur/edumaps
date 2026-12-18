@@ -38,6 +38,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 | saber se a ação pode ser paga com o PDDE (o que as normas dizem) | [O que as normas do PDDE dizem sobre a ação](normas-do-pdde.md) |
 | ver o que merece atenção na escola (o assessor) | [O que merece atenção](o-que-merece-atencao.md) |
 | saber se o IDEB da escola está no esperado pelo perfil dos alunos | [O IDEB da escola e o esperado pelo contexto](ideb-esperado-da-escola.md) |
+| ver o que o Censo registrou sobre a formação e a via de acesso dos gestores, ao lado da rede | [A gestão da escola no Censo](gestao-da-escola-no-censo.md) |
 | comparar as redes do município | [Redes do município](rede-municipal.md) |
 | agrupar escolas parecidas no mapa | [Agrupamentos de escolas](agrupamentos-de-escolas.md) |
 | rever perguntas feitas ao Assistente do Censo | [Histórico do Assistente](historico-do-assistente.md) |

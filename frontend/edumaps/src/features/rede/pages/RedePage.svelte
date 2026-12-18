@@ -18,6 +18,7 @@
   import RedeDinheiroCartao from "../components/RedeDinheiroCartao.svelte";
   import RedeContasEscolas from "../components/RedeContasEscolas.svelte";   // #897, #898
   import RedeMural from "../components/RedeMural.svelte";   // #961
+  import RedeGestaoCenso from "../components/RedeGestaoCenso.svelte";   // #992
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #780
 
   let carregando = $state(true);
@@ -181,6 +182,7 @@
 
       <RedeContasEscolas />
       <RedeMural />
+      <RedeGestaoCenso />
 
       <section class="space-y-2" aria-label="Escolas da rede">
         <div class="flex flex-wrap items-end gap-3">

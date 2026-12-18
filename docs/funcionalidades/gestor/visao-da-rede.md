@@ -133,6 +133,12 @@ só lê: não altera nada do que a escola cadastra.
   as escolas sem plano numa linha (#902). Os mesmos números do painel e do dinheiro da
   rede; a emissão traz a data e o cargo de quem emitiu, sem o nome.
 
+- **A gestão das escolas no Censo (#992, rodada PD):** a proporção dos
+  gestores da rede com formação em gestão de 80 horas ou mais, sem nenhum
+  curso de 80 horas, com pós-graduação, e por via de acesso ao cargo, com a
+  mesma rede na UF ao lado. Nunca uma escola; com menos de 5 gestores, o
+  número não aparece, para não expor uma pessoa.
+
 ## Valor
 
 É o primeiro passo do que o plano de negócios chama de alvo principal: a

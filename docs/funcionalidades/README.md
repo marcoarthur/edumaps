@@ -63,7 +63,7 @@
 | Capacidade | Resumo | Status |
 |------------|--------|--------|
 | [Acesso do gestor](gestor/acesso.md) | Entrar ou se cadastrar para gerir a escola. | 🟢 |
-| [Painel do gestor](gestor/painel.md) | Central de gestão com o raio-x da escola e os módulos. | 🟢 |
+| [Painel do gestor](gestor/painel.md) | Central de gestão com o raio-x da escola e os módulos; a gestão da escola no Censo ao lado da rede. | 🟢 |
 | [Pesquisas com a comunidade](gestor/pesquisas.md) | Ouvir a comunidade e ler os resultados agregados. | 🟢 |
 | [Reuniões e atas](gestor/reunioes-atas.md) | Agendar reuniões, gerar convite, registrar ata e anexos. | 🟢 |
 | [Contatos e grupos](gestor/contatos-grupos.md) | Organizar a agenda de contatos da escola. | 🟢 |

@@ -200,6 +200,22 @@ export const redeHandlers = [
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
     return HttpResponse.json(clone(REDE_PAINEL));
   }),
+  // #992: a gestão no Censo, só o agregado (dados fictícios)
+  http.get("/api/rede/gestao-censo", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({
+      ano: 2025,
+      aviso: "O Censo Escolar 2025, na data de referência (maio). A proporção é dos gestores da rede, nunca de uma escola; com menos de 5 gestores, o número não aparece, para não expor uma pessoa. Não é nota nem avaliação.",
+      redes: [
+        { tp_dependencia: 3, co_municipio: 9999999, ano: 2025, nome: "rede municipal de Vila Esperança",
+          rede: { gestores: 48, escolas: 46 }, uf: { gestores: 5200, escolas: 5100, nome: "rede municipal de ZZ" },
+          itens: [{ chave: "formacao_gestao", rotulo: "Com formação continuada em gestão escolar (80 h ou mais)", rede: 31.3, uf: 27.0 }],
+          acesso: [{ chave: "indicacao", rotulo: "Indicação ou escolha da gestão", rede: 41.7, uf: 28.3 }, { chave: "outro", rotulo: "Outro critério", rede: 0, uf: 0 }] },
+        { tp_dependencia: 2, co_municipio: 9999999, ano: 2025, nome: "rede estadual de Vila Esperança",
+          rede: { suprimido: 1 }, uf: { gestores: 900, escolas: 880, nome: "rede estadual de ZZ" }, itens: [] },
+      ],
+    });
+  }),
   // #697: o IDEB contra o esperado pelo contexto
   http.get("/api/rede/ideb-esperado", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
