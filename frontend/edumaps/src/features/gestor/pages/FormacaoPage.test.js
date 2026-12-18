@@ -26,6 +26,10 @@ describe("FormacaoPage (#993)", () => {
     expect(itens[2].querySelector("a")).toHaveAttribute("href", "https://exemplo.test/nacional");
     expect(itens[2].querySelector("a")).toHaveAttribute("rel", "noopener noreferrer");
     expect(document.body).not.toHaveTextContent(/recomendad/i);
+    // #1003 (GM-06): o que a rede indica, com a data, sem efeito de carreira
+    expect(within(itens[2]).getByTestId("formacao-indicada")).toHaveTextContent("a sua rede indica (desde 10/12/2026)");
+    expect(within(itens[0]).queryByTestId("formacao-indicada")).toBeNull();
+    expect(screen.getByTestId("formacao-indicada-nota")).toHaveTextContent("Não diz se o curso conta para a carreira");
   });
 
   it("sem formação cadastrada, diz de onde elas vêm", async () => {

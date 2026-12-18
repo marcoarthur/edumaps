@@ -6,13 +6,14 @@
   // ver. No modo "admin" (/config/formacoes), a mesma tela cuida das
   // nacionais e das de UF.
   import { onMount } from "svelte";
-  import { getRedeFormacoes, postRedeFormacao, putRedeFormacao, deleteRedeFormacao } from "../api/redeApi.js";
+  import { getRedeFormacoes, postRedeFormacao, putRedeFormacao, deleteRedeFormacao, putRedeFormacaoIndicacao } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import FormacoesLista from "@/features/gestor/components/FormacoesLista.svelte";
 
   let {
     modo = "rede",
-    api = { listar: getRedeFormacoes, criar: postRedeFormacao, editar: putRedeFormacao, remover: deleteRedeFormacao },
+    api = { listar: getRedeFormacoes, criar: postRedeFormacao, editar: putRedeFormacao, remover: deleteRedeFormacao,
+      indicar: putRedeFormacaoIndicacao },
   } = $props();
   const admin = modo === "admin";
 
@@ -96,6 +97,22 @@
     }
   }
 
+  // #1003 (GM-06): a rede indica às escolas uma oferta nacional ou da UF.
+  const indicadaEm = (f, r) =>
+    (f.indicacoes ?? []).find((i) => i.tp_dependencia === r.tp_dependencia && i.co_municipio === r.co_municipio)?.indicada_em;
+  const rotuloRede = (r) => `${r.municipio ?? r.co_municipio} — rede ${r.dependencia ?? r.tp_dependencia}`;
+
+  async function indicar(f, r, indica) {
+    erro = null;
+    ok = null;
+    try {
+      aplicar(await api.indicar(f.id, { tp_dependencia: r.tp_dependencia, co_municipio: r.co_municipio, indica }));
+      ok = indica ? "Indicada: as escolas da rede veem \"a sua rede indica\"." : "A rede deixou de indicar a formação.";
+    } catch (err) {
+      erro = err instanceof ApiError ? err.message : "Não foi possível salvar a indicação.";
+    }
+  }
+
   onMount(carregar);
 </script>
 
@@ -108,7 +125,8 @@
         de quem oferece, com a fonte e a data.
       {:else}
         A formação em gestão que a sua rede oferece às diretoras: só as escolas da rede veem. As nacionais e as da UF são cadastradas pela
-        administração do EduMaps.
+        administração do EduMaps; a rede pode indicá-las às escolas, que veem "a sua rede indica". Indicar não diz que o curso conta para
+        a carreira.
       {/if}
     </p>
   </div>
@@ -123,6 +141,17 @@
           <span class="flex gap-3 text-xs">
             <button type="button" class="text-blue-800 underline" onclick={() => editar(f)} aria-label={`Editar ${f.nome}`}>Editar</button>
             <button type="button" class="text-red-700 underline" onclick={() => remover(f)} aria-label={`Remover ${f.nome}`}>Remover</button>
+          </span>
+        {:else if !admin && f.escopo !== "rede"}
+          <span class="flex flex-col gap-1 text-xs text-gray-700" data-testid="formacao-indicar">
+            {#each redes as r (`${r.tp_dependencia}-${r.co_municipio}`)}
+              {@const em = indicadaEm(f, r)}
+              <label class="flex items-center gap-2">
+                <input type="checkbox" checked={!!em} onchange={(e) => indicar(f, r, e.currentTarget.checked)}
+                       aria-label={`A rede indica ${f.nome}${redes.length > 1 ? ` (${rotuloRede(r)})` : ""}`} />
+                A rede indica às escolas{redes.length > 1 ? ` (${rotuloRede(r)})` : ""}{em ? `, desde ${em.split("-").reverse().join("/")}` : ""}
+              </label>
+            {/each}
           </span>
         {/if}
       {/snippet}

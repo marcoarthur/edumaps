@@ -163,6 +163,46 @@ subtest 'o gestor: a rede dele, a UF e as nacionais' => sub {
     'a escola privada: a UF e as nacionais, nenhuma rede pública';
 };
 
+# #1003 (GM-06): a rede indica uma oferta nacional ou da UF dela; a escola
+# da rede vê "a sua rede indica", a de outra rede não.
+subtest 'a rede indica' => sub {
+  my %id = map { ($_->{nome} => $_->{id}) } grep { $_->{url} =~ /\Q$MARCA\E/ }
+    @{ $t->get_ok('/api/rede/formacoes', $H{rede})->tx->res->json->{formacoes} };
+  my ($outra_uf) = $dbh->selectrow_array(q{INSERT INTO clean.formacoes_gestao (nome, ofertante, url, carga_horaria, modalidade, gratuito,
+    sg_uf, fonte, conferido_em) VALUES ('Da outra UF', 'Ofertante', ?, 80, 'online', true, 'RR', 'Fonte', '2005-01-01') RETURNING id}, {},
+    $url->('rr'));
+  my %rede = (tp_dependencia => 3, co_municipio => $MUN);
+  my $ind = sub ($id, %o) { $t->put_ok("/api/rede/formacoes/$id/indicacao", $o{h} // $H{rede}, json => { %rede, indica => \1, %{ $o{json} // {} } }) };
+  $ind->($id{'Alfa nacional'})->status_is(200);
+  $ind->($id{'Mentoria da UF'})->status_is(200);
+  $ind->($id{'Mentoria da UF'})->status_is(200, 'indicar de novo não duplica');
+  $ind->($id{'Formação da rede (2027)'})->status_is(404, 'a da própria rede, não: ela já é da rede');
+  $ind->($outra_uf)->status_is(404, 'a de outra UF, não');
+  $ind->($id{'Alfa nacional'}, json => { co_municipio => $OUT })->status_is(403, 'só nas redes da conta');
+  $ind->($id{'Alfa nacional'}, json => { co_municipio => 'x' })->status_is(400);
+  $t->put_ok("/api/rede/formacoes/$id{'Alfa nacional'}/indicacao", json => { %rede, indica => \1 })->status_is(401);
+
+  my %r = map { ($_->{nome} => $_) } @{ $t->get_ok('/api/rede/formacoes', $H{rede})->status_is(200)->tx->res->json->{formacoes} };
+  is [ map { $_->{co_municipio} } @{ $r{'Alfa nacional'}{indicacoes} } ], [ $MUN ], 'a rede vê a própria indicação';
+  like $r{'Alfa nacional'}{indicacoes}[0]{indicada_em}, qr/^\d{4}-\d{2}-\d{2}$/, '…com a data';
+  is $r{'Zeta nacional'}{indicacoes}, [], 'a não indicada';
+  ok !exists $r{'Formação da rede (2027)'}{indicacoes}, 'a da rede não tem indicação';
+
+  my $e = $t->get_ok("/api/gestor/$I{aqui}/formacoes", $H{escola})->status_is(200)->tx->res->json;
+  my %f = map { ($_->{nome} => $_) } grep { $_->{url} =~ /\Q$MARCA\E/ } @{ $e->{formacoes} };
+  like $f{'Alfa nacional'}{indicada_pela_rede}, qr/^\d{4}-\d{2}-\d{2}$/, 'a escola vê "a sua rede indica", com a data';
+  ok !exists $f{'Zeta nacional'}{indicada_pela_rede}, 'a não indicada, não';
+  is [ map { $_->{nome} } grep { $_->{url} =~ /\Q$MARCA\E/ } @{ $e->{formacoes} } ],
+    [ 'Formação da rede (2027)', 'Mentoria da UF', 'Alfa nacional', 'Zeta nacional' ], 'a ordem não muda';
+  my $v = $t->get_ok("/api/gestor/$I{outra}/formacoes", $H{vizinha})->status_is(200)->tx->res->json;
+  ok !grep({ exists $_->{indicada_pela_rede} } @{ $v->{formacoes} }), 'a escola de outra rede não vê a indicação desta';
+
+  $ind->($id{'Mentoria da UF'}, json => { indica => \0 })->status_is(200);
+  ok !$dbh->selectrow_array('SELECT 1 FROM clean.formacoes_gestao_indicacoes WHERE formacao_id = ?', {}, $id{'Mentoria da UF'}),
+    'deixar de indicar';
+  $dbh->do('DELETE FROM clean.formacoes_gestao WHERE id = ?', {}, $outra_uf);
+};
+
 subtest 'remover' => sub {
   $t->delete_ok("/api/rede/formacoes/$id_rede", $H{outra})->status_is(404);
   $t->delete_ok("/api/rede/formacoes/$id_rede", $H{rede})->status_is(200);
@@ -170,6 +210,7 @@ subtest 'remover' => sub {
   my ($nac) = $dbh->selectrow_array('SELECT id FROM clean.formacoes_gestao WHERE url = ?', {}, $url->('a'));
   $t->delete_ok("/api/admin/formacoes/$nac", $H{admin})->status_is(200);
   ok !$dbh->selectrow_array('SELECT 1 FROM clean.formacoes_gestao WHERE id = ?', {}, $nac), 'a administração remove a nacional';
+  ok !$dbh->selectrow_array('SELECT 1 FROM clean.formacoes_gestao_indicacoes WHERE formacao_id = ?', {}, $nac), '…e a indicação vai junto (#1003)';
 };
 
 done_testing;

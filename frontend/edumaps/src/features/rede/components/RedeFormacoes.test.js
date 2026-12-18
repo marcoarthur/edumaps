@@ -29,6 +29,16 @@ describe("RedeFormacoes (#993)", () => {
     expect(within(item).getByRole("button", { name: "Editar Formação da rede" })).toBeInTheDocument();
   });
 
+  it("a rede indica a nacional às escolas, e deixa de indicar (#1003, GM-06)", async () => {
+    render(RedeFormacoes);
+    const caixa = await screen.findByRole("checkbox", { name: "A rede indica Curso nacional de gestão escolar" });
+    expect(caixa).not.toBeChecked();
+    await fireEvent.click(caixa);
+    expect(await screen.findByRole("status")).toHaveTextContent("as escolas da rede veem");
+    expect(screen.getByTestId("formacao-indicar")).toHaveTextContent("desde 18/12/2026");
+    expect(screen.getByRole("checkbox", { name: "A rede indica Curso nacional de gestão escolar" })).toBeChecked();
+  });
+
   it("no modo admin, a abrangência (nacional ou a UF) e a edição da nacional", async () => {
     const f = { id: 1, nome: "Nacional", ofertante: "MEC", url: "https://exemplo.test/n", carga_horaria: 80, modalidade: "online",
       modalidade_rotulo: "a distância (on-line)", gratuito: true, escopo: "nacional", fonte: "x", conferido_em: "2026-12-01", antiga: false };
@@ -42,6 +52,7 @@ describe("RedeFormacoes (#993)", () => {
     await fireEvent.click(await screen.findByRole("button", { name: "Editar Nacional" }));
     const form = screen.getByRole("form", { name: "Editar formação" });
     expect(within(form).getByLabelText("Abrangência")).toBeInTheDocument();
+    expect(screen.queryByTestId("formacao-indicar")).toBeNull();
     await fireEvent.input(within(form).getByLabelText("Carga horária declarada (h)"), { target: { value: "120" } });
     await fireEvent.submit(form);
     expect(api.editar).toHaveBeenCalledWith(1, expect.objectContaining({ carga_horaria: 120, sg_uf: null }));

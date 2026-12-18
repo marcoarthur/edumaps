@@ -436,6 +436,24 @@ sub formacao_editar ($self) {
   $self->render(json => $self->_formacoes_lista($redes));
 }
 
+# #1003 (GM-06): a rede indica uma oferta nacional ou da UF às suas escolas.
+# Corpo: { tp_dependencia, co_municipio, indica: true|false }.
+sub formacao_indicar ($self) {
+  require EduMaps::Model::FormacoesGestao;
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido.' }, status => 400) unless ref $in eq 'HASH';
+  my ($dep, $mun) = @{$in}{qw(tp_dependencia co_municipio)};
+  return $self->render(json => { error => 'Informe a rede (tp_dependencia, co_municipio).' }, status => 400)
+    unless ($dep // '') =~ /^[123]$/ && ($mun // '') =~ /^\d{7}$/;
+  my (undef, $redes) = $self->_redes_vinculo;
+  return $self->render(json => { error => 'Esta rede não é de um vínculo ativo da sua conta.' }, status => 403)
+    unless grep { $_->[0] == $dep && $_->[1] == $mun } @$redes;
+  my $ok = EduMaps::Model::FormacoesGestao->indicar($self->app->schema->storage->dbh, $self->stash('gestor')->{id},
+    $self->param('id'), [ 0 + $dep, 0 + $mun ], $in->{indica} ? 1 : 0);
+  return $self->render(json => { error => 'A rede indica só as ofertas nacionais e as da UF dela.' }, status => 404) unless $ok;
+  $self->render(json => $self->_formacoes_lista($redes));
+}
+
 sub formacao_remover ($self) {
   require EduMaps::Model::FormacoesGestao;
   my $M = 'EduMaps::Model::FormacoesGestao';
