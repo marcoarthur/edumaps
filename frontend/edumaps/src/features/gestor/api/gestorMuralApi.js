@@ -76,3 +76,28 @@ export function reporMuralImagem(inep, id) {
 export function apagarMuralImagem(inep, id) {
   return apiClient.delete(`${BASE(inep)}/imagens/${id}`);
 }
+
+// ---------------------------------------------------------------------------
+// #981 (rodada PZ): a galeria (até 12 imagens, ligadas ou não a uma entrada)
+// ---------------------------------------------------------------------------
+
+/** Uma imagem nova na galeria. entrada_id e data_foto são opcionais. Devolve o mesmo que getMuralIdentidade. */
+export function enviarMuralGaleria(inep, { blob, nome, texto_alt, declaracao, entrada_id, data_foto }) {
+  const form = new FormData();
+  form.append("imagem", blob, nome);
+  form.append("texto_alt", texto_alt);
+  form.append("declaracao", declaracao ? "1" : "0");
+  if (entrada_id) form.append("entrada_id", String(entrada_id));
+  if (data_foto) form.append("data_foto", data_foto);
+  return apiClient.upload(`${BASE(inep)}/identidade/galeria`, form);
+}
+
+/** Muda o texto alternativo, a entrada ligada (null: nenhuma) ou a data de uma imagem da galeria. */
+export function editarMuralImagem(inep, id, campos) {
+  return apiClient.put(`${BASE(inep)}/imagens/${id}`, campos);
+}
+
+/** A ordem nova da galeria: a lista inteira dos ids. */
+export function ordenarMuralGaleria(inep, ids) {
+  return apiClient.put(`${BASE(inep)}/identidade/galeria/ordem`, { ids });
+}

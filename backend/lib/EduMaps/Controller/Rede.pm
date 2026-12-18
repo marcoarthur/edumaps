@@ -480,6 +480,7 @@ sub _mural_painel_json ($self) {
   my $ID = 'EduMaps::Model::Mural::Identidade';
   $_->{redes_sociais} = $ID->redes_permitidas($dbh, $_->{tp_dependencia}, $_->{co_municipio}) for @{ $p->{redes} };
   $p->{redes_sociais_def} = $ID->redes_def;
+  $_->{galeria_permitida} = ($ID->galeria_permitida($dbh, $_->{tp_dependencia}, $_->{co_municipio}) ? \1 : \0) for @{ $p->{redes} };
   my $img = $ID->rede($dbh, [ map { $_->{cod_inep} } @{ $p->{escolas} } ]);
   $_->{imagens} = $img->{ $_->{cod_inep} } // [] for @{ $p->{escolas} };
   $p->{totais}{pedidos_retirada} = List::Util::sum0(map { scalar @{ $_->{pedidos} } } map { @{ $_->{imagens} } } @{ $p->{escolas} });
@@ -492,6 +493,16 @@ sub mural_redes_sociais ($self) {
   require EduMaps::Model::Mural::Identidade;
   $self->_mural_resposta(EduMaps::Model::Mural::Identidade->definir_redes(
     $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun, $in->{redes}));
+}
+
+# #981: se as escolas da rede podem ter a galeria no Mural ({ permitida }).
+sub mural_galeria ($self) {
+  my ($in, $dep, $mun) = $self->_mural_rede_corpo or return;
+  require EduMaps::Model::Mural::Identidade;
+  my $p = $in->{permitida};
+  $p = (ref $p ? $$p : $p) if defined $p;
+  $self->_mural_resposta(EduMaps::Model::Mural::Identidade->definir_galeria(
+    $self->app->schema->storage->dbh, $self->stash('gestor')->{id}, $dep, $mun, $p));
 }
 
 # #980: a imagem de uma escola da rede (para a rede ver, inclusive retirada).

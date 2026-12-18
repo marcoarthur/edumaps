@@ -153,5 +153,6 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `mural-rede` | a secretaria suspende e retoma o Mural de uma escola e liga o período eleitoral | secretaria |
 | `mural-contestar-parceria` | alguém contesta a parceria, a diretora responde pelo painel e a resposta aparece | terceiro setor, gestor |
 | `mural-identidade` | a diretora põe a foto da escola (um desenho fictício, sem pessoas) e os links das redes; alguém pede a retirada da foto, que sai do ar; a diretora lê o motivo e repõe (#980) | gestor, família, secretaria |
+| `mural-galeria` | a diretora põe duas imagens (desenhos fictícios, sem pessoas): uma ligada à ação do plano, que aparece nela com a data, e outra na galeria da página; muda a ordem (#981) | gestor, família, conselho |
 
 Sem narração, os oito rodam em cerca de 6 minutos (#975). Com a narração (#978), os vídeos ficam cerca de 1,5 vez mais longos (523 s no total, de 42 s a 89 s cada) e a execução completa leva cerca de 11 minutos: 9,5 de gravação, mais a conversão e a mixagem. A primeira execução também sintetiza as falas (cerca de 2,5 vezes mais rápido que a fala), e as seguintes as leem do cache. O seed de cada um fica em `backend/script/e2e_demo.pl seed <demo>`. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).

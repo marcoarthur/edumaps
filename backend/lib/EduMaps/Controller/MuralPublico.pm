@@ -35,7 +35,7 @@ sub pagina ($self) {
   }
   my $tipo = $self->param('tipo');
   $tipo = undef unless defined $tipo && $EduMaps::Model::Mural::TIPOS{$tipo};
-  my $feed = $M->feed($dbh, $inep, tipo => $tipo, pagina => $self->param('pagina'));
+  my $feed = $M->feed($dbh, $inep, tipo => $tipo, pagina => $self->param('pagina'), com_id => 1);
   my $ultima = $feed->{total} ? int(($feed->{total} - 1) / $feed->{por_pagina}) + 1 : 1;
   # #961 (MP-05): a suspensão sai do ar em menos de um segundo; sem cópia em cache.
   $self->res->headers->cache_control('no-cache');

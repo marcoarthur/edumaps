@@ -30,7 +30,9 @@ O Mural é a página em que a própria escola conta o que está fazendo, como as
 
 No alto da página pode aparecer uma foto da escola e, abaixo do nome, os links para as redes sociais. Os perfis são mantidos pela escola; o EduMaps não confere o que eles publicam. A foto não mostra pessoas identificáveis.
 
-**Pedir a retirada de uma imagem:** se a foto mostra uma criança, uma pessoa sem autorização ou algo que não devia estar ali, clique em **Pedir a retirada desta imagem**, embaixo dela, e diga o motivo (de 10 a 1000 caracteres). Não precisa de login. A foto sai do ar na hora, até a escola ou a secretaria de educação revisar.
+A escola também pode ter uma **galeria**: imagens dos espaços e das obras. Algumas aparecem dentro de uma publicação (uma ação do plano, por exemplo), com a data, como registro do que foi feito.
+
+**Pedir a retirada de uma imagem:** se a foto mostra uma criança, uma pessoa sem autorização ou algo que não devia estar ali, clique em **Pedir a retirada desta imagem**, embaixo dela (vale para a foto da escola e para cada imagem da galeria), e diga o motivo (de 10 a 1000 caracteres). Não precisa de login. A foto sai do ar na hora, até a escola ou a secretaria de educação revisar.
 
 ## Contestar uma parceria
 

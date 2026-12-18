@@ -9,7 +9,7 @@
   import {
     getRedeMural, getRedeMuralFeed, suspenderRedeMural, retomarRedeMural,
     putRedeMuralPeriodo, cancelarRedeMuralPeriodo,
-    putRedeMuralRedesSociais, retirarRedeMuralImagem, reporRedeMuralImagem, baixarRedeMuralImagem,
+    putRedeMuralRedesSociais, putRedeMuralGaleria, retirarRedeMuralImagem, reporRedeMuralImagem, baixarRedeMuralImagem,
   } from "../api/redeApi.js";
 
   let dados = $state(null);
@@ -148,6 +148,12 @@
                 onchange={() => alternarRede(r, s.rede)} />{s.rotulo}</label>
             {/each}
           </div>
+          <!-- #981 (PZ-05): a galeria de imagens -->
+          <label class="flex items-center gap-1 pt-1 border-t border-gray-100" data-testid="mural-galeria-permitida">
+            <input type="checkbox" disabled={ocupado} checked={r.galeria_permitida !== false}
+              onchange={() => agir(putRedeMuralGaleria, { ...chave(r), permitida: r.galeria_permitida === false })} />
+            As escolas podem ter a galeria de imagens no Mural (até 12 fotos, sem pessoas; desligada, sai do ar e nada é apagado)
+          </label>
         </fieldset>
 
         {#if suspensao && suspensao.chave.tp_dependencia === r.tp_dependencia && suspensao.chave.co_municipio === r.co_municipio}
@@ -200,6 +206,7 @@
               <li class="text-xs rounded-md border p-2 space-y-1 {img.pedidos.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200'}" data-testid="mural-foto">
                 <div class="flex flex-wrap items-center gap-2">
                   <strong>{e.nome}</strong>
+                  <span class="text-gray-500">{img.papel === "galeria" ? "galeria" : "foto da escola"}</span>
                   <span class="text-gray-600">"{img.texto_alt}"</span>
                   <span>{img.retirada ? (img.retirada.por === "rede" ? "retirada pela secretaria" : "fora do ar (pedido de retirada)") : "no ar"}</span>
                   {#if vistas[img.id]}<img src={vistas[img.id]} alt={img.texto_alt} class="w-40 h-24 object-cover rounded border" />

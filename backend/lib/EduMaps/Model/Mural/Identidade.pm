@@ -16,6 +16,10 @@ use EduMaps::Model::Mural::Imagem;
 #   * a capa (PZ-01, PZ-02, PZ-04, PZ-09, PZ-10): uma imagem, sem pessoa
 #     identificável, com a declaração a cada envio e o texto alternativo; o
 #     arquivo publicado é o conferido e limpo (Mural::Imagem);
+#   * a galeria (#981, PZ-06): até 12 imagens, na ordem da escola, com a data
+#     da foto; cada uma pode ser ligada a uma entrada publicada (ação, meta,
+#     parceria, PDDE) e aparece nela. Com a entrada fora do ar, a imagem sai
+#     também. A rede permite ou não a galeria (PZ-05): desligada, sai do ar;
 #   * o pedido de retirada (PZ-08): sem login; a imagem sai do ar no primeiro
 #     pedido, até a escola ou a rede revisar. A rede vê os pedidos no painel
 #     dela, retira e repõe qualquer imagem (PZ-02). A imagem retirada pela
@@ -41,6 +45,9 @@ our $AVISO_LINKS = 'Perfis mantidos pela escola. O EduMaps não confere o conte�
 our $ALT_MIN = 10;
 our $ALT_MAX = 200;
 our $LIMITE_PEDIDOS_DIA = 3;
+our $LIMITE_GALERIA = 12;
+our @TIPOS_LIGAVEIS = qw(acao meta parceria pdde);   # #981 (PZ-06)
+our $AVISO_PDDE = 'Na foto do PDDE, não mostre marca, sala ou local de guarda dos equipamentos: mostre a obra ou o espaço.';
 
 sub _trim ($v) { $v = '' unless defined $v && !ref $v; $v =~ s/^\s+|\s+$//g; $v }
 
@@ -147,7 +154,7 @@ sub salvar_links ($class, $dbh, $inep, $links, $gid) {
 # A capa
 # ---------------------------------------------------------------------------
 
-my $COLS_IMG = q{id, cod_inep, papel, caminho, mime, largura, altura, tamanho, texto_alt,
+my $COLS_IMG = q{id, cod_inep, papel, caminho, mime, largura, altura, tamanho, texto_alt, ordem, entrada_id, data_foto::text AS data_foto,
   to_char(enviada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS enviada_em,
   to_char(retirada_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS retirada_em, retirada_por, retirada_motivo};
 
@@ -158,6 +165,11 @@ sub _imagem_json ($r, %o) {
   $i->{retirada} = defined $r->{retirada_em}
     ? { em => $r->{retirada_em}, por => $r->{retirada_por}, motivo => ($r->{retirada_por} eq 'rede' ? $r->{retirada_motivo} : undef) }
     : undef;
+  if ($r->{papel} eq 'galeria') {
+    $i->{ordem} = 0 + ($r->{ordem} // 0);
+    $i->{entrada_id} = defined $r->{entrada_id} ? 0 + $r->{entrada_id} : undef;
+    $i->{data_foto} = $r->{data_foto};
+  }
   $i->{url} = $o{url} if $o{url};
   return $i;
 }
@@ -174,25 +186,153 @@ sub imagem ($class, $dbh, $inep, $id) {
     qq{SELECT $COLS_IMG FROM clean.mural_imagens WHERE id = ? AND cod_inep = ? AND removida_em IS NULL}, undef, $id, $inep);
 }
 
+# Se a imagem está no ar na página pública: não retirada; na galeria, a rede
+# permite e a entrada ligada (se houver) está publicada. O fora do ar da rede
+# é conferido à parte.
+sub _visivel ($class, $dbh, $inep, $r) {
+  return 0 if defined $r->{retirada_em};
+  return 1 if $r->{papel} eq 'capa';
+  return 0 unless $class->galeria_permitida_escola($dbh, $inep);
+  return 1 unless defined $r->{entrada_id};
+  my ($pub) = $dbh->selectrow_array(q{SELECT estado = 'publicado' FROM clean.mural_entradas WHERE id = ? AND cod_inep = ?},
+    undef, $r->{entrada_id}, $inep);
+  return $pub ? 1 : 0;
+}
+
 # O arquivo de uma imagem no ar (para a página pública): { caminho, mime } ou undef.
 sub arquivo_publico ($class, $dbh, $inep, $id) {
   my $r = $class->imagem($dbh, $inep, $id) // return undef;
-  return undef if defined $r->{retirada_em};
+  return undef unless $class->_visivel($dbh, $inep, $r);
   require EduMaps::Model::Mural::Rede;
   return undef if EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $inep);
   return { caminho => $r->{caminho}, mime => $r->{mime} };
 }
 
+# ---------------------------------------------------------------------------
+# A galeria (#981)
+# ---------------------------------------------------------------------------
+
+sub galeria_permitida ($class, $dbh, $dep, $mun) {
+  my ($p) = $dbh->selectrow_array(
+    q{SELECT permitida FROM clean.mural_rede_galeria WHERE tp_dependencia = ? AND co_municipio = ?}, undef, $dep, $mun);
+  return defined $p ? ($p ? 1 : 0) : 1;
+}
+
+sub galeria_permitida_escola ($class, $dbh, $inep) {
+  my $r = $class->rede_da_escola($dbh, $inep) // return 1;
+  return $class->galeria_permitida($dbh, @$r);
+}
+
+# undef (ok) ou [status, erro].
+sub definir_galeria ($class, $dbh, $gid, $dep, $mun, $permitida) {
+  return [ 400, 'Informe se a galeria é permitida (true ou false).' ] unless defined $permitida;
+  $dbh->do(<<~'SQL', undef, $dep, $mun, ($permitida ? 1 : 0), $gid);
+    INSERT INTO clean.mural_rede_galeria (tp_dependencia, co_municipio, permitida, definido_por) VALUES (?, ?, ?::int::boolean, ?)
+    ON CONFLICT (tp_dependencia, co_municipio)
+    DO UPDATE SET permitida = EXCLUDED.permitida, definido_em = now(), definido_por = EXCLUDED.definido_por
+    SQL
+  return undef;
+}
+
+# As entradas publicadas a que uma imagem pode se ligar: [{ id, tipo, rotulo, titulo }].
+sub entradas_ligaveis ($class, $dbh, $inep) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $inep, \@TIPOS_LIGAVEIS);
+    SELECT id, tipo, conteudo::text AS conteudo FROM clean.mural_entradas
+     WHERE cod_inep = ? AND estado = 'publicado' AND tipo = ANY(?)
+     ORDER BY publicado_em DESC, id DESC
+    SQL
+  # o conteúdo pelo decode_json (como em Mural::_linha): o ->> devolve bytes sem decodificar
+  return [ map { +{ id => 0 + $_->{id}, tipo => $_->{tipo}, titulo => Mojo::JSON::decode_json($_->{conteudo})->{titulo},
+                    rotulo => ($EduMaps::Model::Mural::TIPOS{ $_->{tipo} } // {})->{rotulo} // $_->{tipo} } } @$rows ];
+}
+
+# A entrada e a data de uma imagem da galeria. ([entrada_id|undef, data|undef]) ou { erro }.
+sub _ligacao ($class, $dbh, $inep, $o) {
+  my $ent = $o->{entrada_id};
+  $ent = undef if defined $ent && !ref $ent && $ent eq '';
+  if (defined $ent) {
+    return { erro => 'Entrada inválida.' } unless !ref $ent && $ent =~ /^\d+$/;
+    my %ok = map { ($_->{id} => 1) } @{ $class->entradas_ligaveis($dbh, $inep) };
+    return { erro => 'A imagem só se liga a uma ação, meta, parceria ou PDDE publicados no Mural desta escola.' } unless $ok{$ent};
+  }
+  my $data = _trim($o->{data_foto});
+  if (length $data) {
+    return { erro => 'Informe a data da foto (AAAA-MM-DD).' } unless $data =~ /^\d{4}-\d{2}-\d{2}$/;
+    my ($valida, $futura, $antiga) = eval {
+      $dbh->selectrow_array(q{SELECT true, ?::date > (now() AT TIME ZONE 'America/Sao_Paulo')::date, ?::date < '2000-01-01'}, undef, $data, $data) };
+    return { erro => 'Data da foto inexistente.' } unless $valida;
+    return { erro => 'A data da foto não pode ser no futuro.' } if $futura;
+    return { erro => 'A data da foto é antiga demais.' } if $antiga;
+  }
+  return [ (defined $ent ? 0 + $ent : undef), (length $data ? $data : undef) ];
+}
+
+sub _galeria_rows ($dbh, $inep) {
+  $dbh->selectall_arrayref(
+    qq{SELECT $COLS_IMG FROM clean.mural_imagens WHERE cod_inep = ? AND papel = 'galeria' AND removida_em IS NULL ORDER BY ordem, id},
+    { Slice => {} }, $inep);
+}
+
+# Uma imagem nova na galeria. $o: { texto_alt, declaracao, entrada_id?, data_foto?, base }.
+sub salvar_galeria ($class, $dbh, $inep, $bytes, $o, $gid) {
+  return { erro => 'A secretaria de educação não permite a galeria no Mural das escolas da rede.', status => 403 }
+    unless $class->galeria_permitida_escola($dbh, $inep);
+  return { erro => "A galeria tem no máximo $LIMITE_GALERIA imagens. Apague uma antes de enviar outra.", status => 409 }
+    if @{ _galeria_rows($dbh, $inep) } >= $LIMITE_GALERIA;
+  my $lig = $class->_ligacao($dbh, $inep, $o);
+  return { erro => $lig->{erro}, status => 400 } if ref $lig eq 'HASH';
+  return $class->_salvar_imagem($dbh, $inep, 'galeria', $bytes, { %$o, entrada_id => $lig->[0], data_foto => $lig->[1] }, $gid);
+}
+
+# Muda o texto alternativo, a entrada ou a data de uma imagem da galeria.
+sub editar_imagem ($class, $dbh, $inep, $id, $o, $gid) {
+  my $r = $class->imagem($dbh, $inep, $id) // return { erro => 'Imagem não encontrada.', status => 404 };
+  return { erro => 'Só as imagens da galeria têm entrada e data.', status => 400 } if $r->{papel} ne 'galeria';
+  my $alt = exists $o->{texto_alt} ? _trim($o->{texto_alt}) : $r->{texto_alt};
+  my $e = $class->_alt_erro($alt);
+  return { erro => $e, status => 400 } if $e;
+  my $lig = $class->_ligacao($dbh, $inep, {
+    entrada_id => (exists $o->{entrada_id} ? $o->{entrada_id} : $r->{entrada_id}),
+    data_foto  => (exists $o->{data_foto} ? $o->{data_foto} : $r->{data_foto}) });
+  return { erro => $lig->{erro}, status => 400 } if ref $lig eq 'HASH';
+  $dbh->do(q{UPDATE clean.mural_imagens SET texto_alt = ?, entrada_id = ?, data_foto = ? WHERE id = ?}, undef, $alt, @$lig, $r->{id});
+  return { imagem => _imagem_json($class->imagem($dbh, $inep, $id)) };
+}
+
+# A ordem da galeria: a lista inteira dos ids, na ordem nova.
+sub ordenar ($class, $dbh, $inep, $ids) {
+  return { erro => 'Informe a lista das imagens.', status => 400 } unless ref $ids eq 'ARRAY';
+  my @atuais = map { $_->{id} } @{ _galeria_rows($dbh, $inep) };
+  my @novos = grep { defined && !ref && /^\d+$/ } @$ids;
+  return { erro => 'A lista precisa ter todas as imagens da galeria, cada uma uma vez.', status => 400 }
+    unless @novos == @$ids && join(',', sort { $a <=> $b } @novos) eq join(',', sort { $a <=> $b } @atuais);
+  my $i = 0;
+  $dbh->do(q{UPDATE clean.mural_imagens SET ordem = ? WHERE id = ?}, undef, ++$i, $_) for @novos;
+  return { ok => 1 };
+}
+
+sub _alt_erro ($class, $alt) {
+  return "Descreva a imagem em $ALT_MIN a $ALT_MAX caracteres (o texto alternativo, para quem não vê a imagem)."
+    if length $alt < $ALT_MIN || length $alt > $ALT_MAX;
+  my $prob = EduMaps::Model::Mural->pii_problemas({ texto_alt => $alt });
+  return "O texto alternativo $prob->[0]{motivo}: não escreva dado pessoal." if @$prob;
+  return undef;
+}
+
 # Grava a capa. $bytes: o arquivo enviado; $o: { texto_alt, declaracao, base }.
 # { imagem } ou { erro, status }.
 sub salvar_capa ($class, $dbh, $inep, $bytes, $o, $gid) {
+  return $class->_salvar_imagem($dbh, $inep, 'capa', $bytes, $o, $gid);
+}
+
+# A gravação comum da capa e da galeria: a declaração, o texto alternativo, a
+# conferência do arquivo. A capa substitui a anterior; a galeria vai ao fim.
+sub _salvar_imagem ($class, $dbh, $inep, $papel, $bytes, $o, $gid) {
   return { erro => 'Marque a declaração: a imagem não mostra pessoa identificável nem promoção pessoal.', status => 400 }
     unless $o->{declaracao};
   my $alt = _trim($o->{texto_alt});
-  return { erro => "Descreva a imagem em $ALT_MIN a $ALT_MAX caracteres (o texto alternativo, para quem não vê a imagem).", status => 400 }
-    if length $alt < $ALT_MIN || length $alt > $ALT_MAX;
-  my $prob = EduMaps::Model::Mural->pii_problemas({ texto_alt => $alt });
-  return { erro => "O texto alternativo $prob->[0]{motivo}: não escreva dado pessoal.", status => 400 } if @$prob;
+  my $e = $class->_alt_erro($alt);
+  return { erro => $e, status => 400 } if $e;
   my $c = EduMaps::Model::Mural::Imagem->conferir($bytes);
   return { erro => $c->{erro}, status => 400 } if $c->{erro};
 
@@ -203,13 +343,16 @@ sub salvar_capa ($class, $dbh, $inep, $bytes, $o, $gid) {
   my $ok = eval { $abs->dirname->make_path; $abs->spew($c->{bytes}); 1 };
   return { erro => 'Não foi possível salvar a imagem.', status => 500 } unless $ok;
 
-  my $antiga = _capa_row($dbh, $inep);
+  my $antiga = $papel eq 'capa' ? _capa_row($dbh, $inep) : undef;
   my $id = eval {
     $dbh->begin_work;
     $dbh->do(q{UPDATE clean.mural_imagens SET removida_em = now() WHERE id = ?}, undef, $antiga->{id}) if $antiga;
-    my ($novo) = $dbh->selectrow_array(<<~'SQL', undef, $inep, $rel, @{$c}{qw(mime largura altura tamanho)}, $sha, $alt, $DECLARACAO, $gid);
-      INSERT INTO clean.mural_imagens (cod_inep, papel, caminho, mime, largura, altura, tamanho, sha1, texto_alt, declaracao, enviada_por)
-      VALUES (?, 'capa', ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+    my ($ordem) = $dbh->selectrow_array(
+      q{SELECT coalesce(max(ordem), 0) + 1 FROM clean.mural_imagens WHERE cod_inep = ? AND papel = ? AND removida_em IS NULL}, undef, $inep, $papel);
+    my ($novo) = $dbh->selectrow_array(<<~'SQL', undef, $inep, $papel, $rel, @{$c}{qw(mime largura altura tamanho)}, $sha, $alt, $DECLARACAO, $gid, $ordem, $o->{entrada_id}, $o->{data_foto});
+      INSERT INTO clean.mural_imagens (cod_inep, papel, caminho, mime, largura, altura, tamanho, sha1, texto_alt, declaracao, enviada_por,
+                                       ordem, entrada_id, data_foto)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
       SQL
     $dbh->commit;
     $novo;
@@ -273,7 +416,7 @@ sub repor_rede ($class, $dbh, $inep, $id, $gid) {
 
 sub pedir_retirada ($class, $dbh, $inep, $id, $motivo, $origem_hash) {
   my $r = $class->imagem($dbh, $inep, $id);
-  return { erro => 'Imagem não encontrada.', status => 404 } unless $r && !defined $r->{retirada_em};
+  return { erro => 'Imagem não encontrada.', status => 404 } unless $r && $class->_visivel($dbh, $inep, $r);
   require EduMaps::Model::Mural::Rede;
   return { erro => 'O Mural está fora do ar.', status => 404 } if EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $inep);
   $motivo = _trim($motivo);
@@ -317,8 +460,14 @@ sub redes_def ($class = undef) { [ map { +{ rede => $_->{rede}, rotulo => $_->{r
 sub gestor ($class, $dbh, $inep) {
   my $capa = _imagem_json(_capa_row($dbh, $inep));
   $capa->{pedidos} = $class->pedidos($dbh, $capa->{id}) if $capa;
+  my @gal = map { my $i = _imagem_json($_); $i->{pedidos} = $class->pedidos($dbh, $i->{id}); $i } @{ _galeria_rows($dbh, $inep) };
   return {
     capa => $capa,
+    galeria => \@gal,
+    galeria_permitida => ($class->galeria_permitida_escola($dbh, $inep) ? \1 : \0),
+    limite_galeria => $LIMITE_GALERIA,
+    entradas_ligaveis => $class->entradas_ligaveis($dbh, $inep),
+    aviso_pdde => $AVISO_PDDE,
     links => $class->links($dbh, $inep),
     redes => redes_def(),
     redes_permitidas => $class->redes_permitidas_escola($dbh, $inep),
@@ -330,12 +479,17 @@ sub gestor ($class, $dbh, $inep) {
 # Para a página pública: a capa no ar e os links permitidos. Fora do ar: nada.
 sub publico ($class, $dbh, $inep) {
   require EduMaps::Model::Mural::Rede;
-  return { capa => undef, links => [] } if EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $inep);
+  return { capa => undef, links => [], galeria => [], por_entrada => {} } if EduMaps::Model::Mural::Rede->fora_do_ar($dbh, $inep);
   my $r = _capa_row($dbh, $inep);
   my $capa = $r && !defined $r->{retirada_em} ? _imagem_json($r, url => "/mural/$inep/imagem/$r->{id}") : undef;
   my %perm = map { ($_ => 1) } @{ $class->redes_permitidas_escola($dbh, $inep) };
   my @links = map { +{ %$_, rotulo => $REDE{ $_->{rede} }{rotulo} } } grep { $perm{ $_->{rede} } } @{ $class->links($dbh, $inep) };
-  return { capa => $capa, links => \@links, aviso_links => $AVISO_LINKS };
+  my (@gal, %por);
+  for my $g (grep { $class->_visivel($dbh, $inep, $_) } @{ _galeria_rows($dbh, $inep) }) {
+    my $i = _imagem_json($g, url => "/mural/$inep/imagem/$g->{id}");
+    defined $i->{entrada_id} ? push @{ $por{ $i->{entrada_id} } }, $i : push @gal, $i;
+  }
+  return { capa => $capa, links => \@links, aviso_links => $AVISO_LINKS, galeria => \@gal, por_entrada => \%por };
 }
 
 # Para a rede: por escola, a capa (inclusive a retirada) e os pedidos abertos.
