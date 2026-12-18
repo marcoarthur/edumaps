@@ -23,7 +23,7 @@
   - o botão nativo do arquivo sai em inglês: usar um botão próprio.
 - **Correção:** o limite da contestação usa o IP real atrás do nginx (`client_ip_app`).
 - **Vídeos novos:** `mural-identidade` e `mural-galeria`; o Mural tem agora 10.
-- **Instável:** `t/05-tasks/normas_busca.t` sob `-j4` (passa isolado).
+- **Instáveis sob `-j4`:** `t/05-tasks/normas_busca.t` e `t/02-models/ideb_decomposto.t`, que confere a tabela global do IDEB enquanto outro teste insere linhas. Este último falhou no CI do main (e04c0bab) e passou na repetição; isolado, passa.
 - **Fechamento:** a nota técnica 361, o ciclo `2026-12-17-mural-personalizacao` e o plano v2.49 (local, com tag).
 
 ## Sessão 2026-12-17 (iv): rodada VD, os vídeos de demonstração
