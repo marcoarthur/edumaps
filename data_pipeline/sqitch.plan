@@ -251,3 +251,4 @@ mural_identidade [mural_rede] 2026-12-18T03:00:00Z Marco Arthur <arthurpbs@gmail
 mural_galeria [mural_identidade] 2026-12-18T04:00:00Z Marco Arthur <arthurpbs@gmail.com> # #981: a galeria de imagens do Mural, ligada as entradas, e a rede que a permite
 mural_retirada_revisada [mural_galeria] 2026-12-18T05:00:00Z Marco Arthur <arthurpbs@gmail.com> # #984: a revisao do pedido de retirada vale nos pedidos seguintes
 formacoes_gestao [mural_retirada_revisada] 2026-12-18T19:00:00Z Marco Arthur <arthurpbs@gmail.com> # #993: a trilha curta de formacao em gestao escolar (nacional, UF ou a rede)
+formacoes_gestao_indicacoes [formacoes_gestao] 2026-12-18T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1003: a rede indica as ofertas nacionais e da UF da trilha (GM-06)

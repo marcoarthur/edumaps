@@ -62,6 +62,14 @@ test("formacao-gestao @demo", async ({ demo, page }) => {
   await form.getByRole("button", { name: "Cadastrar formação" }).click();
   await expect(secao.getByRole("status")).toContainText("as escolas da rede veem");
   await demo.destacar(secao.getByTestId("formacao-item").first(), "A formação da rede entra no topo da lista, com a fonte e a data.", 3);
+  // #1003 (GM-06): a rede indica uma oferta nacional às escolas.
+  const nacional = secao.getByTestId("formacao-item").filter({ hasText: "Curso de gestão escolar (exemplo)" });
+  await nacional.scrollIntoViewIfNeeded();
+  await demo.destacar(nacional.getByTestId("formacao-indicar"),
+    "A rede também pode indicar uma oferta nacional às escolas. Indicar não diz que o curso conta para a carreira.", 3.5);
+  await nacional.getByRole("checkbox", { name: /A rede indica Curso de gestão escolar/ }).check();
+  await expect(secao.getByRole("status")).toContainText("a sua rede indica");
+  await demo.destacar(nacional.getByTestId("formacao-indicar"), "A indicação fica com a data.", 2.5);
 
   // Cena 4 — A diretora vê a da rede primeiro.
   await demo.cena("A diretora vê a formação da rede", "Primeiro a rede, depois a UF e o nacional");
@@ -70,5 +78,9 @@ test("formacao-gestao @demo", async ({ demo, page }) => {
   const primeira = page.getByTestId("formacao-item").first();
   await expect(primeira).toContainText("da sua rede");
   await demo.destacar(primeira, "A formação da rede aparece primeiro, com 120 horas declaradas e a turma de março.", 3.5);
+  const indicada = page.getByTestId("formacao-indicada").first();
+  await indicada.scrollIntoViewIfNeeded();
+  await demo.destacar(indicada, "E vê qual curso nacional a rede indica, desde quando.", 3);
+  await demo.destacar(page.getByTestId("formacao-indicada-nota"), "A nota lembra: é o que a secretaria declarou, não uma regra de carreira.", 3);
   await demo.pausa(1);
 });

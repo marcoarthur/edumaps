@@ -211,8 +211,17 @@ export const redeHandlers = [
       formacoes: [
         { id: 1, nome: "Curso nacional de gestão escolar", ofertante: "Ofertante nacional fictício", url: "https://exemplo.test/nacional", carga_horaria: 80,
           modalidade: "online", modalidade_rotulo: "a distância (on-line)", gratuito: true, escopo: "nacional", fonte: "Página do curso",
-          conferido_em: "2026-12-01", antiga: false, oitenta_ou_mais: true },
+          conferido_em: "2026-12-01", antiga: false, oitenta_ou_mais: true, indicacoes: [] },
       ] });
+  }),
+  http.put("/api/rede/formacoes/:id/indicacao", async ({ request }) => {
+    const b = await request.json();
+    return HttpResponse.json({ aviso: "Não é ranking nem recomendação.", formacoes: [
+      { id: 1, nome: "Curso nacional de gestão escolar", ofertante: "Ofertante nacional fictício", url: "https://exemplo.test/nacional", carga_horaria: 80,
+        modalidade: "online", modalidade_rotulo: "a distância (on-line)", gratuito: true, escopo: "nacional", fonte: "Página do curso",
+        conferido_em: "2026-12-01", antiga: false, oitenta_ou_mais: true,
+        indicacoes: b.indica ? [{ tp_dependencia: b.tp_dependencia, co_municipio: b.co_municipio, indicada_em: "2026-12-18" }] : [] },
+    ] });
   }),
   http.post("/api/rede/formacoes", async ({ request }) => {
     const b = await request.json();

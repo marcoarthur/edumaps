@@ -29,11 +29,6 @@ export default defineConfig(({ mode }) => {
         strategies: "injectManifest",
         srcDir: "src",
         filename: "sw.js",
-        // O bundle principal chegou a 2.096.750 bytes, 400 abaixo do limite
-        // padrão de 2 MiB do precache (#999): acima dele, o build falha. O
-        // limite sobe para 3 MiB, para o bundle seguir no cache offline;
-        // dividir o bundle é o passo seguinte.
-        injectManifest: { maximumFileSizeToCacheInBytes: 3 * 1024 * 1024 },
         includeAssets: ["favicon.svg"],
         manifest: {
           name: "EduMaps",
@@ -111,6 +106,12 @@ export default defineConfig(({ mode }) => {
           manualChunks(id) {
             if (id.includes("leaflet")) return "vendor-leaflet";
             if (id.includes("@carbon")) return "vendor-charts";
+            // As dependências num chunk próprio: o bundle principal tinha
+            // 2 MiB, no limite do precache do PWA (#1002). O vendor muda
+            // pouco e fica no cache entre os deploys. Não há chunk por
+            // feature: as features se importam em ciclo (gestor, chat,
+            // schools), e chunks em ciclo quebram a ordem de inicialização.
+            if (id.includes("node_modules")) return "vendor";
           },
         },
       },

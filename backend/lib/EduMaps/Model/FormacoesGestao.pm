@@ -92,8 +92,53 @@ sub _listar ($dbh, $hoje, $ufs, $redes, %o) {
 # A administração: as nacionais e as de UF (as das redes não).
 sub para_admin ($class, $dbh, $hoje) { _listar($dbh, $hoje, [], [], todas_ufs => 1) }
 
-# A conta de rede: as das suas redes, as da UF delas e as nacionais.
-sub para_rede ($class, $dbh, $redes, $hoje) { _listar($dbh, $hoje, _ufs_das_redes($dbh, $redes), $redes) }
+# #1003 (GM-06): as indicações das redes dadas nas ofertas da lista:
+# { formacao_id => [ { tp_dependencia, co_municipio, indicada_em } ] }.
+sub _indicacoes ($dbh, $ids, $redes) {
+  return {} unless @$ids && @$redes;
+  my $w = join ' OR ', ('(tp_dependencia = ? AND co_municipio = ?)') x @$redes;
+  my %h;
+  for my $r (@{ $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $ids, map { @$_ } @$redes) }) {
+    SELECT formacao_id, tp_dependencia, co_municipio, indicada_em::text AS indicada_em
+      FROM clean.formacoes_gestao_indicacoes WHERE formacao_id = ANY(?) AND ($w)
+     ORDER BY tp_dependencia, co_municipio
+    SQL
+    push @{ $h{ $r->{formacao_id} } }, { tp_dependencia => 0 + $r->{tp_dependencia}, co_municipio => 0 + $r->{co_municipio},
+      indicada_em => $r->{indicada_em} };
+  }
+  return \%h;
+}
+
+# A conta de rede: as das suas redes, as da UF delas e as nacionais. As
+# nacionais e as da UF levam `indicacoes`: as redes da conta que as indicam.
+sub para_rede ($class, $dbh, $redes, $hoje) {
+  my $l = _listar($dbh, $hoje, _ufs_das_redes($dbh, $redes), $redes);
+  my $ind = _indicacoes($dbh, [ map { $_->{id} } grep { $_->{escopo} ne 'rede' } @$l ], $redes);
+  $_->{indicacoes} = $ind->{ $_->{id} } // [] for grep { $_->{escopo} ne 'rede' } @$l;
+  return $l;
+}
+
+# #1003 (GM-06): a rede indica (ou deixa de indicar) uma oferta nacional ou
+# da UF dela às suas escolas. 1, ou 0 se a oferta não é nacional nem da UF
+# da rede.
+sub indicar ($class, $dbh, $gestor_id, $id, $rede, $sim) {
+  my ($ok) = $dbh->selectrow_array(<<~'SQL', undef, $id, $rede->[1]);
+    SELECT 1 FROM clean.formacoes_gestao f
+     WHERE f.id = ? AND f.tp_dependencia IS NULL
+       AND (f.sg_uf IS NULL OR f.sg_uf IN (SELECT DISTINCT sg_uf FROM clean.censo_escolas WHERE co_municipio = ?))
+    SQL
+  return 0 unless $ok;
+  if ($sim) {
+    $dbh->do(<<~'SQL', undef, $id, @$rede, $gestor_id);
+      INSERT INTO clean.formacoes_gestao_indicacoes (formacao_id, tp_dependencia, co_municipio, definido_por)
+      VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING
+      SQL
+  } else {
+    $dbh->do('DELETE FROM clean.formacoes_gestao_indicacoes WHERE formacao_id = ? AND tp_dependencia = ? AND co_municipio = ?',
+      undef, $id, @$rede);
+  }
+  return 1;
+}
 
 # A escola: a rede dela, a UF dela e as nacionais. A escola privada não tem
 # rede pública: só a UF e as nacionais.
@@ -105,7 +150,11 @@ sub para_escola ($class, $dbh, $inep, $hoje, %o) {
     'SELECT tp_dependencia, co_municipio, sg_uf FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1',
     undef, 0 + $inep);
   my @redes = $com_rede && $e && $e->{tp_dependencia} =~ /^[123]$/ ? ([ $e->{tp_dependencia}, $e->{co_municipio} ]) : ();
-  return _listar($dbh, $hoje, $e && $e->{sg_uf} ? [ $e->{sg_uf} ] : [], \@redes);
+  my $l = _listar($dbh, $hoje, $e && $e->{sg_uf} ? [ $e->{sg_uf} ] : [], \@redes);
+  # #1003 (GM-06): "a sua rede indica", com a data. A ordem não muda.
+  my $ind = _indicacoes($dbh, [ map { $_->{id} } @$l ], \@redes);
+  for (@$l) { $_->{indicada_pela_rede} = $ind->{ $_->{id} }[0]{indicada_em} if $ind->{ $_->{id} } }
+  return $l;
 }
 
 sub criar ($class, $dbh, $gestor_id, $d, $rede = undef) {

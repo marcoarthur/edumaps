@@ -12,7 +12,7 @@ export const FORMACOES = {
       fonte: "Página do curso", conferido_em: "2025-01-10", antiga: true, oitenta_ou_mais: false },
     { id: 1, nome: "Curso nacional de gestão escolar", ofertante: "Ofertante nacional fictício", url: "https://exemplo.test/nacional",
       carga_horaria: 80, modalidade: "online", modalidade_rotulo: "a distância (on-line)", gratuito: true, escopo: "nacional",
-      fonte: "Página do curso", conferido_em: "2026-12-01", antiga: false, oitenta_ou_mais: true },
+      fonte: "Página do curso", conferido_em: "2026-12-01", antiga: false, oitenta_ou_mais: true, indicada_pela_rede: "2026-12-10" },
   ],
 };
 

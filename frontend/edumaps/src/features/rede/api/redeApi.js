@@ -160,6 +160,11 @@ export function putRedeFormacao(id, body) {
   return apiClient.put(`${BASE}/formacoes/${id}`, body);
 }
 
+// #1003 (GM-06): a rede indica (ou não) uma oferta nacional ou da UF às suas escolas.
+export function putRedeFormacaoIndicacao(id, body) {
+  return apiClient.put(`${BASE}/formacoes/${id}/indicacao`, body);
+}
+
 export function deleteRedeFormacao(id) {
   return apiClient.delete(`${BASE}/formacoes/${id}`);
 }

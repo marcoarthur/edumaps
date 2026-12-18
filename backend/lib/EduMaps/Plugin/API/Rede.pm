@@ -58,6 +58,7 @@ sub register ($self, $app, @args) {
   $auth->post('/formacoes')->to('rede#formacao_criar')->name('rede_formacao_criar');
   $auth->put('/formacoes/:id' => [ id => qr/\d{1,18}/ ])->to('rede#formacao_editar')->name('rede_formacao_editar');
   $auth->delete('/formacoes/:id' => [ id => qr/\d{1,18}/ ])->to('rede#formacao_remover')->name('rede_formacao_remover');
+  $auth->put('/formacoes/:id/indicacao' => [ id => qr/\d{1,18}/ ])->to('rede#formacao_indicar')->name('rede_formacao_indicar');  # #1003
   $auth->post('/assessor/atualizar')->to('rede#assessor_atualizar')->name('rede_assessor_atualizar');   # #899
   $auth->get('/contas-escolas')->to('rede#contas_escolas')->name('rede_contas_escolas');                  # #897, #898
   $auth->put('/contas-escolas/:id' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_decidir')->name('rede_conta_escola_decidir');

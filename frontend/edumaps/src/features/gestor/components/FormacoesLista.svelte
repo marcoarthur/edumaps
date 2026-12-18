@@ -22,6 +22,11 @@
       <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <a class="text-base font-semibold text-blue-800 underline" href={f.url} target="_blank" rel="noopener noreferrer">{f.nome}</a>
         <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{escopo(f)}</span>
+        {#if f.indicada_pela_rede}
+          <!-- #1003 (GM-06): o que a rede declarou, com a data; sem efeito de carreira. -->
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200" data-testid="formacao-indicada">
+            a sua rede indica (desde {data(f.indicada_pela_rede)})</span>
+        {/if}
       </div>
       <p class="text-sm text-gray-700">
         {f.ofertante} · {f.carga_horaria} h declaradas{f.oitenta_ou_mais ? " (80 h ou mais)" : ""} · {f.modalidade_rotulo} ·
