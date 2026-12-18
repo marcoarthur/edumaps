@@ -345,6 +345,7 @@ sub feed ($class, $dbh, $cod_inep, %o) {
   my @ent = map {
     my $e = _linha($_);
     my $o = +{ map { ($_ => $e->{$_}) } qw(tipo rotulo conteudo primeira_publicacao atualizado_em) };
+    $o->{id} = $e->{id} if $o{com_id};   # #981: só a página HTML (as imagens ligadas); a API pública não expõe o id
     if (($TIPOS{ $e->{tipo} } // {})->{contestavel}) {
       $o->{contestar} = $e->{id};    # o que o formulário de contestação envia
       $o->{contestacoes} = $class->_contestacoes_publicas($dbh, $e->{id});

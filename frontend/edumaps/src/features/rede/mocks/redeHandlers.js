@@ -50,7 +50,7 @@ function muralPainel() {
 export function resetRedeMock() {
   mural = {
     rede: { tp_dependencia: 3, co_municipio: 1100205, dependencia: "Municipal", municipio: "Porto Velho", uf: "RO",
-            suspensa: null, periodos: [], redes_sociais: ["instagram", "facebook", "youtube", "tiktok", "site"],
+            suspensa: null, periodos: [], redes_sociais: ["instagram", "facebook", "youtube", "tiktok", "site"], galeria_permitida: true,
             proxima_eleicao: { ano: 2028, esfera: "municipal", primeiro_turno: "2028-10-01", inicio: "2028-07-01", fim: "2028-10-29" },
             lembrete: "A eleição municipal de 2028 é em 01/10/2028 (1º turno). O período eleitoral sugerido começa em 01/07/2028." },
     escolas: [
@@ -110,6 +110,10 @@ export const POLITICAS_REDE = {
 
 export const redeHandlers = [
   http.get("/api/rede/mural", () => HttpResponse.json(muralPainel())),
+  http.put("/api/rede/mural/galeria", async ({ request }) => {
+    mural.rede.galeria_permitida = (await request.json()).permitida;
+    return HttpResponse.json(muralPainel());
+  }),
   http.put("/api/rede/mural/redes-sociais", async ({ request }) => {
     mural.rede.redes_sociais = (await request.json()).redes;
     return HttpResponse.json(muralPainel());

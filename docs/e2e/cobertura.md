@@ -8,6 +8,18 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-17 (PZ) (a foto, as redes e a galeria do Mural, #980 e #981)
+
+Os demos `mural-identidade` e `mural-galeria`, narrados, no Chromium do Playwright contra o backend do banco de fixtures.
+
+| Verificação | Resultado |
+|---|---|
+| `mural-identidade`: a regra, a foto reduzida no navegador, os links, a página pública com a foto e os links, o pedido de retirada (a foto sai do ar), a escola repõe (106 s, 22 falas, nenhuma sobreposição) | 🟢 |
+| `mural-galeria`: a imagem ligada à ação aparece dentro dela com a data; a outra vai à galeria da página; a ordem muda (76 s, 16 falas, nenhuma sobreposição) | 🟢 |
+| O botão de escolher a foto em português (o do navegador saía "Choose File") | 🟢 |
+| O título da publicação com acento no seletor da galeria (saía "pÃ¡tio" antes da correção) | 🟢 |
+| O seed e os arquivos de imagem apagados no fim | 🟢 |
+
 ## Rodada 2026-12-17 (VD-3) (a narração com o Kokoro, #978)
 
 Branch `test/e2e-demo-narracao`. Os oito demos narrados com o Kokoro

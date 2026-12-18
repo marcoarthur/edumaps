@@ -315,6 +315,10 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/mural/identidade' => $check)->to('gestor_mural#identidade')->name('gestor_mural_identidade');
   $auth->put('/:cod_inep/mural/identidade/links' => $check)->to('gestor_mural#links')->name('gestor_mural_links');
   $auth->post('/:cod_inep/mural/identidade/capa' => $check)->to('gestor_mural#capa')->name('gestor_mural_capa');
+  # #981: a galeria (antes de imagens/:id)
+  $auth->post('/:cod_inep/mural/identidade/galeria' => $check)->to('gestor_mural#galeria')->name('gestor_mural_galeria');
+  $auth->put('/:cod_inep/mural/identidade/galeria/ordem' => $check)->to('gestor_mural#galeria_ordem')->name('gestor_mural_galeria_ordem');
+  $auth->put('/:cod_inep/mural/imagens/:id' => $mi_check)->to('gestor_mural#imagem_editar')->name('gestor_mural_imagem_editar');
   $auth->get('/:cod_inep/mural/imagens/:id' => $mi_check)->to('gestor_mural#imagem_arquivo')->name('gestor_mural_imagem');
   $auth->post('/:cod_inep/mural/imagens/:id/repor' => $mi_check)->to('gestor_mural#imagem_repor')->name('gestor_mural_imagem_repor');
   $auth->delete('/:cod_inep/mural/imagens/:id' => $mi_check)->to('gestor_mural#imagem_apagar')->name('gestor_mural_imagem_apagar');

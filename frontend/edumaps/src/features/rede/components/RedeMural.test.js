@@ -92,4 +92,12 @@ describe("RedeMural: as fotos e as redes sociais (#980)", () => {
     await fireEvent.click(tiktok);
     await waitFor(() => expect(within(screen.getByTestId("mural-redes-sociais")).getByRole("checkbox", { name: "TikTok" })).not.toBeChecked());
   });
+
+  it("a rede desliga a galeria das escolas (#981)", async () => {
+    render(RedeMural);
+    const cb = within(await screen.findByTestId("mural-galeria-permitida")).getByRole("checkbox");
+    expect(cb).toBeChecked();
+    await fireEvent.click(cb);
+    await waitFor(() => expect(within(screen.getByTestId("mural-galeria-permitida")).getByRole("checkbox")).not.toBeChecked());
+  });
 });

@@ -38,9 +38,16 @@ const REDES = [
   { rede: "site", rotulo: "Site oficial", exemplo: "https://….gov.br ou https://….edu.br" },
 ];
 let identidade;
-export function resetIdentidadeMock({ capa = null, permitidas = REDES.map((r) => r.rede) } = {}) {
+export function resetIdentidadeMock({ capa = null, permitidas = REDES.map((r) => r.rede), galeria = [], galeriaPermitida = true, limite = 12 } = {}) {
   identidade = {
-    capa, links: [], redes: REDES, redes_permitidas: permitidas, aviso_links: "Perfis mantidos pela escola. O EduMaps não confere o conteúdo deles.",
+    capa, links: [],
+    // #981: a galeria
+    galeria, galeria_permitida: galeriaPermitida, limite_galeria: limite,
+    entradas_ligaveis: [
+      { id: 501, tipo: "acao", rotulo: "Ação do plano", titulo: "Horta da escola" },
+      { id: 502, tipo: "pdde", rotulo: "Demonstrativo do PDDE", titulo: "PDDE 2026" },
+    ],
+    aviso_pdde: "Na foto do PDDE, não mostre marca, sala ou local de guarda dos equipamentos: mostre a obra ou o espaço.", redes: REDES, redes_permitidas: permitidas, aviso_links: "Perfis mantidos pela escola. O EduMaps não confere o conteúdo deles.",
     regras: { max_bytes: 614400, max_lado: 1600, min_lado: 200, alt_min: 10, alt_max: 200, formatos: ["image/jpeg", "image/webp"],
               declaracao: "Declaro que a imagem não mostra criança, adolescente ou outra pessoa identificável, nem nomes, símbolos ou slogans de gestão (promoção pessoal)." },
   };
@@ -65,15 +72,48 @@ const identidadeHandlers = [
     return HttpResponse.json(identidade);
   }),
   http.get(`${BASE}/imagens/:id`, ({ request }) => okAuth(request) ?? new HttpResponse(new Blob(["jpeg"], { type: "image/jpeg" }), { headers: { "Content-Type": "image/jpeg" } })),
-  http.post(`${BASE}/imagens/:id/repor`, ({ request }) => {
+  http.post(`${BASE}/imagens/:id/repor`, ({ request, params }) => {
     const e = okAuth(request); if (e) return e;
-    if (identidade.capa?.retirada?.por === "rede") return HttpResponse.json({ error: "A secretaria de educação retirou esta imagem; só ela pode repor." }, { status: 403 });
-    identidade.capa = { ...identidade.capa, retirada: null, pedidos: identidade.capa.pedidos.map((p) => ({ ...p, aberto: false, decisao: "repor" })) };
+    const id = Number(params.id);
+    const img = identidade.capa?.id === id ? identidade.capa : identidade.galeria.find((g) => g.id === id);
+    if (img?.retirada?.por === "rede") return HttpResponse.json({ error: "A secretaria de educação retirou esta imagem; só ela pode repor." }, { status: 403 });
+    const reposta = { ...img, retirada: null, pedidos: (img.pedidos ?? []).map((p) => ({ ...p, aberto: false, decisao: "repor" })) };
+    if (identidade.capa?.id === id) identidade.capa = reposta;
+    else identidade.galeria = identidade.galeria.map((g) => (g.id === id ? reposta : g));
     return HttpResponse.json(identidade);
   }),
-  http.delete(`${BASE}/imagens/:id`, ({ request }) => {
+  http.delete(`${BASE}/imagens/:id`, ({ request, params }) => {
     const e = okAuth(request); if (e) return e;
-    identidade.capa = null;
+    const id = Number(params.id);
+    if (identidade.capa?.id === id) identidade.capa = null;
+    identidade.galeria = identidade.galeria.filter((g) => g.id !== id);
+    return HttpResponse.json(identidade);
+  }),
+  // #981: a galeria
+  http.post(`${BASE}/identidade/galeria`, async ({ request }) => {
+    const e = okAuth(request); if (e) return e;
+    const f = await request.formData();
+    if (f.get("declaracao") !== "1") return HttpResponse.json({ error: "Marque a declaração." }, { status: 400 });
+    if (identidade.galeria.length >= identidade.limite_galeria) return HttpResponse.json({ error: "A galeria tem no máximo 12 imagens." }, { status: 409 });
+    const id = 700 + identidade.galeria.length + 1;
+    identidade.galeria = [...identidade.galeria, {
+      id, papel: "galeria", mime: "image/jpeg", largura: 1600, altura: 1200, tamanho: 200000, texto_alt: f.get("texto_alt"),
+      enviada_em: "2026-12-17", retirada: null, pedidos: [], ordem: identidade.galeria.length + 1,
+      entrada_id: f.get("entrada_id") ? Number(f.get("entrada_id")) : null, data_foto: f.get("data_foto") || null,
+    }];
+    return HttpResponse.json(identidade);
+  }),
+  http.put(`${BASE}/identidade/galeria/ordem`, async ({ request }) => {
+    const e = okAuth(request); if (e) return e;
+    const { ids } = await request.json();
+    identidade.galeria = ids.map((id, i) => ({ ...identidade.galeria.find((g) => g.id === id), ordem: i + 1 }));
+    return HttpResponse.json(identidade);
+  }),
+  http.put(`${BASE}/imagens/:id`, async ({ request, params }) => {
+    const e = okAuth(request); if (e) return e;
+    const b = await request.json();
+    identidade.galeria = identidade.galeria.map((g) => (g.id === Number(params.id)
+      ? { ...g, entrada_id: b.entrada_id ?? null, data_foto: b.data_foto || null } : g));
     return HttpResponse.json(identidade);
   }),
 ];

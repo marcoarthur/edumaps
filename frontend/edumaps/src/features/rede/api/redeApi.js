@@ -197,6 +197,11 @@ export function putRedeMuralRedesSociais(body) {
   return apiClient.put(`${BASE}/mural/redes-sociais`, body);
 }
 
+/** #981 (PZ-05): se as escolas da rede podem ter a galeria no Mural. Corpo: { tp_dependencia, co_municipio, permitida }. */
+export function putRedeMuralGaleria(body) {
+  return apiClient.put(`${BASE}/mural/galeria`, body);
+}
+
 /** #980 (PZ-02): a rede retira uma imagem (com o motivo) ou repõe. Corpo: { tp_dependencia, co_municipio, cod_inep, motivo? }. */
 export function retirarRedeMuralImagem(id, body) {
   return apiClient.post(`${BASE}/mural/imagens/${id}/retirar`, body);

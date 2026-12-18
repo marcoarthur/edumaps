@@ -165,7 +165,9 @@ subtest 'a capa' => sub {
 };
 
 subtest 'o pedido de retirada' => sub {
-  my $pedir = sub (%f) { $t->post_ok("/mural/$A/imagem/$capa_id/retirada", form => { %f }) };
+  # Origem própria (X-Real-IP, aceito do 127.0.0.1): o limite é por origem em
+  # todas as escolas, e o mural_galeria.t também pede retirada em paralelo (-j4).
+  my $pedir = sub (%f) { $t->post_ok("/mural/$A/imagem/$capa_id/retirada", { 'X-Real-IP' => '192.0.2.80' }, form => { %f }) };
   $pedir->(motivo => 'curto')->status_is(302)->header_like(Location => qr/retirada=curta/);
   $t->get_ok("/mural/$A/imagem/$capa_id")->status_is(200, 'pedido inválido não tira');
   $pedir->(motivo => 'robô', site => 'http://spam')->status_is(302)->header_like(Location => qr/retirada=ok/);

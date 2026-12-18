@@ -123,17 +123,44 @@ sub links($self) {
 }
 
 # multipart: imagem (o arquivo já reduzido pelo navegador), texto_alt, declaracao.
-sub capa($self) {
+sub capa($self) { $self->_enviar('salvar_capa') }
+
+# #981: uma imagem nova na galeria (multipart: imagem, texto_alt, declaracao,
+# entrada_id e data_foto opcionais).
+sub galeria($self) { $self->_enviar('salvar_galeria', entrada_id => scalar $self->param('entrada_id'), data_foto => scalar $self->param('data_foto')) }
+
+sub _enviar($self, $metodo, %extra) {
   return unless $self->_gestor_inep_ok;
   my $up = $self->req->upload('imagem');
   return $self->render(json => { error => 'Envie a imagem (campo "imagem").' }, status => 400) unless $up && $up->size;
   return $self->render(json => { error => 'A imagem passa de 600 KB.' }, status => 400)
     if $up->size > $EduMaps::Model::Mural::Imagem::MAX_BYTES;
-  my $r = $ID->salvar_capa($self->_dbh, $self->param('cod_inep'), $up->slurp, {
+  my $r = $ID->$metodo($self->_dbh, $self->param('cod_inep'), $up->slurp, {
     texto_alt  => scalar $self->param('texto_alt'),
     declaracao => (($self->param('declaracao') // '') =~ /^(1|true|sim)$/ ? 1 : 0),
     base       => $self->_base,
+    %extra,
   }, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
+}
+
+# #981: o texto alternativo, a entrada ou a data de uma imagem da galeria.
+sub imagem_editar($self) {
+  return unless $self->_gestor_inep_ok;
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido.' }, status => 400) unless ref $in eq 'HASH';
+  my %o = map { exists $in->{$_} ? ($_ => $in->{$_}) : () } qw(texto_alt entrada_id data_foto);
+  my $r = $ID->editar_imagem($self->_dbh, $self->param('cod_inep'), $self->param('id'), \%o, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
+}
+
+# #981: a ordem da galeria ({ ids: [..] }).
+sub galeria_ordem($self) {
+  return unless $self->_gestor_inep_ok;
+  my $in = $self->req->json;
+  my $r = $ID->ordenar($self->_dbh, $self->param('cod_inep'), (ref $in eq 'HASH' ? $in->{ids} : undef));
   return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
   $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
 }

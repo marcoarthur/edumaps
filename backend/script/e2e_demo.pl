@@ -72,6 +72,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.mural_imagens WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.mural_identidade WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.mural_rede_redes_sociais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
+  $dbh->do('DELETE FROM clean.mural_rede_galeria WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #981
   $dbh->do('DELETE FROM clean.mural_suspensoes WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.mural_periodos_eleitorais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
@@ -212,6 +213,9 @@ elsif ($demo eq 'mural-pagina-publica') {
   publicar(pdde => $ANO, { nota => 'A 2ª parcela chegou em setembro; o saldo vai para a reforma do pátio.' });
 }
 elsif ($demo eq 'mural-identidade') {
+  publicar(acao => $acao->{id}, \%ACAO);
+}
+elsif ($demo eq 'mural-galeria') {
   publicar(acao => $acao->{id}, \%ACAO);
 }
 elsif ($demo eq 'mural-rede') {

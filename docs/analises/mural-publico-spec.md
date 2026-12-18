@@ -75,7 +75,7 @@ Decisões do developer em 17/12 ([`avaliacoes/2026-12-17-mural-personalizacao.md
 - **A foto da escola** (a capa): uma imagem, no alto da página e na prévia do link (`og:image`). **Sem pessoa identificável na v1**, nem nomes, símbolos ou slogans de gestão, com a declaração a cada envio e o texto alternativo. O arquivo publicado é reduzido e sem metadados.
 - **Os links das redes sociais:** só links, nunca o feed; Instagram, Facebook, YouTube, TikTok e sites `.gov.br` e `.edu.br`; a rede escolhe quais as escolas podem ligar.
 - **A retirada:** qualquer pessoa, sem login. A imagem sai do ar no primeiro pedido, até a escola ou a rede revisar. A rede retira e repõe; o que a rede retira, só a rede repõe.
-- **A galeria** (#981) vem depois, ligada às entradas.
+- **A galeria** (#981): até 12 imagens, com as mesmas regras da foto da escola. A imagem pode ser ligada a uma ação, meta, parceria ou ao PDDE publicados e aparece dentro da publicação, com a data (PZ-06); com a publicação fora do ar, a imagem sai junto. A rede pode desligar a galeria (PZ-05).
 
 ## 6. O painel do gestor
 
