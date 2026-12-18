@@ -406,3 +406,25 @@ medida antes e depois pelo mesmo roteiro.
 3. Se a frase-resposta é escrita no frontend, a partir dos dados que as
    telas já recebem, ou se ganha uma rota `resumo` por painel no backend.
    A recomendação é o frontend primeiro, sem backend novo.
+
+## Decisões do developer (18/12/2026)
+
+1. Começar pela **base visual nova** (tokens e componentes), antes da
+   estrutura das páginas.
+2. As rotas de edição **podem mudar** (`/gestor/mural`, `/rede/escolas`,
+   `/rede/mural`, `/rede/formacoes`); o vídeo de demonstração afetado é
+   refeito no mesmo PR.
+3. A frase-resposta é montada **no frontend**, sem rota nova no backend.
+
+Issues abertas, na ordem de execução:
+
+| # | Issue |
+|---|---|
+| #1008 | a base visual (tokens e componentes) |
+| #1009 | nenhuma página transborda no celular |
+| #1010 | painel do gestor (P1) |
+| #1011 | painel da rede (P2) |
+| #1012 | painel público da escola (P1, P3, P6) |
+| #1013 | comparar redes em tabela e `/fontes` com índice e busca |
+| #1014 | home e menu por público |
+| #1015 | a auditoria de telas como verificação |
