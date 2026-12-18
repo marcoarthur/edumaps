@@ -9,6 +9,7 @@ use EduMaps::Model::Mural::Reuniao;     # #958: as deliberações
 use EduMaps::Model::Mural::Consulta;    # #959: as pesquisas, agregadas
 use EduMaps::Model::Mural::Rede;        # #961: a rede suspende e o período eleitoral
 use EduMaps::Model::Mural::Pdde;        # #960: o demonstrativo do PDDE
+use EduMaps::Model::Mural::Identidade;  # #980: a capa, os links e a retirada
 
 # #953 (épico #962): o Mural Público da Escola.
 #
@@ -97,6 +98,76 @@ sub responder($self) {
   my $r = $M->responder($self->_dbh, $self->param('cod_inep'), $self->param('id'), $b->{resposta}, $self->stash('gestor')->{id});
   return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
   $self->render(json => { ok => \1 });
+}
+
+# ---------------------------------------------------------------------------
+# #980 (rodada PZ): a identidade da escola no Mural
+# ---------------------------------------------------------------------------
+
+my $ID = 'EduMaps::Model::Mural::Identidade';
+
+sub _base($self) { $self->app->config->{upload_dir} // './var/uploads' }
+
+sub identidade($self) {
+  return unless $self->_gestor_inep_ok;
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
+}
+
+sub links($self) {
+  return unless $self->_gestor_inep_ok;
+  my $b = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400) unless ref $b eq 'HASH';
+  my $r = $ID->salvar_links($self->_dbh, $self->param('cod_inep'), $b->{links}, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
+}
+
+# multipart: imagem (o arquivo já reduzido pelo navegador), texto_alt, declaracao.
+sub capa($self) {
+  return unless $self->_gestor_inep_ok;
+  my $up = $self->req->upload('imagem');
+  return $self->render(json => { error => 'Envie a imagem (campo "imagem").' }, status => 400) unless $up && $up->size;
+  return $self->render(json => { error => 'A imagem passa de 600 KB.' }, status => 400)
+    if $up->size > $EduMaps::Model::Mural::Imagem::MAX_BYTES;
+  my $r = $ID->salvar_capa($self->_dbh, $self->param('cod_inep'), $up->slurp, {
+    texto_alt  => scalar $self->param('texto_alt'),
+    declaracao => (($self->param('declaracao') // '') =~ /^(1|true|sim)$/ ? 1 : 0),
+    base       => $self->_base,
+  }, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
+}
+
+# O arquivo, para a prévia do gestor (inclusive a imagem retirada).
+sub imagem_arquivo($self) {
+  return unless $self->_gestor_inep_ok;
+  my $r = $ID->imagem($self->_dbh, $self->param('cod_inep'), $self->param('id'));
+  my $abs = $r && $self->_base . "/$r->{caminho}";
+  return $self->render(json => { error => 'Imagem não encontrada.' }, status => 404) unless $r && -f $abs;
+  _servir_imagem($self, $abs, $r->{mime}, 'private, no-store');
+}
+
+sub _servir_imagem($c, $abs, $mime, $cache) {
+  my $h = $c->res->headers;
+  $h->header('X-Content-Type-Options' => 'nosniff');
+  $h->header('Content-Security-Policy' => "default-src 'none'");
+  $h->cache_control($cache);
+  $h->content_type($mime);
+  $c->reply->file($abs);
+}
+
+sub imagem_repor($self) {
+  return unless $self->_gestor_inep_ok;
+  my $r = $ID->repor_escola($self->_dbh, $self->param('cod_inep'), $self->param('id'), $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
+}
+
+sub imagem_apagar($self) {
+  return unless $self->_gestor_inep_ok;
+  my $r = $ID->apagar($self->_dbh, $self->param('cod_inep'), $self->param('id'), $self->_base, $self->stash('gestor')->{id});
+  return $self->render(json => { error => $r->{erro} }, status => $r->{status}) if $r->{erro};
+  $self->render(json => $ID->gestor($self->_dbh, $self->param('cod_inep')));
 }
 
 # Público: o feed da escola. Escola sem nada publicado responde 200 com a lista

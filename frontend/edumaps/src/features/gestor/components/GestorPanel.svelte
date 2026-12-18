@@ -11,6 +11,7 @@
   import UexEscolaCard from "./UexEscolaCard.svelte";
   import AssessorCard from "./AssessorCard.svelte";
   import MuralContadorCard from "./mural/MuralContadorCard.svelte";
+  import MuralIdentidadeCard from "./mural/MuralIdentidadeCard.svelte";   // #980
   import IdebEsperadoEscolaCard from "./IdebEsperadoEscolaCard.svelte";
   import { resumoCards, formatInt } from "../utils/transformGestorData.js";
 
@@ -108,6 +109,7 @@
   <AssessorCard {inep} />
 
   <MuralContadorCard {inep} />
+  <MuralIdentidadeCard {inep} />
 
   <!-- #891 (IE-03): o IDEB da escola e o esperado pelo contexto (só o gestor) -->
   <IdebEsperadoEscolaCard {inep} />

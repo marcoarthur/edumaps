@@ -69,6 +69,14 @@ Decisões do developer:
   - O produto lembra a rede quando o período se aproxima. Não liga sozinho.
   - Se o Mural é publicidade institucional, fica **a confirmar com o jurídico**.
 
+## 5a. A identidade da escola (#980, rodada PZ)
+
+Decisões do developer em 17/12 ([`avaliacoes/2026-12-17-mural-personalizacao.md`](../personas/publicos/avaliacoes/2026-12-17-mural-personalizacao.md)):
+- **A foto da escola** (a capa): uma imagem, no alto da página e na prévia do link (`og:image`). **Sem pessoa identificável na v1**, nem nomes, símbolos ou slogans de gestão, com a declaração a cada envio e o texto alternativo. O arquivo publicado é reduzido e sem metadados.
+- **Os links das redes sociais:** só links, nunca o feed; Instagram, Facebook, YouTube, TikTok e sites `.gov.br` e `.edu.br`; a rede escolhe quais as escolas podem ligar.
+- **A retirada:** qualquer pessoa, sem login. A imagem sai do ar no primeiro pedido, até a escola ou a rede revisar. A rede retira e repõe; o que a rede retira, só a rede repõe.
+- **A galeria** (#981) vem depois, ligada às entradas.
+
 ## 6. O painel do gestor
 
 - **Contador:** quantos conteúdos estão no Mural e quantos objetos publicáveis ainda não foram publicados.

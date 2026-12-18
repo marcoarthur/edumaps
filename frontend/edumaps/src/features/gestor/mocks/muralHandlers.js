@@ -29,6 +29,55 @@ export function resetMuralMock({ comContestacao = false, suspenso = false } = {}
 }
 resetMuralMock();
 
+// #980: a identidade da escola no Mural (a capa, os links, a retirada).
+const REDES = [
+  { rede: "instagram", rotulo: "Instagram", exemplo: "https://www.instagram.com/…" },
+  { rede: "facebook", rotulo: "Facebook", exemplo: "https://www.facebook.com/…" },
+  { rede: "youtube", rotulo: "YouTube", exemplo: "https://www.youtube.com/…" },
+  { rede: "tiktok", rotulo: "TikTok", exemplo: "https://www.tiktok.com/…" },
+  { rede: "site", rotulo: "Site oficial", exemplo: "https://….gov.br ou https://….edu.br" },
+];
+let identidade;
+export function resetIdentidadeMock({ capa = null, permitidas = REDES.map((r) => r.rede) } = {}) {
+  identidade = {
+    capa, links: [], redes: REDES, redes_permitidas: permitidas, aviso_links: "Perfis mantidos pela escola. O EduMaps não confere o conteúdo deles.",
+    regras: { max_bytes: 614400, max_lado: 1600, min_lado: 200, alt_min: 10, alt_max: 200, formatos: ["image/jpeg", "image/webp"],
+              declaracao: "Declaro que a imagem não mostra criança, adolescente ou outra pessoa identificável, nem nomes, símbolos ou slogans de gestão (promoção pessoal)." },
+  };
+}
+resetIdentidadeMock();
+const identidadeHandlers = [
+  http.get(`${BASE}/identidade`, ({ request }) => okAuth(request) ?? HttpResponse.json(identidade)),
+  http.put(`${BASE}/identidade/links`, async ({ request }) => {
+    const e = okAuth(request); if (e) return e;
+    const { links } = await request.json();
+    const bad = links.find((l) => l.url && !l.url.startsWith("https://"));
+    if (bad) return HttpResponse.json({ error: "Use o endereço completo, começando com https://." }, { status: 400 });
+    identidade.links = links.filter((l) => l.url);
+    return HttpResponse.json(identidade);
+  }),
+  http.post(`${BASE}/identidade/capa`, async ({ request }) => {
+    const e = okAuth(request); if (e) return e;
+    const f = await request.formData();
+    if (f.get("declaracao") !== "1") return HttpResponse.json({ error: "Marque a declaração." }, { status: 400 });
+    identidade.capa = { id: 31, papel: "capa", mime: "image/jpeg", largura: 1600, altura: 900, tamanho: 210000,
+                        texto_alt: f.get("texto_alt"), enviada_em: "2026-12-17", retirada: null, pedidos: [] };
+    return HttpResponse.json(identidade);
+  }),
+  http.get(`${BASE}/imagens/:id`, ({ request }) => okAuth(request) ?? new HttpResponse(new Blob(["jpeg"], { type: "image/jpeg" }), { headers: { "Content-Type": "image/jpeg" } })),
+  http.post(`${BASE}/imagens/:id/repor`, ({ request }) => {
+    const e = okAuth(request); if (e) return e;
+    if (identidade.capa?.retirada?.por === "rede") return HttpResponse.json({ error: "A secretaria de educação retirou esta imagem; só ela pode repor." }, { status: 403 });
+    identidade.capa = { ...identidade.capa, retirada: null, pedidos: identidade.capa.pedidos.map((p) => ({ ...p, aberto: false, decisao: "repor" })) };
+    return HttpResponse.json(identidade);
+  }),
+  http.delete(`${BASE}/imagens/:id`, ({ request }) => {
+    const e = okAuth(request); if (e) return e;
+    identidade.capa = null;
+    return HttpResponse.json(identidade);
+  }),
+];
+
 const chave = (p) => `${p.tipo}:${p.origem_id}`;
 
 function previa(tipo, id) {
@@ -89,6 +138,7 @@ function item(tipo, id) {
 }
 
 export const gestorMuralHandlers = [
+  ...identidadeHandlers,
   http.get(BASE, ({ request }) => {
     const n = okAuth(request); if (n) return n;
     const entradas = [...publicados.entries()].map(([k, v]) => {

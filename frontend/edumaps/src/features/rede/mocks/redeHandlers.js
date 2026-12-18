@@ -33,22 +33,31 @@ function contasEscolasResumo() {
 }
 // #961: o Mural das escolas da rede (estado em memória).
 let mural;
+// #980: as redes sociais e as fotos
+const REDES_SOCIAIS = [
+  { rede: "instagram", rotulo: "Instagram" }, { rede: "facebook", rotulo: "Facebook" }, { rede: "youtube", rotulo: "YouTube" },
+  { rede: "tiktok", rotulo: "TikTok" }, { rede: "site", rotulo: "Site oficial" },
+];
 function muralPainel() {
   const r = mural.rede;
   const escolas = mural.escolas.map((e) => ({ ...e,
     fora_do_ar: e.suspensa ? "suspensa" : r.suspensa ? "rede_suspensa" : r.periodos.some((p) => p.vigente) ? "eleitoral" : null }));
-  return { redes: [r], escolas,
+  return { redes: [r], escolas, redes_sociais_def: REDES_SOCIAIS,
     totais: { escolas: escolas.length, com_mural: escolas.filter((e) => e.publicados).length,
-              publicados: escolas.reduce((s, e) => s + e.publicados, 0), fora_do_ar: escolas.filter((e) => e.fora_do_ar).length } };
+              publicados: escolas.reduce((s, e) => s + e.publicados, 0), fora_do_ar: escolas.filter((e) => e.fora_do_ar).length,
+              pedidos_retirada: escolas.reduce((s, e) => s + (e.imagens ?? []).reduce((t, i) => t + i.pedidos.length, 0), 0) } };
 }
 export function resetRedeMock() {
   mural = {
     rede: { tp_dependencia: 3, co_municipio: 1100205, dependencia: "Municipal", municipio: "Porto Velho", uf: "RO",
-            suspensa: null, periodos: [],
+            suspensa: null, periodos: [], redes_sociais: ["instagram", "facebook", "youtube", "tiktok", "site"],
             proxima_eleicao: { ano: 2028, esfera: "municipal", primeiro_turno: "2028-10-01", inicio: "2028-07-01", fim: "2028-10-29" },
             lembrete: "A eleição municipal de 2028 é em 01/10/2028 (1º turno). O período eleitoral sugerido começa em 01/07/2028." },
     escolas: [
-      { cod_inep: 11000023, nome: "EMEF Rede Um", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 3, suspensa: null },
+      { cod_inep: 11000023, nome: "EMEF Rede Um", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 3, suspensa: null,
+        imagens: [{ id: 41, papel: "capa", texto_alt: "Fachada da escola com o portão azul.", largura: 1600, altura: 900, enviada_em: "2026-12-15",
+                    retirada: { em: "2026-12-16", por: "pedido", motivo: null }, url: "/api/rede/mural/imagens/41",
+                    pedidos: [{ id: 7, motivo: "Aparece uma criança na janela.", em: "2026-12-16", aberto: true, decisao: null }] }] },
       { cod_inep: 11000031, nome: "EMEF Rede Dois", municipio: "Porto Velho", tp_dependencia: 3, co_municipio: 1100205, publicados: 0, suspensa: null },
     ],
   };
@@ -101,6 +110,23 @@ export const POLITICAS_REDE = {
 
 export const redeHandlers = [
   http.get("/api/rede/mural", () => HttpResponse.json(muralPainel())),
+  http.put("/api/rede/mural/redes-sociais", async ({ request }) => {
+    mural.rede.redes_sociais = (await request.json()).redes;
+    return HttpResponse.json(muralPainel());
+  }),
+  http.post("/api/rede/mural/imagens/:id/retirar", async ({ request, params }) => {
+    const b = await request.json();
+    if ((b.motivo ?? "").trim().length < 10) return HttpResponse.json({ error: "Escreva o motivo da retirada (10 a 500 caracteres)." }, { status: 400 });
+    const img = mural.escolas.flatMap((e) => e.imagens ?? []).find((i) => i.id === Number(params.id));
+    img.retirada = { em: "2026-12-17", por: "rede", motivo: b.motivo };
+    return HttpResponse.json(muralPainel());
+  }),
+  http.post("/api/rede/mural/imagens/:id/repor", ({ params }) => {
+    const img = mural.escolas.flatMap((e) => e.imagens ?? []).find((i) => i.id === Number(params.id));
+    img.retirada = null;
+    img.pedidos = [];
+    return HttpResponse.json(muralPainel());
+  }),
   http.get("/api/rede/mural/feed", () => HttpResponse.json({ pagina: 1, por_pagina: 20, total: 1,
     entradas: [{ cod_inep: 11000023, escola: "EMEF Rede Um", tipo: "reuniao", rotulo: "Reunião", titulo: "Conselho de março", publicado_em: "2026-12-10 10:00:00-03" }] })),
   http.post("/api/rede/mural/suspender", async ({ request }) => {

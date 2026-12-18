@@ -30,6 +30,9 @@ sub register ($self, $app, @args) {
   # #957: contestar uma entrada (formulário HTML, sem login)
   $r->post('/mural/:cod_inep/contestar' => $check)->to('mural_publico#contestar')->name('mural_contestar');
   # #956: o arquivo da versão atual de um documento publicado (com o arquivo público)
+  # #980: a imagem no ar (a capa) e o pedido de retirada (sem login)
+  $r->get('/mural/:cod_inep/imagem/:id' => [ @$check, id => qr/\d+/ ])->to('mural_publico#imagem')->name('mural_imagem');
+  $r->post('/mural/:cod_inep/imagem/:id/retirada' => [ @$check, id => qr/\d+/ ])->to('mural_publico#retirada')->name('mural_imagem_retirada');
   $r->get('/mural/:cod_inep/documento/:id' => [ @$check, id => qr/\d+/ ])->to('mural_publico#documento')->name('mural_documento');
   $api->get('/:cod_inep/mercado' => $check)->to('school#mercado')->name('school_mercado');
   # #634 (fase 2 da #429): o mercado em volta de um ponto do mapa e a camada guia
