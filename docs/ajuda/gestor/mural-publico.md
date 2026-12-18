@@ -76,7 +76,7 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 2. **A foto:**
    - **a regra:** a foto **não pode mostrar pessoas identificáveis** (alunos, professores, a direção, autoridades), nem nomes, símbolos ou slogans de gestão. Mostre a fachada, os espaços, a horta, a obra. Foto com alunos fica nas redes sociais da escola, onde a escola colhe a autorização das famílias;
    - clique em **Escolher a foto**. O EduMaps reduz a foto no próprio navegador e tira a localização gravada pelo celular;
-   - descreva a foto para quem não a vê (de 10 a 200 caracteres, sem nomes);
+   - descreva a foto para quem não a vê (de 10 a 200 caracteres, sem nomes). **Não cite autoridades**: o EduMaps recusa "prefeito", "vereadora", "secretário de educação", "deputado", "governador", "senador" e "presidente da Câmara", com ou sem acento. Citar a autoridade na foto da escola é promoção pessoal (Constituição, art. 37, § 1º). Descreva o lugar ou a obra: "a quadra coberta, inaugurada em 2025". O órgão pode: "a Secretaria Municipal de Educação";
    - marque a declaração e clique em **Publicar a foto no Mural**. Para trocar, envie outra: a antiga é apagada.
 3. **As redes sociais:** preencha o endereço do **perfil oficial da escola** em cada rede e clique em **Salvar os links**. Valem Instagram, Facebook, YouTube, TikTok e o site oficial (`.gov.br` ou `.edu.br`), se a secretaria permitir. O Mural mostra só o link, nunca as publicações da rede.
 4. **Se alguém pedir a retirada da foto:** ela sai do ar na hora. O cartão mostra o motivo. Se a foto mostra uma pessoa identificável, **apague**; se não, **reponha**. Se foi a secretaria que retirou, só ela repõe.
@@ -86,9 +86,9 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 ### A galeria
 
 1. **Onde ir:** o painel do gestor, cartão **A galeria da escola no Mural**.
-2. **Pôr uma imagem:** clique em **Escolher a imagem**, descreva-a (de 10 a 200 caracteres, sem nomes) e, se quiser:
+2. **Pôr uma imagem:** clique em **Escolher a imagem**, descreva-a (de 10 a 200 caracteres, sem nomes nem autoridades, como na foto da escola) e, se quiser:
    - **ligue a uma publicação:** uma ação, meta, parceria ou o PDDE já publicados. A imagem aparece dentro da publicação, como registro do que foi feito (a obra pronta, o cantinho montado);
-   - **informe a data da foto.**
+   - **informe a data da foto.** A página mostra "foto de 20/09/2025, informada pela escola": a data é a que a escola declara.
    Marque a declaração e clique em **Publicar na galeria**. A regra é a mesma da foto da escola: **sem pessoas identificáveis**.
 3. **Na foto do PDDE**, não mostre a marca, a sala ou o local de guarda dos equipamentos: mostre a obra ou o espaço.
 4. **A ordem:** **↑ Subir** e **↓ Descer**. Para mudar a publicação ou a data: **Ligar a uma publicação / data**.

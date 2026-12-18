@@ -314,11 +314,30 @@ sub ordenar ($class, $dbh, $inep, $ids) {
   return { ok => 1 };
 }
 
+# Os cargos de autoridade (PE-04, PZ-02): citar o prefeito ou o vereador na
+# foto da escola é promoção pessoal (Constituição, art. 37, § 1º). O órgão
+# ("Secretaria Municipal de Educação", "sala da secretaria") segue aceito: só
+# o cargo de pessoa ("secretário de", "secretária municipal de") é recusado.
+# "Secretaria", sem acento, é o órgão; no feminino, só "secretária" recusa.
+our $AUTORIDADE_MSG = 'Não cite autoridades: é promoção pessoal (Constituição, art. 37, § 1º). Descreva o lugar ou a obra.';
+my $RE_AUTORIDADE = qr/
+    \b(?:vice[\s-]?)?prefeit[oa]s?\b
+  | \bsecret(?:[aá]rios?|árias?)\s+(?:(?:municipal|estadual|adjunt[oa])\s+)?d[eoa]s?\b
+  | \bvereador(?:a|as|es)?\b
+  | \bdeputad[oa]s?\b
+  | \b(?:vice[\s-]?)?governador(?:a|as|es)?\b
+  | \bsenador(?:a|as|es)?\b
+  | \bpresidente\s+da\s+c[aâ]mara\b
+/xi;
+
+sub autoridade ($class, $texto) { defined $texto && $texto =~ $RE_AUTORIDADE ? 1 : 0 }
+
 sub _alt_erro ($class, $alt) {
   return "Descreva a imagem em $ALT_MIN a $ALT_MAX caracteres (o texto alternativo, para quem não vê a imagem)."
     if length $alt < $ALT_MIN || length $alt > $ALT_MAX;
   my $prob = EduMaps::Model::Mural->pii_problemas({ texto_alt => $alt });
   return "O texto alternativo $prob->[0]{motivo}: não escreva dado pessoal." if @$prob;
+  return $AUTORIDADE_MSG if $class->autoridade($alt);
   return undef;
 }
 

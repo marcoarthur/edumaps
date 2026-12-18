@@ -101,6 +101,9 @@ my ($G1, $G2);
 subtest 'enviar' => sub {
   $enviar->($JPG, declaracao => 0)->status_is(400)->json_like('/error', qr/declaração/);
   $enviar->($JPG, alt => 'curto')->status_is(400)->json_like('/error', qr/10 a 200/);
+  # PE-04 (#986): o cargo de autoridade é recusado no envio; o órgão passa (abaixo, na edição).
+  $enviar->($JPG, alt => 'Inauguração da quadra com o prefeito João Silva')->status_is(400)
+    ->json_like('/error', qr/Não cite autoridades: é promoção pessoal \(Constituição, art\. 37, § 1º\)/);
   $enviar->('nao e imagem')->status_is(400);
   $enviar->($JPG, entrada_id => 999999999)->status_is(400)->json_like('/error', qr/publicados no Mural/);
   $enviar->($JPG, data_foto => '2999-01-01')->status_is(400)->json_like('/error', qr/futuro/);
@@ -123,7 +126,9 @@ subtest 'a página pública' => sub {
     ->element_exists("section.galeria-escola figure[data-imagem=\"$G2\"]")
     ->element_exists_not("section.galeria-escola figure[data-imagem=\"$G1\"]", 'a ligada não vai à galeria geral')
     ->element_exists("article figure[data-imagem=\"$G1\"]", 'a ligada aparece na entrada')
-    ->text_like("article figure[data-imagem=\"$G1\"] figcaption", qr{20/08/2005});
+    ->text_like("article figure[data-imagem=\"$G1\"] figcaption span.data-foto", qr{foto de 20/08/2005, informada pela escola})
+    ->element_exists("article figure[data-imagem=\"$G1\"] figcaption span[aria-hidden=true]", 'a legenda que repete o alt fica fora do leitor de tela (#986)')
+    ->text_is("section.galeria-escola p.selo", 'Dado autodeclarado pela gestão da escola', 'o selo na galeria (#986)');
   $t->get_ok("/mural/$A/imagem/$G1")->status_is(200)->content_type_is('image/jpeg');
 };
 
@@ -137,6 +142,9 @@ subtest 'ordem e edição' => sub {
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { entrada_id => undef, data_foto => '' })->status_is(200)
     ->json_is('/galeria/0/entrada_id', undef)->json_is('/galeria/0/data_foto', undef);
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'x' })->status_is(400);
+  $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'A vereadora na reforma do pátio' })->status_is(400)
+    ->json_like('/error', qr/Não cite autoridades/, 'na edição também (#986)');
+  $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'O pátio coberto, ao lado da Secretaria Municipal de Educação.' })->status_is(200);
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HB, json => { texto_alt => $ALT })->status_is(403);
 };
 
