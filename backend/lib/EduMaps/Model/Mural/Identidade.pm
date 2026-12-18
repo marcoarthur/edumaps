@@ -1,6 +1,7 @@
 package EduMaps::Model::Mural::Identidade;
 use Mojo::Base -strict, -signatures;
 use utf8;
+use Unicode::Normalize ();
 use Mojo::JSON ();
 use Mojo::URL;
 use Mojo::File ();
@@ -292,7 +293,7 @@ sub editar_imagem ($class, $dbh, $inep, $id, $o, $gid) {
   my $r = $class->imagem($dbh, $inep, $id) // return { erro => 'Imagem não encontrada.', status => 404 };
   return { erro => 'Só as imagens da galeria têm entrada e data.', status => 400 } if $r->{papel} ne 'galeria';
   my $alt = exists $o->{texto_alt} ? _trim($o->{texto_alt}) : $r->{texto_alt};
-  my $e = $class->_alt_erro($alt);
+  my $e = $class->_alt_erro($alt, $class->_nome_escola($dbh, $inep));
   return { erro => $e, status => 400 } if $e;
   my $lig = $class->_ligacao($dbh, $inep, {
     entrada_id => (exists $o->{entrada_id} ? $o->{entrada_id} : $r->{entrada_id}),
@@ -328,16 +329,89 @@ my $RE_AUTORIDADE = qr/
   | \b(?:vice[\s-]?)?governador(?:a|as|es)?\b
   | \bsenador(?:a|as|es)?\b
   | \bpresidente\s+da\s+c[aâ]mara\b
+  | \bpresidente\s+da\s+rep[uú]blica\b
+  | \bprimeiras?[\s-]damas?\b
+  | \bministr[oa]s?\b
+  | \bemendas?\s+parlamentar(?:es)?\b
 /xi;
 
-sub autoridade ($class, $texto) { defined $texto && $texto =~ $RE_AUTORIDADE ? 1 : 0 }
+# #998 (GM-01): o cargo em nome de lugar é homenagem, não a pessoa: "Escola
+# Estadual Governador Valadares", "EMEF Prefeito João", "Praça Senador
+# Pompeu", "Avenida Governador Roberto Silveira". 2,0% das escolas públicas
+# têm um cargo no nome (Censo 2025). O cargo passa quando vem logo depois de
+# uma palavra de lugar ou de escola (com "Municipal", "de Ensino
+# Fundamental"… no meio) e antes de um nome com maiúscula. "Com o prefeito",
+# "visita do deputado Fulano" seguem recusados: o artigo ou a preposição
+# antes do cargo não é lugar.
+my $CARGO_HOMENAGEM = qr/(?i:(?:vice[\s-]?)?prefeit[oa]|vereador[a]?|deputad[oa]|(?:vice[\s-]?)?governador[a]?|senador[a]?|ministr[oa])/;
+my $LUGAR = qr/
+    (?i:\b(?:rua|avenida|av\.?|pra[çc]a|travessa|rodovia|estrada|alameda|largo|viaduto|ponte|parque|bairro|vila|conjunto|residencial
+          |escola|col[ée]gio|creche|centro|unidade|gin[áa]sio|est[áa]dio|biblioteca|instituto|grupo\s+escolar))
+  | \b(?:E\.?\s?M\.?|EMEF|EMEI|EMEIF|EMEB|EMEFM|EE|EEEF|EEEM|EEF|EEB|CEI|CMEI|CEMEI|NEI|UEF|UEB|CIEP|CAIC|CEU|CEEJA|CEF|CED|CE|ETE)(?=\s)
+/x;
+my $MEIO = qr/(?:\s+(?i:municipal|estadual|federal|de|do|da|ensino|fundamental|m[ée]dio|infantil|educa[çc][ãa]o|integral|tempo|e|escolar|b[áa]sica|unidade|centro|ii|i))*/;
+my $HOMENAGEM = qr/($LUGAR$MEIO\s+)$CARGO_HOMENAGEM(?=\s+\p{Lu})/;
 
-sub _alt_erro ($class, $alt) {
+# O texto sem acento, com o mesmo comprimento (letra por letra, na forma
+# composta): as posições achadas nele valem no original.
+sub _sem_acento ($s) {
+  return join '', map { (my $d = Unicode::Normalize::NFD($_)) =~ s/\p{Mn}//g; length $d == 1 ? $d : $_ } split //, $s;
+}
+
+my $CARGO_NOME = qr/(?:vice[\s-]?)?(?:prefeit[oa]s?|vereador(?:a|as|es)?|deputad[oa]s?|governador(?:a|as|es)?|senador(?:a|as|es)?|ministr[oa]s?)/;
+my %NAO_NOME = map { ($_ => 1) } qw(de do da dos das e em no na o a);
+
+# #998 (GM-01): o nome da própria escola, do Censo. O cargo que nele vem com
+# um nome ("E M E F PREFEITO RAIMUNDO SIQUEIRA", "MARIO COVAS JUNIOR
+# GOVERNADOR") passa no texto da imagem quando vem com esse nome: é a
+# homenagem (a Lei 6.454/1977 veda nome de pessoa viva em bem público), não a
+# autoridade de hoje. Devolve os pares [cargo antes?, palavra] a isentar.
+sub _homenagens_do_nome ($nome) {
+  return () unless defined $nome && length $nome;
+  my $n = lc _sem_acento(Unicode::Normalize::NFC($nome));
+  my @w = split /[^\w]+/, $n;
+  my @h;
+  for my $i (0 .. $#w) {
+    next unless $w[$i] =~ /^$CARGO_NOME$/;
+    push @h, [ 1, $w[ $i + 1 ] ] if $i < $#w && !$NAO_NOME{ $w[ $i + 1 ] };
+    push @h, [ 0, $w[ $i - 1 ] ] if $i > 0 && !$NAO_NOME{ $w[ $i - 1 ] } && length $w[ $i - 1 ] > 3;
+    push @h, [ 1, $w[0] ] if $i > 0 && length $w[0] > 3 && !$NAO_NOME{ $w[0] };
+  }
+  return @h;
+}
+
+sub autoridade ($class, $texto, $nome_escola = undef) {
+  return 0 unless defined $texto;
+  my $t = Unicode::Normalize::NFC($texto);
+  $t =~ s/$HOMENAGEM/$1/g;
+  if (my @h = _homenagens_do_nome($nome_escola)) {
+    my $n = lc _sem_acento($t);
+    my @spans;
+    # o nome inteiro, como no Censo (às vezes com o cargo no fim)
+    my $nome = join ' ', grep { length } split /[^\w]+/, lc _sem_acento(Unicode::Normalize::NFC($nome_escola));
+    (my $re_nome = quotemeta $nome) =~ s/\\ /[^\\w]+/g;
+    push @spans, [ $-[0], $+[0] ] while $n =~ /\b$re_nome\b/g;
+    for my $h (@h) {
+      my $re = $h->[0] ? qr/\b$CARGO_NOME\s+\Q$h->[1]\E\b/ : qr/\b\Q$h->[1]\E\s+$CARGO_NOME\b/;
+      push @spans, [ $-[0], $+[0] ] while $n =~ /$re/g;
+    }
+    substr($t, $_->[0], $_->[1] - $_->[0]) = ' ' x ($_->[1] - $_->[0]) for @spans;
+  }
+  return $t =~ $RE_AUTORIDADE ? 1 : 0;
+}
+
+# O nome da escola no Censo mais recente (a isenção da homenagem).
+sub _nome_escola ($class, $dbh, $inep) {
+  return scalar $dbh->selectrow_array(
+    'SELECT no_entidade FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1', undef, 0 + $inep);
+}
+
+sub _alt_erro ($class, $alt, $nome_escola = undef) {
   return "Descreva a imagem em $ALT_MIN a $ALT_MAX caracteres (o texto alternativo, para quem não vê a imagem)."
     if length $alt < $ALT_MIN || length $alt > $ALT_MAX;
   my $prob = EduMaps::Model::Mural->pii_problemas({ texto_alt => $alt });
   return "O texto alternativo $prob->[0]{motivo}: não escreva dado pessoal." if @$prob;
-  return $AUTORIDADE_MSG if $class->autoridade($alt);
+  return $AUTORIDADE_MSG if $class->autoridade($alt, $nome_escola);
   return undef;
 }
 
@@ -353,7 +427,7 @@ sub _salvar_imagem ($class, $dbh, $inep, $papel, $bytes, $o, $gid) {
   return { erro => 'Marque a declaração: a imagem não mostra pessoa identificável nem promoção pessoal.', status => 400 }
     unless $o->{declaracao};
   my $alt = _trim($o->{texto_alt});
-  my $e = $class->_alt_erro($alt);
+  my $e = $class->_alt_erro($alt, $class->_nome_escola($dbh, $inep));
   return { erro => $e, status => 400 } if $e;
   my $c = EduMaps::Model::Mural::Imagem->conferir($bytes);
   return { erro => $c->{erro}, status => 400 } if $c->{erro};

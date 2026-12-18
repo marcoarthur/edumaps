@@ -51,7 +51,7 @@ END {
 }
 
 $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
-           VALUES (2005, ?, 'Escola Galeria', 3, ?, 'Vila Galeria', 'ZZ', 1), (2005, ?, 'Outra Galeria', 3, ?, 'Vila Galeria', 'ZZ', 1)},
+           VALUES (2005, ?, 'E M E F PREFEITO RAIMUNDO GALERIA', 3, ?, 'Vila Galeria', 'ZZ', 1), (2005, ?, 'Outra Galeria', 3, ?, 'Vila Galeria', 'ZZ', 1)},
   {}, $A, $MUN, $B, $MUN);
 
 my $login = sub ($inep, $email) {
@@ -144,6 +144,13 @@ subtest 'ordem e edição' => sub {
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'x' })->status_is(400);
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'A vereadora na reforma do pátio' })->status_is(400)
     ->json_like('/error', qr/Não cite autoridades/, 'na edição também (#986)');
+  # #998 (GM-01): o nome da própria escola (do Censo) e o de lugar passam; a pessoa não.
+  $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'Fachada da Escola Prefeito Raimundo Galeria, pintada de novo.' })->status_is(200);
+  $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'A entrada da escola, na Praça Governador Valadares.' })->status_is(200);
+  $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'O prefeito visita a Escola Prefeito Raimundo Galeria.' })->status_is(400)
+    ->json_like('/error', qr/Não cite autoridades/, 'a pessoa segue recusada (#998)');
+  $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'Quadra reformada com emenda parlamentar.' })->status_is(400)
+    ->json_like('/error', qr/Não cite autoridades/, 'a emenda parlamentar (#998)');
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HA, json => { texto_alt => 'O pátio coberto, ao lado da Secretaria Municipal de Educação.' })->status_is(200);
   $t->put_ok("/api/gestor/$A/mural/imagens/$G2", $HB, json => { texto_alt => $ALT })->status_is(403);
 };
