@@ -226,6 +226,28 @@ elsif ($demo eq 'mural-rede') {
   $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
   $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
   @out{qw(token papel token_gestor)} = (login($REDE), 'rede', $token);
+  # #985 (PE-03): as fotos da escola para a fila da rede. Só as linhas (o
+  # quadro não abre o arquivo no vídeo): a fachada no ar, a horta fora do ar
+  # por um pedido e a quadra já revisada, no ar, com um pedido novo.
+  my $img = sub ($papel, $ordem, $alt, %o) {
+    my ($id) = $dbh->selectrow_array(<<~'SQL', {}, $INEP, $papel, "demo/$INEP-$ordem.jpg", "demo$ordem", $alt, $ordem, $o{retirada});
+      INSERT INTO clean.mural_imagens (cod_inep, papel, caminho, mime, largura, altura, tamanho, sha1, texto_alt, declaracao, ordem,
+                                       retirada_em, retirada_por, revisada_em, revisada_pela)
+      VALUES ($1, $2, $3, 'image/jpeg', 1200, 800, 90000, $4, $5, 'demonstração', $6,
+              CASE WHEN $7::text IS NULL THEN NULL ELSE now() END, $7::text, NULL, NULL)
+      RETURNING id
+      SQL
+    $dbh->do(q{UPDATE clean.mural_imagens SET revisada_em = now() - interval '2 days', revisada_pela = 'escola' WHERE id = ?}, {}, $id)
+      if $o{revisada};
+    $dbh->do(q{INSERT INTO clean.mural_imagem_pedidos (imagem_id, motivo, origem_hash, criado_em) VALUES (?, ?, 'demo', now() - ?::interval)},
+             {}, $id, $o{pedido}, $o{ha}) if $o{pedido};
+    return $id;
+  };
+  $img->(capa => 0, 'Fachada amarela da escola, com o telhado vermelho e os ipês.');
+  $img->(galeria => 1, 'Os canteiros da horta da escola, com as placas dos legumes.',
+         retirada => 'pedido', pedido => 'Na foto aparece o rosto de uma criança atrás do canteiro.', ha => '5 hours');
+  $img->(galeria => 2, 'A quadra coberta da escola, pintada de novo.',
+         revisada => 1, pedido => 'Pedi de novo para tirar a foto da quadra.', ha => '1 hour');
 }
 
 say to_json(\%out);

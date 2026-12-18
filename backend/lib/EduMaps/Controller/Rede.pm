@@ -481,12 +481,18 @@ sub _mural_painel_json ($self) {
   $_->{redes_sociais} = $ID->redes_permitidas($dbh, $_->{tp_dependencia}, $_->{co_municipio}) for @{ $p->{redes} };
   $p->{redes_sociais_def} = $ID->redes_def;
   $_->{galeria_permitida} = ($ID->galeria_permitida($dbh, $_->{tp_dependencia}, $_->{co_municipio}) ? \1 : \0) for @{ $p->{redes} };
-  my $img = $ID->rede($dbh, [ map { $_->{cod_inep} } @{ $p->{escolas} } ]);
-  $_->{imagens} = $img->{ $_->{cod_inep} } // [] for @{ $p->{escolas} };
-  my @todas = map { @{ $_->{imagens} } } @{ $p->{escolas} };
-  $p->{totais}{pedidos_retirada} = List::Util::sum0(map { scalar @{ $_->{pedidos} } } @todas);
+  # #985 (PE-03): a fila primeiro (fora do ar ou com pedido aberto), com a
+  # escola; as demais imagens, por escola e sob demanda (mural_escola_imagens).
+  my @ineps = map { $_->{cod_inep} } @{ $p->{escolas} };
+  my %nome = map { ($_->{cod_inep} => $_->{nome}) } @{ $p->{escolas} };
+  my $fila = $ID->fila_rede($dbh, \@ineps);
+  $_->{escola} = $nome{ $_->{cod_inep} } for @$fila;
+  $p->{fila} = $fila;
+  my $n = $ID->contagem_rede($dbh, \@ineps);
+  $_->{imagens} = $n->{ $_->{cod_inep} } // { imagens => 0, na_fila => 0 } for @{ $p->{escolas} };
+  $p->{totais}{pedidos_retirada} = List::Util::sum0(map { scalar @{ $_->{pedidos} } } @$fila);
   # #984 (PE-01): as imagens revisadas que seguem no ar com pedido na fila
-  $p->{totais}{imagens_na_fila} = scalar grep { !$_->{retirada} && @{ $_->{pedidos} } } @todas;
+  $p->{totais}{imagens_na_fila} = scalar grep { !$_->{retirada} && @{ $_->{pedidos} } } @$fila;
   return $p;
 }
 
@@ -541,6 +547,16 @@ sub mural_imagem_repor ($self) {
 }
 
 sub mural ($self) { $self->render(json => $self->_mural_painel_json) }
+
+# #985 (PE-03): as imagens de uma escola da rede, sob demanda.
+sub mural_escola_imagens ($self) {
+  my $inep = $self->param('cod_inep');
+  my $e = $self->instantiate_model(model => 'Pesquisa')->rede_escola($self->stash('gestor')->{id}, $inep);
+  return $self->render(json => { error => 'Esta escola não é de uma rede da sua conta.' }, status => 403) unless $e;
+  require EduMaps::Model::Mural::Identidade;
+  $self->render(json => { cod_inep => 0 + $inep,
+    imagens => EduMaps::Model::Mural::Identidade->escola_rede($self->app->schema->storage->dbh, $inep) });
+}
 
 sub mural_feed ($self) {
   my $esc = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});

@@ -186,9 +186,9 @@ subtest 'o pedido de retirada' => sub {
 
   my $p = $t->get_ok('/api/rede/mural', $HR)->status_is(200)->tx->res->json;
   is $p->{totais}{pedidos_retirada}, 1, 'a rede é avisada';
-  my ($ea) = grep { $_->{cod_inep} == $A } @{ $p->{escolas} };
-  is $ea->{imagens}[0]{pedidos}[0]{motivo}, 'A foto mostra o meu filho na janela.';
-  is $ea->{imagens}[0]{url}, "/api/rede/mural/imagens/$capa_id";
+  my ($fa) = grep { $_->{cod_inep} == $A } @{ $p->{fila} };
+  is $fa->{pedidos}[0]{motivo}, 'A foto mostra o meu filho na janela.', 'a imagem está na fila da rede';
+  is $fa->{url}, "/api/rede/mural/imagens/$capa_id";
   $t->get_ok("/api/rede/mural/imagens/$capa_id", $HR)->status_is(200)->content_type_is('image/webp');
 
   $t->post_ok("/api/gestor/$A/mural/imagens/$capa_id/repor", $HA)->status_is(200)->json_is('/capa/retirada', undef)

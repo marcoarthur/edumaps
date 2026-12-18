@@ -524,17 +524,73 @@ sub publico ($class, $dbh, $inep) {
   return { capa => $capa, links => \@links, aviso_links => $AVISO_LINKS, galeria => \@gal, por_entrada => \%por };
 }
 
-# Para a rede: por escola, a capa (inclusive a retirada) e os pedidos abertos.
-sub rede ($class, $dbh, $ineps) {
-  my $rows = $dbh->selectall_arrayref(
-    qq{SELECT $COLS_IMG FROM clean.mural_imagens WHERE cod_inep = ANY(?) AND removida_em IS NULL ORDER BY id}, { Slice => {} }, $ineps);
+# ---------------------------------------------------------------------------
+# Para a rede (#985, PE-03): a fila primeiro, as demais imagens por escola.
+# Sempre um número fixo de consultas, qualquer que seja o número de imagens.
+# ---------------------------------------------------------------------------
+
+# Os pedidos abertos de várias imagens numa consulta só: { imagem_id => [...] }
+# (até 50 por imagem, o mais recente primeiro).
+sub _pedidos_abertos ($dbh, $ids) {
+  return {} unless @$ids;
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ids);
+    SELECT imagem_id, id, motivo, em FROM (
+      SELECT imagem_id, id, motivo, to_char(criado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS em,
+             row_number() OVER (PARTITION BY imagem_id ORDER BY criado_em DESC, id DESC) AS n
+        FROM clean.mural_imagem_pedidos WHERE imagem_id = ANY(?) AND resolvido_em IS NULL) p
+     WHERE n <= 50 ORDER BY imagem_id, n
+    SQL
   my %por;
-  for my $r (@$rows) {
-    my $i = _imagem_json($r, url => "/api/rede/mural/imagens/$r->{id}");
-    $i->{pedidos} = [ grep { ${ $_->{aberto} } } @{ $class->pedidos($dbh, $r->{id}) } ];
-    push @{ $por{ $r->{cod_inep} } }, $i;
-  }
+  push @{ $por{ $_->{imagem_id} } }, { id => 0 + $_->{id}, motivo => $_->{motivo}, em => $_->{em}, decisao => undef, aberto => \1 } for @$rows;
   return \%por;
+}
+
+sub _rede_json ($dbh, $rows) {
+  my $ped = _pedidos_abertos($dbh, [ map { $_->{id} } @$rows ]);
+  [ map {
+    my $i = _imagem_json($_, url => "/api/rede/mural/imagens/$_->{id}");
+    $i->{cod_inep} = 0 + $_->{cod_inep};
+    $i->{pedidos} = $ped->{ $_->{id} } // [];
+    $i;
+  } @$rows ];
+}
+
+# A fila da rede: as imagens fora do ar (por pedido ou pela rede) e as que
+# seguem no ar com pedido aberto, das escolas $ineps. O pedido mais antigo
+# primeiro; as retiradas pela rede, sem pedido, no fim.
+sub fila_rede ($class, $dbh, $ineps) {
+  my $rows = $dbh->selectall_arrayref(<<~"SQL", { Slice => {} }, $ineps);
+    SELECT $COLS_IMG FROM (
+      SELECT i.*, (SELECT min(p.criado_em) FROM clean.mural_imagem_pedidos p
+                    WHERE p.imagem_id = i.id AND p.resolvido_em IS NULL) AS primeiro_pedido
+        FROM clean.mural_imagens i
+       WHERE i.cod_inep = ANY(?) AND i.removida_em IS NULL) i
+     WHERE i.retirada_em IS NOT NULL OR i.primeiro_pedido IS NOT NULL
+     ORDER BY i.primeiro_pedido NULLS LAST, i.retirada_em, i.id
+    SQL
+  return _rede_json($dbh, $rows);
+}
+
+# { cod_inep => { imagens => n, na_fila => n } }, numa consulta só.
+sub contagem_rede ($class, $dbh, $ineps) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps);
+    SELECT i.cod_inep, count(*) AS imagens,
+           count(*) FILTER (WHERE i.retirada_em IS NOT NULL OR EXISTS (
+             SELECT 1 FROM clean.mural_imagem_pedidos p WHERE p.imagem_id = i.id AND p.resolvido_em IS NULL)) AS na_fila
+      FROM clean.mural_imagens i
+     WHERE i.cod_inep = ANY(?) AND i.removida_em IS NULL
+     GROUP BY 1
+    SQL
+  return { map { ($_->{cod_inep} => { imagens => 0 + $_->{imagens}, na_fila => 0 + $_->{na_fila} }) } @$rows };
+}
+
+# Todas as imagens de uma escola, para a rede (inclusive as retiradas): a capa
+# primeiro, depois a galeria na ordem da escola.
+sub escola_rede ($class, $dbh, $inep) {
+  my $rows = $dbh->selectall_arrayref(
+    qq{SELECT $COLS_IMG FROM clean.mural_imagens WHERE cod_inep = ? AND removida_em IS NULL ORDER BY papel = 'galeria', ordem, id},
+    { Slice => {} }, $inep);
+  return _rede_json($dbh, $rows);
 }
 
 1;
