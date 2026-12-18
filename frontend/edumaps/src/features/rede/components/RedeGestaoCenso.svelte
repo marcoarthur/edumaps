@@ -29,14 +29,20 @@
         <div class="space-y-1" data-testid="rede-gestao-censo-rede">
           <h3 class="text-base font-semibold text-gray-900 capitalize">{r.nome}</h3>
           {#if r.rede.suprimido}
-            <p class="text-sm text-gray-700">Menos de 5 gestores no Censo: o número não aparece, para não expor uma pessoa.</p>
+            <!-- #999 (GM-07): a rede pequena fica sem o número dela, mas com a UF. -->
+            <p class="text-sm text-gray-700" data-testid="rede-gestao-censo-suprimida">
+              {r.rede.escolas ? `${r.rede.escolas} ${r.rede.escolas === 1 ? "escola" : "escolas"} da rede com gestor no Censo; ` : ""}menos
+              de 5 gestores: a proporção da rede não aparece, para não expor uma pessoa. A UF fica como referência.
+            </p>
           {:else}
             <p class="text-xs text-gray-500">{r.rede.gestores} gestores em {r.rede.escolas} escolas.</p>
-            <table class="w-full text-sm">
+          {/if}
+          {#if !r.rede.suprimido || r.itens.some((l) => l.uf != null)}
+            <table class="w-full text-sm table-fixed">
               <thead>
                 <tr class="text-xs text-gray-500 text-left">
-                  <th class="py-1 pr-3 font-medium">No Censo</th>
-                  <th class="py-1 pr-3 font-medium">A rede</th>
+                  <th class="py-1 pr-3 font-medium w-1/2">No Censo</th>
+                  {#if !r.rede.suprimido}<th class="py-1 pr-3 font-medium">A rede</th>{/if}
                   <th class="py-1 font-medium">{r.uf.nome}</th>
                 </tr>
               </thead>
@@ -44,7 +50,7 @@
                 {#each [...r.itens, ...(r.acesso ?? []).filter((l) => l.rede || l.uf)] as l (l.chave)}
                   <tr class="border-t border-gray-100">
                     <th scope="row" class="py-1.5 pr-3 font-normal text-gray-800 text-left">{l.rotulo}</th>
-                    <td class="py-1.5 pr-3 text-gray-900">{pct(l.rede)}</td>
+                    {#if !r.rede.suprimido}<td class="py-1.5 pr-3 text-gray-900">{pct(l.rede)}</td>{/if}
                     <td class="py-1.5 text-gray-900">{pct(l.uf)}</td>
                   </tr>
                 {/each}

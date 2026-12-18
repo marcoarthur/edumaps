@@ -29,6 +29,11 @@ export default defineConfig(({ mode }) => {
         strategies: "injectManifest",
         srcDir: "src",
         filename: "sw.js",
+        // O bundle principal chegou a 2.096.750 bytes, 400 abaixo do limite
+        // padrão de 2 MiB do precache (#999): acima dele, o build falha. O
+        // limite sobe para 3 MiB, para o bundle seguir no cache offline;
+        // dividir o bundle é o passo seguinte.
+        injectManifest: { maximumFileSizeToCacheInBytes: 3 * 1024 * 1024 },
         includeAssets: ["favicon.svg"],
         manifest: {
           name: "EduMaps",

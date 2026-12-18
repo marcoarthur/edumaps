@@ -123,6 +123,8 @@ subtest 'a rede: só o agregado' => sub {
   unlike $t->tx->res->body, qr/6099200|Escola [A-H]/, 'nem o INEP, nem o nome de uma escola';
   is $r{2}{rede}{suprimido}, 1, 'a estadual com 1 gestor: suprimida';
   is $pct->($r{2}, itens => 'formacao_gestao')->{rede}, undef, '…sem a proporção';
+  is $r{2}{rede}{escolas}, 1, '…mas com quantas escolas têm gestor no Censo (#999, GM-07)';
+  ok !exists $r{2}{rede}{gestores}, '…nunca os gestores';
 };
 
 done_testing;

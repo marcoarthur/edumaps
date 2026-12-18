@@ -17,7 +17,12 @@ describe("RedeGestaoCenso (#992)", () => {
     expect(mun).toHaveTextContent(/gestão escolar \(80 h ou mais\)\s*31,3%\s*27%/);
     expect(mun).toHaveTextContent("Indicação ou escolha da gestão");
     expect(mun).not.toHaveTextContent("Outro critério");
-    expect(est).toHaveTextContent("o número não aparece");
+    expect(est).toHaveTextContent("2 escolas da rede com gestor no Censo");
+    expect(est).toHaveTextContent("a proporção da rede não aparece");
+    // #999 (GM-07): a rede pequena fica com a UF como referência, sem a coluna da rede.
+    expect(est).toHaveTextContent(/gestão escolar \(80 h ou mais\)\s*22,4%/);
+    expect(within(est).queryByText("A rede")).toBeNull();
+    expect(est).not.toHaveTextContent("gestores em");
     expect(s).not.toHaveTextContent(/EMEF|INEP/);
   });
 });

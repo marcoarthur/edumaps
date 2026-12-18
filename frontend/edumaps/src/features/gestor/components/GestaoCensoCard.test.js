@@ -20,6 +20,14 @@ describe("GestaoCensoCard (#992)", () => {
     expect(card).toHaveTextContent("Nenhuma é melhor que outra");
     expect(card).not.toHaveTextContent(/você não tem|abaixo d|acima d|precisa/i);
     expect(card).toHaveTextContent("a secretaria vê só o número da rede");
+    expect(within(card).getByTestId("gestao-censo-trilha")).toHaveTextContent("Onde fazer a formação em gestão: 3 ofertas");
+  });
+
+  it("sem oferta para a escola, o cartão não aponta uma página vazia (#999, GM-04)", async () => {
+    server.use(http.get("/api/gestor/:inep/gestao-censo", () => HttpResponse.json({ ...GESTAO_CENSO, formacoes: 0 })));
+    render(GestaoCensoCard, { props: { inep: 52091627 } });
+    const card = await screen.findByTestId("gestao-censo");
+    expect(within(card).queryByTestId("gestao-censo-trilha")).toBeNull();
   });
 
   it("a escola sem registro de gestor no Censo", async () => {

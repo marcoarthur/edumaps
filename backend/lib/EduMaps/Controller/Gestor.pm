@@ -817,19 +817,33 @@ sub ideb_esperado($self) {
 sub gestao_censo($self) {
   return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;
   require EduMaps::Model::GestaoCenso;
-  $self->render(json => EduMaps::Model::GestaoCenso->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep')));
+  require EduMaps::Model::FormacoesGestao;
+  my $dbh = $self->app->schema->storage->dbh;
+  my $r = EduMaps::Model::GestaoCenso->para_escola($dbh, $self->param('cod_inep'));
+  # #999 (GM-04): quantas ofertas a trilha tem para a escola; o cartão só
+  # aponta a trilha quando há o que mostrar.
+  $r->{formacoes} = scalar @{ EduMaps::Model::FormacoesGestao->para_escola($dbh, $self->param('cod_inep'), _hoje()) };
+  $self->render(json => $r);
+}
+
+sub _hoje {
+  my @t = localtime;
+  return sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3];
 }
 
 # #993 (rodada PD): a trilha curta de formação em gestão. As ofertas da rede
 # da escola, da UF e as nacionais. Só o gestor da própria escola.
+# #999 (GM-05): as nacionais e as da UF são públicas e aparecem para a conta
+# da escola mesmo antes da confirmação; a da rede, só com a conta confirmada.
 sub formacoes($self) {
-  return unless $self->_gestor_inep_ok && $self->_conta_confirmada_ok;
+  return unless $self->_gestor_inep_ok;
   require EduMaps::Model::FormacoesGestao;
   my $M = 'EduMaps::Model::FormacoesGestao';
-  my @t = localtime;
-  my $hoje = sprintf '%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3];
+  my $conf = $self->instantiate_model(model => 'Pesquisa')->gestor_confirmacao($self->stash('gestor'));
+  my $confirmada = !$conf->{exigida} || $conf->{situacao} eq 'confirmada';
   $self->render(json => { aviso => $M->aviso,
-    formacoes => $M->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep'), $hoje) });
+    formacoes => $M->para_escola($self->app->schema->storage->dbh, $self->param('cod_inep'), _hoje(), rede => $confirmada),
+    ($confirmada ? () : (rede_oculta => { situacao => $conf->{situacao}, rede => $conf->{rede} })) });
 }
 
 sub agenda_transferir($self) {

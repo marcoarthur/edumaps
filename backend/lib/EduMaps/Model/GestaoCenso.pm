@@ -68,7 +68,9 @@ sub _agregado ($dbh, $ano, $dep, $campo, $valor) {
 }
 
 sub _recorte ($agr) {
-  return { suprimido => 1 } if $agr && $agr->{gestores} < $MIN_GESTORES;
+  # #999 (GM-07): suprimida, a rede diz só quantas escolas têm gestor no
+  # Censo (público por escola no INEP); nunca os gestores nem a proporção.
+  return { suprimido => 1, escolas => 0 + $agr->{escolas} } if $agr && $agr->{gestores} < $MIN_GESTORES;
   return undef unless $agr;
   return { gestores => 0 + $agr->{gestores}, escolas => 0 + $agr->{escolas} };
 }

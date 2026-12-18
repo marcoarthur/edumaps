@@ -136,8 +136,9 @@ só lê: não altera nada do que a escola cadastra.
 - **A gestão das escolas no Censo (#992, rodada PD):** a proporção dos
   gestores da rede com formação em gestão de 80 horas ou mais, sem nenhum
   curso de 80 horas, com pós-graduação, e por via de acesso ao cargo, com a
-  mesma rede na UF ao lado. Nunca uma escola; com menos de 5 gestores, o
-  número não aparece, para não expor uma pessoa.
+  mesma rede na UF ao lado. Nunca uma escola; com menos de 5 gestores, a
+  proporção da rede não aparece, para não expor uma pessoa, mas a UF fica
+  como referência, com quantas escolas da rede têm gestor no Censo (#999).
 - **A formação em gestão da rede (#993):** a rede cadastra, edita e remove
   a formação que oferece às diretoras, com o link oficial, a carga
   declarada, a fonte e a data da conferência; só as escolas da rede a veem

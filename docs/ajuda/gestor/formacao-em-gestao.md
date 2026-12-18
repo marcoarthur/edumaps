@@ -22,7 +22,9 @@ leva ao site de quem oferece, onde se faz a inscrição e o curso.
 ## Passo a passo
 
 1. No **Painel do Gestor**, no cartão **"A gestão da escola no Censo"**,
-   clique em **"Onde fazer a formação em gestão →"**.
+   clique em **"Onde fazer a formação em gestão: N ofertas →"**. O link só
+   aparece quando há ao menos uma oferta para a sua escola. A página também
+   abre direto em **Formação em gestão** (`/gestor/formacao`).
 2. Leia cada oferta:
    - quem oferece;
    - a carga horária declarada;
@@ -46,8 +48,12 @@ leva ao site de quem oferece, onde se faz a inscrição e o curso.
 - **Não aparece nenhuma formação.** As ofertas entram depois de conferidas
   no site oficial, pela administração do EduMaps e pela sua rede. Pergunte
   à secretaria se a rede tem formação para diretoras.
-- **A página diz que é da conta confirmada.** Quando a sua rede tem conta no
+- **"A formação da sua rede aparece depois que a secretaria confirmar".**
+  As ofertas nacionais e as da UF aparecem para qualquer conta da escola. A
+  formação da rede é só para as escolas dela: quando a sua rede tem conta no
   EduMaps, ela confirma a conta da escola antes. Fale com a secretaria.
+- **O cartão do Censo não mostra o link da trilha.** Ainda não há oferta
+  cadastrada para a sua escola.
 
 ## Veja também
 
