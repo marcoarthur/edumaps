@@ -204,6 +204,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: o PDDE retido da UF e as fontes abrem em segundos.
 - [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p5--órgãos-de-controle-e-conselhos): adotaria em piloto (mantido). Impacto médio: o "N de M" público, as parcerias e deliberações com data e o PDDE com o recebido oficial ao lado do gasto declarado.
 - [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: os vídeos do PDDE e da regra das 10 respostas, para formar o conselheiro quando publicados.
+- [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: a foto da obra do PDDE ligada ao demonstrativo, com a data; autodeclarada.
 
 ## Pendências
 

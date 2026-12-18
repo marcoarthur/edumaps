@@ -4,6 +4,28 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-17 (v): a personalização do Mural (#980, #981)
+
+- **#982 (fecha a #980), merge com o OK do developer:**
+  - a foto da escola (capa), sem pessoa identificável, com a declaração e o texto alternativo, e o `og:image`;
+  - os links das redes, dos domínios aceitos; a rede escolhe quais as escolas podem ligar;
+  - o pedido de retirada sem login, com a imagem fora do ar na hora; a escola e a rede revisam.
+- **#983 (fecha a #981), merge com o OK do developer:**
+  - a galeria, até 12 imagens;
+  - a imagem ligada a uma ação, meta, parceria ou ao PDDE aparece dentro da publicação, com a data, e sai com ela;
+  - a rede desliga a galeria sem apagar nada.
+- **Migrações:** `mural_identidade` e `mural_galeria`, deployadas no LXC, no Docker local e no banco de fixtures. As cinco tabelas são internas, sem GRANT, e estão na lista do `leitor_grants.t`.
+- **Imagem sem biblioteca:** o backend não tem Imager, ImageMagick nem ExifTool. A conferência e a limpeza do EXIF são feitas em Perl puro (`EduMaps::Model::Mural::Imagem`); a redução é feita no navegador.
+- **Armadilhas:**
+  - o `->>` do jsonb devolve bytes sem decodificar: usar `conteudo::text` com `decode_json`;
+  - o limite de retirada é por origem em todas as escolas: os testes mandam um `X-Real-IP` próprio (127.0.0.1 é proxy confiável);
+  - o feed público não expõe o id da entrada (regra do `mural.t`): a página o pede com `com_id`;
+  - o botão nativo do arquivo sai em inglês: usar um botão próprio.
+- **Correção:** o limite da contestação usa o IP real atrás do nginx (`client_ip_app`).
+- **Vídeos novos:** `mural-identidade` e `mural-galeria`; o Mural tem agora 10.
+- **Instável:** `t/05-tasks/normas_busca.t` sob `-j4` (passa isolado).
+- **Fechamento:** a nota técnica 361, o ciclo `2026-12-17-mural-personalizacao` e o plano v2.49 (local, com tag).
+
 ## Sessão 2026-12-17 (iv): rodada VD, os vídeos de demonstração
 
 - **Proposta do developer:** testes E2E que gravam screencasts do Mural para o YouTube. Rodada VD em `docs/personas/publicos/avaliacoes/2026-12-17-demos-em-video.md` (VD-01 a VD-10).

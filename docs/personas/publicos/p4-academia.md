@@ -196,6 +196,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-17 — o produto no LXC](ciclos/2026-12-17-produto-no-lxc.md#p4--academia-pesquisadora): adotaria (mantido). Impacto alto: o dicionário e o CSV da folha da base de análise abrem em 5 s (antes, mais de 3 min); com o adendo (#963), a base por escola com a remuneração também (MT em 5 s, antes mais de 17 min).
 - [2026-12-17 (ii) — o Mural Público](ciclos/2026-12-17-mural-publico.md#p4--academia-pesquisadora): adotaria (mantido). Sem impacto: dado autodeclarado, seletivo e sem exportação na v1.
 - [2026-12-17 (iii) — os vídeos de demonstração](ciclos/2026-12-17-demos-em-video.md#p4--academia-pesquisadora): sem impacto: vídeo de uso não muda a pesquisa.
+- [2026-12-17 (iv) — a foto, as redes e a galeria do Mural](ciclos/2026-12-17-mural-personalizacao.md#p4--academia-pesquisadora): sem impacto: a imagem não vira dado de pesquisa.
 
 ## Pendências
 

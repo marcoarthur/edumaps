@@ -67,6 +67,14 @@
 
 ## Entradas
 
+### 2026-12-17 — Ciclo "a personalização do Mural": a v2.49
+
+- **O que mudou:** a foto da escola, os links das redes sociais e a galeria ligada às publicações, sem pessoa identificável, com a retirada sem login e o controle da secretaria (#980, #981; PRs #982, #983; nota técnica 361).
+- **No plano:** uma linha em "O que mudou"; o risco "Imagem no Mural" passa de proposta a mitigado no produto (resta a declaração falsa); os vídeos do Mural passam a 10; a resposta da P1 ganha a foto e a galeria. O inventário de capacidades não muda (51): é parte do Mural.
+- **Por público:** P1 alto; P2 médio; P5 e P6 baixo; P3 e P4 sem impacto. Vereditos mantidos.
+- **Pendências da v2.48, resolvidas:** as quatro decisões da rodada PZ (confirmadas pelo developer e implementadas).
+- **Pendências:** o número de testes do frontend no sumário (não recontado nesta passada).
+
 ### 2026-12-17 — Rodada PZ (a personalização do Mural) e a decisão do canal: a v2.48
 
 - **Decisão do developer:** o canal no YouTube fica para o futuro, com planejamento cuidadoso e vídeos cobrindo 95% das funcionalidades antes de abrir.
