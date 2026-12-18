@@ -105,7 +105,15 @@ A P4 não se aplica: imagem e link não são dado de pesquisa. A especialista ge
    - Os vídeos de demonstração dos dois fluxos (#975).
 3. **Fora da v1:** foto com aluno identificável, vídeo, feed embutido, brasão e logotipo da rede.
 
-## Decisões pedidas ao developer
+## Decisões do developer (17/12)
+
+"Pode confirmar as quatro decisões e abrir as issues":
+1. **Sem aluno identificável na v1** (PZ-01). A foto com aluno fica nas redes da escola, pelo link.
+2. **A imagem sai do ar no primeiro pedido de retirada** (PZ-08), sem login, até a escola ou a rede revisar.
+3. **A ordem:** primeiro a **#980** (a foto da escola, os links e o pedido de retirada); a **#981** (a galeria ligada às entradas) só depois do aceite da #980.
+4. **Os domínios aceitos:** Instagram, Facebook, YouTube, TikTok e sites `.gov.br` e `.edu.br`.
+
+## Decisões pedidas ao developer (respondidas acima)
 
 1. **Sem aluno identificável na v1** (PZ-01), com a foto de aluno ficando no Instagram da escola pelo link?
 2. **O canal de retirada** (PZ-08): a imagem sai do ar no primeiro pedido, sem login, até a escola ou a rede revisar?
