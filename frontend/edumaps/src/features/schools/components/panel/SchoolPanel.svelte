@@ -1,6 +1,5 @@
 <script>
   // src/features/schools/components/panel/SchoolPanel.svelte
-  import SchoolSummary from './SchoolSummary.svelte';
   import SchoolStages from './TeachingStages.svelte';
   import SchoolInfrastructure from './InfrastructureGrid.svelte';
   import SchoolIndicators from './SchoolIndicator.svelte';
@@ -9,6 +8,8 @@
   import IdebDecomposto from './IdebDecomposto.svelte';   // #871
   import SchoolMap from './SchoolMap.svelte';
   import SchoolIvet from './SchoolIvet.svelte';
+  import { Resposta, IndiceSecoes, Secao } from '@/shared/ui';
+  import { respostaEscola, resumoEtapas, resumoInfra } from '../../utils/respostaEscola.js';
 
   /**
    * @typedef {Object} Props
@@ -33,6 +34,7 @@
    * @property {Object|null} [isocrona] - células H3 da área de influência (#296)
    * @property {boolean} [loadingSimilarSchools]
    * @property {(schoolId: number) => void} [onSelectSimilarSchool]
+   * @property {import('svelte').Snippet} [matriculas] - a evolução das matrículas (a página carrega)
    */
 
   /** @type {Props} */
@@ -47,95 +49,122 @@
     isocrona = null,
     loadingSimilarSchools = false,
     onSelectSimilarSchool = () => {},
+    matriculas,
   } = $props();
+
+  // #1012: o que o visitante procura primeiro (o IDEB, a posição e o básico
+  // que falta), depois o índice e as seções; etapas e infraestrutura numa
+  // linha cada, com os ícones ao abrir.
+  const resposta = $derived(respostaEscola(school, desempenho, indicators));
+  const REDE = { municipal: 'Escola municipal', estadual: 'Escola estadual', federal: 'Escola federal', privada: 'Escola privada' };
+  const metadados = $derived.by(() => {
+    const onde = `${REDE[school.rede] ?? 'Escola'} em ${school.municipio} (${school.uf})`;
+    const mat = school.matriculas != null
+      ? `, ${Number(school.matriculas).toLocaleString('pt-BR')} ${school.matriculas === 1 ? 'matrícula' : 'matrículas'}${school.anoCenso ? ` no Censo ${school.anoCenso}` : ''}`
+      : '';
+    return `${onde}${mat}. INEP ${school.id_escola}.`;
+  });
+  const temMapa = $derived(!!(school.latitude && school.longitude));
+  const secoes = $derived([
+    ...(indicators.length ? [{ id: 'indicadores', rotulo: 'Indicadores' }] : []),
+    ...(desempenho.length ? [{ id: 'desempenho', rotulo: 'Desempenho' }] : []),
+    { id: 'escola', rotulo: 'Etapas e infraestrutura' },
+    { id: 'semelhantes', rotulo: 'Semelhantes' },
+    { id: 'acesso', rotulo: 'Acesso' },
+    ...(temMapa ? [{ id: 'localizacao', rotulo: 'Localização' }] : []),
+    ...(matriculas ? [{ id: 'matriculas', rotulo: 'Matrículas' }] : []),
+  ]);
+  const resumoSemelhantes = $derived(
+    similarSchools.length
+      ? `${similarSchools.length} ${similarSchools.length === 1 ? 'escola parecida' : 'escolas parecidas'} pelas seis notas do EduMaps.`
+      : 'As escolas parecidas pelas seis notas do EduMaps.',
+  );
 </script>
 
-<div class="bg-white text-gray-900 p-6 rounded-lg flex flex-col gap-7 font-sans">
-  <header class="flex flex-wrap justify-between items-end gap-4 border-b border-gray-200 pb-4">
-    <div>
-      <h1 class="text-2xl font-bold m-0">{school.nome}</h1>
-      <p class="text-sm text-gray-600 font-mono mt-1">
-        {school.municipio} · {school.uf} · INEP {school.id_escola}
-      </p>
-    </div>
-    <div class="flex flex-wrap items-center gap-3">
-      <SchoolSummary network={school.rede} enrollments={school.matriculas} anoCenso={school.anoCenso} />
-      <a
-        href={`/escola/perfil?inep=${school.id_escola}`}
-        class="px-3 py-2 text-sm font-medium rounded-md border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 transition-colors whitespace-nowrap"
-      >
-        Perfil analítico →
-      </a>
-      <a
-        href={`/escola/financeiro?inep=${school.id_escola}`}
-        class="px-3 py-2 text-sm font-medium rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
-      >
-        Painel financeiro →
-      </a>
-      <a
-        href={`/escola/mercado?inep=${school.id_escola}`}
-        class="px-3 py-2 text-sm font-medium rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors whitespace-nowrap"
-        data-testid="link-mercado"
-      >
-        Mercado em volta →
-      </a>
-    </div>
+<div class="flex flex-col gap-2">
+  <header class="space-y-1">
+    <h1 class="text-pagina font-semibold text-tinta">{school.nome}</h1>
+    <p class="text-gray-700" data-testid="escola-metadados">{metadados}</p>
+    <nav aria-label="Outras páginas da escola" class="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/perfil?inep=${school.id_escola}`}>Perfil analítico</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/financeiro?inep=${school.id_escola}`}>Painel financeiro</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/mercado?inep=${school.id_escola}`} data-testid="link-mercado">Mercado em volta</a>
+      <!-- #954: a página pública do Mural (HTML do servidor, fora da SPA) -->
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/mural/${school.id_escola}`} data-testid="link-mural"
+        title="O que a própria escola publica sobre o seu trabalho (publicação voluntária)">Mural da escola</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/gestor?inep=${school.id_escola}`}>Você é o gestor?</a>
+    </nav>
   </header>
 
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-bold text-gray-900 mb-2">Etapas de ensino</h2>
-    <p class="text-xs text-gray-500 -mt-2" data-testid="fonte-censo">
-      Censo Escolar{school.anoCenso ? ` ${school.anoCenso}` : ''}, como a infraestrutura e as matrículas.
-      × = não oferece/não tem; n/d = sem dado no Censo.
-    </p>
-    <SchoolStages stages={school.etapas} />
-  </section>
+  <div class="pt-3">
+    <Resposta frase={resposta.frase} itens={resposta.itens} />
+  </div>
 
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-bold text-gray-900 mb-2">Infraestrutura</h2>
-    <SchoolInfrastructure infrastructure={school.infraestrutura} detail={school.infraDetalhe} />
-  </section>
+  <IndiceSecoes {secoes} />
 
-  {#if indicators.length > 0}
-    <section class="flex flex-col gap-2">
-      <h2 class="text-base font-bold text-gray-900 mb-2">Indicadores</h2>
-      <SchoolIndicators {indicators} primaryScope="municipio" inep={school.id_escola} />
-    </section>
-  {/if}
-
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-bold text-gray-900 mb-2">Vulnerabilidade de acesso</h2>
-    <SchoolIvet {ivet} />
-  </section>
-
-  {#if school.latitude && school.longitude}
-    <section class="flex flex-col gap-2">
-      <h2 class="text-base font-bold text-gray-900 mb-2">Localização</h2>
-      <SchoolMap
-        latitude={school.latitude}
-        longitude={school.longitude}
-        schoolName={school.nome}
-        height="300px"
-        similarSchools={similarSchools}
-        {isocrona}
-      />
-    </section>
-  {/if}
-
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-bold text-gray-900 mb-2">Escolas semelhantes</h2>
-    {#if loadingSimilarSchools}
-      <p class="text-sm text-gray-500">Buscando escolas semelhantes…</p>
-    {:else}
-      <SimilarSchools schools={similarSchools} motivo={similarSchoolsMotivo} onSelect={onSelectSimilarSchool} />
+  <div class="[&>section:first-child]:border-t-0">
+    {#if indicators.length > 0}
+      <Secao id="indicadores" titulo="Indicadores">
+        {#snippet acoes()}
+          <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/ranking?inep=${school.id_escola}`}>Ver a posição da escola</a>
+        {/snippet}
+        <SchoolIndicators {indicators} primaryScope="municipio" />
+      </Secao>
     {/if}
-  </section>
 
-  {#if desempenho.length > 0}
-    <section class="flex flex-col gap-2">
-      <h2 class="text-base font-bold text-gray-900 mb-2">Desempenho</h2>
-      <SchoolPerformance {desempenho} />
-      {#if idebDecomposto?.etapas?.length}<IdebDecomposto dados={idebDecomposto} />{/if}
-    </section>
-  {/if}
+    {#if desempenho.length > 0}
+      <Secao id="desempenho" titulo="Desempenho">
+        <SchoolPerformance {desempenho} />
+        {#if idebDecomposto?.etapas?.length}<IdebDecomposto dados={idebDecomposto} />{/if}
+      </Secao>
+    {/if}
+
+    <Secao id="escola" titulo="Etapas e infraestrutura" resumo={`${resumoEtapas(school.etapas)} ${resumoInfra(school.infraestrutura)}`} recolhivel aberta={false}>
+      <div class="space-y-5">
+        <p class="text-sm text-gray-600" data-testid="fonte-censo">
+          Censo Escolar{school.anoCenso ? ` ${school.anoCenso}` : ''}, como as matrículas.
+          × = não oferece/não tem; n/d = sem dado no Censo.
+        </p>
+        <div>
+          <h3 class="mb-2 text-base font-semibold text-tinta">Etapas de ensino</h3>
+          <SchoolStages stages={school.etapas} />
+        </div>
+        <div>
+          <h3 class="mb-2 text-base font-semibold text-tinta">Infraestrutura</h3>
+          <SchoolInfrastructure infrastructure={school.infraestrutura} detail={school.infraDetalhe} />
+        </div>
+      </div>
+    </Secao>
+
+    <Secao id="semelhantes" titulo="Escolas semelhantes" resumo={resumoSemelhantes} recolhivel aberta={false}>
+      {#if loadingSimilarSchools}
+        <p class="text-sm text-gray-500">Buscando escolas semelhantes…</p>
+      {:else}
+        <SimilarSchools schools={similarSchools} motivo={similarSchoolsMotivo} onSelect={onSelectSimilarSchool} />
+      {/if}
+    </Secao>
+
+    <Secao id="acesso" titulo="Vulnerabilidade de acesso" resumo="O IVET: o quanto chegar à escola é difícil para quem mora em volta." recolhivel aberta={false}>
+      <SchoolIvet {ivet} />
+    </Secao>
+
+    {#if temMapa}
+      <Secao id="localizacao" titulo="Localização" resumo="O mapa da escola, das parecidas e da área de onde vêm os alunos." recolhivel aberta={false}>
+        <SchoolMap
+          latitude={school.latitude}
+          longitude={school.longitude}
+          schoolName={school.nome}
+          height="300px"
+          similarSchools={similarSchools}
+          {isocrona}
+        />
+      </Secao>
+    {/if}
+
+    {#if matriculas}
+      <Secao id="matriculas" titulo="As matrículas da escola" resumo="Como as matrículas mudaram nos últimos anos, por etapa, e as das escolas vizinhas." recolhivel aberta={false}>
+        {@render matriculas()}
+      </Secao>
+    {/if}
+  </div>
 </div>

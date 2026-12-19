@@ -12,6 +12,9 @@ vi.mock("@carbon/charts-svelte", async () => {
   return { LineChart: stub };
 });
 
+// #1012: etapas, infraestrutura e semelhantes começam recolhidas
+const abrir = (titulo) => fireEvent.click(screen.getByRole("button", { name: titulo }));
+
 describe("SchoolPanel", () => {
   // Dados no formato do contrato da API (português)
   const mockSchool = {
@@ -53,20 +56,40 @@ describe("SchoolPanel", () => {
     });
 
     expect(screen.getByText("Escola Municipal Exemplo")).toBeInTheDocument();
-    expect(
-      screen.getByText("São Paulo · SP · INEP 12345678"),
-    ).toBeInTheDocument();
-    // Verifica o SchoolSummary através dos textos que ele renderiza
-    expect(screen.getByText(/Rede Municipal/i)).toBeInTheDocument();
-    //expect(screen.getByText(/450 matrículas/i)).toBeInTheDocument();
+    expect(screen.getByTestId("escola-metadados")).toHaveTextContent(
+      "Escola municipal em São Paulo (SP), 450 matrículas. INEP 12345678.",
+    );
+    // #1012: no alto, a frase; sem IDEB, ela diz isso
+    expect(screen.getByTestId("resposta-frase")).toHaveTextContent("A escola não tem IDEB publicado.");
   });
 
-  it("deve renderizar as seções de etapas e infraestrutura", () => {
+  it("#1012: o IDEB, a posição e o básico que falta no alto; etapas e infra numa linha", () => {
+    render(SchoolPanel, {
+      school: { ...mockSchool, anoCenso: 2025, infraestrutura: { ...mockSchool.infraestrutura, agua_potavel: false } },
+      similarSchools: [],
+      desempenho: [{ ano: 2023, etapa: "fundamental_i", ideb_observado: 4.7 }],
+      indicators: [
+        { indicador: { id: "ideb_anos_iniciais", label: "IDEB – Anos Iniciais", valor: 4.7 }, ano: 2023,
+          ranking: { municipio: { posicao: 76, total: 81, percentil: 4, abaixo: 5, empate: 1 } } },
+      ],
+    });
+    expect(screen.getByTestId("resposta-frase")).toHaveTextContent("IDEB 4,7 nos anos iniciais em 2023.");
+    const itens = screen.getAllByTestId("resposta-item").map((i) => i.textContent);
+    expect(itens[0]).toMatch(/IDEB, Anos Iniciais: 76ª de 81 escolas no município \(2023\)/);
+    expect(itens[1]).toMatch(/O Censo 2025 registra a escola sem água potável/);
+    expect(screen.getByTestId("secao-escola-resumo")).toHaveTextContent(
+      "Oferece creche, pré-escola e anos iniciais. Tem 7 de 11 itens; falta água potável, laboratório de ciências, laboratório de informática e mais 1.",
+    );
+    expect(screen.queryByLabelText("Creche")).not.toBeInTheDocument();
+  });
+
+  it("deve renderizar as seções de etapas e infraestrutura", async () => {
     render(SchoolPanel, {
       school: mockSchool,
       indicators: [],
       similarSchools: [],
     });
+    await abrir("Etapas e infraestrutura");
 
     expect(screen.getByText("Etapas de ensino")).toBeInTheDocument();
     // Os ícones têm aria-label definido pelo label do icon-data.js
@@ -80,7 +103,7 @@ describe("SchoolPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("#510: estados tem/não tem/sem dado, detalhe do esgoto e matrículas com o ano", () => {
+  it("#510: estados tem/não tem/sem dado, detalhe do esgoto e matrículas com o ano", async () => {
     render(SchoolPanel, {
       school: {
         ...mockSchool,
@@ -93,6 +116,7 @@ describe("SchoolPanel", () => {
       indicators: [],
       similarSchools: [],
     });
+    await abrir("Etapas e infraestrutura");
 
     // pré-escola oferecida: acesa, sem × nem n/d
     expect(screen.queryByTestId("nd-pre_escola")).not.toBeInTheDocument();
@@ -104,8 +128,7 @@ describe("SchoolPanel", () => {
     expect(screen.getByTitle("Energia elétrica · não tem")).toBeInTheDocument();
     expect(screen.getByTitle("Esgoto · outra solução")).toBeInTheDocument();
 
-    expect(screen.getByText("285")).toBeInTheDocument();
-    expect(screen.getByTestId("matriculas-ano")).toHaveTextContent("(Censo 2025)");
+    expect(screen.getByTestId("escola-metadados")).toHaveTextContent("285 matrículas no Censo 2025");
     expect(screen.queryByText(/porte (pequena|média|grande)/i)).not.toBeInTheDocument();
     expect(screen.getByTestId("fonte-censo")).toHaveTextContent("Censo Escolar 2025");
   });
@@ -143,7 +166,7 @@ describe("SchoolPanel", () => {
     // #541: empate no fim da lista = último lugar dividido
     expect(screen.getByTestId("leitura-sustentabilidade")).toHaveTextContent("Último lugar, dividido com 665 escolas com o mesmo valor");
     expect(screen.queryByTestId("empate-sustentabilidade")).toBeNull();
-    expect(screen.getByText("ver a posição →")).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Ver a posição da escola" })).toHaveAttribute(
       "href",
       "/escola/ranking?inep=12345678",
     );
@@ -173,20 +196,21 @@ describe("SchoolPanel", () => {
     ];
     render(SchoolPanel, { school: mockSchool, indicators, similarSchools: [] });
 
-    expect(screen.getByText("Indicadores")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Indicadores" })).toBeInTheDocument();
     expect(screen.getByText("IDEB")).toBeInTheDocument();
     expect(screen.getByText("5.7")).toBeInTheDocument();
     expect(screen.getByText("(2023)")).toBeInTheDocument();
     expect(screen.getByText(/Acima de.*no município/i)).toBeInTheDocument();
   });
 
-  it("deve exibir mensagem de carregamento quando loadingSimilarSchools for true", () => {
+  it("deve exibir mensagem de carregamento quando loadingSimilarSchools for true", async () => {
     render(SchoolPanel, {
       school: mockSchool,
       indicators: [],
       similarSchools: [],
       loadingSimilarSchools: true,
     });
+    await abrir("Escolas semelhantes");
 
     expect(
       screen.getByText("Buscando escolas semelhantes…"),
@@ -194,7 +218,7 @@ describe("SchoolPanel", () => {
     expect(screen.queryByText(/Escola Similar/i)).not.toBeInTheDocument();
   });
 
-  it("deve renderizar a lista de escolas semelhantes quando loadingSimilarSchools for false", () => {
+  it("deve renderizar a lista de escolas semelhantes quando loadingSimilarSchools for false", async () => {
     const similarSchools = [
       {
         id_escola: "1",
@@ -217,8 +241,8 @@ describe("SchoolPanel", () => {
       similarSchools,
       loadingSimilarSchools: false,
     });
-
-    expect(screen.getByText("Escolas semelhantes")).toBeInTheDocument();
+    expect(screen.getByTestId("secao-semelhantes-resumo")).toHaveTextContent("2 escolas parecidas");
+    await abrir("Escolas semelhantes");
     expect(screen.getByText("Escola Similar 1")).toBeInTheDocument();
     expect(screen.getByText("Escola Similar 2")).toBeInTheDocument();
   });
@@ -241,6 +265,7 @@ describe("SchoolPanel", () => {
       loadingSimilarSchools: false,
       onSelectSimilarSchool: onSelectMock,
     });
+    await abrir("Escolas semelhantes");
 
     // O card é um botão que contém o nome da escola
     const card = screen.getByText("Escola Similar 1").closest("button");
@@ -250,7 +275,7 @@ describe("SchoolPanel", () => {
     expect(onSelectMock).toHaveBeenCalledWith("1");
   });
 
-  it("deve renderizar a seção Desempenho abaixo de Escolas semelhantes", () => {
+  it("#1012: a seção Desempenho vem antes das recolhidas", () => {
     const desempenho = [
       { ano: 2021, etapa: "fundamental_ii", ideb_observado: 5.2 },
       { ano: 2023, etapa: "fundamental_ii", ideb_observado: 4.8 },
@@ -264,9 +289,9 @@ describe("SchoolPanel", () => {
 
     const headers = screen
       .getAllByRole("heading", { level: 2 })
-      .map((h) => h.textContent.trim());
+      .map((h) => h.textContent.replace("▸", "").trim());
     expect(headers).toContain("Desempenho");
-    expect(headers.indexOf("Desempenho")).toBeGreaterThan(
+    expect(headers.indexOf("Desempenho")).toBeLessThan(
       headers.indexOf("Escolas semelhantes"),
     );
   });
@@ -279,7 +304,7 @@ describe("SchoolPanel", () => {
       desempenho: [],
     });
 
-    expect(screen.queryByText("Desempenho")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Desempenho" })).not.toBeInTheDocument();
   });
 
   it("tem link para o painel financeiro da escola", () => {

@@ -90,56 +90,18 @@
     window.location.href = `/escola/panel?inep=${schoolId}`;
   }
 
-  // Voltar para a busca
-  function goBack() {
-    window.location.href = '/escola/search';
-  }
 </script>
 
-<div class="space-y-6">
-  <header class="flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Painel da Escola</h1>
-      {#if school}
-        <p class="text-gray-600 text-sm mt-1">{school.nome} · INEP {school.id_escola}</p>
-      {/if}
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      {#if inep}
-        <!-- #954: a página pública do Mural (HTML do servidor, fora da SPA) -->
-        <a
-          href={`/mural/${inep}`}
-          data-testid="link-mural"
-          class="px-4 py-2 bg-blue-50 text-blue-800 text-sm font-semibold rounded-md hover:bg-blue-100 transition-colors"
-          title="O que a própria escola publica sobre o seu trabalho (publicação voluntária)"
-        >
-          Mural da escola
-        </a>
-        <a
-          href={`/gestor?inep=${inep}`}
-          class="px-4 py-2 bg-emerald-50 text-emerald-700 text-sm font-semibold rounded-md hover:bg-emerald-100 transition-colors"
-          title="Acesse o painel do gestor desta escola"
-        >
-          Você é o gestor?
-        </a>
-      {/if}
-      <button
-        onclick={goBack}
-        class="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors"
-      >
-        ← Voltar para busca
-      </button>
-    </div>
-  </header>
+<div class="mx-auto max-w-5xl space-y-2">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <p class="text-sm text-gray-600">Painel da escola</p>
+    <a href="/escola/search" class="text-sm text-acao underline underline-offset-2 hover:no-underline">Voltar para a busca</a>
+  </div>
 
   {#if loading}
-    <div class="text-center py-12">
-      <p class="text-gray-500">Carregando dados da escola…</p>
-    </div>
+    <p class="py-12 text-center text-gray-600">Carregando dados da escola…</p>
   {:else if error}
-    <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md p-4">
-      {error}
-    </div>
+    <p class="text-gray-700" role="alert">{error}</p>
   {:else if school}
     <SchoolPanel
       {school}
@@ -152,10 +114,13 @@
       {isocrona}
       loadingSimilarSchools={loadingSimilar}
       onSelectSimilarSchool={handleSelectSimilarSchool}
-    />
-    {#key inep}
-      <MatriculasEvolucao carregar={() => getSchoolMatriculas(inep)} titulo="As matrículas da escola"
-        vizinhas={(raio) => getSchoolMatriculasVizinhas(inep, raio)} />
-    {/key}
+    >
+      {#snippet matriculas()}
+        {#key inep}
+          <MatriculasEvolucao carregar={() => getSchoolMatriculas(inep)} titulo="As matrículas da escola"
+            vizinhas={(raio) => getSchoolMatriculasVizinhas(inep, raio)} />
+        {/key}
+      {/snippet}
+    </SchoolPanel>
   {/if}
 </div>
