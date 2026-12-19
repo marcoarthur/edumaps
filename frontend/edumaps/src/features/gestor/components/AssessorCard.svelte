@@ -31,8 +31,10 @@
   import { addToast } from "@/shared/stores/toastStore.js";
   import { FONTES_RECURSO } from "../constants/planos.js";
 
-  /** @type {{ inep: string|number }} */
-  let { inep } = $props();
+  /** #1010: `onestado` conta à frase-resposta do painel o que o assessor
+   *  achou ({ apontes, naoConfirmada }), sem uma segunda leitura.
+   *  @type {{ inep: string|number, onestado?: (e: { apontes: number, naoConfirmada: string|null }) => void }} */
+  let { inep, onestado } = $props();
 
   const LIMITE = 3;
   let loading = $state(true);
@@ -54,6 +56,11 @@
   const planosEditaveis = $derived((planos ?? []).filter((p) => p.situacao !== "encerrado" && !p.arquivado_em));
 
   const fmtData = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+
+  $effect(() => {
+    if (loading) return;
+    onestado?.({ apontes: canView ? doCartao.length : 0, naoConfirmada: naoConfirmada?.error ?? null });
+  });
 
   async function load() {
     loading = true;
@@ -150,10 +157,8 @@
 {#if naoConfirmada && !loading}
   <section id="atencao" class="space-y-2 scroll-mt-4" data-testid="assessor-conta-nao-confirmada">
     <h2 class="text-lg font-bold text-gray-900">O que merece atenção</h2>
-    <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded p-3" role="status">
-      {naoConfirmada.error}
-      Os apontes do assessor e o IDEB esperado da escola aparecem depois que a secretaria confirmar que esta conta é da
-      escola. O resto do painel segue disponível.
+    <p class="max-w-prose text-sm text-gray-600" role="status">
+      {naoConfirmada.error} O resto do painel segue disponível.
     </p>
   </section>
 {/if}

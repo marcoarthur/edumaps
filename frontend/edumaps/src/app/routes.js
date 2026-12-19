@@ -36,6 +36,7 @@ import {
   GestorPrestacaoRelatorioPage,
   GestorManutencaoPage,
   GestorFormacaoPage,
+  GestorMuralPage,
   GestorPlanoDetailPage,
   GestorPlanoRelatorioPage,
   GestorDocumentosPage,
@@ -128,6 +129,7 @@ export const routes = [
   { path: "/gestor/dinheiro/prestacao", component: GestorPrestacaoRelatorioPage },
   { path: "/gestor/manutencao", component: GestorManutencaoPage },
   { path: "/gestor/formacao", component: GestorFormacaoPage },   // #993
+  { path: "/gestor/mural", component: GestorMuralPage },   // #1010
   { path: "/gestor/planos", component: GestorPlanosPage },
   { path: "/gestor/planos/:id", component: GestorPlanoDetailPage },
   { path: "/gestor/planos/:id/relatorio", component: GestorPlanoRelatorioPage },

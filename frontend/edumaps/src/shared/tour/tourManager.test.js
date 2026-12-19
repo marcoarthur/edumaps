@@ -732,18 +732,18 @@ describe("tour analises (definição)", () => {
 });
 
 describe("tour painel-gestor (definição)", () => {
-  it("abre no painel, espera o cabeçalho da escola e cobre as seções-chave", () => {
+  it("abre no painel pelo convite (não sozinho, #1010) e cobre a resposta, o índice e as seções", () => {
     expect(painelGestor.rotaInicial).toBe("/gestor/painel");
+    expect(painelGestor.automatico).toBe(false);
+    expect(painelGestor.versao).toBe(2);
     expect(painelGestor.prontoQuando).toBe(painelGestor.passos[0].alvo);
     expect(painelGestor.passos.map((p) => p.alvo)).toEqual([
       "gestor-escola",
+      "gestor-resposta",
       "gestor-modulos",
-      "gestor-resumo",
       "gestor-atalhos",
       "gestor-matriculas",
       "gestor-infraestrutura",
-      "gestor-similares",
-      "gestor-influencia",
     ]);
     for (const passo of painelGestor.passos) {
       expect(passo.rota).toBeUndefined();

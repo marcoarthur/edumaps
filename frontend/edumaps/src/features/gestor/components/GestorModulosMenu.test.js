@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/svelte";
 import GestorModulosMenu from "./GestorModulosMenu.svelte";
 
-const grupo = (nome) => screen.getByText(nome, { exact: false, selector: "summary" }).closest("details");
+const grupo = (nome) => screen.getByText(nome, { exact: false, selector: "details:not([data-testid]) > summary" }).closest("details");
 
 describe("GestorModulosMenu", () => {
   it("agrupa os módulos por tema, com o Dinheiro como link direto e o Voltar", async () => {
@@ -11,13 +11,23 @@ describe("GestorModulosMenu", () => {
     const nav = screen.getByRole("navigation", { name: "Módulos do gestor" });
     expect(nav).toHaveAttribute("data-tour", "gestor-modulos");
     expect(nav.className).toMatch(/flex-wrap/);
-    expect(screen.getByRole("link", { name: "💰 Dinheiro da escola" })).toHaveAttribute("href", "/gestor/dinheiro");
+    for (const l of screen.getAllByRole("link", { name: "💰 Dinheiro da escola", hidden: true })) expect(l).toHaveAttribute("href", "/gestor/dinheiro");
     for (const g of ["Comunidade", "Gestão", "Documentos"]) expect(grupo(g)).toBeInTheDocument();
     // os 10 destinos de antes continuam lá (9 nos grupos + o dinheiro)
-    expect(screen.getAllByRole("link", { hidden: true })).toHaveLength(10);
-    expect(screen.getByRole("link", { name: "📋 Pesquisas da comunidade", hidden: true })).toHaveAttribute("href", "/gestor/pesquisas?inep=35000024");
+    // os 11 destinos (+ o Mural, #1010), no menu do desktop e no "Módulos" do celular
+    expect(screen.getAllByRole("link", { hidden: true })).toHaveLength(22);
+    for (const l of screen.getAllByRole("link", { name: "📋 Pesquisas da comunidade", hidden: true })) expect(l).toHaveAttribute("href", "/gestor/pesquisas?inep=35000024");
     await fireEvent.click(screen.getByRole("button", { name: "← Voltar" }));
     expect(onVoltar).toHaveBeenCalled();
+  });
+
+  it("#1010: no celular, um botão Módulos com todos os destinos", () => {
+    render(GestorModulosMenu, { inep: "35000024", onVoltar: () => {} });
+    const cel = screen.getByTestId("modulos-celular");
+    expect(cel.className).toMatch(/sm:hidden/);
+    expect(cel.querySelector("summary")).toHaveTextContent("Módulos");
+    expect(cel.querySelectorAll("a")).toHaveLength(11);
+    expect(cel.querySelector('a[href="/gestor/mural"]')).toBeTruthy();
   });
 
   it("só um grupo aberto por vez; Esc e clique fora fecham", async () => {

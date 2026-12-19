@@ -12,8 +12,11 @@
   import { getGestaoCenso } from "../api/gestorGestaoCensoApi.js";
   import { ApiError } from "@/shared/api/client.js";
 
-  /** @type {{ inep: string|number }} */
-  let { inep } = $props();
+  /** #1010: `embutido` (dentro de uma Secao do painel): sem o cartão e sem
+   *  o título, que a seção já mostra.
+   *  @type {{ inep: string|number, embutido?: boolean }} */
+  let { inep, embutido = false } = $props();
+  let lido = $state(false);
 
   let canView = $state(false);
   let dados = $state(null);
@@ -34,6 +37,8 @@
         canView = true;
         error = "Não foi possível ler o que o Censo registrou sobre a gestão da escola.";
       }
+    } finally {
+      lido = true;
     }
   });
 </script>
@@ -64,12 +69,17 @@
   </div>
 {/snippet}
 
+{#if embutido && lido && !(canView && (error || dados))}
+  <p class="text-sm text-gray-600" data-testid="gestao-censo-indisponivel">A gestão da escola no Censo aparece só para a conta da própria escola.</p>
+{/if}
 {#if canView && (error || dados)}
-  <section class="rounded-card bg-white border border-gray-200 shadow-card p-4 space-y-3" data-testid="gestao-censo"
+  <section class="{embutido ? '' : 'rounded-card bg-white border border-gray-200 shadow-card p-4'} space-y-3" data-testid="gestao-censo"
            aria-label="A gestão da escola no Censo">
     <div>
-      <h2 class="text-lg font-bold text-gray-900">A gestão da escola no Censo{dados?.ano ? ` ${dados.ano}` : ""}</h2>
-      <p class="text-sm text-gray-600 mt-1">
+      {#if !embutido}
+        <h2 class="text-lg font-bold text-gray-900">A gestão da escola no Censo{dados?.ano ? ` ${dados.ano}` : ""}</h2>
+      {/if}
+      <p class="max-w-prose text-sm text-gray-600 mt-1">
         O que o Censo Escolar registrou sobre os gestores da escola, ao lado da mesma rede. Só você vê a escola;
         a secretaria vê só o número da rede.
       </p>
