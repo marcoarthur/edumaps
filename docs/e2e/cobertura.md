@@ -8,6 +8,15 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-19 (UX) (a página inicial e o menu por público, #1014)
+
+| Verificação | | |
+|---|---|---|
+| `/` medida no Playwright (build local contra o LXC): 1,4 telas no desktop e 1,7 no celular, 6 títulos, sem transbordo | 🟢 | |
+| As cinco entradas levam a `/escola/search`, `/gestor`, `/rede`, `/municipio/comparar-redes` e `/base-analise` | 🟢 | |
+| O tour de primeiro acesso não abre sozinho; o convite no fim da página o abre | 🟢 | |
+| Menu do visitante: Home, Busca Escola, Análises, Assistente do Censo e Gestor (sem Configurações e Administração) | 🟢 | |
+
 ## Rodada 2026-12-18 (UX) (comparar redes e `/fontes`, #1013)
 
 Medido no Chromium do Playwright, build local contra o backend do LXC

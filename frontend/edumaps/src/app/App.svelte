@@ -16,9 +16,13 @@
     { to: "/escola/search", label: "Busca Escola", tour: "menu-busca" },
     { to: "/analises", label: "Análises", tour: "menu-analises", tambem: ROTAS_ANALISES },   // #829
     { to: "/chat/censo", label: "Assistente do Censo", tour: "menu-assistente" },
+    { to: "/gestor", label: "Gestor", tour: "menu-gestor" },
+  ];
+  // #1014: Configurações e Administração só para a conta de administração
+  // (antes, ocupavam 2 dos 7 lugares do menu do visitante)
+  const NAV_ADMIN = [
     { to: "/config", label: "Configurações" },
     { to: "/admin", label: "Administração" },
-    { to: "/gestor", label: "Gestor", tour: "menu-gestor" },
   ];
   // "Rede" só para a conta de rede (#394). O papel guardado no login é uma dica
   // de UI; quem autoriza é o servidor. Relido a cada navegação.
@@ -26,7 +30,10 @@
   const NAV_REDE = { to: "/rede", label: "Rede", tambem: ["/rede/escolas", "/rede/mural", "/rede/formacoes"] };
   let navLinks = $derived.by(() => {
     router.path;
-    return getSessaoPapel() === "rede" ? [...NAV_LINKS, NAV_REDE] : NAV_LINKS;
+    const papel = getSessaoPapel();
+    if (papel === "rede") return [...NAV_LINKS, NAV_REDE];
+    if (papel === "admin") return [...NAV_LINKS, ...NAV_ADMIN];
+    return NAV_LINKS;
   });
 
   // Páginas públicas abertas por link pessoal (token na URL): sem o menu da
