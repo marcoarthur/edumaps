@@ -25,10 +25,10 @@
   const scopeLabel = { municipio: "no município", estado: "no estado", nacional: "no Brasil" };
 </script>
 
-<section class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4" aria-label="Indicadores e ranking">
+<section class="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 sm:gap-4" aria-label="Indicadores e ranking">
   {#each indicators as item (item.indicador.id)}
     {@const rank = item.ranking?.[primaryScope]}
-    <article class="flex gap-3.5 items-center bg-white border border-gray-200 rounded-md p-3.5">
+    <article class="flex gap-3 items-center bg-white border border-gray-200 rounded-md px-3 py-2.5 sm:p-3.5">
       <!-- Selo circular estilo carimbo — elemento de assinatura do painel -->
       <div
         class="flex-none w-14 h-14 rounded-full border-2 flex flex-col items-center justify-center font-display text-amber-500"
@@ -60,12 +60,7 @@
           {/if}
           <p class="mt-0.5 text-xs text-gray-600" data-testid="leitura-{item.indicador.id}">{leitura.frase}</p>
         {/if}
-        {#if inep}
-          <a
-            class="mt-0.5 text-xs text-blue-700 hover:underline"
-            href={`/escola/ranking?inep=${inep}`}
-          >ver a posição →</a>
-        {/if}
+        <!-- #1012: o link da posição é um só, no título da seção -->
       </div>
     </article>
   {/each}

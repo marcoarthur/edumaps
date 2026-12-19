@@ -24,6 +24,12 @@ uma escola.
 
 ## O que o sistema permite
 
+- Sistema pode **abrir o painel público pelo que o visitante procura**
+  (#1012): no alto, numa frase, o IDEB mais recente por etapa, a posição do
+  IDEB no município e o que o Censo registra de básico faltando; depois, os
+  indicadores e o desempenho. As etapas e a infraestrutura viram uma linha
+  cada ("Oferece creche e pré-escola. Tem 8 de 11 itens; falta internet…"),
+  e o resto fica em seções fechadas, com um índice fixo para chegar a cada uma.
 - Sistema pode **mostrar a evolução das matrículas da escola** (#780): as
   três últimas edições do Censo Escolar por etapa, com a variação, sem +100%
   para a escola nova e sem percentual de base pequena. Ao lado de cada etapa,

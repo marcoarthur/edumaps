@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [buscar-escola, posicao-da-escola, fontes-e-metodologia, privacidade]
 funcionalidade: ../../funcionalidades/analise/painel-escola.md
-ultima_revisao: 2026-12-12
+ultima_revisao: 2026-12-18
 ---
 
 # Painel público da escola
@@ -16,30 +16,41 @@ ultima_revisao: 2026-12-12
 
 ## Em 30 segundos
 
-O painel mostra o retrato de uma escola com dados públicos: as etapas que ela
-oferece, a infraestrutura, as matrículas, a posição nos indicadores, a
-vulnerabilidade de acesso, o mapa, escolas parecidas e a série do IDEB. Cada
-bloco diz de onde vem o dado. Um × quer dizer "não tem"; **n/d** quer dizer
+O painel mostra o retrato de uma escola com dados públicos. No alto, numa
+frase, o **IDEB mais recente**, a **posição** dele no município e o que o
+Censo registra de **básico faltando** (água, energia, esgoto, alimentação).
+Depois, os indicadores e a série do IDEB; as etapas e a infraestrutura, as
+escolas parecidas, a vulnerabilidade de acesso, o mapa e as matrículas ficam
+em seções fechadas, com o resumo numa linha. Cada bloco diz de onde vem o
+dado. Um × quer dizer "não tem"; **n/d** quer dizer
 que o dado não existe, e nunca é lido como "não tem".
 
 ## Passo a passo
 
 1. **Onde ir:** busca de escolas → escolha a escola → **Painel**.
-2. **O que ver:** os blocos, de cima para baixo (tabela abaixo).
-3. **O que fazer:** passe o mouse num ícone para ler o item e o estado; num
-   cartão de indicador, **ver a posição →** abre a posição da escola no
-   município, no estado e no Brasil.
+2. **O que ver:** o cabeçalho (o nome, a rede, o município, as matrículas
+   com o ano do Censo e o INEP, e os links **Perfil analítico**, **Painel
+   financeiro**, **Mercado em volta**, **Mural da escola** e **Você é o
+   gestor?**), a frase do alto e o índice **Nesta página** (no celular, um
+   seletor). Depois, os blocos de cima para baixo (tabela abaixo).
+3. **O que fazer:** clique no título de uma seção fechada para abri-la; passe
+   o mouse num ícone para ler o item e o estado; **Ver a posição da escola**,
+   no título dos indicadores (ou **Ver a posição**, na frase do alto), abre a
+   posição da escola no município, no estado e no Brasil.
 
 | Bloco | O que mostra | Fonte e ano |
 |---|---|---|
 | Cabeçalho | rede e matrículas | Censo Escolar (o mais recente carregado, dito ao lado do número) |
+| A frase do alto | o IDEB mais recente por etapa, a posição do IDEB no município e o básico que falta | INEP e Censo Escolar |
+| Indicadores | os seis índices do EduMaps, o IDEB e a taxa de aprovação, com a posição no município | índices: Censo Escolar; IDEB e aprovação: INEP, edição dita no cartão |
+| Desempenho | a série do IDEB por etapa e **onde o IDEB perde**: o aprendizado (a nota do SAEB) e o fluxo (a aprovação), comparados com o município e com as escolas semelhantes | INEP |
+| Etapas e infraestrutura (fechada; o resumo diz o que a escola oferece e o que falta) | | |
 | Etapas de ensino | creche, pré-escola, anos iniciais e finais, médio, EJA e educação profissional | Censo Escolar, mesmo ano |
 | Infraestrutura | água potável, energia, esgoto, coleta de lixo, internet, biblioteca ou sala de leitura, laboratórios, quadra, rampas de acessibilidade e alimentação | Censo Escolar, mesmo ano |
-| Indicadores | os seis índices do EduMaps, o IDEB e a taxa de aprovação, com a posição no município | índices: Censo Escolar; IDEB e aprovação: INEP, edição dita no cartão |
-| Vulnerabilidade de acesso | o IVET da escola | ver [IVET](../gestor/ivet.md) |
-| Localização | o mapa e a área de influência | coordenadas do Censo Escolar |
-| Escolas semelhantes | as três escolas do município com as notas mais parecidas | os seis índices |
-| Desempenho | a série do IDEB por etapa e **onde o IDEB perde**: o aprendizado (a nota do SAEB) e o fluxo (a aprovação), comparados com o município e com as escolas semelhantes | INEP |
+| Escolas semelhantes (fechada) | as três escolas do município com as notas mais parecidas | os seis índices |
+| Vulnerabilidade de acesso (fechada) | o IVET da escola | ver [IVET](../gestor/ivet.md) |
+| Localização (fechada) | o mapa e a área de influência | coordenadas do Censo Escolar |
+| As matrículas da escola (fechada) | ver abaixo | Censo Escolar |
 
 ## Entendendo os números
 
@@ -90,7 +101,7 @@ que o dado não existe, e nunca é lido como "não tem".
 
 ### As matrículas da escola
 
-O cartão **As matrículas da escola** mostra as matrículas por etapa nas três
+A seção **As matrículas da escola** (fechada até você clicar no título) mostra as matrículas por etapa nas três
 últimas edições do Censo Escolar (hoje 2023, 2024 e 2025) e a variação da
 primeira à última, com ▲ (ganhou) ou ▼ (perdeu). Ele responde "a escola está
 perdendo alunos? em que etapa?", e a resposta importa porque o PDDE e o Fundeb

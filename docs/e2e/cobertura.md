@@ -8,6 +8,18 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-18 (UX) (o painel público da escola, #1012)
+
+Medido no Chromium do Playwright, build local contra o backend do LXC,
+`/escola/panel?inep=51040140` (1366×768 e 390×844).
+
+| | antes | depois | |
+|---|---|---|---|
+| telas, desktop | 5,3 | 3,0 | 🟢 |
+| telas, celular | 9,0 | 4,0 | 🟢 |
+| a 1ª tela | ícones de etapa e infraestrutura | o IDEB, a posição e os indicadores | 🟢 |
+| transborda no celular | sim (#1009) | não | 🟢 |
+
 ## Rodada 2026-12-18 (UX) (o painel da rede com a frase-resposta, #1011)
 
 Medido no Chromium do Playwright contra o banco de fixtures, seed `mural-rede`
