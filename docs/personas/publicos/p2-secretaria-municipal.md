@@ -204,6 +204,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a rede divulga a formação dela às diretoras.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: a rede pequena vê a UF como referência.
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto médio: indica cursos nacionais sem recadastrar; o documento do conselho presta contas do Mural.
+- [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p2--secretaria-municipal-secretário-de-educação): adotaria em piloto (mantido). Impacto alto: o painel da rede diz o que acompanhar e leva à lista filtrada; as listas em páginas próprias.
 
 ## Pendências
 

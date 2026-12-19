@@ -212,6 +212,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p5--órgãos-de-controle-e-conselhos): sem impacto: não é prestação de contas.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto baixo: o filtro barra a primeira-dama, o ministro e a emenda parlamentar; o GM-03 segue aberto.
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto médio: o conselho vê os pedidos de retirada e quem decidiu (GM-03).
+- [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto médio: comparar redes e /fontes legíveis; #1024 a #1026 abertas (dinheiro e piso).
 
 ## Pendências
 

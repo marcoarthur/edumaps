@@ -204,6 +204,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p4--academia-pesquisadora): sem impacto: o catálogo não é dado de pesquisa.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p4--academia-pesquisadora): sem impacto: nada muda no dado de pesquisa.
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p4--academia-pesquisadora): sem impacto: nada muda no dado de pesquisa.
+- [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p4--academia-pesquisadora): impacto médio: o /fontes com busca, de 150 para 3,3 telas.
 
 ## Pendências
 

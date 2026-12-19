@@ -198,6 +198,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p6--terceiro-setor-e-jornalismo-de-dados): sem impacto: nada público muda.
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p6--terceiro-setor-e-jornalismo-de-dados): impacto baixo: os totais chegam pelo conselho, não por página pública.
+- [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p6--terceiro-setor-e-jornalismo-de-dados): impacto médio: a página inicial por público e o painel da escola em 3 telas.
 
 ## Pendências
 

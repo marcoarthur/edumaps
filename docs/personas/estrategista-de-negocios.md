@@ -67,6 +67,16 @@
 
 ## Entradas
 
+### 2026-12-19 — A revisão de UX por público (#1008 a #1015): a v2.61
+
+- **Ciclo:** [ciclos/2026-12-19-revisao-ux.md](publicos/ciclos/2026-12-19-revisao-ux.md); nota técnica 369.
+- **No plano:** uma linha em "O que mudou"; a dimensão "Usabilidade" na §3.3; a síntese dos públicos cita a revisão e as #1024 a #1026 da P5.
+- **Corrigido na v2.61:** o rodapé de `publicos-alvo.md` dizia v2.16, de 11/12.
+- **Decisões do developer, registradas:** começar pela base visual nova; as rotas de edição podem mudar; a frase-resposta no frontend, sem rota nova.
+- **Pendências:**
+  - uma rodada de personas sobre as páginas revistas (os vereditos ficaram mantidos sem avaliação);
+  - #1024 a #1026 (o dinheiro e o piso no ambiente hospedado).
+
 ### 2026-12-18 — Fecha a rodada GM (#1002 a #1004): a v2.60
 
 - **Ciclo:** [ciclos/2026-12-18-gm-indica-e-conselho.md](publicos/ciclos/2026-12-18-gm-indica-e-conselho.md); nota técnica 368.

@@ -205,6 +205,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (v) — a trilha de formação em gestão](ciclos/2026-12-18-trilha-formacao.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: onde fazer a formação em gestão, do cartão do Censo à oferta oficial, sem ranking.
 - [2026-12-18 (vi) — o nome da escola no Mural e a trilha com oferta](ciclos/2026-12-18-gm-filtro-e-trilha.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: a fachada com o nome da escola passa no Mural; a trilha diz quantas ofertas há, e o nacional aparece antes da confirmação.
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio: a trilha diz o que a rede indica, com a data.
+- [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: o painel abre com o que falta fazer e cabe em 1,8 telas no celular.
 
 ## Pendências
 

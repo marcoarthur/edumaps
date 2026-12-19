@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-19: a revisão de UX por público (#1008 a #1015)
+
+- **Pedido do developer (18/12):** as páginas crescem demais e os usuários não acham a informação. Diagnóstico e plano em `docs/design/2026-12-18-revisao-ux-por-publico.md`. Decisões: base visual nova primeiro; rotas de edição podem mudar (refazer os vídeos afetados); frase-resposta no frontend, sem rota nova.
+- **PRs mergeados com o OK do developer, um a um:** #1016 (base visual), #1017 (celular sem transbordo), #1018 (painel do gestor, `/gestor/mural`), #1019 (painel da rede, `/rede/escolas`, `/rede/mural`, `/rede/formacoes`), #1020 (painel público da escola), #1021 (comparar redes e `/fontes`), #1022 (página inicial e menu), #1023 (auditoria).
+- **Componentes em `@/shared/ui`:** `Secao` (recolhida não renderiza os filhos: o teste abre antes de procurar), `Resposta`, `IndiceSecoes`, `ComoLer`, `Aviso`.
+- **Auditoria de telas:** `frontend/edumaps/e2e/auditoria/run.sh` (públicas, dados do LXC) e `--conta` (fixtures, seed `mural-rede`). Teto por página no `paginas.json`; `pendente` registra sem reprovar. Uma página por vez: com duas, o LXC dá 504.
+- **Achados da auditoria:** #1024 (`/api/city/:ibge/dinheiro` > 60 s no LXC), #1025 (`/api/school/:inep/finance` > 60 s), #1026 (`/api/city/:ibge/piso` diz "sem folha" para município com folha).
+- **Incidente:** `ci_db.sh up` sem `EDUMAPS_CI_PORT` recriou o contêiner do banco de fixtures na 5432 (ocupada) e falhou; recriado na 55432. O `run.sh` só sobe o banco com a porta fechada.
+- Nota técnica 369; plano v2.61 (local, com tag).
+- **Pendências:**
+  - rodada de personas sobre as páginas revistas;
+  - #1024 a #1026;
+  - cadastrar as ofertas conferidas da trilha; #994; OS-01.
+
 ## Sessão 2026-12-18 (ix): fecha a rodada GM
 
 - **PRs mergeados com o OK do developer:**
