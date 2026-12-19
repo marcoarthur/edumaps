@@ -50,7 +50,7 @@ test("formacao-gestao @demo", async ({ demo, page }) => {
   // Cena 3 — A secretaria cadastra a formação da rede.
   await demo.cena("A rede cadastra a sua formação", "Secretaria de Vila Esperança");
   await entrarComo(token_rede, "rede");
-  await demo.ir("/rede", "A técnica da secretaria abre o painel da rede.");
+  await demo.ir("/rede/formacoes", "A técnica da secretaria abre as formações em gestão da rede.");
   const secao = page.getByTestId("rede-formacoes");
   await secao.scrollIntoViewIfNeeded();
   const form = secao.getByRole("form", { name: "Cadastrar formação" });

@@ -8,6 +8,18 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-18 (UX) (o painel da rede com a frase-resposta, #1011)
+
+Medido no Chromium do Playwright contra o banco de fixtures, seed `mural-rede`
+(1366×768 e 390×844): o painel da rede tem 1,6 telas no desktop e 2,1 no
+celular, com 5 títulos; nenhuma página transborda.
+
+| Demo / página | O que mudou | |
+|---|---|---|
+| `mural-rede` | a frase do alto aponta as fotos na fila; **Ver a fila** leva a `/rede/mural` (147 s, nenhuma sobreposição) | 🟢 |
+| `formacao-gestao` | a rede cadastra a formação em `/rede/formacoes` (101 s) | 🟢 |
+| `/rede/escolas`, `/rede/mural`, `/rede/formacoes` | abrem com a sessão da rede; a conta de escola vê o aviso | 🟢 |
+
 ## Rodada 2026-12-18 (UX) (o painel do gestor com a frase-resposta, #1010)
 
 Os seis demos que passavam pelo painel do gestor, regravados no Chromium do

@@ -7,7 +7,7 @@
   // relatório de cada escola, só leitura. Embaixo, o custo por fonte de
   // recurso, consolidado e por escola (#398). Exige sessão com papel `rede`.
   import { onMount } from "svelte";
-  import { getRedeMe, getRedePainel, getRedeCustos, getRedeMatriculas } from "../api/redeApi.js";
+  import { getRedeMe, getRedePainel, getRedeCustos, getRedeMatriculas, getRedeContasEscolas, getRedeMural } from "../api/redeApi.js";
   import { logoutGestor } from "@/features/gestor/api/gestorPesquisasApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { restaurarSessao } from "@/features/gestor/utils/gestorAuth.js";
@@ -16,10 +16,9 @@
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeDinheiroCartao from "../components/RedeDinheiroCartao.svelte";
-  import RedeContasEscolas from "../components/RedeContasEscolas.svelte";   // #897, #898
-  import RedeMural from "../components/RedeMural.svelte";   // #961
   import RedeGestaoCenso from "../components/RedeGestaoCenso.svelte";   // #992
-  import RedeFormacoes from "../components/RedeFormacoes.svelte";   // #993
+  import { respostaRede } from "../utils/respostaRede.js";
+  import { Resposta, IndiceSecoes, Secao } from "@/shared/ui";
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #780
 
   let carregando = $state(true);
@@ -40,6 +39,28 @@
       erroCustos = true;
     }
   }
+  // #1011: a frase-resposta lê também as contas e a fila do Mural, que
+  // agora moram em /rede/escolas e /rede/mural.
+  let contasResumo = $state(null);
+  let muralResumo = $state(null);
+  let lidoExtra = $state(false);
+  const resposta = $derived(painel && lidoExtra ? respostaRede(painel, contasResumo, muralResumo, { filtrar }) : null);
+  function filtrar(f) {
+    filtro = f;
+    document.getElementById("escolas")?.scrollIntoView?.({ block: "start" });
+  }
+  const rotuloRede = $derived(
+    conta?.vinculos?.length === 1
+      ? `Rede ${conta.vinculos[0].dependencia.toLowerCase()} de ${conta.vinculos[0].municipio} (${conta.vinculos[0].uf})`
+      : "Rede",
+  );
+  const SECOES = [
+    { id: "escolas", rotulo: "As escolas e os planos" },
+    { id: "dinheiro", rotulo: "Dinheiro" },
+    { id: "matriculas", rotulo: "Matrículas" },
+    { id: "gestao", rotulo: "Gestão no Censo" },
+  ];
+
   let filtro = $state("todas");
   let ordem = $state("nome");
 
@@ -86,6 +107,12 @@
     try {
       conta = await getRedeMe();
       painel = await getRedePainel();
+      lidoExtra = false;
+      [contasResumo, muralResumo] = await Promise.all([
+        getRedeContasEscolas().catch(() => null),
+        getRedeMural().catch(() => null),
+      ]);
+      lidoExtra = true;
       // os custos não seguram o painel: se falharem, só a seção avisa
       erroCustos = false;
       custos = await getRedeCustos().catch(() => {
@@ -123,23 +150,29 @@
   });
 </script>
 
-<div class="space-y-6 max-w-5xl mx-auto">
-  <header class="flex flex-wrap items-center justify-between gap-3">
+<div class="space-y-2 max-w-5xl mx-auto">
+  <header class="flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">Rede</h1>
-      <p class="text-sm text-gray-600 mt-1">Os planos de gestão das escolas da sua rede, para acompanhar e apoiar.</p>
+      <p class="text-sm text-gray-600">Painel da rede</p>
+      <h1 class="text-pagina font-semibold text-tinta">{rotuloRede}</h1>
+      {#if conta}
+        <p class="mt-1 text-gray-700">{conta.nome}{conta.cargo ? `, ${conta.cargo.toLowerCase()}` : ""}. Os planos de gestão das escolas, para acompanhar e apoiar.</p>
+      {/if}
     </div>
     {#if conta}
-      <div class="flex items-center gap-2">
-      {#if conta.vinculos.length}
-        <a href="/rede/indicadores" class="px-3 py-1.5 rounded-md bg-indigo-50 text-indigo-800 text-xs font-medium hover:bg-indigo-100">Metas comparáveis por indicador</a>
-        <a href="/rede/ideb-esperado" class="px-3 py-1.5 rounded-md bg-indigo-50 text-indigo-800 text-xs font-medium hover:bg-indigo-100">IDEB e o esperado pelo contexto</a>
-        <a href="/rede/documento" class="px-3 py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">🖨️ Documento da rede</a>
-      {/if}
-      <button type="button" onclick={sair} class="px-3 py-1.5 rounded-md bg-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-300">Sair</button>
-      </div>
+      <button type="button" onclick={sair} class="text-sm text-gray-700 underline underline-offset-2 hover:no-underline">Sair</button>
     {/if}
   </header>
+  {#if conta?.vinculos.length}
+    <nav aria-label="Páginas da rede" class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="rede-paginas">
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/escolas">As contas das escolas</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/mural">O Mural das escolas</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/formacoes">As formações em gestão</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/indicadores">Metas comparáveis por indicador</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/ideb-esperado">IDEB e o esperado pelo contexto</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline font-semibold" href="/rede/documento">Documento da rede</a>
+    </nav>
+  {/if}
 
   {#if carregando}
     <p class="text-gray-500">Carregando…</p>
@@ -152,40 +185,27 @@
   {:else if error}
     <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm p-4">{error}</div>
   {:else if conta}
-    <section class="rounded-card bg-white border border-gray-200 shadow-card p-4 space-y-2" aria-label="Sua conta">
-      <p class="text-base font-semibold text-gray-900">{conta.nome}</p>
-      <p class="text-xs text-gray-500">{conta.cargo ?? "Conta de rede"} · {conta.email}</p>
-      {#if conta.vinculos.length}
-        <ul class="flex flex-wrap gap-2 pt-1">
-          {#each conta.vinculos as v (v.id)}
-            <li class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs">Rede {v.dependencia.toLowerCase()} · {v.municipio}/{v.uf}</li>
-          {/each}
-        </ul>
-      {:else}
-        <p class="text-sm text-amber-800">Nenhuma rede ligada a esta conta ainda. Fale com o administrador da plataforma.</p>
-      {/if}
-    </section>
+    {#if !conta.vinculos.length}
+      <p class="text-gray-700" role="note">Nenhuma rede ligada a esta conta ainda. Fale com o administrador da plataforma.</p>
+    {/if}
 
     {#if conta.vinculos.length && painel}
-      <section class="grid gap-3 grid-cols-2 sm:grid-cols-4" aria-label="Totais da rede">
-        {#each [
-          ["Escolas em atividade", painel.totais.escolas],
-          ["Com plano vigente", painel.totais.com_plano_vigente],
-          ["Sem plano vigente", painel.totais.sem_plano_vigente],
-          ["Ações atrasadas", painel.totais.acoes_atrasadas],
-        ] as [rotulo, valor] (rotulo)}
-          <div class="rounded-card bg-white border border-gray-200 shadow-card p-3">
-            <p class="text-xs text-gray-500">{rotulo}</p>
-            <p class="text-2xl font-bold text-gray-900">{valor}</p>
-          </div>
-        {/each}
-      </section>
+      <div class="min-h-16">
+        {#if resposta}
+          <Resposta frase={resposta.frase} itens={resposta.itens} />
+        {:else}
+          <p class="py-5 text-gray-600" data-testid="resposta-lendo">Lendo o que pede atenção na rede…</p>
+        {/if}
+      </div>
 
-      <RedeContasEscolas />
-      <RedeMural />
-      <RedeGestaoCenso />
-      <RedeFormacoes />
+      <IndiceSecoes secoes={SECOES} />
 
+      <!-- o índice já traça a linha: a primeira seção não repete a borda -->
+      <div class="[&>section:first-child]:border-t-0">
+      <Secao id="escolas" titulo="As escolas e os planos">
+      <p class="mb-3 text-gray-700" data-testid="rede-totais">
+        {painel.totais.escolas} {painel.totais.escolas === 1 ? "escola" : "escolas"} em atividade: {painel.totais.com_plano_vigente} com plano vigente e {painel.totais.sem_plano_vigente} sem; {painel.totais.acoes_atrasadas} {painel.totais.acoes_atrasadas === 1 ? "ação atrasada" : "ações atrasadas"}.
+      </p>
       <section class="space-y-2" aria-label="Escolas da rede">
         <div class="flex flex-wrap items-end gap-3">
           <label class="text-xs text-gray-600"><span class="block">Mostrar</span>
@@ -255,14 +275,27 @@
         </p>
       </section>
 
-      {#if custos}
-        <RedeCustos {custos} onExercicio={trocarExercicio} />
-      {:else if erroCustos}
-        <p class="text-sm text-red-700">Não foi possível carregar os custos da rede.</p>
-      {/if}
+      </Secao>
 
-      <RedeDinheiroCartao />
-      <MatriculasEvolucao carregar={getRedeMatriculas} titulo="As matrículas da rede" rede />
+      <Secao id="dinheiro" titulo="O dinheiro da rede" resumo="Os repasses e o custo dos planos por fonte de recurso, consolidado e por escola." recolhivel aberta={false}>
+        <div class="space-y-6">
+          <RedeDinheiroCartao />
+          {#if custos}
+            <RedeCustos {custos} onExercicio={trocarExercicio} />
+          {:else if erroCustos}
+            <p class="text-sm text-red-700">Não foi possível carregar os custos da rede.</p>
+          {/if}
+        </div>
+      </Secao>
+
+      <Secao id="matriculas" titulo="As matrículas da rede" resumo="Como as matrículas mudaram nos últimos anos, por etapa, ao lado das outras redes do município." recolhivel aberta={false}>
+        <MatriculasEvolucao carregar={getRedeMatriculas} titulo="As matrículas da rede" rede />
+      </Secao>
+
+      <Secao id="gestao" titulo="A gestão das escolas no Censo" resumo="A formação e a via de acesso dos gestores da rede, ao lado da UF." recolhivel aberta={false}>
+        <RedeGestaoCenso />
+      </Secao>
+      </div>
     {/if}
   {/if}
 </div>

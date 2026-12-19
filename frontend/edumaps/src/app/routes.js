@@ -13,7 +13,10 @@ import { RankingRecortePage } from "@/features/ranking-recorte";
 import { BaseAnalisePage } from "@/features/base-analise";
 import { ChatPage, ChatHistoricoPage } from "@/features/chat";
 import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisPage, FormacoesNacionaisPage, ConfigAjudaPage } from "@/features/config";
-import { RedePage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
+import { RedePage,
+  RedeEscolasPage,
+  RedeMuralPage,
+  RedeFormacoesPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
 import { InscricaoPublicaPage } from "@/features/inscricao";
@@ -108,6 +111,9 @@ export const routes = [
   { path: "/config/ajuda", component: ConfigAjudaPage },   // #887
   { path: "/rede", component: RedePage },
   { path: "/rede/convite/:token", component: RedeConvitePage },
+  { path: "/rede/escolas", component: RedeEscolasPage },   // #1011
+  { path: "/rede/mural", component: RedeMuralPage },   // #1011
+  { path: "/rede/formacoes", component: RedeFormacoesPage },   // #1011
   { path: "/rede/indicadores", component: RedeIndicadoresPage },
   { path: "/rede/dinheiro", component: RedeDinheiroPage },   // #719
   { path: "/rede/ideb-esperado", component: RedeIdebEsperadoPage },   // #697

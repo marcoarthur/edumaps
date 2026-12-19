@@ -15,13 +15,13 @@ ultima_revisao: 2026-12-18
 
 ## Em 30 segundos
 
-Na página **Rede**, a seção **"Formações em gestão da rede"** cadastra a
+A página **As formações em gestão** (link no topo da página **Rede**), seção **"Formações em gestão da rede"**, cadastra a
 formação que a rede oferece às diretoras. Ela aparece no topo da trilha de
 formação das escolas da rede, e só delas.
 
 ## Passo a passo
 
-1. Abra a página **Rede** e vá à seção **"Formações em gestão da rede"**.
+1. Na página **Rede**, clique em **As formações em gestão**.
 2. Preencha:
    - o nome e quem oferece;
    - o link oficial (`https://`);

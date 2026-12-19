@@ -15,6 +15,10 @@ const linha = (nome) => screen.getByText(nome).closest("tr");
 const ordemDasEscolas = () =>
   within(within(screen.getByLabelText("Escolas da rede")).getByRole("table")).getAllByRole("row").slice(1).map((r) => r.querySelector("td p")?.textContent);
 
+// #1011: o dinheiro começa recolhido
+const abrirDinheiro = async () =>
+  fireEvent.click(await within(await screen.findByTestId("secao-dinheiro")).findByRole("button", { name: "O dinheiro da rede" }));
+
 describe("RedePage (painel da rede)", () => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => {
@@ -25,11 +29,9 @@ describe("RedePage (painel da rede)", () => {
   it("mostra a conta, os totais e os planos por escola", async () => {
     entrarCom(REDE_TOKEN);
     render(RedePage);
-    expect(await screen.findByText("Técnica da Rede")).toBeInTheDocument();
-    expect(screen.getByText("Rede municipal · Alta Floresta D'Oeste/RO")).toBeInTheDocument();
-    const totais = within(screen.getByLabelText("Totais da rede"));
-    expect(totais.getByText("Sem plano vigente").nextElementSibling).toHaveTextContent("1");
-    expect(totais.getByText("Ações atrasadas").nextElementSibling).toHaveTextContent("1");
+    expect(await screen.findByRole("heading", { level: 1, name: "Rede municipal de Alta Floresta D'Oeste (RO)" })).toBeInTheDocument();
+    expect(screen.getByText(/^Técnica da Rede/)).toBeInTheDocument();
+    expect(await screen.findByTestId("rede-totais")).toHaveTextContent(/e 1 sem; 1 ação atrasada\./);
 
     const p = within(linha("EMEF Pioneiros"));
     expect(p.getByText("Plano de ação 2026")).toBeInTheDocument();
@@ -66,6 +68,7 @@ describe("RedePage (painel da rede)", () => {
   it("mostra o custo por fonte, consolidado e por escola, com os encerrados à parte (#398)", async () => {
     entrarCom(REDE_TOKEN);
     render(RedePage);
+    await abrirDinheiro();
     const consolidado = within(await screen.findByRole("table", { name: "Custo consolidado da rede" }));
     const pdde = within(consolidado.getByText("PDDE").closest("tr"));
     expect(pdde.getByText(/1\.500,00/)).toBeInTheDocument();
@@ -89,6 +92,7 @@ describe("RedePage (painel da rede)", () => {
     entrarCom(REDE_TOKEN);
     render(RedePage);
     const consolidado = () => within(screen.getByRole("table", { name: "Custo consolidado da rede" }));
+    await abrirDinheiro();
     expect((await screen.findByRole("table", { name: "Custo consolidado da rede" }))).toHaveTextContent("Fundeb");
     await fireEvent.change(screen.getByLabelText("Exercício"), { target: { value: "2026" } });
     expect(await screen.findByRole("heading", { name: "Custo por fonte de recurso — exercício 2026" })).toBeInTheDocument();
@@ -100,6 +104,22 @@ describe("RedePage (painel da rede)", () => {
     expect(screen.queryByText(/R\$\s*0,00/)).not.toBeInTheDocument();
     // a tabela das escolas do painel não muda
     expect(screen.getByText("3 de 3 escola(s)")).toBeInTheDocument();
+  });
+
+  it("diz no alto o que pede atenção e filtra as escolas pelo link (#1011)", async () => {
+    entrarCom(REDE_TOKEN);
+    render(RedePage);
+    const frase = await screen.findByTestId("resposta-frase");
+    expect(frase).toHaveTextContent(/A rede tem \d+ coisas? para acompanhar:/);
+    const semPlano = screen.getAllByTestId("resposta-item").find((i) => /sem plano de gestão vigente/.test(i.textContent));
+    await fireEvent.click(within(semPlano).getByRole("button", { name: "Ver quais" }));
+    expect(screen.getByLabelText("Mostrar")).toHaveValue("sem_plano");
+    expect(ordemDasEscolas()).toEqual(["EMEI Pequeno Príncipe"]);
+    // as contas, o Mural e as formações moram em páginas próprias
+    const nav = within(screen.getByTestId("rede-paginas"));
+    expect(nav.getByRole("link", { name: "O Mural das escolas" })).toHaveAttribute("href", "/rede/mural");
+    expect(nav.getByRole("link", { name: "As contas das escolas" })).toHaveAttribute("href", "/rede/escolas");
+    expect(screen.queryByTestId("contas-totais")).not.toBeInTheDocument();
   });
 
   it("conta de escola ou admin vê o aviso, sem dado da rede", async () => {

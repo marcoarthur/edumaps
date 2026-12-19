@@ -22,7 +22,8 @@
   ];
   // "Rede" só para a conta de rede (#394). O papel guardado no login é uma dica
   // de UI; quem autoriza é o servidor. Relido a cada navegação.
-  const NAV_REDE = { to: "/rede", label: "Rede" };
+  // #1011: as páginas que saíram do painel da rede mantêm o "Rede" aceso
+  const NAV_REDE = { to: "/rede", label: "Rede", tambem: ["/rede/escolas", "/rede/mural", "/rede/formacoes"] };
   let navLinks = $derived.by(() => {
     router.path;
     return getSessaoPapel() === "rede" ? [...NAV_LINKS, NAV_REDE] : NAV_LINKS;
