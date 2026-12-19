@@ -23,6 +23,7 @@
   import { fontesDaTela } from "@/features/fontes/utils.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { tick } from "svelte";
+  import { IndiceSecoes, Secao } from "@/shared/ui";
 
   let uf = $state("");
   let ano = $state(null);
@@ -38,6 +39,10 @@
   let soMarcadas = $state(false);  // #654: só as que gastam mais e entregam menos
   let anoRepasse = $state(null);   // #723: o ano do repasse federal (padrão: o da folha)
   let anoMinimos = $state(null);   // #770: o exercício dos mínimos (padrão: o último fechado com cobertura)
+  // #1013: a tabela abre com as primeiras redes; a busca, o filtro e o
+  // destaque mostram o que pedem, e "mostrar todas" o resto
+  const LIMITE = 20;
+  let todas = $state(false);
 
   const linhas = $derived(ordenar(dados?.redes ?? [], coluna, sentido, etapa)
     .filter((r) => !busca.trim() || normalizar(r.municipio).includes(normalizar(busca.trim())))
@@ -60,6 +65,20 @@
     const t = comFontes(tabelaComparacao(dados, linhas, etapa), fontes);
     baixarCsv(nomeCsvComparacao(dados, porte || null), csv(t.cabecalho, t.linhas));
   }
+  const visiveis = $derived(
+    todas || busca.trim() || soMarcadas || (destaque && !linhas.slice(0, LIMITE).some((r) => r.codigo_ibge === destaque))
+      ? linhas
+      : linhas.slice(0, LIMITE),
+  );
+  const SECOES = [
+    { id: "grafico", rotulo: "Gráfico" },
+    { id: "gastam", rotulo: "Gastam mais" },
+    { id: "redes", rotulo: "Todas as redes" },
+    { id: "matriculas-uf", rotulo: "Matrículas" },
+    { id: "repasse", rotulo: "Repasse federal" },
+    { id: "minimos", rotulo: "Mínimos e Fundeb" },
+    { id: "pdde", rotulo: "PDDE parado" },
+  ];
   const realce = $derived((dados?.redes ?? []).find((r) => r.codigo_ibge === destaque) ?? null);
   const frase = $derived(resumo(dados));
   const cob = $derived(dados?.cobertura ?? null);
@@ -126,15 +145,14 @@
   });
 </script>
 
-<div class="space-y-6">
-  <header>
-    <h1 class="text-2xl font-bold text-gray-900">Comparar as redes municipais</h1>
-    <p class="text-sm text-gray-600 mt-1">
+<div class="mx-auto max-w-6xl space-y-4">
+  <header class="space-y-1">
+    <h1 class="text-pagina font-semibold text-tinta">Comparar as redes municipais</h1>
+    <p class="max-w-prose text-gray-700">
       Quanto cada rede municipal da UF gasta com a folha por aluno, quanto do Fundeb vai para a folha e qual o IDEB da rede,
-      lado a lado. A folha é a declarada pelo município ao SIOPE; só entram as redes com folha carregada no ano. Mais abaixo, o repasse
-      federal por aluno de todas as redes da UF, com a marca da Amazônia Legal.
-      <a href={uf ? `/uf/mapa?uf=${uf}` : "/uf/mapa"} class="text-blue-700 underline" data-testid="link-mapa-uf">Ver no mapa da UF →</a>
+      lado a lado. A folha é a declarada pelo município ao SIOPE; só entram as redes com folha carregada no ano.
     </p>
+    <a href={uf ? `/uf/mapa?uf=${uf}` : "/uf/mapa"} class="text-sm text-acao underline underline-offset-2 hover:no-underline" data-testid="link-mapa-uf">Ver no mapa da UF</a>
   </header>
 
   <div class="flex flex-wrap items-end gap-3" data-testid="filtros">
@@ -184,12 +202,17 @@
     {/if}
     {#if frase}<p class="text-sm text-gray-800" data-testid="resumo">{frase}</p>{/if}
 
+    <IndiceSecoes secoes={SECOES} />
+
+    <div class="[&>section:first-child]:border-t-0">
     {#if (dados.redes ?? []).length}
-      <RedesDispersao redes={dados.redes} {etapa} ano={dados.ano} edicao={dados.ideb_edicao?.[etapa] ?? null} {destaque} />
+      <Secao id="grafico" titulo="A folha por aluno e o IDEB das redes">
+        <RedesDispersao redes={dados.redes} {etapa} ano={dados.ano} edicao={dados.ideb_edicao?.[etapa] ?? null} {destaque} />
+      </Secao>
 
       <!-- #654 (QG-07 da P5): gasta mais e entrega menos que as semelhantes -->
-      <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" data-testid="quadro-gasta">
-        <h2 class="text-base font-bold text-gray-900 mb-1">Gastam mais e entregam menos que as semelhantes ({rotEtapa})</h2>
+      <Secao id="gastam" titulo={`Gastam mais e entregam menos que as semelhantes (${rotEtapa})`}>
+      <div data-testid="quadro-gasta">
         <!-- #681 (QG-20 da P5): o resultado e o núcleo antes do método -->
         {#if textoResumoQuadro(marcadas, etapa, alc, rotEtapa)}
           <p class="text-sm text-gray-800 mb-2" data-testid="resumo-quadro">{textoResumoQuadro(marcadas, etapa, alc, rotEtapa)}</p>
@@ -202,52 +225,50 @@
         {#if fraseIdebUmaEscola(marcadas, etapa, rotEtapa)}
           <p class="text-xs text-gray-700 mb-2" data-testid="ideb-uma-escola">{fraseIdebUmaEscola(marcadas, etapa, rotEtapa)}</p>
         {/if}
-        <!-- #687 (QG-23 da P5): as quatro leituras de sensibilidade lado a lado -->
-        {#if marcadas.length}
-          <div class="overflow-x-auto mb-3">
-            <table class="text-xs text-gray-800 border-collapse" data-testid="leituras">
-              <caption class="text-left text-sm font-semibold text-gray-800 mb-1">As leituras de cada rede marcada</caption>
-              <thead>
-                <tr class="text-gray-600 border-b border-gray-200">
-                  <th class="text-left font-medium py-1 pr-3">Rede</th>
-                  {#each leiturasRede(marcadas[0], etapa) as l (l.id)}<th class="text-center font-medium py-1 px-2">{l.rotulo}</th>{/each}
-                  <th class="text-center font-medium py-1 pl-2">Resiste a</th>
-                </tr>
-              </thead>
-              <tbody>
-                {#each ordenarPorLeituras(marcadas, etapa) as r (r.codigo_ibge)}
-                  <tr class="border-b border-gray-100" data-testid="leituras-linha">
-                    <td class="py-1 pr-3">{r.municipio}</td>
-                    {#each leiturasRede(r, etapa) as l (l.id)}
-                      <td class="text-center py-1 px-2 {l.valor === null ? 'text-gray-400' : ''}">{l.valor === null ? "sem leitura" : l.valor ? "sim" : "não"}</td>
-                    {/each}
-                    <td class="text-center py-1 pl-2 font-semibold">{textoContagem(contagemLeituras(r, etapa))}</td>
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
-        {/if}
         {#if marcadas.length || excluidas.length || soInse.length}
           {#if marcadas.length}
-          <ul class="text-sm text-gray-800 space-y-1" data-testid="lista-gasta">
-            {#each marcadas as m (m.codigo_ibge)}
-              <li>
-                <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${m.codigo_ibge}&ano=${dados.ano}`}>{m.municipio}</a>
-                <span class="text-gray-500">({rotuloPorte(m.porte)})</span>:
-                folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)} da mediana do porte),
-                IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])} da mediana do porte)
-                <span class="block text-xs text-gray-600" data-testid="ideb-escolas">{textoIdebEscolas(m, etapa)}</span>
-                <!-- #684 (QG-22 da P5): a entrega menor se repete? -->
-                {#if textoPersistencia(m, etapa)}<span class="block text-xs text-gray-600" data-testid="persistencia">{textoPersistencia(m, etapa)}</span>{/if}
-                <span class="block text-xs text-gray-600" data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</span>
-                <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
-                <span class="block text-xs text-gray-600" data-testid="dependencia">{textoDependencia(m, etapa)}; {textoInseParecido(m, etapa)}</span>
-                <!-- #692 (épico #689): o contexto do IDEB da rede -->
-                <a class="block text-xs text-blue-700 underline" href={`/municipio/contexto-ideb?codigo_ibge=${m.codigo_ibge}${etapa === "anos_finais" ? "&etapa=anos_finais" : ""}`} data-testid="link-contexto-ideb">O que pesa no IDEB desta rede →</a>
-              </li>
+          <!-- #1013: uma linha por rede marcada, que abre para o detalhe
+               (antes, um parágrafo de 5 a 8 linhas por rede e a tabela das
+               leituras à parte) -->
+          <div class="mt-3 text-sm text-gray-800" data-testid="lista-gasta">
+            <div class="hidden sm:grid grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))] gap-3 border-b border-regua pb-1 pl-6 text-xs text-gray-600" aria-hidden="true">
+              <span>Rede</span><span class="text-right">Folha por aluno</span><span class="text-right">vs. porte</span>
+              <span class="text-right">IDEB</span><span class="text-right">vs. porte</span><span class="text-right">Resiste a</span>
+            </div>
+            {#each ordenarPorLeituras(marcadas, etapa) as m (m.codigo_ibge)}
+              <details class="group border-b border-regua" data-testid="leituras-linha">
+                <summary class="cursor-pointer list-none py-2 pl-6 relative hover:bg-white">
+                  <span aria-hidden="true" class="absolute left-1 top-2.5 text-xs text-gray-500 transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
+                  <span class="sm:grid sm:grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))] sm:gap-3">
+                    <span class="font-medium">{m.municipio} <span class="font-normal text-gray-600">({rotuloPorte(m.porte)})</span></span>
+                    <span class="block text-gray-700 sm:hidden">
+                      folha por aluno {brl(m.folha_por_aluno)} ({vsMediana(m.vs_mediana_porte)}), IDEB {dec(idebDa(m, etapa))} ({vsIdeb(m.ideb_vs_mediana_porte?.[etapa])}); resiste a {textoContagem(contagemLeituras(m, etapa))}
+                    </span>
+                    <span class="hidden sm:block text-right tabular-nums">{brl(m.folha_por_aluno)}</span>
+                    <span class="hidden sm:block text-right tabular-nums">{vsMediana(m.vs_mediana_porte)}</span>
+                    <span class="hidden sm:block text-right tabular-nums">{dec(idebDa(m, etapa))}</span>
+                    <span class="hidden sm:block text-right tabular-nums">{vsIdeb(m.ideb_vs_mediana_porte?.[etapa])}</span>
+                    <span class="hidden sm:block text-right font-semibold">{textoContagem(contagemLeituras(m, etapa))}</span>
+                  </span>
+                </summary>
+                <div class="space-y-1 pb-3 pl-6 text-xs text-gray-700">
+                  <p data-testid="ideb-escolas">{textoIdebEscolas(m, etapa)}</p>
+                  <!-- #684 (QG-22 da P5): a entrega menor se repete? -->
+                  {#if textoPersistencia(m, etapa)}<p data-testid="persistencia">{textoPersistencia(m, etapa)}</p>{/if}
+                  <p data-testid="inse-quadro">{textoInseQuadro(m, dados.criterio_inse)}</p>
+                  <!-- #663 (QG-11 da P5): a seleção depende da estimada? -->
+                  <p data-testid="dependencia">{textoDependencia(m, etapa)}; {textoInseParecido(m, etapa)}</p>
+                  <!-- #687 (QG-23 da P5): as leituras de sensibilidade -->
+                  <p>Leituras: {leiturasRede(m, etapa).map((l) => `${l.rotulo}, ${l.valor === null ? "sem leitura" : l.valor ? "sim" : "não"}`).join("; ")}.</p>
+                  <p class="flex flex-wrap gap-x-4 pt-1">
+                    <a class="text-acao underline underline-offset-2" href={`/municipio/financeiro?codigo_ibge=${m.codigo_ibge}&ano=${dados.ano}`}>A folha e o Fundeb de {m.municipio}</a>
+                    <!-- #692 (épico #689): o contexto do IDEB da rede -->
+                    <a class="text-acao underline underline-offset-2" href={`/municipio/contexto-ideb?codigo_ibge=${m.codigo_ibge}${etapa === "anos_finais" ? "&etapa=anos_finais" : ""}`} data-testid="link-contexto-ideb">O que pesa no IDEB desta rede</a>
+                  </p>
+                </div>
+              </details>
             {/each}
-          </ul>
+          </div>
           {:else}
             <p class="text-sm text-gray-700" data-testid="nenhuma-gasta">Nenhuma rede{porte ? " deste porte" : ""} cumpre o critério nos {rotEtapa} com a folha estimada.</p>
           {/if}
@@ -295,13 +316,13 @@
         {:else}
           <p class="text-sm text-gray-700" data-testid="nenhuma-gasta">Nenhuma rede{porte ? " deste porte" : ""} cumpre o critério nos {rotEtapa}.</p>
         {/if}
-        <details class="mt-4 border-t border-gray-100 pt-2" data-testid="como-selecao" open>
+        <details class="mt-4 border-t border-gray-100 pt-2" data-testid="como-selecao">
           <summary class="text-sm font-semibold text-gray-800 cursor-pointer">Como a seleção foi feita</summary>
           <div class="mt-2">
           <p class="text-xs text-gray-600 mb-2" data-testid="criterio-gasta">{textoCriterioGasta(etapa, dados.criterio_gasta?.min_redes ?? 5)}</p>
           <!-- #671 (QG-15 da P5): os cortes de cada porte, para refazer a seleção -->
           {#if cortes.length}
-            <details class="mb-3" data-testid="cortes-porte" open>
+            <details class="mb-3" data-testid="cortes-porte">
               <summary class="text-xs font-semibold text-gray-700 cursor-pointer">Os cortes de cada porte ({rotEtapa})</summary>
               <div class="overflow-x-auto">
                 <table class="text-xs text-gray-700 mt-1">
@@ -356,14 +377,16 @@
             {/if}
           </div>
         </details>
-      </section>
+      </div>
+      </Secao>
 
-      <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 overflow-x-auto">
-        <div class="flex flex-wrap items-end justify-between gap-3 mb-2">
-          <h2 class="text-base font-bold text-gray-900">As redes, uma por linha</h2>
+      <Secao id="redes" titulo="As redes, uma por linha">
+        {#snippet acoes()}
           <!-- #654: a tabela como está na tela -->
           <button type="button" onclick={exportar} data-testid="baixar-csv"
-            class="px-3 py-1.5 text-sm rounded-md bg-blue-700 text-white hover:bg-blue-800">Baixar CSV</button>
+            class="px-3 py-1.5 text-sm rounded-md bg-acao text-white hover:opacity-90">Baixar CSV</button>
+        {/snippet}
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-2">
           <!-- #651: buscar um município -->
           <label class="text-xs text-gray-600 flex flex-col gap-1">Buscar município
             <input type="search" bind:value={busca} placeholder="ex.: Poconé" data-testid="busca-rede"
@@ -380,7 +403,8 @@
         {#if fraseVariacaoIdeb(linhas, etapa, rotEtapa)}
           <p class="text-sm text-gray-700 mb-2" data-testid="frase-variacao-ideb">{fraseVariacaoIdeb(linhas, etapa, rotEtapa)}</p>
         {/if}
-        <table class="w-full text-sm" data-testid="tabela-redes">
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm [&_td]:px-1.5 [&_th]:px-1.5" data-testid="tabela-redes">
           <thead>
             <tr class="text-left text-gray-500 text-xs">
               {#each COLUNAS as c (c.id)}
@@ -394,10 +418,10 @@
             </tr>
           </thead>
           <tbody>
-            {#each linhas as r (r.codigo_ibge)}
+            {#each visiveis as r (r.codigo_ibge)}
               {@const av = avisos(r, etapa)}
               <tr class={`border-t border-gray-100 align-top ${r.codigo_ibge === destaque ? "bg-amber-50 font-medium" : ""}`} data-testid="linha-rede" data-ibge={r.codigo_ibge}>
-                <td class="py-1.5">
+                <td class="py-1.5 min-w-40 pr-2">
                   <a class="text-brand-700 underline" href={`/municipio/financeiro?codigo_ibge=${r.codigo_ibge}&ano=${dados.ano}`}>{r.municipio}</a>
                   {#if r.amazonia_legal}<span class="ml-1" title="Na Amazônia Legal (lista do IBGE)" aria-label="Amazônia Legal">🌳</span>{/if}
                   <span class="block text-xs text-gray-500">{rotuloPorte(r.porte)}</span>
@@ -413,7 +437,7 @@
                 <td class="text-right whitespace-nowrap" data-testid="ideb-af">{textoIdebCelula(r, "anos_finais")}</td>
                 <td class="text-right whitespace-nowrap" data-testid="ideb-variacao" title={motivoSemVariacao(r, etapa) || `IDEB dos ${rotEtapa}: ${dec(r.ideb?.[etapa]?.anterior?.ideb)} em ${r.ideb?.[etapa]?.anterior?.ano}. ${tituloPartesVariacao(r, etapa)}`.trim()}>{textoVariacaoIdeb(r, etapa)}{#if textoPartesVariacao(r, etapa)}<span class="block text-xs font-normal text-gray-500" data-testid="ideb-variacao-partes">{textoPartesVariacao(r, etapa)}</span>{/if}</td>
                 <td class="text-right whitespace-nowrap" data-testid="inse-rede">{textoInse(r)}{#if r.inse?.baixo}<span class="ml-1 text-gray-500" title="No 1º quartil do INSE das redes da UF">▾</span>{/if}</td>
-                <td class="pl-4 text-xs text-amber-900">{av.join("; ")}</td>
+                <td class="pl-4 text-xs text-amber-900 min-w-72">{av.join("; ")}</td>
               </tr>
             {/each}
             {#if !linhas.length}
@@ -421,7 +445,15 @@
             {/if}
           </tbody>
         </table>
-        <div class="text-xs text-gray-500 mt-3 space-y-1" data-testid="notas-tabela">
+        </div>
+        {#if visiveis.length < linhas.length}
+          <button type="button" class="mt-2 text-sm text-acao underline underline-offset-2 hover:no-underline" data-testid="mostrar-todas"
+            onclick={() => (todas = true)}>Mostrar as {linhas.length} redes</button>
+          <span class="ml-2 text-sm text-gray-600">({visiveis.length} na tela, na ordem escolhida)</span>
+        {/if}
+        <details class="mt-3 text-sm" data-testid="como-ler-tabela">
+          <summary class="cursor-pointer text-acao">Como ler a tabela</summary>
+        <div class="text-xs text-gray-600 mt-2 space-y-1" data-testid="notas-tabela">
           <p data-testid="nota-fragil"><strong>Estimativa frágil</strong>: a rede cuja folha estimada fica mais de {dados.criterio_gasta?.fragil_min_peso ?? 10}% acima da declarada.
             O peso, e não o número de meses estimados, decide: um mês pela metade que já está perto do mês típico quase não muda a folha.
             No quadro, cada rede diz se seria marcada também com a folha declarada ou só com a estimada.</p>
@@ -459,25 +491,38 @@
             nas duas edições, a linha abaixo diz de onde veio a variação: o IDEB é N × P, e a conta separa exatamente a parte da nota do SAEB e a do
             rendimento (a aprovação). "A nota caiu" marca a rede que subiu ou ficou com a nota do SAEB menor.</p>
         </div>
-      </section>
+        </details>
+      </Secao>
     {:else}
       <p class="text-sm text-gray-600" data-testid="sem-redes">Nenhuma rede municipal{porte ? " desse porte" : ""} de {dados.uf} tem folha de {dados.ano ?? "algum ano"} na base.</p>
     {/if}
 
+    <!-- #1013: o resto da comparação, recolhido com o resumo numa linha -->
     {#if dados.matriculas}
-      <MatriculasRedes matriculas={dados.matriculas} uf={dados.uf} />
+      <Secao id="matriculas-uf" titulo="As matrículas das redes" resumo={`As matrículas das redes de ${dados.uf} nos últimos anos, por etapa, e as crianças da idade.`} recolhivel aberta={false}>
+        <MatriculasRedes matriculas={dados.matriculas} uf={dados.uf} />
+      </Secao>
     {/if}
     {#if dados.repasse}
-      <RepasseFederalRedes repasse={dados.repasse} uf={dados.uf} onAno={(a) => { anoRepasse = a; carregar(); }} />
+      <Secao id="repasse" titulo="O repasse federal por aluno" resumo={`Quanto cada rede de ${dados.uf} recebe da União por aluno, com a marca da Amazônia Legal.`} recolhivel aberta={false}>
+        <RepasseFederalRedes repasse={dados.repasse} uf={dados.uf} onAno={(a) => { anoRepasse = a; carregar(); }} />
+      </Secao>
     {/if}
     {#if dados.minimos}
-      <MinimosRedes minimos={dados.minimos} uf={dados.uf} onAno={(a) => { anoMinimos = a; carregar(); }} />
-      <FundebRedes minimos={dados.minimos} uf={dados.uf} />
+      <Secao id="minimos" titulo="Os mínimos da educação e o Fundeb" resumo="Os 25% da receita na educação e os 70% do Fundeb na remuneração, rede a rede." recolhivel aberta={false}>
+        <div class="space-y-6">
+          <MinimosRedes minimos={dados.minimos} uf={dados.uf} onAno={(a) => { anoMinimos = a; carregar(); }} />
+          <FundebRedes minimos={dados.minimos} uf={dados.uf} />
+        </div>
+      </Secao>
     {/if}
-    <!-- #797 (DU-01): carrega à parte, pela UF e pelo porte da comparação -->
-    {#key `${dados.uf}|${dados.porte ?? ""}`}
-      <PddeRetidoRedes carregar={(exercicio) => getPddeRetido({ uf: dados.uf, porte: dados.porte || null, exercicio })} />
-    {/key}
+    <!-- #797 (DU-01): carrega à parte (ao abrir), pela UF e pelo porte da comparação -->
+    <Secao id="pdde" titulo="O PDDE parado nas contas das escolas" resumo="Quanto do PDDE ficou sem gastar nas escolas de cada rede." recolhivel aberta={false}>
+      {#key `${dados.uf}|${dados.porte ?? ""}`}
+        <PddeRetidoRedes carregar={(exercicio) => getPddeRetido({ uf: dados.uf, porte: dados.porte || null, exercicio })} />
+      {/key}
+    </Secao>
+    </div>
 
     {#if (dados.sem_folha ?? []).length}
       <details class="text-sm" data-testid="sem-folha">

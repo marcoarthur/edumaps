@@ -25,6 +25,10 @@ Toda a plataforma; e quem precisa saber de onde vêm os números.
 
 ### Bases em uso
 
+- Sistema pode **achar uma fonte ou um método pela busca** (#1013), em
+  `/fontes`: os métodos do EduMaps e as bases oficiais em grupos, uma linha
+  por fonte que abre o cartão, e a lista dos municípios com a folha carregada
+  com a sua própria busca.
 - Sistema pode usar o **Censo Escolar** (escolas, matrículas, docentes,
   infraestrutura, equipamentos).
 - Sistema pode usar o **IDEB/SAEB** para desempenho ao longo do tempo.

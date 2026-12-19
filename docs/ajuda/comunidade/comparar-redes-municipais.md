@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [comparar-redes, rankings, fontes-e-metodologia, contexto-do-ideb]
 funcionalidade: ../../funcionalidades/analise/comparar-redes-municipais.md
-ultima_revisao: 2026-11-29
+ultima_revisao: 2026-12-18
 ---
 
 # Comparar as redes municipais da UF
@@ -41,20 +41,31 @@ redes parecidas.
      faixa), as de declaração parcial provável e a rede destacada;
    - a **tabela**, ordenável por qualquer coluna, com os avisos de cada rede e
      a coluna **vs. mediana do porte**; o nome do município abre a folha e o
-     Fundeb da rede. A caixa **Buscar município** filtra a tabela pelo nome;
+     Fundeb da rede. Ela abre com as 20 primeiras redes na ordem escolhida;
+     **Mostrar as N redes** traz o resto. A caixa **Buscar município**, o
+     filtro "só essas redes" e o destaque mostram todas as que pedem. O que
+     cada coluna quer dizer está em **Como ler a tabela**, logo abaixo dela;
+   - fechadas, com o resumo numa linha (clique no título para abrir): as
+     matrículas das redes, o repasse federal por aluno, os mínimos da
+     educação e o Fundeb, e o PDDE parado nas contas das escolas;
    - a lista das redes **sem a folha na base**.
+
+   O índice **Nesta página** (no celular, um seletor) leva a cada parte.
 4. **Gastam mais e entregam menos que as semelhantes:** um quadro acima da
    tabela começa pelo resultado: quantas redes foram marcadas entre as
    avaliadas e **quais resistem a mais leituras de sensibilidade**, por nome
    (por exemplo, "Santa Terezinha e Poconé (3 de 4); nenhuma às quatro").
-   Logo abaixo, **As leituras de cada rede marcada** põe as quatro leituras
-   lado a lado, uma coluna por leitura: marcada também com a folha
-   declarada, também entre as de INSE parecido, entrega menor persistente
-   nas edições anteriores e IDEB de mais de uma escola. Cada célula diz
-   "sim", "não" ou "sem leitura", e a última coluna conta "resiste a N de M"
-   (M são só as leituras com resultado); a tabela segue essa conta. Nenhuma
-   leitura muda a seleção. Depois vêm as redes, e o método fica em **Como a
-   seleção foi feita** (aberto, e dá para recolher).
+   Depois, **uma linha por rede marcada**: a folha por aluno, a diferença
+   para a mediana do porte, o IDEB, a diferença para a mediana do porte e
+   **resiste a N de M** (M são só as leituras com resultado), na ordem dessa
+   conta. Clique na linha para abrir o detalhe: as escolas do IDEB, as
+   edições anteriores, o INSE, se a marca depende da folha estimada, as
+   quatro leituras (marcada também com a folha declarada, também entre as de
+   INSE parecido, entrega menor persistente nas edições anteriores e IDEB de
+   mais de uma escola; cada uma "sim", "não" ou "sem leitura"), e os links
+   para a folha e o Fundeb da rede e para o que pesa no IDEB dela. Nenhuma
+   leitura muda a seleção. O método fica em **Como a seleção foi feita**
+   (fechado; clique para abrir).
    O quadro lista as redes com a folha por aluno acima do 3º quartil das redes
    do mesmo porte na UF e o IDEB (da etapa escolhida) abaixo do 1º quartil
    delas, só em porte com 5 redes ou mais. **Os cortes de cada porte** ficam
