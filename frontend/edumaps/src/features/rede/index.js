@@ -6,3 +6,7 @@ export { default as RedeIndicadoresPage } from "./pages/RedeIndicadoresPage.svel
 export { default as RedeDocumentoPage } from "./pages/RedeDocumentoPage.svelte";
 export { default as RedeDinheiroPage } from "./pages/RedeDinheiroPage.svelte";   // #719
 export { default as RedeIdebEsperadoPage } from "./pages/RedeIdebEsperadoPage.svelte";   // #697
+// #1011: as seções que saíram do painel
+export { default as RedeEscolasPage } from "./pages/RedeEscolasPage.svelte";
+export { default as RedeMuralPage } from "./pages/RedeMuralPage.svelte";
+export { default as RedeFormacoesPage } from "./pages/RedeFormacoesPage.svelte";

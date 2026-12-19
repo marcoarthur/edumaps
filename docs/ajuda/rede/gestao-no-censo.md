@@ -15,7 +15,7 @@ ultima_revisao: 2026-12-18
 
 ## Em 30 segundos
 
-Na página **Rede**, a seção **"A gestão das escolas no Censo"** mostra, para
+Na página **Rede**, a seção **"A gestão das escolas no Censo"** (fechada até você clicar no título) mostra, para
 cada rede ligada à conta, a proporção dos gestores que o Censo Escolar
 registrou:
 - com formação continuada em gestão escolar de 80 horas ou mais;

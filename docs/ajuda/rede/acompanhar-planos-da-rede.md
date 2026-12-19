@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-12-15
+ultima_revisao: 2026-12-18
 ---
 
 # Acompanhar os planos de gestão da rede
@@ -16,18 +16,28 @@ ultima_revisao: 2026-12-15
 
 ## Em 30 segundos
 
-A página **Rede** mostra cada escola da sua rede com o **plano de gestão
-vigente**: o andamento das metas, as ações atrasadas, as que vencem na semana e
-as evidências. Filtre para achar quem precisa de apoio e abra o **relatório**
-de cada escola, o mesmo que o diretor imprime.
+A página **Rede** diz no alto, numa frase, **o que pede atenção na rede**:
+as escolas sem plano vigente, as com ações atrasadas, as contas de escola a
+confirmar e as fotos do Mural na fila, cada uma com o link. Embaixo, cada
+escola com o **plano de gestão vigente**: o andamento das metas, as ações
+atrasadas, as que vencem na semana e as evidências. Filtre para achar quem
+precisa de apoio e abra o **relatório** de cada escola, o mesmo que o diretor
+imprime.
 
 ## Passo a passo
 
 1. **Onde ir:** menu **Rede** (ou entre pelo menu **Gestor**: a conta de rede
    vai direto para lá).
-2. **O que ver primeiro:** os totais da rede: escolas em atividade, com plano
-   vigente, **sem plano vigente** e **ações atrasadas**. Ação com execução
-   registrada até o prazo não entra nos atrasos: falta só a escola concluí-la.
+2. **O que ver primeiro:** a frase do alto, por exemplo "A rede tem 2 coisas
+   para acompanhar". **Ver quais** filtra a tabela das escolas (sem plano
+   vigente ou com ações atrasadas); **Confirmar** leva às
+   [contas das escolas](contas-das-escolas.md); **Ver a fila**, ao
+   [Mural das escolas](mural-das-escolas.md). Sem pendência, a frase diz
+   "Nada pede ação na rede agora." Logo acima ficam os links das páginas da
+   rede; abaixo, o índice **Nesta página**. Em **As escolas e os planos**, a
+   primeira linha dá os totais: escolas em atividade, com plano vigente,
+   **sem plano vigente** e **ações atrasadas**. Ação com execução registrada
+   até o prazo não entra nos atrasos: falta só a escola concluí-la.
 3. **Achar quem precisa de apoio:** em **Mostrar**, escolha **Sem plano
    vigente**, **Com ações atrasadas** ou **Plano sem metas medidas**. Em
    **Ordenar por**, **Menor andamento** põe primeiro as escolas sem plano e as
@@ -41,7 +51,7 @@ de cada escola, o mesmo que o diretor imprime.
 
 ## Comparar as metas entre escolas
 
-Em **Metas comparáveis por indicador** (botão no topo da página **Rede**), as
+Em **Metas comparáveis por indicador** (link no topo da página **Rede**), as
 metas que seguem o **mesmo indicador oficial** (IDEB, matrículas,
 infraestrutura do Censo, IVET) aparecem juntas. Para cada indicador:
 
@@ -57,7 +67,7 @@ comparação, porque não há um indicador comum; a página diz quantas são.
 
 ## Custo por fonte de recurso
 
-Embaixo do painel, **Custo por fonte de recurso** soma o custo **previsto** e o
+Na seção **O dinheiro da rede** do painel (ela começa fechada: clique no título), **Custo por fonte de recurso** soma o custo **previsto** e o
 **executado** das ações dos planos vigentes, por fonte (PDDE, Fundeb, recurso
 próprio, parceria, outro), no **total da rede**.
 
@@ -78,7 +88,7 @@ próprio, parceria, outro), no **total da rede**.
 
 ## O dinheiro da rede
 
-No painel da rede, o cartão **💰 O dinheiro da rede** resume o PDDE recebido
+Na seção **O dinheiro da rede** do painel, o cartão **💰 O dinheiro da rede** resume o PDDE recebido
 pelas escolas no ano, quantas escolas têm algum alerta, quantas UEx estão sem
 escola ligada e os alertas da execução orçamentária. **Ver o dinheiro da
 rede** abre a página com tudo:
@@ -252,7 +262,7 @@ rede** abre a página com tudo:
 
 ## As matrículas da rede
 
-No painel da rede, o cartão **As matrículas da rede** soma as matrículas das
+No painel da rede, a seção **As matrículas da rede** (fechada até você clicar no título) soma as matrículas das
 escolas vinculadas, por etapa, nas três últimas edições do Censo Escolar, com
 a variação. Ao lado ficam as **5 escolas que mais ganharam** e as **5 que mais
 perderam** alunos, com o link para o painel de cada uma. A escola sem a edição
@@ -302,7 +312,7 @@ creche vai até 3 anos), e a tela diz isso em vez de um número pela metade.
 
 ## Documento da rede para o conselho
 
-No topo da página **Rede**, **🖨️ Documento da rede** monta numa folha só o
+No topo da página **Rede**, o link **Documento da rede** monta numa folha só o
 que segue. Dois botões no topo escolhem **para quem** é o documento:
 
 - **Para acompanhar os planos** (o de sempre): começa pelas escolas e pelos

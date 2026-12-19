@@ -21,6 +21,10 @@ test("mural-rede @demo", async ({ demo, page }) => {
   // Cena 1 — O Mural das escolas.
   await demo.cena("O Mural das escolas da rede", "Secretaria de Vila Esperança (dados fictícios)");
   await demo.ir("/rede", "A técnica da secretaria abre o painel da rede.");
+  // #1011: a frase do alto aponta a fila e leva à página do Mural
+  const avisoFila = page.getByTestId("resposta-item").filter({ hasText: "fotos do Mural" });
+  await demo.destacar(avisoFila, "No alto, o painel diz que há fotos do Mural esperando decisão.", 2.5);
+  await demo.clicar(avisoFila.getByRole("link", { name: "Ver a fila" }), "Ela clica em Ver a fila.");
   await expect(secao.getByTestId("mural-totais")).toContainText("2 publicações");
   await demo.destacar(secao.getByTestId("mural-totais"), "Quantas escolas têm o Mural e quantas publicações a rede tem.", 2.5);
   await demo.destacar(linha, "A Escola Municipal Ipê Amarelo, com 2 publicações, no ar.", 2);
@@ -57,7 +61,7 @@ test("mural-rede @demo", async ({ demo, page }) => {
 
   // Cena 4 — Retomar.
   await demo.cena("Retomar", "As publicações voltam como estavam");
-  await demo.ir("/rede", "Volta ao painel da rede.");
+  await demo.ir("/rede/mural", "Volta à página do Mural das escolas.");
   await demo.clicar(linha.getByRole("button", { name: "Retomar" }), "Clica em Retomar.");
   await expect(linha).toContainText("no ar");
   await demo.destacar(linha, "A escola volta ao ar, com as mesmas publicações.", 1.5);

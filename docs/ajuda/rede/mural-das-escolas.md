@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [contas-das-escolas, primeiros-passos]
 funcionalidade: ../../funcionalidades/gestor/mural-publico.md
-ultima_revisao: 2026-12-17
+ultima_revisao: 2026-12-18
 ---
 
 # O Mural Público das escolas da rede
@@ -20,7 +20,7 @@ Cada escola pode publicar no seu **Mural Público** parte do que registra na ges
 
 ## Passo a passo
 
-1. **Onde ir:** a página **Rede**, quadro **Mural Público das escolas**.
+1. **Onde ir:** a página **O Mural das escolas** (link no topo da página **Rede**, ou **Ver a fila** na frase do alto quando há foto na fila), quadro **Mural Público das escolas**.
 2. **Veja o que as escolas publicaram:**
    - quantas escolas têm o Mural e quantas publicações há;
    - a lista das escolas, com o número de publicações e a situação (no ar, suspenso ou fora do ar no período eleitoral). O nome da escola abre o Mural dela;

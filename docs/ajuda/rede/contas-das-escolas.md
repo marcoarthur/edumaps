@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos, acompanhar-planos-da-rede]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-12-15
+ultima_revisao: 2026-12-18
 ---
 
 # As contas das escolas da rede
@@ -17,7 +17,7 @@ ultima_revisao: 2026-12-15
 
 ## Em 30 segundos
 
-Na página **Rede**, a seção **As contas das escolas** diz quais escolas já
+A página **As contas das escolas** (link no topo da página **Rede**, ou **Confirmar** na frase do alto quando há conta a confirmar) diz quais escolas já
 entraram, quais têm uma conta esperando a sua confirmação e quais ainda não
 têm conta. Qualquer pessoa cria a conta de uma escola pelo código INEP. Por
 isso a secretaria **confirma** as contas que são da escola, **recusa** as que
