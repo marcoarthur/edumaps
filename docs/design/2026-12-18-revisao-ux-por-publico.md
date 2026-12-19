@@ -440,3 +440,22 @@ Issues abertas, na ordem de execução:
 - O guia visual em `/estilo` (fora do menu), com um painel de exemplo.
 - O "→" dos botões e os metadados com "·" saem página a página, nas
   issues #1010 a #1014 (mexem em 56 testes que conferem esses textos).
+
+## Entregue: as páginas (#1009 a #1015)
+
+| Issue | PR | Página | Antes (desktop / celular) | Depois |
+|---|---|---|---|---|
+| #1009 | #1017 | nenhuma página transborda no celular | 7 transbordavam | 0 |
+| #1010 | #1018 | painel do gestor | 5,3 / 8,3 telas, 24 títulos, 23 campos | 1,6 / 1,8, 7 títulos, 0 campos |
+| #1011 | #1019 | painel da rede | 4,1 telas, 21 campos | 1,6 / 2,1, 2 campos |
+| #1012 | #1020 | painel público da escola | 5,3 / 9,0 telas | 3,0 / 4,0 |
+| #1013 | #1021 | comparar redes (MT) | — / 44 telas, 805 links | 5,4 / 6,0 (a meta era 3 no celular) |
+| #1013 | #1021 | `/fontes` | 150 / 272 telas | 3,3 / 4,5 |
+| #1014 | #1022 | página inicial e menu | cinco botões por ferramenta, tour por cima | uma entrada por público, 1,4 / 1,7 |
+| #1015 | — | a auditoria versionada, com teto | — | `frontend/edumaps/e2e/auditoria/` |
+
+A auditoria versionada achou três rotas que passam de 60 s no LXC e voltam
+504 (`/api/city/:ibge/dinheiro`, `/api/school/:inep/finance`) ou respondem
+"sem folha" para municípios com folha (`/api/city/:ibge/piso`). Ficam como
+`pendente` no `paginas.json` até serem corrigidas.
+
