@@ -79,7 +79,7 @@ test("mural-galeria @demo", async ({ demo, page }) => {
 
   // Cena 1 — A galeria e a regra.
   await demo.cena("A galeria da escola", `${escola} (dados fictícios)`);
-  await demo.ir(`/gestor/painel?inep=${inep}`, "A diretora abre o painel da escola.");
+  await demo.ir("/gestor/mural", "A diretora abre o Mural da escola, pelo painel do gestor.");
   const cartao = page.getByTestId("mural-galeria");
   await cartao.scrollIntoViewIfNeeded();
   await demo.destacar(page.getByTestId("mural-galeria-regra"), "Até doze imagens, sem pessoas identificáveis: os espaços, a obra pronta, a horta.", 3);

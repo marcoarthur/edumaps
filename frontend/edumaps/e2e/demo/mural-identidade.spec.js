@@ -59,7 +59,7 @@ test("mural-identidade @demo", async ({ demo, page }) => {
 
   // Cena 1 — A regra.
   await demo.cena("A foto da escola", `${escola} (dados fictícios)`);
-  await demo.ir(`/gestor/painel?inep=${inep}`, "A diretora abre o painel da escola.");
+  await demo.ir("/gestor/mural", "A diretora abre o Mural da escola, pelo painel do gestor.");
   const cartao = page.getByTestId("mural-identidade");
   await demo.destacar(page.getByTestId("mural-capa-regra"), "A regra: a foto não mostra pessoas identificáveis, nem nomes ou símbolos de gestão. Foto com alunos fica nas redes da escola.", 3);
   demo.nota("Pausa longa na regra: é o que protege as crianças e evita a promoção pessoal.");
@@ -106,7 +106,11 @@ test("mural-identidade @demo", async ({ demo, page }) => {
 
   // Cena 6 — A escola revisa.
   await demo.cena("A escola revisa", "O motivo e a decisão");
-  await demo.ir(`/gestor/painel?inep=${inep}`, "De volta ao painel, a diretora vê o pedido.");
+  await demo.ir(`/gestor/painel?inep=${inep}`, "De volta ao painel, a diretora vê o pedido no alto.");
+  // #1010: a frase-resposta avisa e leva ao Mural da escola
+  const foraDoAr = page.getByTestId("resposta-item").filter({ hasText: "fora do ar" });
+  await demo.destacar(foraDoAr, "A foto do Mural está fora do ar por um pedido de retirada.", 2);
+  await demo.clicar(foraDoAr.getByRole("link", { name: "Revisar" }), "Ela clica em Revisar.");
   const retirada = page.getByTestId("mural-capa-retirada");
   await expect(retirada).toContainText("Quero confirmar se a foto não mostra nenhuma criança.");
   await demo.destacar(retirada, "Ela lê o motivo. A foto é só a fachada, sem pessoas.", 2.5);
@@ -123,7 +127,10 @@ test("mural-identidade @demo", async ({ demo, page }) => {
   await expect(page.locator("p.msg")).toContainText("já revisou");
   await expect(page.locator("figure.capa")).toHaveCount(1);
   await demo.destacar(page.locator("p.msg"), "Mas a foto já revisada segue no ar. A escola e a secretaria veem o pedido.", 2.5);
-  await demo.ir(`/gestor/painel?inep=${inep}`, "No painel, o cartão do Mural avisa a diretora.");
+  await demo.ir(`/gestor/painel?inep=${inep}`, "No alto do painel, a diretora é avisada.");
+  const pedidoNovo = page.getByTestId("resposta-item").filter({ hasText: "pedido novo" });
+  await demo.destacar(pedidoNovo, "Uma foto já revisada recebeu um pedido novo.", 2);
+  await demo.clicar(pedidoNovo.getByRole("link", { name: "Ver o pedido" }), "Ela clica em Ver o pedido.");
   const aviso = page.getByTestId("mural-imagens-pendentes");
   await expect(aviso).toBeVisible();
   await demo.destacar(aviso, "Um pedido novo sobre uma foto já revisada.", 2);

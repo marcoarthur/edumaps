@@ -18,6 +18,7 @@
       { href: `/gestor/pesquisas?inep=${inep}`, rotulo: "📋 Pesquisas da comunidade" },
       { href: "/gestor/reunioes", rotulo: "📅 Reuniões da escola" },
       { href: "/gestor/relacoes", rotulo: "🤝 Relações institucionais" },
+      { href: "/gestor/mural", rotulo: "🖼️ Mural da escola" },   // #1010
     ] },
     { id: "gestao", rotulo: "🎯 Gestão", itens: [
       { href: "/gestor/planos", rotulo: "🎯 Planos de gestão" },
@@ -63,11 +64,28 @@
 
 <nav bind:this={raiz} aria-label="Módulos do gestor" class="flex flex-wrap items-center gap-2 max-w-full" data-tour="gestor-modulos">
   {#if inep}
+    <!-- #1010: no celular, um botão só ("Módulos") no lugar de três linhas de botões -->
+    <details class="relative sm:hidden" ontoggle={aoAlternar} data-testid="modulos-celular">
+      <summary class={`${BOTAO} list-none cursor-pointer select-none [&::-webkit-details-marker]:hidden`}>
+        Módulos <span aria-hidden="true">▾</span>
+      </summary>
+      <ul class="absolute z-20 mt-1 min-w-56 max-w-[calc(100vw-2rem)] left-0 bg-white border border-gray-200 rounded-md shadow-lg py-1">
+        {#each GRUPOS as g (g.id)}
+          {#if g.href}
+            <li><a href={g.href} class="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">{g.rotulo}</a></li>
+          {:else}
+            {#each g.itens as it (it.href)}
+              <li><a href={it.href} class="block px-4 py-2 text-sm text-gray-800 hover:bg-gray-100">{it.rotulo}</a></li>
+            {/each}
+          {/if}
+        {/each}
+      </ul>
+    </details>
     {#each GRUPOS as g (g.id)}
       {#if g.href}
-        <a href={g.href} class={BOTAO}>{g.rotulo}</a>
+        <a href={g.href} class={`${BOTAO} hidden sm:inline-block`}>{g.rotulo}</a>
       {:else}
-        <details class="relative" ontoggle={aoAlternar}>
+        <details class="relative hidden sm:block" ontoggle={aoAlternar}>
           <summary class={`${BOTAO} list-none cursor-pointer select-none [&::-webkit-details-marker]:hidden`}>
             {g.rotulo} <span aria-hidden="true">▾</span>
           </summary>

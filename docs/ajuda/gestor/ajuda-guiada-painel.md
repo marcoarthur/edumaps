@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos, painel-da-escola, area-de-influencia]
 funcionalidade: ../../funcionalidades/plataforma/ajuda-guiada.md
-ultima_revisao: 2026-11-01
+ultima_revisao: 2026-12-18
 ---
 
 # Conhecer o painel do gestor com a ajuda guiada
@@ -16,27 +16,27 @@ ultima_revisao: 2026-11-01
 
 ## Em 30 segundos
 
-Na primeira vez que o painel da sua escola carrega, um roteiro de 8 passos
-mostra, um por vez, as partes do painel e explica para que servem. Você pode
-reabri-lo quando quiser pelo botão **?** no menu do topo.
+Um roteiro de 6 passos mostra, um por vez, as partes do painel e explica para
+que servem. Ele abre pelo botão **?** no menu do topo: desde dezembro de 2026
+ele não abre mais sozinho na primeira visita, para não cobrir a frase que diz
+o que a escola precisa fazer.
 
 ## Passo a passo
 
-1. **Onde ir:** menu **Gestor** e abra o painel da sua escola. Quando os dados
-   terminam de carregar, o roteiro começa sozinho.
+1. **Onde ir:** menu **Gestor**, abra o painel da sua escola e clique no
+   **?** do menu do topo.
 2. **O que ver:** o resto da página escurece e um quadro explica a parte
-   destacada, com o contador (“3 de 8”). O roteiro passa por:
-   - o cabeçalho da escola e os atalhos para o perfil analítico, o painel
-     público e o financeiro;
+   destacada, com o contador (“3 de 6”). O roteiro passa por:
+   - o cabeçalho da escola e os links para o perfil analítico, o painel
+     público, o financeiro e o Mural;
+   - a frase do que a escola precisa fazer;
    - os módulos de gestão, agrupados em Comunidade, Gestão, Dinheiro da escola
      e Documentos;
-   - o resumo em números, os atalhos para cada seção, matrículas e
-     infraestrutura;
-   - escolas similares e a área de influência.
+   - o índice da página e as seções fechadas, com o resumo numa linha;
+   - a infraestrutura.
 3. **O que fazer:** **Próximo**/**Anterior** ou as **setas** do teclado;
    **Esc** ou **×** fecham.
-4. **Como saber que deu certo:** no último passo o botão vira **Concluir**, e o
-   roteiro não abre mais sozinho.
+4. **Como saber que deu certo:** no último passo o botão vira **Concluir**.
 
 ## Entendendo os números
 
@@ -45,7 +45,7 @@ Nelas, dado ausente aparece como **“—”**, nunca como zero.
 
 ## Roteiros dos módulos
 
-Além do painel, estes módulos têm um roteiro próprio, que abre na primeira
+Fora do painel, estes módulos têm um roteiro próprio, que abre na primeira
 visita (depois de entrar com a sua conta e a página carregar) e pode ser
 reaberto pelo **?**:
 

@@ -43,16 +43,12 @@
   }
 </script>
 
-<div class="space-y-6">
-  <header class="flex items-center justify-between flex-wrap gap-3">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Painel do Gestor</h1>
-      <p class="text-sm text-gray-600 mt-1">
-        Raio-x da escola em poucos minutos.
-      </p>
-    </div>
+<div class="mx-auto max-w-5xl space-y-4">
+  <!-- #1010: o h1 é o nome da escola (no painel); aqui só a área e os módulos -->
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <p class="text-sm text-gray-600">Painel do gestor</p>
     <GestorModulosMenu {inep} onVoltar={goBack} />
-  </header>
+  </div>
 
   {#if loading}
     <div class="text-center py-12">

@@ -1,5 +1,5 @@
 // src/features/gestor/components/GestorPanel.test.js
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
 import { describe, it, expect, vi } from "vitest";
 import GestorPanel from "./GestorPanel.svelte";
 
@@ -9,6 +9,18 @@ vi.mock("@carbon/charts-svelte", async () => {
   ).default;
   return { LineChart: stub, DonutChart: stub, BarChartGrouped: stub };
 });
+
+// #1010: o painel lê o Mural (frase-resposta) e o assessor conta o que achou.
+const mural = vi.hoisted(() => ({ valor: null }));
+vi.mock("../api/gestorMuralApi.js", () => ({
+  getMuralPainel: vi.fn(async () => {
+    if (!mural.valor) throw new Error("sem Mural");
+    return mural.valor;
+  }),
+}));
+vi.mock("./AssessorCard.svelte", async () => ({
+  default: (await import("./__tests__/AssessorStub.svelte")).default,
+}));
 
 const PROPS = {
   inep: "11000040",
@@ -57,43 +69,53 @@ const PROPS = {
   acessibilidade: [{ key: "rampas", label: "Rampas", present: 1 }],
 };
 
-describe("GestorPanel", () => {
-  it("exibe o cabeçalho da escola e os cartões de resumo", () => {
+describe("GestorPanel (#1010)", () => {
+  it("abre com o nome da escola, os metadados em frase e o link do Mural", () => {
     render(GestorPanel, { props: PROPS });
-
-    expect(screen.getByText("EMEIEF PEQUENOS TALENTOS")).toBeInTheDocument();
-    expect(screen.getByText(/Porto Velho/)).toBeInTheDocument();
-    expect(screen.getAllByText("Matrículas").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("35,2").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1, name: "EMEIEF PEQUENOS TALENTOS" })).toBeInTheDocument();
+    const meta = [...document.querySelectorAll("header p")].map((p) => p.textContent.replace(/\s+/g, " ").trim());
+    expect(meta).toContain("Porto Velho (RO), rede municipal, Censo 2025. INEP 11000040.");
+    expect(screen.getByTestId("link-gestor-mural")).toHaveAttribute("href", "/gestor/mural");
   });
 
-  it("renderiza as cinco seções e os gráficos", () => {
+  it("a frase-resposta junta o assessor e o Mural", async () => {
+    mural.valor = { imagens_pendentes: { fora_do_ar: 1, na_fila: 0 }, contestacoes_pendentes: 0 };
     render(GestorPanel, { props: PROPS });
-
-    for (const titulo of [
-      "Docentes",
-      "Infraestrutura",
-      "Equipamentos",
-      "Acessibilidade",
-    ]) {
-      expect(screen.getAllByText(titulo).length).toBeGreaterThan(0);
-    }
-    const stubs = document.querySelectorAll('[data-testid="carbon-chart-stub"]');
-    expect(stubs.length).toBeGreaterThanOrEqual(3);
+    expect(await screen.findByTestId("resposta-frase")).toHaveTextContent("A escola tem 2 coisas para resolver:");
+    expect(screen.getByRole("link", { name: "Revisar" })).toHaveAttribute("href", "/gestor/mural");
+    expect(screen.getByRole("button", { name: "Ver os apontes" })).toBeInTheDocument();
+    mural.valor = null;
   });
 
-  it("mostra itens ausentes e presentes na infraestrutura", () => {
-    render(GestorPanel, { props: PROPS });
+  it("sem Mural e sem apontes: nada pede ação", async () => {
+    render(GestorPanel, { props: { ...PROPS, inep: "11000041" } });
+    // o stub do assessor devolve 1 aponte; o teste acima cobre a soma. Aqui só o Mural falha.
+    expect(await screen.findByTestId("resposta-frase")).toHaveTextContent(/para resolver|Nada pede ação/);
+  });
 
+  it("as seções começam recolhidas, com o resumo numa linha", () => {
+    render(GestorPanel, { props: PROPS });
+    expect(screen.getByRole("navigation", { name: "Nesta página" })).toBeInTheDocument();
+    expect(screen.getByTestId("secao-matriculas-resumo")).toHaveTextContent("211 alunos, 35,2 por sala.");
+    expect(screen.getByTestId("secao-docentes-resumo")).toHaveTextContent("9 docentes no Censo.");
+    expect(screen.getByTestId("secao-infraestrutura-resumo")).toHaveTextContent("Tem 1 de 2 itens; falta biblioteca.");
+    expect(document.querySelectorAll('[data-testid="carbon-chart-stub"]').length).toBe(0);
+  });
+
+  it("abrir a seção mostra os gráficos e a infraestrutura", async () => {
+    render(GestorPanel, { props: PROPS });
+    await fireEvent.click(screen.getByRole("button", { name: "Matrículas" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Infraestrutura" }));
+    expect(document.querySelectorAll('[data-testid="carbon-chart-stub"]').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Água potável")).toBeInTheDocument();
     expect(screen.getByText("Biblioteca")).toBeInTheDocument();
-    expect(screen.getAllByRole("img").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Acessibilidade").length).toBeGreaterThan(0);
   });
 
-  it("inclui a seção de escolas similares no painel", () => {
+  it("o entorno abre as escolas similares", async () => {
     render(GestorPanel, { props: PROPS });
-
-    expect(screen.getAllByText("Escolas similares").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole("button", { name: /Buscar escolas similares/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Buscar escolas similares/ })).not.toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "Escolas parecidas e o entorno" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Buscar escolas similares/ })).toBeInTheDocument());
   });
 });

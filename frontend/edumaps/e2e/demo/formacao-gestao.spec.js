@@ -24,6 +24,10 @@ test("formacao-gestao @demo", async ({ demo, page }) => {
   // Cena 1 — Do Censo à trilha.
   await demo.cena("Onde faço as 80 horas?", `${escola} (dados fictícios)`);
   await demo.ir(`/gestor/painel?inep=${inep}`, "A diretora abre o painel da escola.");
+  // #1010: a seção da gestão no Censo começa recolhida
+  const secaoGestao = page.getByTestId("secao-gestao");
+  await secaoGestao.scrollIntoViewIfNeeded();
+  await demo.clicar(secaoGestao.getByRole("button", { name: "A gestão da escola no Censo" }), "Ela abre a seção da gestão da escola no Censo.");
   const trilha = page.getByTestId("gestao-censo-trilha");
   await trilha.scrollIntoViewIfNeeded();
   await demo.destacar(page.getByTestId("gestao-censo-itens").getByTestId("gestao-censo-linha").first(),

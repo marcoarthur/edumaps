@@ -8,6 +8,21 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-18 (UX) (o painel do gestor com a frase-resposta, #1010)
+
+Os seis demos que passavam pelo painel do gestor, regravados no Chromium do
+Playwright contra o banco de fixtures, narrados. O Mural mora em
+`/gestor/mural`; a seção da gestão no Censo começa recolhida.
+
+| Demo | O que mudou | |
+|---|---|---|
+| `mural-identidade` | abre em `/gestor/mural`; a revisão e o pedido novo chegam pela frase-resposta (**Revisar**, **Ver o pedido**) (159 s, nenhuma sobreposição) | 🟢 |
+| `mural-galeria` | abre em `/gestor/mural` (99 s) | 🟢 |
+| `mural-contestar-parceria` | a contestação aparece na frase-resposta; **Responder** leva ao Mural da escola (73 s) | 🟢 |
+| `mural-publicar-acao` | o contador está em `/gestor/mural` (90 s) | 🟢 |
+| `gestao-censo` | abre a seção recolhida (52 s) | 🟢 |
+| `formacao-gestao` | abre a seção recolhida antes da trilha (100 s) | 🟢 |
+
 ## Rodada 2026-12-17 (PZ) (a foto, as redes e a galeria do Mural, #980 e #981)
 
 Os demos `mural-identidade` e `mural-galeria`, narrados, no Chromium do Playwright contra o backend do banco de fixtures.

@@ -30,9 +30,13 @@ test("mural-contestar-parceria @demo", async ({ demo, page }) => {
   // Cena 2 — A escola responde.
   await demo.cena("A escola responde", "Pelo painel da diretora");
   await demo.ir(`/gestor/painel?inep=${inep}`, "A diretora abre o painel da escola.");
+  // #1010: a contestação aparece na frase-resposta, no topo do painel
+  const item = page.getByTestId("resposta-item").filter({ hasText: "contestação de parceria" });
+  await expect(item).toBeVisible();
+  await demo.destacar(item, "No alto do painel, o que a escola precisa resolver: 1 contestação de parceria espera a resposta.", 2.5);
+  await demo.clicar(item.getByRole("link", { name: "Responder" }), "Ela clica em Responder e vai ao Mural da escola.");
   const card = page.getByTestId("mural-contestacoes");
   await expect(card).toContainText("1");
-  await demo.destacar(card, "O cartão do Mural avisa: 1 contestação sem resposta.", 2);
   await demo.clicar(card.getByRole("button", { name: "Ver e responder" }), 'Clica em "Ver e responder".');
   await demo.destacar(card.locator("li").first(), "Ela lê o texto da contestação e o prazo para responder.", 2.5);
   await demo.digitar(card.locator("textarea"), "Obrigada pelo aviso. A parceria terminou em junho; vamos atualizar a situação no plano.", "Escreve a resposta, que é pública.");
