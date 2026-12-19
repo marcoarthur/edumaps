@@ -236,6 +236,24 @@ Rscript inst/scripts/dependencias.R instalar DESCRIPTION https://cloud.r-project
 No host, o `plumber` exige a biblioteca de sistema `libsodium-dev`
 (`sudo apt-get install libsodium-dev`).
 
+## Auditoria de telas (#1015)
+
+A verificação que segura a **página-depósito** (a página que cresce uma
+seção por funcionalidade nova): `frontend/edumaps/e2e/auditoria/`. Mede cada
+página principal em desktop e celular (altura em telas, títulos, campos,
+transbordo) e **falha** quando ela passa do **teto** de telas dela,
+transborda ou abre com erro da API. Rodar antes de PR que acrescente uma
+seção a uma página principal:
+
+```bash
+sg docker -c 'frontend/edumaps/e2e/auditoria/run.sh'            # públicas, dados do LXC
+sg docker -c 'EDUMAPS_PERL=… frontend/edumaps/e2e/auditoria/run.sh --conta'   # gestor e rede, fixtures
+```
+
+Passou do teto: a resposta é a frase-resposta no alto, a seção recolhida, a
+edição em página própria ou a lista com "mostrar todas", não subir o teto
+(ver o README da pasta). Subir um teto é decisão explícita no PR.
+
 ## Running tests (frontend e2e — browser real via CDP)
 
 Testes de integração/e2e da SPA rodam num **Chrome visível** (sem headless)

@@ -8,6 +8,20 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-19 (UX) (a auditoria de telas versionada, #1015)
+
+`frontend/edumaps/e2e/auditoria/run.sh`: 19 páginas públicas (dados do LXC)
+e 6 com conta (fixtures), em desktop e celular, com o teto de telas.
+
+| Verificação | | |
+|---|---|---|
+| As 6 páginas com conta (gestor e rede) dentro do teto | 🟢 | 12 de 12 |
+| As páginas públicas dentro do teto, sem transbordo e sem erro | 🟢 | as 16 sem pendência |
+| `/municipio/dinheiro`: `/api/city/:ibge/dinheiro` passa de 60 s no LXC (504) | 🔴 | `pendente` |
+| `/escola/financeiro`: `/api/school/:inep/finance` passa de 60 s no LXC (504) | 🔴 | `pendente` |
+| `/municipio/piso`: `/api/city/:ibge/piso` diz "sem folha" para municípios com folha | 🔴 | `pendente` |
+| Os parâmetros da 1ª passada corrigidos: `/municipio/piso` lê `?ibge=` (não `?uf=`); `/municipio/dinheiro` estava certo, mas foi medido no "Carregando" | 🟢 | |
+
 ## Rodada 2026-12-19 (UX) (a página inicial e o menu por público, #1014)
 
 | Verificação | | |
