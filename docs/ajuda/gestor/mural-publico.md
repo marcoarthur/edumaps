@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [planos-de-gestao, painel-do-gestor]
 funcionalidade: ../../funcionalidades/gestor/mural-publico.md
-ultima_revisao: 2026-12-17
+ultima_revisao: 2026-12-18
 ---
 
 # Publicar no Mural Público da escola
@@ -27,7 +27,7 @@ O Mural Público é uma página aberta da escola. Você escolhe, item por item, 
    - Na ação, informe o **cargo ou a função** do responsável (por exemplo, "Coordenação pedagógica"). É isso que aparece no lugar do nome.
    - Se quiser, escreva um **resumo para as famílias**, com até 280 caracteres. Clique em **Salvar e ver a prévia**.
    - Clique em **Publicar no Mural** e depois em **Confirmar**.
-4. **Como saber que deu certo:** o botão passa a mostrar **✓ No Mural**, e a prévia diz desde quando o item está publicado. O painel do gestor mostra quantos itens estão publicados de quantos poderiam estar.
+4. **Como saber que deu certo:** o botão passa a mostrar **✓ No Mural**, e a prévia diz desde quando o item está publicado. A página **O Mural da escola** (menu **Comunidade** do painel, ou o link no cabeçalho da escola) mostra quantos itens estão publicados de quantos poderiam estar.
 
 ### Documentos
 
@@ -66,13 +66,13 @@ Na tela de cada relação institucional, o mesmo botão publica a parceria. Só 
 
 Nunca vão: o responsável da entidade, o e-mail, o telefone e o endereço.
 
-**Contestação.** Na página pública, qualquer pessoa pode contestar a parceria. O painel do gestor mostra as contestações sem resposta: você lê o texto e escreve a resposta, que aparece na página do Mural. A resposta é pública; não escreva nome, telefone ou e-mail. Sem resposta em 15 dias, a página mostra que a escola não respondeu no prazo.
+**Contestação.** Na página pública, qualquer pessoa pode contestar a parceria. A frase do alto do painel avisa a contestação sem resposta; o link **Responder** leva à página **O Mural da escola**, onde você lê o texto e escreve a resposta, que aparece na página do Mural. A resposta é pública; não escreva nome, telefone ou e-mail. Sem resposta em 15 dias, a página mostra que a escola não respondeu no prazo.
 
 Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da página pública na hora, e o plano não muda.
 
 ### A foto da escola e as redes sociais
 
-1. **Onde ir:** o painel do gestor, cartão **A escola no Mural: a foto e as redes sociais**.
+1. **Onde ir:** a página **O Mural da escola** (menu **Comunidade** do painel), cartão **A escola no Mural: a foto e as redes sociais**.
 2. **A foto:**
    - **a regra:** a foto **não pode mostrar pessoas identificáveis** (alunos, professores, a direção, autoridades), nem nomes, símbolos ou slogans de gestão. Mostre a fachada, os espaços, a horta, a obra. Foto com alunos fica nas redes sociais da escola, onde a escola colhe a autorização das famílias;
    - clique em **Escolher a foto**. O EduMaps reduz a foto no próprio navegador e tira a localização gravada pelo celular;
@@ -81,11 +81,11 @@ Para tirar do ar, abra o item e clique em **Tirar do Mural**. O item sai da pág
 3. **As redes sociais:** preencha o endereço do **perfil oficial da escola** em cada rede e clique em **Salvar os links**. Valem Instagram, Facebook, YouTube, TikTok e o site oficial (`.gov.br` ou `.edu.br`), se a secretaria permitir. O Mural mostra só o link, nunca as publicações da rede.
 4. **Se alguém pedir a retirada da foto:** ela sai do ar na hora. O cartão mostra o motivo. Se a foto mostra uma pessoa identificável, **apague**; se não, **reponha**. Se foi a secretaria que retirou, só ela repõe.
    - **Depois que você revisou, a foto não cai mais a cada pedido:** um pedido novo sobre a mesma foto vai para a sua fila e a da secretaria, e a foto segue no ar. Leia o motivo e clique em **Manter a foto** ou apague. Trocar a foto por outra começa de novo: a foto nova sai do ar no primeiro pedido.
-   - O cartão **Mural Público da escola**, no alto do painel, avisa quando há imagem fora do ar ou pedido novo, com o atalho até a foto ou a galeria.
+   - A frase do alto do painel avisa quando há imagem fora do ar ou pedido novo; o link **Revisar** leva à página **O Mural da escola**, onde o cartão **Mural Público da escola** dá o atalho até a foto ou a galeria.
 
 ### A galeria
 
-1. **Onde ir:** o painel do gestor, cartão **A galeria da escola no Mural**.
+1. **Onde ir:** a página **O Mural da escola** (menu **Comunidade** do painel), cartão **A galeria da escola no Mural**.
 2. **Pôr uma imagem:** clique em **Escolher a imagem**, descreva-a (de 10 a 200 caracteres, sem nomes nem autoridades, como na foto da escola) e, se quiser:
    - **ligue a uma publicação:** uma ação, meta, parceria ou o PDDE já publicados. A imagem aparece dentro da publicação, como registro do que foi feito (a obra pronta, o cantinho montado);
    - **informe a data da foto.** A página mostra "foto de 20/09/2025, informada pela escola": a data é a que a escola declara.
@@ -121,7 +121,7 @@ A foto da escola nunca mostra pessoas: a imagem de criança e de adolescente exi
 
 ## Perguntas frequentes
 
-**Sou obrigado a publicar?** Não. O Mural é voluntário. O painel mostra o "N de M" para você acompanhar.
+**Sou obrigado a publicar?** Não. O Mural é voluntário. A página **O Mural da escola** mostra o "N de M" para você acompanhar.
 
 **Posso pôr foto da festa junina com os alunos?** No Mural, não. Publique nas redes sociais da escola, com a autorização das famílias, e ponha o link no Mural.
 

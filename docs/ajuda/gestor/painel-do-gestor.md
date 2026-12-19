@@ -4,9 +4,9 @@ publico: [gestor]
 modulo: gestor
 nivel: basico
 status: ativo
-relacionadas: [primeiros-passos, ajuda-guiada-painel, area-de-influencia, painel-da-escola, reunioes-e-atas, contatos-e-grupos, financeiro-e-folha]
+relacionadas: [primeiros-passos, ajuda-guiada-painel, mural-publico, area-de-influencia, painel-da-escola, reunioes-e-atas, contatos-e-grupos, financeiro-e-folha]
 funcionalidade: ../../funcionalidades/gestor/painel.md
-ultima_revisao: 2026-11-02
+ultima_revisao: 2026-12-18
 ---
 
 # Navegar pelo Painel do Gestor e seus módulos
@@ -16,49 +16,56 @@ ultima_revisao: 2026-11-02
 
 ## Em 30 segundos
 
-O **Painel do Gestor** é a sua “casa” no EduMaps. Em cima fica o menu dos
-módulos de gestão, agrupados por tema (Comunidade, Gestão, Dinheiro da escola e
-Documentos); abaixo, o raio-x da escola segundo o Censo Escolar. De qualquer
-módulo, o botão **← Painel** traz você de volta.
+O **Painel do Gestor** é a sua “casa” no EduMaps. No alto, uma frase diz **o
+que a escola precisa fazer agora**, com o link para resolver cada coisa. Logo
+abaixo, um índice leva a cada parte do painel; as seções começam fechadas,
+com o resumo numa linha. Os módulos de gestão ficam no menu do topo.
 
 ## Passo a passo
 
 1. **Onde ir:** menu **Gestor** e **Ir para o painel** (ou entre com a sua
    conta: o painel abre sozinho). Veja [Primeiros passos](primeiros-passos.md).
 2. **O que ver, de cima para baixo:**
-   - **Módulos de gestão**, no topo, à direita do título **Painel do Gestor**,
-     em grupos que abrem um submenu (clique ou toque; **Esc** fecha):
-     - **👥 Comunidade:** Pesquisas da comunidade, Reuniões da escola e
-       Relações institucionais;
+   - **Módulos de gestão**, no topo, em grupos que abrem um submenu (clique
+     ou toque; **Esc** fecha):
+     - **👥 Comunidade:** Pesquisas da comunidade, Reuniões da escola,
+       Relações institucionais e o **Mural da escola**;
      - **🎯 Gestão:** Planos de gestão, Manutenção e Inventário;
      - **💰 Dinheiro da escola** (link direto);
      - **📁 Documentos:** Documentos e planos, Relatórios e Meus relatórios.
 
-     O botão **← Voltar** leva ao painel público da escola. Em tela estreita os
-     grupos quebram em mais de uma linha.
-   - **Cabeçalho da escola:** nome, município, UF, rede, ano do Censo usado e
-     código INEP, com os botões **Perfil analítico**, **Painel da escola** e
-     **Painel financeiro**.
-   - **Resumo em números:** **Matrículas**, **Docentes**, **Salas de aula** e
-     **Alunos por sala**.
-   - **Atalhos** para cada seção da página: **Matrículas**, **Docentes**,
-     **Infraestrutura**, **Equipamentos**, **Acessibilidade**, **Escolas
-     similares**, **Equipamentos (OSM)** e **Área de influência**.
-   - As seções em si: matrículas por etapa, faixa etária, turno e modalidade;
-     docentes por vínculo, formação e disciplina; infraestrutura (salas,
-     serviços básicos e espaços); equipamentos e conectividade;
-     acessibilidade.
-   - **Escolas similares:** escolha o **Escopo** (**Município**, **Estado** ou
-     **Região**) e clique em **Buscar escolas similares** para ver escolas de
-     porte, localização, INSE e etapas parecidos, em tabela e no mapa.
-   - **Equipamentos no entorno (OSM):** escolha os catálogos e clique em
-     **Buscar equipamentos no entorno** para levantar os equipamentos públicos
-     ao redor da escola.
-   - **Área de influência (IVET):** o entorno da escola usado na leitura do
-     território, com população e densidade por raio. Detalhes em
-     [Área de influência](area-de-influencia.md).
-3. **O que fazer:** clique no botão do módulo que quer usar. Os que não estão
-   no topo do painel ficam dentro de outros módulos:
+     No celular, os grupos viram um botão só, **Módulos**, com todos os
+     destinos. O botão **← Voltar** leva ao painel público da escola.
+   - **A escola:** o nome, o município, a rede, o ano do Censo usado e o
+     código INEP, com os links **Perfil analítico**, **Painel público**,
+     **Painel financeiro** e **O Mural da escola**.
+   - **O que a escola precisa fazer:** uma frase como “A escola tem 2 coisas
+     para resolver”, com a lista: os apontes do assessor, a conta ainda não
+     confirmada pela secretaria, as fotos do Mural fora do ar, os pedidos
+     novos de retirada e as contestações de parceria. Cada item tem o link
+     (**Ver os apontes**, **Revisar**, **Responder**). Sem pendência, a frase
+     diz “Nada pede ação agora.”
+   - **Nesta página:** o índice (Atenção, Matrículas, Docentes,
+     Infraestrutura, Gestão no Censo, Entorno). Ele fica no alto enquanto
+     você rola; no celular, é um seletor.
+   - **O que merece atenção** (os apontes do assessor) e **o IDEB da escola e
+     o esperado pelo contexto**, abertos.
+   - As seções que começam fechadas, cada uma com o resumo numa linha;
+     clique no título para abrir:
+     - **Matrículas:** por etapa, faixa etária, turno e modalidade;
+     - **Docentes:** por vínculo, formação e disciplina;
+     - **Infraestrutura:** as salas, os serviços básicos, os espaços, os
+       equipamentos e a conectividade, e a acessibilidade. O resumo já diz o
+       que falta;
+     - **A gestão da escola no Censo:** veja
+       [A gestão da escola no Censo](gestao-da-escola-no-censo.md);
+     - **Escolas parecidas e o entorno:** as escolas similares (escolha o
+       **Escopo** e clique em **Buscar escolas similares**), os equipamentos
+       no entorno, a [área de influência](area-de-influencia.md) e a UEx da
+       escola.
+3. **O que fazer:** comece pela frase do alto: cada link leva aonde a coisa se
+   resolve. Para os módulos, use o menu do topo. Os que não estão nele ficam
+   dentro de outros módulos:
    - **Contatos** (a agenda): pelo botão **Agenda** em **Reuniões da escola**,
      ou **Contatos** no **Inventário**;
    - **Listas e QR**: a partir de **Contatos**, pelo botão **Listas e QR →**;
@@ -66,8 +73,8 @@ módulo, o botão **← Painel** traz você de volta.
 4. **Como saber que deu certo:** o módulo abre já com os dados da sua escola,
    e o botão **Sair** aparece no topo dele. Para voltar, use **← Painel**.
 
-Na primeira visita, uma ajuda guiada percorre o painel; reabra-a pelo botão
-**?** do menu. Veja [Ajuda guiada do painel](ajuda-guiada-painel.md).
+A ajuda guiada do painel abre pelo botão **?** do menu. Veja
+[Ajuda guiada do painel](ajuda-guiada-painel.md).
 
 ## Entendendo os números
 
@@ -77,6 +84,7 @@ Na primeira visita, uma ajuda guiada percorre o painel; reabra-a pelo botão
   climatização, por exemplo, mostra “—” em **Salas climatizadas**, e não 0.
 - Em **Infraestrutura** e **Acessibilidade**, o item que a escola não tem
   aparece marcado com **×**, e o contador mostra quantos itens estão presentes.
+  Com a seção fechada, o resumo diz quantos itens a escola tem e quais faltam.
 - **Alunos por sala** é a divisão das matrículas pelas salas de aula em uso.
 
 ## Limitações conhecidas

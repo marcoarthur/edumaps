@@ -38,6 +38,15 @@ Gestores escolares.
   quem dirigia a escola antes. A secretaria vê só o número da rede.
 - Sistema pode levar o gestor, a partir desse cartão, à
   [trilha de formação em gestão](formacao-em-gestao.md) (#993).
+- Sistema pode dizer, no alto do painel e numa frase, **o que a escola precisa
+  fazer agora** (#1010): os apontes do assessor, a conta ainda não confirmada
+  pela secretaria, as fotos do Mural fora do ar, os pedidos novos de retirada e
+  as contestações de parceria, cada um com o link para resolver. Quando nada
+  pede ação, a frase diz isso.
+- Sistema pode organizar o painel em seções recolhidas, com o resumo de cada
+  uma numa linha (quantos alunos, quantos docentes, o que falta na
+  infraestrutura) e um índice fixo no alto, para o gestor abrir só o que
+  procura. O cuidado com o Mural Público mora numa página própria.
 
 ## Valor
 

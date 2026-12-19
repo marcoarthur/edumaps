@@ -16,8 +16,8 @@ test("mural-publicar-acao @demo", async ({ demo, page }) => {
   });
 
   // Cena 1 — Contexto: o painel da escola, com a diretora logada.
-  await demo.cena("O painel da escola", `${escola} (dados fictícios)`);
-  await demo.ir(`/gestor/painel?inep=${inep}`, "A diretora abre o painel da escola.");
+  await demo.cena("O Mural da escola", `${escola} (dados fictícios)`);
+  await demo.ir("/gestor/mural", "A diretora abre o Mural da escola, pelo painel do gestor.");
   const contador = page.getByTestId("mural-contador");
   await expect(contador).toContainText("0");
   await demo.destacar(contador, "O cartão do Mural Público mostra que a escola ainda não publicou nada.");
@@ -59,8 +59,8 @@ test("mural-publicar-acao @demo", async ({ demo, page }) => {
   demo.nota("Destacar o selo de dado autodeclarado.");
 
   // Cena 4 — Encerramento: o contador no painel.
-  await demo.cena("De volta ao painel", "O Mural conta o que já foi publicado");
-  await demo.ir(`/gestor/painel?inep=${inep}`, "Volta ao painel da escola.");
+  await demo.cena("De volta ao Mural da escola", "O contador do que já foi publicado");
+  await demo.ir("/gestor/mural", "Volta ao Mural da escola.");
   await expect(contador).toContainText(/1\s*publicado/);
   await demo.destacar(contador, "O cartão do Mural mostra 1 publicação.", 2.5);
   await demo.pausa(1.5);

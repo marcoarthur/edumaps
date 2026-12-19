@@ -18,10 +18,13 @@ test("gestao-censo @demo", async ({ demo, page }) => {
   // Cena 1 — O cartão.
   await demo.cena("A gestão da escola no Censo", `${escola} (dados fictícios)`);
   await demo.ir(`/gestor/painel?inep=${inep}`, "A diretora abre o painel da escola.");
+  // #1010: a seção começa recolhida; o resumo diz o que há dentro
+  const secao = page.getByTestId("secao-gestao");
+  await secao.scrollIntoViewIfNeeded();
+  await demo.clicar(secao.getByRole("button", { name: "A gestão da escola no Censo" }), "Ela abre a seção da gestão da escola no Censo.");
   const cartao = page.getByTestId("gestao-censo");
   await expect(cartao).toBeVisible();
-  await cartao.scrollIntoViewIfNeeded();
-  await demo.destacar(cartao.getByRole("heading", { level: 2 }), "O cartão mostra o que o Censo Escolar registrou sobre a gestão da escola.", 2.5);
+  await demo.destacar(secao.getByRole("heading", { level: 2 }), "A seção mostra o que o Censo Escolar registrou sobre a gestão da escola.", 2.5);
   await demo.destacar(page.getByTestId("gestao-censo-aviso"),
     "O dado é de maio, pode ser de quem dirigia a escola antes, e não é nota nem avaliação.", 3.5);
 
