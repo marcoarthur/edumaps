@@ -22,6 +22,12 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
 
 - Sistema pode **comparar as redes municipais de uma UF num ano da folha**,
   com filtro pelo porte do município (classes de população do IBGE).
+- Sistema pode **mostrar as redes que gastam mais e entregam menos numa linha
+  cada** (#1013), com a folha por aluno, o IDEB, as diferenças para o porte e
+  a quantas leituras de sensibilidade a rede resiste; a linha abre para o
+  detalhe. A tabela de todas as redes abre com as 20 primeiras na ordem
+  escolhida, e o resto da comparação (matrículas, repasse, mínimos, PDDE
+  parado) fica em seções fechadas com o resumo numa linha.
 - Sistema pode **calcular a folha por aluno de cada rede**: a folha inteira
   declarada ao SIOPE no ano (escolas, Secretaria e apoio) dividida pelas
   matrículas da rede municipal no Censo Escolar.

@@ -11,6 +11,9 @@ vi.mock("@/features/fontes/components/FonteDado.svelte", async () => ({
 
 import CompararRedesPage from "./CompararRedesPage.svelte";
 
+// #1013: as seções de baixo começam recolhidas
+const abrir = async (titulo) => fireEvent.click(await screen.findByRole("button", { name: titulo }));
+
 const rede = (o) => ({ meses: 12, meses_incompletos: [], porte: "100_500mil", comparavel_ano_anterior: true, abaixo_piso: 1,
   ideb: { anos_iniciais: { ideb: 6 }, anos_finais: null }, fundeb_parte_70: 70, ...o });
 const DADOS = {
@@ -75,6 +78,7 @@ describe("CompararRedesPage (#648)", () => {
     const linhas = await screen.findAllByTestId("linha-rede");
     expect(within(linhas[0]).getByTestId("var-matriculas")).toHaveTextContent("-1,5%");
     expect(within(linhas[1]).getByTestId("var-matriculas")).toHaveTextContent("—");
+    await abrir("As matrículas das redes");
     expect(screen.getByTestId("matriculas-redes-resumo")).toHaveTextContent("2 de 4 redes municipais perderam alunos");
   });
 
@@ -149,7 +153,8 @@ describe("CompararRedesPage (#648)", () => {
     mocks.getCompararRedes.mockResolvedValue(d);
     render(CompararRedesPage);
     const lista = await screen.findByTestId("lista-gasta");
-    expect(lista).toHaveTextContent("Sinop (100 a 500 mil hab.): folha por aluno R$ 8.204 (+12,5% da mediana do porte), IDEB 6,2 (−0,8 da mediana do porte)");
+    // #1013: uma linha por rede, que abre para o detalhe
+    expect(lista).toHaveTextContent("Sinop (100 a 500 mil hab.) folha por aluno R$ 8.204 (+12,5%), IDEB 6,2 (−0,8); resiste a");
     // #663: sem a marca da declarada nem meses estimados na fixture
     expect(screen.getByTestId("dependencia")).toHaveTextContent("só com a estimada (0 meses estimados)");
     expect(screen.getByTestId("criterio-gasta")).toHaveTextContent("acima do 3º quartil das redes do mesmo porte na UF e IDEB dos anos iniciais abaixo do 1º quartil");
@@ -293,6 +298,7 @@ describe("CompararRedesPage (#648)", () => {
     render(CompararRedesPage);
     const tab = await screen.findByTestId("tabela-redes");
     expect(within(tab).getAllByLabelText("Amazônia Legal")).toHaveLength(3);
+    await abrir("O repasse federal por aluno");
     const rep = screen.getByRole("table", { name: /Repasse federal por aluno/ });
     expect(rep).toHaveTextContent("Lucas do Rio Verde");
     expect(rep).toHaveTextContent("R$ 702");
@@ -305,6 +311,7 @@ describe("CompararRedesPage (#648)", () => {
     mocks.getPddeRetido.mockResolvedValue({ uf: "MT", exercicios: [2025], metodo: "pdde-retido-v1", aviso: "x",
       resumo: { prefeituras: 1, escolas: 2, devido: 100, pago: 0, sem_pagar: 100 }, pais: null, redes: [] });
     render(CompararRedesPage);
+    await abrir("O PDDE parado nas contas das escolas");
     expect(await screen.findByTestId("retido-resumo")).toHaveTextContent("Em MT, 1 prefeitura tem 2 escolas municipais");
     expect(mocks.getPddeRetido).toHaveBeenCalledWith({ uf: "MT", porte: null, exercicio: null });
   });

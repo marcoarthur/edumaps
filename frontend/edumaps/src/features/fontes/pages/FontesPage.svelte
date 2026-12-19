@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { getFontes } from "../api/fontesApi.js";
   import { dataBR, textoAnoFolha } from "../utils.js";
+  import { IndiceSecoes, Secao } from "@/shared/ui";
 
   let fontes = $state([]);
   let loading = $state(true);
@@ -31,6 +32,30 @@
     matriculas_rede: "as matrículas da rede e das outras redes do município",   // #801
   };
 
+  // #1013: a página tinha 150 telas (a lista dos municípios da folha aberta
+  // e cada fonte num cartão aberto). Agora: busca, índice, uma linha por
+  // fonte que abre, e a lista dos municípios com a sua própria busca.
+  let q = $state("");
+  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const casa = (f) => {
+    const termo = norm(q.trim());
+    if (!termo) return true;
+    return norm([f.nome, f.orgao, f.descricao, f.versao, ...(f.telas ?? []).map((t) => TELAS[t] ?? t)].join(" ")).includes(termo);
+  };
+  const metodos = $derived(fontes.filter((f) => f.proprio && casa(f)));
+  const bases = $derived(fontes.filter((f) => !f.proprio && casa(f)));
+  const SECOES = [
+    { id: "regras", rotulo: "Como ler" },
+    { id: "metodos", rotulo: "Os métodos do EduMaps" },
+    { id: "bases", rotulo: "As bases oficiais" },
+  ];
+  let qMun = $state({});
+  const LIMITE_MUN = 30;
+  const municipios = (f) => {
+    const termo = norm((qMun[f.id] ?? "").trim());
+    return termo ? f.cobertura.filter((m) => norm(`${m.municipio} ${m.uf}`).includes(termo)) : f.cobertura;
+  };
+
   const tamanho = (b) =>
     b == null ? "" : b >= 1048576 ? `${(b / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.round(b / 1024)} KB`;
 
@@ -45,18 +70,25 @@
   });
 </script>
 
-<div class="space-y-6">
-  <header>
-    <h1 class="text-2xl font-bold text-gray-900">Fontes e metodologia</h1>
-    <p class="mt-1 text-sm text-gray-600">
+<div class="mx-auto max-w-5xl space-y-3">
+  <header class="space-y-1">
+    <h1 class="text-pagina font-semibold text-tinta">Fontes e metodologia</h1>
+    <p class="max-w-prose text-gray-700">
       De onde vêm os números das análises públicas do EduMaps, de que ano são e quando foram carregados.
       Os anos e as datas abaixo são lidos da própria base, no momento em que você abre esta página.
     </p>
   </header>
 
-  <section class="bg-white border border-gray-200 rounded-card shadow-card p-5" aria-labelledby="regras">
-    <h2 id="regras" class="font-semibold text-gray-900">Como ler os números</h2>
-    <ul class="mt-2 text-sm text-gray-700 list-disc pl-5 space-y-1">
+  <label class="block max-w-md text-sm text-gray-700">Buscar uma fonte ou um método
+    <input type="search" bind:value={q} placeholder="ex.: SIOPE, IDEB, IVET, PDDE" data-testid="busca-fontes"
+      class="mt-1 h-10 w-full rounded-md border border-regua bg-white px-3 text-base" />
+  </label>
+
+  <IndiceSecoes secoes={SECOES} />
+
+  <div class="[&>section:first-child]:border-t-0">
+  <Secao id="regras" titulo="Como ler os números">
+    <ul class="max-w-prose text-gray-700 list-disc pl-5 space-y-1">
       <li><strong>Ausência não é zero.</strong> "–" ou "n/d" quer dizer que a fonte não tem o dado; nunca é contado como zero.</li>
       <li><strong>Cada tela diz o ano.</strong> O selo "Fonte" no pé de cada análise diz a base, o ano do dado e a data da carga.</li>
       <li><strong>Perfil da escola:</strong> a escola é comparada com o seu grupo de escolas parecidas; um sinal de atenção só aparece quando ela está pior que a mediana do grupo, no sentido de cada indicador. O IDEB é o da etapa de maior nota da edição mais recente.</li>
@@ -65,23 +97,36 @@
       <li><strong>Índices do EduMaps:</strong> os seis índices de 0 a 10 do ranking de escolas são calculados por nós, a partir do Censo Escolar. Cada mudança de fórmula ganha uma versão nova (ex.: <code>indices-v2</code>), que vai no CSV do ranking; notas de versões diferentes não são comparáveis.</li>
       <li><strong>Folha de pagamento:</strong> cobre só os municípios já carregados e só a rede municipal; a tela diz quais são.</li>
     </ul>
-  </section>
+  </Secao>
 
   {#if loading}
     <p class="text-sm text-gray-500">Carregando as fontes…</p>
   {:else if error}
     <p class="text-sm text-red-700" role="alert">{error}</p>
   {:else}
-    <div class="space-y-4">
-      {#each fontes as f (f.id)}
-        <article class="bg-white border border-gray-200 rounded-card shadow-card p-5" aria-labelledby="fonte-{f.id}" data-testid="fonte-{f.id}">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="fonte-{f.id}" class="font-semibold text-gray-900">{f.nome} <span class="text-gray-500 font-normal">· {f.orgao}</span></h2>
-            {#if f.periodo?.texto}
-              <span class="text-sm text-gray-700">Dado de <strong>{f.periodo.texto}</strong></span>
-            {/if}
-          </div>
-          <p class="mt-1 text-sm text-gray-600">{f.descricao}</p>
+    {#each [{ id: "metodos", titulo: "Os métodos do EduMaps", resumo: "As fórmulas que o EduMaps calcula, cada uma com a versão para citar.", lista: metodos },
+            { id: "bases", titulo: "As bases oficiais", resumo: "Os dados públicos que o EduMaps carrega, com o ano, a data da carga e os arquivos.", lista: bases }] as grupo (grupo.id)}
+    <Secao id={grupo.id} titulo={grupo.titulo} resumo={grupo.resumo}>
+    {#if !grupo.lista.length}
+      <p class="text-gray-600" data-testid="busca-vazia-{grupo.id}">Nenhuma {grupo.id === "metodos" ? "fórmula" : "base"} com “{q.trim()}”.</p>
+    {/if}
+    <div class="divide-y divide-regua border-y border-regua">
+      {#each grupo.lista as f (f.id)}
+        <article aria-labelledby="fonte-{f.id}" data-testid="fonte-{f.id}">
+          <details class="group" open={!!q.trim()}>
+          <summary class="cursor-pointer list-none py-3 pl-6 relative hover:bg-white">
+            <span aria-hidden="true" class="absolute left-1 top-3.5 text-xs text-gray-500 transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
+            <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 id="fonte-{f.id}" class="font-semibold text-tinta">{f.nome}{#if !f.proprio}<span class="font-normal text-gray-600">, {f.orgao}</span>{/if}</h3>
+              {#if f.proprio && f.versao}
+                <span class="text-sm text-gray-700">Versão <strong>{f.versao}</strong></span>
+              {:else if f.periodo?.texto}
+                <span class="text-sm text-gray-700">Dado de <strong>{f.periodo.texto}</strong></span>
+              {/if}
+            </span>
+          </summary>
+          <div class="pb-4 pl-6">
+          <p class="max-w-prose text-sm text-gray-700">{f.descricao}</p>
           <dl class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm">
             {#if f.proprio && f.versao}
               <div class="sm:col-span-2">
@@ -124,10 +169,20 @@
           {/if}
           {#if f.cobertura?.length}
             <!-- #512 (QZ-01): a folha do SIOPE cobre poucos municípios: a lista, com os anos -->
-            <details class="mt-2 text-xs text-gray-600" data-testid="cobertura-{f.id}" open>
+            <details class="mt-2 text-xs text-gray-600" data-testid="cobertura-{f.id}">
               <summary class="cursor-pointer">Municípios com a folha carregada ({f.cobertura.length})</summary>
+              <label class="mt-2 block max-w-xs text-xs text-gray-700">Buscar município
+                <input type="search" value={qMun[f.id] ?? ""} oninput={(e) => (qMun = { ...qMun, [f.id]: e.currentTarget.value })}
+                  placeholder="ex.: Cuiabá" data-testid="busca-municipio-{f.id}"
+                  class="mt-1 h-9 w-full rounded-md border border-regua bg-white px-2 text-sm" />
+              </label>
+              {#if municipios(f).length > LIMITE_MUN}
+                <p class="mt-1" data-testid="cobertura-limite-{f.id}">Os primeiros {LIMITE_MUN} de {municipios(f).length.toLocaleString("pt-BR")}; busque o município para ver o dele.</p>
+              {:else if !municipios(f).length}
+                <p class="mt-1">Nenhum município com esse nome tem a folha carregada.</p>
+              {/if}
               <ul class="mt-1 space-y-1">
-                {#each f.cobertura as m (m.codigo_ibge)}
+                {#each municipios(f).slice(0, LIMITE_MUN) as m (m.codigo_ibge)}
                   <li>
                     <strong class="text-gray-800">{m.municipio}/{m.uf}</strong>:
                     {m.anos.map((a) => `${a.ano} (${textoAnoFolha(a)})`).join("; ")}
@@ -149,8 +204,13 @@
               </ul>
             </details>
           {/if}
+          </div>
+          </details>
         </article>
       {/each}
     </div>
+    </Secao>
+    {/each}
   {/if}
+  </div>
 </div>

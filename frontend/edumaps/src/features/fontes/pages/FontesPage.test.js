@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, fireEvent } from "@testing-library/svelte";
 import { describe, it, expect, beforeEach } from "vitest";
 import FontesPage from "./FontesPage.svelte";
 import { _resetFontes } from "../api/fontesApi.js";
@@ -63,5 +63,23 @@ describe("FontesPage (#428)", () => {
     expect(ivet).toHaveTextContent("Versão da fórmula: ivet-v1.8, de 17/11/2026");
     expect(ivet).toHaveTextContent("Usada em: painel da escola");
     expect(screen.getByTestId("historico-ivet_edumaps")).toHaveTextContent("ivet-v1.3 (10/11/2026): Bloco C");
+  });
+
+  it("#1013: a busca filtra as fontes e a lista dos municípios tem a sua", async () => {
+    render(FontesPage);
+    await screen.findByTestId("fonte-censo");
+    // métodos e bases em grupos, cada fonte fechada numa linha
+    expect(screen.getByTestId("secao-metodos")).toContainElement(screen.getByTestId("fonte-indices_edumaps"));
+    expect(screen.getByTestId("secao-bases")).toContainElement(screen.getByTestId("fonte-censo"));
+    expect(screen.getByTestId("fonte-censo").querySelector("details").open).toBe(false);
+    await fireEvent.input(screen.getByTestId("busca-fontes"), { target: { value: "siope" } });
+    expect(screen.queryByTestId("fonte-censo")).toBeNull();
+    const siope = screen.getByTestId("fonte-siope");
+    expect(siope.querySelector("details").open).toBe(true);
+    expect(screen.getByTestId("busca-vazia-metodos")).toHaveTextContent("Nenhuma fórmula com “siope”.");
+    await fireEvent.input(screen.getByTestId("busca-municipio-siope"), { target: { value: "taubate" } });
+    const lista = screen.getByTestId("cobertura-siope");
+    expect(lista).toHaveTextContent("Taubaté/SP");
+    expect(lista).not.toHaveTextContent("Cuiabá/MT");
   });
 });

@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [comparar-redes, painel-publico-da-escola, privacidade]
 funcionalidade: ../../funcionalidades/plataforma/fontes-de-dados.md
-ultima_revisao: 2026-11-24
+ultima_revisao: 2026-12-18
 ---
 
 # Fontes e metodologia
@@ -22,7 +22,13 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
 ## Passo a passo
 1. **Onde ir:** rodapé de qualquer página → **Fontes e metodologia** (ou o
    endereço `/fontes`). Não precisa de login.
-2. **Leia o cartão da base:** órgão, **ano do dado**, **última carga**,
+2. **Ache a base:** a página separa **Os métodos do EduMaps** (as fórmulas
+   que o EduMaps calcula, com a versão) e **As bases oficiais** (o ano do
+   dado ao lado do nome). Cada uma é uma linha: clique nela para abrir o
+   cartão. A caixa **Buscar uma fonte ou um método** filtra pelo nome, o
+   órgão, a descrição, a versão ou a tela (ex.: "SIOPE", "IVET", "folha"), e
+   já abre o que achou.
+   **Leia o cartão da base:** órgão, **ano do dado**, **última carga**,
    licença e as telas que usam a base.
 3. **Para conferir o arquivo:** quando a carga registra os arquivos baixados,
    o cartão traz **Arquivos da última carga**, cada um com o endereço oficial
@@ -94,8 +100,9 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
 - A página lista as bases das análises públicas. As do painel do gestor
   (saúde, trânsito, cobertura do solo, contas municipais) entram depois.
 - A folha de pagamento cobre só os municípios já carregados. O cartão do
-  SIOPE lista esses municípios, com os anos, os meses e as escolas de cada
-  um; município em que o SIOPE só traz o total da Secretaria aparece como
+  SIOPE lista esses municípios (em **Municípios com a folha carregada**,
+  fechado; a caixa **Buscar município** acha o seu entre os milhares), com
+  os anos, os meses e as escolas de cada um; município em que o SIOPE só traz o total da Secretaria aparece como
   tal. Um mês com a folha pela metade aparece marcado, por exemplo "2025
   (12 meses (setembro e outubro incompletos), 167 escolas)": nele há menos
   categorias de profissionais que o habitual do ano, ou menos da metade dos

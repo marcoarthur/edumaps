@@ -8,6 +8,19 @@ Fluxos e2e da SPA EduMaps. Para **cada feature**:
 
 **Legend**: · ainda não executado · 🟢 PASS · 🔴 FAIL · ⚪ planejado (pré-requisito ausente)
 
+## Rodada 2026-12-18 (UX) (comparar redes e `/fontes`, #1013)
+
+Medido no Chromium do Playwright, build local contra o backend do LXC
+(1366×768 e 390×844).
+
+| Página | antes (desktop / celular) | depois | |
+|---|---|---|---|
+| `/municipio/comparar-redes?uf=MT` | — / 44 telas, 805 links | 5,4 / 6,0 telas | 🟢 |
+| `/fontes` | 150 / 272 telas | 3,3 / 4,6 telas | 🟢 |
+
+A meta do plano para comparar redes no celular era 3 telas: ficou em 6. O
+gráfico e o quadro das marcadas somam cerca de 3; a tabela, outras 2,5.
+
 ## Rodada 2026-12-18 (UX) (o painel público da escola, #1012)
 
 Medido no Chromium do Playwright, build local contra o backend do LXC,
