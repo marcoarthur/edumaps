@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [buscar-escola, comparar-redes]
 funcionalidade: ../../funcionalidades/plataforma/ajuda-guiada.md
-ultima_revisao: 2026-11-01
+ultima_revisao: 2026-12-19
 ---
 
 # Usar a ajuda guiada na tela
@@ -17,16 +17,17 @@ ultima_revisao: 2026-11-01
 ## Em 30 segundos
 
 Algumas páginas do EduMaps têm um roteiro de ajuda que mostra, um por vez, os
-campos e botões da tela e explica para que servem. Ele aparece sozinho na sua
-primeira visita, e você pode abri-lo de novo quando quiser pelo botão **?** no
-menu do topo.
+campos e botões da tela e explica para que servem. Em algumas páginas ele
+aparece sozinho na sua primeira visita; na página inicial e no painel do
+gestor, não (ele cobria a primeira tela). Você pode abri-lo quando quiser
+pelo botão **?** no menu do topo.
 
 ## Passo a passo
 
-1. **Onde ir:** a **página inicial** do EduMaps. Na primeira visita, um
-   roteiro de boas-vindas apresenta a plataforma e os itens do menu. A página
-   **Busca Escola** tem um roteiro próprio, que também começa sozinho na
-   primeira visita.
+1. **Onde ir:** a **página inicial** do EduMaps. No fim dela, **Conheça o
+   EduMaps em 7 passos** abre o roteiro de boas-vindas, que apresenta a
+   plataforma, as entradas por público e os itens do menu. A página **Busca
+   Escola** tem um roteiro próprio, que começa sozinho na primeira visita.
 2. **O que ver:** o resto da página escurece e um quadro explica o elemento
    destacado. O contador (“2 de 7”) mostra onde você está.
 3. **O que fazer:** use **Próximo** e **Anterior**, ou as **setas** do

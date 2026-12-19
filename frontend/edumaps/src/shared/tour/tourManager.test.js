@@ -753,9 +753,9 @@ describe("tour painel-gestor (definição)", () => {
 });
 
 describe("tour primeiro-acesso (definição)", () => {
-  it("abre sozinho na página inicial, tudo na mesma página, termina no botão de ajuda", () => {
+  it("#1014: não abre sozinho na página inicial, tudo na mesma página, termina no botão de ajuda", () => {
     expect(primeiroAcesso.rotaInicial).toBe("/");
-    expect(primeiroAcesso.automatico).toBe(true);
+    expect(primeiroAcesso.automatico).toBe(false);
     for (const passo of primeiroAcesso.passos) {
       expect(passo.rota).toBeUndefined();
       expect(passo.alvo).toMatch(/^[a-z-]+$/);

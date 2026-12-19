@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [painel-de-administracao, lgpd-e-pii]
 funcionalidade: ../../funcionalidades/plataforma/telemetria-de-sessao.md
-ultima_revisao: 2026-11-06
+ultima_revisao: 2026-12-19
 ---
 
 # Telemetria de uso: o que é registrado
@@ -24,7 +24,7 @@ que a pessoa digita. Os números aparecem no
 
 ## Passo a passo
 
-1. **Onde ir:** menu **Administração**, entrando com um gestor que tenha perfil
+1. **Onde ir:** menu **Administração** (o item só aparece no menu para a conta de administração), entrando com um gestor que tenha perfil
    de administrador. Os outros veem *"Esta área é restrita a administradores da
    instalação"*.
 2. **Escolher a janela:** 6 h, 12 h, 24 h (padrão), Hoje, 7 dias ou 30 dias.

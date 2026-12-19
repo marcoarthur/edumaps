@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [painel-de-administracao, configuracoes-da-plataforma]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-11-12
+ultima_revisao: 2026-12-19
 ---
 
 # Criar e administrar contas de rede
@@ -23,7 +23,7 @@ dessas redes, e só para leitura.
 
 ## Passo a passo
 
-1. **Onde ir:** menu **Configurações** → **Contas de rede**.
+1. **Onde ir:** entre com a conta de administração (o item só aparece no menu para ela) e vá ao menu **Configurações** → **Contas de rede**.
 2. **Criar:** em **Nova conta de rede**, informe o nome, o e-mail e, se
    quiser, o cargo. Clique em **Criar conta e gerar convite**.
 3. **Enviar o convite:** aparece o **link do convite**. Copie e envie à

@@ -1,7 +1,8 @@
 // src/shared/tour/tours/primeiroAcesso.js
 //
 // Tour de primeiro acesso: apresenta a plataforma na página inicial e as
-// entradas principais do menu. Configurações e Administração ficam de fora:
+// entradas principais do menu. #1014: não abre mais sozinho (cobria a
+// primeira tela); a página inicial o oferece num convite. Configurações e Administração ficam de fora:
 // são áreas internas, não ponto de partida.
 //
 // Alvos: `data-tour` na HomePage e nos itens do menu (NAV_LINKS em App.svelte).
@@ -12,10 +13,10 @@ const NO_MENU = " No celular, fica no menu ☰, no topo da página.";
 
 const tour = {
   id: "primeiro-acesso",
-  versao: 1,
+  versao: 2,
   titulo: "Conhecer o EduMaps",
   rotaInicial: "/",
-  automatico: true,
+  automatico: false,
   passos: [
     {
       alvo: "home-apresentacao",
@@ -26,10 +27,11 @@ const tour = {
       lado: "bottom",
     },
     {
-      alvo: "home-atalhos",
+      alvo: "home-publicos",
       titulo: "Por onde começar",
       texto:
-        "Os três caminhos mais comuns: encontrar uma escola, explorar análises, ou entrar como gestor da sua escola.",
+        "Escolha quem você é: cada entrada diz a pergunta que responde e leva à tela certa. " +
+        "Conhecer uma escola, a sua escola, a sua rede, fiscalizar ou pesquisar os dados.",
       lado: "bottom",
     },
     {

@@ -1,103 +1,108 @@
 <script>
   // src/features/home/pages/HomePage.svelte
   //
-  // LandPage do EduMaps: apresenta o contexto do projeto — mapas, educação,
-  // Censo Escolar, ferramentas analíticas e gestão escolar — e encaminha para
-  // as entradas principais da plataforma (busca de escolas, análise de clusters
-  // e área do gestor).
+  // #1014: a página inicial entra pelo público, não pela ferramenta. Cada
+  // entrada diz para quem é e a pergunta que responde, e leva à tela que a
+  // responde. O tour de primeiro acesso não abre mais sozinho por cima desta
+  // tela: fica o convite discreto no fim.
   import { router } from "@/app/router.svelte.js";
   import Logo from "@/shared/ui/components/Logo.svelte";
+  import { tourManager } from "@/shared/tour";
 
-  const pillars = [
+  const PUBLICOS = [
     {
-      title: "Mapas",
-      description:
-        "Escolas georreferenciadas em mapas interativos, por município, rede e etapa de ensino.",
+      id: "escola",
+      rotulo: "Conhecer uma escola",
+      quem: "Famílias, a comunidade e as escolas particulares",
+      pergunta: "Como está a escola do meu bairro: o IDEB, a infraestrutura e o que ela mesma publica.",
+      href: "/escola/search",
+      acao: "Buscar a escola",
     },
     {
-      title: "Educação",
-      description:
-        "Etapas de ensino, infraestrutura e indicadores das escolas públicas brasileiras.",
+      id: "gestor",
+      rotulo: "Minha escola",
+      quem: "Quem dirige uma escola pública",
+      pergunta: "O que a minha escola precisa fazer agora, e como ela está ao lado das parecidas.",
+      href: "/gestor",
+      acao: "Entrar no painel da escola",
     },
     {
-      title: "Censo Escolar",
-      description:
-        "Microdados do Censo Escolar e do IDEB que alimentam os indicadores da plataforma.",
+      id: "rede",
+      rotulo: "Minha rede",
+      quem: "Secretarias municipais e estaduais de educação",
+      pergunta: "Quais escolas da rede pedem atenção, e para onde vai o dinheiro da educação.",
+      href: "/rede",
+      acao: "Entrar no painel da rede",
     },
     {
-      title: "Ferramentas analíticas",
-      description:
-        "Ranking, escolas semelhantes e agrupamento (clusters) descritos em linguagem natural.",
+      id: "fiscalizar",
+      rotulo: "Fiscalizar",
+      quem: "Tribunais de contas, conselhos e o controle social",
+      pergunta: "Quanto cada rede gasta com a folha por aluno, e o que entrega no IDEB.",
+      href: "/municipio/comparar-redes",
+      acao: "Comparar as redes da UF",
     },
     {
-      title: "Gestão escolar",
-      description:
-        "Painel do gestor: pesquisas com a comunidade, reuniões e atas, inventário e relações institucionais da escola.",
+      id: "pesquisar",
+      rotulo: "Pesquisar dados",
+      quem: "Universidades e o terceiro setor",
+      pergunta: "Os indicadores por escola de uma UF, com a fonte e a versão de cada coluna.",
+      href: "/base-analise",
+      acao: "Baixar a base de análise",
+      extra: { href: "/analises", rotulo: "Ver as análises" },
     },
   ];
 
   function go(event, path) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) return;
     event.preventDefault();
     router.navigate(path);
   }
 </script>
 
-<article class="space-y-12">
-  <header class="text-center space-y-4 py-8" data-tour="home-apresentacao">
-    <div class="flex justify-center">
-      <Logo size={80} />
+<article class="mx-auto max-w-3xl space-y-10 py-4">
+  <header class="space-y-3" data-tour="home-apresentacao">
+    <div class="flex items-center gap-3 text-tinta">
+      <Logo size={44} />
+      <span class="text-secao font-semibold">EduMaps</span>
     </div>
-    <h1 class="text-4xl font-bold text-gray-900">EduMaps</h1>
-    <p class="text-gray-600 max-w-2xl mx-auto leading-relaxed">
-      Mapeamento, análise e gestão das escolas públicas brasileiras:
-      geolocalização, indicadores educacionais e ferramentas analíticas em uma só
-      plataforma.
+    <h1 class="text-destaque font-semibold leading-tight text-tinta">O que você quer saber sobre a escola pública?</h1>
+    <p class="max-w-prose text-lg text-gray-700">
+      Os dados públicos das escolas brasileiras (Censo Escolar, IDEB, a folha e o dinheiro da educação),
+      lidos para cada pergunta, com a fonte e o ano de cada número.
     </p>
-    <div class="flex flex-wrap justify-center gap-3 pt-2" data-tour="home-atalhos">
-      <a
-        href="/escola/search"
-        onclick={(event) => go(event, "/escola/search")}
-        class="px-5 py-2.5 rounded-md bg-brand-700 text-white font-medium hover:bg-brand-600 transition-colors"
-      >
-        Buscar escola
-      </a>
-      <a
-        href="/cluster/geotag"
-        onclick={(event) => go(event, "/cluster/geotag")}
-        class="px-5 py-2.5 rounded-md border border-gray-300 text-gray-800 font-medium hover:bg-gray-100 transition-colors"
-      >
-        Ver análises
-      </a>
-      <a
-        href="/ranking"
-        onclick={(event) => go(event, "/ranking")}
-        class="px-5 py-2.5 rounded-md border border-gray-300 text-gray-800 font-medium hover:bg-gray-100 transition-colors"
-      >
-        Rankings
-      </a>
-      <a
-        href="/base-analise"
-        onclick={(event) => go(event, "/base-analise")}
-        class="px-5 py-2.5 rounded-md border border-gray-300 text-gray-800 font-medium hover:bg-gray-100 transition-colors"
-      >
-        Base de análise
-      </a>
-      <a
-        href="/gestor"
-        onclick={(event) => go(event, "/gestor")}
-        class="px-5 py-2.5 rounded-md border border-brand-700 text-brand-700 font-medium hover:bg-brand-50 transition-colors"
-      >
-        Sou gestor
-      </a>
-    </div>
   </header>
 
-  <section class="grid gap-4 sm:grid-cols-2">
-    {#each pillars as pillar}
-      <div class="bg-white border border-gray-200 rounded-card shadow-card p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-2">{pillar.title}</h2>
-        <p class="text-gray-600 text-sm leading-relaxed">{pillar.description}</p>
-      </div>
-    {/each}
-  </section>
+  <nav aria-label="Por onde começar" data-tour="home-publicos">
+    <ul class="divide-y divide-regua border-y border-regua">
+      {#each PUBLICOS as p (p.id)}
+        <li class="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[12rem_1fr]" data-testid="publico-{p.id}">
+          <div>
+            <h2 class="text-secao font-semibold text-tinta">{p.rotulo}</h2>
+            <p class="text-sm text-gray-600">{p.quem}</p>
+          </div>
+          <div class="space-y-2">
+            <p class="text-gray-800">{p.pergunta}</p>
+            <p class="flex flex-wrap gap-x-5 gap-y-1">
+              <a href={p.href} onclick={(e) => go(e, p.href)}
+                class="font-semibold text-acao underline underline-offset-4 hover:no-underline">{p.acao}</a>
+              {#if p.extra}
+                <a href={p.extra.href} onclick={(e) => go(e, p.extra.href)}
+                  class="text-acao underline underline-offset-4 hover:no-underline">{p.extra.rotulo}</a>
+              {/if}
+            </p>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  </nav>
+
+  <footer class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700">
+    <span>
+      Primeira vez aqui?
+      <button type="button" class="text-acao underline underline-offset-2 hover:no-underline" data-testid="iniciar-tour"
+        onclick={() => tourManager.iniciar("primeiro-acesso")}>Conheça o EduMaps em 7 passos</button>
+    </span>
+    <a href="/fontes" onclick={(e) => go(e, "/fontes")} class="text-acao underline underline-offset-2 hover:no-underline">De onde vêm os números</a>
+  </footer>
 </article>

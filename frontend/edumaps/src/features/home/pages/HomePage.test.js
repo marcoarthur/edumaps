@@ -1,44 +1,38 @@
-// src/features/home/pages/HomePage.test.js
-import { render, screen } from "@testing-library/svelte";
-import { describe, it, expect } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/svelte";
+import { describe, it, expect, vi } from "vitest";
+
+const { iniciar } = vi.hoisted(() => ({ iniciar: vi.fn() }));
+vi.mock("@/shared/tour", () => ({ tourManager: { iniciar } }));
+
 import HomePage from "./HomePage.svelte";
 
-describe("HomePage", () => {
-  it("renderiza o título principal", () => {
+describe("HomePage (#1014)", () => {
+  it("pergunta o que a pessoa quer saber", () => {
     render(HomePage);
-    expect(
-      screen.getByRole("heading", { level: 1, name: /edumaps/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("O que você quer saber sobre a escola pública?");
   });
 
-  it("apresenta os pilares do projeto", () => {
+  it("uma entrada por público, com a pergunta e o destino", () => {
     render(HomePage);
-    for (const title of [
-      /^mapas$/i,
-      /^educação$/i,
-      /^censo escolar$/i,
-      /ferramentas analíticas/i,
-      /gestão escolar/i,
-    ]) {
-      expect(
-        screen.getByRole("heading", { level: 2, name: title }),
-      ).toBeInTheDocument();
+    const esperado = [
+      ["Conhecer uma escola", "Buscar a escola", "/escola/search"],
+      ["Minha escola", "Entrar no painel da escola", "/gestor"],
+      ["Minha rede", "Entrar no painel da rede", "/rede"],
+      ["Fiscalizar", "Comparar as redes da UF", "/municipio/comparar-redes"],
+      ["Pesquisar dados", "Baixar a base de análise", "/base-analise"],
+    ];
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(esperado.map((e) => e[0]));
+    for (const [, acao, href] of esperado) {
+      expect(screen.getByRole("link", { name: acao })).toHaveAttribute("href", href);
     }
+    expect(screen.getByRole("link", { name: "Ver as análises" })).toHaveAttribute("href", "/analises");
+    expect(screen.getByRole("link", { name: "De onde vêm os números" })).toHaveAttribute("href", "/fontes");
   });
 
-  it("oferece os atalhos para busca, análises e área do gestor", () => {
+  it("o tour é um convite: abre só pelo botão", async () => {
     render(HomePage);
-    expect(screen.getByRole("link", { name: /buscar escola/i })).toHaveAttribute(
-      "href",
-      "/escola/search",
-    );
-    expect(screen.getByRole("link", { name: /ver análises/i })).toHaveAttribute(
-      "href",
-      "/cluster/geotag",
-    );
-    expect(screen.getByRole("link", { name: /sou gestor/i })).toHaveAttribute(
-      "href",
-      "/gestor",
-    );
+    expect(iniciar).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByTestId("iniciar-tour"));
+    expect(iniciar).toHaveBeenCalledWith("primeiro-acesso");
   });
 });

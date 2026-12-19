@@ -15,7 +15,8 @@ relacionadas: [escolas, rede-municipal, telemetria-de-sessao]
 A plataforma conduz a pessoa pela tela, passo a passo: escurece o resto da
 página, destaca o campo ou botão em questão e explica para que ele serve, em
 português. Um mesmo roteiro pode continuar em outra página. Há vários roteiros: o de primeiro acesso, na página inicial, que apresenta a plataforma e
-as entradas principais do menu; o da busca de escolas, que termina na
+as entradas principais do menu (desde a #1014, oferecido num convite no fim
+da página, sem abrir sozinho); o da busca de escolas, que termina na
 comparação de redes do município; o do painel do gestor, que apresenta o
 raio-x da escola e os módulos de gestão; o das análises, que ensina a
 agrupar escolas parecidas e a ler o resultado no mapa; e um por módulo do
