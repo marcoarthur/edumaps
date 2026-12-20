@@ -7,7 +7,9 @@
 -- pessoa passou de 2,5 GB de arquivos temporários no LXC (8 GB livres no
 -- disco). Em 3 dígitos, o maior pedaço (352, 1,67 mi de registros) ainda
 -- passava. Os pedaços passam a ser de 4 dígitos do INEP (o maior, 375 mil).
--- As contas são as mesmas: só muda o tamanho de cada pedaço.
+-- E a lista das medianas por pessoa (mds_base_40h) passa a ser juntada
+-- depois da agregação: era ela, copiada a cada linha, que estourava o
+-- temporário no código 99999998. As contas são as mesmas.
 
 BEGIN;
 
@@ -53,8 +55,8 @@ BEGIN
                GROUP BY 1, 2, 3, 4
               HAVING count(*) >= 3) x
        GROUP BY 1, 2
-    )
-    SELECT pm.ano, pm.cod_inep,
+    ), agg AS (
+      SELECT pm.ano, pm.cod_inep,
            (count(DISTINCT (cpf, nome_profissional)) FILTER (WHERE tipo = 'Profissionais do magistério'))::int AS prof_magisterio,
            round((count(*) FILTER (WHERE tipo = 'Profissionais do magistério'))::numeric / count(DISTINCT m), 1)::float8 AS prof_magisterio_mes,
            (count(DISTINCT (cpf, nome_profissional)) FILTER (WHERE aux))::int AS aux_educacional,
@@ -70,10 +72,15 @@ BEGIN
            count(DISTINCT m)::int AS meses,
            (count(DISTINCT m) FILTER (WHERE NOT inc))::int AS meses_completos,
            coalesce(round(sum(s) FILTER (WHERE NOT inc)), 0)::float8 AS gasto_completos,
-           round(avg(b / ch * 40) FILTER (WHERE tipo = 'Profissionais do magistério' AND m <> 'Dez' AND ch > 0))::float8 AS salario_base_40h,
-           coalesce(max(md.mds), '{}'::float8[]) AS mds_base_40h
-      FROM pm LEFT JOIN md ON md.ano = pm.ano AND md.cod_inep = pm.cod_inep
-     GROUP BY pm.ano, pm.cod_inep
+           round(avg(b / ch * 40) FILTER (WHERE tipo = 'Profissionais do magistério' AND m <> 'Dez' AND ch > 0))::float8 AS salario_base_40h
+        FROM pm
+       GROUP BY pm.ano, pm.cod_inep
+    )
+    -- As medianas entram depois de agregar, uma vez por escola: juntadas a
+    -- cada linha de pm, a lista do código 99999998 (32 mil pessoas de 638
+    -- municípios) era copiada em 234 mil linhas e ordenada (dezenas de GB).
+    SELECT agg.*, coalesce(md.mds, '{}'::float8[]) AS mds_base_40h
+      FROM agg LEFT JOIN md ON md.ano = agg.ano AND md.cod_inep = agg.cod_inep
   ;
 END;
 $f$;
