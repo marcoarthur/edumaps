@@ -341,6 +341,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
+
+- **Impacto baixo.** O Indique agregado e anônimo por rede, com o consentimento das escolas, seria a única frente com dado novo de pesquisa. O Censo ativo melhora o dado na origem, mas aparece no microdado do INEP. [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
+
 ### 2026-12-17 — A personalização do Mural entregue (rodada PE)
 
 - **Não se aplica:** imagem e link não são dado de pesquisa. [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)

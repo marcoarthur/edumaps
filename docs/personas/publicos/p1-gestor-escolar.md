@@ -209,6 +209,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 a OP-08 à espera da decisão do developer; a ordem dela: o calendário, o Censo, o WhatsApp (se não pagar).
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.
 - Conferir com 2 ou 3 diretoras reais o veredito da reavaliação (adotaria).
 - P1-PG-06 e -07 corrigidos no PR #390.
@@ -239,6 +240,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
+
+- **Tentou responder:** "o que vence este mês?", "como aviso os pais?", "o Censo deste ano vai sair certo?".
+- **Adotaria:** o calendário da escola (hoje os prazos estão em quatro telas) e a conferência do Censo (o que declarei no ano passado e o que mudou).
+- **Com ressalvas:** o WhatsApp (se não sair do bolso dela nem usar o número pessoal), o Indique (sem nota comparada), os pedidos da rede (com o prazo no calendário) e o celular (já cabe; o offline pesa nas rurais).
+- **Não adotaria:** o cadastro da equipe (quem lota é a secretaria), as ocorrências com aluno (é da rede e do conselho tutelar) e a comunidade de prática agora.
+- **Veredito geral:** adotaria (mantido; proposta, não tela). [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
 
 ### 2026-12-18 — A gestão da escola e o Mural, como entregues (rodada GM)
 

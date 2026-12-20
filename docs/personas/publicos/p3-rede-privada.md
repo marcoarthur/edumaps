@@ -238,6 +238,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
+
+- **Sem impacto.** A escola privada já usa um sistema de gestão escolar com calendário, equipe, comunicação e ocorrências; o PDDE e o Censo ativo da rede pública não se aplicam do mesmo jeito. [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
+
 ### 2026-12-17 — A personalização do Mural entregue (rodada PE)
 
 - **Veredito:** **adotaria com ressalva** (mantido). A foto e o Instagram são a vitrine que pediu; as regras da escola pública seguem aceitas. Nada novo. [avaliação](avaliacoes/2026-12-17-mural-personalizacao-entregue.md)

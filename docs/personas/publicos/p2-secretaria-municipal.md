@@ -208,6 +208,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede) é a prioridade dele; OP-06 depende da decisão de quem paga o WhatsApp.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
 - P2-RD-01 (custo por exercício), P2-RD-02 (documento consolidado da rede),
   P2-RD-03 (valores oficiais sem a escola abrir o plano): #404 (entregue no
@@ -256,6 +257,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
+
+- **Tentou responder:** "quais escolas não entregaram o que pedi?", "o Censo da rede vai sair certo?", "o que vence na rede este mês?".
+- **Adotaria:** os pedidos da rede à escola (a maior lacuna: hoje vê e não pede), a conferência do Censo (o Fundeb e o PDDE dependem dele) e o calendário com os prazos da rede.
+- **Com ressalvas:** o WhatsApp (pergunta o custo por mensagem antes), o Indique (o agregado por dimensão, sem nota), a equipe (já tem o RH e o agregado do Censo e da folha), a comunidade (depois do uso real, moderada pela rede).
+- **Não adotaria:** as ocorrências com o nome do aluno.
+- A ficha dos planos diz que ele não vê os planos das escolas, e ele vê (OP-01).
+- **Veredito geral:** adotaria em piloto (mantido). [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
 
 ### 2026-12-18 — A gestão da escola e o Mural, como entregues (rodada GM)
 

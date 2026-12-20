@@ -216,6 +216,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- Rodada OP (2026-12-20, proposta): a conferência do Censo (OP-04) só serve se mostrar o publicado pelo INEP e não receber correção da rede.
 - Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 → #1004, entregue (#1007). Conferir com um conselho real se os totais bastam.
 - Planos de gestão: **não se aplica** por ora (motivo na matriz do
   [`README.md`](README.md)). Se a decisão de posicionamento incluir o
@@ -300,6 +301,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
+
+### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
+
+- **Adotaria:** a conferência do Censo (matrícula inflada ou perdida é achado clássico de auditoria), desde que mostre o que o INEP publicou e não receba correção da rede.
+- **Com ressalva:** os pedidos da rede, como prova de governança, com o conselho vendo os totais.
+- **Não se aplica:** as ocorrências e as demais frentes.
+- **Veredito geral:** adotaria com ressalva (mantido). [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
 
 ### 2026-12-18 — O Mural depois da rodada PE (rodada GM)
 

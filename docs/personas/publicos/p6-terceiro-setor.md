@@ -233,6 +233,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
+
+- **Sem impacto.** Nada público muda. "Ocorrências por escola" seria pauta, e é o motivo para não as agregar. [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
+
 ### 2026-12-18 — O Mural depois da rodada PE (rodada GM)
 
 - **Funciona:** a data "informada pela escola" e o selo evitam citar a foto como registro oficial.
