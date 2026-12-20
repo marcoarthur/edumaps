@@ -5,8 +5,9 @@
 -- prefixo de 2 dígitos do INEP (a UF). Com os rótulos da folha de 2025
 -- consertados, o magistério de SP inteiro cai num pedaço só, e a mediana por
 -- pessoa passou de 2,5 GB de arquivos temporários no LXC (8 GB livres no
--- disco). Os pedaços passam a ser de 3 dígitos do INEP (~10x menores). As
--- contas são as mesmas: só muda o tamanho de cada pedaço.
+-- disco). Em 3 dígitos, o maior pedaço (352, 1,67 mi de registros) ainda
+-- passava. Os pedaços passam a ser de 4 dígitos do INEP (o maior, 375 mil).
+-- As contas são as mesmas: só muda o tamanho de cada pedaço.
 
 BEGIN;
 
@@ -15,7 +16,7 @@ LANGUAGE plpgsql
 AS $f$
 BEGIN
   DELETE FROM analytics.folha_escola_ano
-   WHERE ano = p_ano AND cod_inep BETWEEN p_pref * 100000 AND p_pref * 100000 + 99999;
+   WHERE ano = p_ano AND cod_inep BETWEEN p_pref * 10000 AND p_pref * 10000 + 9999;
   INSERT INTO analytics.folha_escola_ano
     WITH a AS (
       SELECT cod6, ano,
@@ -40,7 +41,7 @@ BEGIN
          AND i.mes = CASE left(r.mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
                        WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8
                        WHEN 'Set' THEN 9 WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END
-       WHERE r.ano = p_ano AND r.cod_inep BETWEEN p_pref * 100000 AND p_pref * 100000 + 99999
+       WHERE r.ano = p_ano AND r.cod_inep BETWEEN p_pref * 10000 AND p_pref * 10000 + 9999
          AND r.cod_inep <> 99999999
        GROUP BY 1, 2, 3, 4, 5, 6, 7
     ), md AS (
@@ -85,7 +86,7 @@ AS $f$
 DECLARE
   r record;
 BEGIN
-  FOR r IN SELECT DISTINCT ano, (cod_inep / 100000)::int AS pref
+  FOR r IN SELECT DISTINCT ano, (cod_inep / 10000)::int AS pref
              FROM analytics.mv_folha_mes
             WHERE p_ano IS NULL OR ano = p_ano
             ORDER BY 1, 2
@@ -96,11 +97,11 @@ BEGIN
   DELETE FROM analytics.folha_escola_ano f
    WHERE (p_ano IS NULL OR f.ano = p_ano)
      AND NOT EXISTS (SELECT 1 FROM analytics.mv_folha_mes m
-                      WHERE m.ano = f.ano AND m.cod_inep / 100000 = f.cod_inep / 100000);
+                      WHERE m.ano = f.ano AND m.cod_inep / 10000 = f.cod_inep / 10000);
 END;
 $f$;
 
 COMMENT ON FUNCTION analytics.refresh_folha_escola_ano(integer) IS
-'#963, #1026: recalcula a analytics.folha_escola_ano aos pedaços (ano e prefixo de 3 dígitos do INEP), para não ordenar a folha inteira de uma vez. Depende da analytics.mv_folha_mes e da mv_folha_mes_municipio atualizadas.';
+'#963, #1026: recalcula a analytics.folha_escola_ano aos pedaços (ano e prefixo de 4 dígitos do INEP), para não ordenar a folha inteira de uma vez. Depende da analytics.mv_folha_mes e da mv_folha_mes_municipio atualizadas.';
 
 COMMIT;
