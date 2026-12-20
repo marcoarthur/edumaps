@@ -252,3 +252,5 @@ mural_galeria [mural_identidade] 2026-12-18T04:00:00Z Marco Arthur <arthurpbs@gm
 mural_retirada_revisada [mural_galeria] 2026-12-18T05:00:00Z Marco Arthur <arthurpbs@gmail.com> # #984: a revisao do pedido de retirada vale nos pedidos seguintes
 formacoes_gestao [mural_retirada_revisada] 2026-12-18T19:00:00Z Marco Arthur <arthurpbs@gmail.com> # #993: a trilha curta de formacao em gestao escolar (nacional, UF ou a rede)
 formacoes_gestao_indicacoes [formacoes_gestao] 2026-12-18T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1003: a rede indica as ofertas nacionais e da UF da trilha (GM-06)
+remuneracao_rotulos [folha_escola_ano] 2026-12-19T11:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1026: tipo e mes da folha do SIOPE com a letra perdida (carga nacional de 2025)
+folha_escola_ano_pedaco_menor [remuneracao_rotulos] 2026-12-20T03:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1026: folha_escola_ano em pedacos de 3 digitos do INEP (SP inteiro passava de 2,5 GB de temp)

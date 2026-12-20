@@ -438,30 +438,32 @@ sub folha_cobertura($self) {
   # Agrega a folha antes e busca o nome na malha municipal local (#591): a
   # raw.br_municipios_2024 é tabela estrangeira (relê o arquivo da malha a
   # cada consulta: 2,5 s em todo painel financeiro).
+  # #1025: da folha agregada (analytics.mv_folha_mes, #947), não da folha
+  # bruta: com os 32,5 mi de linhas do LXC, o GROUP BY passava de 60 s.
   my $sql_nome = <<~'SQL';
     WITH a AS (
-      SELECT cod_municipio,
+      SELECT cod6 AS cod_municipio,
              MIN(ano)::int AS ano_inicial,
              MAX(ano)::int AS ano_final,
              (COUNT(DISTINCT cod_inep) FILTER (WHERE cod_inep <> 99999999))::int AS escolas
-        FROM clean.remuneracao_municipal
-       GROUP BY cod_municipio
+        FROM analytics.mv_folha_mes
+       GROUP BY cod6
     )
     SELECT a.cod_municipio, m.nome_municipio AS municipio, m.sigla_uf AS uf,
            a.ano_inicial, a.ano_final, a.escolas
       FROM a
-      LEFT JOIN clean.malha_municipio m ON left(m.codigo_ibge::text, 6) = a.cod_municipio::text
+      LEFT JOIN clean.malha_municipio m ON left(m.codigo_ibge::text, 6) = a.cod_municipio
      ORDER BY m.nome_municipio NULLS LAST, a.cod_municipio
   SQL
   # Sem a tabela de municípios (ambiente parcial), sai sem o nome.
   my $rows = eval { $dbh->selectall_arrayref($sql_nome, { Slice => {} }) }
     // eval {
       $dbh->selectall_arrayref(<<~'SQL', { Slice => {} });
-        SELECT cod_municipio, NULL AS municipio, NULL AS uf,
+        SELECT cod6 AS cod_municipio, NULL AS municipio, NULL AS uf,
                MIN(ano)::int AS ano_inicial, MAX(ano)::int AS ano_final,
                (COUNT(DISTINCT cod_inep) FILTER (WHERE cod_inep <> 99999999))::int AS escolas
-          FROM clean.remuneracao_municipal
-         GROUP BY cod_municipio ORDER BY cod_municipio
+          FROM analytics.mv_folha_mes
+         GROUP BY cod6 ORDER BY cod6
         SQL
     }
     // [];
@@ -730,8 +732,9 @@ sub financial_summary($self, $params) {
     # secretaria) ou 'municipio_sem_carga'.
     ausencia   => $ausencia,
     # Onde há folha carregada: municípios, anos e se o SIOPE detalha por
-    # escola ou só pelo agregado da secretaria.
-    cobertura  => $self->folha_cobertura,
+    # escola ou só pelo agregado da secretaria. #1025: só sem folha a
+    # mostrar, o único caso em que a tela usa (o aviso de ausência).
+    cobertura  => (@{ $series // [] } ? undef : $self->folha_cobertura),
     # #491 (RJ-02): o ano mostrado, os anos com folha e o período do ano.
     ano        => $ano,
     anos       => $anos,

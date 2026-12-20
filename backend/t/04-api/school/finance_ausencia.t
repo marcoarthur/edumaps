@@ -42,9 +42,10 @@ if ($has_tables) {
             VALUES (2025, ?, ?, ?, ?, ?, ?, ?, ?, 1000)',
     {}, 'Janeiro', 'Servidor Teste', 'xxx.600.017-xx', $INEP_COM_FOLHA, $MUN_COM, 'Municipal',
     'Docente', 'Profissionais do magistério');
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # #1025: a cobertura lê a folha agregada
 }
 
-END { $limpa->() if $has_tables }
+END { if ($has_tables) { $limpa->(); $dbh->do('SELECT analytics.refresh_salario_rede()') } }
 
 subtest 'motivo da ausência' => sub {
   plan skip_all => 'clean.remuneracao_municipal ausente' unless $has_tables;
@@ -95,6 +96,10 @@ subtest 'cobertura por município' => sub {
   is $item->{escolas}, 1, 'uma escola com folha própria';
   is $item->{ano_inicial}, 2025, 'ano inicial';
   is $item->{ano_final}, 2025, 'ano final';
+
+  # #1025: com folha a mostrar, a tela não usa a cobertura, e ela não é calculada
+  $r = $t->get_ok("/api/school/$INEP_COM_FOLHA/finance")->status_is(200)->tx->res->json;
+  is $r->{cobertura}, undef, 'com folha: sem a cobertura';
 };
 
 done_testing;
