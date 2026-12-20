@@ -1,14 +1,14 @@
 ---
 titulo: Planos de gestão acompanháveis
 modulo: gestor
-status: parcial
+status: ativo
 audiencia: [gestor]
 relacionadas: [documentos-planos, painel, reunioes-atas]
 ---
 
 # Planos de gestão acompanháveis
 
-> Módulo: `gestor` · Status: 🟡 parcial · Público: gestor
+> Módulo: `gestor` · Status: 🟢 ativo · Público: gestor
 
 ## Resumo
 
@@ -76,7 +76,9 @@ conselho escolar o que avançou.
 
 ## Ainda não disponível
 
-- Visão da secretaria sobre os planos das escolas da rede (#375).
+Nada do que a spec previa. A visão da secretaria sobre os planos das escolas
+(#375), que constava aqui, foi entregue em 13/11/2026: ver
+[Visão da rede](visao-da-rede.md). Corrigido em 20/12/2026 (rodada OP, OP-01).
 
 ## Valor
 

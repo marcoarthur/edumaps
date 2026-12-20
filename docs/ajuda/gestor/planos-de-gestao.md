@@ -3,7 +3,7 @@ titulo: "Acompanhar os planos da escola"
 publico: [gestor]
 modulo: gestor
 nivel: basico
-status: parcial
+status: ativo
 relacionadas: [painel-do-gestor, documentos-e-planos, reunioes-e-atas, ajuda-guiada-painel]
 funcionalidade: ../../funcionalidades/gestor/planos-gestao.md
 ultima_revisao: 2026-11-13

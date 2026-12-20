@@ -3,7 +3,7 @@ titulo: "O dinheiro da escola: os repasses do PDDE"
 publico: [gestor]
 modulo: gestor
 nivel: basico
-status: parcial
+status: ativo
 relacionadas: [uex-da-escola, painel-do-gestor, financeiro-e-folha]
 funcionalidade: ../../funcionalidades/gestor/dinheiro-da-escola.md
 ultima_revisao: 2026-12-02

@@ -1,14 +1,14 @@
 ---
 titulo: O dinheiro da escola
 modulo: gestor
-status: parcial
+status: ativo
 audiencia: [gestor, secretaria, pesquisa]
 relacionadas: [painel, planos-gestao, visao-da-rede]
 ---
 
 # O dinheiro da escola
 
-> Módulo: `gestor` · Status: 🟡 parcial · Público: gestor, secretaria, pesquisa
+> Módulo: `gestor` · Status: 🟢 ativo · Público: gestor, secretaria, pesquisa
 
 ## Resumo
 
@@ -100,11 +100,13 @@ assistida e a visão completa da rede chegam nas próximas entregas.
   Censo ficam sem ligação até o gestor confirmar.
 - O PDDE pago à prefeitura (EEx, para escolas sem UEx) não tem como ser ligado a
   uma escola e fica no total da rede.
-- A situação de adimplência da UEx ainda não é consultada.
 
 ## Status
 
-🟡 parcial: a base por UEx, a ligação à escola, a confirmação do gestor, a
-linha do tempo e o recebido × planejado × executado com o saldo parado estão
-prontos (#713 a #716), mais o PDDE Info (#729) e a prestação de contas
-assistida (#717), o plano de manutenção (#718) e o dinheiro da rede (#719).
+🟢 ativo: a base por UEx, a ligação à escola, a confirmação do gestor, a
+linha do tempo e o recebido × planejado × executado com o saldo parado
+(#713 a #716), o PDDE Info com a situação da prestação de contas da UEx
+(#729, #717, #743), o plano de manutenção (#718), o dinheiro da rede (#719) e a
+segunda leva (#720 a #723). O que resta é limite da fonte: o PDDE pago à
+prefeitura (EEx). Corrigido em 20/12/2026 (rodada OP, OP-01): a ficha dizia
+🟡 e que a adimplência não era consultada.
