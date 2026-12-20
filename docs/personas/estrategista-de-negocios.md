@@ -67,6 +67,15 @@
 
 ## Entradas
 
+### 2026-12-20 — Rodada OP, o próximo ciclo da gestão: a v2.62
+
+- **Rodada:** [avaliacoes/2026-12-20-proximo-ciclo-gestao.md](publicos/avaliacoes/2026-12-20-proximo-ciclo-gestao.md) (proposta do developer, dez frentes; simulação).
+- **No plano:** uma linha em "O que mudou"; o "o que falta" da P1 (o calendário e a conferência do Censo) e da P2 (os pedidos da rede); o risco "Custo do WhatsApp" na §9; o item 4a da §11.
+- **Proposta, não decisão:** a ordem calendário → Censo → pedidos da rede; fora do ciclo a equipe, as ocorrências com aluno, a comunidade e o offline.
+- **Pendências:**
+  - a decisão do developer sobre OP-01 a OP-08;
+  - quem paga a mensagem do WhatsApp (OP-06).
+
 ### 2026-12-19 — A revisão de UX por público (#1008 a #1015): a v2.61
 
 - **Ciclo:** [ciclos/2026-12-19-revisao-ux.md](publicos/ciclos/2026-12-19-revisao-ux.md); nota técnica 369.
