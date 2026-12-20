@@ -242,3 +242,17 @@ A proposta põe o calendário e o Censo como "espinha dorsal". A rodada concorda
 Os vereditos gerais não mudam: P1 adotaria; P2 adotaria em piloto; P5
 adotaria com ressalva. São de propostas, não de telas, e se confirmam só
 com o que for construído.
+
+## Encaminhamento (developer, 2026-12-20)
+
+| Achado | Encaminhamento |
+|---|---|
+| OP-01 | Fichas e ajudas de "Planos de gestão" e "O dinheiro da escola" corrigidas para 🟢 (commit `d87cd253`). A adimplência da UEx já vinha do PDDE Info (#717, #743). |
+| OP-02 | #1028 |
+| OP-03 | #1029 |
+| OP-04 | #1030 |
+| OP-05 | #1031 |
+| OP-06 | #1032 (a rede paga, decisão de 20/12) |
+| OP-07 | #1033 |
+| OP-08 | sem issue; reavaliar num piloto com escolas rurais |
+

@@ -208,7 +208,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede) é a prioridade dele; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
+- Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
 - P2-RD-01 (custo por exercício), P2-RD-02 (documento consolidado da rede),
   P2-RD-03 (valores oficiais sem a escola abrir o plano): #404 (entregue no
