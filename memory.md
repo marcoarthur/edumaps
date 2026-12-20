@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-20: rodada OP e a folha do LXC
+
+- **Rodada OP** (proposta do developer, o próximo ciclo da gestão): `docs/personas/publicos/avaliacoes/2026-12-20-proximo-ciclo-gestao.md`. À frente o calendário, a conferência do Censo e os pedidos da rede; fora a equipe, as ocorrências com aluno, a comunidade e o offline. OP-01 a OP-08: issues só com o OK.
+- **Decisão do developer (20/12): o WhatsApp é pago pela rede** (OP-06): o número e a cobrança da Meta são da rede, não da diretora nem do EduMaps. O Telegram segue primeiro (decisão de 11/10).
+- **Folha do LXC (PR #1027, merge só depois de validar no LXC, pedido do developer):** rótulos de 2025 consertados (27,4 mi linhas), índices recriados, MVs do salário recalculadas; `folha_escola_ano` em pedaços de 4 dígitos do INEP (3 dígitos ainda passava de 2,5 GB de temp). O host caiu uma vez durante a sessão e voltou.
+- Plano v2.62 (rodada OP).
+
 ## Sessão 2026-12-19: a revisão de UX por público (#1008 a #1015)
 
 - **Pedido do developer (18/12):** as páginas crescem demais e os usuários não acham a informação. Diagnóstico e plano em `docs/design/2026-12-18-revisao-ux-por-publico.md`. Decisões: base visual nova primeiro; rotas de edição podem mudar (refazer os vídeos afetados); frase-resposta no frontend, sem rota nova.

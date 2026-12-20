@@ -209,7 +209,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 a OP-08 à espera da decisão do developer; a ordem dela: o calendário, o Censo, o WhatsApp (se não pagar).
+- Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 a OP-08 à espera da decisão do developer; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.
 - Conferir com 2 ou 3 diretoras reais o veredito da reavaliação (adotaria).
 - P1-PG-06 e -07 corrigidos no PR #390.
