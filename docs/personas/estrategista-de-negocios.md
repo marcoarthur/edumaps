@@ -67,6 +67,11 @@
 
 ## Entradas
 
+### 2026-12-20 — Decisão: a rede paga o WhatsApp: a v2.63
+
+- **Decisão do developer (20/12), OP-06:** a rede paga a mensagem, pelo número dela. No plano: a linha da versão, o risco "Custo do WhatsApp" rebaixado a baixo, o item 4a da §11 e o "o que falta" da P2.
+- **Pendência:** mostrar à secretaria o gasto da rede quando o envio existir.
+
 ### 2026-12-20 — Rodada OP, o próximo ciclo da gestão: a v2.62
 
 - **Rodada:** [avaliacoes/2026-12-20-proximo-ciclo-gestao.md](publicos/avaliacoes/2026-12-20-proximo-ciclo-gestao.md) (proposta do developer, dez frentes; simulação).
