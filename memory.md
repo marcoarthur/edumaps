@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-21: o Indique, as vias do entorno e a página do dinheiro (#1033, #1028, #1024)
+
+- **PRs #1039, #1040 e #1041 mergeados** com o OK do developer; #1033, #1028 e #1024 fechadas. O #1040 estava empilhado no #1039: a base foi trocada para `main` antes.
+- **Indique (decisões do developer):** estrutura citada (sem as perguntas do caderno: a reprodução pede autorização da Ação Educativa), registro do coletivo, agregado e encaminhados para a rede (piso de 5 escolas), só o Fundamental. Change `autoavaliacao_indique`, três tabelas sem GRANT, em `%SENSIVEIS`. O caderno baixado com o OK ficou só no tmp do job.
+- **#1028 (modo autônomo):** a busca mede as vias (`malha_viaria`) com raio de 500 m a 1 km; a tela mostra km de via por km² e avisa abaixo de 5; densidade, não %.
+- **#1024 (modo autônomo):** a página do dinheiro lê `analytics.mv_folha_mes` em vez do painel financeiro inteiro (SP 29 s → 4 s no LXC); a auditoria pública ficou sem página pendente (piso com a tabela rolando no celular).
+- **Deploy com três PRs abertos:** um branch local de integração no LXC e no Docker; depois do merge ele era idêntico ao `main` (sem rebuild).
+- **Ciclo:** nota técnica 375; ciclo `2026-12-21-indique`; plano v2.69.
+
 ## Sessão 2026-12-21: o Telegram e o WhatsApp da rede (#1032)
 
 - **PRs #1037 (fase 1, Telegram) e #1038 (fase 2, WhatsApp da rede) mergeados** com o OK do developer; #1032 fechada. O #1038 estava empilhado: a base foi trocada para `main` antes do merge do #1037.

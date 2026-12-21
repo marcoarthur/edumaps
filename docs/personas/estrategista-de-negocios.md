@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "o Indique na escola, o mapa do entorno e a página do dinheiro" (#1033, #1028, #1024): a v2.69
+
+- **Ciclo:** [ciclos/2026-12-21-indique.md](publicos/ciclos/2026-12-21-indique.md), nota técnica 375, PRs #1039 a #1041.
+- **No plano:** a linha da versão; duas perguntas respondidas (a P1, a autoavaliação e o plano; a P2, o que as escolas tiraram dela); a §3.3 com 58 capacidades; o risco "desempenho no volume real" sem a pendência do dinheiro; a rodada OP fechada no próximo passo. **Corrigido na v2.69:** os cabeçalhos do plano e dos públicos diziam v2.67.
+- **Pendência:** a autorização da Ação Educativa, se o developer quiser as perguntas do caderno na tela; os outros volumes do Indique; a próxima frente depois da rodada OP (decisão do developer).
+
 ### 2026-12-21 — Ciclo "o Telegram e o WhatsApp da rede" (#1032): a v2.68
 
 - **Ciclo:** [ciclos/2026-12-21-whatsapp-telegram.md](publicos/ciclos/2026-12-21-whatsapp-telegram.md), nota técnica 374, PRs #1037 e #1038.
