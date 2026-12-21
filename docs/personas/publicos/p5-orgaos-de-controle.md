@@ -222,6 +222,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(OE, 21/12)** OE-02: a autoavaliação das escolas (concluídas e encaminhados, em totais) no documento do conselho.
 - Rodada OP (2026-12-20, proposta): a conferência do Censo (OP-04) só serve se mostrar o publicado pelo INEP e não receber correção da rede.
 - Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 → #1004, entregue (#1007). Conferir com um conselho real se os totais bastam.
 - Planos de gestão: **não se aplica** por ora (motivo na matriz do
@@ -307,6 +308,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
+
+### 2026-12-21 — O próximo ciclo da gestão, como entregue (rodada OE)
+
+- **Perguntas:** "A rede cobrou as escolas, e elas responderam?"; "O Censo que define o Fundeb foi conferido?"; "As escolas fizeram a autoavaliação (PNE 7.4)?"
+- **Funciona:** os pedidos no documento do conselho, só em totais; a conferência separa a mudança forte da comum.
+- **Barreiras:**
+  - **atrapalha (OE-02):** o documento do conselho não diz quantas escolas concluíram a autoavaliação no ano, nem quantos problemas foram encaminhados à secretaria.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-21-ciclo-op-entregue.md)
 
 ### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
 

@@ -215,6 +215,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.
 - Conferir com 2 ou 3 diretoras reais o veredito da reavaliação (adotaria).
@@ -246,6 +247,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-21 — O próximo ciclo da gestão, como entregue (rodada OE)
+
+- **Perguntas:** "O que vence este mês?"; "O Censo deste ano vai sair certo?"; "O que a rede me pediu?"; "Como aviso as famílias sem o meu celular?"; "Como a escola se avalia, e o que isso vira no plano?"; "Posso confiar no mapa do entorno?"
+- **Funciona:** o calendário com o atrasado no alto e a agenda do celular; a conferência em palavras, que lembra que a mudança pode ser real; o pedido com motivo e prazo; o aviso pelo número da rede; a autoavaliação sem nota, com a prioridade virando objetivo do plano.
+- **Barreiras:**
+  - **atrapalha (OE-03):** a confiabilidade do mapa só aparece se eu marcar "medir também as vias", mesmo com o raio padrão de 1 km; nenhuma escola do LXC tem a medida;
+  - **detalhe (OE-04):** o dia da autoavaliação não entra no calendário.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-21-ciclo-op-entregue.md)
 
 ### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
 

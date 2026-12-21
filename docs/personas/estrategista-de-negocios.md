@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Rodada OE (o próximo ciclo da gestão como entregue): a v2.70
+
+- **Rodada:** [avaliacoes/2026-12-21-ciclo-op-entregue.md](publicos/avaliacoes/2026-12-21-ciclo-op-entregue.md).
+- **No plano:** a linha da versão; três perguntas novas no "o que falta" da P1 (OE-03), da P2 (OE-01) e da P5 (OE-02); no próximo passo 4b, o convite em lote antes do piloto da P2 (30 a 80 escolas). Os vereditos ficam mantidos.
+- **Pendência:** a decisão do developer sobre as issues da rodada (recomendado: OE-01 primeiro).
+
 ### 2026-12-21 — Ciclo "o Indique na escola, o mapa do entorno e a página do dinheiro" (#1033, #1028, #1024): a v2.69
 
 - **Ciclo:** [ciclos/2026-12-21-indique.md](publicos/ciclos/2026-12-21-indique.md), nota técnica 375, PRs #1039 a #1041.

@@ -214,6 +214,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
 - Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
 - P2-RD-01 (custo por exercício), P2-RD-02 (documento consolidado da rede),
@@ -263,6 +264,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-21 — O próximo ciclo da gestão, como entregue (rodada OE)
+
+- **Perguntas:** "Quais escolas não responderam?"; "Quais escolas vão declarar o Censo errado?"; "Quanto gasto com o WhatsApp?"; "O que as escolas tiraram da autoavaliação?"; "Como ponho as escolas no EduMaps?"
+- **Funciona:** a lista do Censo com o motivo (5,9% com queda forte e 3,9% com item essencial perdido, no LXC); o estado de cada pedido; o gasto antes de ligar; o retrato do Indique sem apontar escola.
+- **Barreiras:**
+  - **atrapalha (OE-01):** a conta confirmada abre os pedidos, o Indique da rede e o assessor, e o convite é escola por escola. As 437 redes com 50 escolas ou mais têm 40,5% das escolas municipais; a maior tem 1.689;
+  - **detalhe (OE-05):** "0 de 1 escola … concluíram".
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-21-ciclo-op-entregue.md)
 
 ### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
 

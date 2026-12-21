@@ -239,6 +239,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-21 — O próximo ciclo da gestão, como entregue (rodada OE)
+
+- **Perguntas:** "Quanto São Paulo recebe e gasta com educação?"; "Quem está abaixo do piso?"
+- **Funciona:** a página do dinheiro e o piso voltam a abrir no produto (eram 504); o piso rola dentro da página no celular.
+- **Barreiras:** nenhuma nova.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-21-ciclo-op-entregue.md)
+
 ### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
 
 - **Sem impacto.** Nada público muda. "Ocorrências por escola" seria pauta, e é o motivo para não as agregar. [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
