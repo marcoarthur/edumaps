@@ -11,8 +11,10 @@
     putRedeContaEscola,
     postRedeContaEscolaConvite,
     postRedeEscolaConvite,
+    postRedeContaEscolaConviteEmail,
   } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
+  import RedeConviteLote from "./RedeConviteLote.svelte";
 
   let dados = $state(null);
   let erro = $state(null);
@@ -101,6 +103,21 @@
     }
   }
 
+  // #1042: o convite por e-mail da plataforma (a conta convidada)
+  let reenviado = $state(null);
+  async function reenviarEmail(conta) {
+    ocupado = conta.id;
+    erro = null;
+    try {
+      await postRedeContaEscolaConviteEmail(conta.id);
+      reenviado = conta.id;
+    } catch (err) {
+      erro = err instanceof ApiError ? err.message : "Não foi possível reenviar o convite.";
+    } finally {
+      ocupado = null;
+    }
+  }
+
   async function copiar() {
     try {
       await navigator.clipboard.writeText(link.url);
@@ -150,6 +167,8 @@
       </div>
     {/if}
 
+    <RedeConviteLote onconvidou={carregar} />
+
     <div class="flex flex-wrap items-end gap-3">
       <label class="text-xs text-gray-600"><span class="block">Mostrar</span>
         <select bind:value={filtro} class="mt-1 h-9 px-2 rounded-md border border-gray-300 text-sm bg-white">
@@ -184,6 +203,14 @@
                       <span class="text-gray-900">{c.nome}</span>{#if c.cargo}<span class="text-gray-500"> · {c.cargo}</span>{/if}
                       {#if c.email}<span class="text-gray-500"> · {c.email}</span>{/if}
                       <span class={`block ${COR[c.situacao] ?? ""}`}>{c.rotulo}</span>
+                      {#if c.situacao === "convite_pendente"}
+                        <span class="block text-gray-600" data-testid="conta-convite-email">
+                          {#if reenviado === c.id}E-mail do convite na fila.
+                          {:else if c.convite_email_falhou}<span class="text-red-800">O e-mail do convite falhou.</span>
+                          {:else if c.convite_email_em}Convite enviado por e-mail em {dataHora(c.convite_email_em)}.
+                          {/if}
+                        </span>
+                      {/if}
                       <span class="flex flex-wrap gap-2">
                         {#if c.situacao === "a_confirmar" || c.situacao === "recusada"}
                           <button type="button" class="underline text-green-800 disabled:opacity-50" disabled={ocupado === c.id}
@@ -194,6 +221,8 @@
                             onclick={() => decidir(c, "recusada")}>{c.situacao === "confirmada" ? "Retirar a confirmação" : "Recusar"}</button>
                         {/if}
                         {#if c.situacao === "convite_pendente"}
+                          <button type="button" class="underline text-blue-800 disabled:opacity-50" disabled={ocupado === c.id}
+                            onclick={() => reenviarEmail(c)}>Reenviar por e-mail</button>
                           <button type="button" class="underline text-blue-800 disabled:opacity-50" disabled={ocupado === c.id}
                             onclick={() => novoLink(e, c)}>Gerar novo link</button>
                         {/if}

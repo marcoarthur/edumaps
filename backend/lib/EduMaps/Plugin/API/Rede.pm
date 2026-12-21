@@ -84,6 +84,10 @@ sub register ($self, $app, @args) {
   $auth->put('/contas-escolas/:id' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_decidir')->name('rede_conta_escola_decidir');
   $auth->post('/contas-escolas/:id/convite' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_convite')->name('rede_conta_escola_convite');
   $auth->post('/escolas/:cod_inep/convite' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_convidar')->name('rede_escola_convidar');
+  # #1042 (OE-01): o convite em lote, por e-mail
+  $auth->post('/escolas/convites/previa')->to('rede#escolas_convites_previa')->name('rede_escolas_convites_previa');
+  $auth->post('/escolas/convites')->to('rede#escolas_convites')->name('rede_escolas_convites');
+  $auth->post('/contas-escolas/:id/convite-email' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_convite_email')->name('rede_conta_escola_convite_email');
   $auth->get('/assessor.csv')->to('rede#assessor_csv')->name('rede_assessor_csv');
   $auth->get('/escolas/:cod_inep/planos' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_planos')->name('rede_escola_planos');
   $auth->get('/escolas/:cod_inep/planos/:id/relatorio' => [ cod_inep => qr/\d{8}/, id => qr/\d{1,18}/ ])
