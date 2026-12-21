@@ -180,6 +180,25 @@ sub _eleitoral ($class, $dbh, $redes, $p, $link) {
   } } @$rows ];
 }
 
+# #1030: a data de referência do Censo Escolar (a última quarta-feira de
+# maio), de cada ano do período. O prazo de envio do Educacenso sai a cada
+# ano em portaria do INEP e não é inventado aqui.
+sub _censo ($class, $p, $link) {
+  require EduMaps::Model::ConferenciaCenso;
+  my ($a0) = $p->{de} =~ /^(\d{4})/;
+  my ($a1) = $p->{ate} =~ /^(\d{4})/;
+  my @out;
+  for my $ano ($a0 .. $a1) {
+    my $d = EduMaps::Model::ConferenciaCenso->data_referencia($ano);
+    next unless $d ge $p->{de} && $d le $p->{ate};
+    push @out, { id => "censo-$ano", tipo => 'censo', data => $d, situacao => 'evento',
+      titulo => "Data de referência do Censo Escolar $ano",
+      detalhe => 'O Censo retrata a escola como estava neste dia. O prazo de envio sai na portaria do INEP de cada ano.',
+      link => $link };
+  }
+  return \@out;
+}
+
 # Os apontes abertos do assessor com prazo. O de prestação de contas e o de
 # adesão já entram pelas fontes acima (mesma data): ficam fora para não repetir.
 sub _apontes ($class, $dbh, $inep, $p) {
@@ -287,6 +306,7 @@ sub escola ($class, $dbh, $inep, $p, %o) {
     @{ $class->_pdde($dbh, $rede, $p, '/gestor/dinheiro') },
     @{ $class->_adesoes($dbh, $rede ? [$rede] : [], $p, '/gestor/dinheiro') },
     @{ $class->_eleitoral($dbh, $rede ? [$rede] : [], $p, '/gestor/mural') },
+    @{ $class->_censo($p, '/gestor/censo') },
     ($o{sem_apontes} ? () : @{ $class->_apontes($dbh, $inep, $p) }),
     @{ $class->_reunioes($dbh, $inep, $p) },
     @{ $class->_relacoes($dbh, $inep, $p) },
@@ -301,6 +321,7 @@ sub rede ($class, $dbh, $redes, $escolas, $p) {
     (map { @{ $class->_pdde($dbh, $_, $p, '/rede/dinheiro') } } @$redes),
     @{ $class->_adesoes($dbh, $redes, $p, '/rede/dinheiro') },
     @{ $class->_eleitoral($dbh, $redes, $p, '/rede/mural') },
+    @{ $class->_censo($p, '/rede/censo') },
   );
   my %nome = map { ($_->{cod_inep} => $_->{nome}) } @$escolas;
   my @ineps = map { 0 + $_->{cod_inep} } @$escolas;

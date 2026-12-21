@@ -24,6 +24,7 @@ export const TIPOS = [
   { id: "relacoes", rotulo: "Relações", tipos: ["relacao", "relacao_tarefa"] },
   { id: "assessor", rotulo: "Assessor", tipos: ["aponte"] },
   { id: "mural", rotulo: "Mural", tipos: ["eleitoral"] },
+  { id: "censo", rotulo: "Censo", tipos: ["censo"] },
 ];
 
 /** O grupo do filtro de um tipo de item. */

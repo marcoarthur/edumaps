@@ -77,6 +77,18 @@ sub calendario($self) {
   $self->render(json => $out);
 }
 
+# #1030: as escolas da rede com mudança forte no Censo (só o que o INEP
+# publicou; a rede não corrige nada aqui).
+sub conferencia_censo($self) {
+  require EduMaps::Model::ConferenciaCenso;
+  my $out = eval {
+    my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+    EduMaps::Model::ConferenciaCenso->rede($self->app->schema->storage->dbh, $escolas);
+  };
+  unless ($out) { $self->app->log->error("Rede conferencia_censo: $@"); return $self->render(json => { error => 'Não foi possível carregar a conferência do Censo agora.' }, status => 500) }
+  $self->render(json => $out);
+}
+
 sub calendario_ics($self) {
   my ($de, $ate) = ($self->param('de'), $self->param('ate'));
   unless ($de || $ate) {
