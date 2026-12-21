@@ -186,7 +186,8 @@ sub _dinheiro ($self) {
     // $EduMaps::Model::ExecucaoEducacao::LIMITE_PAGO;
   my $folha = eval {
     my $school = $self->instantiate_model(model => 'School');
-    @{ $school->rede_anos($ibge) } ? $M->resumo_folha($school->financial_summary({ codigo_ibge => $ibge })) : undef;
+    # #1024: o resumo enxuto (a folha agregada), não o painel financeiro inteiro
+    @{ $school->rede_anos($ibge) } ? $M->resumo_folha($school->folha_resumo_rede($ibge)) : undef;
   };
   $self->app->log->warn("dinheiro do município $ibge: folha: $@") if $@;
   my $execucao = $M->execucao($dbh, $ibge, $ano, $limite);

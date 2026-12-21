@@ -29,7 +29,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, $CO_MUN);
 }
 limpar();
-END { limpar() }
+END { limpar(); $dbh->do('SELECT analytics.refresh_salario_rede()') if $dbh }   # #1024: a folha agregada
 
 my ($ano_censo) = $dbh->selectrow_array('SELECT coalesce(max(nu_ano_censo), 2025) FROM clean.censo_escolas');
 $dbh->do('INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, tp_situacao_funcionamento)
@@ -78,6 +78,21 @@ subtest 'a adequação ao piso em 13 salários' => sub {
   is [ @$fx{qw(custo_piso_ano parte_custo_piso parte_70_com_piso)} ], [130, 10.8, 85.8], 'R$ 130 no ano: 10,8% da receita, 85,8% com a folha';
   my $ref = $model->_folha_fundeb($dbh, $MUN, 2026, undef, { abaixo_piso_diferenca_mensal => 10 }, 1);
   is [ @$ref{qw(referencia parte_custo_piso parte_70_com_piso)} ], [1, 10.8, undef], 'em 2026, contra a receita de 2025';
+};
+
+subtest '#1024: o resumo enxuto da página do dinheiro bate com o painel' => sub {
+  require EduMaps::Model::DinheiroMunicipio;
+  my $M = 'EduMaps::Model::DinheiroMunicipio';
+  $dbh->do('SELECT analytics.refresh_salario_rede()');   # a folha agregada (#947)
+  my $model = EduMaps::Model::School->new(schema => $t->app->schema);
+  for my $ano (undef, 2025, 2026) {
+    my $cheio  = $M->resumo_folha($model->financial_summary({ codigo_ibge => $CO_MUN, (defined $ano ? (ano => $ano) : ()) }));
+    my $enxuto = $M->resumo_folha($model->folha_resumo_rede($CO_MUN, $ano));
+    is $enxuto, $cheio, 'o mesmo resumo em ' . ($ano // 'o ano mais recente');
+  }
+  is $model->folha_resumo_rede($CO_MUN, 2019)->{error}, 'ano_sem_folha', 'ano sem folha: erro, como no painel';
+  my $d = $t->get_ok("/api/city/$CO_MUN/dinheiro")->status_is(200)->tx->res->json;
+  is [ @{ $d->{folha} }{qw(ano total fundeb_70 profissionais)} ], [2026, 500, 450, 1], 'a rota usa o resumo do ano mais recente';
 };
 
 subtest 'sem o bloco fora do painel da rede ou sem DCA' => sub {
