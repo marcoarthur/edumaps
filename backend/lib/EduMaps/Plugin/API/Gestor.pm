@@ -352,6 +352,10 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/pdde/prestacao/relatorio' => $check)
     ->to('gestor_pdde#prestacao_relatorio')->name('gestor_pdde_prestacao_relatorio');
 
+  # --- o calendário da escola (#1029) ---------------------------------------
+  $auth->get('/:cod_inep/calendario' => $check)->to('gestor_calendario#mostrar')->name('gestor_calendario');
+  $auth->get('/:cod_inep/calendario/ics' => $check)->to('gestor_calendario#ics')->name('gestor_calendario_ics');
+
   # --- o assessor do gestor: o perfil e os apontes (#855, épico #854) ------
   $auth->get('/:cod_inep/assessor' => $check)
     ->to('gestor_assessor#mostrar')->name('gestor_assessor');

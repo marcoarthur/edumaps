@@ -1,8 +1,10 @@
 [
   {"id": "gestor-painel", "publico": "P1", "papel": "gestor", "url": "/gestor/painel?inep={inep}", "teto": {"desktop": 2, "celular": 2.5}},
   {"id": "gestor-mural", "publico": "P1", "papel": "gestor", "url": "/gestor/mural", "teto": {"desktop": 2.5, "celular": 3}},
+  {"id": "gestor-calendario", "publico": "P1", "papel": "gestor", "url": "/gestor/calendario", "teto": {"desktop": 2.5, "celular": 3.5}},
   {"id": "rede-painel", "publico": "P2", "papel": "rede", "url": "/rede", "teto": {"desktop": 2, "celular": 2.5}},
   {"id": "rede-escolas", "publico": "P2", "papel": "rede", "url": "/rede/escolas", "teto": {"desktop": 1.5, "celular": 1.5}},
   {"id": "rede-mural", "publico": "P2", "papel": "rede", "url": "/rede/mural", "teto": {"desktop": 2, "celular": 2.5}},
-  {"id": "rede-formacoes", "publico": "P2", "papel": "rede", "url": "/rede/formacoes", "teto": {"desktop": 1.5, "celular": 2}}
+  {"id": "rede-formacoes", "publico": "P2", "papel": "rede", "url": "/rede/formacoes", "teto": {"desktop": 1.5, "celular": 2}},
+  {"id": "rede-calendario", "publico": "P2", "papel": "rede", "url": "/rede/calendario", "teto": {"desktop": 2.5, "celular": 3.5}}
 ]

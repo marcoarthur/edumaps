@@ -10,3 +10,4 @@ export { default as RedeIdebEsperadoPage } from "./pages/RedeIdebEsperadoPage.sv
 export { default as RedeEscolasPage } from "./pages/RedeEscolasPage.svelte";
 export { default as RedeMuralPage } from "./pages/RedeMuralPage.svelte";
 export { default as RedeFormacoesPage } from "./pages/RedeFormacoesPage.svelte";
+export { default as RedeCalendarioPage } from "./pages/RedeCalendarioPage.svelte";   // #1029

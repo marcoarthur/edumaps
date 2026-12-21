@@ -80,7 +80,12 @@ Da rodada OP ([avaliação](../personas/publicos/avaliacoes/2026-12-20-proximo-c
 
 **Sem migração:** nada novo no banco, nada novo para o `edumaps_leitor`.
 
-## Decisões para o developer
+## Decisões do developer (20/12/2026)
+
+- **O `.ics`:** baixar o arquivo. O link de assinatura fica fora.
+- **A visão da rede:** os prazos dela e as contagens por dia das ações das escolas.
+
+## Decisões que estavam em aberto
 
 1. **O `.ics`:** baixar o arquivo (recomendado na v1), ou assinar por um link com token, que a agenda do celular atualiza sozinha. O link é mais útil, mas é um segredo na URL que dá acesso aos prazos da escola a quem o tiver, e precisa de um jeito de revogar.
 2. **A visão da rede:** os prazos dela mais as contagens por dia das ações das escolas (recomendado), ou cada ação de cada escola no calendário.

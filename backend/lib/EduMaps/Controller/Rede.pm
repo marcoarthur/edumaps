@@ -57,6 +57,46 @@ sub painel($self) {
   $self->render(json => $self->model('Gestor')->rede_painel($escolas));
 }
 
+# #1029: o calendário da rede: os prazos dela (PDDE, adesão, período
+# eleitoral) e, por dia, as ações das escolas (contagens, decisão de 20/12).
+sub _calendario($self, $de, $ate) {
+  require EduMaps::Model::Calendario;
+  my $M = 'EduMaps::Model::Calendario';
+  my $dbh = $self->app->schema->storage->dbh;
+  my ($p, $erro) = $M->periodo($dbh, $de, $ate);
+  return (undef, $erro) unless $p;
+  my (undef, $redes) = $self->_redes_vinculo;
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  return ($M->rede($dbh, $redes, $escolas, $p));
+}
+
+sub calendario($self) {
+  my ($out, $erro) = eval { $self->_calendario($self->param('de'), $self->param('ate')) };
+  if ($@) { $self->app->log->error("Rede calendario: $@"); return $self->render(json => { error => 'Não foi possível carregar o calendário agora.' }, status => 500) }
+  return $self->render(json => { error => $erro }, status => 400) unless $out;
+  $self->render(json => $out);
+}
+
+sub calendario_ics($self) {
+  my ($de, $ate) = ($self->param('de'), $self->param('ate'));
+  unless ($de || $ate) {
+    ($de, $ate) = $self->app->schema->storage->dbh->selectrow_array(
+      q{SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date - 30)::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 365)::text});
+  }
+  my ($out, $erro) = eval { $self->_calendario($de, $ate) };
+  if ($@) { $self->app->log->error("Rede calendario: $@"); return $self->render(json => { error => 'Não foi possível carregar o calendário agora.' }, status => 500) }
+  return $self->render(json => { error => $erro }, status => 400) unless $out;
+  # no arquivo: os prazos da rede e um evento por dia com as ações das escolas
+  my @itens = (@{ $out->{itens} }, map { +{
+    id => "acoes-$_->{data}", tipo => 'acoes_escolas', data => $_->{data}, situacao => 'no_prazo',
+    titulo => sprintf('%d %s de %d %s vence%s', $_->{acoes}, $_->{acoes} == 1 ? 'ação' : 'ações',
+                      scalar @{ $_->{escolas} }, @{ $_->{escolas} } == 1 ? 'escola' : 'escolas', $_->{acoes} == 1 ? '' : 'm'),
+    detalhe => join('; ', map { "$_->{nome} ($_->{acoes})" } @{ $_->{escolas} }), link => '/rede/escolas',
+  } } @{ $out->{acoes_por_dia} });
+  $self->_responder_ics('EduMaps::Model::Calendario', 'EduMaps: prazos da rede', \@itens, 'calendario-rede.ics',
+    '-rede' . $self->stash('gestor')->{id});
+}
+
 # #780 (DS-03): a evolução das matrículas da rede e as escolas que mais ganharam e perderam.
 sub matriculas($self) {
   require EduMaps::Model::MatriculasSerie;

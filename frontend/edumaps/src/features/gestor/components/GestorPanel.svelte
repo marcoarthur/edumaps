@@ -107,6 +107,7 @@
       <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/perfil?inep=${inep}`}>Perfil analítico</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/panel?inep=${inep}`}>Painel público</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/financeiro?inep=${inep}`}>Painel financeiro</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/calendario" data-testid="link-gestor-calendario">O calendário</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/mural" data-testid="link-gestor-mural">O Mural da escola</a>
     </p>
   </header>
