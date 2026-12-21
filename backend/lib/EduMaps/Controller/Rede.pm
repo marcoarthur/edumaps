@@ -77,6 +77,20 @@ sub calendario($self) {
   $self->render(json => $out);
 }
 
+# #1033 (rodada OP, OP-07): a autoavaliação das escolas pelo Indique. O
+# agregado por dimensão e indicador (sem nome de escola, com o piso de
+# escolas) e os problemas que as escolas encaminharam à secretaria.
+sub autoavaliacao ($self) {
+  require EduMaps::Model::Autoavaliacao;
+  my $M = 'EduMaps::Model::Autoavaliacao';
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ano = $self->param('ano') // $M->ano_atual($dbh);
+  return $self->render(json => { error => 'Ano inválido: de até 10 anos atrás até o atual.' }, status => 400)
+    unless $M->ano_valido($dbh, $ano);
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => $M->rede($dbh, $escolas, $ano));
+}
+
 # #1031 (rodada OP, OP-05): os pedidos da rede às escolas.
 sub _pedidos_ctx ($self) {
   require EduMaps::Model::PedidosRede;

@@ -362,6 +362,16 @@ sub register($self, $app, @args) {
   $auth->post('/:cod_inep/pedidos/:id/responder' => [ @$check, id => qr/\d{1,18}/ ])
     ->to('gestor_pedidos#responder')->name('gestor_pedido_responder');
 
+  # #1033: a autoavaliação da escola pelo Indique
+  my $aano = [ @$check, ano => qr/\d{4}/ ];
+  $auth->get('/:cod_inep/autoavaliacao' => $check)->to('gestor_autoavaliacao#lista')->name('gestor_autoavaliacao');
+  $auth->get('/:cod_inep/autoavaliacao/:ano' => $aano)->to('gestor_autoavaliacao#ver')->name('gestor_autoavaliacao_ver');
+  $auth->put('/:cod_inep/autoavaliacao/:ano' => $aano)->to('gestor_autoavaliacao#salvar')->name('gestor_autoavaliacao_salvar');
+  $auth->post('/:cod_inep/autoavaliacao/:ano/concluir' => $aano)->to('gestor_autoavaliacao#concluir')->name('gestor_autoavaliacao_concluir');
+  $auth->post('/:cod_inep/autoavaliacao/:ano/reabrir' => $aano)->to('gestor_autoavaliacao#reabrir')->name('gestor_autoavaliacao_reabrir');
+  $auth->post('/:cod_inep/autoavaliacao/:ano/levar-ao-plano' => $aano)
+    ->to('gestor_autoavaliacao#levar_ao_plano')->name('gestor_autoavaliacao_levar');
+
   # --- o assessor do gestor: o perfil e os apontes (#855, épico #854) ------
   $auth->get('/:cod_inep/assessor' => $check)
     ->to('gestor_assessor#mostrar')->name('gestor_assessor');

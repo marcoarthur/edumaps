@@ -24,6 +24,8 @@ sub register ($self, $app, @args) {
   $auth->get('/censo')->to('rede#conferencia_censo')->name('rede_conferencia_censo');                 # #1030
   # #1031: os pedidos da rede às escolas (o literal antes de /:id)
   my $pid = [ id => qr/\d{1,18}/ ];
+  # #1033: a autoavaliação das escolas (o agregado e os encaminhados)
+  $auth->get('/autoavaliacao')->to('rede#autoavaliacao')->name('rede_autoavaliacao');
   $auth->get('/pedidos')->to('rede#pedidos')->name('rede_pedidos');
   $auth->post('/pedidos')->to('rede#pedido_criar')->name('rede_pedido_criar');
   $auth->get('/pedidos/conselho')->to('rede#pedidos_conselho')->name('rede_pedidos_conselho');
