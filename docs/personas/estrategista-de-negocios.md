@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "a conferência do Censo" (#1030): a v2.66
+
+- **Ciclo:** [ciclos/2026-12-21-conferencia-censo.md](publicos/ciclos/2026-12-21-conferencia-censo.md), nota técnica 372, PR #1035.
+- **No plano:** a linha da versão; no "o que falta" da P1, "o Censo deste ano vai sair certo?" passa a respondido, com as turmas e a gestão comparadas como pendência.
+- **Pendência:** os pedidos da rede (#1031), a prioridade da P2.
+
 ### 2026-12-21 — Ciclo "o calendário" (#1029): a v2.65
 
 - **Ciclo:** [ciclos/2026-12-21-calendario.md](publicos/ciclos/2026-12-21-calendario.md), nota técnica 371, PR #1034.

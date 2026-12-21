@@ -201,6 +201,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p6--terceiro-setor-e-jornalismo-de-dados): impacto médio: a página inicial por público e o painel da escola em 3 telas.
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): impacto médio: o piso público deixa de dizer "sem folha" para quem tem folha.
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): sem impacto: nada público muda.
+- [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): sem impacto: nada público muda.
 
 ## Pendências
 

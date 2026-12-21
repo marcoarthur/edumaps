@@ -207,6 +207,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p4--academia-pesquisadora): impacto médio: o /fontes com busca, de 150 para 3,3 telas.
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): impacto médio: a base por escola com a folha cobre as 95.200 escolas da folha de 2025.
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): sem impacto: nada público nem dado novo.
+- [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): sem impacto direto: a série das escolas é pública para o leitor, sem tela nova.
 
 ## Pendências
 

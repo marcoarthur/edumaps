@@ -204,6 +204,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p3--rede-privada-mantenedor): impacto baixo: o painel público da escola e a página inicial mais curtos.
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): impacto baixo: o salário da rede pública por município, referência de mercado, cobre quase todos os municípios.
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): sem impacto: a escola privada já tem calendário no sistema de gestão escolar.
+- [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): sem impacto: a conferência é da escola pública e da rede.
 
 ## Pendências
 

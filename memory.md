@@ -4,6 +4,22 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-21: a conferência do Censo (#1030)
+
+- **PR #1035 mergeado (f86592f2)** com o OK do developer, depois da validação visual; CI verde de primeira. #1030 fechada.
+- **O que entrou:**
+  - a change `censo_escolas_serie` (2025 copiado; GRANT ao leitor);
+  - a carga `CensoEscolasSerie`: 2023 e 2024 no Docker local, 2024 no LXC, vindos de `raw/censo_escolar/`, sem download. No LXC o CSV foi copiado para `/root` e apagado depois;
+  - `/gestor/censo` e `/rede/censo`;
+  - a data de referência do Censo no calendário.
+- **Decisões do developer (21/12):**
+  - as turmas fora, sem baixar o arquivo de 2025;
+  - mudança forte = queda de 20% (com ao menos 10 alunos), a etapa que zerou e só os itens essenciais de infraestrutura (água, energia, esgoto, banheiro, cozinha, alimentação, internet).
+- **A auditoria `--conta` reaproveita o banco de fixtures** se a porta 55432 está aberta. Com migração nova, rodar `db/fixtures/ci_db.sh up` antes.
+- **O `t/05-tasks/censo_escolas_serie.t` regrava `import_metadata`** com a edição de teste. Depois de rodá-lo no local, recarregar 2024.
+- **Ciclo:** nota técnica 372; ciclo `2026-12-21-conferencia-censo`.
+- **Próxima na ordem da rodada OP:** #1031 (os pedidos da rede).
+
 ## Sessão 2026-12-21: o calendário (#1029)
 
 - **PR #1034 mergeado (305b1bb4)** com o OK do developer, depois da validação visual. #1029 fechada.
