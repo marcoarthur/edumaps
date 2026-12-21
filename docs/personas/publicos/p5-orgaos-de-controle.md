@@ -214,6 +214,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto médio: o conselho vê os pedidos de retirada e quem decidiu (GM-03).
 - [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p5--órgãos-de-controle-e-conselhos): adotaria com ressalva (mantido). Impacto médio: comparar redes e /fontes legíveis; #1024 a #1026 abertas (dinheiro e piso).
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): adotaria com ressalva (mantido). Impacto alto: a AN-12 pode ser reavaliada, o salário da rede e o piso cobrem 5.306 municípios.
+- [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): sem impacto: o calendário é das contas da escola e da rede.
 
 ## Pendências
 

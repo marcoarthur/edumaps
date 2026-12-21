@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "o calendário" (#1029): a v2.65
+
+- **Ciclo:** [ciclos/2026-12-21-calendario.md](publicos/ciclos/2026-12-21-calendario.md), nota técnica 371, PR #1034.
+- **No plano:** a linha da versão; no "o que falta" da P1, "o que vence este mês?" passa a respondido e fica a conferência do Censo (#1030).
+- **Pendência:** os pedidos da rede (#1031), a prioridade da P2.
+
 ### 2026-12-20 — Ciclo "a folha do LXC" (#1024 a #1026): a v2.64
 
 - **Ciclo:** [ciclos/2026-12-20-folha-lxc.md](publicos/ciclos/2026-12-20-folha-lxc.md), nota técnica 370, PR #1027.

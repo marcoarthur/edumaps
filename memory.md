@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-21: o calendário (#1029)
+
+- **PR #1034 mergeado (305b1bb4)** com o OK do developer, depois da validação visual. #1029 fechada.
+- **O que entrou:** o calendário da escola (`/gestor/calendario`) e o da rede (`/rede/calendario`).
+  - só leitura: junta 9 fontes de prazo que já existiam;
+  - o `.ics` escrito à mão.
+- **Decisões do developer (20/12):**
+  - o `.ics` é para baixar, sem assinatura;
+  - a rede vê contagens por dia, não cada ação.
+- **Deploy:** LXC (backend e frontend) e as imagens locais reconstruídas.
+- **Teste de rota:** não deve contar com um aponte fictício. No CI ele some antes da chamada; a suposição é que o assessor o reavalia e o encerra.
+- **Ciclo:** nota técnica 371; ciclo `2026-12-21-calendario`.
+- **Próximas na ordem da rodada OP:** #1030 (a conferência do Censo, que entra como fonte do calendário) e #1031 (os pedidos da rede).
+
 ## Sessão 2026-12-20: rodada OP e a folha do LXC
 
 - **Rodada OP** (proposta do developer, o próximo ciclo da gestão): `docs/personas/publicos/avaliacoes/2026-12-20-proximo-ciclo-gestao.md`. À frente o calendário, a conferência do Censo e os pedidos da rede; fora a equipe, as ocorrências com aluno, a comunidade e o offline. OP-01 a OP-08: issues só com o OK.

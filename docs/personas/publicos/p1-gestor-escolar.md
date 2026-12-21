@@ -207,6 +207,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-18 (vii) — a rede indica e o conselho vê as retiradas](ciclos/2026-12-18-gm-indica-e-conselho.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto médio: a trilha diz o que a rede indica, com a data.
 - [2026-12-19 — a revisão de UX por público](ciclos/2026-12-19-revisao-ux.md#p1--gestor-escolar-diretora-de-escola-municipal): adotaria (mantido). Impacto alto: o painel abre com o que falta fazer e cabe em 1,8 telas no celular.
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): adotaria (mantido). Impacto médio: o painel financeiro da escola volta a abrir, com as categorias da folha escritas certo.
+- [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): adotaria (mantido). Impacto alto: "o que vence este mês?" numa tela, com os atrasados no alto e o arquivo da agenda.
 
 ## Pendências
 
