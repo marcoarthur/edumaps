@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "os pedidos da rede" (#1031): a v2.67
+
+- **Ciclo:** [ciclos/2026-12-21-pedidos-da-rede.md](publicos/ciclos/2026-12-21-pedidos-da-rede.md), nota técnica 373, PR #1036.
+- **No plano:** a linha da versão; no "o que falta" da P1 e da P2, os pedidos da rede passam a respondidos. A confirmação das contas das escolas entra como passo do piloto da P2.
+- **Pendência:** o WhatsApp (#1032, a rede paga) e o Indique (#1033).
+
 ### 2026-12-21 — Ciclo "a conferência do Censo" (#1030): a v2.66
 
 - **Ciclo:** [ciclos/2026-12-21-conferencia-censo.md](publicos/ciclos/2026-12-21-conferencia-censo.md), nota técnica 372, PR #1035.

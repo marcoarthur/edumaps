@@ -216,6 +216,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): adotaria com ressalva (mantido). Impacto alto: a AN-12 pode ser reavaliada, o salário da rede e o piso cobrem 5.306 municípios.
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): sem impacto: o calendário é das contas da escola e da rede.
 - [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): sem impacto na tela; a condição foi cumprida: só o que o INEP publicou, sem correção da rede.
+- [2026-12-21 — os pedidos da rede](ciclos/2026-12-21-pedidos-da-rede.md): impacto baixo; a condição foi cumprida: o documento para o conselho traz só os totais do ano, sem os textos.
 
 ## Pendências
 

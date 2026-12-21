@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-21: os pedidos da rede à escola (#1031)
+
+- **PR #1036 mergeado (d0c6ce03)** com o OK do developer, depois da validação visual; CI verde de primeira. #1031 fechada.
+- **O que entrou:**
+  - a change `rede_pedidos`: duas tabelas sem GRANT ao leitor, em `%SENSIVEIS`;
+  - `/gestor/pedidos` e `/rede/pedidos`;
+  - o aviso no painel, o prazo nos dois calendários e os totais no documento do conselho;
+  - o seed `mural-rede` da auditoria com dois pedidos fictícios (só no banco de fixtures).
+- **Decisões do developer (21/12):** só a conta confirmada; sem e-mail; os tipos documento e confirmação.
+- **O `run.sh` da auditoria esconde o erro do seed** (rc=255 sem mensagem): rodar o `e2e_demo.pl seed mural-rede` à mão contra o banco de fixtures.
+- **Ciclo:** nota técnica 373; ciclo `2026-12-21-pedidos-da-rede`; plano v2.67.
+- **Próximas da rodada OP:** #1032 (WhatsApp, a rede paga) e #1033 (Indique).
+
 ## Sessão 2026-12-21: a conferência do Censo (#1030)
 
 - **PR #1035 mergeado (f86592f2)** com o OK do developer, depois da validação visual; CI verde de primeira. #1030 fechada.

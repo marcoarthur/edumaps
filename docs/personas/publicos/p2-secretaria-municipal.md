@@ -208,6 +208,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-20 — a folha do LXC](ciclos/2026-12-20-folha-lxc.md): adotaria em piloto (mantido). Impacto alto: o piso e o salário da rede respondem para 5.306 municípios; o dinheiro do município sem erro (SP ainda 26 s, #1024).
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): adotaria em piloto (mantido). Impacto médio: vê o que vence na rede e as escolas com atraso; pedir à escola fica para a #1031.
 - [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): adotaria em piloto (mantido). Impacto médio: as escolas da rede com mudança forte, com o motivo; pedir à escola fica para a #1031.
+- [2026-12-21 — os pedidos da rede](ciclos/2026-12-21-pedidos-da-rede.md): adotaria em piloto (mantido). Impacto alto: pedir às escolas com prazo e ver quem não entregou; a confirmação das contas vira passo do piloto.
 
 ## Pendências
 
