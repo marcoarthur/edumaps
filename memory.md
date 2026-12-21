@@ -4,6 +4,20 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-21: o Telegram e o WhatsApp da rede (#1032)
+
+- **PRs #1037 (fase 1, Telegram) e #1038 (fase 2, WhatsApp da rede) mergeados** com o OK do developer; #1032 fechada. O #1038 estava empilhado: a base foi trocada para `main` antes do merge do #1037.
+- **Decisões do developer (21/12):** duas fases; a rede cadastra a própria conta da Meta; o gasto é a contagem das cobradas × o preço por categoria do Painel; o Telegram pelo bot público.
+- **O que entrou:**
+  - changes `canal_envios_telegram` e `rede_whatsapp` (duas tabelas sem GRANT ao leitor, em `%SENSIVEIS`);
+  - o canal no compositor da escola (e-mail, Telegram, WhatsApp por modelo), a saída por canal;
+  - `/rede/whatsapp` (conta, modelos, webhook, gasto); o preço `canais.whatsapp_rede.preco_*` e a suspensão da rede no Painel.
+- **Nenhuma credencial real da Meta configurada, nenhuma mensagem enviada.** Ligar uma conta real só com o pedido do developer.
+- **A regex do Postgres não repete mais de 255 vezes** (`{1,512}` num CHECK quebra no INSERT).
+- **Os testes com Minion não rodam no host** (Minion local v25 × esquema v26): `canais/envios.t` e `canais/sair.t` comparavam JSON exato e só o CI viu. Rodar o CI antes de pedir o merge.
+- **Ciclo:** nota técnica 374; ciclo `2026-12-21-whatsapp-telegram`; plano v2.68.
+- **Próxima da rodada OP:** #1033 (Indique).
+
 ## Sessão 2026-12-21: os pedidos da rede à escola (#1031)
 
 - **PR #1036 mergeado (d0c6ce03)** com o OK do developer, depois da validação visual; CI verde de primeira. #1031 fechada.

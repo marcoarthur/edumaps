@@ -210,6 +210,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): adotaria (mantido). Impacto alto: "o que vence este mês?" numa tela, com os atrasados no alto e o arquivo da agenda.
 - [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): adotaria (mantido). Impacto alto: a folha do Censo para conferir antes do Educacenso, com aviso nas mudanças fortes e a impressão.
 - [2026-12-21 — os pedidos da rede](ciclos/2026-12-21-pedidos-da-rede.md): adotaria (mantido). Impacto alto: o que a rede pediu e até quando, com o motivo, num lugar só; a resposta com documento; o aviso no painel e o prazo no calendário.
+- [2026-12-21 — o Telegram e o WhatsApp da rede](ciclos/2026-12-21-whatsapp-telegram.md): adotaria (mantido). Impacto alto: o aviso às famílias sai do número da rede, não do celular dela, pelo modelo aprovado e com o link para sair; o Telegram pela mesma tela.
 
 ## Pendências
 

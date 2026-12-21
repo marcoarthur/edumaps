@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "o Telegram e o WhatsApp da rede" (#1032): a v2.68
+
+- **Ciclo:** [ciclos/2026-12-21-whatsapp-telegram.md](publicos/ciclos/2026-12-21-whatsapp-telegram.md), nota técnica 374, PRs #1037 e #1038.
+- **No plano:** a linha da versão; no "o que falta" da P1 e da P2, o aviso fora do EduMaps e o gasto da rede com o WhatsApp passam a respondidos; o risco "custo do WhatsApp" fica com a mitigação feita. **Corrigido na v2.68:** a §3.3 dizia 51 funcionalidades (são 57).
+- **Pendência:** o Indique (#1033); a conta da Meta e os modelos aprovados como passo do piloto da P2; conferir a estimativa contra a fatura da Meta.
+
 ### 2026-12-21 — Ciclo "os pedidos da rede" (#1031): a v2.67
 
 - **Ciclo:** [ciclos/2026-12-21-pedidos-da-rede.md](publicos/ciclos/2026-12-21-pedidos-da-rede.md), nota técnica 373, PR #1036.

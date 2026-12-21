@@ -206,6 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o calendário](ciclos/2026-12-21-calendario.md): sem impacto: a escola privada já tem calendário no sistema de gestão escolar.
 - [2026-12-21 — a conferência do Censo](ciclos/2026-12-21-conferencia-censo.md): sem impacto: a conferência é da escola pública e da rede.
 - [2026-12-21 — os pedidos da rede](ciclos/2026-12-21-pedidos-da-rede.md): sem impacto: pedidos da rede pública às suas escolas.
+- [2026-12-21 — o Telegram e o WhatsApp da rede](ciclos/2026-12-21-whatsapp-telegram.md): impacto baixo: o Telegram serve às listas de qualquer escola; o WhatsApp é da rede pública.
 
 ## Pendências
 
