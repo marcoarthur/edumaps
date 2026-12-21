@@ -105,7 +105,7 @@ describe("gestorEnviosApi", () => {
       const p = await previaEnvio(INEP_CANAIS, 1);
       expect(p.texto).toContain("Você recebe este e-mail porque se inscreveu na lista \"Família 8ºC\"");
       expect(p.texto).toContain("/privacidade/sair/EXEMPLO");
-      expect(p.estimativa).toEqual({ destinatarios: 3, ignorados_optout: 0, ignorados_duplicado: 0 });
+      expect(p.estimativa).toEqual({ destinatarios: 3, ignorados_optout: 0, ignorados_duplicado: 0, sem_canal: 0 });
     });
 
     it("teste: 202, depois 429 após 5; 409 sem SMTP", async () => {

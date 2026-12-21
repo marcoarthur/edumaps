@@ -1,19 +1,19 @@
 ---
-titulo: Envios por e-mail para listas
+titulo: Envios para listas (e-mail e Telegram)
 modulo: gestor
 status: ativo
 audiencia: [gestor, comunidade, administrador]
 relacionadas: [listas-autoinscricao, canais-de-comunicacao, privacidade-lgpd, painel-configuracao]
 ---
 
-# Envios por e-mail para listas
+# Envios para listas (e-mail e Telegram)
 
 > Módulo: `gestor` · Status: 🟢 ativo · Público: gestor · comunidade · administrador
 
 ## Resumo
 
-A escola pode **escrever um e-mail e enviá-lo a quem se inscreveu** nas suas
-listas — na hora ou agendado —, com saída em ritmo controlado, limites
+A escola pode **escrever uma mensagem e enviá-la a quem se inscreveu** nas suas
+listas, por **e-mail** ou pelo **Telegram** — na hora ou agendada —, com saída em ritmo controlado, limites
 definidos pela administração, um link para cada pessoa deixar de receber e o
 resultado de cada envio à vista do gestor.
 
@@ -26,6 +26,11 @@ responde pelo bom uso do remetente.
 
 ## O que o sistema permite
 
+- Gestor pode **escolher o canal** do envio: o **e-mail** ou o **Telegram**.
+  Pelo Telegram, a mensagem sai pelo bot da plataforma, com o nome da escola no
+  topo, e só chega a quem **confirmou o telefone pelo Telegram**; a prévia diz
+  quantos da lista ficam de fora por não ter o Telegram confirmado. O canal
+  aparece na lista e no detalhe de cada envio.
 - Gestor pode **compor um e-mail** (assunto, texto com formatação simples e o
   motivo da mensagem: aviso, informação, pedido, convite, lembrete ou alerta),
   guardá-lo como rascunho e editá-lo antes de enviar.
@@ -75,11 +80,13 @@ de rastreio de abertura e de clique respeitam quem recebe.
 
 ## Nota
 
-Nesta versão o envio é **só por e-mail**, em texto simples, sem anexos e sem
-medir aberturas ou cliques. Recebem os inscritos com e-mail — confirmados e
-ainda pendentes de confirmação —; a lista dinâmica permite restringir a quem já
-confirmou. Envio por WhatsApp e Telegram, modelos reutilizáveis e nova tentativa
-automática de falhas estão previstos.
+O envio é em texto simples, sem anexos e sem medir aberturas ou cliques. Pelo
+e-mail, recebem os inscritos com e-mail — confirmados e ainda pendentes de
+confirmação —; a lista dinâmica permite restringir a quem já confirmou. Pelo
+Telegram, só quem confirmou o telefone pelo Telegram, e não há envio de teste.
+A saída da lista vale para o canal do envio: quem sai do Telegram continua
+recebendo os e-mails, e o contrário. O WhatsApp, pela conta da rede de ensino,
+modelos reutilizáveis e nova tentativa automática de falhas estão previstos.
 
 ## Relacionadas
 

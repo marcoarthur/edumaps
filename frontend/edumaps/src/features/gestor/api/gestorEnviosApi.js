@@ -28,7 +28,7 @@ const BASE = (inep) => `/api/gestor/${inep}/canais`;
 const ENVIOS = (inep) => `${BASE(inep)}/envios`;
 const SEGMENTOS = (inep) => `${BASE(inep)}/segmentos`;
 
-const CAMPOS_ENVIO = ["alvo_tipo", "alvo_id", "operacao", "assunto", "corpo"];
+const CAMPOS_ENVIO = ["alvo_tipo", "alvo_id", "canal", "operacao", "assunto", "corpo"];
 
 const comoPagina = (data) => ({
   items: data?.items ?? [],
@@ -48,10 +48,11 @@ export function listEnvios(inep, { status, page, per_page } = {}) {
 }
 
 /** @returns {Promise<object>} envio criado (rascunho) */
-export function createEnvio(inep, { alvo_tipo, alvo_id, operacao, assunto, corpo }) {
+export function createEnvio(inep, { alvo_tipo, alvo_id, canal = "email", operacao, assunto, corpo }) {
   return apiClient.post(ENVIOS(inep), {
     alvo_tipo,
     alvo_id: Number(alvo_id),
+    canal,   // #1032: email ou telegram
     operacao,
     assunto,
     corpo,

@@ -1,6 +1,6 @@
 # t/04-api/canais/sair.t
 # Opt-out por lista (#216, onda 2 — contrato congelado):
-#   GET  /api/canais/sair/:token  200 {escola_nome, lista_nome, ja_saiu} · 404
+#   GET  /api/canais/sair/:token  200 {escola_nome, lista_nome, canal, ja_saiu} · 404
 #   POST /api/canais/sair/:token  JSON {confirmar:true} ou form
 #                                 List-Unsubscribe=One-Click → 200 {ok:1, ja_saiu}
 #                                 (idempotente) · 400 · 404 · 429
@@ -100,7 +100,7 @@ my $URL = sub ($n) { '/api/canais/sair/' . $tok{ mail($n) } };
 
 subtest 'GET: 200 e 404 genérico' => sub {
   $t->get_ok($URL->(1))->status_is(200)
-    ->json_is({ escola_nome => 'Escola da Saída', lista_nome => 'Responsáveis 8º', ja_saiu => false });
+    ->json_is({ escola_nome => 'Escola da Saída', lista_nome => 'Responsáveis 8º', canal => 'email', ja_saiu => false });
   $t->get_ok('/api/canais/sair/' . uc $tok{ mail(1) })->status_is(200, 'token sem caixa');
   $t->get_ok('/api/canais/sair/' . ('0' x 32))->status_is(404)->json_has('/error');
   $t->get_ok('/api/canais/sair/nao-e-token')->status_is(404);

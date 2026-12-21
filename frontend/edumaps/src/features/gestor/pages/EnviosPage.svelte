@@ -20,7 +20,7 @@
   import LimitesPainel from "../components/envios/LimitesPainel.svelte";
   import EnvioEditor from "../components/envios/EnvioEditor.svelte";
   import EnvioDetalhe from "../components/envios/EnvioDetalhe.svelte";
-  import { ESTADOS_ENVIO, rotuloOperacao, formatarDataHora } from "../constants/envios.js";
+  import { ESTADOS_ENVIO, rotuloOperacao, rotuloCanal, formatarDataHora } from "../constants/envios.js";
 
   const POR_PAGINA = 20;
 
@@ -354,7 +354,7 @@
                     <span class="truncate">{e.assunto}</span>
                   </p>
                   <p class="text-xs text-gray-500">
-                    {rotuloOperacao(e.operacao)} · para {e.alvo?.nome ?? "alvo excluído"}
+                    {rotuloOperacao(e.operacao)}{#if e.canal === "telegram"} · pelo {rotuloCanal(e.canal)}{/if} · para {e.alvo?.nome ?? "alvo excluído"}
                     {e.alvo?.tipo === "segmento" ? "(lista dinâmica)" : ""}
                     {#if e.status !== "rascunho"}· {resumoContadores(e.contadores)}{/if}
                     · {dataDoEnvio(e)}

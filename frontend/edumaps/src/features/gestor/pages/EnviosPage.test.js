@@ -140,6 +140,28 @@ describe("EnviosPage", () => {
       expect(criado).toMatchObject({ status: "rascunho", operacao: "convite", alvo: { tipo: "lista", id: 4 } });
     });
 
+    it("#1032: o Telegram só aparece com o bot pronto; a prévia diz quem fica de fora e não há teste", async () => {
+      irPara("?novo=1&alvo_tipo=lista&alvo_id=4");
+      const { unmount } = render(EnviosPage);
+      await screen.findByTestId("envio-editor");
+      expect(within(screen.getByTestId("envio-canal")).queryByRole("option", { name: "Telegram" })).toBeNull();
+      unmount();
+
+      setLimitesEnvioMock({ telegram_disponivel: true });
+      render(EnviosPage);
+      await screen.findByTestId("envio-editor");
+      await fireEvent.change(screen.getByTestId("envio-canal"), { target: { value: "telegram" } });
+      expect(screen.getByTestId("envio-telegram-nota")).toHaveTextContent("só chega a quem confirmou o telefone pelo Telegram");
+      expect(screen.queryByRole("button", { name: "Enviar teste para mim" })).toBeNull();
+      await fireEvent.input(screen.getByLabelText("Assunto"), { target: { value: "Reunião" } });
+      await fireEvent.input(screen.getByLabelText("Mensagem"), { target: { value: "Quinta, 19h." } });
+      await fireEvent.click(screen.getByRole("button", { name: "Pré-visualizar" }));
+      const final = await screen.findByTestId("previa-final");
+      expect(within(final).getByRole("heading")).toHaveTextContent("Prévia da mensagem do Telegram");
+      expect(screen.getByTestId("previa-estimativa")).toHaveTextContent("1 sem Telegram confirmado");
+      expect(getEnviosMock().find((e) => e.assunto === "Reunião")).toMatchObject({ canal: "telegram" });
+    });
+
     it("envia teste para o gestor", async () => {
       await abrirRascunho1();
       await fireEvent.click(screen.getByRole("button", { name: "Enviar teste para mim" }));

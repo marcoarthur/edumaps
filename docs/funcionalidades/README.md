@@ -72,7 +72,7 @@
 | [Reuniões e atas](gestor/reunioes-atas.md) | Agendar reuniões, gerar convite, registrar ata e anexos. | 🟢 |
 | [Contatos e grupos](gestor/contatos-grupos.md) | Organizar a agenda de contatos da escola. | 🟢 |
 | [Listas com autoinscrição por QR](gestor/listas-autoinscricao.md) | Publicar uma lista por QR code para a comunidade se inscrever, evitando duplicatas, coletando telefone e/ou e-mail, com confirmação opcional dos contatos, exclusão a pedido, listas dinâmicas (recortes salvos) e funil de conversão (acessos → inscrições → confirmações). | 🟢 |
-| [Envios por e-mail para listas](gestor/envios-email.md) | Escrever um e-mail e enviá-lo a uma lista ou lista dinâmica, na hora ou agendado: prévia, teste para si, fila com ritmo e cota, link de saída por lista e resultado de cada envio, sem rastreio de abertura. | 🟢 |
+| [Envios para listas (e-mail e Telegram)](gestor/envios-email.md) | Escrever uma mensagem e enviá-la a uma lista ou lista dinâmica, por e-mail ou pelo Telegram (só a quem confirmou o telefone por ele), na hora ou agendada: prévia, teste para si, fila com ritmo e cota, link de saída por lista e resultado de cada envio, sem rastreio de abertura. | 🟢 |
 | [Inventário escolar](gestor/inventario.md) | Inventariar recursos e serviços, partindo do Censo. | 🟢 |
 | [Relações institucionais](gestor/relacoes-institucionais.md) | Gerir as relações com entidades externas e suas demandas; procurar as associações de cultura, esporte e educação perto da escola e registrá-las com o CNPJ. | 🟢 |
 | [Documentos e planos escolares](gestor/documentos-planos.md) | Guardar os documentos e planos da escola em pastas, com versões, tags e histórico. | 🟢 |

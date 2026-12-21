@@ -14,7 +14,7 @@
     testeEnvio,
     dispararEnvio,
   } from "../../api/gestorEnviosApi.js";
-  import {
+  import { CANAIS_ENVIO,
     OPERACOES,
     LIMITES_TEXTO,
     mensagemErroEnvio,
@@ -68,6 +68,7 @@
       ? chaveAlvo(inicial.alvo?.tipo, inicial.alvo?.id)
       : chaveAlvo(alvo0?.tipo, alvo0?.id),
     operacao: inicial?.operacao ?? "aviso",
+    canal: inicial?.canal ?? "email",   // #1032
     assunto: inicial?.assunto ?? "",
     corpo: inicial?.corpo ?? "",
   });
@@ -117,6 +118,7 @@
       alvo_tipo,
       alvo_id: Number(alvo_id),
       operacao: form.operacao,
+      canal: form.canal,
       assunto: form.assunto.trim(),
       corpo: form.corpo,
     };
@@ -128,6 +130,7 @@
       atual.alvo?.tipo !== dados.alvo_tipo ||
       Number(atual.alvo?.id) !== dados.alvo_id ||
       atual.operacao !== dados.operacao ||
+      (atual.canal ?? "email") !== dados.canal ||
       atual.assunto !== dados.assunto ||
       atual.corpo !== dados.corpo
     );
@@ -276,8 +279,12 @@
     return base + quandoTxt + (ign > 0 ? ` ${ign} endereço(s) ficam de fora (saíram da lista ou repetidos).` : "");
   });
 
+  const telegram = $derived(form.canal === "telegram");
+  // #1032: o Telegram aparece quando o bot da plataforma está pronto (ou o rascunho já é dele)
+  const canais = $derived(CANAIS_ENVIO.filter((c) => c.valor === "email" || limites?.telegram_disponivel || atual?.canal === c.valor));
   const bloqueado = $derived(
-    Boolean(limites?.suspensao) || limites?.enabled === false || limites?.smtp_disponivel === false,
+    Boolean(limites?.suspensao) || limites?.enabled === false ||
+      (telegram ? limites?.telegram_disponivel === false : limites?.smtp_disponivel === false),
   );
 </script>
 
@@ -295,12 +302,25 @@
 
   {#if limites}
     <p class="text-xs text-gray-600" data-testid="editor-saldo">
-      Saldo de hoje: <strong>{limites.saldo_hoje}</strong> de {limites.cota_diaria} e-mail(s).
+      Saldo de hoje: <strong>{limites.saldo_hoje}</strong> de {limites.cota_diaria} mensagem(ns).
     </p>
   {/if}
 
   <form class="space-y-3" onsubmit={(e) => { e.preventDefault(); salvarRascunho(); }}>
-    <div class="grid sm:grid-cols-2 gap-3">
+    <div class="grid sm:grid-cols-3 gap-3">
+      <label class="block text-sm text-gray-700">
+        Enviar por
+        <select
+          bind:value={form.canal}
+          aria-label="Enviar por"
+          data-testid="envio-canal"
+          class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm bg-white"
+        >
+          {#each canais as c (c.valor)}
+            <option value={c.valor}>{c.rotulo}</option>
+          {/each}
+        </select>
+      </label>
       <label class="block text-sm text-gray-700">
         Enviar para
         <select
@@ -383,6 +403,13 @@
       </div>
     </div>
 
+    {#if telegram}
+      <p class="text-xs text-gray-600" data-testid="envio-telegram-nota">
+        Pelo Telegram, a mensagem sai pelo bot da plataforma, com o nome da escola no topo, e só chega a quem
+        confirmou o telefone pelo Telegram. Não há envio de teste: confira a prévia.
+      </p>
+    {/if}
+
     {#if erro}
       <p class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm p-3" role="alert" data-testid="editor-erro">{erro}</p>
     {/if}
@@ -399,12 +426,12 @@
         onclick={previsualizar}
         class="px-3 h-9 rounded-md border border-gray-300 text-gray-800 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
       >Pré-visualizar</button>
-      <button
+      {#if !telegram}<button
         type="button"
         disabled={ocupado || bloqueado}
         onclick={enviarTeste}
         class="px-3 h-9 rounded-md border border-gray-300 text-gray-800 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
-      >Enviar teste para mim</button>
+      >Enviar teste para mim</button>{/if}
       <span class="grow"></span>
       <button
         type="button"
@@ -454,8 +481,8 @@
   </form>
 
   {#if previa}
-    <section class="rounded-md border border-gray-200 p-3 space-y-2" data-testid="previa-final" aria-label="Prévia do e-mail">
-      <h3 class="text-sm font-semibold text-gray-900">Prévia do e-mail</h3>
+    <section class="rounded-md border border-gray-200 p-3 space-y-2" data-testid="previa-final" aria-label={previa.canal === "telegram" ? "Prévia da mensagem do Telegram" : "Prévia do e-mail"}>
+      <h3 class="text-sm font-semibold text-gray-900">{previa.canal === "telegram" ? "Prévia da mensagem do Telegram" : "Prévia do e-mail"}</h3>
       <p class="text-xs text-gray-600" data-testid="previa-estimativa">
         Estimativa: <strong>{previa.estimativa?.destinatarios ?? 0}</strong> destinatário(s)
         {#if (previa.estimativa?.ignorados_optout ?? 0) > 0}
@@ -463,6 +490,9 @@
         {/if}
         {#if (previa.estimativa?.ignorados_duplicado ?? 0) > 0}
           · {previa.estimativa.ignorados_duplicado} repetido(s)
+        {/if}
+        {#if (previa.estimativa?.sem_canal ?? 0) > 0}
+          · {previa.estimativa.sem_canal} sem {previa.canal === "telegram" ? "Telegram confirmado" : "e-mail"}
         {/if}
       </p>
       <p class="text-sm"><span class="text-gray-500">Assunto:</span> {previa.assunto}</p>

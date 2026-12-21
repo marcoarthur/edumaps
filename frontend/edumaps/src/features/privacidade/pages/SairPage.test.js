@@ -92,6 +92,15 @@ describe("SairPage", () => {
     expect(await screen.findByTestId("sair-ja-saiu")).toBeInTheDocument();
   });
 
+  it("#1032: o envio pelo Telegram fala em mensagens do Telegram", async () => {
+    server.use(http.get("/api/canais/sair/:token", () =>
+      HttpResponse.json({ escola_nome: "Escola X", lista_nome: "Pais", canal: "telegram", ja_saiu: false })));
+    renderPage();
+    const pronto = await screen.findByTestId("sair-pronto");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sair dos envios pelo Telegram");
+    expect(pronto).toHaveTextContent(/deixa de receber mensagens do Telegram desta lista/);
+  });
+
   it("token desconhecido (404) mostra link inválido", async () => {
     renderPage("ffffffffffffffffffffffffffffffff");
     expect(await screen.findByTestId("sair-invalido")).toHaveTextContent("Link inválido");

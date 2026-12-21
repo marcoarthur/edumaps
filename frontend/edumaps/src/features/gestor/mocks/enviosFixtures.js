@@ -29,6 +29,7 @@ export const DESTINATARIOS_LISTAS_FIXTURE = {
 export const LIMITES_ENVIO_FIXTURE = {
   enabled: true,
   smtp_disponivel: true,
+  telegram_disponivel: false,   // #1032
   ritmo_por_minuto: 60,
   cota_diaria: 500,
   max_destinatarios: 2000,

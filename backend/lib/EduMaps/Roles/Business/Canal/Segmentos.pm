@@ -256,72 +256,91 @@ sub segmento_previa_salvo ($self, $cod_inep, $id) {
 # resolução de membros com e-mail (segmentos e envios)
 # ---------------------------------------------------------------------------
 
-# Membros com e-mail das listas `$lista_ids` (só listas ATIVAS da escola),
-# filtrados por `$filtro` (critérios do segmento; undef = todos). Agrupa por
-# e-mail normalizado (dedupe):
+# Membros com endereço no canal (`%o{canal}`: 'email', o padrão, ou
+# 'telegram', #1032) das listas `$lista_ids` (só listas ATIVAS da escola),
+# filtrados por `$filtro` (critérios do segmento; undef = todos). Agrupa pelo
+# endereço normalizado (dedupe):
 #
+#   - email: lower(trim(email)); hash = sha256 do e-mail;
+#   - telegram: o chat_id gravado na confirmação do telefone pelo Telegram;
+#     hash = sha256('tg:<chat_id>');
 #   - optout: o endereço saiu de ALGUMA lista do alvo em que é membro
-#     (canal_optouts por lista + hash);
+#     (canal_optouts por lista + canal + hash);
 #   - lista_id: menor id entre as listas do alvo em que é membro e não saiu
 #     (com opt-out: a menor lista de onde saiu);
 #   - contato_id/nome: os do membro daquela lista.
 #
-# Devolve { itens => [{email, email_hash, contato_id, nome, lista_id,
-# optout}], duplicados => <membros descartados por e-mail repetido> }.
-sub resolver_destinatarios ($self, $cod_inep, $lista_ids, $filtro = undef) {
+# Devolve { itens => [{email, telegram_chat_id, email_hash, contato_id, nome,
+# lista_id, optout}], duplicados => <membros descartados por endereço
+# repetido>, sem_endereco => <contatos que passam no filtro sem endereço no
+# canal> }.
+sub resolver_destinatarios ($self, $cod_inep, $lista_ids, $filtro = undef, %o) {
+  my $canal = ($o{canal} // 'email') eq 'telegram' ? 'telegram' : 'email';
   my @ids = map { $_ + 0 } @{ $lista_ids // [] };
-  return { itens => [], duplicados => 0 } unless @ids;
+  return { itens => [], duplicados => 0, sem_endereco => 0 } unless @ids;
 
   my ($ultima, $tem_tel, $tem_email) = $self->_sql_estado_membro;
+  my ($end, $hash) = $canal eq 'telegram'
+    ? ('m.telegram_chat_id::text', q{encode(digest('tg:' || m.telegram_chat_id::text, 'sha256'), 'hex')})
+    : (q{NULLIF(lower(trim(c.email)), '')}, q{encode(digest(lower(trim(c.email)), 'sha256'), 'hex')});
   my $rows = $self->_rows(
     qq{SELECT m.id AS membro_id, m.lista_id, m.contato_id, c.nome,
-              lower(trim(c.email)) AS email,
-              encode(digest(lower(trim(c.email)), 'sha256'), 'hex') AS email_hash,
+              $end AS endereco,
+              CASE WHEN $end IS NULL THEN NULL ELSE $hash END AS email_hash,
               m.confirmado_em, m.confirmado_via,
               m.email_confirmado_em, m.email_confirmado_via,
               l.exige_confirmacao,
               $tem_tel AS tem_telefone, $tem_email AS tem_email,
               to_char((m.created_at AT TIME ZONE 'America/Sao_Paulo')::date, 'YYYY-MM-DD')
                 AS inscrito_dia,
-              EXISTS (SELECT 1 FROM clean.canal_optouts o
-                       WHERE o.lista_id = m.lista_id AND o.canal = 'email'
-                         AND o.email_hash = encode(digest(lower(trim(c.email)), 'sha256'), 'hex'))
+              $end IS NOT NULL AND EXISTS (
+                SELECT 1 FROM clean.canal_optouts o
+                 WHERE o.lista_id = m.lista_id AND o.canal = ?
+                   AND o.email_hash = $hash)
                 AS optout
        FROM   clean.canal_lista_membros m
        JOIN   clean.canal_listas l ON l.id = m.lista_id AND l.cod_inep = ? AND l.ativo
        JOIN   clean.contatos c     ON c.id = m.contato_id
        $ultima
        WHERE  m.lista_id = ANY(?::bigint[])
-         AND  c.email IS NOT NULL AND trim(c.email) <> ''
        ORDER  BY m.lista_id, m.id},
-    $cod_inep + 0, \@ids,
+    $canal, $cod_inep + 0, \@ids,
   );
 
-  my (%por, @ordem);
+  my (%por, @ordem, %sem);
   my $total = 0;
   for my $r (@$rows) {
     next if $filtro && !$self->_membro_passa($r, $filtro);
+    unless (defined $r->{endereco}) {
+      $sem{ $r->{contato_id} } = 1;
+      next;
+    }
     $total++;
     my $g = $por{ $r->{email_hash} } //= do { push @ordem, $r->{email_hash}; { membros => [] } };
     push @{ $g->{membros} }, $r;
   }
 
   my @itens;
+  my %com;
   for my $h (@ordem) {
     my @m = @{ $por{$h}{membros} };
+    $com{ $_->{contato_id} } = 1 for @m;
     my @saiu = grep { $_->{optout} } @m;
     my @base = @saiu ? @saiu : @m;
     my ($origem) = sort { $a->{lista_id} <=> $b->{lista_id} || $a->{membro_id} <=> $b->{membro_id} } @base;
     push @itens, {
-      email      => $origem->{email},
-      email_hash => $h,
-      contato_id => $origem->{contato_id} + 0,
-      nome       => $origem->{nome},
-      lista_id   => $origem->{lista_id} + 0,
-      optout     => @saiu ? 1 : 0,
+      email            => $canal eq 'email' ? $origem->{endereco} : undef,
+      telegram_chat_id => $canal eq 'telegram' ? $origem->{endereco} + 0 : undef,
+      email_hash       => $h,
+      contato_id       => $origem->{contato_id} + 0,
+      nome             => $origem->{nome},
+      lista_id         => $origem->{lista_id} + 0,
+      optout           => @saiu ? 1 : 0,
     };
   }
-  return { itens => \@itens, duplicados => $total - @itens };
+  # sem endereço: o contato que não tem o canal em NENHUMA das listas do alvo
+  my $sem = grep { !$com{$_} } keys %sem;
+  return { itens => \@itens, duplicados => $total - @itens, sem_endereco => $sem + 0 };
 }
 
 # O membro passa nos critérios do segmento?
