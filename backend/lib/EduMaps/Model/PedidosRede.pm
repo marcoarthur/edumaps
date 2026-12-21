@@ -78,7 +78,11 @@ sub criar ($class, $dbh, $gestor_id, $redes, $escolas, $in) {
   my $prazo = _data($dbh, $in->{prazo}) // return (undef, 'Prazo inválido (AAAA-MM-DD).');
   return (undef, 'O prazo não pode ser antes de hoje.') if $prazo lt _hoje($dbh);
   my $rede = _rede($in, $redes) // return (undef, 'Escolha a rede do pedido.');
-  my %da_rede = map { ($_->{cod_inep} => 1) } grep { ($_->{co_municipio} // 0) == $rede->[1] } @$escolas;
+  # a escola da rede escolhida: o município e a dependência (rede_escolas
+  # traz o rótulo; a conta pode ter a estadual e a municipal do mesmo município)
+  my %dep = (Estadual => 2, Municipal => 3);
+  my %da_rede = map { ($_->{cod_inep} => 1) }
+    grep { ($_->{co_municipio} // 0) == $rede->[1] && (!defined $_->{dependencia} || ($dep{ $_->{dependencia} } // 0) == $rede->[0]) } @$escolas;
   my @alvo;
   if (!ref $in->{escolas} && ($in->{escolas} // '') eq 'todas') {
     @alvo = sort { $a <=> $b } keys %da_rede;
