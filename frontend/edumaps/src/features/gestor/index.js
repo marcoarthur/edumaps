@@ -20,6 +20,7 @@ export { default as GestorPrestacaoRelatorioPage } from "./pages/PrestacaoRelato
 export { default as GestorManutencaoPage } from "./pages/ManutencaoPage.svelte";   // #718
 export { default as GestorFormacaoPage } from "./pages/FormacaoPage.svelte";   // #993
 export { default as GestorCalendarioPage } from "./pages/CalendarioPage.svelte";   // #1029
+export { default as GestorConferenciaCensoPage } from "./pages/ConferenciaCensoPage.svelte";   // #1030
 export { default as GestorMuralPage } from "./pages/MuralPage.svelte";   // #1010
 export { default as GestorPlanoDetailPage } from "./pages/PlanoDetailPage.svelte";
 export { default as GestorPlanoRelatorioPage } from "./pages/PlanoRelatorioPage.svelte";

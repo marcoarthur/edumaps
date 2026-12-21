@@ -262,3 +262,8 @@ export function getRedeCalendario({ de, ate } = {}) {
 export function baixarRedeCalendarioIcs() {
   return apiClient.download(`${BASE}/calendario/ics`).then(salvarDownload);
 }
+
+/** #1030: as escolas da rede com mudança forte no Censo (só o que o INEP publicou). */
+export function getRedeConferenciaCenso() {
+  return apiClient.get("/api/rede/censo");
+}

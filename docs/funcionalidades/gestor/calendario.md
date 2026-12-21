@@ -60,7 +60,7 @@ Também associa o manejo do tempo a menos estresse (Grissom, Loeb e Mitani,
 - **O calendário usual do PDDE não entra:** é uma estatística, não uma obrigação.
 - **O arquivo da agenda é uma cópia.** Para atualizar, baixe de novo; não há link de assinatura (decisão de 20/12/2026).
 - **Os apontes do assessor** entram só para a conta confirmada pela rede, como no assessor.
-- **O prazo do Censo** entra com a conferência do Censo (#1030).
+- **O Censo:** entra a data de referência (a última quarta-feira de maio), com a conferência do Censo (#1030). O prazo de envio sai a cada ano em portaria do INEP e não entra.
 
 ## Relacionadas
 

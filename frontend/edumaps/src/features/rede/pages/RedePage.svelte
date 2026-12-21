@@ -166,6 +166,7 @@
   {#if conta?.vinculos.length}
     <nav aria-label="Páginas da rede" class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="rede-paginas">
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/calendario" data-testid="link-rede-calendario">O calendário da rede</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/censo" data-testid="link-rede-censo">A conferência do Censo</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/escolas">As contas das escolas</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/mural">O Mural das escolas</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/formacoes">As formações em gestão</a>
