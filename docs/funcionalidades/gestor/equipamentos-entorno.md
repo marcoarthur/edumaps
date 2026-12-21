@@ -1,14 +1,14 @@
 ---
 titulo: Equipamentos no entorno
 modulo: gestor
-status: parcial
+status: ativo
 audiencia: [gestor]
 relacionadas: [painel, painel-escola]
 ---
 
 # Equipamentos no entorno
 
-> Módulo: `gestor` · Status: 🟡 parcial · Público: gestor
+> Módulo: `gestor` · Status: 🟢 ativo · Público: gestor
 
 ## Resumo
 
@@ -35,6 +35,11 @@ território em volta.
   seleção anterior, e **avisar** quando os dados existentes são recentes
   (menos de 7 dias) antes de refazê-los.
 - Sistema pode **acompanhar o andamento** da busca e avisar de falhas.
+- Sistema pode **medir as vias em volta**, a pedido do gestor na mesma busca
+  (com raio de 500 m a 1 km), e mostrar a **confiabilidade do mapa** na tela,
+  com aviso quando há pouca via mapeada (menos de 5 km de via por km², uma
+  referência do EduMaps, não oficial). As vias não entram no resumo nem no
+  mapa de equipamentos.
 - Sistema pode informar a **completude da malha viária** no entorno (metros de
   via por km², no buffer de 500 m) como **medida de confiabilidade** dos dados
   do OpenStreetMap: onde há pouca malha mapeada, o viés de cobertura é alto e os
@@ -50,9 +55,11 @@ OpenStreetMap que normalmente ficaria dispersa.
 
 ## Limitações conhecidas
 
-- **A completude da malha viária ainda não aparece na tela.** O sistema a
-  calcula, mas o gestor não a vê nem pode pedir a extração das vias; por ora,
-  a confiabilidade dos equipamentos encontrados não é exibida.
+- **A confiabilidade é uma densidade de vias, não uma porcentagem:** não há
+  malha oficial de referência para dizer "N% mapeado". O corte de 5 km/km² é
+  uma referência do EduMaps; em área rural, pouca via também é normal.
+- **Medir as vias limita o raio a 500 m – 1 km**, para não sobrecarregar a API
+  pública do OpenStreetMap.
 
 ## Relacionadas
 

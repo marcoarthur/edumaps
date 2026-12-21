@@ -165,4 +165,36 @@ describe("OsmPoisPanel", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(n).toBe(2);
   });
+
+  // #1028: a confiabilidade do mapa
+  it("sem a medida das vias, convida a medir; com pouca via, avisa", async () => {
+    server.use(http.get("/api/gestor/:inep/osm/pois", () => HttpResponse.json({
+      ...OSM_POIS_STATUS_RECENT_FIXTURE, completude_malha: { valor: null, extraido: 0, unidade: "m/km²", raio: 500 } })));
+    const { unmount } = render(OsmPoisPanel, { inep: "11000040" });
+    expect(await screen.findByTestId("osm-confiabilidade")).toHaveTextContent("ainda não foi medida");
+    unmount();
+    server.use(http.get("/api/gestor/:inep/osm/pois", () => HttpResponse.json({
+      ...OSM_POIS_STATUS_RECENT_FIXTURE, profiles: ["transporte", "malha_viaria"], raio: 500,
+      completude_malha: { valor: 3200, extraido: 1, unidade: "m/km²", raio: 500 } })));
+    render(OsmPoisPanel, { inep: "11000040" });
+    const p = await screen.findByTestId("osm-confiabilidade");
+    expect(p).toHaveAttribute("data-nivel", "baixa");
+    expect(p).toHaveTextContent("Pouca via mapeada em volta da escola (3,2 km por km², num raio de 500 m)");
+    expect(screen.getByTestId("osm-medir-vias")).toBeChecked();
+  });
+
+  it("medir as vias põe o perfil na busca e prende o raio entre 500 m e 1 km", async () => {
+    let corpo = null;
+    server.use(
+      http.get("/api/gestor/:inep/osm/pois", () => HttpResponse.json({ ...OSM_POIS_STATUS_RECENT_FIXTURE, updated_at: null, raio: 3000 })),
+      http.post("/api/gestor/:inep/osm/pois", async ({ request }) => { corpo = await request.json(); return HttpResponse.json({ job_id: 7 }, { status: 202 }); }),
+    );
+    render(OsmPoisPanel, { inep: "11000040" });
+    await fireEvent.click(await screen.findByTestId("osm-medir-vias"));
+    expect(screen.getByLabelText(/Raio do buffer/)).toHaveAttribute("max", "1000");
+    await fireEvent.click(screen.getByRole("button", { name: /Buscar equipamentos/ }));
+    await waitFor(() => expect(corpo).not.toBeNull());
+    expect(corpo.profiles).toEqual(["transporte", "malha_viaria"]);
+    expect(corpo.raio).toBe(1000);
+  });
 });
