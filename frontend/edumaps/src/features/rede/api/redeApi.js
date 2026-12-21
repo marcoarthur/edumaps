@@ -270,6 +270,11 @@ export function getRedeConferenciaCenso() {
 
 // #1031: os pedidos da rede às escolas.
 /** { hoje, resumo, pedidos } */
+/** #1033: a autoavaliação das escolas (o agregado e os encaminhados) */
+export function getRedeAutoavaliacao(ano) {
+  return apiClient.get(`/api/rede/autoavaliacao${ano ? `?ano=${ano}` : ""}`);
+}
+
 export function getRedePedidos() {
   return apiClient.get("/api/rede/pedidos");
 }

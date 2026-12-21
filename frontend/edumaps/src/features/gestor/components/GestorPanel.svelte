@@ -113,6 +113,7 @@
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/calendario" data-testid="link-gestor-calendario">O calendário</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/censo" data-testid="link-gestor-censo">A conferência do Censo</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/pedidos" data-testid="link-gestor-pedidos">Os pedidos da rede</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/autoavaliacao" data-testid="link-gestor-autoavaliacao">A autoavaliação</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/mural" data-testid="link-gestor-mural">O Mural da escola</a>
     </p>
   </header>

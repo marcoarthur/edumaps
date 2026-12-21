@@ -4,6 +4,8 @@
   {"id": "gestor-calendario", "publico": "P1", "papel": "gestor", "url": "/gestor/calendario", "teto": {"desktop": 2.5, "celular": 3.5}},
   {"id": "gestor-censo", "publico": "P1", "papel": "gestor", "url": "/gestor/censo", "teto": {"desktop": 2, "celular": 3}},
   {"id": "gestor-pedidos", "publico": "P1", "papel": "gestor", "url": "/gestor/pedidos", "teto": {"desktop": 1.5, "celular": 2.5}},
+  {"id": "gestor-autoavaliacao", "publico": "P1", "papel": "gestor", "url": "/gestor/autoavaliacao", "teto": {"desktop": 3, "celular": 5}},
+  {"id": "gestor-autoavaliacao-editar", "publico": "P1", "papel": "gestor", "url": "/gestor/autoavaliacao/{ano}/editar", "teto": {"desktop": 3, "celular": 5}},
   {"id": "rede-painel", "publico": "P2", "papel": "rede", "url": "/rede", "teto": {"desktop": 2, "celular": 2.5}},
   {"id": "rede-escolas", "publico": "P2", "papel": "rede", "url": "/rede/escolas", "teto": {"desktop": 1.5, "celular": 1.5}},
   {"id": "rede-mural", "publico": "P2", "papel": "rede", "url": "/rede/mural", "teto": {"desktop": 2, "celular": 2.5}},
@@ -11,5 +13,6 @@
   {"id": "rede-calendario", "publico": "P2", "papel": "rede", "url": "/rede/calendario", "teto": {"desktop": 2.5, "celular": 3.5}},
   {"id": "rede-censo", "publico": "P2", "papel": "rede", "url": "/rede/censo", "teto": {"desktop": 2.5, "celular": 3.5}},
   {"id": "rede-pedidos", "publico": "P2", "papel": "rede", "url": "/rede/pedidos", "teto": {"desktop": 1.5, "celular": 2.5}},
+  {"id": "rede-autoavaliacao", "publico": "P2", "papel": "rede", "url": "/rede/autoavaliacao", "teto": {"desktop": 2.5, "celular": 4}},
   {"id": "rede-whatsapp", "publico": "P2", "papel": "rede", "url": "/rede/whatsapp", "teto": {"desktop": 2.5, "celular": 4}}
 ]

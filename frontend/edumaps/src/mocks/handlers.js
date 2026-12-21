@@ -28,10 +28,12 @@ import { rankingRecorteHandlers } from "@/features/ranking-recorte/mocks/handler
 import { baseAnaliseHandlers } from "@/features/base-analise/mocks/handlers.js";
 import { contextoIdebHandlers } from "@/features/contexto-ideb/mocks/handlers.js";
 import { pedidosHandlers } from "@/features/pedidos/mocks/handlers.js";   // #1031
+import { autoavaliacaoHandlers } from "@/features/autoavaliacao/mocks/handlers.js";   // #1033
 
 export const handlers = [
   ...contextoIdebHandlers,
   ...pedidosHandlers,
+  ...autoavaliacaoHandlers,
   ...schoolsHandlers,
   ...networkCompareHandlers,
   ...clusterGeotagHandlers,
