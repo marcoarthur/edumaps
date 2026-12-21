@@ -6,6 +6,7 @@ use lib qw(t/lib lib);
 use Imports;
 use Test::Mojo;
 use Mojo::JSON ();
+use EduMaps::Model::OSM;
 use utf8;
 use open ':std', ':encoding(UTF-8)';
 
@@ -160,6 +161,12 @@ subtest 'POST: valida raio e catálogos' => sub {
   my $tx = $t->post_ok("/api/gestor/$INEP/osm/pois", $auth->(), json => {
     raio => 500, profiles => ['nao-existe'],
   })->status_is(400)->json_has('/error')->tx;
+
+  # #1028: as vias só com raio de 500 m a 1 km
+  for my $r (400, 1500) {
+    $t->post_ok("/api/gestor/$INEP/osm/pois", $auth->(), json => { raio => $r, profiles => ['equipamentos_publicos', 'malha_viaria'] })
+      ->status_is(400)->json_like('/error' => qr/raio de 500 m a 1 km/);
+  }
 };
 
 subtest 'GET status: seleção atual + resumo por categoria' => sub {
@@ -297,6 +304,14 @@ subtest 'task: completude da malha viária quando o perfil é pedido' => sub {
   is $c->{unidade}, 'm/km²', 'unidade';
   is $c->{raio}, 500, 'raio do indicador';
   ok( ($c->{valor} // 0) > 0, "densidade positiva ($c->{valor})" );
+
+  # #1028: a via conta para a completude, mas não é equipamento
+  my $m = EduMaps::Model::OSM->new;
+  my $sum = $m->school_pois_summary($INEP);
+  ok !(grep { $_->{category} =~ /^highway=residential/ } @{ $sum->{resumo} }), 'a via não entra no resumo';
+  my $gj = $m->school_pois_geojson($INEP);
+  ok !(grep { ($_->{properties}{osm_id} // 0) == 920100 } @{ $gj->{features} }), 'nem no mapa';
+  $t->get_ok("/api/gestor/$INEP/osm/pois", $auth->())->status_is(200)->json_is('/completude_malha/extraido', 1);
 
   $minion->backend->remove_job($job_id);
   $dbh->do('DELETE FROM clean.school_osm_feature WHERE co_entidade = ?', {}, $INEP);

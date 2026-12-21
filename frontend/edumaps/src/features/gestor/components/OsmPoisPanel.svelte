@@ -28,6 +28,10 @@
     formatUpdatedAt,
     categoryColor,
     categoryLabel,
+    OSM_VIAS_PROFILE,
+    OSM_VIAS_RAIO_MIN,
+    OSM_VIAS_RAIO_MAX,
+    confiabilidadeMapa,
   } from "../constants/osm.js";
 
   /** @type {{ inep: string|number }} */
@@ -41,6 +45,16 @@
   let progress = $state(null);
   let selectedProfiles = $state([...OSM_DEFAULT_PROFILES]);
   let raio = $state(OSM_RAIO_DEFAULT);
+  let medirVias = $state(false);   // #1028
+  const raioMin = $derived(medirVias ? OSM_VIAS_RAIO_MIN : OSM_RAIO_MIN);
+  const raioMax = $derived(medirVias ? OSM_VIAS_RAIO_MAX : OSM_RAIO_MAX);
+  const confiabilidade = $derived(status ? confiabilidadeMapa(status.completude_malha) : null);
+  const perfisDaBusca = () => [...selectedProfiles, ...(medirVias ? [OSM_VIAS_PROFILE] : [])];
+
+  function alternarVias() {
+    medirVias = !medirVias;
+    if (medirVias) raio = Math.min(OSM_VIAS_RAIO_MAX, Math.max(OSM_VIAS_RAIO_MIN, Number(raio)));
+  }
   let confirmOpen = $state(false);
   let hidden = $state({});
   let cancelWatch = null;
@@ -73,7 +87,11 @@
     try {
       status = await getOsmPoisStatus(inep);
       canManage = true;
-      if (status?.profiles?.length) selectedProfiles = status.profiles;
+      if (status?.profiles?.length) {
+        medirVias = status.profiles.includes(OSM_VIAS_PROFILE);
+        const cats = status.profiles.filter((p) => p !== OSM_VIAS_PROFILE);
+        selectedProfiles = cats.length ? cats : [...OSM_DEFAULT_PROFILES];
+      }
       if (status?.raio) raio = status.raio;
       // Se já há job em andamento, trava a interface e anexa ao progresso.
       if (status?.job_id) attach(status.job_id);
@@ -126,13 +144,13 @@
     progress = { percent: 0, message: "Enfileirando…" };
     eventBus.emit(
       OSM_EVENTS.START,
-      { inep, raio: Number(raio), profiles: selectedProfiles },
+      { inep, raio: Number(raio), profiles: perfisDaBusca() },
       { source: "OsmPoisPanel" },
     );
     try {
       const { job_id } = await requestOsmPois(inep, {
         raio: Number(raio),
-        profiles: selectedProfiles,
+        profiles: perfisDaBusca(),
         refresh,
       });
       attach(job_id);
@@ -219,8 +237,8 @@
           <input
             id="osm-raio"
             type="range"
-            min={OSM_RAIO_MIN}
-            max={OSM_RAIO_MAX}
+            min={raioMin}
+            max={raioMax}
             step={OSM_RAIO_STEP}
             value={raio}
             disabled={busy}
@@ -228,10 +246,19 @@
             class="w-full"
           />
           <div class="flex justify-between text-xs text-gray-500">
-            <span>{OSM_RAIO_MIN} m</span>
-            <span>{OSM_RAIO_MAX} m</span>
+            <span>{raioMin} m</span>
+            <span>{raioMax} m</span>
           </div>
         </div>
+
+        <label class="flex items-start gap-2 text-sm text-gray-700">
+          <input type="checkbox" class="mt-0.5 rounded border-gray-300" checked={medirVias} disabled={busy}
+            onchange={alternarVias} data-testid="osm-medir-vias" />
+          <span>
+            Medir também as vias em volta (a confiabilidade do mapa).
+            <span class="block text-xs text-gray-500">Com esta opção, o raio fica entre {OSM_VIAS_RAIO_MIN} m e {OSM_VIAS_RAIO_MAX / 1000} km.</span>
+          </span>
+        </label>
 
         <div class="flex items-center gap-3">
           <button
@@ -281,6 +308,13 @@
           <h3 class="text-sm font-semibold text-gray-800">
             Equipamentos encontrados {status ? `(${status.total ?? 0})` : ""}
           </h3>
+          {#if confiabilidade}
+            <p class="text-sm rounded-md border p-2 {confiabilidade.nivel === 'baixa' || confiabilidade.nivel === 'sem_via' ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-gray-200 bg-gray-50 text-gray-700'}"
+              data-testid="osm-confiabilidade" data-nivel={confiabilidade.nivel}
+              role={confiabilidade.nivel === "baixa" || confiabilidade.nivel === "sem_via" ? "note" : undefined}>
+              {#if confiabilidade.nivel === "baixa" || confiabilidade.nivel === "sem_via"}<span aria-hidden="true">▲ </span>{/if}{confiabilidade.texto}
+            </p>
+          {/if}
           {#if !status || (status.total ?? 0) === 0}
             <p class="text-sm text-gray-500">Nenhum equipamento carregado ainda.</p>
           {:else}

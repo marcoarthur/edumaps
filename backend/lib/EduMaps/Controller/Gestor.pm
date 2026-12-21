@@ -2108,6 +2108,12 @@ sub osm_pois_request($self) {
       unless EduMaps::Services::OSM::Query->valid_profile($p);
   }
 
+  # #1028: as vias (a confiabilidade do mapa) só com raio de 500 m a 1 km. A
+  # completude usa o buffer de 500 m; acima de 1 km a extração das vias pesa
+  # demais no Overpass (2 slots).
+  return $self->render(json => { error => 'Para medir as vias em volta, use um raio de 500 m a 1 km.' }, status => 400)
+    if (grep { $_ eq 'malha_viaria' } @$profiles) && ($raio < 500 || $raio > 1000);
+
   # Idempotência: reusa o job pendente/ativo desta escola.
   if (my $existing = $self->_pending_osm_job($cod_inep)) {
     $self->res->headers->header('Location' => "/api/task/progress?job_id=$existing");

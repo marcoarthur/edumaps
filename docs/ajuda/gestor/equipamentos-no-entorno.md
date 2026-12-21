@@ -3,10 +3,10 @@ titulo: "Ver os equipamentos públicos no entorno da escola"
 publico: [gestor]
 modulo: gestor
 nivel: basico
-status: parcial
+status: ativo
 relacionadas: [area-de-influencia, ivet, painel-da-escola]
 funcionalidade: ../../funcionalidades/gestor/equipamentos-entorno.md
-ultima_revisao: 2026-11-02
+ultima_revisao: 2026-12-21
 ---
 
 # Ver os equipamentos públicos no entorno da escola
@@ -33,17 +33,21 @@ público e colaborativo), desenha tudo num mapa e conta quantos há de cada tipo
 3. **Escolher a distância:** em **Raio do buffer** (o raio do círculo em volta
    da escola), arraste de 100 m a 10.000 m (10 km), de 100 em 100 m. O padrão
    é 1.000 m.
-4. **Buscar:** clique em **Buscar equipamentos no entorno**. Uma barra mostra
+4. **Medir a confiabilidade do mapa (opcional):** marque **Medir também as
+   vias em volta**. A busca passa a trazer as ruas num raio de 500 m, que
+   dizem o quanto o mapa da região está preenchido. Com esta opção, o raio
+   fica entre 500 m e 1 km.
+5. **Buscar:** clique em **Buscar equipamentos no entorno**. Uma barra mostra
    o andamento em %. Você pode sair da página: a busca continua, e o painel
    volta a acompanhá-la quando você retorna.
-5. **Se os dados forem recentes:** quando a última busca tem menos de 7 dias,
+6. **Se os dados forem recentes:** quando a última busca tem menos de 7 dias,
    aparece **Os dados são recentes**. **Atualizar mesmo assim** refaz a busca
    e substitui a anterior; **Cancelar** mantém o que já existe.
-6. **Ler o resultado:** o mapa mostra a escola, o círculo do raio e cada
+7. **Ler o resultado:** o mapa mostra a escola, o círculo do raio e cada
    equipamento colorido por categoria; clique num ponto para ver o nome (quando
    o mapa o tem) e o tipo. Em **Equipamentos encontrados (N)**, cada categoria
    aparece com sua cor e quantidade; desmarque a caixa para escondê-la do mapa.
-7. **Como saber que deu certo:** aparece o aviso “Equipamentos do entorno
+8. **Como saber que deu certo:** aparece o aviso “Equipamentos do entorno
    atualizados.” e, ao lado do botão, **Atualizado em** com a data e a hora da
    busca.
 
@@ -61,14 +65,21 @@ público e colaborativo), desenha tudo num mapa e conta quantos há de cada tipo
   (ou que ela não encontrou nada mapeado): não é uma medida do bairro.
 - Ao abrir a seção, os catálogos e o raio voltam a ser os da última busca, e
   os números se referem a ela.
+- **A confiabilidade do mapa** aparece acima da lista:
+  - **"ainda não foi medida"**: a última busca não mediu as vias;
+  - **"pouca via mapeada"** (com ▲): menos de 5 km de rua por km² num raio de
+    500 m. A falta de um equipamento pode ser falta de mapa. Em área rural,
+    pouca rua também é normal;
+  - **"parece bem preenchido"**: o mapa da região está bem coberto, mas pode
+    não ter todos os equipamentos.
+  - O corte de 5 km por km² é uma referência do EduMaps, não um número
+    oficial. As ruas não entram na lista de equipamentos nem no mapa.
 
 ## Limitações conhecidas
 
-- **A medida de confiabilidade do mapa ainda não aparece na tela.** A
-  plataforma sabe calcular quanto das ruas do entorno está mapeado (um sinal de
-  quanto confiar nos equipamentos encontrados), mas esse indicador ainda não é
-  mostrado nesta seção. Até lá, desconfie de totais baixos em áreas que você
-  sabe serem movimentadas.
+- **A confiabilidade do mapa é uma densidade de ruas, não uma porcentagem.**
+  Não há um mapa oficial de ruas para comparar; por isso o EduMaps não diz
+  "N% mapeado".
 - Cada nova busca **substitui** a anterior: não há histórico de buscas nem
   comparação entre datas.
 - Os resultados são da escola, não de cada gestor: uma busca feita por outro

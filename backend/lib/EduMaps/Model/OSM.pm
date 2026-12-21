@@ -192,9 +192,14 @@ sub record_selection($self, $co_entidade, $nu_ano_censo, $raio, $profiles, $dige
 }
 
 # Resumo dos POIs relacionados à escola, por categoria.
+# As vias (highway=* que não são pontos) vêm do perfil `malha_viaria` e só
+# servem à completude da malha (#1028): não são equipamentos, ficam fora do
+# resumo e do mapa. O ponto de ônibus (highway=bus_stop, nó) continua.
+our $SEM_VIAS = q{NOT (f.tags_key = 'highway' AND f.osm_type <> 'node')};
+
 sub school_pois_summary($self, $co_entidade, $nu_ano_censo = undef) {
   my @params = ($co_entidade);
-  my $where  = 's.co_entidade = ?';
+  my $where  = "s.co_entidade = ? AND $SEM_VIAS";
   if (defined $nu_ano_censo) {
     $where .= ' AND s.nu_ano_censo = ?';
     push @params, $nu_ano_censo;
@@ -237,7 +242,7 @@ sub school_location($self, $co_entidade, $nu_ano_censo = undef) {
 # centroide (ST_PointOnSurface) — leve para desenhar no mapa.
 sub school_pois_geojson($self, $co_entidade, $nu_ano_censo = undef) {
   my @params = ($co_entidade);
-  my $where  = 's.co_entidade = ?';
+  my $where  = "s.co_entidade = ? AND $SEM_VIAS";
   if (defined $nu_ano_censo) {
     $where .= ' AND s.nu_ano_censo = ?';
     push @params, $nu_ano_censo;

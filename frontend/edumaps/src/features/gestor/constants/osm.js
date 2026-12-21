@@ -118,3 +118,34 @@ export function formatUpdatedAt(value) {
   if (Number.isNaN(d.getTime())) return String(value);
   return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
+
+// #1028: a confiabilidade do mapa. As vias (perfil `malha_viaria`) medem a
+// completude do OpenStreetMap em volta da escola (buffer de 500 m). Só com
+// raio de 500 m a 1 km: a completude usa os 500 m, e mais que 1 km pesa no
+// Overpass. As vias não são equipamentos: não entram no resumo nem no mapa.
+export const OSM_VIAS_PROFILE = "malha_viaria";
+export const OSM_VIAS_RAIO_MIN = 500;
+export const OSM_VIAS_RAIO_MAX = 1000;
+// Referência do EduMaps (não oficial): abaixo de 5 km de via por km² num raio
+// de 500 m, o mapa em volta é ralo. Uma área urbana com quadras de ~100 m tem
+// perto de 20 km/km²; pouca via é falta de mapa ou área rural.
+export const OSM_VIAS_BAIXA_KM_KM2 = 5;
+
+/**
+ * A frase da confiabilidade do mapa a partir de `completude_malha` do status.
+ * @returns {{ nivel: "sem_medida"|"sem_via"|"baixa"|"boa", texto: string, valor?: string }}
+ */
+export function confiabilidadeMapa(c) {
+  if (!c || !c.extraido || c.valor === null || c.valor === undefined) {
+    return { nivel: "sem_medida", texto: "A confiabilidade do mapa ainda não foi medida. Marque \"Medir também as vias em volta\" e busque de novo." };
+  }
+  const km = c.valor / 1000;
+  const valor = km.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  if (km === 0) {
+    return { nivel: "sem_via", valor, texto: "Nenhuma via mapeada num raio de 500 m da escola: o mapa desta região é fraco, e a falta de um equipamento pode ser falta de mapa." };
+  }
+  if (km < OSM_VIAS_BAIXA_KM_KM2) {
+    return { nivel: "baixa", valor, texto: `Pouca via mapeada em volta da escola (${valor} km por km², num raio de 500 m). A falta de um equipamento pode ser falta de mapa, não do equipamento. Em área rural, pouca via também é normal.` };
+  }
+  return { nivel: "boa", valor, texto: `O mapa em volta da escola parece bem preenchido (${valor} km de via por km², num raio de 500 m). Ainda assim, o OpenStreetMap pode não ter todos os equipamentos.` };
+}
