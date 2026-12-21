@@ -8,7 +8,8 @@
 
 - **Rodada OP** (proposta do developer, o próximo ciclo da gestão): `docs/personas/publicos/avaliacoes/2026-12-20-proximo-ciclo-gestao.md`. À frente o calendário, a conferência do Censo e os pedidos da rede; fora a equipe, as ocorrências com aluno, a comunidade e o offline. OP-01 a OP-08: issues só com o OK.
 - **Decisão do developer (20/12): o WhatsApp é pago pela rede** (OP-06): o número e a cobrança da Meta são da rede, não da diretora nem do EduMaps. O Telegram segue primeiro (decisão de 11/10).
-- **Folha do LXC (PR #1027, merge só depois de validar no LXC, pedido do developer):** rótulos de 2025 consertados (27,4 mi linhas), índices recriados, MVs do salário recalculadas; `folha_escola_ano` em pedaços de 4 dígitos do INEP (3 dígitos ainda passava de 2,5 GB de temp). O host caiu uma vez durante a sessão e voltou.
+- **Folha do LXC: PR #1027 mergeado (2b8f51f9) com o OK do developer**, depois de validado no LXC. #1025 e #1026 fechadas; **#1024 aberta** (dinheiro de SP 26 s). Rótulos de 2025 consertados (27,4 mi de linhas), MVs do salário recalculadas (5.306 municípios, eram 13), `folha_escola_ano` recarregada (95.200 escolas, 45 min). O estouro de temporário vinha do código 99999998 (32 mil pessoas): as medianas eram juntadas antes de agregar. Imagens locais reconstruídas; md5 do backend confere. Nota técnica 370; ciclo `2026-12-20-folha-lxc`.
+- Pendente: tirar o `pendente` do piso, financeiro e dinheiro em `e2e/auditoria/paginas.json` depois de nova rodada da auditoria.
 - Plano v2.62 (rodada OP).
 
 ## Sessão 2026-12-19: a revisão de UX por público (#1008 a #1015)

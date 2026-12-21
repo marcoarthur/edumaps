@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-20 — Ciclo "a folha do LXC" (#1024 a #1026): a v2.64
+
+- **Ciclo:** [ciclos/2026-12-20-folha-lxc.md](publicos/ciclos/2026-12-20-folha-lxc.md), nota técnica 370, PR #1027.
+- **No plano:** a linha da versão; o risco "Desempenho no volume real" com o que já abre e o que falta; o parágrafo da P5 em públicos-alvo (duas das três rotas corrigidas).
+- **Pendência:** a #1024 (o dinheiro de uma capital leva 26 s); a AN-12 da P5 pode ser reavaliada.
+
 ### 2026-12-20 — Decisão: a rede paga o WhatsApp: a v2.63
 
 - **Decisão do developer (20/12), OP-06:** a rede paga a mensagem, pelo número dela. No plano: a linha da versão, o risco "Custo do WhatsApp" rebaixado a baixo, o item 4a da §11 e o "o que falta" da P2.
