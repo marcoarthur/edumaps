@@ -794,7 +794,55 @@ sub financial_summary($self, $params) {
 # abaixo da real. Estimativa: cada mês incompleto vale um mês típico da
 # parcela de 70% (a mediana dos meses completos, sem dezembro, que tem o
 # 13º). Cuiabá 2025: setembro e outubro; 77,8% na tela, ~83% estimado.
-sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, $incompletos = []) {
+# #1024: o resumo da folha da rede para a página do dinheiro do município,
+# sem o painel financeiro inteiro. Lê a folha agregada (analytics.mv_folha_mes,
+# #947) para os anos, os meses e as fontes; só a contagem das pessoas vai à
+# folha bruta. No LXC, o painel inteiro levava 23 s em São Paulo (as
+# categorias, as partes da rede e a folha por aluno, que a página não usa).
+# Devolve as chaves que o DinheiroMunicipio->resumo_folha lê.
+sub folha_resumo_rede ($self, $ibge, $ano = undef) {
+  my $dbh  = $self->schema->storage->dbh;
+  my $cod6 = substr("$ibge", 0, 6);
+  my $anos = [ map { 0 + $_ } @{ $dbh->selectcol_arrayref(
+    'SELECT DISTINCT ano FROM analytics.mv_folha_mes WHERE cod6 = ? ORDER BY ano DESC', undef, $cod6) } ];
+  return { error => 'ano_sem_folha', anos => $anos } if defined $ano && !grep { $_ == $ano } @$anos;
+  $ano //= $anos->[0];
+  return { ano => undef, anos => $anos, total_profissionais => 0 } unless defined $ano;
+
+  my $mes = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $cod6, $ano);
+    SELECT mes AS m, SUM(f70)::float AS v, SUM(f30)::float AS f30, SUM(fo)::float AS fo, SUM(total)::float AS total
+      FROM analytics.mv_folha_mes WHERE cod6 = ? AND ano = ? GROUP BY mes ORDER BY mes
+    SQL
+  my %f = (fundeb_70 => 0, fundeb_30 => 0, outras => 0, total => 0);
+  for my $r (@$mes) {
+    $f{fundeb_70} += $r->{v} // 0; $f{fundeb_30} += $r->{f30} // 0;
+    $f{outras} += $r->{fo} // 0;   $f{total} += $r->{total} // 0;
+  }
+  my $por_fonte;
+  if ($f{total} > 0) {
+    my $resto = $f{total} - $f{fundeb_70} - $f{fundeb_30} - $f{outras};
+    $por_fonte = { %f, nao_informado => (abs($resto) < 0.01 ? 0 : 0 + sprintf('%.2f', $resto)) };
+  }
+  my ($pessoas) = $dbh->selectrow_array(
+    'SELECT COUNT(*)::int FROM (SELECT DISTINCT cpf, nome_profissional FROM clean.remuneracao_municipal WHERE cod_municipio::text = ? AND ano = ?) x',
+    undef, $cod6, $ano);
+  my $salario_rede = EduMaps::BaseAnalise->salario_rede($dbh, $cod6)->{"$cod6|$ano"};
+  my $incompletos  = EduMaps::BaseAnalise->meses_incompletos($dbh, $cod6)->{"$cod6|$ano"} // [];
+  my $series = [ map { +{ mes_num => $_->{m} } } @$mes ];
+  my $fundeb = $self->_folha_fundeb($dbh, $cod6, $ano, $por_fonte, $salario_rede, scalar @$series,
+    [ map { $_->{mes} } @$incompletos ], [ map { +{ m => $_->{m}, v => $_->{v} // 0 } } @$mes ]);
+  $fundeb->{nota} = $fundeb->{estimada_descartada} ? 'estimativa_acima_100'
+    : EduMaps::Model::Redes->fundeb_nota($fundeb->{parte_70}) if $fundeb;
+  return {
+    ano => $ano, anos => $anos, periodo => _periodo($series), por_fonte => $por_fonte,
+    total_profissionais => ($pessoas // 0) + 0, fundeb => $fundeb,
+    carga_folha => EduMaps::BaseAnalise->cargas_folha($dbh)->{"$cod6|$ano"},
+  };
+}
+
+# $mes_f70 (#1024): a parcela de 70% por mês já agregada ({ m, v }); sem
+# ela, soma da folha bruta.
+sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, $incompletos = [], $mes_f70 = undef) {
   return undef unless $cod6;
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano);
     SELECT exercicio::int AS ano, SUM(valor)::float AS receita,
@@ -822,7 +870,7 @@ sub _folha_fundeb ($self, $dbh, $cod6, $ano, $por_fonte, $salario_rede, $meses, 
   my ($pago_est, @inc);
   if ($mesmo && defined $pago) {
     my %inc = map { $_ => 1 } @$incompletos;
-    my $mes = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano);
+    my $mes = $mes_f70 ? [ map { +{ %$_ } } @$mes_f70 ] : $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$cod6", $ano);
       SELECT CASE left(mes, 3) WHEN 'Jan' THEN 1 WHEN 'Fev' THEN 2 WHEN 'Mar' THEN 3 WHEN 'Abr' THEN 4
                WHEN 'Mai' THEN 5 WHEN 'Jun' THEN 6 WHEN 'Jul' THEN 7 WHEN 'Ago' THEN 8 WHEN 'Set' THEN 9
                WHEN 'Out' THEN 10 WHEN 'Nov' THEN 11 WHEN 'Dez' THEN 12 END AS m,

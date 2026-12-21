@@ -122,8 +122,11 @@
       <button type="button" class="px-2 py-1 border rounded-md disabled:opacity-50" disabled={pagina === 0} onclick={() => (pagina -= 1)}>← Anterior</button>
       <button type="button" class="px-2 py-1 border rounded-md disabled:opacity-50" disabled={pagina >= paginas - 1} onclick={() => (pagina += 1)}>Próxima →</button>
     </div>
-    <DataTable {columns} data={visiveis} caption="Profissionais do magistério abaixo do piso no ano"
-      onsort={(campo, dir) => { ordem = { campo, dir }; pagina = 0; }} />
+    <!-- #1024: dez colunas não cabem no celular; a tabela rola, a página não -->
+    <div class="overflow-x-auto" data-testid="tabela-lista-piso">
+      <DataTable {columns} data={visiveis} caption="Profissionais do magistério abaixo do piso no ano"
+        onsort={(campo, dir) => { ordem = { campo, dir }; pagina = 0; }} />
+    </div>
   {/if}
   <FonteDado tela="folha" class="pt-2" />
 </div>
