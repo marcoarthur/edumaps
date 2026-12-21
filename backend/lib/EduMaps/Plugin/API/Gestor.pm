@@ -355,6 +355,8 @@ sub register($self, $app, @args) {
   # --- o calendário da escola (#1029) ---------------------------------------
   $auth->get('/:cod_inep/calendario' => $check)->to('gestor_calendario#mostrar')->name('gestor_calendario');
   $auth->get('/:cod_inep/calendario/ics' => $check)->to('gestor_calendario#ics')->name('gestor_calendario_ics');
+  # #1030: a conferência do Censo (o último publicado ao lado do anterior)
+  $auth->get('/:cod_inep/censo' => $check)->to('gestor_censo#mostrar')->name('gestor_conferencia_censo');
 
   # --- o assessor do gestor: o perfil e os apontes (#855, épico #854) ------
   $auth->get('/:cod_inep/assessor' => $check)

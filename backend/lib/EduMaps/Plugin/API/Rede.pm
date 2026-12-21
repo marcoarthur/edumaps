@@ -21,6 +21,7 @@ sub register ($self, $app, @args) {
   $auth->get('/painel')->to('rede#painel')->name('rede_painel');
   $auth->get('/calendario')->to('rede#calendario')->name('rede_calendario');                         # #1029
   $auth->get('/calendario/ics')->to('rede#calendario_ics')->name('rede_calendario_ics');
+  $auth->get('/censo')->to('rede#conferencia_censo')->name('rede_conferencia_censo');                 # #1030
   $auth->get('/matriculas')->to('rede#matriculas')->name('rede_matriculas');                        # #780
   $auth->get('/indicadores')->to('rede#indicadores')->name('rede_indicadores');
   $auth->get('/custos')->to('rede#custos')->name('rede_custos');

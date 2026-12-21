@@ -32,7 +32,13 @@ our @COLUNAS = qw(QT_MAT_BAS QT_MAT_INF QT_MAT_INF_CRE QT_MAT_INF_PRE QT_MAT_FUN
 our @REDE = qw(TP_DEPENDENCIA CO_MUNICIPIO);
 use constant MINIMO_ESCOLAS => 150_000;
 
-sub tabelas ($self, $args = {}) { return ('clean.censo_matriculas_serie') }
+# #1030: a tabela, as colunas e o resumo da carga são métodos, para a série
+# das escolas (CensoEscolasSerie) reaproveitar a leitura e a gravação.
+sub tabela  ($self) { 'clean.censo_matriculas_serie' }
+sub colunas ($self) { (@COLUNAS, @REDE) }
+sub resumo  ($self) { 'colunas principais de matrícula, rede e município' }
+
+sub tabelas ($self, $args = {}) { return ($self->tabela) }
 
 sub url_origem ($self, $ano) { "https://download.inep.gov.br/dados_abertos/microdados_censo_escolar_$ano.zip" }
 
@@ -43,7 +49,8 @@ sub ler ($self, $arquivo, $ano) {
   open my $fh, '<:encoding(latin-1)', $arquivo or die "Não abriu $arquivo: $!\n";
   my $cab = $csv->getline($fh) or die "Arquivo vazio: $arquivo\n";
   my %i; @i{ map { uc } @$cab } = 0 .. $#$cab;
-  my @faltam = grep { !exists $i{$_} } ('NU_ANO_CENSO', 'CO_ENTIDADE', @COLUNAS, @REDE);
+  my @colunas = $self->colunas;
+  my @faltam = grep { !exists $i{$_} } ('NU_ANO_CENSO', 'CO_ENTIDADE', @colunas);
   die "Colunas ausentes em $arquivo: @faltam\n" if @faltam;
   my @linhas;
   while (my $r = $csv->getline($fh)) {
@@ -52,7 +59,7 @@ sub ler ($self, $arquivo, $ano) {
     my $ent = $r->[ $i{CO_ENTIDADE} ];
     die "Escola sem CO_ENTIDADE na linha " . ($. // '?') . "\n" unless defined $ent && $ent =~ /^\d+$/;
     push @linhas, [ 0 + $ano, 0 + $ent,
-      map { my $v = $r->[ $i{$_} ]; (defined $v && $v =~ /^\d+$/) ? 0 + $v : undef } @COLUNAS, @REDE ];
+      map { my $v = $r->[ $i{$_} ]; (defined $v && $v =~ /^\d+$/) ? 0 + $v : undef } @colunas ];
   }
   close $fh;
   return \@linhas;
@@ -75,11 +82,12 @@ sub run ($self, $args = {}) {
   }
 
   my $dbh = $self->app->schema->storage->dbh;
-  my $cols = join ', ', 'nu_ano_censo', 'co_entidade', map { lc } @COLUNAS, @REDE;
+  my $tabela = $self->tabela;
+  my $cols = join ', ', 'nu_ano_censo', 'co_entidade', map { lc } $self->colunas;
   $dbh->begin_work;
   eval {
-    $dbh->do('DELETE FROM clean.censo_matriculas_serie WHERE nu_ano_censo = ?', undef, $ano);
-    $dbh->do("COPY clean.censo_matriculas_serie ($cols) FROM STDIN");
+    $dbh->do("DELETE FROM $tabela WHERE nu_ano_censo = ?", undef, $ano);
+    $dbh->do("COPY $tabela ($cols) FROM STDIN");
     $dbh->pg_putcopydata(join("\t", map { $_ // '\N' } @$_) . "\n") for @$linhas;
     $dbh->pg_putcopyend;
     $dbh->commit;
@@ -88,14 +96,14 @@ sub run ($self, $args = {}) {
 
   my $sha = Digest::SHA->new(256)->addfile($arquivo)->hexdigest;
   $self->upsert_metadata(
-    'clean.censo_matriculas_serie',
+    $tabela,
     "microdados_ed_basica_$ano.csv",
     $self->url_origem($ano),
     undef,
     $n,
-    sprintf('Edição %d do Censo Escolar (INEP), %d escolas, colunas principais de matrícula, rede e município; sha256 do CSV %s.', $ano, $n, $sha),
+    sprintf('Edição %d do Censo Escolar (INEP), %d escolas, %s; sha256 do CSV %s.', $ano, $n, $self->resumo, $sha),
   );
-  $self->log_info("Censo $ano: $n escolas gravadas em clean.censo_matriculas_serie");
+  $self->log_info("Censo $ano: $n escolas gravadas em $tabela");
   return $n;
 }
 

@@ -213,6 +213,8 @@ Args por job:
   IBGE     anos (sintaxe do SIDRA: "last 10", "2019,2020", "2010-2021")
   IBGEPopulacaoIdade  csv (relê o bruto preservado, sem baixar de novo)
   CensoMatriculasSerie  ano=AAAA csv=<microdados_ed_basica_AAAA.csv do INEP> (#773)
+  CensoEscolasSerie  ano=AAAA csv=<microdados_ed_basica_AAAA.csv do INEP> (#1030; infraestrutura,
+                     docentes e turmas para a conferência do Censo)
   SinascNascidos  anos=2017-2024 preliminar=2025 uf=SP,RJ retomar=1 (#801; o serviço analítico
                   baixa e conta cada .dbc, só a contagem fica)
   NormasPdde  so=<id da norma>,… pdf_dir=<PDFs já baixados, <id>.pdf> manifesto=<yml> (#838; o acervo
