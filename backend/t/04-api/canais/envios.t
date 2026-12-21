@@ -198,7 +198,7 @@ subtest 'envios: rascunho, 400/404/409' => sub {
 
   $t->post_ok("$B/envios/$env->{id}/previa", $A->())->status_is(200)
     ->json_is('/assunto', 'Reunião de pais e mestres')
-    ->json_is('/estimativa', { destinatarios => 3, ignorados_optout => 0, ignorados_duplicado => 1 })
+    ->json_is('/estimativa', { destinatarios => 3, ignorados_optout => 0, ignorados_duplicado => 1, sem_canal => 0 })
     ->json_like('/texto', qr{Na sexta\.\n\n--\n.*/privacidade/sair/EXEMPLO}s);
 };
 
