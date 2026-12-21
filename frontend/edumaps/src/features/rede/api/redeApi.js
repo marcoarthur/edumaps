@@ -296,3 +296,30 @@ export function baixarDocumentoPedido(id, inep) {
 export function getRedePedidosConselho(ano) {
   return apiClient.get("/api/rede/pedidos/conselho", ano ? { ano } : {});
 }
+
+// #1032 (fase 2): o WhatsApp da rede. `rede` = { tp_dependencia, co_municipio }
+// quando a conta tem mais de uma rede.
+const redeQuery = (rede) => (rede ? { tp_dependencia: rede.tp_dependencia, co_municipio: rede.co_municipio } : {});
+
+/** A conta (sem o token), os modelos e o gasto; ou { escolha: [redes] }. */
+export function getRedeWhatsapp(rede) {
+  return apiClient.get("/api/rede/whatsapp", redeQuery(rede));
+}
+
+/** { waba_id, phone_number_id, token?, app_secret?, modelos?: { tipo: { nome, idioma } } } */
+export function salvarRedeWhatsapp(dados, rede) {
+  return apiClient.put("/api/rede/whatsapp", { ...dados, ...redeQuery(rede) });
+}
+
+export function testarRedeWhatsapp(rede) {
+  return apiClient.post("/api/rede/whatsapp/testar", redeQuery(rede));
+}
+
+export function ligarRedeWhatsapp(ligado, rede) {
+  return apiClient.post("/api/rede/whatsapp/ligar", { ligado, ...redeQuery(rede) });
+}
+
+export function removerRedeWhatsapp(rede) {
+  const q = new URLSearchParams(redeQuery(rede)).toString();
+  return apiClient.delete(`/api/rede/whatsapp${q ? `?${q}` : ""}`);
+}

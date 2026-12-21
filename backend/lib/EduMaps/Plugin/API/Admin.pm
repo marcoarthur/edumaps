@@ -61,6 +61,15 @@ sub register ($self, $app, @args) {
   $auth->post('/canais/envios/suspensoes/:cod_inep/reativar' => [ cod_inep => qr/\d+/ ])
     ->to('admin#canais_envios_reativar')->name('admin_canais_envios_reativar');
 
+  # O WhatsApp das redes (#1032, fase 2): as contas, suspender e reativar.
+  my $rwa = [ tp => qr/\d{1,2}/, mun => qr/\d{1,7}/ ];
+  $auth->get('/canais/whatsapp-redes')
+    ->to('rede_whatsapp#admin_lista')->name('admin_whatsapp_redes');
+  $auth->post('/canais/whatsapp-redes/:tp/:mun/suspender' => $rwa)
+    ->to('rede_whatsapp#admin_suspender')->name('admin_whatsapp_rede_suspender');
+  $auth->post('/canais/whatsapp-redes/:tp/:mun/reativar' => $rwa)
+    ->to('rede_whatsapp#admin_reativar')->name('admin_whatsapp_rede_reativar');
+
   # Consentimento versionado da autoinscrição (#214, RF-208): rascunho ->
   # publicar (vira vigente; a anterior é arquivada). Publicada é imutável.
   my $versao_id = [ id => qr/\d+/ ];

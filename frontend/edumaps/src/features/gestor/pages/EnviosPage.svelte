@@ -354,7 +354,7 @@
                     <span class="truncate">{e.assunto}</span>
                   </p>
                   <p class="text-xs text-gray-500">
-                    {rotuloOperacao(e.operacao)}{#if e.canal === "telegram"} · pelo {rotuloCanal(e.canal)}{/if} · para {e.alvo?.nome ?? "alvo excluído"}
+                    {rotuloOperacao(e.operacao)}{#if e.canal && e.canal !== "email"} · pelo {rotuloCanal(e.canal)}{/if} · para {e.alvo?.nome ?? "alvo excluído"}
                     {e.alvo?.tipo === "segmento" ? "(lista dinâmica)" : ""}
                     {#if e.status !== "rascunho"}· {resumoContadores(e.contadores)}{/if}
                     · {dataDoEnvio(e)}

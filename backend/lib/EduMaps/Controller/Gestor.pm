@@ -616,7 +616,7 @@ sub canais_envios_create($self) {
     $model->envio_criar(
       cod_inep  => $self->param('cod_inep'),
       gestor_id => $self->stash('gestor')->{id},
-      map { $_ => $in->{$_} } grep { exists $in->{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo),
+      map { $_ => $in->{$_} } grep { exists $in->{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo modelo_tipo modelo_campos),
     );
   });
   return if $self->stash('guard_rendered');
@@ -644,7 +644,7 @@ sub canais_envios_update($self) {
     or return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400);
   my $model = $self->instantiate_model(model => 'Canal');
   my %campos = map { $_ => $in->{$_} }
-               grep { exists $in->{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo);
+               grep { exists $in->{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo modelo_tipo modelo_campos);
   my $r = $self->_guard_api(sub {
     $model->envio_atualizar($self->param('cod_inep'), $self->param('id'), %campos);
   });

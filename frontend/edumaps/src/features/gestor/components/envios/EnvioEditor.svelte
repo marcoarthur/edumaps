@@ -26,6 +26,9 @@
   import ConfirmDialog from "@/shared/ui/components/ConfirmDialog.svelte";
   import TextoMarkdown from "@/features/inscricao/components/TextoMarkdown.svelte";
 
+  const TITULO_PREVIA = { email: "Prévia do e-mail", telegram: "Prévia da mensagem do Telegram", whatsapp: "Prévia da mensagem do WhatsApp" };
+  const SEM_CANAL = { telegram: "Telegram confirmado", whatsapp: "telefone confirmado" };
+
   /**
    * @type {{
    *   inep: string|number,
@@ -69,6 +72,8 @@
       : chaveAlvo(alvo0?.tipo, alvo0?.id),
     operacao: inicial?.operacao ?? "aviso",
     canal: inicial?.canal ?? "email",   // #1032
+    modelo_tipo: inicial?.modelo_tipo ?? "",
+    modelo_campos: [...(inicial?.modelo_campos ?? [])],
     assunto: inicial?.assunto ?? "",
     corpo: inicial?.corpo ?? "",
   });
@@ -105,8 +110,14 @@
   function validar() {
     if (!form.alvo) return "Escolha para quem enviar (lista ou lista dinâmica).";
     const assunto = form.assunto.trim();
-    if (!assunto) return "Informe o assunto.";
+    if (!assunto) return whatsapp ? "Dê um título ao envio (só para o histórico)." : "Informe o assunto.";
     if (assunto.length > LIMITES_TEXTO.assunto) return `O assunto pode ter até ${LIMITES_TEXTO.assunto} caracteres.`;
+    if (whatsapp) {
+      if (!modelo) return "Escolha o modelo da mensagem.";
+      const vazio = camposModelo.findIndex((_, i) => !String(form.modelo_campos[i] ?? "").trim());
+      if (vazio >= 0) return `Preencha o campo ${vazio + 1} do modelo.`;
+      return null;
+    }
     if (!form.corpo.trim()) return "Escreva a mensagem.";
     if (form.corpo.length > LIMITES_TEXTO.corpo) return `A mensagem pode ter até ${LIMITES_TEXTO.corpo} caracteres.`;
     return null;
@@ -120,7 +131,9 @@
       operacao: form.operacao,
       canal: form.canal,
       assunto: form.assunto.trim(),
-      corpo: form.corpo,
+      ...(whatsapp
+        ? { modelo_tipo: form.modelo_tipo, modelo_campos: camposModelo.map((_, i) => String(form.modelo_campos[i] ?? "").trim()) }
+        : { corpo: form.corpo }),
     };
   }
 
@@ -132,7 +145,9 @@
       atual.operacao !== dados.operacao ||
       (atual.canal ?? "email") !== dados.canal ||
       atual.assunto !== dados.assunto ||
-      atual.corpo !== dados.corpo
+      (dados.canal === "whatsapp"
+        ? atual.modelo_tipo !== dados.modelo_tipo || JSON.stringify(atual.modelo_campos ?? []) !== JSON.stringify(dados.modelo_campos)
+        : atual.corpo !== dados.corpo)
     );
   }
 
@@ -276,15 +291,47 @@
         ? ` em ${formatarDataHora(confirmando.agendado_para)}.`
         : " agora.";
     const ign = (confirmando.estimativa?.ignorados_optout ?? 0) + (confirmando.estimativa?.ignorados_duplicado ?? 0);
-    return base + quandoTxt + (ign > 0 ? ` ${ign} endereço(s) ficam de fora (saíram da lista ou repetidos).` : "");
+    return base + quandoTxt + (ign > 0 ? ` ${ign} endereço(s) ficam de fora (saíram da lista ou repetidos).` : "")
+      + (whatsapp ? ` ${custoTexto(confirmando.estimativa)}` : "");
   });
+
+  // #1032 (fase 2): o WhatsApp da rede, por modelo aprovado na Meta
+  const whatsapp = $derived(form.canal === "whatsapp");
+  const waInfo = $derived(limites?.whatsapp ?? null);
+  const modelos = $derived(waInfo?.modelos ?? []);
+  const modelo = $derived(modelos.find((m) => m.tipo === form.modelo_tipo) ?? null);
+  const camposModelo = $derived(modelo ? Array.from({ length: modelo.campos }, (_, i) => i) : []);
+  /** o modelo com os campos: {{1}} a escola, o último o link de saída */
+  const modeloTexto = $derived.by(() => {
+    if (!modelo?.corpo) return "";
+    const ultimo = modelo.campos + 2;
+    return modelo.corpo.replace(/\{\{(\d+)\}\}/g, (_, n) => {
+      const k = Number(n);
+      if (k === 1) return "[nome da escola]";
+      if (k === ultimo) return "[link para sair da lista]";
+      const v = String(form.modelo_campos[k - 2] ?? "").trim();
+      return v || `[campo ${k - 1}]`;
+    });
+  });
+  const brl = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v).replace(/\u00a0/g, " ");
+  function custoTexto(est) {
+    const c = est?.custo;
+    if (!c) return "";
+    return c.estimativa == null
+      ? "A rede paga cada mensagem à Meta; o preço ainda não foi registrado."
+      : `Gasto estimado para a rede: ${brl(c.estimativa)} (${est.destinatarios} × ${brl(c.preco)}).`;
+  }
 
   const telegram = $derived(form.canal === "telegram");
   // #1032: o Telegram aparece quando o bot da plataforma está pronto (ou o rascunho já é dele)
-  const canais = $derived(CANAIS_ENVIO.filter((c) => c.valor === "email" || limites?.telegram_disponivel || atual?.canal === c.valor));
+  const canais = $derived(CANAIS_ENVIO.filter((c) =>
+    c.valor === "email" || atual?.canal === c.valor ||
+      (c.valor === "telegram" && limites?.telegram_disponivel) ||
+      (c.valor === "whatsapp" && limites?.whatsapp)));
   const bloqueado = $derived(
     Boolean(limites?.suspensao) || limites?.enabled === false ||
-      (telegram ? limites?.telegram_disponivel === false : limites?.smtp_disponivel === false),
+      (whatsapp ? !waInfo?.disponivel
+        : telegram ? limites?.telegram_disponivel === false : limites?.smtp_disponivel === false),
   );
 </script>
 
@@ -363,7 +410,7 @@
     </div>
 
     <label class="block text-sm text-gray-700">
-      Assunto
+      {whatsapp ? "Título (só para o histórico da escola)" : "Assunto"}
       <input
         bind:value={form.assunto}
         aria-label="Assunto"
@@ -372,6 +419,44 @@
       />
     </label>
 
+    {#if whatsapp}
+      <div class="space-y-3" data-testid="envio-whatsapp">
+        {#if waInfo && !waInfo.disponivel}
+          <p class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3" data-testid="envio-whatsapp-indisponivel">
+            {waInfo.mensagem ?? "O WhatsApp da rede não está disponível agora."} O rascunho pode ser guardado; o envio espera a rede.
+          </p>
+        {/if}
+        <label class="block text-sm text-gray-700">
+          Modelo da mensagem
+          <select bind:value={form.modelo_tipo} aria-label="Modelo da mensagem" data-testid="envio-modelo"
+                  class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm bg-white">
+            <option value="">Escolha um modelo…</option>
+            {#each modelos as m (m.tipo)}<option value={m.tipo}>{m.rotulo}</option>{/each}
+          </select>
+        </label>
+        {#if modelo}
+          <div class="grid md:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              {#each camposModelo as i (i)}
+                <label class="block text-sm text-gray-700">
+                  Campo {i + 1}
+                  <input bind:value={form.modelo_campos[i]} aria-label={`Campo ${i + 1}`} maxlength="200"
+                         class="mt-1 w-full h-9 px-3 rounded-md border border-gray-300 text-sm" />
+                </label>
+              {/each}
+            </div>
+            <div class="text-sm text-gray-700">
+              <p>Como fica</p>
+              <p class="mt-1 rounded-md border border-gray-200 bg-gray-50 p-3 whitespace-pre-line text-gray-800" data-testid="envio-modelo-previa">{modeloTexto}</p>
+            </div>
+          </div>
+        {/if}
+        <p class="text-xs text-gray-600" data-testid="envio-whatsapp-nota">
+          Pelo WhatsApp, a mensagem sai do número da rede, pelo modelo aprovado na Meta, e só chega a quem confirmou o
+          telefone. A rede paga cada mensagem. Não há envio de teste: confira a prévia.
+        </p>
+      </div>
+    {:else}
     <div class="grid md:grid-cols-2 gap-3">
       <label class="block text-sm text-gray-700">
         Mensagem
@@ -403,6 +488,8 @@
       </div>
     </div>
 
+    {/if}
+
     {#if telegram}
       <p class="text-xs text-gray-600" data-testid="envio-telegram-nota">
         Pelo Telegram, a mensagem sai pelo bot da plataforma, com o nome da escola no topo, e só chega a quem
@@ -426,7 +513,7 @@
         onclick={previsualizar}
         class="px-3 h-9 rounded-md border border-gray-300 text-gray-800 text-sm font-medium hover:bg-gray-50 disabled:opacity-50"
       >Pré-visualizar</button>
-      {#if !telegram}<button
+      {#if form.canal === "email"}<button
         type="button"
         disabled={ocupado || bloqueado}
         onclick={enviarTeste}
@@ -481,8 +568,8 @@
   </form>
 
   {#if previa}
-    <section class="rounded-md border border-gray-200 p-3 space-y-2" data-testid="previa-final" aria-label={previa.canal === "telegram" ? "Prévia da mensagem do Telegram" : "Prévia do e-mail"}>
-      <h3 class="text-sm font-semibold text-gray-900">{previa.canal === "telegram" ? "Prévia da mensagem do Telegram" : "Prévia do e-mail"}</h3>
+    <section class="rounded-md border border-gray-200 p-3 space-y-2" data-testid="previa-final" aria-label={TITULO_PREVIA[previa.canal] ?? TITULO_PREVIA.email}>
+      <h3 class="text-sm font-semibold text-gray-900">{TITULO_PREVIA[previa.canal] ?? TITULO_PREVIA.email}</h3>
       <p class="text-xs text-gray-600" data-testid="previa-estimativa">
         Estimativa: <strong>{previa.estimativa?.destinatarios ?? 0}</strong> destinatário(s)
         {#if (previa.estimativa?.ignorados_optout ?? 0) > 0}
@@ -492,10 +579,13 @@
           · {previa.estimativa.ignorados_duplicado} repetido(s)
         {/if}
         {#if (previa.estimativa?.sem_canal ?? 0) > 0}
-          · {previa.estimativa.sem_canal} sem {previa.canal === "telegram" ? "Telegram confirmado" : "e-mail"}
+          · {previa.estimativa.sem_canal} sem {SEM_CANAL[previa.canal] ?? "e-mail"}
         {/if}
       </p>
-      <p class="text-sm"><span class="text-gray-500">Assunto:</span> {previa.assunto}</p>
+      {#if previa.canal === "whatsapp"}
+        <p class="text-xs text-gray-700" data-testid="previa-custo">{custoTexto(previa.estimativa)}</p>
+      {/if}
+      {#if previa.canal !== "whatsapp"}<p class="text-sm"><span class="text-gray-500">Assunto:</span> {previa.assunto}</p>{/if}
       <pre class="whitespace-pre-wrap break-words text-xs bg-gray-50 border border-gray-100 rounded p-3 text-gray-800">{previa.texto}</pre>
     </section>
   {/if}

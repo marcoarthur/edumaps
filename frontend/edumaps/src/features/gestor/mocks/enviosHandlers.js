@@ -201,6 +201,10 @@ function validarEnvio(body, parcial = false) {
     const a = String(body.assunto ?? "").trim();
     if (a.length < 1 || a.length > 200) return "assunto deve ter de 1 a 200 caracteres.";
   }
+  if (body.canal === "whatsapp") {
+    if (!body.modelo_tipo) return "Escolha um modelo de mensagem aprovado pela rede.";
+    return null;   // o corpo é o modelo preenchido (#1032)
+  }
   if (!parcial || has("corpo")) {
     const c = String(body.corpo ?? "").trim();
     if (c.length < 1 || c.length > 20000) return "corpo deve ter de 1 a 20000 caracteres.";
@@ -289,6 +293,8 @@ export const gestorEnviosHandlers = [
       cod_inep: Number(INEP_CANAIS),
       alvo: { tipo: body.alvo_tipo, id: Number(body.alvo_id), nome },
       canal: body.canal ?? "email",
+      modelo_tipo: body.modelo_tipo ?? null,
+      modelo_campos: body.modelo_campos ?? null,
       operacao: body.operacao,
       assunto: body.assunto.trim(),
       corpo: body.corpo,
@@ -331,7 +337,7 @@ export const gestorEnviosHandlers = [
     const nome = nomeAlvo(tipo, alvoId);
     if (nome == null) return erro(404, "Alvo não encontrado nesta escola.");
     envio.alvo = { tipo, id: alvoId, nome };
-    for (const k of ["canal", "operacao", "assunto", "corpo"]) if (body[k] !== undefined) envio[k] = body[k];
+    for (const k of ["canal", "modelo_tipo", "modelo_campos", "operacao", "assunto", "corpo"]) if (body[k] !== undefined) envio[k] = body[k];
     envio.updated_at = agora();
     return HttpResponse.json(envio);
   }),
@@ -360,7 +366,10 @@ export const gestorEnviosHandlers = [
         destinatarios: res.unicos.length,
         ignorados_optout: 0,
         ignorados_duplicado: res.duplicados,
-        sem_canal: envio.canal === "telegram" ? 1 : 0,
+        sem_canal: envio.canal === "email" ? 0 : 1,
+        ...(envio.canal === "whatsapp"
+          ? { custo: { categoria: "utility", preco: 0.05, estimativa: Math.round(res.unicos.length * 5) / 100 } }
+          : {}),
       },
     });
   }),

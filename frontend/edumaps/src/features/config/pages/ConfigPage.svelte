@@ -16,6 +16,7 @@
   import TelegramPublicoStatus from "../components/TelegramPublicoStatus.svelte";
   import RetencaoStatus from "../components/RetencaoStatus.svelte";
   import EnviosAdmin from "../components/EnviosAdmin.svelte";
+  import WhatsappRedesAdmin from "../components/WhatsappRedesAdmin.svelte";
   import { link } from "@/app/router.svelte.js";
 
   let carregando = $state(true);
@@ -37,6 +38,7 @@
   let revisaoRetencao = $state(0);
   // Folha do grupo "Envios" → painel de volume/suspensões por escola (#216).
   let grupoEnvio = $derived(selecionada?.startsWith("canais.envio.") ?? false);
+  let grupoWhatsappRede = $derived(selecionada?.startsWith("canais.whatsapp_rede.") ?? false);   // #1032
   let revisaoEnvio = $state(0);
 
   const onApiError = (err, padrao) => {
@@ -264,6 +266,9 @@
           {#key revisaoEnvio}
             <EnviosAdmin />
           {/key}
+        {/if}
+        {#if grupoWhatsappRede}
+          <WhatsappRedesAdmin />
         {/if}
       </section>
     </div>

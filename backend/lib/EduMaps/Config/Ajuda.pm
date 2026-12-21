@@ -32,6 +32,7 @@ our %GRUPOS = (
   canais_inscricao => 'A página pública em que a comunidade se inscreve nas listas da escola, aberta pelo QR. Desligada, o QR leva a uma página inexistente.',
   canais_retencao  => 'A guarda dos dados pessoais (LGPD). Uma rotina diária apaga o que não é mais necessário e anonimiza quem nunca confirmou ou está em lista desativada há muito tempo.',
   canais_envio     => 'Os envios de e-mail que os gestores fazem para as listas da escola: o ritmo, a cota diária e o tamanho máximo. Logo abaixo do item ficam o volume por escola e a suspensão de uma escola.',
+  canais_whatsapp_rede => 'O preço de cada mensagem do WhatsApp, por categoria, para a estimativa do gasto de cada rede. A conta e o pagamento são da rede, direto com a Meta.',
   dinheiro         => 'Os limites que decidem quando o dinheiro da escola e da rede aparece como alerta: o saldo do PDDE parado e a execução orçamentária baixa.',
 );
 
@@ -286,6 +287,17 @@ our %ITENS = (
     quando => 'Se as listas das escolas forem maiores que o teto.',
     padrao => '2000.',
   },
+
+  # o WhatsApp das redes (#1032): o preço só serve à estimativa do gasto
+  (map {
+    my ($cat, $rot) = @$_;
+    ("canais.whatsapp_rede.preco_$cat" => {
+      o_que   => "O preço, em reais, de uma mensagem cobrada da categoria $rot no WhatsApp. A rede vê o gasto estimado: as mensagens cobradas vezes este preço.",
+      quando  => 'Quando a Meta publicar uma tabela de preços nova para o Brasil.',
+      padrao  => 'Vazio: a rede vê só quantas mensagens foram cobradas, sem valor.',
+      cuidado => 'É uma estimativa. Quem cobra é a Meta, direto da rede; o EduMaps não recebe nem repassa.',
+    })
+  } ([utility => 'utilidade'], [marketing => 'marketing'], [authentication => 'autenticação'])),
 
   # ------------------------------------------------------------ Aparência
   'appearance.theme' => {

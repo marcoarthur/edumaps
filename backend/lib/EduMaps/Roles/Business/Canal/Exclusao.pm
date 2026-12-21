@@ -367,7 +367,7 @@ sub _anonimizar ($self, $cod_inep, $contato_id, %p) {
   }
   $self->_exec(
     qq{UPDATE clean.canal_envio_destinatarios d
-          SET email = NULL, contato_id = NULL, telegram_chat_id = NULL
+          SET email = NULL, contato_id = NULL, telegram_chat_id = NULL, telefone = NULL
          FROM clean.canal_envios e
         WHERE $dest_where AND (d.email IS NOT NULL OR d.contato_id IS NOT NULL
                                OR d.telegram_chat_id IS NOT NULL)},

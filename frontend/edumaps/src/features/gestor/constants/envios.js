@@ -20,6 +20,7 @@ export const OPERACOES = [
 export const CANAIS_ENVIO = [
   { valor: "email", rotulo: "E-mail" },
   { valor: "telegram", rotulo: "Telegram" },
+  { valor: "whatsapp", rotulo: "WhatsApp (da rede)" },
 ];
 export const rotuloCanal = (valor) => CANAIS_ENVIO.find((c) => c.valor === valor)?.rotulo ?? "E-mail";
 

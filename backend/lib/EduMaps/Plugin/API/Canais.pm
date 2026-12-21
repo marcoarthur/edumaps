@@ -63,6 +63,12 @@ sub register ($self, $app, @args) {
   $api->post('/sair/:token')
     ->to('canais#sair_confirmar')->name('canais_sair_confirmar');
 
+  # #1032 (fase 2): o webhook do WhatsApp da rede (o token identifica a rede)
+  $api->get('/whatsapp/webhook/:vt' => [ vt => qr/[0-9a-f]{48}/ ])
+    ->to('rede_whatsapp#webhook_verificar')->name('canais_whatsapp_rede_webhook_verificar');
+  $api->post('/whatsapp/webhook/:vt' => [ vt => qr/[0-9a-f]{48}/ ])
+    ->to('rede_whatsapp#webhook')->name('canais_whatsapp_rede_webhook');
+
   $api->post('/telegram/webhook')
     ->to('canais#telegram_webhook')->name('canais_telegram_webhook');
 

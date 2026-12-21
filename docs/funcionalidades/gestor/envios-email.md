@@ -3,7 +3,7 @@ titulo: Envios para listas (e-mail e Telegram)
 modulo: gestor
 status: ativo
 audiencia: [gestor, comunidade, administrador]
-relacionadas: [listas-autoinscricao, canais-de-comunicacao, privacidade-lgpd, painel-configuracao]
+relacionadas: [listas-autoinscricao, canais-de-comunicacao, privacidade-lgpd, painel-configuracao, whatsapp-da-rede]
 ---
 
 # Envios para listas (e-mail e Telegram)
@@ -85,8 +85,10 @@ e-mail, recebem os inscritos com e-mail — confirmados e ainda pendentes de
 confirmação —; a lista dinâmica permite restringir a quem já confirmou. Pelo
 Telegram, só quem confirmou o telefone pelo Telegram, e não há envio de teste.
 A saída da lista vale para o canal do envio: quem sai do Telegram continua
-recebendo os e-mails, e o contrário. O WhatsApp, pela conta da rede de ensino,
-modelos reutilizáveis e nova tentativa automática de falhas estão previstos.
+recebendo os e-mails, e o contrário. O WhatsApp sai pela conta da rede de
+ensino, por modelo aprovado (ver [O WhatsApp da rede](whatsapp-da-rede.md)).
+Modelos reutilizáveis de e-mail e nova tentativa automática de falhas estão
+previstos.
 
 ## Relacionadas
 
