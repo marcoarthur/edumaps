@@ -252,3 +252,13 @@ export function getRedeMuralEscolaImagens(inep) {
 export function baixarRedeMuralImagem(id) {
   return apiClient.download(`${BASE}/mural/imagens/${id}`);
 }
+
+/** #1029: o calendário da rede: os prazos dela e as ações das escolas por dia. */
+export function getRedeCalendario({ de, ate } = {}) {
+  return apiClient.get(`${BASE}/calendario`, { ...(de ? { de } : {}), ...(ate ? { ate } : {}) });
+}
+
+/** #1029: baixa o .ics da rede para a agenda. */
+export function baixarRedeCalendarioIcs() {
+  return apiClient.download(`${BASE}/calendario/ics`).then(salvarDownload);
+}

@@ -40,6 +40,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 | saber se o IDEB da escola está no esperado pelo perfil dos alunos | [O IDEB da escola e o esperado pelo contexto](ideb-esperado-da-escola.md) |
 | ver o que o Censo registrou sobre a formação e a via de acesso dos gestores, ao lado da rede | [A gestão da escola no Censo](gestao-da-escola-no-censo.md) |
 | saber onde fazer a formação em gestão (as ofertas da rede, da UF e as nacionais) | [Onde fazer a formação em gestão](formacao-em-gestao.md) |
+| saber o que vence este mês e o que está atrasado (o calendário da escola, com o arquivo da agenda) | [O calendário da escola](calendario-da-escola.md) |
 | comparar as redes do município | [Redes do município](rede-municipal.md) |
 | agrupar escolas parecidas no mapa | [Agrupamentos de escolas](agrupamentos-de-escolas.md) |
 | rever perguntas feitas ao Assistente do Censo | [Histórico do Assistente](historico-do-assistente.md) |

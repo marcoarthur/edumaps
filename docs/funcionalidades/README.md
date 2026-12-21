@@ -64,6 +64,7 @@
 |------------|--------|--------|
 | [Acesso do gestor](gestor/acesso.md) | Entrar ou se cadastrar para gerir a escola. | 🟢 |
 | [Painel do gestor](gestor/painel.md) | Central de gestão: no alto, o que a escola precisa fazer agora; o raio-x da escola em seções recolhidas; os módulos; a gestão da escola no Censo ao lado da rede. | 🟢 |
+| [O calendário da escola e da rede](gestor/calendario.md) | "O que vence este mês?": os prazos que a escola já tem no EduMaps (plano, PDDE e adesões, Mural, assessor, reuniões, relações) numa página, com os atrasados no alto e o arquivo da agenda; a rede vê os prazos dela e as ações das escolas por dia. | 🟢 |
 | [Trilha de formação em gestão](gestor/formacao-em-gestao.md) | As ofertas oficiais de formação em gestão escolar (a rede, a UF e o nacional), com a carga declarada, a fonte e a data da conferência; a rede cadastra as suas. | 🟢 |
 | [Pesquisas com a comunidade](gestor/pesquisas.md) | Ouvir a comunidade e ler os resultados agregados. | 🟢 |
 | [Reuniões e atas](gestor/reunioes-atas.md) | Agendar reuniões, gerar convite, registrar ata e anexos. | 🟢 |
