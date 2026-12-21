@@ -30,7 +30,7 @@
     try {
       dados = await getRedeCalendario(periodo);
     } catch (err) {
-      error = err instanceof ApiError ? err.message : "Não foi possível montar o calendário da rede.";
+      error = err instanceof ApiError ? err.message : "Não foi possível carregar o calendário da rede.";
     } finally {
       carregando = false;
     }

@@ -46,7 +46,7 @@
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) precisaLogin = true;
       else if (err instanceof ApiError && err.status === 403) semAcesso = true;
-      else error = err instanceof ApiError ? err.message : "Não foi possível montar o calendário.";
+      else error = err instanceof ApiError ? err.message : "Não foi possível carregar o calendário.";
     } finally {
       carregando = false;
     }

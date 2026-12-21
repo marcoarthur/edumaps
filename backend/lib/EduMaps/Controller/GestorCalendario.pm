@@ -25,7 +25,7 @@ sub _dados($self, $de, $ate) {
 sub mostrar($self) {
   return unless $self->_gestor_inep_ok;
   my ($out, $erro) = eval { $self->_dados($self->param('de'), $self->param('ate')) };
-  if ($@) { $self->app->log->error("GestorCalendario: $@"); return $self->render(json => { error => 'Não foi possível montar o calendário agora.' }, status => 500) }
+  if ($@) { $self->app->log->error("GestorCalendario: $@"); return $self->render(json => { error => 'Não foi possível carregar o calendário agora.' }, status => 500) }
   return $self->render(json => { error => $erro }, status => 400) unless $out;
   $self->render(json => $out);
 }
@@ -39,7 +39,7 @@ sub ics($self) {
     ($de, $ate) = $self->_dbh->selectrow_array('SELECT (?::date - 30)::text, (?::date + 365)::text', undef, ($p0->{hoje}) x 2);
   }
   my ($out, $erro) = eval { $self->_dados($de, $ate) };
-  if ($@) { $self->app->log->error("GestorCalendario: $@"); return $self->render(json => { error => 'Não foi possível montar o calendário agora.' }, status => 500) }
+  if ($@) { $self->app->log->error("GestorCalendario: $@"); return $self->render(json => { error => 'Não foi possível carregar o calendário agora.' }, status => 500) }
   return $self->render(json => { error => $erro }, status => 400) unless $out;
   $self->_responder_ics($M, "EduMaps: " . ($out->{escola}{nome} // 'a escola'), [ @{ $out->{atrasados} }, @{ $out->{itens} } ],
     'calendario-' . $self->param('cod_inep') . '.ics', '-' . $self->param('cod_inep'));

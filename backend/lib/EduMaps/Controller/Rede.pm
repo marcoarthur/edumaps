@@ -72,7 +72,7 @@ sub _calendario($self, $de, $ate) {
 
 sub calendario($self) {
   my ($out, $erro) = eval { $self->_calendario($self->param('de'), $self->param('ate')) };
-  if ($@) { $self->app->log->error("Rede calendario: $@"); return $self->render(json => { error => 'Não foi possível montar o calendário agora.' }, status => 500) }
+  if ($@) { $self->app->log->error("Rede calendario: $@"); return $self->render(json => { error => 'Não foi possível carregar o calendário agora.' }, status => 500) }
   return $self->render(json => { error => $erro }, status => 400) unless $out;
   $self->render(json => $out);
 }
@@ -84,7 +84,7 @@ sub calendario_ics($self) {
       q{SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date - 30)::text, ((now() AT TIME ZONE 'America/Sao_Paulo')::date + 365)::text});
   }
   my ($out, $erro) = eval { $self->_calendario($de, $ate) };
-  if ($@) { $self->app->log->error("Rede calendario: $@"); return $self->render(json => { error => 'Não foi possível montar o calendário agora.' }, status => 500) }
+  if ($@) { $self->app->log->error("Rede calendario: $@"); return $self->render(json => { error => 'Não foi possível carregar o calendário agora.' }, status => 500) }
   return $self->render(json => { error => $erro }, status => 400) unless $out;
   # no arquivo: os prazos da rede e um evento por dia com as ações das escolas
   my @itens = (@{ $out->{itens} }, map { +{
