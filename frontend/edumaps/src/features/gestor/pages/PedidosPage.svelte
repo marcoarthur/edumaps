@@ -78,7 +78,7 @@
     </div>
     <p class="mt-1 text-gray-800"><span class="text-gray-600">Por quê:</span> {p.motivo}</p>
     <p class="mt-1 text-sm text-gray-700">
-      {p.espera_rotulo}; prazo {dataBr(p.prazo)}{#if p.situacao === "pendente" || p.situacao === "atrasado"} ({quandoVence(p)}){/if}{#if p.prazo_original}, o prazo era {dataBr(p.prazo_original)}{/if}.
+      {[`${p.espera_rotulo}; prazo ${dataBr(p.prazo)}`, p.situacao === "pendente" || p.situacao === "atrasado" ? ` (${quandoVence(p)})` : "", p.prazo_original ? `, o prazo era ${dataBr(p.prazo_original)}` : ""].join("")}.
     </p>
     {#if p.resposta}
       <p class="mt-2 text-sm text-gray-800" data-testid="pedido-respondido">

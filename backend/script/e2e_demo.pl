@@ -302,8 +302,8 @@ elsif ($demo eq 'mural-rede') {
   for my $p (['Ata da última reunião do conselho escolar', 'A prestação de contas ao conselho do Fundeb pede a ata de cada escola.', 'documento', -3, 0],
              ['Confirmar o número de turmas de 2027', 'Para conferir o Censo antes do Educacenso.', 'confirmacao', 10, 1]) {
     my ($pid) = $dbh->selectrow_array(<<~'SQL', {}, $DEP, $MUN, @$p[0 .. 3], $c->{conta}{id});
-      INSERT INTO clean.rede_pedidos (tp_dependencia, co_municipio, titulo, motivo, espera, prazo, criado_por)
-      VALUES (?, ?, ?, ?, ?, current_date + ?::int, ?) RETURNING id
+      INSERT INTO clean.rede_pedidos (tp_dependencia, co_municipio, titulo, motivo, espera, prazo, prazo_original, criado_por)
+      VALUES ($1, $2, $3, $4, $5, current_date + $6::int, current_date + $6::int, $7) RETURNING id
       SQL
     $dbh->do(q{INSERT INTO clean.rede_pedidos_escolas (pedido_id, cod_inep, resposta, respondido_em, respondido_por)
                VALUES (?, ?, ?, CASE WHEN ? THEN now() END, ?)}, {}, $pid, $INEP,

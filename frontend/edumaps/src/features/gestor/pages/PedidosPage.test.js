@@ -41,6 +41,7 @@ describe("PedidosPage (#1031)", () => {
     expect(abertos).toHaveLength(2);
     expect(abertos[0]).toHaveTextContent("Por quê: Motivo 1");
     expect(abertos[0]).toHaveTextContent("Atrasado");
+    expect(abertos[0]).toHaveTextContent("Pede um documento; prazo 18/12/2026 (venceu em 18/12).");
     expect(screen.getByTestId("secao-pedidos-respondidos-resumo")).toHaveTextContent("1 pedido respondido.");
   });
 
