@@ -322,6 +322,9 @@ sub _read_sheet_fast($self) {
       $cols[7] =~ s/magist(?:ï¿½|\x{FFFD})rio/magistério/g;
       $cols[7] =~ s/educa(?:ï¿½|\x{FFFD}){2}o/educação/g;
     }
+    # #1026: o mês também ("Marï¿½o"); as consultas leem os três primeiros
+    # caracteres, mas a tela e o CSV mostram o nome.
+    $_ =~ s/^Mar(?:ï¿½|\x{FFFD})o$/Março/ for grep { defined } @cols;
     # clean field year (e.g. 2023.0) and other integer numbers wrongly put as decimal
     for (@cols) {
       s/\.0$//;

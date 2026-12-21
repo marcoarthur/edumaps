@@ -141,6 +141,16 @@ uma vez enche o disco (`No space left on device`, #963). Agregado por pessoa
 ou por escola sobre a folha vai **aos pedaços** (ano e prefixo do INEP), como
 a `analytics.refresh_folha_escola_ano()`.
 
+**A folha nacional de 2025 no LXC chegou com os rótulos quebrados** (#1026):
+30,9 mi de linhas com `tipo = 'Profissionais do magistï¿½rio'` e
+`mes = 'Marï¿½o'`, por fora do job do SIOPE (sem registro em
+`import_metadata`). Consultas que filtram o magistério achavam 13
+municípios. Consertado por `db/corrige_rotulos_folha.sh` (por UF, com
+VACUUM) e a change `remuneracao_rotulos`, cujo verify falha se sobrar rótulo
+quebrado. Carga nova da folha por fora do job: rodar o script antes do
+deploy da change e conferir as MVs da folha (`analytics.mv_salario_rede*`)
+depois, porque elas só se atualizam com `analytics.refresh_salario_rede()`.
+
 Testes de SSE (`/api/task/progress`) precisam mandar
 `Accept: text/event-stream`, como o EventSource do navegador; sem o cabeçalho a
 rota devolve o estado do job em JSON.
