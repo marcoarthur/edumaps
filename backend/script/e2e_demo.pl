@@ -76,6 +76,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.mural_rede_galeria WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #981
   $dbh->do('DELETE FROM clean.mural_suspensoes WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.mural_periodos_eleitorais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
+  $dbh->do('DELETE FROM clean.rede_pedidos WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #1031
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.gestor_pesquisas WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.relacoes WHERE cod_inep = ?', {}, $INEP);
@@ -294,6 +295,20 @@ elsif ($demo eq 'mural-rede') {
   $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
   $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
   @out{qw(token papel token_gestor)} = (login($REDE), 'rede', $token);
+  # #1031: a rede confirma a conta da escola e faz dois pedidos: um atrasado,
+  # sem resposta, e um respondido (a auditoria mede as duas telas com conteúdo)
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $pm->rede_conta_escola_decidir($c->{conta}{id}, $gid, 'confirmada');
+  for my $p (['Ata da última reunião do conselho escolar', 'A prestação de contas ao conselho do Fundeb pede a ata de cada escola.', 'documento', -3, 0],
+             ['Confirmar o número de turmas de 2027', 'Para conferir o Censo antes do Educacenso.', 'confirmacao', 10, 1]) {
+    my ($pid) = $dbh->selectrow_array(<<~'SQL', {}, $DEP, $MUN, @$p[0 .. 3], $c->{conta}{id});
+      INSERT INTO clean.rede_pedidos (tp_dependencia, co_municipio, titulo, motivo, espera, prazo, prazo_original, criado_por)
+      VALUES ($1, $2, $3, $4, $5, current_date + $6::int, current_date + $6::int, $7) RETURNING id
+      SQL
+    $dbh->do(q{INSERT INTO clean.rede_pedidos_escolas (pedido_id, cod_inep, resposta, respondido_em, respondido_por)
+               VALUES (?, ?, ?, CASE WHEN ? THEN now() END, ?)}, {}, $pid, $INEP,
+             ($p->[4] ? ('São 14 turmas, como no ano passado.', 1, $gid) : (undef, 0, undef)));
+  }
   # #985 (PE-03): as fotos da escola para a fila da rede. Só as linhas (o
   # quadro não abre o arquivo no vídeo): a fachada no ar, a horta fora do ar
   # por um pedido e a quadra já revisada, no ar, com um pedido novo.

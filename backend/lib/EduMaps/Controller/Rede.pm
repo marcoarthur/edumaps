@@ -77,6 +77,62 @@ sub calendario($self) {
   $self->render(json => $out);
 }
 
+# #1031 (rodada OP, OP-05): os pedidos da rede às escolas.
+sub _pedidos_ctx ($self) {
+  require EduMaps::Model::PedidosRede;
+  my (undef, $redes) = $self->_redes_vinculo;
+  return ('EduMaps::Model::PedidosRede', $self->app->schema->storage->dbh, $redes);
+}
+
+sub pedidos ($self) {
+  my ($M, $dbh, $redes) = $self->_pedidos_ctx;
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => $M->rede($dbh, $redes, $escolas));
+}
+
+sub pedido_criar ($self) {
+  my ($M, $dbh, $redes) = $self->_pedidos_ctx;
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Envie o pedido em JSON.' }, status => 400) unless ref $in eq 'HASH';
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  my ($id, $erro) = $M->criar($dbh, $self->stash('gestor')->{id}, $redes, $escolas, $in);
+  return $self->render(json => { error => $erro }, status => 400) unless $id;
+  $self->render(json => { id => 0 + $id }, status => 201);
+}
+
+sub pedido_prazo ($self) {
+  my ($M, $dbh, $redes) = $self->_pedidos_ctx;
+  my ($ok, $err) = $M->alterar_prazo($dbh, $redes, $self->param('id'), ($self->req->json // {})->{prazo});
+  return $self->render(json => { error => $err->[1] }, status => $err->[0]) unless $ok;
+  $self->render(json => { ok => 1 });
+}
+
+sub pedido_cancelar ($self) {
+  my ($M, $dbh, $redes) = $self->_pedidos_ctx;
+  my ($ok, $err) = $M->cancelar($dbh, $self->stash('gestor')->{id}, $redes, $self->param('id'));
+  return $self->render(json => { error => $err->[1] }, status => $err->[0]) unless $ok;
+  $self->render(json => { ok => 1 });
+}
+
+# o documento que a escola anexou à resposta: só ele, e só para a rede do pedido
+sub pedido_documento ($self) {
+  my ($M, $dbh, $redes) = $self->_pedidos_ctx;
+  my $row = $M->documento_da_resposta($dbh, $redes, $self->param('id'), $self->param('cod_inep'));
+  return $self->render(json => { error => 'Documento não encontrado.' }, status => 404) unless $row;
+  my $abs = ($self->app->config->{upload_dir} // './var/uploads') . "/$row->{caminho}";
+  return $self->render(json => { error => 'Arquivo não encontrado no servidor.' }, status => 404) unless -f $abs;
+  $self->res->headers->cache_control('no-store');
+  $self->reply->file($abs, { filename => $row->{nome_original} });
+}
+
+# os totais do ano para o conselho (P5): sem títulos nem textos
+sub pedidos_conselho ($self) {
+  my ($M, $dbh, $redes) = $self->_pedidos_ctx;
+  my $ano = $self->param('ano') // (localtime)[5] + 1900;
+  return $self->render(json => { error => 'Ano inválido (AAAA).' }, status => 400) unless $ano =~ /^20\d\d$/;
+  $self->render(json => $M->conselho($dbh, $redes, $ano));
+}
+
 # #1030: as escolas da rede com mudança forte no Censo (só o que o INEP
 # publicou; a rede não corrige nada aqui).
 sub conferencia_censo($self) {

@@ -22,6 +22,15 @@ sub register ($self, $app, @args) {
   $auth->get('/calendario')->to('rede#calendario')->name('rede_calendario');                         # #1029
   $auth->get('/calendario/ics')->to('rede#calendario_ics')->name('rede_calendario_ics');
   $auth->get('/censo')->to('rede#conferencia_censo')->name('rede_conferencia_censo');                 # #1030
+  # #1031: os pedidos da rede às escolas (o literal antes de /:id)
+  my $pid = [ id => qr/\d{1,18}/ ];
+  $auth->get('/pedidos')->to('rede#pedidos')->name('rede_pedidos');
+  $auth->post('/pedidos')->to('rede#pedido_criar')->name('rede_pedido_criar');
+  $auth->get('/pedidos/conselho')->to('rede#pedidos_conselho')->name('rede_pedidos_conselho');
+  $auth->put('/pedidos/:id/prazo' => $pid)->to('rede#pedido_prazo')->name('rede_pedido_prazo');
+  $auth->post('/pedidos/:id/cancelar' => $pid)->to('rede#pedido_cancelar')->name('rede_pedido_cancelar');
+  $auth->get('/pedidos/:id/escolas/:cod_inep/documento' => [ @$pid, cod_inep => qr/\d{8}/ ])
+    ->to('rede#pedido_documento')->name('rede_pedido_documento');
   $auth->get('/matriculas')->to('rede#matriculas')->name('rede_matriculas');                        # #780
   $auth->get('/indicadores')->to('rede#indicadores')->name('rede_indicadores');
   $auth->get('/custos')->to('rede#custos')->name('rede_custos');

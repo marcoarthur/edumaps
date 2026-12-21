@@ -27,9 +27,11 @@ import { fontesHandlers } from "@/features/fontes/mocks/handlers.js";
 import { rankingRecorteHandlers } from "@/features/ranking-recorte/mocks/handlers.js";
 import { baseAnaliseHandlers } from "@/features/base-analise/mocks/handlers.js";
 import { contextoIdebHandlers } from "@/features/contexto-ideb/mocks/handlers.js";
+import { pedidosHandlers } from "@/features/pedidos/mocks/handlers.js";   // #1031
 
 export const handlers = [
   ...contextoIdebHandlers,
+  ...pedidosHandlers,
   ...schoolsHandlers,
   ...networkCompareHandlers,
   ...clusterGeotagHandlers,

@@ -15,6 +15,7 @@
   import { formatInt, formatNumber } from "../utils/transformGestorData.js";
   import { respostaPainel } from "../utils/respostaPainel.js";
   import { getMuralPainel } from "../api/gestorMuralApi.js";
+  import { getPedidos } from "../api/gestorPedidosApi.js";   // #1031
   import { Resposta, IndiceSecoes, Secao } from "@/shared/ui";
 
   /**
@@ -48,9 +49,11 @@
   let assessor = $state(null);
   let mural = $state(undefined);   // undefined: lendo; null: sem leitura
   const verApontes = () => document.getElementById("atencao")?.scrollIntoView({ block: "start" });
-  const resposta = $derived(assessor && mural !== undefined ? respostaPainel(assessor, mural, { verApontes }) : null);
+  let pedidos = $state(null);   // #1031: os pedidos da rede (sem leitura: nada)
+  const resposta = $derived(assessor && mural !== undefined ? respostaPainel(assessor, mural, { verApontes }, pedidos) : null);
 
   onMount(async () => {
+    getPedidos(inep).then((r) => (pedidos = r), () => (pedidos = null));
     try {
       mural = await getMuralPainel(inep);
     } catch {
@@ -109,6 +112,7 @@
       <a class="text-acao underline underline-offset-2 hover:no-underline" href={`/escola/financeiro?inep=${inep}`}>Painel financeiro</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/calendario" data-testid="link-gestor-calendario">O calendário</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/censo" data-testid="link-gestor-censo">A conferência do Censo</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/pedidos" data-testid="link-gestor-pedidos">Os pedidos da rede</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/gestor/mural" data-testid="link-gestor-mural">O Mural da escola</a>
     </p>
   </header>

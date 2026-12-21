@@ -357,6 +357,10 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/calendario/ics' => $check)->to('gestor_calendario#ics')->name('gestor_calendario_ics');
   # #1030: a conferência do Censo (o último publicado ao lado do anterior)
   $auth->get('/:cod_inep/censo' => $check)->to('gestor_censo#mostrar')->name('gestor_conferencia_censo');
+  # #1031: os pedidos da rede à escola (só a conta confirmada responde)
+  $auth->get('/:cod_inep/pedidos' => $check)->to('gestor_pedidos#lista')->name('gestor_pedidos');
+  $auth->post('/:cod_inep/pedidos/:id/responder' => [ @$check, id => qr/\d{1,18}/ ])
+    ->to('gestor_pedidos#responder')->name('gestor_pedido_responder');
 
   # --- o assessor do gestor: o perfil e os apontes (#855, épico #854) ------
   $auth->get('/:cod_inep/assessor' => $check)
