@@ -45,12 +45,14 @@ use EduMaps::Channel::Email;
 # inscricao_config, email_confirmacao_disponivel).
 
 requires qw(schema _rows _row envio_config email_config inscricao_config
+            telegram_publico_config
             email_confirmacao_disponivel resolver_destinatarios mascarar_email
             segmento_validar_criterios _listas_ativas);
 
 our @ENVIO_STATUS = qw(rascunho agendado enviando pausado_cota suspenso concluido cancelado);
 our @DEST_STATUS  = qw(pendente enviado falhou cancelado ignorado_optout ignorado_anonimizado);
 our @ENVIO_OPERACOES = qw(aviso informacao pedido convite lembrete alerta);
+our @ENVIO_CANAIS    = qw(email telegram);   # #1032: o Telegram pelo bot público
 our %OPERACAO_ROTULO = (
   aviso => 'Aviso', informacao => 'Informação', pedido => 'Pedido',
   convite => 'Convite', lembrete => 'Lembrete', alerta => 'Alerta',
@@ -99,6 +101,22 @@ sub envio_suspensao ($self, $cod_inep) {
   );
 }
 
+# #1032: o Telegram está pronto para envio? O bot público ligado e com token.
+sub envio_telegram_disponivel ($self) {
+  my $tg = $self->telegram_publico_config;
+  return ($tg->{enabled} && defined $tg->{token} && length $tg->{token}) ? 1 : 0;
+}
+
+# O canal do envio está pronto? Devolve undef (pronto) ou [motivo, mensagem].
+sub _canal_indisponivel ($self, $canal) {
+  if (($canal // 'email') eq 'telegram') {
+    return $self->envio_telegram_disponivel ? undef
+      : [ 'telegram_indisponivel', 'O envio pelo Telegram não está configurado.' ];
+  }
+  return $self->email_confirmacao_disponivel ? undef
+    : [ 'smtp_indisponivel', 'O envio de e-mail não está configurado.' ];
+}
+
 # GET /envios/limites.
 sub envio_limites ($self, $cod_inep) {
   my $cfg = $self->envio_config;
@@ -107,6 +125,7 @@ sub envio_limites ($self, $cod_inep) {
   return {
     enabled           => $cfg->{enabled} ? true : false,
     smtp_disponivel   => $self->email_confirmacao_disponivel ? true : false,
+    telegram_disponivel => $self->envio_telegram_disponivel ? true : false,   # #1032
     ritmo_por_minuto  => $cfg->{ritmo_por_minuto} + 0,
     cota_diaria       => $cfg->{cota_diaria_escola} + 0,
     max_destinatarios => $cfg->{max_destinatarios} + 0,
@@ -328,11 +347,11 @@ sub envio_criar ($self, %p) {
   my $c = $v->{campos};
   my $row = $self->_row(
     q{INSERT INTO clean.canal_envios
-        (cod_inep, gestor_id, alvo_tipo, alvo_id, alvo_nome, operacao, assunto, corpo)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        (cod_inep, gestor_id, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       RETURNING id},
     $p{cod_inep} + 0, $p{gestor_id} + 0,
-    @$c{qw(alvo_tipo alvo_id alvo_nome operacao assunto corpo)},
+    @$c{qw(alvo_tipo alvo_id alvo_nome canal operacao assunto corpo)},
   );
   return $self->envio_detalhe($p{cod_inep}, $row->{id});
 }
@@ -344,17 +363,17 @@ sub envio_atualizar ($self, $cod_inep, $id, %campos) {
   return { error => 'Só é possível editar um envio em rascunho.', status => 409, motivo => 'status' }
     unless $atual->{status} eq 'rascunho';
   return { error => 'Nada a alterar.', status => 400 }
-    unless grep { exists $campos{$_} } qw(alvo_tipo alvo_id operacao assunto corpo);
+    unless grep { exists $campos{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo);
 
   my $v = $self->_envio_campos($cod_inep, \%campos, $atual);
   return $v if $v->{error};
   my $c = $v->{campos};
   $self->_rows(
     q{UPDATE clean.canal_envios
-         SET alvo_tipo = ?, alvo_id = ?, alvo_nome = ?, operacao = ?, assunto = ?,
+         SET alvo_tipo = ?, alvo_id = ?, alvo_nome = ?, canal = ?, operacao = ?, assunto = ?,
              corpo = ?, updated_at = NOW()
        WHERE id = ? AND cod_inep = ? AND status = 'rascunho'},
-    @$c{qw(alvo_tipo alvo_id alvo_nome operacao assunto corpo)}, $id + 0, $cod_inep + 0,
+    @$c{qw(alvo_tipo alvo_id alvo_nome canal operacao assunto corpo)}, $id + 0, $cod_inep + 0,
   );
   return $self->envio_detalhe($cod_inep, $id);
 }
@@ -384,12 +403,13 @@ sub envio_apagar ($self, $cod_inep, $id) {
 sub envio_previa ($self, $cod_inep, $id) {
   my $e = $self->_envio_base($cod_inep, $id) or return;
   my $alvo = $self->_alvo_resolvido($cod_inep, $e->{alvo_tipo}, $e->{alvo_id});
-  my ($n, $opt, $dup) = (0, 0, 0);
+  my ($n, $opt, $dup, $sem) = (0, 0, 0, 0);
   if ($alvo) {
-    my $r = $self->resolver_destinatarios($cod_inep, $alvo->{listas}, $alvo->{filtro});
+    my $r = $self->resolver_destinatarios($cod_inep, $alvo->{listas}, $alvo->{filtro}, canal => $e->{canal});
     $opt = grep { $_->{optout} } @{ $r->{itens} };
     $n   = @{ $r->{itens} } - $opt;
     $dup = $r->{duplicados};
+    $sem = $r->{sem_endereco};
   }
   my $base = $self->_base_url;
   return {
@@ -400,11 +420,14 @@ sub envio_previa ($self, $cod_inep, $id) {
       escola     => $self->_escola_nome($cod_inep),
       operacao   => $e->{operacao},
       link_saida => "$base/privacidade/sair/EXEMPLO",
+      canal      => $e->{canal},
     ),
+    canal      => $e->{canal},
     estimativa => {
       destinatarios       => $n + 0,
       ignorados_optout    => $opt + 0,
       ignorados_duplicado => $dup + 0,
+      sem_canal           => $sem + 0,   # #1032: na lista, sem endereço neste canal
     },
   };
 }
@@ -415,6 +438,9 @@ sub envio_previa ($self, $cod_inep, $id) {
 # => 409 (motivo smtp_indisponivel|sem_email_gestor) | 429 | 502 }.
 sub envio_teste ($self, %p) {
   my $e = $self->_envio_base($p{cod_inep}, $p{id}) or return;
+  return { error => 'O teste é só por e-mail; no Telegram, confira a prévia.', status => 409,
+           motivo => 'teste_so_email' }
+    if ($e->{canal} // 'email') ne 'email';
   return { error => 'O envio de e-mail não está configurado.', status => 409,
            motivo => 'smtp_indisponivel' }
     unless $self->email_confirmacao_disponivel;
@@ -468,7 +494,8 @@ sub envio_texto ($self, %p) {
     $corpo,
     '',
     '--',
-    qq{Você recebe este e-mail porque se inscreveu na lista "$lista" da escola $escola.},
+    sprintf(q{Você recebe %s porque se inscreveu na lista "%s" da escola %s.},
+            (($p{canal} // 'email') eq 'telegram' ? 'esta mensagem' : 'este e-mail'), $lista, $escola),
     "Motivo: $rotulo.",
     "Não quer mais receber mensagens desta lista? $p{link_saida}",
     "Privacidade e remoção dos seus dados: $base/privacidade";
@@ -507,19 +534,23 @@ sub envio_disparar ($self, %p) {
   my $cfg = $self->envio_config;
   return $conf->('envio_desligado', 'O envio para listas está desligado pela administração.')
     unless $cfg->{enabled};
-  return $conf->('smtp_indisponivel', 'O envio de e-mail não está configurado.')
-    unless $self->email_confirmacao_disponivel;
+  if (my $ind = $self->_canal_indisponivel($e->{canal})) {
+    return $conf->(@$ind);
+  }
   return $conf->('escola_suspensa', 'O envio desta escola está suspenso pela administração.')
     if $self->envio_suspensao($cod_inep);
 
   my $alvo = $self->_alvo_resolvido($cod_inep, $e->{alvo_tipo}, $e->{alvo_id});
   return $conf->('alvo_inexistente', 'A lista de destino não existe mais.') unless $alvo;
 
-  my $r = $self->resolver_destinatarios($cod_inep, $alvo->{listas}, $alvo->{filtro});
+  my $tg = ($e->{canal} // 'email') eq 'telegram';
+  my $r = $self->resolver_destinatarios($cod_inep, $alvo->{listas}, $alvo->{filtro}, canal => $e->{canal});
   my @itens = @{ $r->{itens} };
   my $optouts = grep { $_->{optout} } @itens;
   my $n = @itens - $optouts;
-  return $conf->('sem_destinatarios', 'Nenhum destinatário com e-mail.') unless $n;
+  return $conf->('sem_destinatarios',
+                 $tg ? 'Ninguém desta lista confirmou o telefone pelo Telegram.' : 'Nenhum destinatário com e-mail.')
+    unless $n;
   return $conf->('acima_do_teto', "O envio passa do máximo de $cfg->{max_destinatarios} destinatários.",
                  teto => $cfg->{max_destinatarios} + 0)
     if $n > $cfg->{max_destinatarios};
@@ -546,24 +577,25 @@ sub envio_disparar ($self, %p) {
       scalar(@itens), $r->{duplicados} + $optouts, $id + 0, $cod_inep + 0,
     ) or return;
 
-    my (@c, @l, @em, @h, @st);
+    my (@c, @l, @em, @tg, @h, @st);
     for my $i (@itens) {
       push @c,  $i->{contato_id};
       push @l,  $i->{lista_id};
       push @em, $i->{optout} ? undef : $i->{email};
+      push @tg, $i->{optout} ? undef : $i->{telegram_chat_id};
       push @h,  $i->{email_hash};
       push @st, $i->{optout} ? 'ignorado_optout' : 'pendente';
     }
     my $ins = $self->_rows(
       q{INSERT INTO clean.canal_envio_destinatarios
-          (envio_id, contato_id, lista_id, email, email_hash, status, processado_em)
-        SELECT ?, u.c, u.l, u.e, u.h, u.s,
+          (envio_id, contato_id, lista_id, email, telegram_chat_id, email_hash, status, processado_em)
+        SELECT ?, u.c, u.l, u.e, u.t, u.h, u.s,
                CASE WHEN u.s = 'pendente' THEN NULL ELSE NOW() END
-        FROM   unnest(?::bigint[], ?::bigint[], ?::text[], ?::text[], ?::text[])
-                 WITH ORDINALITY AS u(c, l, e, h, s, ord)
+        FROM   unnest(?::bigint[], ?::bigint[], ?::text[], ?::bigint[], ?::text[], ?::text[])
+                 WITH ORDINALITY AS u(c, l, e, t, h, s, ord)
         ORDER  BY u.ord
         RETURNING id, status},
-      $id + 0, \@c, \@l, \@em, \@h, \@st,
+      $id + 0, \@c, \@l, \@em, \@tg, \@h, \@st,
     );
     my @pend = grep { $_->{status} eq 'pendente' } @$ins;
     $self->_rows(
@@ -605,7 +637,8 @@ sub envio_cancelar ($self, $cod_inep, $id) {
       $id + 0,
     );
     $self->_rows(
-      'UPDATE clean.canal_envio_destinatarios SET email = NULL WHERE envio_id = ? AND email IS NOT NULL',
+      q{UPDATE clean.canal_envio_destinatarios SET email = NULL, telegram_chat_id = NULL
+         WHERE envio_id = ? AND (email IS NOT NULL OR telegram_chat_id IS NOT NULL)},
       $id + 0,
     );
     $ok = 1;
@@ -635,20 +668,21 @@ sub envio_destinatarios ($self, $cod_inep, $id, %f) {
   )->{n};
   my $rows = $self->_rows(
     sprintf(qq{SELECT d.id, d.lista_id, d.status, d.erro, c.nome,
-                      COALESCE(d.email, lower(trim(c.email))) AS email,
+                      CASE WHEN ? THEN NULL ELSE COALESCE(d.email, lower(trim(c.email))) END AS email,
                       %s AS processado_em
                FROM   clean.canal_envio_destinatarios d
                LEFT JOIN clean.contatos c ON c.id = d.contato_id
                WHERE  $w
                ORDER  BY d.id
                LIMIT ? OFFSET ?}, sprintf($ISO, 'd.processado_em')),
-    @binds, $per, ($page - 1) * $per,
+    (($e->{canal} // 'email') eq 'telegram' ? 1 : 0), @binds, $per, ($page - 1) * $per,
   );
   return {
     items => [ map { +{
       id            => $_->{id} + 0,
       nome          => $_->{nome},
       email         => $self->mascarar_email($_->{email}),
+      canal         => $e->{canal} // 'email',   # #1032: no Telegram, sem endereço à vista
       lista_id      => defined $_->{lista_id} ? $_->{lista_id} + 0 : undef,
       status        => $_->{status},
       erro          => $_->{erro},
@@ -676,7 +710,7 @@ sub envio_destinatarios ($self, $cod_inep, $id, %f) {
 #   { fim => 'concluido', processados }                           acabou
 sub envio_processar_lote ($self, $id, %o) {
   my $e = $self->_row(
-    q{SELECT id, cod_inep, status, alvo_nome, operacao, assunto, corpo,
+    q{SELECT id, cod_inep, status, alvo_nome, canal, operacao, assunto, corpo,
              GREATEST(0, CEIL(EXTRACT(EPOCH FROM (agendado_para - NOW()))))::int AS falta
       FROM   clean.canal_envios WHERE id = ?},
     $id + 0,
@@ -695,8 +729,10 @@ sub envio_processar_lote ($self, $id, %o) {
 
   my $cfg = $self->envio_config;
   return { reagendar => $DELAY_ESPERA, motivo => 'envio_desligado' } unless $cfg->{enabled};
-  return { reagendar => $DELAY_ESPERA, motivo => 'smtp_indisponivel' }
-    unless $self->email_confirmacao_disponivel;
+  if (my $ind = $self->_canal_indisponivel($e->{canal})) {
+    return { reagendar => $DELAY_ESPERA, motivo => $ind->[0] };
+  }
+  my $tg = ($e->{canal} // 'email') eq 'telegram';
   return { reagendar => $e->{falta} + 0, motivo => 'agendado' }
     if $e->{status} eq 'agendado' && $e->{falta} > 0;
 
@@ -714,7 +750,7 @@ sub envio_processar_lote ($self, $id, %o) {
   my $saldo = $self->envio_saldo_hoje($cod_inep, $cfg);
   my $escola = $self->_escola_nome($cod_inep);
   my $base   = $self->_base_url;
-  my $canal  = $self->_canal_email(%o);
+  my $canal  = $tg ? $self->_canal_telegram(%o) : $self->_canal_email(%o);
   my %listas;
 
   my $pend = $self->_rows(
@@ -730,10 +766,11 @@ sub envio_processar_lote ($self, $id, %o) {
   for my $d (@$pend) {
     # cancelado no meio do lote: a linha já não está pendente
     my $ainda = $self->_row(
-      q{SELECT status, email FROM clean.canal_envio_destinatarios WHERE id = ?}, $d->{id} + 0);
+      q{SELECT status, CASE WHEN ? THEN telegram_chat_id::text ELSE email END AS endereco
+          FROM clean.canal_envio_destinatarios WHERE id = ?}, ($tg ? 1 : 0), $d->{id} + 0);
     next unless $ainda && $ainda->{status} eq 'pendente';
 
-    unless (defined $ainda->{email} && length $ainda->{email}) {
+    unless (defined $ainda->{endereco} && length $ainda->{endereco}) {
       $self->_rows(
         q{UPDATE clean.canal_envio_destinatarios
              SET status = 'ignorado_anonimizado', processado_em = NOW()
@@ -749,17 +786,19 @@ sub envio_processar_lote ($self, $id, %o) {
     my $token = $self->envio_token_saida($d->{id}, $secret);
     my $link  = "$base/privacidade/sair/$token";
     my $res = $canal->send_message({
-      to        => $ainda->{email},
+      to        => $ainda->{endereco},
       operacao  => $e->{operacao},
-      assunto   => $e->{assunto},
+      # no Telegram, o nome da escola vai no topo, com o assunto
+      assunto   => $tg ? ($escola ? "$escola: $e->{assunto}" : $e->{assunto}) : $e->{assunto},
       corpo     => $self->envio_texto(
         corpo      => $e->{corpo},
         lista_nome => $d->{lista_nome} // $e->{alvo_nome},
         escola     => $escola,
         operacao   => $e->{operacao},
         link_saida => $link,
+        canal      => $e->{canal},
       ),
-      headers    => $self->_cabecalhos_lista($link),
+      ($tg ? () : (headers => $self->_cabecalhos_lista($link))),
       referente  => { tipo => 'envio', id => $id + 0 },
       contato_id => $d->{contato_id},
       cod_inep   => $cod_inep,
@@ -807,7 +846,8 @@ sub envio_processar_lote ($self, $id, %o) {
         $id + 0,
       );
       $self->_rows(
-        'UPDATE clean.canal_envio_destinatarios SET email = NULL WHERE envio_id = ? AND email IS NOT NULL',
+        q{UPDATE clean.canal_envio_destinatarios SET email = NULL, telegram_chat_id = NULL
+         WHERE envio_id = ? AND (email IS NOT NULL OR telegram_chat_id IS NOT NULL)},
         $id + 0,
       );
     });
@@ -866,6 +906,19 @@ sub _canal_email ($self, %o) {
     schema         => $self->schema,
     ($o{log} ? (log => $o{log}) : ()),
     smtp_transport => $o{smtp_transport},
+  );
+}
+
+# #1032: o bot público do Telegram (o da confirmação do telefone).
+sub _canal_telegram ($self, %o) {
+  require EduMaps::Channel::Telegram;
+  my $cfg = $self->telegram_publico_config;
+  return EduMaps::Channel::Telegram->new(
+    config  => { token => $cfg->{token} },
+    enabled => ($cfg->{enabled} ? 1 : 0),
+    schema  => $self->schema,
+    ($o{log} ? (log => $o{log}) : ()),
+    ($o{telegram_bot_class} ? (bot_class => $o{telegram_bot_class}) : ()),   # testes
   );
 }
 
@@ -933,6 +986,10 @@ sub _envio_campos ($self, $cod_inep, $in, $atual) {
     unless defined $c{alvo_id} && !ref $c{alvo_id} && $c{alvo_id} =~ /^\d{1,18}\z/;
   $c{alvo_id} += 0;
 
+  $c{canal} = $tem->('canal') ? ($in->{canal} // 'email') : ($atual->{canal} // 'email');
+  return $bad->('canal inválido (email ou telegram).')
+    unless !ref $c{canal} && grep { $_ eq $c{canal} } @ENVIO_CANAIS;
+
   $c{operacao} = $tem->('operacao') ? $in->{operacao} : $atual->{operacao};
   return $bad->('operacao inválida (aviso, informacao, pedido, convite, lembrete ou alerta).')
     unless defined $c{operacao} && !ref $c{operacao} && grep { $_ eq $c{operacao} } @ENVIO_OPERACOES;
@@ -980,7 +1037,7 @@ sub _valida_agendamento ($self, $v) {
 sub _envio_base ($self, $cod_inep, $id) {
   return unless defined $id && $id =~ /^\d+\z/ && defined $cod_inep;
   return $self->_row(
-    q{SELECT id, cod_inep, status, alvo_tipo, alvo_id, alvo_nome, operacao, assunto, corpo
+    q{SELECT id, cod_inep, status, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo
       FROM   clean.canal_envios WHERE id = ? AND cod_inep = ?},
     $id + 0, $cod_inep + 0,
   );

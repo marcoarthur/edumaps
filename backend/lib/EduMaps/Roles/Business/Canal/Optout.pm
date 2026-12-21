@@ -35,12 +35,13 @@ sub saida_token_valido ($self, $token) {
 sub saida_por_token ($self, $token) {
   return unless $self->saida_token_valido($token);
   my $r = $self->_row(
-    q{SELECT d.id, d.envio_id, d.lista_id, d.email_hash,
+    q{SELECT d.id, d.envio_id, d.lista_id, d.email_hash, ev.canal,
              l.cod_inep, l.nome AS lista_nome, e.escola AS escola_nome,
              EXISTS (SELECT 1 FROM clean.canal_optouts o
-                      WHERE o.lista_id = d.lista_id AND o.canal = 'email'
+                      WHERE o.lista_id = d.lista_id AND o.canal = ev.canal
                         AND o.email_hash = d.email_hash) AS ja_saiu
       FROM   clean.canal_envio_destinatarios d
+      JOIN   clean.canal_envios ev ON ev.id = d.envio_id
       JOIN   clean.canal_listas l ON l.id = d.lista_id
       LEFT JOIN clean.escolas e  ON e.codigo_inep = l.cod_inep
       WHERE  d.saida_hash = ?},
@@ -51,6 +52,7 @@ sub saida_por_token ($self, $token) {
     envio_id        => $r->{envio_id} + 0,
     lista_id        => $r->{lista_id} + 0,
     email_hash      => $r->{email_hash},
+    canal           => $r->{canal},   # #1032: a saída é do canal do envio
     cod_inep        => $r->{cod_inep} + 0,
     escola_nome     => $r->{escola_nome},
     lista_nome      => $r->{lista_nome},
@@ -64,10 +66,10 @@ sub sair_por_token ($self, $token) {
   my $s = $self->saida_por_token($token) or return;
   my $ins = $self->_row(
     q{INSERT INTO clean.canal_optouts (lista_id, canal, email_hash, envio_id)
-      VALUES (?, 'email', ?, ?)
+      VALUES (?, ?, ?, ?)
       ON CONFLICT (lista_id, canal, email_hash) DO NOTHING
       RETURNING id},
-    $s->{lista_id}, $s->{email_hash}, $s->{envio_id},
+    $s->{lista_id}, $s->{canal}, $s->{email_hash}, $s->{envio_id},
   );
   return { ok => 1, ja_saiu => $ins ? 0 : 1 };
 }

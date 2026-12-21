@@ -315,7 +315,7 @@ subtest 'segmento: dedupe, opt-out, anonimizado, falha, ritmo' => sub {
   my $e = rascunho(alvo_tipo => 'segmento', alvo_id => $s->{id}, operacao => 'convite');
 
   my $p = $model->envio_previa($INEP, $e->{id});
-  is $p->{estimativa}, { destinatarios => 2, ignorados_optout => 1, ignorados_duplicado => 2 },
+  is $p->{estimativa}, { destinatarios => 2, ignorados_optout => 1, ignorados_duplicado => 2, sem_canal => 1 },
     'estimativa (Ana e Caio duplicados em A e B)';
   like $p->{texto}, qr{/privacidade/sair/EXEMPLO}, 'prévia com link EXEMPLO';
   like $p->{texto}, qr/lista "A e B"/, 'prévia com o nome do alvo';
