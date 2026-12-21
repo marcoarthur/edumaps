@@ -275,13 +275,21 @@ sub segmento_previa_salvo ($self, $cod_inep, $id) {
 # repetido>, sem_endereco => <contatos que passam no filtro sem endereço no
 # canal> }.
 sub resolver_destinatarios ($self, $cod_inep, $lista_ids, $filtro = undef, %o) {
-  my $canal = ($o{canal} // 'email') eq 'telegram' ? 'telegram' : 'email';
+  my $canal = ($o{canal} // 'email') =~ /^(?:telegram|whatsapp)\z/ ? $o{canal} : 'email';
   my @ids = map { $_ + 0 } @{ $lista_ids // [] };
   return { itens => [], duplicados => 0, sem_endereco => 0 } unless @ids;
 
   my ($ultima, $tem_tel, $tem_email) = $self->_sql_estado_membro;
+  # #1032 (fase 2): no WhatsApp, o telefone do contato, só se CONFIRMADO (por
+  # qualquer via) e no formato 55 + DDD + número
+  my $wa_tel = q{(CASE WHEN m.confirmado_em IS NULL THEN NULL ELSE (
+                    SELECT CASE WHEN t ~ '^55[1-9][0-9][0-9]{8,9}$' THEN t
+                                WHEN t ~ '^[1-9][0-9][0-9]{8,9}$' THEN '55' || t END
+                      FROM (SELECT regexp_replace(COALESCE(c.telefone, ''), '\D', '', 'g') AS t) x) END)};
   my ($end, $hash) = $canal eq 'telegram'
     ? ('m.telegram_chat_id::text', q{encode(digest('tg:' || m.telegram_chat_id::text, 'sha256'), 'hex')})
+    : $canal eq 'whatsapp'
+    ? ($wa_tel, qq{encode(digest('wa:' || $wa_tel, 'sha256'), 'hex')})
     : (q{NULLIF(lower(trim(c.email)), '')}, q{encode(digest(lower(trim(c.email)), 'sha256'), 'hex')});
   my $rows = $self->_rows(
     qq{SELECT m.id AS membro_id, m.lista_id, m.contato_id, c.nome,
@@ -331,6 +339,7 @@ sub resolver_destinatarios ($self, $cod_inep, $lista_ids, $filtro = undef, %o) {
     push @itens, {
       email            => $canal eq 'email' ? $origem->{endereco} : undef,
       telegram_chat_id => $canal eq 'telegram' ? $origem->{endereco} + 0 : undef,
+      telefone         => $canal eq 'whatsapp' ? $origem->{endereco} : undef,
       email_hash       => $h,
       contato_id       => $origem->{contato_id} + 0,
       nome             => $origem->{nome},

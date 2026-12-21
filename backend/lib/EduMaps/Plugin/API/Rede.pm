@@ -31,6 +31,12 @@ sub register ($self, $app, @args) {
   $auth->post('/pedidos/:id/cancelar' => $pid)->to('rede#pedido_cancelar')->name('rede_pedido_cancelar');
   $auth->get('/pedidos/:id/escolas/:cod_inep/documento' => [ @$pid, cod_inep => qr/\d{8}/ ])
     ->to('rede#pedido_documento')->name('rede_pedido_documento');
+  # #1032 (fase 2): o WhatsApp da rede
+  $auth->get('/whatsapp')->to('rede_whatsapp#ver')->name('rede_whatsapp');
+  $auth->put('/whatsapp')->to('rede_whatsapp#salvar')->name('rede_whatsapp_salvar');
+  $auth->post('/whatsapp/testar')->to('rede_whatsapp#testar')->name('rede_whatsapp_testar');
+  $auth->post('/whatsapp/ligar')->to('rede_whatsapp#ligar')->name('rede_whatsapp_ligar');
+  $auth->delete('/whatsapp')->to('rede_whatsapp#remover')->name('rede_whatsapp_remover');
   $auth->get('/matriculas')->to('rede#matriculas')->name('rede_matriculas');                        # #780
   $auth->get('/indicadores')->to('rede#indicadores')->name('rede_indicadores');
   $auth->get('/custos')->to('rede#custos')->name('rede_custos');

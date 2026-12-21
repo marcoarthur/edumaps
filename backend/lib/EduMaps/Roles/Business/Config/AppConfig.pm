@@ -503,6 +503,29 @@ my %TREE = (
           },
         ],
       },
+      {
+        # O WhatsApp da rede (#1032): o preço por categoria, para a ESTIMATIVA
+        # do gasto (contagem das mensagens cobradas × preço). A fatura é a da
+        # Meta. Sem preço, a rede vê só a contagem.
+        key      => 'canais_whatsapp_rede',
+        label    => 'WhatsApp das redes (preço)',
+        children => [
+          map {
+            my ($cat, $rot) = @$_;
+            +{
+              key         => "canais.whatsapp_rede.preco_$cat",
+              label       => "Preço por mensagem: $rot (R\$)",
+              description => "Preço de uma mensagem cobrada da categoria $rot, em reais, pela tabela publicada da Meta para o Brasil. Usado só na estimativa do gasto da rede; a fatura é a da Meta. Vazio: a rede vê só a contagem.",
+              example     => '0,0400',
+              type        => 'text',
+              pattern     => qr/^\d{1,3}(?:[.,]\d{1,6})?$/,
+              pattern_msg => 'Informe o preço em reais, ex.: 0,0400.',
+              sensitive   => 0,
+              enabled     => 1,
+            }
+          } ([utility => 'utilidade'], [marketing => 'marketing'], [authentication => 'autenticação'])
+        ],
+      },
     ],
   },
   aparencia => {
@@ -735,6 +758,9 @@ sub config_validate ($self, $key, $value) {
   $value =~ s/^\s+|\s+$//g;
   return { error => 'O valor não pode ser vazio.' } unless length $value >= 1;
   return { error => 'O valor excede 500 caracteres.' } if length $value > 500;
+  # texto com formato (ex.: o preço do WhatsApp da rede, #1032)
+  return { error => $def->{pattern_msg} // 'Formato inválido.' }
+    if $def->{pattern} && $value !~ $def->{pattern};
   return { ok => 1, value => $value };
 }
 
@@ -1055,6 +1081,21 @@ sub envio_config ($self) {
   $cfg->{ritmo_por_minuto} = 600 if $cfg->{ritmo_por_minuto} > 600;
   $cfg->{enabled} = defined $cfg->{enabled} ? ($cfg->{enabled} ? 1 : 0) : 1;
   return $cfg;
+}
+
+# Preços do WhatsApp das redes (#1032): { utility => 0.04, ... }, só os
+# válidos. Categoria sem preço fica de fora (a estimativa mostra só a contagem).
+sub whatsapp_rede_precos ($self) {
+  my $cfg = $self->_canais_group_config('canais.whatsapp_rede',
+    [qw/preco_utility preco_marketing preco_authentication/], []);
+  my %p;
+  for my $k (keys %$cfg) {
+    my $v = $cfg->{$k};
+    next unless defined $v && !ref $v && $v =~ /^\d{1,3}(?:[.,]\d{1,6})?$/;
+    (my $cat = $k) =~ s/^preco_//;
+    $p{$cat} = 0 + ($v =~ tr/,/./r);
+  }
+  return \%p;
 }
 
 # Config pronta para `EduMaps::Channel->build_from_config($name, ...)`.

@@ -1,7 +1,8 @@
 package EduMaps::Roles::Business::Canal::Envios;
 use Mojo::Base -role, -signatures;
 use utf8;
-use Mojo::JSON qw(true false);
+use Mojo::JSON qw(true false encode_json decode_json);
+use EduMaps::Model::WhatsAppRede;
 use Digest::SHA qw(sha256_hex hmac_sha256_hex);
 use EduMaps::Channel::Email;
 
@@ -45,14 +46,14 @@ use EduMaps::Channel::Email;
 # inscricao_config, email_confirmacao_disponivel).
 
 requires qw(schema _rows _row envio_config email_config inscricao_config
-            telegram_publico_config
+            telegram_publico_config whatsapp_rede_precos
             email_confirmacao_disponivel resolver_destinatarios mascarar_email
             segmento_validar_criterios _listas_ativas);
 
 our @ENVIO_STATUS = qw(rascunho agendado enviando pausado_cota suspenso concluido cancelado);
 our @DEST_STATUS  = qw(pendente enviado falhou cancelado ignorado_optout ignorado_anonimizado);
 our @ENVIO_OPERACOES = qw(aviso informacao pedido convite lembrete alerta);
-our @ENVIO_CANAIS    = qw(email telegram);   # #1032: o Telegram pelo bot público
+our @ENVIO_CANAIS    = qw(email telegram whatsapp);   # #1032: o Telegram (bot público) e o WhatsApp da rede
 our %OPERACAO_ROTULO = (
   aviso => 'Aviso', informacao => 'Informação', pedido => 'Pedido',
   convite => 'Convite', lembrete => 'Lembrete', alerta => 'Alerta',
@@ -108,7 +109,21 @@ sub envio_telegram_disponivel ($self) {
 }
 
 # O canal do envio está pronto? Devolve undef (pronto) ou [motivo, mensagem].
-sub _canal_indisponivel ($self, $canal) {
+my %WA_MOTIVO = (
+  sem_conta  => 'A rede desta escola não cadastrou o WhatsApp.',
+  desligado  => 'O WhatsApp da rede está desligado.',
+  suspenso   => 'O WhatsApp da rede está suspenso pela administração.',
+  sem_modelo => 'A rede não tem modelo aprovado na Meta.',
+);
+
+sub _wa ($self) { 'EduMaps::Model::WhatsAppRede' }
+sub _dbh ($self) { $self->schema->storage->dbh }
+
+sub _canal_indisponivel ($self, $canal, $cod_inep = undef) {
+  if (($canal // 'email') eq 'whatsapp') {
+    my $p = $self->_wa->para_escola($self->_dbh, $cod_inep);
+    return $p->{disponivel} ? undef : [ 'whatsapp_indisponivel', $WA_MOTIVO{ $p->{motivo} } // 'O WhatsApp não está disponível.' ];
+  }
   if (($canal // 'email') eq 'telegram') {
     return $self->envio_telegram_disponivel ? undef
       : [ 'telegram_indisponivel', 'O envio pelo Telegram não está configurado.' ];
@@ -126,12 +141,26 @@ sub envio_limites ($self, $cod_inep) {
     enabled           => $cfg->{enabled} ? true : false,
     smtp_disponivel   => $self->email_confirmacao_disponivel ? true : false,
     telegram_disponivel => $self->envio_telegram_disponivel ? true : false,   # #1032
+    whatsapp          => $self->_whatsapp_limites($cod_inep),                 # #1032 (fase 2)
     ritmo_por_minuto  => $cfg->{ritmo_por_minuto} + 0,
     cota_diaria       => $cfg->{cota_diaria_escola} + 0,
     max_destinatarios => $cfg->{max_destinatarios} + 0,
     enviados_hoje     => $hoje,
     saldo_hoje        => $saldo > 0 ? $saldo : 0,
     suspensao         => $self->envio_suspensao($cod_inep),
+  };
+}
+
+# O WhatsApp da rede para o compositor: undef se a rede não tem conta (a tela
+# esconde a opção); senão { disponivel, motivo?, mensagem?, modelos }.
+sub _whatsapp_limites ($self, $cod_inep) {
+  my $p = $self->_wa->para_escola($self->_dbh, $cod_inep);
+  return undef if ($p->{motivo} // '') eq 'sem_conta';
+  return {
+    disponivel => $p->{disponivel} ? true : false,
+    ($p->{motivo} ? (motivo => $p->{motivo}, mensagem => $WA_MOTIVO{ $p->{motivo} }) : ()),
+    modelos => [ map { +{ tipo => $_->{tipo}, rotulo => $_->{rotulo}, campos => $_->{campos} + 0,
+                          corpo => $_->{corpo} } } @{ $p->{modelos} } ],
   };
 }
 
@@ -347,11 +376,12 @@ sub envio_criar ($self, %p) {
   my $c = $v->{campos};
   my $row = $self->_row(
     q{INSERT INTO clean.canal_envios
-        (cod_inep, gestor_id, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (cod_inep, gestor_id, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo,
+         modelo_tipo, modelo_campos)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)
       RETURNING id},
     $p{cod_inep} + 0, $p{gestor_id} + 0,
-    @$c{qw(alvo_tipo alvo_id alvo_nome canal operacao assunto corpo)},
+    @$c{qw(alvo_tipo alvo_id alvo_nome canal operacao assunto corpo modelo_tipo modelo_campos)},
   );
   return $self->envio_detalhe($p{cod_inep}, $row->{id});
 }
@@ -363,7 +393,7 @@ sub envio_atualizar ($self, $cod_inep, $id, %campos) {
   return { error => 'Só é possível editar um envio em rascunho.', status => 409, motivo => 'status' }
     unless $atual->{status} eq 'rascunho';
   return { error => 'Nada a alterar.', status => 400 }
-    unless grep { exists $campos{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo);
+    unless grep { exists $campos{$_} } qw(alvo_tipo alvo_id canal operacao assunto corpo modelo_tipo modelo_campos);
 
   my $v = $self->_envio_campos($cod_inep, \%campos, $atual);
   return $v if $v->{error};
@@ -371,9 +401,10 @@ sub envio_atualizar ($self, $cod_inep, $id, %campos) {
   $self->_rows(
     q{UPDATE clean.canal_envios
          SET alvo_tipo = ?, alvo_id = ?, alvo_nome = ?, canal = ?, operacao = ?, assunto = ?,
-             corpo = ?, updated_at = NOW()
+             corpo = ?, modelo_tipo = ?, modelo_campos = ?::jsonb, updated_at = NOW()
        WHERE id = ? AND cod_inep = ? AND status = 'rascunho'},
-    @$c{qw(alvo_tipo alvo_id alvo_nome canal operacao assunto corpo)}, $id + 0, $cod_inep + 0,
+    @$c{qw(alvo_tipo alvo_id alvo_nome canal operacao assunto corpo modelo_tipo modelo_campos)},
+    $id + 0, $cod_inep + 0,
   );
   return $self->envio_detalhe($cod_inep, $id);
 }
@@ -412,6 +443,25 @@ sub envio_previa ($self, $cod_inep, $id) {
     $sem = $r->{sem_endereco};
   }
   my $base = $self->_base_url;
+  if (($e->{canal} // '') eq 'whatsapp') {
+    my $m = $self->_wa->modelo_da_escola($self->_dbh, $cod_inep, $e->{modelo_tipo});
+    my $params = [ $self->_escola_nome($cod_inep), @{ $e->{modelo_campos} // [] }, "$base/privacidade/sair/EXEMPLO" ];
+    return {
+      assunto    => $e->{assunto},
+      texto      => $m ? $self->_wa->texto($m->{corpo}, $params) : $e->{corpo},
+      canal      => 'whatsapp',
+      modelo     => $m ? { tipo => $m->{tipo}, rotulo => $m->{rotulo}, categoria => $m->{categoria} } : undef,
+      estimativa => {
+        destinatarios       => $n + 0,
+        ignorados_optout    => $opt + 0,
+        ignorados_duplicado => $dup + 0,
+        sem_canal           => $sem + 0,
+        # o gasto estimado para a rede: destinatários × preço da categoria
+        custo               => $self->_wa->estimativa_envio($self->whatsapp_rede_precos,
+                                                            ($m ? $m->{categoria} : undef), $n),
+      },
+    };
+  }
   return {
     assunto    => $e->{assunto},
     texto      => $self->envio_texto(
@@ -534,9 +584,12 @@ sub envio_disparar ($self, %p) {
   my $cfg = $self->envio_config;
   return $conf->('envio_desligado', 'O envio para listas está desligado pela administração.')
     unless $cfg->{enabled};
-  if (my $ind = $self->_canal_indisponivel($e->{canal})) {
+  if (my $ind = $self->_canal_indisponivel($e->{canal}, $cod_inep)) {
     return $conf->(@$ind);
   }
+  my $wa = ($e->{canal} // 'email') eq 'whatsapp';
+  return $conf->('modelo_indisponivel', 'O modelo deste envio não está mais aprovado na rede. Escolha outro.')
+    if $wa && !$self->_wa->modelo_da_escola($self->_dbh, $cod_inep, $e->{modelo_tipo});
   return $conf->('escola_suspensa', 'O envio desta escola está suspenso pela administração.')
     if $self->envio_suspensao($cod_inep);
 
@@ -549,7 +602,9 @@ sub envio_disparar ($self, %p) {
   my $optouts = grep { $_->{optout} } @itens;
   my $n = @itens - $optouts;
   return $conf->('sem_destinatarios',
-                 $tg ? 'Ninguém desta lista confirmou o telefone pelo Telegram.' : 'Nenhum destinatário com e-mail.')
+                 $tg ? 'Ninguém desta lista confirmou o telefone pelo Telegram.'
+               : $wa ? 'Ninguém desta lista tem o telefone confirmado.'
+               : 'Nenhum destinatário com e-mail.')
     unless $n;
   return $conf->('acima_do_teto', "O envio passa do máximo de $cfg->{max_destinatarios} destinatários.",
                  teto => $cfg->{max_destinatarios} + 0)
@@ -577,25 +632,26 @@ sub envio_disparar ($self, %p) {
       scalar(@itens), $r->{duplicados} + $optouts, $id + 0, $cod_inep + 0,
     ) or return;
 
-    my (@c, @l, @em, @tg, @h, @st);
+    my (@c, @l, @em, @tg, @wt, @h, @st);
     for my $i (@itens) {
       push @c,  $i->{contato_id};
       push @l,  $i->{lista_id};
       push @em, $i->{optout} ? undef : $i->{email};
       push @tg, $i->{optout} ? undef : $i->{telegram_chat_id};
+      push @wt, $i->{optout} ? undef : $i->{telefone};
       push @h,  $i->{email_hash};
       push @st, $i->{optout} ? 'ignorado_optout' : 'pendente';
     }
     my $ins = $self->_rows(
       q{INSERT INTO clean.canal_envio_destinatarios
-          (envio_id, contato_id, lista_id, email, telegram_chat_id, email_hash, status, processado_em)
-        SELECT ?, u.c, u.l, u.e, u.t, u.h, u.s,
+          (envio_id, contato_id, lista_id, email, telegram_chat_id, telefone, email_hash, status, processado_em)
+        SELECT ?, u.c, u.l, u.e, u.t, u.w, u.h, u.s,
                CASE WHEN u.s = 'pendente' THEN NULL ELSE NOW() END
-        FROM   unnest(?::bigint[], ?::bigint[], ?::text[], ?::bigint[], ?::text[], ?::text[])
-                 WITH ORDINALITY AS u(c, l, e, t, h, s, ord)
+        FROM   unnest(?::bigint[], ?::bigint[], ?::text[], ?::bigint[], ?::text[], ?::text[], ?::text[])
+                 WITH ORDINALITY AS u(c, l, e, t, w, h, s, ord)
         ORDER  BY u.ord
         RETURNING id, status},
-      $id + 0, \@c, \@l, \@em, \@tg, \@h, \@st,
+      $id + 0, \@c, \@l, \@em, \@tg, \@wt, \@h, \@st,
     );
     my @pend = grep { $_->{status} eq 'pendente' } @$ins;
     $self->_rows(
@@ -637,8 +693,8 @@ sub envio_cancelar ($self, $cod_inep, $id) {
       $id + 0,
     );
     $self->_rows(
-      q{UPDATE clean.canal_envio_destinatarios SET email = NULL, telegram_chat_id = NULL
-         WHERE envio_id = ? AND (email IS NOT NULL OR telegram_chat_id IS NOT NULL)},
+      q{UPDATE clean.canal_envio_destinatarios SET email = NULL, telegram_chat_id = NULL, telefone = NULL
+         WHERE envio_id = ? AND (email IS NOT NULL OR telegram_chat_id IS NOT NULL OR telefone IS NOT NULL)},
       $id + 0,
     );
     $ok = 1;
@@ -667,7 +723,7 @@ sub envio_destinatarios ($self, $cod_inep, $id, %f) {
     "SELECT count(*)::int AS n FROM clean.canal_envio_destinatarios d WHERE $w", @binds,
   )->{n};
   my $rows = $self->_rows(
-    sprintf(qq{SELECT d.id, d.lista_id, d.status, d.erro, c.nome,
+    sprintf(qq{SELECT d.id, d.lista_id, d.status, d.erro, c.nome, d.wa_situacao,
                       CASE WHEN ? THEN NULL ELSE COALESCE(d.email, lower(trim(c.email))) END AS email,
                       %s AS processado_em
                FROM   clean.canal_envio_destinatarios d
@@ -675,14 +731,15 @@ sub envio_destinatarios ($self, $cod_inep, $id, %f) {
                WHERE  $w
                ORDER  BY d.id
                LIMIT ? OFFSET ?}, sprintf($ISO, 'd.processado_em')),
-    (($e->{canal} // 'email') eq 'telegram' ? 1 : 0), @binds, $per, ($page - 1) * $per,
+    (($e->{canal} // 'email') ne 'email' ? 1 : 0), @binds, $per, ($page - 1) * $per,
   );
   return {
     items => [ map { +{
       id            => $_->{id} + 0,
       nome          => $_->{nome},
       email         => $self->mascarar_email($_->{email}),
-      canal         => $e->{canal} // 'email',   # #1032: no Telegram, sem endereço à vista
+      canal         => $e->{canal} // 'email',   # #1032: no Telegram e no WhatsApp, sem endereço à vista
+      (($e->{canal} // '') eq 'whatsapp' ? (situacao_whatsapp => $_->{wa_situacao}) : ()),
       lista_id      => defined $_->{lista_id} ? $_->{lista_id} + 0 : undef,
       status        => $_->{status},
       erro          => $_->{erro},
@@ -710,7 +767,7 @@ sub envio_destinatarios ($self, $cod_inep, $id, %f) {
 #   { fim => 'concluido', processados }                           acabou
 sub envio_processar_lote ($self, $id, %o) {
   my $e = $self->_row(
-    q{SELECT id, cod_inep, status, alvo_nome, canal, operacao, assunto, corpo,
+    q{SELECT id, cod_inep, status, alvo_nome, canal, operacao, assunto, corpo, modelo_tipo, modelo_campos,
              GREATEST(0, CEIL(EXTRACT(EPOCH FROM (agendado_para - NOW()))))::int AS falta
       FROM   clean.canal_envios WHERE id = ?},
     $id + 0,
@@ -729,10 +786,11 @@ sub envio_processar_lote ($self, $id, %o) {
 
   my $cfg = $self->envio_config;
   return { reagendar => $DELAY_ESPERA, motivo => 'envio_desligado' } unless $cfg->{enabled};
-  if (my $ind = $self->_canal_indisponivel($e->{canal})) {
+  if (my $ind = $self->_canal_indisponivel($e->{canal}, $cod_inep)) {
     return { reagendar => $DELAY_ESPERA, motivo => $ind->[0] };
   }
   my $tg = ($e->{canal} // 'email') eq 'telegram';
+  my $wa = ($e->{canal} // 'email') eq 'whatsapp';
   return { reagendar => $e->{falta} + 0, motivo => 'agendado' }
     if $e->{status} eq 'agendado' && $e->{falta} > 0;
 
@@ -750,7 +808,12 @@ sub envio_processar_lote ($self, $id, %o) {
   my $saldo = $self->envio_saldo_hoje($cod_inep, $cfg);
   my $escola = $self->_escola_nome($cod_inep);
   my $base   = $self->_base_url;
-  my $canal  = $tg ? $self->_canal_telegram(%o) : $self->_canal_email(%o);
+  my $canal  = $wa ? undef : $tg ? $self->_canal_telegram(%o) : $self->_canal_email(%o);
+  my $wa_env = $wa ? $self->_wa->enviador($self->_dbh, $cod_inep, $ENV{EDUMAPS_CONFIG_MASTER_KEY},
+                                          ($o{graph_class} ? (graph_class => $o{graph_class}) : ()))
+                   : undef;
+  return { reagendar => $DELAY_ESPERA, motivo => 'whatsapp_indisponivel' } if $wa && !$wa_env;
+  my $wa_campos = $wa ? (ref $e->{modelo_campos} ? $e->{modelo_campos} : decode_json($e->{modelo_campos} // '[]')) : [];
   my %listas;
 
   my $pend = $self->_rows(
@@ -766,8 +829,8 @@ sub envio_processar_lote ($self, $id, %o) {
   for my $d (@$pend) {
     # cancelado no meio do lote: a linha já não está pendente
     my $ainda = $self->_row(
-      q{SELECT status, CASE WHEN ? THEN telegram_chat_id::text ELSE email END AS endereco
-          FROM clean.canal_envio_destinatarios WHERE id = ?}, ($tg ? 1 : 0), $d->{id} + 0);
+      q{SELECT status, CASE WHEN ? THEN telegram_chat_id::text WHEN ? THEN telefone ELSE email END AS endereco
+          FROM clean.canal_envio_destinatarios WHERE id = ?}, ($tg ? 1 : 0), ($wa ? 1 : 0), $d->{id} + 0);
     next unless $ainda && $ainda->{status} eq 'pendente';
 
     unless (defined $ainda->{endereco} && length $ainda->{endereco}) {
@@ -785,7 +848,9 @@ sub envio_processar_lote ($self, $id, %o) {
 
     my $token = $self->envio_token_saida($d->{id}, $secret);
     my $link  = "$base/privacidade/sair/$token";
-    my $res = $canal->send_message({
+    my $res = $wa
+      ? $wa_env->($ainda->{endereco}, $e->{modelo_tipo}, [ $escola, @$wa_campos, $link ])
+      : $canal->send_message({
       to        => $ainda->{endereco},
       operacao  => $e->{operacao},
       # no Telegram, o nome da escola vai no topo, com o assunto
@@ -803,13 +868,14 @@ sub envio_processar_lote ($self, $id, %o) {
       contato_id => $d->{contato_id},
       cod_inep   => $cod_inep,
     });
-    my $mid = $res->{mensagem_id};
+    my $mid = $wa ? undef : $res->{mensagem_id};
     if ($res->{ok}) {
       $self->_rows(
         q{UPDATE clean.canal_envio_destinatarios
-             SET status = 'enviado', erro = NULL, mensagem_id = ?, processado_em = NOW()
+             SET status = 'enviado', erro = NULL, mensagem_id = ?, processado_em = NOW(),
+                 wa_mensagem_id = ?, wa_situacao = CASE WHEN ? THEN 'accepted' END
            WHERE id = ? AND status = 'pendente'},
-        $mid, $d->{id} + 0,
+        $mid, ($wa ? $res->{mensagem_id} : undef), ($wa ? 1 : 0), $d->{id} + 0,
       );
       $self->_contar($id, enviados => 1);
       $saldo--;
@@ -846,8 +912,8 @@ sub envio_processar_lote ($self, $id, %o) {
         $id + 0,
       );
       $self->_rows(
-        q{UPDATE clean.canal_envio_destinatarios SET email = NULL, telegram_chat_id = NULL
-         WHERE envio_id = ? AND (email IS NOT NULL OR telegram_chat_id IS NOT NULL)},
+        q{UPDATE clean.canal_envio_destinatarios SET email = NULL, telegram_chat_id = NULL, telefone = NULL
+         WHERE envio_id = ? AND (email IS NOT NULL OR telegram_chat_id IS NOT NULL OR telefone IS NOT NULL)},
         $id + 0,
       );
     });
@@ -987,14 +1053,35 @@ sub _envio_campos ($self, $cod_inep, $in, $atual) {
   $c{alvo_id} += 0;
 
   $c{canal} = $tem->('canal') ? ($in->{canal} // 'email') : ($atual->{canal} // 'email');
-  return $bad->('canal inválido (email ou telegram).')
+  return $bad->('canal inválido (email, telegram ou whatsapp).')
     unless !ref $c{canal} && grep { $_ eq $c{canal} } @ENVIO_CANAIS;
+
+  # WhatsApp (#1032, fase 2): o modelo da rede e os campos da escola; o corpo
+  # é o texto do modelo preenchido (o histórico mostra o que saiu)
+  my $modelo;
+  if ($c{canal} eq 'whatsapp') {
+    $c{modelo_tipo} = $tem->('modelo_tipo') ? $in->{modelo_tipo} : $atual->{modelo_tipo};
+    $modelo = $self->_wa->modelo_da_escola($self->_dbh, $cod_inep, $c{modelo_tipo});
+    return { error => 'Escolha um modelo de mensagem aprovado pela rede.', status => 400 } unless $modelo;
+    my $campos = $tem->('modelo_campos') ? $in->{modelo_campos} : $atual->{modelo_campos};
+    my ($ok, $msg) = $self->_wa->validar_campos($modelo, $campos);
+    return $bad->($msg) unless $ok;
+    $c{modelo_campos} = encode_json($ok);
+    $c{_campos} = $ok;
+  }
+  else {
+    @c{qw(modelo_tipo modelo_campos)} = (undef, undef);
+  }
 
   $c{operacao} = $tem->('operacao') ? $in->{operacao} : $atual->{operacao};
   return $bad->('operacao inválida (aviso, informacao, pedido, convite, lembrete ou alerta).')
     unless defined $c{operacao} && !ref $c{operacao} && grep { $_ eq $c{operacao} } @ENVIO_OPERACOES;
 
-  for my $k ([assunto => 200], [corpo => 20000]) {
+  if ($modelo) {
+    $c{corpo} = $self->_wa->texto($modelo->{corpo},
+      [ $self->_escola_nome($cod_inep), @{ delete $c{_campos} }, '[link para sair da lista]' ]);
+  }
+  for my $k ([assunto => 200], ($modelo ? () : [corpo => 20000])) {
     my ($campo, $max) = @$k;
     my $v = $tem->($campo) ? $in->{$campo} : $atual->{$campo};
     $v = '' unless defined $v && !ref $v;
@@ -1036,11 +1123,14 @@ sub _valida_agendamento ($self, $v) {
 
 sub _envio_base ($self, $cod_inep, $id) {
   return unless defined $id && $id =~ /^\d+\z/ && defined $cod_inep;
-  return $self->_row(
-    q{SELECT id, cod_inep, status, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo
+  my $r = $self->_row(
+    q{SELECT id, cod_inep, status, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo,
+             modelo_tipo, modelo_campos
       FROM   clean.canal_envios WHERE id = ? AND cod_inep = ?},
     $id + 0, $cod_inep + 0,
-  );
+  ) // return;
+  $r->{modelo_campos} = decode_json($r->{modelo_campos}) if defined $r->{modelo_campos} && !ref $r->{modelo_campos};
+  return $r;
 }
 
 sub _sql_envio ($self, $resto) {
@@ -1077,6 +1167,9 @@ sub _envio_publico ($self, $r, %o) {
       nome => $r->{status} eq 'rascunho' ? $r->{alvo_atual} : $r->{alvo_nome},
     },
     canal         => $r->{canal},
+    modelo_tipo   => $r->{modelo_tipo},
+    modelo_campos => defined $r->{modelo_campos}
+      ? (ref $r->{modelo_campos} ? $r->{modelo_campos} : decode_json($r->{modelo_campos})) : undef,
     operacao      => $r->{operacao},
     assunto       => $r->{assunto},
     corpo         => $r->{corpo},
