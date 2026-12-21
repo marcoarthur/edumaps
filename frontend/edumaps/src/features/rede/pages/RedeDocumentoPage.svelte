@@ -15,6 +15,7 @@
   import RedeCustos from "../components/RedeCustos.svelte";
   import RedeDocumentoDinheiro from "../components/RedeDocumentoDinheiro.svelte";   // #763
   import RedeDocumentoMural from "../components/RedeDocumentoMural.svelte";         // #1004
+  import RedeDocumentoPedidos from "../components/RedeDocumentoPedidos.svelte";     // #1031
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #903
 
   let carregando = $state(true);
@@ -254,6 +255,7 @@
         {@render blocoPlanos()}
         {@render blocoMetas()}
         <RedeDocumentoMural />
+        <RedeDocumentoPedidos />
       {:else}
         {@render blocoPlanos()}
         <RedeDocumentoDinheiro />
@@ -279,6 +281,7 @@
         <p>As matrículas: Censo Escolar (INEP), as mesmas de "As matrículas da rede" no painel.</p>
         {#if modo === "conselho"}
           <p>As fotos do Mural: os pedidos de retirada que chegaram no ano, nas escolas da rede, e o que foi decidido. Fonte: EduMaps.</p>
+          <p>Os pedidos às escolas: os pedidos da secretaria com prazo no ano e as respostas das escolas, só em totais. Fonte: EduMaps.</p>
         {/if}
       </footer>
     </article>

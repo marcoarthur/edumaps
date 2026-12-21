@@ -21,6 +21,7 @@ export { default as GestorManutencaoPage } from "./pages/ManutencaoPage.svelte";
 export { default as GestorFormacaoPage } from "./pages/FormacaoPage.svelte";   // #993
 export { default as GestorCalendarioPage } from "./pages/CalendarioPage.svelte";   // #1029
 export { default as GestorConferenciaCensoPage } from "./pages/ConferenciaCensoPage.svelte";   // #1030
+export { default as GestorPedidosPage } from "./pages/PedidosPage.svelte";   // #1031
 export { default as GestorMuralPage } from "./pages/MuralPage.svelte";   // #1010
 export { default as GestorPlanoDetailPage } from "./pages/PlanoDetailPage.svelte";
 export { default as GestorPlanoRelatorioPage } from "./pages/PlanoRelatorioPage.svelte";

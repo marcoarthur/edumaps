@@ -11,10 +11,21 @@ const n = (q, um, varios) => `${q} ${q === 1 ? um : varios}`;
  * @param {{ imagens_pendentes?: { fora_do_ar?: number, na_fila?: number },
  *           contestacoes_pendentes?: number, fora_do_ar?: { texto?: string }|null }|null} mural
  * @param {{ verApontes?: () => void }} [acoes]
+ * @param {{ confirmada?: number, abertos?: number, pedidos?: Array<{situacao: string}> }|null} [pedidos] #1031
  * @returns {{ frase: string, itens: object[] }}
  */
-export function respostaPainel(assessor, mural, acoes = {}) {
+export function respostaPainel(assessor, mural, acoes = {}, pedidos = null) {
   const itens = [];
+  // #1031: os pedidos da rede; a conta não confirmada já tem o aviso acima
+  const abertos = pedidos?.confirmada ? pedidos.pedidos.filter((p) => p.situacao === "pendente" || p.situacao === "atrasado") : [];
+  if (abertos.length) {
+    const atrasados = abertos.filter((p) => p.situacao === "atrasado").length;
+    itens.push({
+      texto: `a rede tem ${n(abertos.length, "pedido", "pedidos")} para a escola responder${atrasados ? ` (${n(atrasados, "atrasado", "atrasados")})` : ""}`,
+      nivel: "acao",
+      acao: { rotulo: "Responder", href: "/gestor/pedidos" },
+    });
+  }
   if (assessor?.naoConfirmada) {
     itens.push({
       texto:

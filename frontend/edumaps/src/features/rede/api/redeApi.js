@@ -267,3 +267,32 @@ export function baixarRedeCalendarioIcs() {
 export function getRedeConferenciaCenso() {
   return apiClient.get("/api/rede/censo");
 }
+
+// #1031: os pedidos da rede às escolas.
+/** { hoje, resumo, pedidos } */
+export function getRedePedidos() {
+  return apiClient.get("/api/rede/pedidos");
+}
+
+/** { titulo, motivo, espera, prazo, escolas: "todas" | [inep], tp_dependencia?, co_municipio? } → { id } */
+export function criarRedePedido(p) {
+  return apiClient.post("/api/rede/pedidos", p);
+}
+
+export function mudarPrazoRedePedido(id, prazo) {
+  return apiClient.put(`/api/rede/pedidos/${id}/prazo`, { prazo });
+}
+
+export function cancelarRedePedido(id) {
+  return apiClient.post(`/api/rede/pedidos/${id}/cancelar`, {});
+}
+
+/** O documento que a escola anexou à resposta. */
+export function baixarDocumentoPedido(id, inep) {
+  return apiClient.download(`/api/rede/pedidos/${id}/escolas/${inep}/documento`).then(salvarDownload);
+}
+
+/** Os totais do ano para o conselho (sem títulos nem textos). */
+export function getRedePedidosConselho(ano) {
+  return apiClient.get("/api/rede/pedidos/conselho", ano ? { ano } : {});
+}

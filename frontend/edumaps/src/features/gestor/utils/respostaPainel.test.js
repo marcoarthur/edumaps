@@ -36,4 +36,12 @@ describe("respostaPainel (#1010)", () => {
   it("sem leitura (null) não quebra", () => {
     expect(respostaPainel(null, null).frase).toBe("Nada pede ação agora.");
   });
+
+  it("#1031: os pedidos da rede em aberto, com os atrasados; a conta não confirmada não conta", () => {
+    const pedidos = { confirmada: 1, pedidos: [{ situacao: "atrasado" }, { situacao: "pendente" }, { situacao: "respondido" }] };
+    const r = respostaPainel({ apontes: 0 }, {}, {}, pedidos);
+    expect(r.frase).toBe("A escola tem 1 coisa para resolver:");
+    expect(r.itens[0]).toMatchObject({ texto: "a rede tem 2 pedidos para a escola responder (1 atrasado)", acao: { href: "/gestor/pedidos" } });
+    expect(respostaPainel({ apontes: 0 }, {}, {}, { confirmada: 0, abertos: 2, pedidos: [] }).itens).toEqual([]);
+  });
 });
