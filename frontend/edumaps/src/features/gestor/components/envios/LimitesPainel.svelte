@@ -44,12 +44,12 @@
     {/if}
     {#if limites.enabled === false}
       <p class="rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm p-3" role="alert" data-testid="aviso-desligado">
-        O envio de e-mails está desligado pela administração da plataforma.
+        O envio para as listas está desligado pela administração da plataforma.
       </p>
     {/if}
     {#if limites.smtp_disponivel === false}
       <p class="rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm p-3" role="alert" data-testid="aviso-smtp">
-        O e-mail da plataforma não está disponível agora. Você pode preparar rascunhos, mas não enviar.
+        O e-mail da plataforma não está disponível agora. Você pode preparar rascunhos, mas não enviar por e-mail.
       </p>
     {/if}
   {/if}

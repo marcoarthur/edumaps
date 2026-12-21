@@ -15,6 +15,14 @@ export const OPERACOES = [
   { valor: "alerta", rotulo: "Alerta" },
 ];
 
+// #1032: os canais do envio. O Telegram sai pelo bot da plataforma, só para
+// quem confirmou o telefone pelo Telegram.
+export const CANAIS_ENVIO = [
+  { valor: "email", rotulo: "E-mail" },
+  { valor: "telegram", rotulo: "Telegram" },
+];
+export const rotuloCanal = (valor) => CANAIS_ENVIO.find((c) => c.valor === valor)?.rotulo ?? "E-mail";
+
 export const rotuloOperacao = (valor) =>
   OPERACOES.find((o) => o.valor === valor)?.rotulo ?? valor ?? "—";
 

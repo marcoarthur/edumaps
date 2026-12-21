@@ -75,9 +75,10 @@ reputação do remetente e atenção à privacidade (LGPD).
 
 ## Nota
 
-O envio em massa é, por ora, **só por e-mail**. WhatsApp e Telegram seguem
-usados na confirmação de posse do telefone; o envio em massa por eles está
-previsto.
+O envio em massa sai por **e-mail** e pelo **Telegram** (pelo bot público, só
+para quem confirmou o telefone por ele). O WhatsApp segue usado na confirmação
+de posse do telefone; o envio para as listas pelo WhatsApp, pela conta da rede
+de ensino, está previsto.
 
 ## Relacionadas
 

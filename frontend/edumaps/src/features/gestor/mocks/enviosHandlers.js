@@ -288,7 +288,7 @@ export const gestorEnviosHandlers = [
       id: estado.proximos.envio++,
       cod_inep: Number(INEP_CANAIS),
       alvo: { tipo: body.alvo_tipo, id: Number(body.alvo_id), nome },
-      canal: "email",
+      canal: body.canal ?? "email",
       operacao: body.operacao,
       assunto: body.assunto.trim(),
       corpo: body.corpo,
@@ -331,7 +331,7 @@ export const gestorEnviosHandlers = [
     const nome = nomeAlvo(tipo, alvoId);
     if (nome == null) return erro(404, "Alvo não encontrado nesta escola.");
     envio.alvo = { tipo, id: alvoId, nome };
-    for (const k of ["operacao", "assunto", "corpo"]) if (body[k] !== undefined) envio[k] = body[k];
+    for (const k of ["canal", "operacao", "assunto", "corpo"]) if (body[k] !== undefined) envio[k] = body[k];
     envio.updated_at = agora();
     return HttpResponse.json(envio);
   }),
@@ -355,10 +355,12 @@ export const gestorEnviosHandlers = [
     return HttpResponse.json({
       assunto: envio.assunto,
       texto: `${envio.corpo}\n\n${rodape(envio)}`,
+      canal: envio.canal ?? "email",
       estimativa: {
         destinatarios: res.unicos.length,
         ignorados_optout: 0,
         ignorados_duplicado: res.duplicados,
+        sem_canal: envio.canal === "telegram" ? 1 : 0,
       },
     });
   }),

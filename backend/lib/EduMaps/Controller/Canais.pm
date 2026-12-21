@@ -452,6 +452,7 @@ sub sair_show($self) {
   $self->render(json => {
     escola_nome => $s->{escola_nome},
     lista_nome  => $s->{lista_nome},
+    canal       => $s->{canal} // 'email',   # #1032: a saída é do canal do envio
     ja_saiu     => $s->{ja_saiu} ? \1 : \0,
   });
 }

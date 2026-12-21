@@ -16,6 +16,7 @@
     ESTADOS_DESTINATARIO,
     rotuloDestinatario,
     rotuloOperacao,
+    rotuloCanal,
     mensagemErroEnvio,
     formatarDataHora,
   } from "../../constants/envios.js";
@@ -180,7 +181,7 @@
         <div class="min-w-0">
           <h2 class="text-base font-semibold text-gray-900">{envio.assunto}</h2>
           <p class="text-xs text-gray-500">
-            {rotuloOperacao(envio.operacao)} · para
+            {rotuloOperacao(envio.operacao)} · por {rotuloCanal(envio.canal)} · para
             {envio.alvo?.nome ?? "alvo excluído"}
             ({envio.alvo?.tipo === "segmento" ? "lista dinâmica" : "lista"})
           </p>

@@ -16,6 +16,8 @@
   // carregando | pronto | ja_saiu | concluido | invalido | erro
   let estado = $state("carregando");
   let info = $state(null);
+  // #1032: o envio pode ter vindo pelo Telegram
+  const msgs = $derived(info?.canal === "telegram" ? "mensagens do Telegram" : "e-mails");
   let enviando = $state(false);
   let aviso = $state(null); // erro do POST (429 ou falha) — a página continua utilizável
 
@@ -125,12 +127,12 @@
           {estado === "concluido" ? "Pronto, você saiu dos envios" : "Você já tinha saído dos envios"}
         </h1>
         <p class="text-sm text-gray-600">
-          Você não vai mais receber e-mails da lista
+          Você não vai mais receber {msgs} da lista
           {#if info?.lista_nome}<strong>{info.lista_nome}</strong>{/if}{#if info?.escola_nome}{" "}da
             escola <strong>{info.escola_nome}</strong>{/if}.
         </p>
         <p class="text-xs text-gray-500">
-          Se você se inscrever de novo nesta lista, voltará a receber os e-mails.
+          Se você se inscrever de novo nesta lista, voltará a receber os {msgs}.
         </p>
         {@render remocaoCompleta()}
       </div>
@@ -141,7 +143,7 @@
         data-testid="sair-pronto"
       >
         <header class="space-y-1">
-          <h1 class="text-xl font-bold text-gray-900">Sair dos envios por e-mail</h1>
+          <h1 class="text-xl font-bold text-gray-900">{info?.canal === "telegram" ? "Sair dos envios pelo Telegram" : "Sair dos envios por e-mail"}</h1>
           <p class="text-sm text-gray-600" data-testid="sair-origem">
             <strong>{info?.escola_nome}</strong>
             {#if info?.lista_nome}<span class="block text-gray-500">Lista: {info.lista_nome}</span>{/if}
@@ -150,7 +152,7 @@
 
         <div class="text-sm text-gray-700 space-y-2">
           <p>
-            Ao confirmar, você deixa de receber e-mails <strong>desta lista</strong>. Seus dados
+            Ao confirmar, você deixa de receber {msgs} <strong>desta lista</strong>. Seus dados
             continuam com a escola.
           </p>
         </div>
