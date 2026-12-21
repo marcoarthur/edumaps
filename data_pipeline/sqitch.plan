@@ -255,3 +255,4 @@ formacoes_gestao_indicacoes [formacoes_gestao] 2026-12-18T22:00:00Z Marco Arthur
 remuneracao_rotulos [folha_escola_ano] 2026-12-19T11:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1026: tipo e mes da folha do SIOPE com a letra perdida (carga nacional de 2025)
 folha_escola_ano_pedaco_menor [remuneracao_rotulos] 2026-12-20T03:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1026: folha_escola_ano em pedacos de 3 digitos do INEP (SP inteiro passava de 2,5 GB de temp)
 censo_escolas_serie [censo_matriculas_serie folha_escola_ano_pedaco_menor] 2026-12-21T12:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1030: infraestrutura, docentes e turmas por escola e edicao do Censo, para a conferencia
+rede_pedidos [censo_escolas_serie] 2026-12-21T15:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1031: os pedidos da rede a escola, com prazo, motivo e resposta

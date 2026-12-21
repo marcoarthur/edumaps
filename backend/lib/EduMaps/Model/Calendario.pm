@@ -199,6 +199,46 @@ sub _censo ($class, $p, $link) {
   return \@out;
 }
 
+# #1031: os pedidos da rede à escola (só a conta confirmada, como os apontes).
+# Sem resposta: atrasado depois do prazo, vence em breve em 7 dias; respondido: feito.
+sub _pedidos ($class, $dbh, $inep, $p) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $p->{hoje}, 0 + $inep, @$p{qw(de ate hoje)});
+    SELECT p.id, p.titulo, p.motivo, p.prazo::text AS prazo, (p.prazo - ?::date) AS dias,
+           pe.respondido_em IS NOT NULL AS respondido
+      FROM clean.rede_pedidos p
+      JOIN clean.rede_pedidos_escolas pe ON pe.pedido_id = p.id AND pe.cod_inep = ?
+     WHERE p.cancelado_em IS NULL
+       AND (p.prazo BETWEEN ?::date AND ?::date OR (p.prazo < ?::date AND pe.respondido_em IS NULL))
+     ORDER BY p.prazo, p.id
+    SQL
+  return [ map { +{
+    id => "pedido-$_->{id}", tipo => 'pedido', data => $_->{prazo},
+    situacao => $_->{respondido} ? 'feito' : _situacao($_->{prazo}, $p->{hoje}, $BREVE, $_->{dias}),
+    titulo => "Pedido da rede: $_->{titulo}", detalhe => $_->{motivo}, link => '/gestor/pedidos',
+  } } @$rows ];
+}
+
+# #1031: o prazo de cada pedido aberto da rede, com quantas escolas não responderam.
+sub _pedidos_rede ($class, $dbh, $redes, $p) {
+  return [] unless @$redes;
+  my (@w, @b);
+  for my $r (@$redes) { push @w, '(p.tp_dependencia = ? AND p.co_municipio = ?)'; push @b, @$r }
+  my $rows = $dbh->selectall_arrayref(
+    'SELECT p.id, p.titulo, p.prazo::text AS prazo, (p.prazo - ?::date) AS dias, count(*) FILTER (WHERE pe.respondido_em IS NULL) AS faltam, count(*) AS escolas'
+    . ' FROM clean.rede_pedidos p JOIN clean.rede_pedidos_escolas pe ON pe.pedido_id = p.id'
+    . ' WHERE p.cancelado_em IS NULL AND (' . join(' OR ', @w) . ')'
+    . ' GROUP BY p.id HAVING p.prazo BETWEEN ?::date AND ?::date'
+    . ' OR (p.prazo < ?::date AND count(*) FILTER (WHERE pe.respondido_em IS NULL) > 0) ORDER BY p.prazo, p.id',
+    { Slice => {} }, $p->{hoje}, @b, @$p{qw(de ate hoje)});
+  return [ map { +{
+    id => "pedido-$_->{id}", tipo => 'pedido', data => $_->{prazo},
+    situacao => $_->{faltam} ? _situacao($_->{prazo}, $p->{hoje}, $BREVE, $_->{dias}) : 'feito',
+    titulo => "Pedido: $_->{titulo}",
+    detalhe => $_->{faltam} ? sprintf('%d de %d escolas sem resposta.', $_->{faltam}, $_->{escolas}) : 'Todas as escolas responderam.',
+    link => '/rede/pedidos',
+  } } @$rows ];
+}
+
 # Os apontes abertos do assessor com prazo. O de prestação de contas e o de
 # adesão já entram pelas fontes acima (mesma data): ficam fora para não repetir.
 sub _apontes ($class, $dbh, $inep, $p) {
@@ -308,6 +348,7 @@ sub escola ($class, $dbh, $inep, $p, %o) {
     @{ $class->_eleitoral($dbh, $rede ? [$rede] : [], $p, '/gestor/mural') },
     @{ $class->_censo($p, '/gestor/censo') },
     ($o{sem_apontes} ? () : @{ $class->_apontes($dbh, $inep, $p) }),
+    ($o{sem_apontes} ? () : @{ $class->_pedidos($dbh, $inep, $p) }),
     @{ $class->_reunioes($dbh, $inep, $p) },
     @{ $class->_relacoes($dbh, $inep, $p) },
   );
@@ -322,6 +363,7 @@ sub rede ($class, $dbh, $redes, $escolas, $p) {
     @{ $class->_adesoes($dbh, $redes, $p, '/rede/dinheiro') },
     @{ $class->_eleitoral($dbh, $redes, $p, '/rede/mural') },
     @{ $class->_censo($p, '/rede/censo') },
+    @{ $class->_pedidos_rede($dbh, $redes, $p) },
   );
   my %nome = map { ($_->{cod_inep} => $_->{nome}) } @$escolas;
   my @ineps = map { 0 + $_->{cod_inep} } @$escolas;
