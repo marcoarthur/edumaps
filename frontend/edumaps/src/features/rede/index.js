@@ -13,4 +13,5 @@ export { default as RedeFormacoesPage } from "./pages/RedeFormacoesPage.svelte";
 export { default as RedeCalendarioPage } from "./pages/RedeCalendarioPage.svelte";   // #1029
 export { default as RedeConferenciaCensoPage } from "./pages/RedeConferenciaCensoPage.svelte";   // #1030
 export { default as RedePedidosPage } from "./pages/RedePedidosPage.svelte";   // #1031
+export { default as RedeAutoavaliacaoPage } from "./pages/RedeAutoavaliacaoPage.svelte";   // #1033
 export { default as RedeWhatsappPage } from "./pages/RedeWhatsappPage.svelte";   // #1032

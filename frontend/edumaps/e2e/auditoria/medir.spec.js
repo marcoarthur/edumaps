@@ -62,7 +62,7 @@ for (const pg of PAGINAS) {
           localStorage.setItem("edumaps_sessao_papel", p);
         }, [tk, pg.papel]);
       }
-      const url = pg.url.replace("{inep}", SEED?.inep ?? "");
+      const url = pg.url.replace("{inep}", SEED?.inep ?? "").replace("{ano}", String(new Date().getFullYear()));
       await page.goto(url, { waitUntil: "domcontentloaded" });
       await page.waitForLoadState("networkidle", { timeout: 60_000 }).catch(() => {});
       // a página só é medida depois de carregar (a 1ª passada mediu /municipio/dinheiro no "Carregando…")
