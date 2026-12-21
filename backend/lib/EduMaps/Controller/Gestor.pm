@@ -1,6 +1,7 @@
 package EduMaps::Controller::Gestor;
 use Mojo::Base 'EduMaps::Controller::Base', -signatures;
 use utf8;
+use Encode ();
 
 use File::Path qw(make_path);
 use DateTime;
@@ -166,6 +167,18 @@ sub _conta_confirmada_ok($self) {
   $self->render(json => { error => $msg, motivo => 'conta_nao_confirmada', situacao => $conf->{situacao}, rede => $conf->{rede} },
                 status => 403);
   return 0;
+}
+
+# #1029: responde um .ics (o gestor e a rede). $itens: os itens do calendário.
+sub _responder_ics($self, $M, $nome, $itens, $arquivo, $sufixo = '') {
+  my $base = eval { $self->app->model('Canal')->email_config->{public_base_url} } // '';
+  $base =~ s{/+$}{};
+  $base = '' unless $base =~ m{^https?://};
+  my $txt = $M->ics($nome, $M->preparar_ics($self->app->schema->storage->dbh, $itens), base => $base, uid_sufixo => $sufixo);
+  $self->res->headers->content_type('text/calendar; charset=utf-8');
+  $self->res->headers->content_disposition(qq{attachment; filename="$arquivo"});
+  $self->res->headers->cache_control('no-store');
+  $self->render(data => Encode::encode('UTF-8', $txt));
 }
 
 sub _gestor_inep_ok($self) {
