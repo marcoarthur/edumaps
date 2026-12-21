@@ -98,3 +98,11 @@ Issues só com o OK do developer.
 1. **OE-01, o convite das escolas em lote.** Recomendado primeiro: é a tarefa que abre o piloto e destrava o assessor, os pedidos e o Indique da rede. Cuidado: e-mail e nome são dado pessoal. A lista não fica guardada, só o convite de cada escola, como hoje.
 2. **OE-02, a autoavaliação no documento do conselho.** É pequena e segue o padrão dos pedidos e do Mural (#1004).
 3. **OE-03 com OE-04 e OE-05: uma issue de ajustes.** Medir as vias por padrão no raio de até 1 km, o dia da autoavaliação no calendário e a concordância da frase. Na OE-03, a carga no Overpass sobe em cada busca de até 1 km. A fila e o cache de 7 dias já seguram isso, mas a medida tem de ser conferida no LXC antes do merge.
+
+## Issues abertas (com o OK do developer, 21/12)
+
+| Achado | Issue |
+|---|---|
+| OE-01 | #1042 |
+| OE-02 | #1043 |
+| OE-03, OE-04, OE-05 | #1044 |
