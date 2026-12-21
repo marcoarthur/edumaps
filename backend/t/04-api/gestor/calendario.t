@@ -222,12 +222,9 @@ subtest 'a rota da escola' => sub {
     ->json_is('/de' => '2094-03-01')->json_is('/escola/cod_inep' => $A + 0);
   my $j = $t->tx->res->json;
   ok scalar(grep { $_->{id} eq "acao-$a{breve}" } @{ $j->{itens} }), 'a ação no calendário';
-  # o aponte segue a regra do assessor (#897): entra se a confirmação pela
-  # rede não é exigida ou já foi dada (a base do CI pode exigir)
-  my $conf = $t->app->model('Pesquisa')->gestor_confirmacao($dbh->selectrow_hashref('SELECT * FROM clean.gestores WHERE id = ?', {}, $gid));
-  my $com_aponte = !$conf->{exigida} || $conf->{situacao} eq 'confirmada';
-  is !!scalar(grep { $_->{id} eq "aponte-$ap" } @{ $j->{itens} }), !!$com_aponte,
-     $com_aponte ? 'conta sem confirmação exigida: o aponte entra' : 'confirmação exigida e pendente: o aponte fica de fora';
+  # os apontes: a regra (só com a conta confirmada, #897) é testada no modelo
+  # e no subteste da conta não confirmada; aqui o assessor pode reavaliar e
+  # encerrar o aponte fictício do teste, então não se conta com ele
 
   $t->get_ok("/api/gestor/$A/calendario/ics$Q", $H)->status_is(200)
     ->header_like('Content-Type' => qr{^text/calendar; charset=utf-8})
