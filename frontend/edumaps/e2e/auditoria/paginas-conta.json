@@ -10,5 +10,6 @@
   {"id": "rede-formacoes", "publico": "P2", "papel": "rede", "url": "/rede/formacoes", "teto": {"desktop": 1.5, "celular": 2}},
   {"id": "rede-calendario", "publico": "P2", "papel": "rede", "url": "/rede/calendario", "teto": {"desktop": 2.5, "celular": 3.5}},
   {"id": "rede-censo", "publico": "P2", "papel": "rede", "url": "/rede/censo", "teto": {"desktop": 2.5, "celular": 3.5}},
-  {"id": "rede-pedidos", "publico": "P2", "papel": "rede", "url": "/rede/pedidos", "teto": {"desktop": 1.5, "celular": 2.5}}
+  {"id": "rede-pedidos", "publico": "P2", "papel": "rede", "url": "/rede/pedidos", "teto": {"desktop": 1.5, "celular": 2.5}},
+  {"id": "rede-whatsapp", "publico": "P2", "papel": "rede", "url": "/rede/whatsapp", "teto": {"desktop": 2.5, "celular": 4}}
 ]

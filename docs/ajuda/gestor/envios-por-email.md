@@ -1,5 +1,5 @@
 ---
-titulo: "Enviar e-mails e mensagens do Telegram para quem se inscreveu nas listas"
+titulo: "Enviar e-mails, Telegram e WhatsApp para quem se inscreveu nas listas"
 publico: [gestor]
 modulo: gestor
 nivel: intermediario
@@ -9,7 +9,7 @@ funcionalidade: ../../funcionalidades/gestor/envios-email.md
 ultima_revisao: 2026-12-21
 ---
 
-# Enviar e-mails e mensagens do Telegram para quem se inscreveu nas listas
+# Enviar e-mails, Telegram e WhatsApp para quem se inscreveu nas listas
 
 > **Para quem:** gestor que quer avisar, convidar ou lembrar a comunidade inscrita nas listas da escola.
 > **Tempo de leitura:** ~5 min
@@ -33,9 +33,12 @@ fora.
    estado de cada um (Rascunho, Agendado, Enviando, Pausado (cota do dia),
    Suspenso, Concluído, Cancelado). O filtro **Estado** mostra só um deles.
 3. **Escrever:** clique em **+ Novo envio** e preencha:
-   - **Enviar por**: **E-mail** ou **Telegram**. O Telegram só aparece quando
-     o bot da plataforma está ligado, e só chega a quem confirmou o telefone
-     pelo Telegram;
+   - **Enviar por**: **E-mail**, **Telegram** ou **WhatsApp (da rede)**. O
+     Telegram só aparece quando o bot da plataforma está ligado, e só chega a
+     quem confirmou o telefone pelo Telegram. O WhatsApp só aparece quando a
+     rede da escola cadastrou o dela; aí, em vez da mensagem livre, escolha o
+     **Modelo da mensagem** e preencha os campos (o nome da escola e o link
+     para sair entram sozinhos), e o assunto vira só o título no histórico;
    - **Enviar para**: uma das **Listas** ou das **Listas dinâmicas**;
    - **Motivo (operação)**: Aviso, Informação, Pedido, Convite, Lembrete ou
      Alerta (aparece no rodapé do e-mail);
@@ -46,8 +49,9 @@ fora.
    **Editar**).
 4. **Conferir:** **Pré-visualizar** mostra o e-mail como será recebido, com o
    rodapé, e a **Estimativa** de destinatários (quantos saíram da lista e quantos
-   estavam repetidos ficam de fora; no Telegram, também quantos não têm o
-   Telegram confirmado). **Enviar teste para mim** manda uma cópia para o
+   estavam repetidos ficam de fora; no Telegram e no WhatsApp, também quantos
+   não têm o telefone confirmado por ali). No WhatsApp, a prévia mostra o
+   gasto estimado para a rede. **Enviar teste para mim** manda uma cópia para o
    e-mail da sua conta de gestor; no Telegram não há teste, confira a prévia.
 5. **Enviar:** **Enviar agora**, ou **Agendar…**, escolha **Data e hora do
    envio** e clique em **Agendar**. Uma janela confirma quantas pessoas vão
@@ -93,15 +97,17 @@ muda as listas nem os inscritos.
 
 ## Limitações conhecidas
 
-- Texto simples: sem imagens, anexos ou modelos prontos. O WhatsApp ainda não
-  (virá pela conta da rede de ensino).
+- Texto simples: sem imagens, anexos ou modelos prontos de e-mail.
+- Pelo WhatsApp, só os modelos que a rede aprovou na Meta, e só para quem
+  confirmou o telefone. Se a rede desligar ou a administração suspender, o
+  rascunho fica guardado e o envio espera.
 - Pelo Telegram, a mensagem sai pelo bot da plataforma, com o nome da escola no
   topo, e só para quem confirmou o telefone pelo Telegram. Quem confirmou pelo
   WhatsApp não recebe pelo Telegram.
-- A **cota diária** vale para as mensagens da escola, somando e-mail e
-  Telegram.
-- Quem sai da lista sai do canal daquele envio: deixar o Telegram não tira a
-  pessoa dos e-mails.
+- A **cota diária** vale para as mensagens da escola, somando e-mail,
+  Telegram e WhatsApp.
+- Quem sai da lista sai do canal daquele envio: deixar o Telegram ou o
+  WhatsApp não tira a pessoa dos e-mails.
 - **Enviar agora** só passa se o envio couber no **Saldo de hoje**; se não
   couber, a mensagem pede para agendar. Um envio agendado precisa caber na
   cota diária inteira. Se, durante o envio, a cota acabar, ele fica **Pausado

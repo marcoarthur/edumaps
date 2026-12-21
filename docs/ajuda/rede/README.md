@@ -25,6 +25,7 @@ acompanha as escolas da rede com uma conta de rede.
 | saber o que vence na rede (os prazos da rede e as ações das escolas por dia) | [O calendário da rede](calendario-da-rede.md) |
 | saber quais escolas da rede mudaram muito no Censo | [As escolas com mudança forte no Censo](conferencia-do-censo.md) |
 | pedir um documento ou uma confirmação às escolas e ver quem respondeu | [Os pedidos da rede às escolas](pedidos-da-rede.md) |
+| cadastrar o WhatsApp da rede para as escolas avisarem as famílias, e ver o gasto | [O WhatsApp da rede](whatsapp-da-rede.md) |
 | acompanhar o que as escolas publicam no Mural Público, suspender o Mural de uma escola ou da rede, ou tirá-lo do ar no período eleitoral | [O Mural Público das escolas da rede](mural-das-escolas.md) |
 | saber a que políticas nacionais a rede precisa aderir para as escolas receberem programas do PDDE, e informar a adesão | [As políticas da rede e os programas do PDDE](politicas-da-rede.md) |
 | ver o custo previsto e o executado por fonte de recurso, na rede e por escola | [Acompanhar os planos da rede → Custo por fonte](acompanhar-planos-da-rede.md#custo-por-fonte-de-recurso) |

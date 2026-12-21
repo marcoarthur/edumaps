@@ -16,7 +16,7 @@ import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisP
 import { RedePage,
   RedeEscolasPage,
   RedeMuralPage,
-  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedePedidosPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
+  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedePedidosPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
 import { InscricaoPublicaPage } from "@/features/inscricao";
@@ -120,6 +120,7 @@ export const routes = [
   { path: "/rede/calendario", component: RedeCalendarioPage },   // #1029
   { path: "/rede/censo", component: RedeConferenciaCensoPage },   // #1030
   { path: "/rede/pedidos", component: RedePedidosPage },   // #1031
+  { path: "/rede/whatsapp", component: RedeWhatsappPage },   // #1032
   { path: "/rede/indicadores", component: RedeIndicadoresPage },
   { path: "/rede/dinheiro", component: RedeDinheiroPage },   // #719
   { path: "/rede/ideb-esperado", component: RedeIdebEsperadoPage },   // #697

@@ -162,6 +162,50 @@ describe("EnviosPage", () => {
       expect(getEnviosMock().find((e) => e.assunto === "Reunião")).toMatchObject({ canal: "telegram" });
     });
 
+    it("#1032 fase 2: o WhatsApp da rede, por modelo, com o gasto estimado", async () => {
+      setLimitesEnvioMock({
+        whatsapp: { disponivel: true, modelos: [{ tipo: "reuniao", rotulo: "Convocação de reunião", campos: 2,
+          corpo: "A escola {{1}} convida: {{2}}, {{3}}. Sair: {{4}}" }] },
+      });
+      irPara("?novo=1&alvo_tipo=lista&alvo_id=4");
+      render(EnviosPage);
+      await screen.findByTestId("envio-editor");
+      await fireEvent.change(screen.getByTestId("envio-canal"), { target: { value: "whatsapp" } });
+      expect(screen.queryByLabelText("Mensagem")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Enviar teste para mim" })).toBeNull();
+      await fireEvent.input(screen.getByLabelText("Assunto"), { target: { value: "Reunião zap" } });
+      await fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+      expect(screen.getByTestId("editor-erro")).toHaveTextContent("Escolha o modelo da mensagem.");
+      await fireEvent.change(screen.getByTestId("envio-modelo"), { target: { value: "reuniao" } });
+      await fireEvent.input(screen.getByLabelText("Campo 1"), { target: { value: "quinta, 19h" } });
+      expect(screen.getByTestId("envio-modelo-previa")).toHaveTextContent(
+        "A escola [nome da escola] convida: quinta, 19h, [campo 2]. Sair: [link para sair da lista]");
+      await fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+      expect(screen.getByTestId("editor-erro")).toHaveTextContent("Preencha o campo 2 do modelo.");
+      await fireEvent.input(screen.getByLabelText("Campo 2"), { target: { value: "no pátio" } });
+      await fireEvent.click(screen.getByRole("button", { name: "Pré-visualizar" }));
+      const final = await screen.findByTestId("previa-final");
+      expect(within(final).getByRole("heading")).toHaveTextContent("Prévia da mensagem do WhatsApp");
+      expect(screen.getByTestId("previa-estimativa")).toHaveTextContent("1 sem telefone confirmado");
+      expect(screen.getByTestId("previa-custo")).toHaveTextContent("Gasto estimado para a rede: R$ 0,15 (3 × R$ 0,05).");
+      expect(getEnviosMock().find((e) => e.assunto === "Reunião zap")).toMatchObject({
+        canal: "whatsapp", modelo_tipo: "reuniao", modelo_campos: ["quinta, 19h", "no pátio"] });
+    });
+
+    it("#1032 fase 2: a rede sem WhatsApp não mostra a opção; desligado avisa", async () => {
+      irPara("?novo=1&alvo_tipo=lista&alvo_id=4");
+      const { unmount } = render(EnviosPage);
+      await screen.findByTestId("envio-editor");
+      expect(within(screen.getByTestId("envio-canal")).queryByRole("option", { name: "WhatsApp (da rede)" })).toBeNull();
+      unmount();
+      setLimitesEnvioMock({ whatsapp: { disponivel: false, motivo: "desligado", mensagem: "O WhatsApp da rede está desligado.", modelos: [] } });
+      render(EnviosPage);
+      await screen.findByTestId("envio-editor");
+      await fireEvent.change(screen.getByTestId("envio-canal"), { target: { value: "whatsapp" } });
+      expect(screen.getByTestId("envio-whatsapp-indisponivel")).toHaveTextContent("O WhatsApp da rede está desligado.");
+      expect(screen.getByRole("button", { name: "Enviar agora" })).toBeDisabled();
+    });
+
     it("envia teste para o gestor", async () => {
       await abrirRascunho1();
       await fireEvent.click(screen.getByRole("button", { name: "Enviar teste para mim" }));

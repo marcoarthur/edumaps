@@ -124,6 +124,22 @@ export function reativarEnvios(cod_inep) {
   return apiClient.post(`${ENVIOS_BASE}/suspensoes/${encodeURIComponent(cod_inep)}/reativar`);
 }
 
+// --- O WhatsApp das redes (#1032, fase 2) ----------------------------------
+const WA_REDES = "/api/admin/canais/whatsapp-redes";
+
+/** { redes: [{tp_dependencia, co_municipio, municipio, uf, numero_exibicao, ligado, suspenso_em, suspenso_motivo}], precos } */
+export function getWhatsappRedesAdmin() {
+  return apiClient.get(WA_REDES);
+}
+
+export function suspenderWhatsappRede(tp, mun, motivo) {
+  return apiClient.post(`${WA_REDES}/${tp}/${mun}/suspender`, { motivo });
+}
+
+export function reativarWhatsappRede(tp, mun) {
+  return apiClient.post(`${WA_REDES}/${tp}/${mun}/reativar`, {});
+}
+
 // --- Versões do texto de consentimento (issue #214) ------------------------
 const CONSENTIMENTO_BASE = "/api/admin/consentimento/versoes";
 
