@@ -4,15 +4,17 @@
   // estratégia 7.4) no documento para o conselho. Só os totais da rede no
   // ano: nunca o nome da escola, a cor ou o texto dos problemas. Carrega à
   // parte: um erro não derruba o documento.
-  import { onMount } from "svelte";
   import { getRedeAutoavaliacaoConselho } from "../api/redeApi.js";
 
+  // #1050 (CV-02): o ano de referência vem do documento; sem ele, o atual.
+  let { ano = null } = $props();
   let r = $state(null);
   let falhou = $state(false);
 
-  onMount(async () => {
-    try { r = await getRedeAutoavaliacaoConselho(); }
-    catch { falhou = true; }
+  $effect(() => {
+    const a = ano;
+    falhou = false;
+    getRedeAutoavaliacaoConselho(a).then((x) => { if (a === ano) r = x; }).catch(() => { if (a === ano) falhou = true; });
   });
 
   const n = (v, um, varios) => `${v} ${v === 1 ? um : varios}`;
