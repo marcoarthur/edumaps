@@ -67,7 +67,9 @@ público e colaborativo), desenha tudo num mapa e conta quantos há de cada tipo
 - Ao abrir a seção, os catálogos e o raio voltam a ser os da última busca, e
   os números se referem a ela.
 - **A confiabilidade do mapa** aparece acima da lista:
-  - **"ainda não foi medida"**: a última busca não mediu as vias;
+  - **"ainda não foi medida"**: a última busca não mediu as vias, ou o
+    serviço de mapas não respondeu a tempo (os equipamentos ficam; busque de
+    novo mais tarde);
   - **"pouca via mapeada"** (com ▲): menos de 5 km de rua por km² num raio de
     500 m. A falta de um equipamento pode ser falta de mapa. Em área rural,
     pouca rua também é normal;

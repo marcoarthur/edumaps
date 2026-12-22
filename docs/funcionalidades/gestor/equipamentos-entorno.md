@@ -59,7 +59,9 @@ OpenStreetMap que normalmente ficaria dispersa.
   malha oficial de referência para dizer "N% mapeado". O corte de 5 km/km² é
   uma referência do EduMaps; em área rural, pouca via também é normal.
 - **Medir as vias limita o raio a 500 m – 1 km**, para não sobrecarregar a API
-  pública do OpenStreetMap.
+  pública do OpenStreetMap. As ruas são buscadas à parte, só nos 500 m da
+  medida: se o serviço de mapas não responder a tempo (comum em cidade
+  densa), os equipamentos ficam e a confiabilidade fica "não medida".
 
 ## Relacionadas
 

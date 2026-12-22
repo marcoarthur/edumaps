@@ -97,11 +97,12 @@ sub _query_osm_school($job, $args) {
   # viária quando a extração pediu o perfil `malha_viaria` (sob demanda).
   my $completude;
   if (grep { $_ eq 'malha_viaria' } @$profiles) {
+    # #1044: a medida usa a consulta própria das vias; se ela falhou, "não medida"
     $completude = $model->iv_mobilidade_completude_malha(
       co_entidade  => $co,
       nu_ano_censo => $res->{nu_ano_censo},
-      digest       => $res->{digest},
-      profiles     => $profiles,
+      digest       => $res->{vias_digest} // $res->{digest},
+      profiles     => $res->{profiles},
     );
   }
 
@@ -114,6 +115,7 @@ sub _query_osm_school($job, $args) {
     related      => $res->{related},
     updated_at   => $res->{updated_at},
     (defined $completude ? (completude_malha => $completude) : ()),
+    ($res->{vias_falhou} ? (vias_falhou => 1) : ()),
   });
 }
 

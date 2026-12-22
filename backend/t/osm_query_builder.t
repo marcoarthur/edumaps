@@ -70,8 +70,9 @@ subtest 'malha_viaria: qualquer highway (ways), sem valor fixo' => sub {
   );
 
   my $ql = $q->to_ql;
-  like $ql, qr/nwr\["highway"\]\(around:500,-23.55,-46.63\)/,
-    'cláusula highway sem valor (qualquer via)';
+  like $ql, qr/way\["highway"\]\(around:500,-23.55,-46.63\)/,
+    'cláusula highway sem valor (qualquer via), só as ruas (#1044)';
+  unlike $ql, qr/nwr\["highway"\]/, 'sem os nós de highway (#1044)';
   unlike $ql, qr/"highway"="/, 'sem valor fixo';
 
   my $valid = EduMaps::Services::OSM::Query->valid_profile('malha_viaria');
