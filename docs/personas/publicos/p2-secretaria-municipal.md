@@ -220,7 +220,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(CV, 22/12)** CV-01 entregue (#1048, PR #1051). O e-mail da plataforma no ambiente do piloto.
+- **(AR, 22/12)** AR-01: o painel da rede conta os convites vencidos? O e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
 - Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
@@ -271,6 +271,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-22 — A rodada CV como entregue (rodada AR)
+
+- **Perguntas:** "Quem não entrou depois de uma semana?"; "O que pede ação hoje?"
+- **Funciona:** "O link venceu em …" na conta; o reenvio a todas as vencidas num clique; o botão desligado sem o e-mail da plataforma.
+- **Barreiras:**
+  - **atrapalha (AR-01):** o painel da rede diz "Nada pede ação na rede agora." com convites vencidos: o aviso só está na página das escolas.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-22-rodada-cv-entregue.md)
 
 ### 2026-12-22 — A rodada OE como entregue (rodada CV)
 

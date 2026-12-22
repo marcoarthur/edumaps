@@ -228,7 +228,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(CV, 22/12)** CV-02 entregue (#1050, PR #1053): reavaliar o documento do conselho com o ano de referência.
+- **(AR, 22/12)** AR-03: o cabeçalho diz também o ano do dinheiro?
 - **(OE, 21/12)** OE-02: a autoavaliação das escolas (concluídas e encaminhados, em totais) no documento do conselho.
 - Rodada OP (2026-12-20, proposta): a conferência do Censo (OP-04) só serve se mostrar o publicado pelo INEP e não receber correção da rede.
 - Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 → #1004, entregue (#1007). Conferir com um conselho real se os totais bastam.
@@ -315,6 +315,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-04 → #895; AE-03 → #893.
 
 ## Entradas
+
+### 2026-12-22 — A rodada CV como entregue (rodada AR)
+
+- **Perguntas:** "As escolas fizeram a autoavaliação no ano que passou?"
+- **Funciona:** em janeiro o documento abre no ano anterior; o ano sai impresso, com as seções que ele rege.
+- **Barreiras:**
+  - **detalhe (AR-03):** o dinheiro não segue o ano de referência (hoje, 2025 ao lado de "Ano de referência: 2026"); cada bloco diz o seu ano.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-22-rodada-cv-entregue.md)
 
 ### 2026-12-22 — A rodada OE como entregue (rodada CV)
 

@@ -221,7 +221,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(CV, 22/12)** CV-03 e CV-04 entregues (#1049, PR #1052). Reavaliar a busca de 1 km em cidade densa quando o Overpass estabilizar.
+- **(AR, 22/12)** AR-02: a busca do entorno com um segundo servidor? A cidade densa resolvida (São Paulo, 1 km com as vias, completou).
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.
@@ -254,6 +254,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-22 — A rodada CV como entregue (rodada AR)
+
+- **Perguntas:** "O que eu faço quando a busca falha?"; "Esse e-mail é mesmo da secretaria?"
+- **Funciona:** a falha em palavras, com a busca anterior mantida; o e-mail com a secretaria; São Paulo com 1 km e as vias completou; a falha só das vias, explicada.
+- **Barreiras:**
+  - **atrapalha (AR-02):** a busca ficou ~19 h fora do ar (21/12 23h53 a 22/12 18h42), porque depende de um único servidor público.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-22-rodada-cv-entregue.md)
 
 ### 2026-12-22 — A rodada OE como entregue (rodada CV)
 

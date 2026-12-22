@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Rodada AR (a rodada CV como entregue): a v2.78
+
+- **Rodada:** [avaliacoes/2026-12-22-rodada-cv-entregue.md](publicos/avaliacoes/2026-12-22-rodada-cv-entregue.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.
+- **No plano:** a linha da versão; o risco do serviço de mapas corrigido na §9 (não era o tamanho da consulta; ~19 h fora do ar); duas perguntas novas em "o que falta" (P2, AR-01; P1, AR-02); o próximo passo 4d.
+- **Pendência:** as issues AR-01 a AR-03 só com o OK do developer; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-22 — Ciclo "o ano de referência no documento do conselho" (#1050): a v2.77
 
 - **Ciclo:** [ciclos/2026-12-22-conselho-ano.md](publicos/ciclos/2026-12-22-conselho-ano.md), nota técnica 381, PR #1053.
