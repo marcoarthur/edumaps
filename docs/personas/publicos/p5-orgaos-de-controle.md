@@ -224,10 +224,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): sem impacto: nada muda no documento do conselho.
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): sem impacto: nada muda no documento do conselho.
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): sem impacto: nada muda no documento do conselho.
+- [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): adotaria em piloto, com ressalva (mantido). Impacto alto: os totais do ano analisado.
 
 ## Pendências
 
-- **(CV, 22/12)** CV-02: o documento do conselho escolhe o ano de referência? OE-02 entregue (#1043).
+- **(CV, 22/12)** CV-02 entregue (#1050, PR #1053): reavaliar o documento do conselho com o ano de referência.
 - **(OE, 21/12)** OE-02: a autoavaliação das escolas (concluídas e encaminhados, em totais) no documento do conselho.
 - Rodada OP (2026-12-20, proposta): a conferência do Censo (OP-04) só serve se mostrar o publicado pelo INEP e não receber correção da rede.
 - Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 → #1004, entregue (#1007). Conferir com um conselho real se os totais bastam.

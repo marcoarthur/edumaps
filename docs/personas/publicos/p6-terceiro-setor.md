@@ -210,6 +210,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): sem impacto: nada muda para o programa de apoio.
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): impacto baixo: acompanhar a entrada das escolas fica mais simples.
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): sem impacto: nada muda nas páginas públicas.
+- [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): sem impacto: nada muda nas páginas públicas.
 
 ## Pendências
 

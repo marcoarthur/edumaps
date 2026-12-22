@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Ciclo "o ano de referência no documento do conselho" (#1050): a v2.77
+
+- **Ciclo:** [ciclos/2026-12-22-conselho-ano.md](publicos/ciclos/2026-12-22-conselho-ano.md), nota técnica 381, PR #1053.
+- **No plano:** a linha da versão; a pergunta da P5 "as escolas fizeram a autoavaliação no ano que passou?" marcada respondida; o passo 4c dado como entregue (a rodada CV inteira).
+- **Pendência:** a medida de São Paulo; o e-mail da plataforma no ambiente do piloto; uma nova rodada para avaliar a CV como entregue.
+
 ### 2026-12-22 — Ciclo "as mensagens da diretora em palavras" (#1049): a v2.76
 
 - **Ciclo:** [ciclos/2026-12-22-mensagens-diretora.md](publicos/ciclos/2026-12-22-mensagens-diretora.md), nota técnica 380, PR #1052.

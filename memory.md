@@ -4,6 +4,12 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-22: o ano do conselho (#1050)
+
+- **PR #1053 mergeado** com o OK do developer; #1050 fechada. Só frontend: o seletor "Ano de referência" no modo do conselho (Mural, pedidos, autoavaliação), padrão ano anterior de janeiro a março, `?ano=` na URL.
+- **A rodada CV está entregue** (#1048, #1049, #1050). Pendente: a medida de São Paulo com as vias quando o Overpass voltar; o e-mail da plataforma no ambiente do piloto.
+- **Ciclo:** nota técnica 381; ciclo `2026-12-22-conselho-ano`; plano v2.77.
+
 ## Sessão 2026-12-22: as mensagens da diretora (#1049)
 
 - **PR #1052 mergeado** com o OK do developer; #1049 fechada. `EduMaps::Task::OSM::mensagem_falha` traduz a falha do job (a queda do Overpass vira a frase do serviço de mapas; as outras perdem o caminho do servidor); `RedeConvite::quem_convidou` põe a secretaria no e-mail.

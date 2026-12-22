@@ -216,10 +216,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): adotaria em piloto (mantido). Impacto baixo: a frase da autoavaliação correta com 0 e 1 escola.
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): adotaria em piloto (mantido). Impacto alto: quem não entrou aparece, e o reenvio sai de uma vez.
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): impacto baixo: o e-mail sai com o nome da secretaria.
+- [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): impacto médio: o documento do ano que passou, sem montar à mão.
 
 ## Pendências
 
-- **(CV, 22/12)** CV-01: a lista diz o convite vencido e reenvia em lote? OE-01 e OE-05 entregues (#1042, #1044). O e-mail da plataforma no ambiente do piloto.
+- **(CV, 22/12)** CV-01 entregue (#1048, PR #1051). O e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
 - Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
