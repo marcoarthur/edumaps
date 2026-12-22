@@ -72,7 +72,10 @@ sub rede_contas_escolas ($self, $rede_id) {
                ORDER BY c.id DESC LIMIT 1) AS convite_email_em,
              (SELECT c.email_erro IS NOT NULL FROM clean.rede_convites c
                WHERE c.gestor_id = g.id AND c.usado_em IS NULL AND c.invalidado_em IS NULL
-               ORDER BY c.id DESC LIMIT 1) AS convite_email_falhou
+               ORDER BY c.id DESC LIMIT 1) AS convite_email_falhou,
+             (SELECT c.expira_em FROM clean.rede_convites c
+               WHERE c.gestor_id = g.id AND c.usado_em IS NULL AND c.invalidado_em IS NULL
+               ORDER BY c.id DESC LIMIT 1) AS convite_expira_em
         FROM clean.gestores g
         LEFT JOIN clean.gestor_confirmacoes gc ON gc.gestor_id = g.id
        WHERE g.access_role = 'gestor' AND g.cod_inep = ANY(?)
@@ -93,13 +96,17 @@ sub rede_contas_escolas ($self, $rede_id) {
       convite_valido   => $c->{convite_valido} ? Mojo::JSON::true : Mojo::JSON::false,
       # #1042: o convite saiu por e-mail? (só para a convidada)
       ($sit eq 'convite_pendente' ? (convite_email_em => $c->{convite_email_em},
-        convite_email_falhou => $c->{convite_email_falhou} ? Mojo::JSON::true : Mojo::JSON::false) : ()),
+        convite_email_falhou => $c->{convite_email_falhou} ? Mojo::JSON::true : Mojo::JSON::false,
+        # #1048 (CV-01): o link venceu (ou não há link aberto) e quando
+        convite_expira_em => $c->{convite_expira_em},
+        convite_vencido   => $c->{convite_valido} ? Mojo::JSON::false : Mojo::JSON::true) : ()),
     };
   }
   # A situação da escola: a melhor das contas (confirmada > a confirmar >
   # convidada > sem conta); conta recusada não conta.
   my %ordem = (confirmada => 1, a_confirmar => 2, convite_pendente => 3);
-  my %tot = (escolas => scalar(@$escolas), map { ($_ => 0) } qw(confirmada a_confirmar convite_pendente sem_conta entraram_7d));
+  my %tot = (escolas => scalar(@$escolas), map { ($_ => 0) } qw(confirmada a_confirmar convite_pendente sem_conta entraram_7d convites_vencidos));
+  $tot{convites_vencidos} = grep { $_->{situacao} eq 'convite_pendente' && $_->{convite_vencido} } map { @{ $_->{contas} } } values %esc;
   my @out;
   for my $e (sort { $a->{municipio} cmp $b->{municipio} || $a->{nome} cmp $b->{nome} } values %esc) {
     my ($melhor) = sort { $ordem{$a} <=> $ordem{$b} } grep { $ordem{$_} } map { $_->{situacao} } @{ $e->{contas} };
@@ -115,6 +122,15 @@ sub rede_contas_escolas ($self, $rede_id) {
     [ map { 0 + $_ } keys %esc ]) if %esc;
   $tot{entraram_7d} = $sete ? 0 + $sete->[0]{n} : 0;
   return { totais => \%tot, escolas => \@out };
+}
+
+# #1048 (CV-01): as contas convidadas da rede com o link vencido (ou sem
+# link aberto), para o reenvio em lote. Só as das escolas da rede, sem senha
+# definida e não recusadas: a mesma regra da lista.
+sub rede_convites_vencidos ($self, $rede_id) {
+  my $l = $self->rede_contas_escolas($rede_id);
+  return [ map { $_->{id} } grep { $_->{situacao} eq 'convite_pendente' && $_->{convite_vencido} }
+           map { @{ $_->{contas} } } @{ $l->{escolas} } ];
 }
 
 # A conta de gestor de uma escola da rede, ou 404.

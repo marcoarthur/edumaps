@@ -429,7 +429,25 @@ sub _rce($self, $code, $status = 200) {
 
 sub contas_escolas($self) {
   my $pm = $self->instantiate_model(model => 'Pesquisa');
-  $self->_rce(sub { $pm->rede_contas_escolas($self->stash('gestor')->{id}) });
+  $self->_rce(sub {
+    my $r = $pm->rede_contas_escolas($self->stash('gestor')->{id});
+    $r->{email_pronto} = $self->rede_convite_email_pronto ? Mojo::JSON::true : Mojo::JSON::false;   # #1048
+    $r;
+  });
+}
+
+# #1048 (CV-01): reenvia por e-mail o convite de todas as convidadas da rede
+# com o link vencido (um e-mail por conta, a mesma fila do convite).
+sub contas_escolas_reenviar_vencidos($self) {
+  return $self->render(json => { error => 'O e-mail da plataforma não está configurado.' }, status => 409)
+    unless $self->rede_convite_email_pronto;
+  my $rede = $self->stash('gestor')->{id};
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub {
+    my $ids = $pm->rede_convites_vencidos($rede);
+    $self->rede_convite_enfileirar($_, $rede) for @$ids;
+    { enfileirados => scalar @$ids };
+  }, 202);
 }
 
 sub conta_escola_decidir($self) {

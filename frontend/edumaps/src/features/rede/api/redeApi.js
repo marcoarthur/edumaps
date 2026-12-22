@@ -200,6 +200,11 @@ export function postRedeConvites(texto) {
   return apiClient.post(`${BASE}/escolas/convites`, { texto });
 }
 
+/** #1048 (CV-01): reenvia por e-mail o convite de todas as convidadas com o link vencido. */
+export function postRedeReenviarConvitesVencidos() {
+  return apiClient.post(`${BASE}/contas-escolas/convites-vencidos/reenviar`, {});
+}
+
 export function postRedeContaEscolaConviteEmail(id) {
   return apiClient.post(`${BASE}/contas-escolas/${id}/convite-email`, {});
 }

@@ -49,7 +49,9 @@ function contasEscolasResumo() {
     return { ...e, contas, situacao: melhor, rotulo: ROTULO_CONTA[melhor],
              ultimo_acesso_em: contas.find((c) => c.situacao === "confirmada")?.ultimo_acesso_em ?? null };
   });
-  return { totais: tot, escolas };
+  // #1048: os convites vencidos
+  tot.convites_vencidos = contasEscolas.flatMap((e) => e.contas).filter((c) => c.situacao === "convite_pendente" && c.convite_vencido).length;
+  return { totais: tot, escolas, email_pronto: true };
 }
 // #961: o Mural das escolas da rede (estado em memória).
 let mural;
@@ -458,6 +460,12 @@ export const redeHandlers = [
       convidadas++;
     }
     return HttpResponse.json({ ...p, totais: { linhas: p.totais.linhas, convidadas, fora: p.totais.linhas - convidadas } }, { status: 201 });
+  }),
+  http.post("/api/rede/contas-escolas/convites-vencidos/reenviar", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const vencidas = contasEscolas.flatMap((e) => e.contas).filter((c) => c.situacao === "convite_pendente" && c.convite_vencido);
+    vencidas.forEach((c) => { c.convite_vencido = false; c.convite_expira_em = "2026-12-29T12:00:00-03:00"; });
+    return HttpResponse.json({ enfileirados: vencidas.length }, { status: 202 });
   }),
   http.post("/api/rede/contas-escolas/:id/convite-email", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

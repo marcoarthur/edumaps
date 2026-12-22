@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos, acompanhar-planos-da-rede]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-12-21
+ultima_revisao: 2026-12-22
 ---
 
 # As contas das escolas da rede
@@ -49,6 +49,9 @@ escola não vê a faixa do IDEB esperado nem os apontes do assessor.
    em …" ou "O e-mail do convite falhou". **Reenviar por e-mail** manda um link
    novo; **Gerar novo link** dá um link para você copiar. Os dois invalidam o
    anterior.
+   O link vale 7 dias. Quando vence, a conta diz **"O link venceu em …"**, e
+   acima da lista aparece quantos convites venceram, com **Reenviar a todas**:
+   cada convidada com o link vencido recebe por e-mail um link novo.
 7. **Como saber que deu certo:** a escola passa a "confirmada pela rede", com o
    último acesso da conta.
 
@@ -89,6 +92,8 @@ criadas, e o registro de cada uma.
 
 - **Duas contas na mesma escola.** Confirme as que são da escola (a diretora e
   a coordenadora, por exemplo) e recuse as outras.
+- **Passou uma semana e muitas escolas não entraram.** Use **Reenviar a
+  todas** no aviso dos convites vencidos, acima da lista.
 - **A diretora não recebeu o e-mail.** Peça para olhar a caixa de spam. Se a
   lista diz "falhou", confira o e-mail e use **Reenviar por e-mail**; ou
   **Gerar novo link** e mande por outro caminho.

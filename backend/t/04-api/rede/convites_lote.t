@@ -163,6 +163,32 @@ subtest 'reenviar por e-mail; a falha do SMTP fica registrada' => sub {
   $t->post_ok("/api/rede/contas-escolas/$g4/convite-email", $H{rede})->status_is(409);
 };
 
+subtest 'o convite vencido e o reenvio em lote (#1048)' => sub {
+  $dbh->do(q{UPDATE clean.rede_convites SET expira_em = NOW() - interval '1 day'
+              WHERE gestor_id = ? AND usado_em IS NULL AND invalidado_em IS NULL}, {}, $gid{b});
+  my $l = $t->get_ok('/api/rede/contas-escolas', $H{rede})->status_is(200)->tx->res->json;
+  ok $l->{email_pronto}, 'a lista diz que o e-mail da plataforma está pronto';
+  is $l->{totais}{convites_vencidos}, 1, 'um convite vencido nos totais';
+  my ($e2) = grep { $_->{cod_inep} == $I{2} } @{ $l->{escolas} };
+  ok $e2->{contas}[0]{convite_vencido}, 'a conta da escola 2: vencido';
+  like $e2->{contas}[0]{convite_expira_em}, qr/^\d{4}-\d\d-\d\d/, '…com a data em que venceu';
+  my ($e1) = grep { $_->{cod_inep} == $I{1} } @{ $l->{escolas} };
+  ok !$e1->{contas}[0]{convite_vencido}, 'a da escola 1 segue válida';
+
+  $t->post_ok('/api/rede/contas-escolas/convites-vencidos/reenviar', $H{outra})->status_is(202)->json_is('/enfileirados', 0, 'a outra rede não reenvia as desta');
+  $t->post_ok('/api/rede/contas-escolas/convites-vencidos/reenviar', $H{rede})->status_is(202)->json_is('/enfileirados', 1);
+  @enviados = (); $roda->();
+  is [ map { $_->{to} } @enviados ], [ $EMAIL{b} ], 'só a vencida recebe';
+  $l = $t->get_ok('/api/rede/contas-escolas', $H{rede})->tx->res->json;
+  is $l->{totais}{convites_vencidos}, 0, 'depois do reenvio, nenhum vencido';
+  $t->post_ok('/api/rede/contas-escolas/convites-vencidos/reenviar')->status_is(401);
+
+  $cfgm->config_put('canais.email.enabled', 'false', 'teste');
+  $t->post_ok('/api/rede/contas-escolas/convites-vencidos/reenviar', $H{rede})->status_is(409);
+  ok !$t->get_ok('/api/rede/contas-escolas', $H{rede})->tx->res->json->{email_pronto}, 'sem o e-mail, a lista avisa';
+  $cfgm->config_put('canais.email.enabled', 'true', 'teste');
+};
+
 subtest 'LGPD: a lista colada não fica guardada' => sub {
   my $n = $dbh->selectrow_array(q{SELECT count(*) FROM clean.gestores WHERE email = ? OR nome = 'Outra Pessoa'}, {}, "outra.$$\@edumaps.test");
   is $n, 0, 'as linhas de fora não viram conta';

@@ -88,6 +88,7 @@ sub register ($self, $app, @args) {
   # #1042 (OE-01): o convite em lote, por e-mail
   $auth->post('/escolas/convites/previa')->to('rede#escolas_convites_previa')->name('rede_escolas_convites_previa');
   $auth->post('/escolas/convites')->to('rede#escolas_convites')->name('rede_escolas_convites');
+  $auth->post('/contas-escolas/convites-vencidos/reenviar')->to('rede#contas_escolas_reenviar_vencidos')->name('rede_contas_escolas_reenviar_vencidos');   # #1048
   $auth->post('/contas-escolas/:id/convite-email' => [ id => qr/\d{1,18}/ ])->to('rede#conta_escola_convite_email')->name('rede_conta_escola_convite_email');
   $auth->get('/assessor.csv')->to('rede#assessor_csv')->name('rede_assessor_csv');
   $auth->get('/escolas/:cod_inep/planos' => [ cod_inep => qr/\d{8}/ ])->to('rede#escola_planos')->name('rede_escola_planos');

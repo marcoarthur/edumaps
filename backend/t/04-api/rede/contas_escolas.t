@@ -77,7 +77,7 @@ subtest 'a escola fora de rede com conta de rede: nada muda' => sub {
 
 subtest '#898: quais escolas entraram' => sub {
   my $r = $t->get_ok('/api/rede/contas-escolas', $H)->status_is(200)->tx->res->json;
-  is $r->{totais}, { escolas => 4, confirmada => 0, a_confirmar => 3, convite_pendente => 0, sem_conta => 1, entraram_7d => 0 }, 'os totais';
+  is $r->{totais}, { escolas => 4, confirmada => 0, a_confirmar => 3, convite_pendente => 0, sem_conta => 1, entraram_7d => 0, convites_vencidos => 0 }, 'os totais';
   my %e = map { ($_->{cod_inep} => $_) } @{ $r->{escolas} };
   ok !$e{ $E{F} }, 'só as escolas da rede';
   is $e{ $E{D} }{situacao}, 'sem_conta', 'D: sem conta';
