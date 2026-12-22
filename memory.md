@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-22: rodada AR e os convites vencidos no painel (#1054)
+
+- **Rodada AR** (a rodada CV como entregue): vereditos mantidos; São Paulo com 1 km e as vias completou (a falha era o Overpass, ~19 h fora do ar em 21–22/12). Issues #1054 (AR-01), #1055 (AR-02, segundo servidor Overpass), #1056 (AR-03, o ano do dinheiro no documento do conselho), com o OK do developer.
+- **PR #1057 mergeado** com o OK do developer; #1054 fechada. Só frontend: `respostaRede` conta `totais.convites_vencidos`.
+- **Ciclo:** nota técnica 382; ciclo `2026-12-22-painel-convites-vencidos`; plano v2.79.
+- **Pendentes da rodada AR:** #1055, #1056.
+
 ## Sessão 2026-12-22: o ano do conselho (#1050)
 
 - **PR #1053 mergeado** com o OK do developer; #1050 fechada. Só frontend: o seletor "Ano de referência" no modo do conselho (Mural, pedidos, autoavaliação), padrão ano anterior de janeiro a março, `?ano=` na URL.

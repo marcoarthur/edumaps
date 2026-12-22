@@ -218,6 +218,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): impacto baixo: o link novo chega sem ela pedir.
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): adotaria (mantido). Impacto médio: a falha do mapa em palavras; o convite diz quem convidou.
 - [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): sem impacto: o documento é da secretaria.
+- [2026-12-22 — os convites vencidos no painel da rede](ciclos/2026-12-22-painel-convites-vencidos.md): impacto baixo: o link novo chega mais cedo.
 
 ## Pendências
 

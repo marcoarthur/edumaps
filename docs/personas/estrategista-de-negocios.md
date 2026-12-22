@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Ciclo "os convites vencidos no painel da rede" (#1054): a v2.79
+
+- **Ciclo:** [ciclos/2026-12-22-painel-convites-vencidos.md](publicos/ciclos/2026-12-22-painel-convites-vencidos.md), nota técnica 382, PR #1057.
+- **No plano:** a linha da versão; a pergunta da P2 "o que pede ação hoje?" marcada respondida; o passo 4d com AR-01 entregue.
+- **Pendência:** #1055, #1056; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-22 — Rodada AR (a rodada CV como entregue): a v2.78
 
 - **Rodada:** [avaliacoes/2026-12-22-rodada-cv-entregue.md](publicos/avaliacoes/2026-12-22-rodada-cv-entregue.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.
