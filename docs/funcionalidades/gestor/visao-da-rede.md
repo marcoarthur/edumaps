@@ -42,7 +42,9 @@ só lê: não altera nada do que a escola cadastra.
   linhas da planilha (INEP, nome, e-mail, cargo), confere a prévia (quem será
   convidada e por que as outras ficam de fora) e convida todas de uma vez:
   cada diretora recebe o link por e-mail da plataforma, e a lista mostra se o
-  e-mail saiu ou falhou, com o reenvio. Numa escola de rede com conta de rede, a conta
+  e-mail saiu ou falhou, com o reenvio. O link vale 7 dias: a lista diz
+  quando ele venceu, conta os vencidos e reenvia a todas as convidadas com o
+  link vencido de uma vez (#1048). Numa escola de rede com conta de rede, a conta
   da escola só vê a faixa do IDEB esperado e os apontes do assessor depois da
   confirmação.
 - **Painel da rede:** cada escola com o plano de gestão vigente, o andamento

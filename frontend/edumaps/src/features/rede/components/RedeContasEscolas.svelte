@@ -12,6 +12,7 @@
     postRedeContaEscolaConvite,
     postRedeEscolaConvite,
     postRedeContaEscolaConviteEmail,
+    postRedeReenviarConvitesVencidos,
   } from "../api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import RedeConviteLote from "./RedeConviteLote.svelte";
@@ -118,6 +119,23 @@
     }
   }
 
+  // #1048 (CV-01): o reenvio a todas as convidadas com o link vencido
+  let reenvioLote = $state(null); // { n } depois do reenvio
+  const dia = (iso) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "");
+  async function reenviarVencidos() {
+    ocupado = "vencidos";
+    erro = null;
+    try {
+      const r = await postRedeReenviarConvitesVencidos();
+      reenvioLote = { n: r.enfileirados };
+      await carregar();
+    } catch (err) {
+      erro = err instanceof ApiError ? err.message : "Não foi possível reenviar os convites.";
+    } finally {
+      ocupado = null;
+    }
+  }
+
   async function copiar() {
     try {
       await navigator.clipboard.writeText(link.url);
@@ -169,6 +187,28 @@
 
     <RedeConviteLote onconvidou={carregar} />
 
+    {#if dados.totais.convites_vencidos > 0 || reenvioLote}
+      <div class="text-sm bg-amber-50 border border-amber-200 rounded p-3 flex flex-wrap items-center gap-3" data-testid="contas-vencidos">
+        {#if dados.totais.convites_vencidos > 0}
+          <p class="text-amber-900 flex-1 min-w-0">
+            {dados.totais.convites_vencidos === 1 ? "1 convite com o link vencido" : `${dados.totais.convites_vencidos} convites com o link vencido`}:
+            a diretora não entrou em 7 dias. Reenvie para mandar um link novo por e-mail.
+          </p>
+          <button type="button" class="h-8 px-3 rounded-md bg-amber-700 text-white text-xs disabled:opacity-50"
+            disabled={ocupado === "vencidos" || !dados.email_pronto} onclick={reenviarVencidos}>
+            Reenviar a {dados.totais.convites_vencidos === 1 ? "esta convidada" : `todas as ${dados.totais.convites_vencidos}`}
+          </button>
+          {#if !dados.email_pronto}
+            <p class="w-full text-xs text-amber-900">O e-mail da plataforma não está configurado: use "Gerar novo link" em cada escola.</p>
+          {/if}
+        {:else}
+          <p class="text-green-800" role="status">
+            {reenvioLote.n === 1 ? "1 convite reenviado" : `${reenvioLote.n} convites reenviados`}: os e-mails estão na fila, com um link novo de 7 dias.
+          </p>
+        {/if}
+      </div>
+    {/if}
+
     <div class="flex flex-wrap items-end gap-3">
       <label class="text-xs text-gray-600"><span class="block">Mostrar</span>
         <select bind:value={filtro} class="mt-1 h-9 px-2 rounded-md border border-gray-300 text-sm bg-white">
@@ -208,6 +248,11 @@
                           {#if reenviado === c.id}E-mail do convite na fila.
                           {:else if c.convite_email_falhou}<span class="text-red-800">O e-mail do convite falhou.</span>
                           {:else if c.convite_email_em}Convite enviado por e-mail em {dataHora(c.convite_email_em)}.
+                          {/if}
+                          {#if c.convite_vencido && reenviado !== c.id}
+                            <span class="block text-amber-800 font-semibold" data-testid="conta-convite-vencido">
+                              {c.convite_expira_em ? `O link venceu em ${dia(c.convite_expira_em)}.` : "Sem link válido."}
+                            </span>
                           {/if}
                         </span>
                       {/if}
