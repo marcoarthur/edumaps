@@ -40,6 +40,16 @@ export function respostaRede(painel, contas, mural, acoes = {}) {
       acao: { rotulo: "Confirmar", href: "/rede/escolas" },
     });
   }
+  // #1054 (AR-01): os convites que venceram sem uso; o reenvio em lote fica
+  // na página das escolas (#1048)
+  const vencidos = contas?.totais?.convites_vencidos ?? 0;
+  if (vencidos) {
+    itens.push({
+      texto: `${n(vencidos, "convite de escola venceu", "convites de escola venceram")} sem uso`,
+      nivel: "acao",
+      acao: { rotulo: "Reenviar", href: "/rede/escolas" },
+    });
+  }
   const fila = mural?.fila?.length ?? 0;
   if (fila) {
     itens.push({

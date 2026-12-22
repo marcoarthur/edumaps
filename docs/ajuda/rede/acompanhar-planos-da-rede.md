@@ -31,7 +31,9 @@ imprime.
 2. **O que ver primeiro:** a frase do alto, por exemplo "A rede tem 2 coisas
    para acompanhar". **Ver quais** filtra a tabela das escolas (sem plano
    vigente ou com ações atrasadas); **Confirmar** leva às
-   [contas das escolas](contas-das-escolas.md); **Ver a fila**, ao
+   [contas das escolas](contas-das-escolas.md); **Reenviar**, quando há
+   convites que venceram sem uso, leva às contas das escolas, onde
+   **Reenviar a todas** manda um link novo a cada convidada; **Ver a fila**, ao
    [Mural das escolas](mural-das-escolas.md). Sem pendência, a frase diz
    "Nada pede ação na rede agora." Logo acima ficam os links das páginas da
    rede; abaixo, o índice **Nesta página**. Em **As escolas e os planos**, a
