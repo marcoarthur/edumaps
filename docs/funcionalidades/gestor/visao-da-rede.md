@@ -52,8 +52,8 @@ só lê: não altera nada do que a escola cadastra.
   que vencem em 7 dias, e as evidências; totais da rede, filtros (sem plano,
   com atrasadas, sem andamento) e ordenação para achar quem precisa de apoio.
   No alto, uma frase diz **o que pede atenção na rede** (#1011): as escolas
-  sem plano vigente, as com ações atrasadas, as contas de escola a confirmar
-  e as fotos do Mural na fila, cada uma com o link que filtra a tabela ou
+  sem plano vigente, as com ações atrasadas, as contas de escola a confirmar,
+  os convites que venceram sem uso (#1054) e as fotos do Mural na fila, cada uma com o link que filtra a tabela ou
   abre a página certa. O dinheiro, as matrículas e a gestão no Censo ficam em
   seções recolhidas, com o resumo numa linha; as contas das escolas, o Mural
   e as formações moram em páginas próprias, ligadas no topo do painel.

@@ -30,6 +30,20 @@ describe("respostaRede (#1011)", () => {
     expect(r.itens).toEqual([]);
   });
 
+  it("os convites que venceram sem uso (#1054), no singular e no plural, levam ao reenvio", () => {
+    const vazio = { totais: { sem_plano_vigente: 0 }, escolas: [] };
+    const r = respostaRede(vazio, { totais: { a_confirmar: 0, convites_vencidos: 120 } }, { fila: [] });
+    expect(r.frase).toBe("A rede tem 1 coisa para acompanhar:");
+    expect(r.itens[0].texto).toBe("120 convites de escola venceram sem uso");
+    expect(r.itens[0].acao).toEqual({ rotulo: "Reenviar", href: "/rede/escolas" });
+    expect(respostaRede(vazio, { totais: { convites_vencidos: 1 } }, null).itens[0].texto).toBe("1 convite de escola venceu sem uso");
+    const ambos = respostaRede(vazio, { totais: { a_confirmar: 2, convites_vencidos: 3 } }, null);
+    expect(ambos.itens.map((i) => i.texto)).toEqual([
+      "2 contas de escola esperam a confirmação da secretaria",
+      "3 convites de escola venceram sem uso",
+    ]);
+  });
+
   it("leituras que falharam (null) não quebram", () => {
     expect(respostaRede(null, null, null).frase).toBe("Nada pede ação na rede agora.");
   });
