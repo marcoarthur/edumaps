@@ -31,8 +31,11 @@ my $node = {
   has script => sub { [] };
   has calls  => sub { [] };
 
+  has servidores => sub { [] };
+
   sub _request($self, $ql) {
     push @{ $self->calls }, $ql;
+    push @{ $self->servidores }, $self->overpass_url->host;
     my $step = shift @{ $self->script }
       or die "Script esgotado: chamada inesperada ao Overpass\n";
     my ($code, $payload) = @$step;
@@ -157,6 +160,46 @@ subtest 'min_interval=0 desliga o espaçamento (sem estampilho)' => sub {
 
   $svc->run;
   ok !-f path($dir, 'overpass.last'), 'sem espaçamento: nenhum estampilho gravado';
+};
+
+subtest '#1055: o primeiro servidor não responde, o segundo sim' => sub {
+  my $svc = Test::OSM::Scripted->new(
+    query          => $q,
+    backoff_base   => 0,
+    jitter         => 0,
+    max_tentativas => 2,
+    overpass_urls  => [ 'https://a.exemplo.test/api/interpreter', 'https://b.exemplo.test/api/interpreter' ],
+    script         => [ [502], [504], [200, { elements => [$node] }] ],
+  );
+  my $gj = $svc->run;
+  is $svc->servidores, [ 'a.exemplo.test', 'a.exemplo.test', 'b.exemplo.test' ], 'as tentativas no primeiro, depois o segundo';
+  is scalar(@{ $gj->{features} }), 1, 'a busca conclui pelo segundo';
+};
+
+subtest '#1055: 4xx é definitivo, não passa ao próximo servidor' => sub {
+  my $svc = Test::OSM::Scripted->new(
+    query          => $q,
+    backoff_base   => 0,
+    jitter         => 0,
+    max_tentativas => 2,
+    overpass_urls  => [ 'https://a.exemplo.test/api/interpreter', 'https://b.exemplo.test/api/interpreter' ],
+    script         => [ [400] ],
+  );
+  like dies { $svc->run }, qr/HTTP 400/, 'o erro sai na hora';
+  is $svc->servidores, [ 'a.exemplo.test' ], 'só o primeiro';
+};
+
+subtest '#1055: todos caem, o erro diz a falha persistente' => sub {
+  my $svc = Test::OSM::Scripted->new(
+    query          => $q,
+    backoff_base   => 0,
+    jitter         => 0,
+    max_tentativas => 1,
+    overpass_urls  => [ 'https://a.exemplo.test/x', 'https://b.exemplo.test/x' ],
+    script         => [ [502], [503] ],
+  );
+  like dies { $svc->run }, qr/^Overpass: falha persistente/, 'a mensagem que a tela traduz';
+  is $svc->servidores, [ 'a.exemplo.test', 'b.exemplo.test' ], 'tentou os dois';
 };
 
 done_testing;

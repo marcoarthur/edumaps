@@ -24,6 +24,7 @@ our %CATEGORIAS = (
 
 our %GRUPOS = (
   dados_gov        => 'A vigia diária do Portal Brasileiro de Dados Abertos (dados.gov.br). Todo dia às 03:00, procura os conjuntos novos ou atualizados que interessam à educação, dá uma nota de 0 a 100 a cada um, com o motivo, e avisa a administração pelo Telegram quando há candidato forte (70 ou mais). Nada é baixado: incluir uma fonte é decisão humana.',
+  osm              => 'O serviço do OpenStreetMap (Overpass) que a busca do entorno das escolas consulta. Com mais de um servidor na lista, quando o primeiro cai, a busca passa ao seguinte, em vez de falhar.',
   assistant_censo  => 'O modelo de linguagem que responde às perguntas do Assistente do Censo e confere as ações dos planos com as normas do PDDE. No provedor "auto", o EduMaps usa o modelo local (Ollama) quando ele está no ar e, senão, o provedor remoto com a chave abaixo.',
   bot_telegram     => 'O bot que manda avisos internos para a administração (cargas de dados, falhas, novas fontes candidatas). É diferente do bot público que confirma o telefone dos inscritos nas listas.',
   canais_email     => 'O servidor de e-mail que o EduMaps usa para mandar a redefinição de senha dos gestores, a confirmação dos inscritos, os resumos diários dos planos e os envios para as listas. Sem ele, nenhum e-mail sai.',
@@ -55,6 +56,12 @@ our %ITENS = (
     o_que  => 'A chave que autoriza o EduMaps a consultar o catálogo do dados.gov.br. Sem ela, a vigia diária não consulta nada e registra "sem chave".',
     quando => 'Uma vez, ao ligar a vigia, e de novo se a chave for revogada ou trocada no portal.',
     cuidado => 'A chave é pessoal: quem a gera entra no dados.gov.br com a própria conta gov.br e abre "Minha Conta". Fica cifrada e nunca é mostrada de volta; para trocar, grave a nova.',
+  },
+  'integrations.osm.overpass_urls' => {
+    o_que  => 'Os servidores do Overpass que a busca do entorno usa, em ordem. Quando o primeiro não responde depois de 3 tentativas, a busca passa ao próximo, e o log diz qual respondeu.',
+    quando => 'Quando o servidor de sempre fica fora do ar por horas (em 21 e 22/12/2026 foram cerca de 19 horas), ou para pôr um servidor próprio na frente.',
+    padrao => 'Só https://overpass-api.de/api/interpreter.',
+    cuidado => 'Cada servidor público tem a sua política de uso: confira se ela permite o volume da instalação. Só endereços https; até 5. Os equipamentos já buscados não mudam com o servidor.',
   },
   'integrations.dados_gov.enabled' => {
     o_que  => 'Liga ou desliga a vigia diária das 03:00.',

@@ -62,6 +62,9 @@ OpenStreetMap que normalmente ficaria dispersa.
   pública do OpenStreetMap. As ruas são buscadas à parte, só nos 500 m da
   medida: se o serviço de mapas não responder a tempo (comum em cidade
   densa), os equipamentos ficam e a confiabilidade fica "não medida".
+- **Mais de um servidor do mapa** (#1055): a administração pode pôr outros
+  servidores do OpenStreetMap em ordem; quando o primeiro cai, a busca passa
+  ao seguinte, em vez de falhar.
 
 ## Relacionadas
 

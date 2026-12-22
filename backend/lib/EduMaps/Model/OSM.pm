@@ -38,6 +38,8 @@ has default_raio   => sub { 1000 };
 # de baixo nível opt-in); aqui o caminho de produção liga o espaçamento e
 # permite ajustá-lo por `osm_min_interval` (ver Task/OSM.pm).
 has min_interval => sub { 1 };
+# #1055: os servidores do Overpass, em ordem (do Painel de Configuração).
+has overpass_urls => undef;
 
 # #1044: o raio da consulta das vias (o da medida da confiabilidade).
 our $VIAS_RAIO = 500;
@@ -460,6 +462,7 @@ sub _ensure_query($self, $query, %opts) {
       query        => $query,
       log          => $self->log,
       min_interval => $self->min_interval,
+      ($self->overpass_urls ? (overpass_urls => $self->overpass_urls) : ()),
     );
     $svc->on(progress => sub ($evt, $p) {
       my $phase = $p->{phase} // '';
