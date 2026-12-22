@@ -212,6 +212,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o Telegram e o WhatsApp da rede](ciclos/2026-12-21-whatsapp-telegram.md): sem impacto: dado interno, fechado ao leitor.
 - [2026-12-21 — o Indique na escola, o mapa do entorno e a página do dinheiro](ciclos/2026-12-21-indique.md): sem impacto: a autoavaliação é dado interno, fechado ao leitor.
 - [2026-12-21 — o convite das escolas em lote](ciclos/2026-12-21-convite-em-lote.md): sem impacto: o convite é dado interno da conta.
+- [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): sem impacto: nada novo é público.
 
 ## Pendências
 

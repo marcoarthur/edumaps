@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "a autoavaliação no documento do conselho" (#1043): a v2.72
+
+- **Ciclo:** [ciclos/2026-12-21-autoavaliacao-conselho.md](publicos/ciclos/2026-12-21-autoavaliacao-conselho.md), nota técnica 377, PR #1046.
+- **No plano:** a linha da versão; a pergunta da P5 "as escolas fizeram a autoavaliação participativa (PNE 7.4)?" marcada respondida; o próximo passo 4b com o OE-02 entregue.
+- **Pendência:** #1044; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-21 — Ciclo "o convite das escolas em lote" (#1042): a v2.71
 
 - **Ciclo:** [ciclos/2026-12-21-convite-em-lote.md](publicos/ciclos/2026-12-21-convite-em-lote.md), nota técnica 376, PR #1045.

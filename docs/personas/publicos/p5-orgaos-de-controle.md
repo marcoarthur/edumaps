@@ -220,6 +220,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o Telegram e o WhatsApp da rede](ciclos/2026-12-21-whatsapp-telegram.md): sem impacto: o gasto é da rede com a Meta, fora do documento do conselho.
 - [2026-12-21 — o Indique na escola, o mapa do entorno e a página do dinheiro](ciclos/2026-12-21-indique.md): impacto médio: a página do dinheiro do município e o piso voltam a abrir no produto (eram 504), o piso cabe no celular.
 - [2026-12-21 — o convite das escolas em lote](ciclos/2026-12-21-convite-em-lote.md): sem impacto: nenhum dado novo para o conselho.
+- [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): adotaria em piloto, com ressalva (mantido). Impacto alto: quantas escolas fizeram a autoavaliação participativa, de quantas com conta, e quantos problemas foram encaminhados, só em totais.
 
 ## Pendências
 

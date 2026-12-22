@@ -206,6 +206,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o Telegram e o WhatsApp da rede](ciclos/2026-12-21-whatsapp-telegram.md): sem impacto: nada público muda.
 - [2026-12-21 — o Indique na escola, o mapa do entorno e a página do dinheiro](ciclos/2026-12-21-indique.md): impacto médio: as páginas públicas do dinheiro e do piso voltam a abrir no produto.
 - [2026-12-21 — o convite das escolas em lote](ciclos/2026-12-21-convite-em-lote.md): impacto baixo: as escolas da rede apoiada entram na primeira semana sem trabalho manual.
+- [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): impacto baixo: o total da rede serve ao relato do programa.
 
 ## Pendências
 
