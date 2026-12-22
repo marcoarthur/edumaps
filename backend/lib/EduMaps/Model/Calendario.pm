@@ -278,6 +278,24 @@ sub _reunioes ($class, $dbh, $inep, $p) {
   } } @$rows ];
 }
 
+# #1044 (OE-04): o dia da autoavaliação do Indique (a data que a escola
+# registrou). Um marco: concluída é feito; em registro, agendado.
+sub _autoavaliacao ($class, $dbh, $inep, $p) {
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $inep, @$p{qw(de ate)});
+    SELECT id, ano, situacao, realizada_em::text AS data
+      FROM clean.autoavaliacoes
+     WHERE cod_inep = ? AND realizada_em BETWEEN ?::date AND ?::date
+     ORDER BY realizada_em, id
+    SQL
+  return [ map { +{
+    id => "autoavaliacao-$_->{id}", tipo => 'autoavaliacao', data => $_->{data},
+    situacao => $_->{situacao} eq 'concluida' ? 'feito' : 'evento',
+    titulo => "Autoavaliação da escola (Indique $_->{ano})",
+    detalhe => $_->{situacao} eq 'concluida' ? 'Registro concluído' : 'Registro em andamento',
+    link => '/gestor/autoavaliacao',
+  } } @$rows ];
+}
+
 # As relações abertas com prazo e as tarefas pendentes com prazo.
 sub _relacoes ($class, $dbh, $inep, $p) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, ($p->{hoje}, 0 + $inep, @$p{qw(de ate hoje)}) x 2);
@@ -351,6 +369,7 @@ sub escola ($class, $dbh, $inep, $p, %o) {
     ($o{sem_apontes} ? () : @{ $class->_pedidos($dbh, $inep, $p) }),
     @{ $class->_reunioes($dbh, $inep, $p) },
     @{ $class->_relacoes($dbh, $inep, $p) },
+    @{ $class->_autoavaliacao($dbh, $inep, $p) },
   );
   return { escola => $e ? { cod_inep => 0 + $e->{cod_inep}, nome => $e->{nome} } : undef, %{ _montar($p, \@todos) } };
 }

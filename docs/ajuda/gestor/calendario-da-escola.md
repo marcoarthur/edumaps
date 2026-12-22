@@ -23,7 +23,8 @@ atrasado. Ela junta, num lugar só, os prazos que a escola já tem no EduMaps:
 - o período eleitoral do Mural;
 - o assessor;
 - as reuniões;
-- as relações institucionais.
+- as relações institucionais;
+- o dia da autoavaliação do Indique (a data que a escola registrou).
 
 ## Passo a passo
 

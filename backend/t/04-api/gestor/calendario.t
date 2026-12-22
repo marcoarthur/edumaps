@@ -36,6 +36,7 @@ my $limpar = sub {
   $dbh->do('DELETE FROM clean.relacoes WHERE cod_inep = ANY(?)', {}, \@I);
   $dbh->do('DELETE FROM clean.relacoes_entidades WHERE cod_inep = ANY(?)', {}, \@I);
   $dbh->do('DELETE FROM clean.reunioes WHERE cod_inep = ANY(?)', {}, \@I);
+  $dbh->do('DELETE FROM clean.autoavaliacoes WHERE cod_inep = ANY(?)', {}, \@I) if $dbh->selectrow_array(q{SELECT to_regclass('clean.autoavaliacoes')});
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ANY(?)', {}, \@I);
   $dbh->do('DELETE FROM clean.rede_pdde_prazos WHERE co_municipio = ANY(?)', {}, [ $MUN, $OUT ]);
   $dbh->do('DELETE FROM clean.adesao_janelas WHERE co_municipio = ANY(?) OR aviso_url = ?', {}, [ $MUN, $OUT ], $URL);
@@ -115,6 +116,14 @@ my ($ap) = $dbh->selectrow_array(q{INSERT INTO clean.assessor_apontes (cod_inep,
 $dbh->do(q{INSERT INTO clean.assessor_apontes (cod_inep, sinal, chave, versao, frase, prazo)
   VALUES (?, 'prestacao_chegando', 'teste-1029', 'v', 'A prestação de contas está chegando.', '2094-03-31')}, {}, $A);
 
+# #1044 (OE-04): o dia da autoavaliação do Indique
+my ($av1) = $dbh->selectrow_array(q{INSERT INTO clean.autoavaliacoes (cod_inep, ano, realizada_em)
+  VALUES (?, 2094, '2094-03-20') RETURNING id}, {}, $A);
+my ($av0) = $dbh->selectrow_array(q{INSERT INTO clean.autoavaliacoes (cod_inep, ano, realizada_em, situacao, concluida_em)
+  VALUES (?, 2093, '2094-03-05', 'concluida', now()) RETURNING id}, {}, $A);
+$dbh->do(q{INSERT INTO clean.autoavaliacoes (cod_inep, ano, realizada_em) VALUES (?, 2094, '2094-03-21')}, {}, $B);
+$dbh->do(q{INSERT INTO clean.autoavaliacoes (cod_inep, ano) VALUES (?, 2092)}, {}, $A);
+
 my $HOJE = '2094-03-10';
 my ($p) = $M->periodo($dbh, '2094-03-01', '2094-04-30', $HOJE);
 my $por_id = sub ($lista) { +{ map { ($_->{id} => $_) } @$lista } };
@@ -163,6 +172,10 @@ subtest 'a escola: cada fonte, com a situação da tela de origem' => sub {
   is $i->{"aponte-$ap"}{situacao}, 'no_prazo', 'o aponte do assessor';
   ok !grep({ $_->{tipo} eq 'aponte' && $_->{titulo} =~ /prestação/ } @{ $c->{itens} }), 'o aponte da prestação não repete o prazo do PDDE';
 
+  is [ @{ $i->{"autoavaliacao-$av1"} }{qw(data situacao titulo link)} ],
+    [ '2094-03-20', 'evento', 'Autoavaliação da escola (Indique 2094)', '/gestor/autoavaliacao' ], 'o dia da autoavaliação em registro (#1044)';
+  is $i->{"autoavaliacao-$av0"}{situacao}, 'feito', 'a concluída: feita';
+  is scalar(grep { $_->{tipo} eq 'autoavaliacao' } @{ $c->{itens} }), 2, 'sem data, ou de outra escola: fora';
   is $c->{resumo}{atrasados}, 2, 'resumo: 2 atrasados (a ação e a relação)';
   is $c->{resumo}{proximo}{id}, "acao-$a{breve}", 'o próximo prazo';
   my @datas = map { $_->{data} } @{ $c->{itens} };

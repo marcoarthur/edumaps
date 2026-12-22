@@ -137,7 +137,7 @@ export const OSM_VIAS_BAIXA_KM_KM2 = 5;
  */
 export function confiabilidadeMapa(c) {
   if (!c || !c.extraido || c.valor === null || c.valor === undefined) {
-    return { nivel: "sem_medida", texto: "A confiabilidade do mapa ainda não foi medida. Marque \"Medir também as vias em volta\" e busque de novo." };
+    return { nivel: "sem_medida", texto: "A confiabilidade do mapa ainda não foi medida: a última busca não mediu as vias, ou o serviço de mapas não respondeu a tempo (os equipamentos ficam). Com \"Medir também as vias em volta\" marcada, busque de novo." };
   }
   const km = c.valor / 1000;
   const valor = km.toLocaleString("pt-BR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });

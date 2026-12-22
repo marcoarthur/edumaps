@@ -33,10 +33,11 @@ público e colaborativo), desenha tudo num mapa e conta quantos há de cada tipo
 3. **Escolher a distância:** em **Raio do buffer** (o raio do círculo em volta
    da escola), arraste de 100 m a 10.000 m (10 km), de 100 em 100 m. O padrão
    é 1.000 m.
-4. **Medir a confiabilidade do mapa (opcional):** marque **Medir também as
-   vias em volta**. A busca passa a trazer as ruas num raio de 500 m, que
-   dizem o quanto o mapa da região está preenchido. Com esta opção, o raio
-   fica entre 500 m e 1 km.
+4. **Medir a confiabilidade do mapa:** com o raio de 500 m a 1 km (o padrão
+   é 1 km), a opção **Medir também as vias em volta** já vem marcada. A busca
+   traz as ruas num raio de 500 m, que dizem o quanto o mapa da região está
+   preenchido. Desmarque se não quiser a medida; marcada, o raio fica entre
+   500 m e 1 km. Acima de 1 km ela vem desmarcada.
 5. **Buscar:** clique em **Buscar equipamentos no entorno**. Uma barra mostra
    o andamento em %. Você pode sair da página: a busca continua, e o painel
    volta a acompanhá-la quando você retorna.
@@ -66,7 +67,9 @@ público e colaborativo), desenha tudo num mapa e conta quantos há de cada tipo
 - Ao abrir a seção, os catálogos e o raio voltam a ser os da última busca, e
   os números se referem a ela.
 - **A confiabilidade do mapa** aparece acima da lista:
-  - **"ainda não foi medida"**: a última busca não mediu as vias;
+  - **"ainda não foi medida"**: a última busca não mediu as vias, ou o
+    serviço de mapas não respondeu a tempo (os equipamentos ficam; busque de
+    novo mais tarde);
   - **"pouca via mapeada"** (com ▲): menos de 5 km de rua por km² num raio de
     500 m. A falta de um equipamento pode ser falta de mapa. Em área rural,
     pouca rua também é normal;

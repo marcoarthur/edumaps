@@ -197,4 +197,29 @@ describe("OsmPoisPanel", () => {
     expect(corpo.profiles).toEqual(["transporte", "malha_viaria"]);
     expect(corpo.raio).toBe(1000);
   });
+
+  // #1044 (OE-03): com o raio de 500 m a 1 km, a medida das vias vem marcada
+  it("com o raio na faixa, as vias vêm marcadas, mesmo depois de uma busca antiga sem elas; desmarcar tira da busca", async () => {
+    let corpo = null;
+    server.use(
+      http.get("/api/gestor/:inep/osm/pois", () => HttpResponse.json({ ...OSM_POIS_STATUS_RECENT_FIXTURE, updated_at: null, profiles: ["transporte"], raio: 1000 })),
+      http.post("/api/gestor/:inep/osm/pois", async ({ request }) => { corpo = await request.json(); return HttpResponse.json({ job_id: 7 }, { status: 202 }); }),
+    );
+    render(OsmPoisPanel, { inep: "11000040" });
+    const caixa = await screen.findByTestId("osm-medir-vias");
+    await waitFor(() => expect(caixa).toBeChecked());
+    await fireEvent.click(caixa);
+    expect(caixa).not.toBeChecked();
+    await fireEvent.click(screen.getByRole("button", { name: /Buscar equipamentos/ }));
+    await waitFor(() => expect(corpo).not.toBeNull());
+    expect(corpo.profiles).toEqual(["transporte"]);
+  });
+
+  it("com o raio acima de 1 km, as vias não vêm marcadas", async () => {
+    server.use(http.get("/api/gestor/:inep/osm/pois", () => HttpResponse.json({ ...OSM_POIS_STATUS_RECENT_FIXTURE, profiles: ["transporte"], raio: 3000 })));
+    render(OsmPoisPanel, { inep: "11000040" });
+    const caixa = await screen.findByTestId("osm-medir-vias");
+    await waitFor(() => expect(screen.getByLabelText(/Raio do buffer/)).toHaveValue("3000"));
+    expect(caixa).not.toBeChecked();
+  });
 });

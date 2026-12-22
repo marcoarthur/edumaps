@@ -81,8 +81,9 @@ our %PROFILES = (
     { key => 'amenity', value => 'post_office' },
     { key => 'office',  value => 'government' },
   ],
+  # #1044: só as ruas (way); os nós de highway (faixas, semáforos) não medem a malha
   malha_viaria => [
-    { key => 'highway' },
+    { key => 'highway', osm => 'way' },
   ],
 );
 
@@ -210,7 +211,9 @@ sub _clause($self, $f, $loc) {
   my $tag = defined $f->{value}
     ? qq{"$key"="$f->{value}"}
     : qq{"$key"};
-  return qq{nwr[$tag]($loc)};
+  my $tipo = $f->{osm} // 'nwr';
+  die "Tipo OSM inválido: '$tipo'" unless $tipo =~ /\A(?:nwr|way|node)\z/;
+  return qq{$tipo\[$tag]($loc)};
 }
 
 # Lista de strings de localização: uma por anel (poly) ou uma só (around).

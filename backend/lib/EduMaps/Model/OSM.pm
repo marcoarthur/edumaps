@@ -39,6 +39,9 @@ has default_raio   => sub { 1000 };
 # permite ajustá-lo por `osm_min_interval` (ver Task/OSM.pm).
 has min_interval => sub { 1 };
 
+# #1044: o raio da consulta das vias (o da medida da confiabilidade).
+our $VIAS_RAIO = 500;
+
 # ---------------------------------------------------------------------------
 # API principal
 # ---------------------------------------------------------------------------
@@ -54,6 +57,15 @@ sub osm_for_school($self, %args) {
 
   my $profiles = $args{profiles} // (exists $args{filters} ? [] : ['equipamentos_publicos']);
 
+  # #1044 (OE-03): as vias vão numa consulta própria, só no raio da medida
+  # ($VIAS_RAIO), depois da dos equipamentos. Se ela falha (o Overpass
+  # estoura em área densa), a busca dos equipamentos fica e a confiabilidade
+  # fica "não medida".
+  my $pede_vias  = grep { $_ eq 'malha_viaria' } @$profiles;
+  my @principais = grep { $_ ne 'malha_viaria' } @$profiles;
+  @principais = ('equipamentos_publicos') if $pede_vias && !@principais && !exists $args{filters};
+  my %perfis_q = exists $args{profiles} ? (profiles => \@principais) : ();
+
   $self->_emit_progress(5, 'Preparando consulta OSM');
 
   my $query = EduMaps::Services::OSM::Query->new(
@@ -63,7 +75,7 @@ sub osm_for_school($self, %args) {
       lon  => 0 + $school->{longitude},
       raio => $raio,
     },
-    (exists $args{profiles} ? (profiles => $args{profiles}) : ()),
+    %perfis_q,
     (exists $args{filters}  ? (filters  => $args{filters})  : ()),
     log => $self->log,
   );
@@ -78,9 +90,29 @@ sub osm_for_school($self, %args) {
     $co, $school->{nu_ano_censo}, $raio, $run->{digest}
   );
 
+  my $vias_digest;
+  if ($pede_vias) {
+    $self->_emit_progress(90, 'Medindo as vias em volta');
+    $vias_digest = eval {
+      my $qv = EduMaps::Services::OSM::Query->new(
+        target   => { type => 'around', lat => 0 + $school->{latitude}, lon => 0 + $school->{longitude},
+                      raio => ($raio < $VIAS_RAIO ? $raio : $VIAS_RAIO) },
+        profiles => ['malha_viaria'],
+        log      => $self->log,
+      );
+      my $rv = $self->_ensure_query($qv, city_fid => $school->{co_municipio}, refresh => $args{refresh});
+      $self->_relate_school_vias($co, $school->{nu_ano_censo}, $rv->{digest});
+      $rv->{digest};
+    };
+    $self->log->warn("OSM: a medida das vias falhou na escola $co (a busca dos equipamentos ficou): $@")
+      unless $vias_digest;
+  }
+  my $gravados = [ @principais, ($vias_digest ? 'malha_viaria' : ()) ];
+  $gravados = $profiles unless $pede_vias;
+
   # Sobrescreve a seleção atual (upsert) — raio/perfis/digest/atualizado_em.
   $self->record_selection(
-    $co, $school->{nu_ano_censo}, $raio, $profiles, $run->{digest}
+    $co, $school->{nu_ano_censo}, $raio, $gravados, $run->{digest}
   );
 
   $self->_emit_progress(98, 'Concluindo');
@@ -90,7 +122,8 @@ sub osm_for_school($self, %args) {
   return {
     digest       => $run->{digest},
     raio         => $raio,
-    profiles     => $profiles,
+    profiles     => $gravados,
+    ($pede_vias ? (vias_digest => $vias_digest, vias_falhou => ($vias_digest ? 0 : 1)) : ()),
     nu_ano_censo => 0 + $school->{nu_ano_censo},
     related      => $related,
     updated_at   => $sel ? $sel->{updated_at} : undef,
@@ -322,6 +355,17 @@ sub iv_mobilidade_completude_malha($self, %args) {
   return { %$base, valor => undef, extraido => 0 }
     unless $digest && grep { $_ eq 'malha_viaria' } @$profiles;
 
+  # #1044: as vias vêm numa consulta própria; sem o digest explícito (o job
+  # passa o das vias), a medida acha o dela. As buscas anteriores traziam as
+  # vias no digest da busca, que segue valendo.
+  my $dv = defined $args{digest} ? undef : $self->_dbh->selectrow_array(q{
+    SELECT sof.digest FROM clean.school_osm_feature sof
+      JOIN clean.osm_feature f ON f.osm_type = sof.osm_type AND f.osm_id = sof.osm_id
+     WHERE sof.co_entidade = ? AND sof.nu_ano_censo = ? AND f.tags_key = 'highway' AND f.osm_type <> 'node'
+     ORDER BY sof.digest = ? LIMIT 1}, undef, $co, $ano, $digest);
+  $digest = $dv if $dv;
+  $base->{digest} = $digest;
+
   my $valor = $self->_dbh->selectrow_array(
     'SELECT clean.iv_mobilidade_completude_malha(?, ?, ?)',
     undef, $co, $ano, $digest
@@ -514,6 +558,24 @@ sub _store_features($self, $query, $digest, $geojson) {
   }
 
   return $stored;
+}
+
+# #1044: as ruas da consulta das vias (só ways, até $VIAS_RAIO), sem apagar o
+# que a busca dos equipamentos acabou de relacionar.
+sub _relate_school_vias($self, $co, $ano, $digest) {
+  return 0 + ($self->_dbh->do(q{
+    INSERT INTO clean.school_osm_feature
+      (co_entidade, nu_ano_censo, osm_type, osm_id, raio, distance_m, digest)
+    SELECT ?, ?, f.osm_type, f.osm_id, ?, ST_Distance(f.geom::geography, esc.geom::geography), ?
+      FROM clean.osm_feature f
+      JOIN (SELECT COALESCE(geometry, ST_SetSRID(ST_MakePoint(longitude::float, latitude::float), 4674)) AS geom
+              FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?) esc ON TRUE
+     WHERE f.geom IS NOT NULL AND f.osm_type <> 'node' AND f.tags_key = 'highway'
+       AND ST_DWithin(f.geom::geography, esc.geom::geography, ?)
+       AND (f.osm_type, f.osm_id) IN (SELECT osm_type, osm_id FROM clean.osm_query_feature WHERE digest = ?)
+    ON CONFLICT (co_entidade, nu_ano_censo, osm_type, osm_id)
+      DO UPDATE SET digest = EXCLUDED.digest, raio = EXCLUDED.raio   -- a rua é da medida (fora do resumo pelo $SEM_VIAS)
+  }, undef, $co, $ano, $VIAS_RAIO, $digest, $co, $ano, $VIAS_RAIO, $digest) // 0);
 }
 
 sub _relate_school($self, $co, $ano, $raio, $digest) {

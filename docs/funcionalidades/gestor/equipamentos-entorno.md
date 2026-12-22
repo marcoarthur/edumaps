@@ -35,8 +35,8 @@ território em volta.
   seleção anterior, e **avisar** quando os dados existentes são recentes
   (menos de 7 dias) antes de refazê-los.
 - Sistema pode **acompanhar o andamento** da busca e avisar de falhas.
-- Sistema pode **medir as vias em volta**, a pedido do gestor na mesma busca
-  (com raio de 500 m a 1 km), e mostrar a **confiabilidade do mapa** na tela,
+- Sistema pode **medir as vias em volta** na mesma busca, por padrão quando
+  o raio é de 500 m a 1 km (o gestor pode desmarcar), e mostrar a **confiabilidade do mapa** na tela,
   com aviso quando há pouca via mapeada (menos de 5 km de via por km², uma
   referência do EduMaps, não oficial). As vias não entram no resumo nem no
   mapa de equipamentos.
@@ -59,7 +59,9 @@ OpenStreetMap que normalmente ficaria dispersa.
   malha oficial de referência para dizer "N% mapeado". O corte de 5 km/km² é
   uma referência do EduMaps; em área rural, pouca via também é normal.
 - **Medir as vias limita o raio a 500 m – 1 km**, para não sobrecarregar a API
-  pública do OpenStreetMap.
+  pública do OpenStreetMap. As ruas são buscadas à parte, só nos 500 m da
+  medida: se o serviço de mapas não responder a tempo (comum em cidade
+  densa), os equipamentos ficam e a confiabilidade fica "não medida".
 
 ## Relacionadas
 

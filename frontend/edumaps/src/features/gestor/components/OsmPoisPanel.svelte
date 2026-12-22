@@ -45,7 +45,10 @@
   let progress = $state(null);
   let selectedProfiles = $state([...OSM_DEFAULT_PROFILES]);
   let raio = $state(OSM_RAIO_DEFAULT);
-  let medirVias = $state(false);   // #1028
+  // #1028; #1044 (OE-03): marcada por padrão quando o raio cabe na medida
+  // (500 m a 1 km). A diretora pode desmarcar antes de buscar.
+  const raioDasVias = (r) => Number(r) >= OSM_VIAS_RAIO_MIN && Number(r) <= OSM_VIAS_RAIO_MAX;
+  let medirVias = $state(raioDasVias(OSM_RAIO_DEFAULT));
   const raioMin = $derived(medirVias ? OSM_VIAS_RAIO_MIN : OSM_RAIO_MIN);
   const raioMax = $derived(medirVias ? OSM_VIAS_RAIO_MAX : OSM_RAIO_MAX);
   const confiabilidade = $derived(status ? confiabilidadeMapa(status.completude_malha) : null);
@@ -88,7 +91,8 @@
       status = await getOsmPoisStatus(inep);
       canManage = true;
       if (status?.profiles?.length) {
-        medirVias = status.profiles.includes(OSM_VIAS_PROFILE);
+        // as buscas anteriores à #1044 não mediam as vias: com o raio na faixa, vem marcada
+        medirVias = status.profiles.includes(OSM_VIAS_PROFILE) || raioDasVias(status.raio ?? raio);
         const cats = status.profiles.filter((p) => p !== OSM_VIAS_PROFILE);
         selectedProfiles = cats.length ? cats : [...OSM_DEFAULT_PROFILES];
       }

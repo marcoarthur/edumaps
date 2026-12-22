@@ -21,6 +21,7 @@ export const TIPOS = [
   { id: "planos", rotulo: "Plano de gestão", tipos: ["acao", "meta", "plano_fim"] },
   { id: "dinheiro", rotulo: "PDDE e adesões", tipos: ["pdde_execucao", "pdde_prestacao", "adesao"] },
   { id: "reunioes", rotulo: "Reuniões", tipos: ["reuniao"] },
+  { id: "autoavaliacao", rotulo: "Autoavaliação", tipos: ["autoavaliacao"] },   // #1044
   { id: "relacoes", rotulo: "Relações", tipos: ["relacao", "relacao_tarefa"] },
   { id: "assessor", rotulo: "Assessor", tipos: ["aponte"] },
   { id: "mural", rotulo: "Mural", tipos: ["eleitoral"] },
