@@ -48,6 +48,7 @@ describe("datas", () => {
     expect(grupoDoTipo("acao")).toBe("planos");
     expect(grupoDoTipo("pdde_prestacao")).toBe("dinheiro");
     expect(grupoDoTipo("relacao_tarefa")).toBe("relacoes");
+    expect(grupoDoTipo("autoavaliacao")).toBe("autoavaliacao");   // #1044
     expect(grupoDoTipo("novo")).toBe("outros");
   });
 });

@@ -35,8 +35,8 @@ território em volta.
   seleção anterior, e **avisar** quando os dados existentes são recentes
   (menos de 7 dias) antes de refazê-los.
 - Sistema pode **acompanhar o andamento** da busca e avisar de falhas.
-- Sistema pode **medir as vias em volta**, a pedido do gestor na mesma busca
-  (com raio de 500 m a 1 km), e mostrar a **confiabilidade do mapa** na tela,
+- Sistema pode **medir as vias em volta** na mesma busca, por padrão quando
+  o raio é de 500 m a 1 km (o gestor pode desmarcar), e mostrar a **confiabilidade do mapa** na tela,
   com aviso quando há pouca via mapeada (menos de 5 km de via por km², uma
   referência do EduMaps, não oficial). As vias não entram no resumo nem no
   mapa de equipamentos.

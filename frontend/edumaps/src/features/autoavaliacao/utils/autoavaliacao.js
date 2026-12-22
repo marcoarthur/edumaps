@@ -64,7 +64,7 @@ export function textoContagem(n) {
 /** A frase do alto da página da rede. Sem ordem de escolas, sem média. */
 export function respostaRede(dados) {
   const { ano, concluidas, escolas_confirmadas: conf, em_registro, piso, agregado, encaminhados } = dados;
-  const frase = `${concluidas} de ${plural(conf, "escola", "escolas")} com a conta confirmada ${concluidas === 1 ? "concluiu" : "concluíram"} a autoavaliação de ${ano}.`;
+  const frase = `${concluidas} de ${plural(conf, "escola", "escolas")} com a conta confirmada ${concluidas >= 2 || (concluidas === 0 && conf >= 2) ? "concluíram" : "concluiu"} a autoavaliação de ${ano}.`;
   const itens = [];
   if (em_registro) itens.push({ texto: `${plural(em_registro, "escola está", "escolas estão")} registrando.` });
   if (!agregado) {

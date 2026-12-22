@@ -30,7 +30,8 @@ dos planos das escolas vencem.
   - o período eleitoral do Mural;
   - os apontes do assessor que têm prazo;
   - as reuniões agendadas;
-  - os prazos e as tarefas das relações institucionais.
+  - os prazos e as tarefas das relações institucionais;
+  - o dia da autoavaliação do Indique, com a data que a escola registrou.
 - Sistema pode abrir a página com a frase-resposta:
   - quantos prazos estão atrasados, com o link de cada um;
   - quantos vencem no mês;

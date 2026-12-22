@@ -29,6 +29,13 @@ describe("autoavaliacao utils (#1033)", () => {
     expect(textoContagem({ verde: 0, amarelo: 0, vermelho: 0 })).toBe("sem cor");
   });
 
+  it("a frase da rede: a concordância com 0 e 1 concluída (#1044)", () => {
+    const base = { ano: 2026, em_registro: 0, piso: 5, agregado: null, encaminhados: [], catalogo: CATALOGO };
+    expect(respostaRede({ ...base, concluidas: 0, escolas_confirmadas: 1 }).frase).toBe("0 de 1 escola com a conta confirmada concluiu a autoavaliação de 2026.");
+    expect(respostaRede({ ...base, concluidas: 0, escolas_confirmadas: 4 }).frase).toBe("0 de 4 escolas com a conta confirmada concluíram a autoavaliação de 2026.");
+    expect(respostaRede({ ...base, concluidas: 2, escolas_confirmadas: 4 }).frase).toBe("2 de 4 escolas com a conta confirmada concluíram a autoavaliação de 2026.");
+  });
+
   it("a frase da rede: abaixo do piso, sem retrato", () => {
     const r = respostaRede({ ano: 2026, concluidas: 1, escolas_confirmadas: 5, em_registro: 1, piso: 5, agregado: null,
       encaminhados: [{}, {}], catalogo: CATALOGO });
