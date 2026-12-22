@@ -81,3 +81,11 @@ Issues só com o OK do developer.
 1. **CV-01, o convite vencido e o reenvio em lote.** Recomendado primeiro: é a segunda semana do piloto da P2, depois do convite em lote. Cuidado: o reenvio em lote usa a mesma fila do e-mail e não muda quem recebe.
 2. **CV-03 com CV-04: uma issue de mensagens.** A falha do serviço de mapas em palavras (o texto técnico também não deve sair do servidor) e o nome da secretaria no e-mail do convite. São pequenas.
 3. **CV-02, o ano do documento do conselho.** Antes de janeiro, quando o conselho começa a analisar o ano que passou.
+
+## Issues abertas (com o OK do developer, 22/12)
+
+| Achado | Issue |
+|---|---|
+| CV-01 | #1048 |
+| CV-03, CV-04 | #1049 |
+| CV-02 | #1050 |
