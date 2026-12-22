@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Ciclo "as mensagens da diretora em palavras" (#1049): a v2.76
+
+- **Ciclo:** [ciclos/2026-12-22-mensagens-diretora.md](publicos/ciclos/2026-12-22-mensagens-diretora.md), nota técnica 380, PR #1052.
+- **No plano:** a linha da versão; a pergunta da P1 "o que eu faço quando a busca do entorno falha?" marcada respondida; o próximo passo 4c com CV-03 e CV-04 entregues.
+- **Pendência:** #1050; a medida de São Paulo; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-22 — Ciclo "o convite vencido e o reenvio em lote" (#1048): a v2.75
 
 - **Ciclo:** [ciclos/2026-12-22-convite-vencido.md](publicos/ciclos/2026-12-22-convite-vencido.md), nota técnica 379, PR #1051.

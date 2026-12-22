@@ -209,6 +209,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): impacto baixo: o total da rede serve ao relato do programa.
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): sem impacto: nada muda para o programa de apoio.
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): impacto baixo: acompanhar a entrada das escolas fica mais simples.
+- [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): sem impacto: nada muda nas páginas públicas.
 
 ## Pendências
 

@@ -216,10 +216,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): impacto baixo: a autoavaliação da escola entra no total que o conselho lê, sem nome nem cores.
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): adotaria (mantido). Impacto médio: a confiabilidade do mapa na busca padrão, sem derrubar a busca; o dia do Indique no calendário.
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): impacto baixo: o link novo chega sem ela pedir.
+- [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): adotaria (mantido). Impacto médio: a falha do mapa em palavras; o convite diz quem convidou.
 
 ## Pendências
 
-- **(CV, 22/12)** CV-03: a falha do serviço de mapas em palavras? CV-04: o e-mail do convite com a secretaria? OE-03 e OE-04 entregues (#1044). Reavaliar a busca de 1 km em cidade densa quando o Overpass estabilizar.
+- **(CV, 22/12)** CV-03 e CV-04 entregues (#1049, PR #1052). Reavaliar a busca de 1 km em cidade densa quando o Overpass estabilizar.
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.

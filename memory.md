@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-22: as mensagens da diretora (#1049)
+
+- **PR #1052 mergeado** com o OK do developer; #1049 fechada. `EduMaps::Task::OSM::mensagem_falha` traduz a falha do job (a queda do Overpass vira a frase do serviço de mapas; as outras perdem o caminho do servidor); `RedeConvite::quem_convidou` põe a secretaria no e-mail.
+- **Overpass público fora do ar** desde 21/12 à noite: às 14h35 de 22/12, Barras e São Paulo ainda falhavam com 502 (jobs 97536, 97537). A medida de São Paulo com as vias segue pendente.
+- **Ciclo:** nota técnica 380; ciclo `2026-12-22-mensagens-diretora`; plano v2.76.
+- **Pendente da rodada CV:** #1050 (antes de janeiro).
+
 ## Sessão 2026-12-22: rodada CV e o convite vencido (#1048)
 
 - **Rodada CV** (a rodada OE como entregue): vereditos mantidos; issues #1048 (CV-01), #1049 (CV-03, CV-04), #1050 (CV-02) com o OK do developer.

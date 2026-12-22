@@ -215,6 +215,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): adotaria em piloto (mantido). Impacto médio: o documento do conselho responde ao PNE 7.4 sem montar o número à mão.
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): adotaria em piloto (mantido). Impacto baixo: a frase da autoavaliação correta com 0 e 1 escola.
 - [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): adotaria em piloto (mantido). Impacto alto: quem não entrou aparece, e o reenvio sai de uma vez.
+- [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): impacto baixo: o e-mail sai com o nome da secretaria.
 
 ## Pendências
 
