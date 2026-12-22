@@ -211,6 +211,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — os pedidos da rede](ciclos/2026-12-21-pedidos-da-rede.md): adotaria em piloto (mantido). Impacto alto: pedir às escolas com prazo e ver quem não entregou; a confirmação das contas vira passo do piloto.
 - [2026-12-21 — o Telegram e o WhatsApp da rede](ciclos/2026-12-21-whatsapp-telegram.md): adotaria em piloto (mantido). Impacto alto: a conta da Meta é da rede, que liga e desliga, e o gasto estimado aparece por mês e por escola antes de enviar.
 - [2026-12-21 — o Indique na escola, o mapa do entorno e a página do dinheiro](ciclos/2026-12-21-indique.md): adotaria em piloto (mantido). Impacto alto: quantas escolas concluíram a autoavaliação, os problemas encaminhados e o agregado com piso de 5 escolas; a página do dinheiro abre em segundos.
+- [2026-12-21 — o convite das escolas em lote](ciclos/2026-12-21-convite-em-lote.md): adotaria em piloto (mantido). Impacto alto: a planilha vira os convites de uma vez, com o que ficou de fora explicado e quem recebeu; falta o e-mail da plataforma no ambiente do piloto.
 
 ## Pendências
 

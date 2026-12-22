@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-21 — Ciclo "o convite das escolas em lote" (#1042): a v2.71
+
+- **Ciclo:** [ciclos/2026-12-21-convite-em-lote.md](publicos/ciclos/2026-12-21-convite-em-lote.md), nota técnica 376, PR #1045.
+- **No plano:** a linha da versão; a pergunta da P2 "como ponho as escolas da rede no EduMaps?" marcada respondida; o próximo passo 4b com o OE-01 entregue.
+- **Pendência:** o e-mail da plataforma configurado no ambiente do piloto (decisão e ação da administração); #1043 e #1044 da rodada OE.
+
 ### 2026-12-21 — Rodada OE (o próximo ciclo da gestão como entregue): a v2.70
 
 - **Rodada:** [avaliacoes/2026-12-21-ciclo-op-entregue.md](publicos/avaliacoes/2026-12-21-ciclo-op-entregue.md).

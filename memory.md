@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-21: o convite das escolas em lote (#1042)
+
+- **Rodada OE** (o ciclo da gestão como entregue): issues #1042 a #1044 abertas com o OK do developer.
+- **PR #1045 mergeado** com o OK do developer; #1042 fechada. Decisões: o e-mail pela plataforma (job, como o da senha), colar da planilha com prévia, a escola com conta fica de fora com o motivo. Change `rede_convites_email` (duas colunas em `clean.rede_convites`, sem GRANT).
+- **No LXC o e-mail da plataforma não está configurado:** o convite em lote fica bloqueado com aviso até a administração configurar. No Docker local ele **está** ligado com SMTP real: testar só com `@exemplo.test`.
+- **Testes com o Minion no host:** rodar contra o banco de fixtures (`EDUMAPS_DB_PORT=55432 EDUMAPS_DB_NAME=edumaps_ci EDUMAPS_DB_USER=ci EDUMAPS_DB_PASS=ci PG_URL=postgresql://ci:ci@127.0.0.1:55432/edumaps_ci`), não contra o Docker (Minion v25 x v26).
+- **Ciclo:** nota técnica 376; ciclo `2026-12-21-convite-em-lote`; plano v2.71.
+- **Pendentes da rodada OE:** #1043, #1044.
+
 ## Sessão 2026-12-21: o Indique, as vias do entorno e a página do dinheiro (#1033, #1028, #1024)
 
 - **PRs #1039, #1040 e #1041 mergeados** com o OK do developer; #1033, #1028 e #1024 fechadas. O #1040 estava empilhado no #1039: a base foi trocada para `main` antes.
