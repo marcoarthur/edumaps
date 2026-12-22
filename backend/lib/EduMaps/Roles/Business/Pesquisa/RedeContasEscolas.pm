@@ -66,7 +66,13 @@ sub rede_contas_escolas ($self, $rede_id) {
              g.created_at, g.ultimo_acesso_em, gc.situacao, gc.decidido_em,
              EXISTS (SELECT 1 FROM clean.rede_convites c
                       WHERE c.gestor_id = g.id AND c.usado_em IS NULL AND c.invalidado_em IS NULL
-                        AND c.expira_em > NOW()) AS convite_valido
+                        AND c.expira_em > NOW()) AS convite_valido,
+             (SELECT c.email_enviado_em FROM clean.rede_convites c
+               WHERE c.gestor_id = g.id AND c.usado_em IS NULL AND c.invalidado_em IS NULL
+               ORDER BY c.id DESC LIMIT 1) AS convite_email_em,
+             (SELECT c.email_erro IS NOT NULL FROM clean.rede_convites c
+               WHERE c.gestor_id = g.id AND c.usado_em IS NULL AND c.invalidado_em IS NULL
+               ORDER BY c.id DESC LIMIT 1) AS convite_email_falhou
         FROM clean.gestores g
         LEFT JOIN clean.gestor_confirmacoes gc ON gc.gestor_id = g.id
        WHERE g.access_role = 'gestor' AND g.cod_inep = ANY(?)
@@ -85,6 +91,9 @@ sub rede_contas_escolas ($self, $rede_id) {
       decidido_em      => $c->{decidido_em},
       ultimo_acesso_em => $sit eq 'confirmada' ? $c->{ultimo_acesso_em} : undef,
       convite_valido   => $c->{convite_valido} ? Mojo::JSON::true : Mojo::JSON::false,
+      # #1042: o convite saiu por e-mail? (só para a convidada)
+      ($sit eq 'convite_pendente' ? (convite_email_em => $c->{convite_email_em},
+        convite_email_falhou => $c->{convite_email_falhou} ? Mojo::JSON::true : Mojo::JSON::false) : ()),
     };
   }
   # A situação da escola: a melhor das contas (confirmada > a confirmar >
@@ -157,6 +166,162 @@ sub rede_escola_convidar ($self, $rede_id, $cod_inep, $p) {
     $convite = $self->_rd_convite_novo($rede_id + 0, $id);
   });
   return { conta => { id => $id, nome => $p->{nome}, cargo => $p->{cargo}, situacao => 'convite_pendente' }, convite => $convite };
+}
+
+# ---------------------------------------------------------------------------
+# #1042 (OE-01): o convite das escolas em lote. A secretaria cola as linhas da
+# planilha (INEP, nome, e-mail e, opcional, cargo); a prévia diz, por linha, se
+# convida ou por que fica de fora; o convite cria as contas confirmadas e o
+# e-mail sai por job (o token nasce no job). A lista colada não é guardada.
+# ---------------------------------------------------------------------------
+
+our $LOTE_MAX = 500;
+our %MOTIVO_LOTE = (
+  inep_invalido        => 'O INEP tem de ter 8 dígitos.',
+  fora_da_rede         => 'A escola não é das redes da sua conta (ou não está em atividade).',
+  nome_invalido        => 'O nome tem de ter de 3 a 120 letras.',
+  email_invalido       => 'O e-mail não é válido.',
+  cargo_invalido       => 'O cargo tem no máximo 80 letras.',
+  email_ja_tem_conta   => 'Este e-mail já tem conta na plataforma.',
+  email_repetido       => 'O e-mail aparece mais de uma vez na lista.',
+  escola_repetida      => 'A escola aparece mais de uma vez na lista: fica a primeira linha.',
+  escola_confirmada    => 'A escola já tem uma conta confirmada pela rede.',
+  escola_a_confirmar   => 'A escola já tem uma conta a confirmar: confirme-a na lista.',
+  escola_convidada     => 'A escola já tem um convite pendente: reenvie o convite na lista.',
+);
+
+sub _lote_campos ($linha) {
+  my $sep = $linha =~ /\t/ ? qr/\t/ : $linha =~ /;/ ? qr/;/ : qr/,/;
+  my @c = map { my $x = $_ // ''; $x =~ s/^\s+|\s+$//g; $x =~ s/^"(.*)"$/$1/; $x } split $sep, $linha, -1;
+  return @c[0 .. 3];
+}
+
+sub rede_escolas_lote_previa ($self, $rede_id, $texto) {
+  $self->_rd_falha(400, 'Cole ao menos uma linha: INEP, nome e e-mail.')
+    unless defined $texto && $texto =~ /\S/;
+  my @linhas;
+  my $n = 0;
+  for my $l (split /\r?\n/, $texto) {
+    $n++;
+    next unless $l =~ /\S/;
+    push @linhas, [ $n, $l ];
+  }
+  # cabeçalho: a primeira linha sem um número de 8 dígitos no primeiro campo
+  my $cabecalho = 0;
+  if (@linhas) {
+    my ($p) = _lote_campos($linhas[0][1]);
+    (my $d = $p // '') =~ s/\D//g;
+    if (length($d) != 8) { shift @linhas; $cabecalho = 1 }
+  }
+  $self->_rd_falha(400, 'Cole ao menos uma linha: INEP, nome e e-mail.') unless @linhas;
+  $self->_rd_falha(400, "No máximo $LOTE_MAX linhas por vez.") if @linhas > $LOTE_MAX;
+
+  my %esc = map { ($_->{cod_inep} => $_) } @{ $self->rede_escolas($rede_id) };
+  my @out;
+  for my $x (@linhas) {
+    my ($inep, $nome, $email, $cargo) = _lote_campos($x->[1]);
+    (my $dig = $inep // '') =~ s/\D//g;
+    $email = lc($email // '');
+    push @out, { linha => $x->[0], cod_inep => (length $dig == 8 ? $dig : $inep), nome => $nome,
+                 email => $email, cargo => (defined $cargo && length $cargo ? $cargo : undef),
+                 _dig => (length $dig == 8 ? $dig + 0 : undef) };
+  }
+  my @ineps  = grep { defined } map { $_->{_dig} } @out;
+  my @emails = grep { length } map { $_->{email} } @out;
+  my %conta_email = map { (lc($_->{email}) => 1) } @{ !@emails ? [] : $self->_rows(
+    'SELECT email FROM clean.gestores WHERE lower(email) = ANY(?)', \@emails) };
+  # a melhor situação das contas de cada escola (recusada não conta)
+  my %sit_escola;
+  my %ordem = (confirmada => 1, a_confirmar => 2, convite_pendente => 3);
+  for my $c (@{ !@ineps ? [] : $self->_rows(
+      q{SELECT g.cod_inep, g.senha_hash IS NOT NULL AS senha_definida, gc.situacao
+          FROM clean.gestores g LEFT JOIN clean.gestor_confirmacoes gc ON gc.gestor_id = g.id
+         WHERE g.access_role = 'gestor' AND g.cod_inep = ANY(?)}, \@ineps) }) {
+    my $sit = !$c->{senha_definida} ? (($c->{situacao} // '') eq 'recusada' ? 'recusada' : 'convite_pendente')
+            : ($c->{situacao} // 'a_confirmar');
+    next unless $ordem{$sit};
+    my $cur = $sit_escola{ $c->{cod_inep} };
+    $sit_escola{ $c->{cod_inep} } = $sit if !$cur || $ordem{$sit} < $ordem{$cur};
+  }
+  my (%viu_inep, %viu_email);
+  my %motivo_sit = (confirmada => 'escola_confirmada', a_confirmar => 'escola_a_confirmar', convite_pendente => 'escola_convidada');
+  for my $o (@out) {
+    my $e = defined $o->{_dig} ? $esc{ $o->{_dig} } : undef;
+    $o->{escola} = $e ? $e->{nome} : undef;
+    my $m = !defined $o->{_dig}                                        ? 'inep_invalido'
+          : !$e                                                         ? 'fora_da_rede'
+          : $viu_inep{ $o->{_dig} }++                                   ? 'escola_repetida'
+          : (length($o->{nome} // '') < 3 || length($o->{nome}) > 120) ? 'nome_invalido'
+          : $o->{email} !~ /^[^@\s]+@[^@\s]+\.[^@\s]+$/                 ? 'email_invalido'
+          : (defined $o->{cargo} && length($o->{cargo}) > 80)           ? 'cargo_invalido'
+          : $viu_email{ $o->{email} }++                                 ? 'email_repetido'
+          : $sit_escola{ $o->{_dig} }                                   ? $motivo_sit{ $sit_escola{ $o->{_dig} } }
+          : $conta_email{ $o->{email} }                                 ? 'email_ja_tem_conta'
+          :                                                               undef;
+    $o->{situacao} = $m ? 'fora' : 'convidar';
+    if ($m) { $o->{motivo} = $m; $o->{rotulo} = $MOTIVO_LOTE{$m} }
+  }
+  my $conv = grep { $_->{situacao} eq 'convidar' } @out;
+  return { linhas => \@out, cabecalho_ignorado => ($cabecalho ? Mojo::JSON::true : Mojo::JSON::false),
+           totais => { linhas => scalar(@out), convidar => 0 + $conv, fora => @out - $conv } };
+}
+
+# Cria as contas das linhas `convidar` (a prévia é refeita aqui) e chama
+# $enfileirar->($gestor_id) para o e-mail de cada uma.
+sub rede_escolas_lote_convidar ($self, $rede_id, $texto, $enfileirar) {
+  my $p = $self->rede_escolas_lote_previa($rede_id, $texto);
+  my $criadas = 0;
+  for my $o (@{ $p->{linhas} }) {
+    next unless $o->{situacao} eq 'convidar';
+    my $id = eval {
+      my $gid;
+      $self->schema->storage->txn_do(sub {
+        my $g = $self->_row(
+          q{INSERT INTO clean.gestores (cod_inep, nome, email, cargo, access_role)
+            VALUES (?, ?, ?, ?, 'gestor') RETURNING id},
+          $o->{_dig}, $o->{nome}, $o->{email}, $o->{cargo});
+        $gid = $g->{id} + 0;
+        $self->_rows(
+          q{INSERT INTO clean.gestor_confirmacoes (gestor_id, situacao, decidido_por) VALUES (?, 'confirmada', ?)},
+          $gid, $rede_id + 0);
+        $self->_rd_auditar($gid, $rede_id + 0, 'escola_conta_criada',
+          { cod_inep => $o->{_dig}, email => $o->{email}, lote => Mojo::JSON::true });
+      });
+      $gid;
+    };
+    unless ($id) {   # corrida: o e-mail ganhou conta entre a prévia e o convite
+      @$o{qw(situacao motivo rotulo)} = ('fora', 'email_ja_tem_conta', $MOTIVO_LOTE{email_ja_tem_conta});
+      next;
+    }
+    $enfileirar->($id);
+    $o->{situacao} = 'convidada';
+    $o->{conta_id} = $id;
+    $criadas++;
+  }
+  delete $_->{_dig} for @{ $p->{linhas} };
+  $p->{totais}{convidadas} = $criadas;
+  $p->{totais}{fora} = @{ $p->{linhas} } - $criadas;
+  delete $p->{totais}{convidar};
+  return $p;
+}
+
+# O e-mail do convite (#1042): gera um link novo (invalida o anterior) e
+# devolve { token, gestor, escola, municipio, expira_em } para o job enviar.
+sub rede_convite_para_email ($self, $rede_id, $gestor_id) {
+  my $g = $self->_rce_conta_da_rede($rede_id, $gestor_id);
+  $self->_rd_falha(409, 'Esta conta já definiu a senha: não precisa de convite.') if $g->{senha_definida};
+  my $e = $self->rede_escola($rede_id, sprintf '%08d', $g->{cod_inep});
+  my $c;
+  $self->schema->storage->txn_do(sub { $c = $self->_rd_convite_novo($rede_id + 0, $g->{id} + 0) });
+  return { %$c, gestor => $g, escola => $e };
+}
+
+# Grava no convite válido da conta se o e-mail saiu ou falhou.
+sub rede_convite_email_marcar ($self, $gestor_id, $ok, $erro = undef) {
+  $self->_rows(
+    q{UPDATE clean.rede_convites SET email_enviado_em = CASE WHEN ? THEN NOW() END, email_erro = ?
+       WHERE gestor_id = ? AND usado_em IS NULL AND invalidado_em IS NULL},
+    $ok ? 1 : 0, ($ok ? undef : substr($erro // 'falha no envio', 0, 300)), $gestor_id + 0);
 }
 
 # Um link novo para a conta convidada que ainda não definiu a senha.

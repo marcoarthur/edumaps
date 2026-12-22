@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos, acompanhar-planos-da-rede]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-12-18
+ultima_revisao: 2026-12-21
 ---
 
 # As contas das escolas da rede
@@ -33,12 +33,23 @@ escola não vê a faixa do IDEB esperado nem os apontes do assessor.
 3. **Confirmar ou recusar:** a conta a confirmar mostra o nome, o cargo e o
    e-mail de quem a criou. Se é da escola, **Confirmar**; se não é,
    **Recusar**. Uma conta confirmada por engano: **Retirar a confirmação**.
-4. **Convidar a diretora:** na escola, **Convidar a diretora** → nome, e-mail e
+4. **Convidar várias escolas de uma vez:** abra **Convidar várias escolas de
+   uma vez**, logo acima da lista, e cole as linhas da sua planilha: **INEP,
+   nome e e-mail** da diretora e, se quiser, o **cargo**, uma escola por linha
+   (copiadas da planilha ou separadas por ponto e vírgula; um cabeçalho é
+   ignorado). **Conferir a lista** mostra, linha a linha, quem será convidada e
+   por que as outras ficam de fora (INEP errado, escola fora da rede, e-mail
+   inválido ou já com conta, escola repetida, escola que já tem conta). Depois,
+   **Convidar N escolas**: cada diretora recebe por e-mail um link para criar a
+   senha, e a conta já nasce confirmada. Até 500 linhas por vez.
+5. **Convidar a diretora:** na escola, **Convidar a diretora** → nome, e-mail e
    cargo → **Gerar o convite**. Copie o link e envie à diretora (por e-mail ou
    mensagem). Ela define a senha pelo link, e a conta já nasce confirmada.
-5. **Link vencido ou perdido:** na conta convidada, **Gerar novo link**. O link
-   novo invalida o anterior.
-6. **Como saber que deu certo:** a escola passa a "confirmada pela rede", com o
+6. **O e-mail do convite:** a conta convidada diz "Convite enviado por e-mail
+   em …" ou "O e-mail do convite falhou". **Reenviar por e-mail** manda um link
+   novo; **Gerar novo link** dá um link para você copiar. Os dois invalidam o
+   anterior.
+7. **Como saber que deu certo:** a escola passa a "confirmada pela rede", com o
    último acesso da conta.
 
 ## Entendendo os números
@@ -56,8 +67,11 @@ escola não vê a faixa do IDEB esperado nem os apontes do assessor.
 
 ## Limitações conhecidas
 
-- O convite não sai por e-mail pela plataforma: a secretaria copia o link e o
-  envia.
+- O convite em lote precisa do e-mail da plataforma configurado pela
+  administração do EduMaps. Sem ele, a tela avisa e o caminho é o convite de
+  cada escola, com o link para copiar.
+- No lote, a escola que já tem conta fica de fora: uma segunda pessoa da mesma
+  escola (a coordenadora, por exemplo) é convidada pelo convite da escola.
 - A confirmação vale para o que é só da escola e da rede (a faixa do IDEB
   esperado e os apontes do assessor, também no resumo por e-mail). O resto do
   painel do gestor (planos, reuniões, contatos) segue como antes; uma conta
@@ -68,12 +82,16 @@ escola não vê a faixa do IDEB esperado nem os apontes do assessor.
 
 O e-mail de quem criou a conta só aparece enquanto ela espera a sua decisão.
 Confirmar, recusar e convidar ficam registrados, com a conta de rede que fez
-e quando.
+e quando. A lista colada no convite em lote não fica guardada: só as contas
+criadas, e o registro de cada uma.
 
 ## Perguntas frequentes
 
 - **Duas contas na mesma escola.** Confirme as que são da escola (a diretora e
   a coordenadora, por exemplo) e recuse as outras.
+- **A diretora não recebeu o e-mail.** Peça para olhar a caixa de spam. Se a
+  lista diz "falhou", confira o e-mail e use **Reenviar por e-mail**; ou
+  **Gerar novo link** e mande por outro caminho.
 - **A diretora diz que o painel avisa "a secretaria ainda não confirmou".** A
   conta dela está a confirmar: confirme-a aqui.
 

@@ -445,6 +445,44 @@ sub escola_convidar($self) {
   }, 201);
 }
 
+# #1042 (OE-01): o convite das escolas em lote, por e-mail da plataforma.
+sub escolas_convites_previa($self) {
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400) unless ref $in eq 'HASH';
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub {
+    my $p = $pm->rede_escolas_lote_previa($self->stash('gestor')->{id}, $in->{texto});
+    delete $_->{_dig} for @{ $p->{linhas} };
+    $p->{email_pronto} = $self->rede_convite_email_pronto ? Mojo::JSON::true : Mojo::JSON::false;
+    $p;
+  });
+}
+
+sub escolas_convites($self) {
+  my $in = $self->req->json;
+  return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400) unless ref $in eq 'HASH';
+  return $self->render(json => { error => 'O e-mail da plataforma não está configurado: peça à administração antes de convidar em lote.' }, status => 409)
+    unless $self->rede_convite_email_pronto;
+  my $rede = $self->stash('gestor')->{id};
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub {
+    $pm->rede_escolas_lote_convidar($rede, $in->{texto}, sub ($id) { $self->rede_convite_enfileirar($id, $rede) });
+  }, 201);
+}
+
+sub conta_escola_convite_email($self) {
+  return $self->render(json => { error => 'O e-mail da plataforma não está configurado.' }, status => 409)
+    unless $self->rede_convite_email_pronto;
+  my $rede = $self->stash('gestor')->{id};
+  my $pm = $self->instantiate_model(model => 'Pesquisa');
+  $self->_rce(sub {
+    my $g = $pm->_rce_conta_da_rede($rede, $self->param('id'));
+    $pm->_rd_falha(409, 'Esta conta já definiu a senha: não precisa de convite.') if $g->{senha_definida};
+    $self->rede_convite_enfileirar($g->{id}, $rede);
+    { enfileirado => Mojo::JSON::true };
+  }, 202);
+}
+
 sub conta_escola_convite($self) {
   my $pm = $self->instantiate_model(model => 'Pesquisa');
   $self->_rce(sub { $pm->rede_escola_convite_novo($self->stash('gestor')->{id}, $self->param('id')) }, 201);

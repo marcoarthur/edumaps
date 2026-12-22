@@ -15,6 +15,26 @@ let proximo;
 let contasEscolas;
 const ROTULO_CONTA = { confirmada: "confirmada pela rede", a_confirmar: "a confirmar", convite_pendente: "convidada (link ainda não usado)",
                        recusada: "recusada pela rede", sem_conta: "sem conta" };
+// #1042: a prévia do lote (o essencial do servidor: fora da rede, e-mail inválido, escola com conta)
+function previaLote(texto) {
+  const linhas = [];
+  let cabecalho = false;
+  (texto ?? "").split(/\r?\n/).forEach((l, i) => {
+    if (!l.trim()) return;
+    const [inep, nome, email, cargo] = l.split(l.includes("\t") ? "\t" : l.includes(";") ? ";" : ",").map((x) => x.trim());
+    if (!linhas.length && !cabecalho && !/^\d{8}$/.test(inep)) { cabecalho = true; return; }
+    const e = contasEscolas.find((x) => x.cod_inep === Number(inep));
+    const motivo = !/^\d{8}$/.test(inep) ? ["inep_invalido", "O INEP tem de ter 8 dígitos."]
+      : !e ? ["fora_da_rede", "A escola não é das redes da sua conta (ou não está em atividade)."]
+      : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email ?? "") ? ["email_invalido", "O e-mail não é válido."]
+      : e.contas.length ? ["escola_confirmada", "A escola já tem uma conta confirmada pela rede."] : null;
+    linhas.push({ linha: i + 1, cod_inep: inep, nome, email, cargo: cargo || null, escola: e?.nome ?? null,
+      situacao: motivo ? "fora" : "convidar", ...(motivo ? { motivo: motivo[0], rotulo: motivo[1] } : {}) });
+  });
+  const convidar = linhas.filter((l) => l.situacao === "convidar").length;
+  return { linhas, cabecalho_ignorado: cabecalho, email_pronto: true, totais: { linhas: linhas.length, convidar, fora: linhas.length - convidar } };
+}
+
 function contasEscolasResumo() {
   const ordem = { confirmada: 1, a_confirmar: 2, convite_pendente: 3 };
   const tot = { escolas: contasEscolas.length, confirmada: 0, a_confirmar: 0, convite_pendente: 0, sem_conta: 0, entraram_7d: 1 };
@@ -419,6 +439,29 @@ export const redeHandlers = [
     const conta = { id: proximo++, nome: b.nome, cargo: b.cargo, situacao: "convite_pendente" };
     e.contas.push(conta);
     return HttpResponse.json({ conta, convite: { token: tokenNovo(), expira_em: "2026-12-22T12:00:00" } }, { status: 201 });
+  }),
+  // #1042: o convite em lote, por e-mail
+  http.post("/api/rede/escolas/convites/previa", async ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json(previaLote((await request.json()).texto));
+  }),
+  http.post("/api/rede/escolas/convites", async ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    const p = previaLote((await request.json()).texto);
+    let convidadas = 0;
+    for (const l of p.linhas) {
+      if (l.situacao !== "convidar") continue;
+      const e = contasEscolas.find((x) => x.cod_inep === Number(l.cod_inep));
+      const id = proximo++;
+      e.contas.push({ id, nome: l.nome, cargo: l.cargo, situacao: "convite_pendente", convite_email_em: null, convite_email_falhou: false });
+      Object.assign(l, { situacao: "convidada", conta_id: id });
+      convidadas++;
+    }
+    return HttpResponse.json({ ...p, totais: { linhas: p.totais.linhas, convidadas, fora: p.totais.linhas - convidadas } }, { status: 201 });
+  }),
+  http.post("/api/rede/contas-escolas/:id/convite-email", ({ request }) => {
+    if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });
+    return HttpResponse.json({ enfileirado: true }, { status: 202 });
   }),
   http.post("/api/rede/contas-escolas/:id/convite", ({ request }) => {
     if (auth(request) !== `Bearer ${REDE_TOKEN}`) return HttpResponse.json({ error: "Acesso restrito às contas de rede." }, { status: 403 });

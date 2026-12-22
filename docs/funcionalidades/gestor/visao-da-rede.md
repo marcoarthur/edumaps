@@ -38,7 +38,11 @@ só lê: não altera nada do que a escola cadastra.
   já entraram (confirmadas, a confirmar, convidadas, sem conta; o último
   acesso; as que entraram na semana). A secretaria confirma ou recusa a conta
   que alguém criou pelo INEP, ou convida a diretora por um link de uso único
-  (a conta nasce confirmada). Numa escola de rede com conta de rede, a conta
+  (a conta nasce confirmada). **Em lote (#1042):** a secretaria cola as
+  linhas da planilha (INEP, nome, e-mail, cargo), confere a prévia (quem será
+  convidada e por que as outras ficam de fora) e convida todas de uma vez:
+  cada diretora recebe o link por e-mail da plataforma, e a lista mostra se o
+  e-mail saiu ou falhou, com o reenvio. Numa escola de rede com conta de rede, a conta
   da escola só vê a faixa do IDEB esperado e os apontes do assessor depois da
   confirmação.
 - **Painel da rede:** cada escola com o plano de gestão vigente, o andamento

@@ -191,6 +191,19 @@ export function postRedeEscolaConvite(codInep, body) {
   return apiClient.post(`${BASE}/escolas/${codInep}/convite`, body);
 }
 
+/** #1042 (OE-01): o convite das escolas em lote, por e-mail. A prévia diz, por linha, o que convida. */
+export function postRedeConvitesPrevia(texto) {
+  return apiClient.post(`${BASE}/escolas/convites/previa`, { texto });
+}
+
+export function postRedeConvites(texto) {
+  return apiClient.post(`${BASE}/escolas/convites`, { texto });
+}
+
+export function postRedeContaEscolaConviteEmail(id) {
+  return apiClient.post(`${BASE}/contas-escolas/${id}/convite-email`, {});
+}
+
 /** #961 (MP-05): o Mural das escolas da rede (o painel, o estado e a próxima eleição). */
 export function getRedeMural() {
   return apiClient.get(`${BASE}/mural`);

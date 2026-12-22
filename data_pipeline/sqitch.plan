@@ -259,3 +259,4 @@ rede_pedidos [censo_escolas_serie] 2026-12-21T15:00:00Z Marco Arthur <arthurpbs@
 canal_envios_telegram [rede_pedidos] 2026-12-21T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1032: envio para as listas pelo Telegram (bot publico), saida por canal
 rede_whatsapp [canal_envios_telegram] 2026-12-21T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1032: a conta WhatsApp da rede, os modelos e o envio por modelo com o gasto
 autoavaliacao_indique [rede_whatsapp] 2026-12-21T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1033: a autoavaliacao da escola pelo Indique, as cores, as prioridades e o vinculo com o plano
+rede_convites_email [autoavaliacao_indique] 2026-12-21T23:30:00Z Marco Arthur <arthurpbs@gmail.com> # #1042: o convite das escolas em lote por e-mail, a situacao do e-mail no convite
