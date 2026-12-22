@@ -215,6 +215,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o convite das escolas em lote](ciclos/2026-12-21-convite-em-lote.md): adotaria (mantido). Impacto médio: o convite chega por e-mail, com o nome da escola, e a conta nasce confirmada.
 - [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): impacto baixo: a autoavaliação da escola entra no total que o conselho lê, sem nome nem cores.
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): adotaria (mantido). Impacto médio: a confiabilidade do mapa na busca padrão, sem derrubar a busca; o dia do Indique no calendário.
+- [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): impacto baixo: o link novo chega sem ela pedir.
 
 ## Pendências
 

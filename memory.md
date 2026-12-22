@@ -4,6 +4,14 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-22: rodada CV e o convite vencido (#1048)
+
+- **Rodada CV** (a rodada OE como entregue): vereditos mantidos; issues #1048 (CV-01), #1049 (CV-03, CV-04), #1050 (CV-02) com o OK do developer.
+- **PR #1051 mergeado** com o OK do developer; #1048 fechada. A lista diz o convite vencido (`convite_vencido`, `convite_expira_em`, `totais.convites_vencidos`, `email_pronto`) e reenvia em lote (`POST /api/rede/contas-escolas/convites-vencidos/reenviar`, só os vencidos).
+- **O CI pegou** `t/04-api/rede/contas_escolas.t` (totais comparados por inteiro). Antes do push, rodar a pasta da API contra o banco de fixtures: `prove -l -j4 t/04-api/rede/`.
+- **Ciclo:** nota técnica 379; ciclo `2026-12-22-convite-vencido`; plano v2.75.
+- **Pendentes da rodada CV:** #1049, #1050 (antes de janeiro).
+
 ## Sessão 2026-12-22: os ajustes da rodada OE (#1044)
 
 - **PR #1047 mergeado** com o OK do developer; #1044 fechada; a rodada OE está fechada (#1042 a #1044).

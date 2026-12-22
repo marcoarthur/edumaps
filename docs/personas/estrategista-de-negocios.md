@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Ciclo "o convite vencido e o reenvio em lote" (#1048): a v2.75
+
+- **Ciclo:** [ciclos/2026-12-22-convite-vencido.md](publicos/ciclos/2026-12-22-convite-vencido.md), nota técnica 379, PR #1051.
+- **No plano:** a linha da versão; a pergunta da P2 "quem não entrou depois de uma semana?" marcada respondida; o próximo passo 4c com o CV-01 entregue.
+- **Pendência:** #1049 e #1050; a medida de São Paulo; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-22 — Rodada CV (a rodada OE como entregue): a v2.74
 
 - **Rodada:** [avaliacoes/2026-12-22-rodada-oe-entregue.md](publicos/avaliacoes/2026-12-22-rodada-oe-entregue.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.

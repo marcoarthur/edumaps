@@ -222,6 +222,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-21 — o convite das escolas em lote](ciclos/2026-12-21-convite-em-lote.md): sem impacto: nenhum dado novo para o conselho.
 - [2026-12-21 — a autoavaliação no documento do conselho](ciclos/2026-12-21-autoavaliacao-conselho.md): adotaria em piloto, com ressalva (mantido). Impacto alto: quantas escolas fizeram a autoavaliação participativa, de quantas com conta, e quantos problemas foram encaminhados, só em totais.
 - [2026-12-22 — as vias por padrão, o Indique no calendário e a frase da rede](ciclos/2026-12-22-ajustes-oe.md): sem impacto: nada muda no documento do conselho.
+- [2026-12-22 — o convite vencido e o reenvio em lote](ciclos/2026-12-22-convite-vencido.md): sem impacto: nada muda no documento do conselho.
 
 ## Pendências
 
