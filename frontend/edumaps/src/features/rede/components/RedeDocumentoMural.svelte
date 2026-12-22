@@ -5,15 +5,17 @@
   // quantos pedidos houve no ano e o que foi decidido. Só os totais da rede:
   // nunca a escola, o texto do pedido ou a foto. Carrega à parte: um erro não
   // derruba o documento.
-  import { onMount } from "svelte";
   import { getRedeMuralRetiradas } from "../api/redeApi.js";
 
+  // #1050 (CV-02): o ano de referência vem do documento; sem ele, o atual.
+  let { ano = null } = $props();
   let r = $state(null);
   let falhou = $state(false);
 
-  onMount(async () => {
-    try { r = await getRedeMuralRetiradas(); }
-    catch { falhou = true; }
+  $effect(() => {
+    const a = ano;
+    falhou = false;
+    getRedeMuralRetiradas(a).then((x) => { if (a === ano) r = x; }).catch(() => { if (a === ano) falhou = true; });
   });
 
   const n = (v, um, varios) => `${v} ${v === 1 ? um : varios}`;

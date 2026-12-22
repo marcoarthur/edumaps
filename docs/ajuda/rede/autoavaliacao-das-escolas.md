@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [pedidos-da-rede]
 funcionalidade: ../../funcionalidades/gestor/autoavaliacao-indique.md
-ultima_revisao: 2026-12-21
+ultima_revisao: 2026-12-22
 ---
 
 # A autoavaliação das escolas
@@ -34,7 +34,9 @@ escolas encaminharam à secretaria.
    traz a seção **A autoavaliação das escolas** com os totais do ano: quantas
    escolas concluíram (de quantas com conta confirmada), quantas ainda
    registram e quantos problemas foram encaminhados à secretaria. Sem o nome
-   das escolas, sem as cores e sem o texto dos problemas.
+   das escolas, sem as cores e sem o texto dos problemas. O ano é o do
+   seletor **Ano de referência** do documento (de janeiro a março, o ano
+   anterior).
 
 ## Como ler sem errar
 

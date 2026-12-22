@@ -3,15 +3,17 @@
   // #1031 (condição da P5): os pedidos da rede às escolas no documento para o
   // conselho. Só os totais do ano: nunca o título, o motivo ou a resposta.
   // Carrega à parte: um erro não derruba o documento.
-  import { onMount } from "svelte";
   import { getRedePedidosConselho } from "../api/redeApi.js";
 
+  // #1050 (CV-02): o ano de referência vem do documento; sem ele, o atual.
+  let { ano = null } = $props();
   let r = $state(null);
   let falhou = $state(false);
 
-  onMount(async () => {
-    try { r = await getRedePedidosConselho(); }
-    catch { falhou = true; }
+  $effect(() => {
+    const a = ano;
+    falhou = false;
+    getRedePedidosConselho(a).then((x) => { if (a === ano) r = x; }).catch(() => { if (a === ano) falhou = true; });
   });
 
   const n = (v, um, varios) => `${v} ${v === 1 ? um : varios}`;

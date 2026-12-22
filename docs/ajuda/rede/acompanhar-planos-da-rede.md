@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-12-18
+ultima_revisao: 2026-12-22
 ---
 
 # Acompanhar os planos de gestão da rede
@@ -322,6 +322,11 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   lista dos planos traz só as escolas com plano vigente; as sem plano ficam
   numa linha ("N de M escolas sem plano vigente"). O endereço da página com
   `?para=conselho` já abre neste modo.
+  **O ano de referência:** neste modo, o seletor **Ano de referência**, no
+  topo, escolhe o ano das fotos do Mural, dos pedidos às escolas e da
+  autoavaliação, e o ano sai impresso no cabeçalho. De janeiro a março ele
+  já abre no ano anterior, que é o que o conselho analisa nessa época; de
+  abril em diante, no ano corrente. O endereço guarda o ano (`&ano=2026`).
   No fim vem **"As fotos do Mural"**: os pedidos de retirada de foto que
   chegaram no ano, nas escolas da rede, e o que foi decidido (quantos a
   secretaria manteve ou repôs, quantos a escola manteve, repôs ou apagou,

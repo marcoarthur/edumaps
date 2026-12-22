@@ -33,6 +33,25 @@
   // plano numa linha). O modo "planos" é o de sempre. ?para=conselho na URL.
   const modoInicial = () => (new URLSearchParams(window.location.search).get("para") === "conselho" ? "conselho" : "planos");
   let modo = $state(modoInicial());
+  // #1050 (CV-02): o ano de referência do conselho (o Mural, os pedidos e a
+  // autoavaliação). O conselho analisa o ano que passou no primeiro
+  // trimestre: de janeiro a março o padrão é o ano anterior. ?ano= na URL.
+  const hoje = new Date();
+  const anoAtual = hoje.getFullYear();
+  const anosReferencia = [0, 1, 2, 3, 4].map((d) => anoAtual - d);
+  const anoInicial = () => {
+    const a = Number(new URLSearchParams(window.location.search).get("ano"));
+    if (anosReferencia.includes(a)) return a;
+    return hoje.getMonth() < 3 ? anoAtual - 1 : anoAtual;
+  };
+  let anoRef = $state(anoInicial());
+  function trocarAno(a) {
+    anoRef = Number(a);
+    const u = new URL(window.location.href);
+    u.searchParams.set("ano", String(anoRef));
+    window.history.replaceState(window.history.state, "", u);
+  }
+
   function trocarModo(m) {
     modo = m;
     const u = new URL(window.location.href);
@@ -207,6 +226,15 @@
             class="px-3 py-2 rounded-md text-sm font-medium {modo === m ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">{rot}</button>
         {/each}
       </div>
+      {#if modo === "conselho"}
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          Ano de referência
+          <select class="h-9 rounded-md border border-gray-300 px-2 text-sm" value={anoRef}
+            onchange={(e) => trocarAno(e.currentTarget.value)} data-testid="doc-ano">
+            {#each anosReferencia as a (a)}<option value={a}>{a}</option>{/each}
+          </select>
+        </label>
+      {/if}
       <button type="button" onclick={() => window.print()} class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Imprimir / salvar PDF</button>
     {/if}
   </div>
@@ -230,6 +258,11 @@
             <li>Rede {v.dependencia.toLowerCase()} · {v.municipio}/{v.uf}</li>
           {/each}
         </ul>
+        {#if modo === "conselho"}
+          <p class="text-sm text-gray-700" data-testid="doc-ano-referencia">
+            Ano de referência: <strong>{anoRef}</strong> (as fotos do Mural, os pedidos às escolas e a autoavaliação)
+          </p>
+        {/if}
         <p class="text-xs text-gray-600">Emitido em {emitidoEm}{#if conta.cargo}{" · por: "}{conta.cargo}{/if}</p>
       </header>
 
@@ -255,9 +288,9 @@
         {@render blocoMatriculas()}
         {@render blocoPlanos()}
         {@render blocoMetas()}
-        <RedeDocumentoMural />
-        <RedeDocumentoPedidos />
-        <RedeDocumentoAutoavaliacao />
+        <RedeDocumentoMural ano={anoRef} />
+        <RedeDocumentoPedidos ano={anoRef} />
+        <RedeDocumentoAutoavaliacao ano={anoRef} />
       {:else}
         {@render blocoPlanos()}
         <RedeDocumentoDinheiro />

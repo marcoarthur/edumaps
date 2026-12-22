@@ -16,7 +16,7 @@ A secretaria pede às escolas um documento ou uma confirmação, sempre com o
 motivo e o prazo. A escola vê tudo o que a rede pediu num lugar só e responde
 com um texto e, quando pedido, um documento dela. A secretaria vê quem já
 respondeu, quem está atrasado e baixa o documento anexado. O conselho vê só os
-totais do ano.
+totais do ano de referência que o documento escolhe (#1050).
 
 ## Para quem
 
