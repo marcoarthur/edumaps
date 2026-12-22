@@ -20,4 +20,8 @@ export const autoavaliacaoHandlers = [
   http.get("/api/rede/autoavaliacao", () => HttpResponse.json({
     ano: 2026, piso: 5, escolas_rede: 0, escolas_confirmadas: 0, concluidas: 0, em_registro: 0, anos: [],
     agregado: null, encaminhados: [], catalogo: CATALOGO })),
+  // #1043: o documento do conselho, só os totais
+  http.get("/api/rede/autoavaliacao/conselho", () => HttpResponse.json({
+    ano: 2026, escolas_rede: 12, escolas_confirmadas: 8, concluidas: 5, em_registro: 2,
+    problemas_encaminhados: 7, escolas_que_encaminharam: 3 })),
 ];

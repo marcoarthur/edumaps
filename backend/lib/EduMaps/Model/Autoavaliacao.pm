@@ -425,4 +425,21 @@ sub rede ($class, $dbh, $escolas, $ano) {
   return \%out;
 }
 
+# #1043 (rodada OE, OE-02): para o conselho (P5), só os totais da rede no ano.
+# Sem nome de escola, sem cor e sem o texto dos problemas; o agregado e os
+# encaminhados com o nome ficam na tela da rede.
+sub conselho ($class, $dbh, $escolas, $ano) {
+  my $r = $class->rede($dbh, $escolas, $ano);
+  my %enc_escolas = map { ($_->{cod_inep} => 1) } @{ $r->{encaminhados} };
+  return {
+    ano                      => $r->{ano},
+    escolas_rede             => $r->{escolas_rede},
+    escolas_confirmadas      => $r->{escolas_confirmadas},
+    concluidas               => $r->{concluidas},
+    em_registro              => $r->{em_registro},
+    problemas_encaminhados   => scalar @{ $r->{encaminhados} },
+    escolas_que_encaminharam => scalar keys %enc_escolas,
+  };
+}
+
 1;

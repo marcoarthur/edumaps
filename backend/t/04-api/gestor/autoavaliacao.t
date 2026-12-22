@@ -206,6 +206,17 @@ subtest 'a rede: o agregado sem nome de escola, com o piso' => sub {
   unlike $ag, qr/Escola Indique|6010330|nota|media/, 'o agregado não tem nome, INEP, nota nem média';
 };
 
+subtest 'o conselho (#1043): só os totais da rede' => sub {
+  $t->get_ok('/api/rede/autoavaliacao/conselho')->status_is(401);
+  $t->get_ok('/api/rede/autoavaliacao/conselho', $H{$A})->status_is(403);
+  $t->get_ok('/api/rede/autoavaliacao/conselho?ano=' . ($ANO + 1), $HR)->status_is(400);
+  $t->get_ok('/api/rede/autoavaliacao/conselho', $HR)->status_is(200)->json_is('' => {
+    ano => $ANO, escolas_rede => 6, escolas_confirmadas => 5, concluidas => 5, em_registro => 0,
+    problemas_encaminhados => 2, escolas_que_encaminharam => 1,
+  }, 'os totais, e nada mais');
+  unlike $t->tx->res->body, qr/Escola Indique|6010330|mediador|verde|vermelho|amarelo/, 'sem nome, INEP, problema ou cor';
+};
+
 subtest 'LGPD: o leitor não lê a autoavaliação' => sub {
   for my $tab (qw(autoavaliacoes autoavaliacao_cores autoavaliacao_prioridades)) {
     my ($pode) = $dbh->selectrow_array(q{SELECT has_table_privilege('edumaps_leitor', ?, 'SELECT')}, {}, "clean.$tab");

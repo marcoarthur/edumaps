@@ -91,6 +91,18 @@ sub autoavaliacao ($self) {
   $self->render(json => $M->rede($dbh, $escolas, $ano));
 }
 
+# #1043 (OE-02): a autoavaliação no documento do conselho: só os totais.
+sub autoavaliacao_conselho ($self) {
+  require EduMaps::Model::Autoavaliacao;
+  my $M = 'EduMaps::Model::Autoavaliacao';
+  my $dbh = $self->app->schema->storage->dbh;
+  my $ano = $self->param('ano') // $M->ano_atual($dbh);
+  return $self->render(json => { error => 'Ano inválido: de até 10 anos atrás até o atual.' }, status => 400)
+    unless $M->ano_valido($dbh, $ano);
+  my $escolas = $self->instantiate_model(model => 'Pesquisa')->rede_escolas($self->stash('gestor')->{id});
+  $self->render(json => $M->conselho($dbh, $escolas, $ano));
+}
+
 # #1031 (rodada OP, OP-05): os pedidos da rede às escolas.
 sub _pedidos_ctx ($self) {
   require EduMaps::Model::PedidosRede;

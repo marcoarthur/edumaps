@@ -26,6 +26,7 @@ sub register ($self, $app, @args) {
   my $pid = [ id => qr/\d{1,18}/ ];
   # #1033: a autoavaliação das escolas (o agregado e os encaminhados)
   $auth->get('/autoavaliacao')->to('rede#autoavaliacao')->name('rede_autoavaliacao');
+  $auth->get('/autoavaliacao/conselho')->to('rede#autoavaliacao_conselho')->name('rede_autoavaliacao_conselho');   # #1043
   $auth->get('/pedidos')->to('rede#pedidos')->name('rede_pedidos');
   $auth->post('/pedidos')->to('rede#pedido_criar')->name('rede_pedido_criar');
   $auth->get('/pedidos/conselho')->to('rede#pedidos_conselho')->name('rede_pedidos_conselho');

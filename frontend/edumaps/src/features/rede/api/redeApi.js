@@ -288,6 +288,11 @@ export function getRedeAutoavaliacao(ano) {
   return apiClient.get(`/api/rede/autoavaliacao${ano ? `?ano=${ano}` : ""}`);
 }
 
+/** #1043 (OE-02): a autoavaliação no documento do conselho: só os totais do ano. */
+export function getRedeAutoavaliacaoConselho(ano) {
+  return apiClient.get("/api/rede/autoavaliacao/conselho", ano ? { ano } : {});
+}
+
 export function getRedePedidos() {
   return apiClient.get("/api/rede/pedidos");
 }

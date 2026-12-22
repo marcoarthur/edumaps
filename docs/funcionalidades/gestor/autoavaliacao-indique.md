@@ -39,6 +39,7 @@ problemas que as escolas decidiram encaminhar a ela.
   - quantas escolas concluíram;
   - por dimensão e indicador, quantas escolas ficaram em cada cor, sem nome de escola, quando ao menos 5 escolas concluíram;
   - os problemas que as escolas encaminharam, com o nome da escola.
+- Sistema pode levar a autoavaliação ao documento da rede para o conselho (#1043): só os totais do ano (quantas escolas concluíram, de quantas com conta confirmada, quantas ainda registram e quantos problemas foram encaminhados à secretaria, de quantas escolas), sem nome de escola, cor ou o texto dos problemas.
 
 ## Valor
 
