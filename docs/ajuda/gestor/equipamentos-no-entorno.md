@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [area-de-influencia, ivet, painel-da-escola]
 funcionalidade: ../../funcionalidades/gestor/equipamentos-entorno.md
-ultima_revisao: 2026-12-21
+ultima_revisao: 2026-12-22
 ---
 
 # Ver os equipamentos públicos no entorno da escola
@@ -105,8 +105,10 @@ postos de saúde, praças), não pessoas. Nenhum dado pessoal é usado ou exibid
 - **Qual raio usar?** Para o que os alunos alcançam a pé, 500 m a 1.000 m.
   Para serviços que atendem o bairro todo, 2.000 m ou mais. Raios grandes
   demoram mais e trazem mais pontos.
-- **A busca falhou.** A mensagem de erro aparece na própria seção. Espere
-  alguns minutos e tente de novo.
+- **A busca falhou.** A mensagem aparece na própria seção. Quando é o
+  serviço de mapas (OpenStreetMap) que não respondeu, ela diz isso: o
+  problema não é seu, e os equipamentos da busca anterior continuam na tela.
+  Espere alguns minutos (às vezes horas) e tente de novo.
 
 ## Veja também
 
