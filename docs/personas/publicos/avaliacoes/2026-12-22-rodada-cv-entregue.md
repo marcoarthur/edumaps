@@ -77,3 +77,11 @@ Issues só com o OK do developer.
 1. **AR-01, os convites vencidos no painel da rede.** Recomendado primeiro: pequeno, e fecha o caminho do piloto da P2.
 2. **AR-02, um segundo servidor para a busca do entorno.** O servidor alternativo precisa respeitar a política de uso (o User-Agent da aplicação) e ficar configurável; o padrão segue o servidor de hoje. É o risco já registrado na §9 do plano.
 3. **AR-03, o ano do dinheiro no cabeçalho.** Pode ir junto de outra mudança do documento.
+
+## Issues abertas (com o OK do developer, 22/12)
+
+| Achado | Issue |
+|---|---|
+| AR-01 | #1054 |
+| AR-02 | #1055 |
+| AR-03 | #1056 |
