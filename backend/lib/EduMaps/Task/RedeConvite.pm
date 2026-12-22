@@ -76,6 +76,15 @@ sub enviar ($app, $gestor_id, $rede_id) {
   return $r;
 }
 
+# #1049 (CV-04): qual secretaria convidou (a rede da escola), para o e-mail
+# não parecer golpe.
+sub quem_convidou ($e) {
+  my $dep = $e->{tp_dependencia} // 0;
+  return "A secretaria municipal de educação de $e->{no_municipio} ($e->{sg_uf})" if $dep == 3 && $e->{no_municipio} && $e->{sg_uf};
+  return "A secretaria estadual de educação ($e->{sg_uf})" if $dep == 2 && $e->{sg_uf};
+  return 'A secretaria de educação';
+}
+
 sub corpo ($nome, $escola, $link) {
   my $e = $escola // {};   # a linha de rede_escola (no_entidade, no_municipio, sg_uf)
   my $mun = $e->{no_municipio} && $e->{sg_uf} ? "$e->{no_municipio} ($e->{sg_uf})" : $e->{no_municipio};
@@ -83,7 +92,7 @@ sub corpo ($nome, $escola, $link) {
   return join "\n",
     "Olá, $nome.",
     '',
-    'A secretaria de educação convidou você para usar o EduMaps como gestor(a)' . ($onde ? " da escola $onde." : '.'),
+    quem_convidou($e) . ' convidou você para usar o EduMaps como gestor(a)' . ($onde ? " da escola $onde." : '.'),
     'A sua conta já está confirmada pela rede. Para criar a senha, abra o link abaixo:',
     '',
     $link,

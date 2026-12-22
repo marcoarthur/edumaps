@@ -52,6 +52,10 @@ escola não vê a faixa do IDEB esperado nem os apontes do assessor.
    O link vale 7 dias. Quando vence, a conta diz **"O link venceu em …"**, e
    acima da lista aparece quantos convites venceram, com **Reenviar a todas**:
    cada convidada com o link vencido recebe por e-mail um link novo.
+   O e-mail diz qual secretaria convidou (a municipal, com o município, ou a
+   estadual, com a UF), a escola e a validade do link. Mesmo assim, avise as
+   diretoras por um canal que elas já conhecem: um e-mail de uma plataforma
+   nova, com link para criar senha, pode parecer golpe.
 7. **Como saber que deu certo:** a escola passa a "confirmada pela rede", com o
    último acesso da conta.
 

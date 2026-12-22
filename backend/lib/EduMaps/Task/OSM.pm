@@ -19,6 +19,19 @@ sub register ($self, $app, $config){
   $app->helper(get_osm_school => \&_enqueue_osm_school_task);
 }
 
+# #1049 (CV-03): a falha da busca em palavras, para a tela. A queda do
+# serviço de mapas (Overpass: HTTP, rede, timeout) tem a frase própria; as
+# outras perdem o "at <arquivo> line N" (o caminho do servidor não sai daqui).
+our $FALHA_MAPAS = 'O serviço de mapas (OpenStreetMap) não respondeu agora. Se havia uma busca anterior, os equipamentos dela continuam; tente de novo mais tarde.';
+
+sub mensagem_falha ($err) {
+  my $m = "$err";
+  return $FALHA_MAPAS if $m =~ /Overpass|timeout|Bad Gateway|Service Unavailable|Gateway Time-?out|Falha na conex/i;
+  $m =~ s/\s+at\s+\S+\s+line\s+\d+\.?//g;
+  $m =~ s/\s+\z//;
+  return length $m ? $m : 'A busca do entorno falhou. Tente de novo mais tarde.';
+}
+
 sub _query_osm($job, $city_id) {
   my $query = EduMaps::Task::OSM::Query->new(
     municipio     => $city_id,
@@ -33,7 +46,7 @@ sub _query_osm($job, $city_id) {
     $geojson = $query->from_osm;
   } catch($err) {
     $job->app->log->error("Error querying OSM for $city_id: $err");
-    return $job->fail($err);
+    return $job->fail(mensagem_falha($err));
   }
 
   return $job->finish($geojson);
@@ -87,8 +100,9 @@ sub _query_osm_school($job, $args) {
       (defined $args->{refresh} ? (refresh => $args->{refresh} ? 1 : 0) : ()),
     );
   } catch($err) {
+    # #1049 (CV-03): o texto técnico fica no log; a tela recebe palavras
     $app->log->error("Error querying OSM POIs for school $co: $err");
-    return $job->fail({ error => "$err" });
+    return $job->fail({ error => mensagem_falha($err) });
   }
 
   $job->progress(100, 'Concluído');
