@@ -96,6 +96,15 @@ describe("RedeDocumentoPage", () => {
     expect(mural).toHaveTextContent(/Ainda sem decisão\s*1 pedido(?!s)/);
     expect(mural).toHaveTextContent("a secretaria decide por último");
     expect(mural).not.toHaveTextContent(/EMEF|INEP/);
+    // #1043 (OE-02): a autoavaliação das escolas, só os totais da rede
+    const aval = screen.getByTestId("doc-autoavaliacao");
+    expect(await within(aval).findByRole("table", { name: "A autoavaliação participativa das escolas" })).toBeInTheDocument();
+    expect(aval).toHaveTextContent("A autoavaliação das escolas em 2026");
+    expect(aval).toHaveTextContent(/Escolas que concluíram a autoavaliação\s*5 de 8 escolas com conta confirmada/);
+    expect(aval).toHaveTextContent(/Ainda registrando\s*2 escolas/);
+    expect(aval).toHaveTextContent(/Problemas encaminhados à secretaria\s*7 problemas, de 3 escolas/);
+    expect(aval).toHaveTextContent("4 escolas da rede ainda não têm conta confirmada.");
+    expect(aval).not.toHaveTextContent(/EMEF|INEP|verde|vermelho|amarelo/);
 
     await fireEvent.click(screen.getByTestId("doc-modo-planos"));
     expect(window.location.search).toBe("");
@@ -104,6 +113,7 @@ describe("RedeDocumentoPage", () => {
     expect(tab2.compareDocumentPosition(screen.getByTestId("doc-dinheiro")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("doc-matriculas")).toBeInTheDocument();
     expect(screen.queryByTestId("doc-mural")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("doc-autoavaliacao")).not.toBeInTheDocument();
   });
 
   it("rede sem nenhum plano vigente: uma linha no lugar da lista, também pela URL", async () => {

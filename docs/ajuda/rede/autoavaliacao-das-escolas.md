@@ -30,6 +30,11 @@ escolas encaminharam à secretaria.
 4. Em **O que as escolas encaminharam à secretaria**, leia os problemas que
    não dependem só da escola.
 5. Troque o ano para comparar.
+6. **Para o conselho:** o documento da rede, no modo **Para o conselho**,
+   traz a seção **A autoavaliação das escolas** com os totais do ano: quantas
+   escolas concluíram (de quantas com conta confirmada), quantas ainda
+   registram e quantos problemas foram encaminhados à secretaria. Sem o nome
+   das escolas, sem as cores e sem o texto dos problemas.
 
 ## Como ler sem errar
 

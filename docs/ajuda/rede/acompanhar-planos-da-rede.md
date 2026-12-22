@@ -329,6 +329,11 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   os totais da rede: nunca a escola, o texto do pedido ou a foto. É o
   conselho acompanhando o que a secretaria decide sobre a promoção pessoal
   (Constituição, art. 37, § 1º).
+  Depois, os pedidos da secretaria às escolas e **"A autoavaliação das
+  escolas"**: quantas escolas concluíram a autoavaliação participativa do
+  ano (PNE, estratégia 7.4), de quantas com conta confirmada, quantas ainda
+  registram e quantos problemas foram encaminhados à secretaria. Também só
+  os totais: sem o nome das escolas, as cores ou o texto dos problemas.
 
 Nos dois modos, se nenhuma escola tem plano vigente, a lista vira uma linha
 ("0 de M escolas com plano vigente"), em vez de uma página por escola.

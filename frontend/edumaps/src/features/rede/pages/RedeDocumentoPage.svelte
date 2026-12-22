@@ -16,6 +16,7 @@
   import RedeDocumentoDinheiro from "../components/RedeDocumentoDinheiro.svelte";   // #763
   import RedeDocumentoMural from "../components/RedeDocumentoMural.svelte";         // #1004
   import RedeDocumentoPedidos from "../components/RedeDocumentoPedidos.svelte";     // #1031
+  import RedeDocumentoAutoavaliacao from "../components/RedeDocumentoAutoavaliacao.svelte";   // #1043
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #903
 
   let carregando = $state(true);
@@ -256,6 +257,7 @@
         {@render blocoMetas()}
         <RedeDocumentoMural />
         <RedeDocumentoPedidos />
+        <RedeDocumentoAutoavaliacao />
       {:else}
         {@render blocoPlanos()}
         <RedeDocumentoDinheiro />
