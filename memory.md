@@ -4,11 +4,17 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-22: os ajustes da rodada OE (#1044)
+
+- **PR #1047 mergeado** com o OK do developer; #1044 fechada; a rodada OE está fechada (#1042 a #1044).
+- **Decisão do developer (21/12):** as vias numa consulta própria (só `way["highway"]`, 500 m); a falha dela não derruba a busca (`vias_falhou`); com o raio de 500 m a 1 km, a medida vem marcada.
+- **Overpass público instável na noite de 21 para 22/12** (502, timeout, 406). A busca de 1 km em São Paulo falha **também sem as vias**. O merge saiu sem a medida de SP, com o OK do developer: refazer quando o Overpass estabilizar (escola 35002276; Barras/PI 22000232 como controle). Enfileirar no LXC: `cd /opt/edumaps/backend && carton exec -- perl script/edumaps.pl minion job -e query_osm_school -a '[{"co_entidade":N,"raio":1000,"profiles":["equipamentos_publicos","malha_viaria"],"refresh":1}]' -q default`.
+- **Ciclo:** nota técnica 378; ciclo `2026-12-22-ajustes-oe`; plano v2.73.
+
 ## Sessão 2026-12-21: a autoavaliação no documento do conselho (#1043)
 
 - **PR #1046 mergeado** com o OK do developer; #1043 fechada. Rota própria `/api/rede/autoavaliacao/conselho` só com totais (sem nome, INEP, cor ou problema); seção no modo "para o conselho" depois dos pedidos. Ano atual; denominador = escolas com conta confirmada, com a nota de quantas da rede não têm conta.
 - **Ciclo:** nota técnica 377; ciclo `2026-12-21-autoavaliacao-conselho`; plano v2.72.
-- **Pendente da rodada OE:** #1044.
 
 ## Sessão 2026-12-21: o convite das escolas em lote (#1042)
 

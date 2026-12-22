@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Ciclo "os ajustes da rodada OE" (#1044): a v2.73
+
+- **Ciclo:** [ciclos/2026-12-22-ajustes-oe.md](publicos/ciclos/2026-12-22-ajustes-oe.md), nota técnica 378, PR #1047.
+- **No plano:** a linha da versão; a pergunta da P1 "posso confiar no mapa do entorno sem saber da opção?" marcada respondida; a rodada OE fechada no próximo passo 4b; o risco do serviço de mapas público (Overpass instável; a busca de 1 km em cidade densa falha).
+- **Pendência:** a medida de São Paulo quando o Overpass estabilizar; o e-mail da plataforma no ambiente do piloto; a próxima frente (decisão do developer).
+
 ### 2026-12-21 — Ciclo "a autoavaliação no documento do conselho" (#1043): a v2.72
 
 - **Ciclo:** [ciclos/2026-12-21-autoavaliacao-conselho.md](publicos/ciclos/2026-12-21-autoavaliacao-conselho.md), nota técnica 377, PR #1046.
