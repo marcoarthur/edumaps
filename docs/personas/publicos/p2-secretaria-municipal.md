@@ -217,6 +217,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(CV, 22/12)** CV-01: a lista diz o convite vencido e reenvia em lote? OE-01 e OE-05 entregues (#1042, #1044). O e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
 - Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
@@ -267,6 +268,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-22 — A rodada OE como entregue (rodada CV)
+
+- **Perguntas:** "Como ponho as escolas no EduMaps?"; "Quem não entrou depois de uma semana?"
+- **Funciona:** a planilha colada vira os convites, com a prévia por linha; colar de novo não duplica; a lista diz se o e-mail saiu ou falhou; o aviso sem o e-mail da plataforma.
+- **Barreiras:**
+  - **atrapalha (CV-01):** depois de 7 dias o link vence e a lista não diz; o reenvio é escola por escola.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-22-rodada-oe-entregue.md)
 
 ### 2026-12-21 — O próximo ciclo da gestão, como entregue (rodada OE)
 

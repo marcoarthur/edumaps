@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-22 — Rodada CV (a rodada OE como entregue): a v2.74
+
+- **Rodada:** [avaliacoes/2026-12-22-rodada-oe-entregue.md](publicos/avaliacoes/2026-12-22-rodada-oe-entregue.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.
+- **No plano:** a linha da versão; três perguntas novas em "o que falta" (P2: quem não entrou depois de uma semana, CV-01; P5: a autoavaliação do ano que passou, CV-02; P1: o que fazer quando a busca do entorno falha, CV-03 e CV-04); o próximo passo 4c.
+- **Pendência:** as issues CV-01 a CV-04 só com o OK do developer; a medida de São Paulo quando o Overpass estabilizar; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-22 — Ciclo "os ajustes da rodada OE" (#1044): a v2.73
 
 - **Ciclo:** [ciclos/2026-12-22-ajustes-oe.md](publicos/ciclos/2026-12-22-ajustes-oe.md), nota técnica 378, PR #1047.
