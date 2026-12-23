@@ -76,6 +76,8 @@ sub limpar {
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $conv);
   }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@vizinhas);
+  # #1030 (demo rede-conferencia-censo): as duas edições da série das escolas
+  $dbh->do("DELETE FROM clean.$_ WHERE co_entidade = ANY(?)", {}, [ $INEP, @vizinhas ]) for qw(censo_escolas_serie censo_matriculas_serie);
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
   # os jobs do e-mail que o demo enfileira (o backend do demo não tem worker)
   $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('rede_convite', 'rede_convite_email') AND state = 'inactive'})
@@ -427,6 +429,28 @@ if ($demo eq 'rede-pedidos') {
             'documento', current_date - 3, current_date - 3, $3) RETURNING id
     SQL
   $dbh->do('INSERT INTO clean.rede_pedidos_escolas (pedido_id, cod_inep) VALUES (?, ?)', {}, $pid, $INEP);
+}
+
+if ($demo eq 'rede-conferencia-censo') {
+  # #1030: duas edições do Censo (2024 e 2025) na série. A Ipê Amarelo perde
+  # 72 matrículas (23%), a pré-escola e a internet; a Jatobá fica estável.
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+             tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, '60974002', 'Escola Municipal Jatobá', ?, ?, 'Vila Esperança', 'ZZ', 1, 6)},
+           {}, $ANO, $DEP, $MUN);
+  my $esc = $dbh->prepare(q{INSERT INTO clean.censo_escolas_serie (nu_ano_censo, co_entidade, tp_situacao_funcionamento, qt_doc_bas, qt_salas_utilizadas,
+                              in_agua_potavel, in_energia_inexistente, in_esgoto_inexistente, in_banheiro, in_cozinha, in_alimentacao, in_internet, in_biblioteca)
+                            VALUES (?, ?, 1, ?, ?, 1, 0, 0, 1, 1, 1, ?, 1)});
+  my $mat = $dbh->prepare(q{INSERT INTO clean.censo_matriculas_serie (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai, qt_mat_fund_af)
+                            VALUES (?, ?, ?, 0, ?, ?, ?)});
+  for my $r ([2024, $INEP, 24, 8, 1, 312, 40, 152, 120], [2025, $INEP, 21, 8, 0, 240, 0, 130, 110],
+             [2024, '60974002', 14, 6, 1, 180, 30, 150, 0], [2025, '60974002', 14, 6, 1, 176, 28, 148, 0]) {
+    my ($a, $i, $doc, $salas, $net, $bas, $pre, $ai, $af) = @$r;
+    $esc->execute($a, $i, $doc, $salas, $net);
+    $mat->execute($a, $i, $bas, $pre, $ai, $af);
+  }
 }
 
 say to_json(\%out);
