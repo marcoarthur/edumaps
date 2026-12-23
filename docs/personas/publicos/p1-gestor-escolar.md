@@ -222,6 +222,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): adotaria (mantido). Impacto médio, condicionado: outro servidor quando o de sempre cai; todos caíram juntos na validação.
 - [2026-12-23 — o ano do dinheiro no documento do conselho](ciclos/2026-12-23-conselho-ano-dinheiro.md): sem impacto: o documento é da secretaria.
 - [2026-12-23 — o dinheiro no ano de referência e os demos](ciclos/2026-12-23-demos-e-dinheiro-do-ano.md): adotaria (mantido). Impacto médio: o entorno volta a abrir com nome acentuado; vídeos das telas da escola.
+- [2026-12-23 — os repasses de 2024 e 2026 e o mapa dos vídeos](ciclos/2026-12-23-repasses-e-mapa-dos-videos.md): adotaria (mantido). Impacto baixo: o vídeo do entorno com o mapa de fundo.
 
 ## Pendências
 

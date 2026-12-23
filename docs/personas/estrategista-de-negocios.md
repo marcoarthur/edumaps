@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Ciclo "os repasses de 2024 e 2026 e o mapa dos vídeos" (#1063, #1064): a v2.86
+
+- **Ciclo:** [ciclos/2026-12-23-repasses-e-mapa-dos-videos.md](publicos/ciclos/2026-12-23-repasses-e-mapa-dos-videos.md). Vereditos mantidos; P5 impacto alto; P2 médio; P1 e P4 baixo; P3 e P6 sem impacto.
+- **No plano:** a linha da versão; P5 com os repasses do ano analisado (FV-01 resolvido); o passo 4f com FV-01 e FV-03 entregues.
+- **Pendência:** FV-02 (decisão do developer); o e-mail da plataforma no piloto.
+
 ### 2026-12-23 — Rodada FV (o ciclo de 23/12 como entregue): a v2.85
 
 - **Rodada:** [avaliacoes/2026-12-23-rodada-fv.md](publicos/avaliacoes/2026-12-23-rodada-fv.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.

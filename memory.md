@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-23: rodada FV, o vigia das cargas e os repasses (#1063, #1064)
+
+- **Rodada FV:** vereditos mantidos; FV-01 (repasses só de 2025) → #1063; FV-03 (mapa sem fundo no vídeo) → #1064; FV-02 (onde os vídeos ficam até o canal) é decisão do developer, pendente.
+- **PRs #1065 e #1066 mergeados** com o OK do developer: o vigia de progresso olha o `dir_trabalho` do job; os tiles do demo são desenhados pela fixture (nenhum baixado).
+- **Carga (OK de download do developer, 23/12):** repasses da CGU de 2024 e 2026 no LXC (24 ZIPs, ~90 MB). A base tem 2024, 2025 e 2026 (dezembro parcial).
+- **Erro meu:** o script local de deploy rodava `deploy_db_dev` (restart do Postgres do LXC) numa mudança só de backend e derrubou a carga de 2024; refeita com o cache de CNPJ. O script agora só o roda com `DEPLOY_DB=1`.
+- **Pendente:** FV-02; o aviso de "dezembro parcial" nos repasses de 2026 (sem issue).
+- **Ciclo:** nota técnica 386; ciclo `2026-12-23-repasses-e-mapa-dos-videos`; plano v2.86.
+
 ## Sessão 2026-12-23: o dinheiro no ano de referência (#1060) e os demos
 
 - **PRs #1061 e #1062 mergeados** com o OK do developer; #1060 fechada. O dinheiro do documento do conselho segue o ano de referência quando há dado; o cabeçalho diz qual ano ficou.

@@ -221,6 +221,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): impacto baixo: a instalação pode pôr um servidor próprio na frente.
 - [2026-12-23 — o ano do dinheiro no documento do conselho](ciclos/2026-12-23-conselho-ano-dinheiro.md): impacto baixo: o documento explica por que o dinheiro é de outro ano.
 - [2026-12-23 — o dinheiro no ano de referência e os demos](ciclos/2026-12-23-demos-e-dinheiro-do-ano.md): impacto médio: o reenvio do convite vencido confirma; vídeos das telas da secretaria.
+- [2026-12-23 — os repasses de 2024 e 2026 e o mapa dos vídeos](ciclos/2026-12-23-repasses-e-mapa-dos-videos.md): impacto médio: os repasses do ano corrente e do anterior.
 
 ## Pendências
 
