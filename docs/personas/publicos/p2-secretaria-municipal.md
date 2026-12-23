@@ -223,7 +223,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AR, 22/12)** AR-01 entregue (#1054, PR #1057). O e-mail da plataforma no ambiente do piloto.
+- **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
 - Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
 - Rodada GM (2026-12-18, **adotaria, em piloto**): GM-07 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006).
@@ -274,6 +274,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-23 — A rodada AR como entregue (rodada SV)
+
+- **Perguntas:** "O que pede ação hoje?"
+- **Funciona:** o painel conta os convites vencidos; "Reenviar" leva à página das escolas, com o aviso no alto.
+- **Barreiras:** nenhuma nova.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-ar-entregue.md)
 
 ### 2026-12-22 — A rodada CV como entregue (rodada AR)
 

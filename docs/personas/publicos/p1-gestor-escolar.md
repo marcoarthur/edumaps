@@ -224,7 +224,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AR, 22/12)** AR-02 entregue (#1055, PR #1058); na validação, os servidores públicos caíram juntos: um servidor próprio é a decisão pendente (do developer).
+- **(SV, 23/12)** SV-01: a busca do entorno segue dependendo dos servidores públicos (caíram juntos e os alternativos voltaram depois); um servidor próprio é a decisão do developer.
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.
@@ -257,6 +257,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-23 — A rodada AR como entregue (rodada SV)
+
+- **Perguntas:** "O mapa do entorno vai funcionar quando eu precisar?"
+- **Funciona:** a frase da falha, com a busca anterior mantida; a administração pode pôr servidores em ordem.
+- **Barreiras:**
+  - **atrapalha, sem mudança na prática (SV-01):** os alternativos públicos caíram junto com o de sempre (00h04) e seguiam fora quando ele voltou (05h34); a saída é um servidor próprio, decisão do developer.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-ar-entregue.md)
 
 ### 2026-12-22 — A rodada CV como entregue (rodada AR)
 

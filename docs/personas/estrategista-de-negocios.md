@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Rodada SV (a rodada AR como entregue): a v2.82
+
+- **Rodada:** [avaliacoes/2026-12-23-rodada-ar-entregue.md](publicos/avaliacoes/2026-12-23-rodada-ar-entregue.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.
+- **No plano:** a linha da versão; a medida dos servidores alternativos (caíram junto e voltaram depois do de sempre); o próximo passo 4e, com a decisão do servidor Overpass próprio e o SV-02.
+- **Pendência:** a decisão do developer sobre o servidor próprio (SV-01); a issue SV-02 só com o OK; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-23 — Ciclo "o ano do dinheiro no documento do conselho" (#1056): a v2.81
 
 - **Ciclo:** [ciclos/2026-12-23-conselho-ano-dinheiro.md](publicos/ciclos/2026-12-23-conselho-ano-dinheiro.md), nota técnica 384, PR #1059.
