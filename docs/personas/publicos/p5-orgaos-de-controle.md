@@ -321,6 +321,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
+
+- **Perguntas:** "Os repasses deste documento são do ano que o conselho analisa? Do ano inteiro?"
+- **Funciona:** escolhido 2024, os repasses, a execução e o PDDE são todos de 2024.
+- **Barreiras:**
+  - **atrapalha (TR-01):** os repasses do ano corrente não dizem até que mês vão; a execução, ao lado, diz o bimestre.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-tr.md)
+
 ### 2026-12-23 — O dinheiro do ano e os vídeos (rodada FV)
 
 - **Perguntas:** "O dinheiro deste documento é do ano que o conselho analisa?"

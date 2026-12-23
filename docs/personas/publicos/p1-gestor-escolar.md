@@ -260,6 +260,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
+
+- **Perguntas:** "O vídeo mostra a minha tela como ela é?"
+- **Funciona:** o vídeo do entorno com um mapa de fundo, e a nota de que ele é ilustrativo.
+- **Barreiras:** nenhuma nova.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-tr.md)
+
 ### 2026-12-23 — O dinheiro do ano e os vídeos (rodada FV)
 
 - **Perguntas:** "O mapa do entorno abre na minha escola?"; "Tem um vídeo que me mostre?"

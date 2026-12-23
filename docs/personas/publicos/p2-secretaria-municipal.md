@@ -277,6 +277,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
+
+- **Perguntas:** "Quanto a rede recebeu em 2024?"
+- **Funciona:** a tela do dinheiro abre no último ano completo e deixa escolher 2024.
+- **Barreiras:**
+  - **atrapalha (TR-01, com a P5):** escolhido o ano corrente, os repasses não dizem até que mês vão.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-tr.md)
+
 ### 2026-12-23 — O dinheiro do ano e os vídeos (rodada FV)
 
 - **Perguntas:** "O reenvio funcionou?"; "Como eu mostro isso às diretoras sem treinamento?"

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Rodada TR (o ciclo dos repasses como entregue): a v2.87
+
+- **Rodada:** [avaliacoes/2026-12-23-rodada-tr.md](publicos/avaliacoes/2026-12-23-rodada-tr.md). Vereditos mantidos (P1, P2, P4, P5); P3 e P6 não se aplicam.
+- **No plano:** a linha da versão; em P5, o mês dos repasses do ano corrente (TR-01); o passo 4g.
+- **Pendência:** as issues TR-01 e TR-02 só com o OK do developer; FV-02 (decisão).
+
 ### 2026-12-23 — Ciclo "os repasses de 2024 e 2026 e o mapa dos vídeos" (#1063, #1064): a v2.86
 
 - **Ciclo:** [ciclos/2026-12-23-repasses-e-mapa-dos-videos.md](publicos/ciclos/2026-12-23-repasses-e-mapa-dos-videos.md). Vereditos mantidos; P5 impacto alto; P2 médio; P1 e P4 baixo; P3 e P6 sem impacto.

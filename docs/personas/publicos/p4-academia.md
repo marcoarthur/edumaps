@@ -358,6 +358,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
+
+- **Perguntas:** "Como eu cito os repasses e reproduzo a base?"
+- **Funciona:** `/fontes` diz o período (2024–2026) e a data da carga.
+- **Barreiras:**
+  - **atrapalha (TR-02):** sem a licença (CC-BY-4.0) e sem os arquivos com sha256, que a carga registra; e o registro guarda só a última carga (2024).
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-tr.md)
+
 ### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
 
 - **Impacto baixo.** O Indique agregado e anônimo por rede, com o consentimento das escolas, seria a única frente com dado novo de pesquisa. O Censo ativo melhora o dado na origem, mas aparece no microdado do INEP. [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)
