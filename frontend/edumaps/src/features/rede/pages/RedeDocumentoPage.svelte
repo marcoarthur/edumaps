@@ -17,6 +17,7 @@
   import RedeDocumentoMural from "../components/RedeDocumentoMural.svelte";         // #1004
   import RedeDocumentoPedidos from "../components/RedeDocumentoPedidos.svelte";     // #1031
   import RedeDocumentoAutoavaliacao from "../components/RedeDocumentoAutoavaliacao.svelte";   // #1043
+  import { textoAnosDinheiro } from "../utils/anosDinheiro.js";   // #1056
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #903
 
   let carregando = $state(true);
@@ -45,6 +46,8 @@
     return hoje.getMonth() < 3 ? anoAtual - 1 : anoAtual;
   };
   let anoRef = $state(anoInicial());
+  let anosDoDinheiro = $state(null);   // #1056 (AR-03)
+  let fraseDinheiro = $derived(textoAnosDinheiro(anosDoDinheiro));
   function trocarAno(a) {
     anoRef = Number(a);
     const u = new URL(window.location.href);
@@ -262,6 +265,9 @@
           <p class="text-sm text-gray-700" data-testid="doc-ano-referencia">
             Ano de referência: <strong>{anoRef}</strong> (as fotos do Mural, os pedidos às escolas e a autoavaliação)
           </p>
+          {#if fraseDinheiro}
+            <p class="text-sm text-gray-700" data-testid="doc-ano-dinheiro">{fraseDinheiro}</p>
+          {/if}
         {/if}
         <p class="text-xs text-gray-600">Emitido em {emitidoEm}{#if conta.cargo}{" · por: "}{conta.cargo}{/if}</p>
       </header>
@@ -284,7 +290,7 @@
       </section>
 
       {#if modo === "conselho"}
-        <RedeDocumentoDinheiro />
+        <RedeDocumentoDinheiro onAnos={(a) => (anosDoDinheiro = a)} />
         {@render blocoMatriculas()}
         {@render blocoPlanos()}
         {@render blocoMetas()}

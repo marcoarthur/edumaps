@@ -55,6 +55,8 @@ describe("RedeDocumentoPage: o ano de referência (#1050)", () => {
     expect(anosPedidos("pedidos")).toEqual(["2026"]);
     expect(anosPedidos("mural")).toEqual(["2026"]);
     expect(await screen.findByRole("heading", { name: "A autoavaliação das escolas em 2026" })).toBeInTheDocument();
+    // #1056 (AR-03): o ano do dinheiro ao lado do ano de referência
+    expect(await screen.findByTestId("doc-ano-dinheiro")).toHaveTextContent(/^O dinheiro, no último ano com dado: .*\d{4}/);
 
     const sel = screen.getByTestId("doc-ano");
     expect([...sel.options].map((o) => o.value)).toEqual(["2027", "2026", "2025", "2024", "2023"]);

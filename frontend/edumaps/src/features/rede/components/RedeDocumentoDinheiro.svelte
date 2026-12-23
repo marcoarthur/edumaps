@@ -13,6 +13,10 @@
   import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
   import ExecucaoEducacaoTabela from "./ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "./MinimosLegais.svelte";
+  import { anosDinheiro } from "../utils/anosDinheiro.js";
+
+  // #1056 (AR-03): a página recebe os anos que este bloco mostra
+  let { onAnos = null } = $props();
 
   // quantas escolas com pendência entram na folha; as demais, só contadas
   const MAX_PENDENTES = 20;
@@ -51,6 +55,7 @@
       bloco("execucao", () => getRedeExecucao()),
       bloco("fnde", () => getRedePddeAdimplencia()),
     ]);
+    onAnos?.(anosDinheiro(dinheiro, execucao, fnde));
   });
 </script>
 

@@ -329,6 +329,10 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   autoavaliação, e o ano sai impresso no cabeçalho. De janeiro a março ele
   já abre no ano anterior, que é o que o conselho analisa nessa época; de
   abril em diante, no ano corrente. O endereço guarda o ano (`&ano=2026`).
+  O dinheiro da educação não segue esse ano: cada bloco mostra o último ano
+  com dado (os repasses, a execução e o PDDE chegam com atraso). O cabeçalho
+  diz quais são, logo abaixo do ano de referência, por exemplo "O dinheiro,
+  no último ano com dado: os repasses de 2025; o PDDE de 2025".
   No fim vem **"As fotos do Mural"**: os pedidos de retirada de foto que
   chegaram no ano, nas escolas da rede, e o que foi decidido (quantos a
   secretaria manteve ou repôs, quantos a escola manteve, repôs ou apagou,
