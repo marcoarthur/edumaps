@@ -76,6 +76,11 @@ sub limpar {
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $conv);
   }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@vizinhas);
+  # #1028 (demo escola-entorno): os equipamentos e as vias fictícios do entorno
+  $dbh->do('DELETE FROM clean.school_osm_feature WHERE co_entidade = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.school_osm_query WHERE co_entidade = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.osm_feature WHERE osm_id BETWEEN 9974000001 AND 9974000099');
+  $dbh->do(q{DELETE FROM clean.osm_query WHERE digest = 'demo-1028'});
   # #1032 (demo rede-canais): o WhatsApp fictício da rede e os envios das escolas
   $dbh->do('DELETE FROM clean.canal_envios WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
   $dbh->do("DELETE FROM clean.$_ WHERE tp_dependencia = ? AND co_municipio = ?", {}, $DEP, $MUN) for qw(rede_whatsapp_modelos rede_whatsapp_contas);
@@ -537,6 +542,38 @@ if ($demo eq 'rede-canais') {
                                        RETURNING id}, {}, $inep, $titulo, $n, $n, $quando, $tipo);
     $dbh->do(q{INSERT INTO clean.canal_envio_destinatarios (envio_id, email_hash, status, processado_em, wa_cobrada, wa_categoria, wa_situacao)
                SELECT ?, 'demo' || g, 'enviado', now() - ?::interval, true, 'utility', 'delivered' FROM generate_series(1, ?) g}, {}, $id, $quando, $n);
+  }
+}
+
+if ($demo eq 'escola-entorno') {
+  # #1028: o entorno já buscado (o vídeo não consulta o Overpass): seis
+  # equipamentos e duas vias fictícios em volta da escola, com as vias
+  # medidas. Duas vias num raio de 500 m dão a confiabilidade "baixa".
+  my ($lon, $lat) = (-62.9, 5.1);
+  $dbh->do(q{UPDATE clean.censo_escolas SET latitude = ?, longitude = ?, geometry = ST_SetSRID(ST_MakePoint(?, ?), 4674)
+             WHERE co_entidade = ? AND nu_ano_censo = ?}, {}, $lat, $lon, $lon, $lat, $INEP, $ANO);
+  my $DIG = 'demo-1028';
+  $dbh->do(q{INSERT INTO clean.osm_query (digest, query, city_fid, raw_results) VALUES (?, '/* demo #1028: sem consulta real */', 'demo', NULL)}, {}, $DIG);
+  $dbh->do(q{INSERT INTO clean.school_osm_query (co_entidade, nu_ano_censo, raio, profiles, digest, updated_at)
+             VALUES (?, ?, 1000, '["transporte","saude","educacao","malha_viaria"]', ?, now() - interval '2 days')}, {}, $INEP, $ANO, $DIG);
+  my $id = 9974000000;
+  my $f = $dbh->prepare(q{INSERT INTO clean.osm_feature (osm_type, osm_id, tags_key, tags_value, category, geom, properties)
+                          VALUES (?, ?, ?, ?, ?, ST_SetSRID(ST_GeomFromText(?), 4674), ?::jsonb)});
+  my $l = $dbh->prepare(q{INSERT INTO clean.school_osm_feature (co_entidade, nu_ano_censo, osm_type, osm_id, raio, distance_m, digest)
+                          VALUES (?, ?, ?, ?, 1000, ?, ?)});
+  my $g = 1 / 110_500;   # graus por metro, perto do equador
+  for my $p (['highway', 'bus_stop', 'Ponto da Praça', 120, 40], ['highway', 'bus_stop', 'Ponto do Mercado', -260, 310],
+             ['amenity', 'clinic', 'Posto de Saúde Vila Esperança', 420, -380], ['amenity', 'pharmacy', 'Farmácia Central', 180, 220],
+             ['amenity', 'library', 'Biblioteca Municipal', -510, -120], ['amenity', 'kindergarten', 'Creche Pequeno Ipê', 650, 560]) {
+    my ($k, $v, $nome, $dx, $dy) = @$p;
+    $f->execute('node', ++$id, $k, $v, "$k=$v", sprintf('POINT(%.7f %.7f)', $lon + $dx * $g, $lat + $dy * $g), to_json({ name => $nome }));
+    $l->execute($INEP, $ANO, 'node', $id, int(sqrt($dx**2 + $dy**2)), $DIG);
+  }
+  for my $v (['Rua das Flores', -700, 30, 700, 30], ['Avenida Central', 80, -700, 80, 700]) {
+    my ($nome, $x1, $y1, $x2, $y2) = @$v;
+    $f->execute('way', ++$id, 'highway', 'residential', 'highway=residential',
+      sprintf('LINESTRING(%.7f %.7f, %.7f %.7f)', $lon + $x1 * $g, $lat + $y1 * $g, $lon + $x2 * $g, $lat + $y2 * $g), to_json({ name => $nome }));
+    $l->execute($INEP, $ANO, 'way', $id, 30, $DIG);
   }
 }
 
