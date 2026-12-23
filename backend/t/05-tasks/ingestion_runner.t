@@ -185,6 +185,37 @@ PM
   sub run { $visto = $_[0]{runner}->stall_timeout; 1 }
 }
 
+# #1063: o job que baixa numa subpasta própria (a CGU, em data/ingestao/cgu)
+{ package ZZJobDir;
+  sub new { bless { dir => $_[1] }, $_[0] }
+  sub dir_trabalho { $_[0]{dir} }
+}
+
+subtest '7c. o vigia olha o diretório do job, não os ficheiros parados de outra carga (#1063)' => sub {
+  my $raiz = path(tempdir);
+  my $cwd = getcwd();
+  chdir $raiz or die;
+  path('data', 'ingestao', 'cgu')->make_path;
+  path('data', 'ingestao', 'Acidentes_parado.csv')->spew("a\nb\n");   # outra carga, parada
+  my $runner = EduMaps::Ingestion::Runner->new(log => Mojo::Log->new(level => 'fatal'), stall_timeout => 0);
+
+  # sem job em execução, a assinatura de antes: os ficheiros soltos de data/ingestao
+  like $runner->_progress_sig, qr/Acidentes_parado\.csv/, 'sem job: data/ingestao';
+
+  $runner->_stall_job(ZZJobDir->new('data/ingestao/cgu'));
+  my $antes = $runner->_progress_sig;
+  unlike $antes, qr/Acidentes_parado/, 'com o job: os ficheiros de outra carga ficam de fora';
+  path('data', 'ingestao', 'cgu', '202401')->make_path;
+  path('data', 'ingestao', 'cgu', '202401', '202401_Transferencias.zip')->spew('x' x 100);
+  my $depois = $runner->_progress_sig;
+  isnt $depois, $antes, 'o download na subpasta do job conta como progresso';
+  like $depois, qr{202401/202401_Transferencias\.zip:100:}, 'com o caminho relativo e o tamanho';
+
+  $runner->_stall_job(ZZJobDir->new(undef));
+  like $runner->_progress_sig, qr/Acidentes_parado/, 'job sem diretório: data/ingestao, como antes';
+  chdir $cwd;
+};
+
 subtest '7b. prazo de stall do job vale só se maior, e só durante o job' => sub {
   my $runner = EduMaps::Ingestion::Runner->new(
     app => mock_app([]), log => Mojo::Log->new(level => 'fatal'),
