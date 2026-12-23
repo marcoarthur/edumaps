@@ -320,6 +320,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — O dinheiro do ano e os vídeos (rodada FV)
+
+- **Perguntas:** "O dinheiro deste documento é do ano que o conselho analisa?"
+- **Funciona:** escolhido 2024, a execução e o PDDE vão a 2024, e o cabeçalho diz o que ficou de outro ano.
+- **Barreiras:**
+  - **atrapalha (FV-01):** os repasses federais da base são só de 2025; 2024 e os meses de 2026 exigem a carga (download, com o OK do developer).
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-fv.md)
+
 ### 2026-12-23 — A rodada AR como entregue (rodada SV)
 
 - **Perguntas:** "De que ano é o dinheiro deste documento?"; "E se eu quiser comparar com 2024?"

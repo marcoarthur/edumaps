@@ -276,6 +276,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — O dinheiro do ano e os vídeos (rodada FV)
+
+- **Perguntas:** "O reenvio funcionou?"; "Como eu mostro isso às diretoras sem treinamento?"
+- **Funciona:** o reenvio do convite confirma; o mês do gasto do WhatsApp por extenso; os vídeos mostram cada tela em 1 a 2 min.
+- **Barreiras:**
+  - **atrapalha, decisão (FV-02):** os vídeos não chegam a ela: fora do produto e da ajuda; o canal espera 95%.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-fv.md)
+
 ### 2026-12-23 — A rodada AR como entregue (rodada SV)
 
 - **Perguntas:** "O que pede ação hoje?"

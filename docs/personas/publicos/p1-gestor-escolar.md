@@ -259,6 +259,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-23 — O dinheiro do ano e os vídeos (rodada FV)
+
+- **Perguntas:** "O mapa do entorno abre na minha escola?"; "Tem um vídeo que me mostre?"
+- **Funciona:** o entorno abre nas escolas com equipamento de nome acentuado (três no LXC).
+- **Barreiras:**
+  - **detalhe (FV-03):** no vídeo do entorno, o mapa aparece sem o fundo; parece quebrado.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-23-rodada-fv.md)
+
 ### 2026-12-23 — A rodada AR como entregue (rodada SV)
 
 - **Perguntas:** "O mapa do entorno vai funcionar quando eu precisar?"

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Rodada FV (o ciclo de 23/12 como entregue): a v2.85
+
+- **Rodada:** [avaliacoes/2026-12-23-rodada-fv.md](publicos/avaliacoes/2026-12-23-rodada-fv.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.
+- **No plano:** a linha da versão; em P5, os repasses de 2024 e 2026 que faltam (FV-01); o passo 4f.
+- **Pendência:** o OK de download dos repasses (FV-01); a decisão de onde os vídeos ficam até o canal (FV-02); as issues FV-01 (a falha de 14/10) e FV-03 só com o OK.
+
 ### 2026-12-23 — Ciclo "o dinheiro no ano de referência e os demos" (#1060): a v2.84
 
 - **Ciclo:** [ciclos/2026-12-23-demos-e-dinheiro-do-ano.md](publicos/ciclos/2026-12-23-demos-e-dinheiro-do-ano.md). Vereditos mantidos; P1, P2 e P5 impacto médio; P3 baixo; P4 e P6 sem impacto.
