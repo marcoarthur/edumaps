@@ -4,6 +4,12 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-23: o ano do dinheiro no conselho (#1056)
+
+- **PR #1059 mergeado** com o OK do developer; #1056 fechada. Só frontend: `utils/anosDinheiro.js` e a linha "O dinheiro, no último ano com dado: …" no cabeçalho do modo do conselho.
+- **A rodada AR está entregue** (#1054, #1055, #1056). Pendente: a decisão sobre um servidor Overpass próprio; o e-mail da plataforma no ambiente do piloto.
+- **Ciclo:** nota técnica 384; ciclo `2026-12-23-conselho-ano-dinheiro`; plano v2.81.
+
 ## Sessão 2026-12-23: os servidores do Overpass (#1055)
 
 - **PR #1058 mergeado** com o OK do developer; #1055 fechada. `integrations.osm.overpass_urls` (Painel de Configuração) com os servidores em ordem; `Services::OSM` troca de servidor quando as tentativas falham por motivo passageiro; 200 com HTML ("runtime error") conta como fora do ar.

@@ -227,10 +227,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): adotaria em piloto, com ressalva (mantido). Impacto alto: os totais do ano analisado.
 - [2026-12-22 — os convites vencidos no painel da rede](ciclos/2026-12-22-painel-convites-vencidos.md): sem impacto: nada muda no documento do conselho.
 - [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): sem impacto: nada muda no documento do conselho.
+- [2026-12-23 — o ano do dinheiro no documento do conselho](ciclos/2026-12-23-conselho-ano-dinheiro.md): adotaria em piloto, com ressalva (mantido). Impacto baixo: o ano do dinheiro no cabeçalho.
 
 ## Pendências
 
-- **(AR, 22/12)** AR-03: o cabeçalho diz também o ano do dinheiro?
+- **(AR, 22/12)** AR-03 entregue (#1056, PR #1059): reavaliar o documento do conselho (o ano de referência e o do dinheiro).
 - **(OE, 21/12)** OE-02: a autoavaliação das escolas (concluídas e encaminhados, em totais) no documento do conselho.
 - Rodada OP (2026-12-20, proposta): a conferência do Censo (OP-04) só serve se mostrar o publicado pelo INEP e não receber correção da rede.
 - Rodada GM (2026-12-18, **adotaria com ressalva**): GM-02 → #998, entregue (#1000); GM-03 → #1004, entregue (#1007). Conferir com um conselho real se os totais bastam.

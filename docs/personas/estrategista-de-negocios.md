@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Ciclo "o ano do dinheiro no documento do conselho" (#1056): a v2.81
+
+- **Ciclo:** [ciclos/2026-12-23-conselho-ano-dinheiro.md](publicos/ciclos/2026-12-23-conselho-ano-dinheiro.md), nota técnica 384, PR #1059.
+- **No plano:** a linha da versão; o passo 4d dado como entregue (a rodada AR inteira).
+- **Pendência:** a decisão sobre o servidor Overpass próprio; o e-mail da plataforma no ambiente do piloto; uma nova rodada para avaliar a AR como entregue.
+
 ### 2026-12-23 — Ciclo "os servidores do mapa em ordem" (#1055): a v2.80
 
 - **Ciclo:** [ciclos/2026-12-23-overpass-servidores.md](publicos/ciclos/2026-12-23-overpass-servidores.md), nota técnica 383, PR #1058.

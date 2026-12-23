@@ -213,6 +213,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): sem impacto: nada muda nas páginas públicas.
 - [2026-12-22 — os convites vencidos no painel da rede](ciclos/2026-12-22-painel-convites-vencidos.md): sem impacto: nada muda nas páginas públicas.
 - [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): sem impacto: nada muda nas páginas públicas.
+- [2026-12-23 — o ano do dinheiro no documento do conselho](ciclos/2026-12-23-conselho-ano-dinheiro.md): sem impacto: nada muda nas páginas públicas.
 
 ## Pendências
 
