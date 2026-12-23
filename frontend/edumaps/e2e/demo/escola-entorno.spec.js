@@ -35,6 +35,6 @@ test("escola-entorno @demo", async ({ demo, page }) => {
   await expect(conf).toHaveAttribute("data-nivel", "baixa");
   await demo.destacar(conf, "O aviso: há pouca via mapeada em volta da escola. A falta de um equipamento pode ser falta de mapa, não do equipamento.", 4);
   await demo.destacar(page.getByTestId("osm-medir-vias"), "As vias são medidas na busca, com esta opção marcada; o raio fica entre 500 metros e 1 quilômetro.", 3);
-  demo.nota("O mapa de fundo não carrega no vídeo (o demo bloqueia a rede externa); os pontos e o raio aparecem.");
+  demo.nota("O mapa de fundo é ilustrativo, desenhado pelo demo (um bairro fictício): o vídeo não baixa mapas. Os equipamentos e o raio são os da tela.");
   await demo.pausa(1);
 });

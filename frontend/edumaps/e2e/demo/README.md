@@ -106,6 +106,8 @@ São sempre fictícios: a escola, o município e a gestora são inventados. O IN
 
 O demo bloqueia toda requisição fora de `127.0.0.1`/`localhost`. Se a página tentar a rede externa, o host aparece em `rede_externa_bloqueada` no `metadata.json`.
 
+**O mapa de fundo (#1064).** Os pedidos de tile ao OpenStreetMap não saem: a fixture responde a cada um com um SVG desenhado na hora (`lib/tiles.js`), um bairro fictício com quadras, avenidas, praças e um córrego, nas cores do mapa padrão. Nenhum tile é baixado (a política de uso dos tiles do OSM proíbe baixar em massa) e nenhum lugar real aparece. O `metadata.json` diz `mapa_de_fundo` com quantos tiles foram desenhados; o vídeo diz, numa nota, que o fundo é ilustrativo. A atribuição do OpenStreetMap no canto do mapa é a da tela e fica. Teste: `node --test e2e/demo/lib/tiles.test.mjs`.
+
 **Determinismo.** Duas execuções seguidas dão as mesmas cenas, na mesma ordem, e a duração dentro de ±10%. Na primeira medição, as duas deram 53,6 s. O vídeo não é idêntico pixel a pixel: a fonte e as datas de "publicado em" variam.
 
 ## Como escrever um demo
@@ -163,6 +165,6 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `rede-conferencia-censo` | a secretaria vê as escolas com mudança forte no Censo de 2024 para 2025 (matrícula, etapa que zerou, internet); a diretora confere a folha da escola antes do Educacenso (#1030) | secretaria, gestor |
 | `autoavaliacao-indique` | a diretora registra a autoavaliação do ano pelo Indique (as cores, o problema encaminhado à secretaria e a prioridade) e conclui; o painel mostra as cores ano a ano; a secretaria vê o retrato da rede, sem nome de escola, e os problemas encaminhados (#1033, #1046) | gestor, secretaria, conselho |
 | `rede-canais` | o WhatsApp da rede: a conta da Meta (o token não volta à tela), os modelos aprovados, o gasto por mês e por escola; a escola escreve o envio pelo modelo e vê a prévia (#1032). Só telas: a conta é fictícia, o vídeo não testa a conexão e nada é enviado. O envio pelo Telegram (#1037) fica fora: depende do bot da plataforma | secretaria, gestor |
-| `escola-entorno` | a diretora vê os equipamentos em volta da escola, no mapa e por categoria, e o aviso da confiabilidade do mapa (pouca via mapeada) (#1028, #1040). O entorno do seed já foi buscado: o vídeo não consulta o serviço de mapas, e o mapa de fundo não carrega (rede externa bloqueada) | gestor |
+| `escola-entorno` | a diretora vê os equipamentos em volta da escola, no mapa e por categoria, e o aviso da confiabilidade do mapa (pouca via mapeada) (#1028, #1040). O entorno do seed já foi buscado: o vídeo não consulta o serviço de mapas, e o mapa de fundo é ilustrativo (#1064) | gestor |
 
 Sem narração, os oito rodam em cerca de 6 minutos (#975). Com a narração (#978), os vídeos ficam cerca de 1,5 vez mais longos (523 s no total, de 42 s a 89 s cada) e a execução completa leva cerca de 11 minutos: 9,5 de gravação, mais a conversão e a mixagem. A primeira execução também sintetiza as falas (cerca de 2,5 vezes mais rápido que a fala), e as seguintes as leem do cache. O seed de cada um fica em `backend/script/e2e_demo.pl seed <demo>`. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).
