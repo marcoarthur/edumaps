@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Ciclo "o dinheiro no ano de referência e os demos" (#1060): a v2.84
+
+- **Ciclo:** [ciclos/2026-12-23-demos-e-dinheiro-do-ano.md](publicos/ciclos/2026-12-23-demos-e-dinheiro-do-ano.md). Vereditos mantidos; P1, P2 e P5 impacto médio; P3 baixo; P4 e P6 sem impacto.
+- **No plano:** a linha da versão; P5 com o dinheiro do ano analisado; a §6.1 com os 20 demos e a regra do demo por funcionalidade (decisão do developer); o passo 4e com o SV-02 entregue.
+- **Pendência:** o e-mail da plataforma no ambiente do piloto; o canal no YouTube espera 95% das funcionalidades com demo.
+
 ### 2026-12-23 — Decisão do developer: os servidores públicos do Overpass (a v2.83)
 
 - **Decisão (developer, 23/12):** manter os servidores públicos do Overpass como decisão final; sem servidor próprio (SV-01).

@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-23: o dinheiro no ano de referência (#1060) e os demos
+
+- **PRs #1061 e #1062 mergeados** com o OK do developer; #1060 fechada. O dinheiro do documento do conselho segue o ano de referência quando há dado; o cabeçalho diz qual ano ficou.
+- **Decisão do developer (23/12):** toda funcionalidade nova com tela ganha o demo no mesmo PR, antes da validação visual (`AGENTS.md`).
+- **Sete demos novos** (20 no total): conselho, convite das escolas, pedidos (com o calendário), conferência do Censo, Indique, WhatsApp da rede e entorno. Telegram fora (depende do bot).
+- **Correções achadas na gravação:** o reenvio do convite vencido (#1048, corrida com o job), o mês "Dezembro De" no WhatsApp e o 500 do entorno com nome acentuado (`from_json`; três escolas no LXC).
+- **Pendente:** `edumaps-analytic.service` falho no host backend desde 20/12; o e-mail da plataforma no piloto; `assessor.t` falha contra o Docker local também no `main`.
+- **Ciclo:** nota técnica 385; ciclo `2026-12-23-demos-e-dinheiro-do-ano`; plano v2.84.
+
 ## Sessão 2026-12-23: rodada SV e a decisão do Overpass
 
 - **Rodada SV** (a rodada AR como entregue): vereditos mantidos. Os servidores públicos alternativos do Overpass caíram junto com o de sempre e voltaram depois dele.
