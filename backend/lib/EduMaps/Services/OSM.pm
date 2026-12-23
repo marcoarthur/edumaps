@@ -253,6 +253,17 @@ sub _request($self, $ql) {
     die sprintf 'Overpass retornou HTTP %s: %s', $res->code, $res->message;
   }
 
+  # #1055: servidor que responde 200 com a página de erro do Overpass (HTML,
+  # "runtime error") em vez de JSON: falha do servidor, passageira.
+  if (($res->headers->content_type // '') !~ /json/i && $res->body !~ /^\s*\{/) {
+    $self->_http_code(503);
+    my ($motivo) = $res->body =~ m{<strong[^>]*>Error</strong>:\s*([^<]+)};
+    $motivo //= 'sem detalhe';
+    $motivo =~ s/\s+\z//;
+    $self->log->error(sprintf 'Overpass %s respondeu sem JSON: %s', $self->overpass_url->host, $motivo);
+    die sprintf "Overpass respondeu sem JSON: %s\n", $motivo;
+  }
+
   $self->_http_code(undef);   # sucesso: limpa o rasto da tentativa anterior
   $self->raw_body( $res->body );
   $self->elapsed( tv_interval($t0) );

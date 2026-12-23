@@ -28,6 +28,9 @@ https://overpass-api.de/api/interpreter, https://overpass.kumi.systems/api/inter
 2. Se todas falharem, passa ao próximo; o log diz
    `Overpass <host> não respondeu; tentando o próximo servidor` e, quando
    um responde, `Overpass respondeu: <host>`.
+   Um servidor que responde 200 com a página de erro do Overpass (HTML,
+   "runtime error") em vez de JSON também conta como fora do ar; o log diz
+   `Overpass <host> respondeu sem JSON: <motivo>`.
 3. Um 4xx (exceto 429) é definitivo: o pedido está errado em qualquer
    servidor, e o erro sai na hora.
 4. Se todos caírem, a diretora vê a frase de sempre: o serviço de mapas não
@@ -43,3 +46,12 @@ User-Agent da aplicação, serializa as chamadas (um lock por host) e espaça
 as consultas (`osm_min_interval`). Antes de pôr um servidor na lista,
 confira se a política dele permite o volume da instalação; para volume
 alto, um servidor próprio é o caminho.
+
+## A medida de 22/12/2026
+
+Na validação, às 00h04 de 23/12, os três servidores testados estavam fora:
+`overpass-api.de` com 502, e `overpass.kumi.systems` e
+`overpass.private.coffee` com 200 e a página de erro
+(`runtime error: open64 … osm3s_osm_base`). A troca de servidor funcionou;
+nenhum respondeu. Servidores públicos caem juntos: para depender menos
+deles, um servidor próprio.

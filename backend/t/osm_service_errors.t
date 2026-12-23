@@ -1,5 +1,6 @@
 use Mojo::Base -strict, -signatures;
 use Test2::V0;
+use File::Temp ();
 use lib qw(./lib);
 use Mojo::URL;
 use EduMaps::Services::OSM;
@@ -59,6 +60,34 @@ subtest 'falha de transporte propaga pelo run' => sub {
 
   my $err = eval { $svc->run; 1 } ? undef : $@;
   ok $err, 'run morre quando a conexao falha';
+};
+
+subtest '#1055: 200 com a página de erro (HTML) é falha passageira e passa ao próximo servidor' => sub {
+  require Mojolicious;
+  my $app = Mojolicious->new;
+  $app->log->level('fatal');
+  my @vistos;
+  $app->routes->post('/quebrado/api/interpreter' => sub ($c) {
+    push @vistos, 'quebrado';
+    $c->render(data => '<html><body><p><strong style="color:#FF0000">Error</strong>: runtime error: open64: 2 No such file </p></body></html>',
+      format => 'html');
+  });
+  $app->routes->post('/bom/api/interpreter' => sub ($c) {
+    push @vistos, 'bom';
+    $c->render(json => { elements => [ { type => 'node', id => 7, lat => -23.5, lon => -46.6, tags => { amenity => 'library', name => 'B' } } ] });
+  });
+  my $svc = EduMaps::Services::OSM->new(query => $q, max_tentativas => 1, jitter => 0, backoff_base => 0,
+    lock_dir => File::Temp::tempdir(CLEANUP => 1));
+  $svc->ua->server->app($app);
+  my $base = $svc->ua->server->url;
+  $svc->overpass_urls([ $base->clone->path('/quebrado/api/interpreter'), $base->clone->path('/bom/api/interpreter') ]);
+  my $gj = $svc->run;
+  is \@vistos, [qw(quebrado bom)], 'o quebrado, depois o bom';
+  is scalar(@{ $gj->{features} }), 1, 'conclui pelo segundo';
+
+  @vistos = ();
+  $svc->overpass_urls([ $base->clone->path('/quebrado/api/interpreter') ]);
+  like dies { $svc->run }, qr/^Overpass: falha persistente.*respondeu sem JSON: runtime error: open64/, 'o motivo do servidor no erro';
 };
 
 subtest 'offline com fixture (hashref) segue funcionando' => sub {
