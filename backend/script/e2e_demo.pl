@@ -82,6 +82,11 @@ sub limpar {
   $dbh->do('DELETE FROM clean.relacoes WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.relacoes_entidades WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?', {}, $INEP);
+  # #1060: o dinheiro fictício do município (repasses, execução e o PDDE no FNDE)
+  $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, "$MUN");   # a FK dos repasses
+  $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.associacoes WHERE versao = ?', {}, $VERSAO);
   $dbh->do('DELETE FROM clean.escolas WHERE codigo_inep = ?', {}, $INEP);   # #989: o ponto da escola
   if (@$ids) {
@@ -286,6 +291,39 @@ elsif ($demo eq 'mural-identidade') {
 }
 elsif ($demo eq 'mural-galeria') {
   publicar(acao => $acao->{id}, \%ACAO);
+}
+elsif ($demo eq 'rede-documento-conselho') {
+  # #1060 (SV-02): o documento do conselho com o dinheiro de dois anos (2024
+  # e 2025, fechados), para o ano de referência escolher; 2026 sem dado.
+  # Tudo fictício, no município 9997401 (UF "ZZ").
+  publicar(acao => $acao->{id}, \%ACAO);
+  my $pm = $app->model('Pesquisa');
+  my $c  = $pm->rede_conta_criar(undef, { nome => 'Secretaria de Vila Esperança', email => $REDE, cargo => 'Técnica da secretaria' });
+  $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
+  $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
+  @out{qw(token papel)} = (login($REDE), 'rede');
+  $dbh->do(q{INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, 'Vila Esperança', 'ZZ')}, {}, "$MUN");
+  my $tr = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
+                           VALUES (?, 'Vila Esperança', ?, ?, ?, ?, '2026-12-01')});
+  for my $r ([2024, 'FUNDEB', 1_480_000], [2024, 'PNAE', 212_000], [2024, 'PNATE', 64_000],
+             [2025, 'FUNDEB', 1_615_000], [2025, 'PNAE', 228_000], [2025, 'PNATE', 71_000]) {
+    my ($a, $p, $v) = @$r;
+    $tr->execute("$MUN", $p, $v, "$a-03-01", "$a-03-31");
+  }
+  my $ex = $dbh->prepare(q{INSERT INTO clean.siconfi_execucao_educacao (ente, esfera, exercicio, bimestre, subfuncao, nome, dotacao_inicial,
+                             dotacao_atualizada, empenhado, liquidado, pago, rp_nao_processados, simplificado, dt_snapshot)
+                           VALUES (?, 'M', ?, 6, ?, ?, ?, ?, ?, ?, ?, 0, false, '2026-12-01')});
+  for my $r ([2024, 0, 'Educação', 9_000_000, 8_600_000, 8_300_000, 8_100_000], [2024, 361, 'Ensino Fundamental', 6_000_000, 5_900_000, 5_800_000, 5_700_000],
+             [2024, 365, 'Educação Infantil', 3_000_000, 2_700_000, 2_500_000, 2_400_000],
+             [2025, 0, 'Educação', 9_600_000, 9_100_000, 8_700_000, 8_400_000], [2025, 361, 'Ensino Fundamental', 6_400_000, 6_200_000, 6_000_000, 5_900_000],
+             [2025, 365, 'Educação Infantil', 3_200_000, 2_900_000, 2_700_000, 2_500_000]) {
+    my ($a, $sf, $nome, $dot, $emp, $liq, $pago) = @$r;
+    $ex->execute("$MUN", $a, $sf, $nome, $dot, $dot, $emp, $liq, $pago);
+  }
+  # o PDDE no FNDE: em 2024 a escola com pendência; em 2025, em dia
+  $dbh->do(q{INSERT INTO clean.pdde_fnde_prestacao (ano, programa, codigo_inep, nome_escola, uf, municipio, situacao_uex, suspensao_uex, carregado_em)
+             VALUES (?, 'PDDE', ?, 'Escola Municipal Ipê Amarelo', 'ZZ', 'Vila Esperança', ?, false, now())}, {}, @$_)
+    for [2024, $INEP, 'Inadimplente'], [2025, $INEP, 'Adimplente'];
 }
 elsif ($demo eq 'mural-rede') {
   publicar(acao => $acao->{id}, \%ACAO);

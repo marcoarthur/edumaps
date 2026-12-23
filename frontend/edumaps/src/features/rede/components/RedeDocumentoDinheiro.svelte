@@ -1,11 +1,11 @@
 <!-- src/features/rede/components/RedeDocumentoDinheiro.svelte -->
 <script>
+  import { untrack } from "svelte";
   // #763 (DE-06): "O dinheiro da educação" no documento da rede para o
   // conselho. Monta-se dos MESMOS endpoints das telas da rede (o dinheiro da
   // rede, a execução e os mínimos, a situação no FNDE), então os números são
   // os mesmos por construção. Cada bloco carrega à parte: um erro não derruba
   // o documento nem os outros blocos.
-  import { onMount } from "svelte";
   import { getRedeDinheiro, getRedeExecucao, getRedePddeAdimplencia } from "../api/redeApi.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
   import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";
@@ -13,10 +13,12 @@
   import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
   import ExecucaoEducacaoTabela from "./ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "./MinimosLegais.svelte";
-  import { anosDinheiro } from "../utils/anosDinheiro.js";
+  import { anosDinheiro, anoRepasse } from "../utils/anosDinheiro.js";
 
   // #1056 (AR-03): a página recebe os anos que este bloco mostra
-  let { onAnos = null } = $props();
+  // #1060 (SV-02): com o ano de referência, cada bloco usa esse ano quando
+  // há dado dele; senão, o último, como antes
+  let { onAnos = null, ano = null } = $props();
 
   // quantas escolas com pendência entram na folha; as demais, só contadas
   const MAX_PENDENTES = 20;
@@ -31,10 +33,9 @@
 
   // o último ano com repasse de cada rede, com o rótulo e a lacuna (#744, #749)
   const ultimoAno = (t) => {
-    const anos = [...new Set(t.linhas.map((l) => l.ano))].sort((a, b) => b - a);
-    const ano = anos[0];
+    const a = anoRepasse(t, ano);
     const lac = lacunas(t.lacunas);
-    return { ano, linhas: t.linhas.filter((l) => l.ano === ano), lacuna: (p) => lac(ano, p) };
+    return { ano: a, linhas: t.linhas.filter((l) => l.ano === a), lacuna: (p) => lac(a, p) };
   };
   const periodo = (x) => (x.fechado ? `exercício ${x.exercicio}, fechado` : `${x.exercicio}, até o ${x.bimestre}º bimestre`);
   let pendentes = $derived((fnde?.escolas ?? []).filter((e) => e.pendencia_atual));
@@ -49,13 +50,30 @@
     }
   }
 
-  onMount(async () => {
-    [dinheiro, execucao, fnde] = await Promise.all([
-      bloco("dinheiro", () => getRedeDinheiro()),
-      bloco("execucao", () => getRedeExecucao()),
-      bloco("fnde", () => getRedePddeAdimplencia()),
+  // o PDDE: o último exercício traz os anos com dado; se o de referência é
+  // um deles, pede esse
+  async function pddeDoAno(a) {
+    const ultimo = await getRedePddeAdimplencia();
+    return a && a !== ultimo?.ano && (ultimo?.anos ?? []).includes(a) ? getRedePddeAdimplencia(a) : ultimo;
+  }
+
+  let carregadoDinheiro = false;
+  async function carregar(a) {
+    falhou = { ...falhou, execucao: false, fnde: false };
+    const [d, e, f] = await Promise.all([
+      carregadoDinheiro ? dinheiro : bloco("dinheiro", () => getRedeDinheiro()),
+      bloco("execucao", () => getRedeExecucao(a ?? undefined)),
+      bloco("fnde", () => pddeDoAno(a)),
     ]);
-    onAnos?.(anosDinheiro(dinheiro, execucao, fnde));
+    if (a !== ano) return;   // outro ano já foi pedido
+    carregadoDinheiro = true;
+    [dinheiro, execucao, fnde] = [d, e, f];
+    onAnos?.(anosDinheiro(d, e, f, a));
+  }
+  // só o ano é dependência: a carga lê e grava o estado fora do rastreio
+  $effect(() => {
+    const a = ano;
+    untrack(() => carregar(a));
   });
 </script>
 

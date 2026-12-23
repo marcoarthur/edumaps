@@ -290,7 +290,7 @@
       </section>
 
       {#if modo === "conselho"}
-        <RedeDocumentoDinheiro onAnos={(a) => (anosDoDinheiro = a)} />
+        <RedeDocumentoDinheiro ano={anoRef} onAnos={(a) => (anosDoDinheiro = a)} />
         {@render blocoMatriculas()}
         {@render blocoPlanos()}
         {@render blocoMetas()}
