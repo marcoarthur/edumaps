@@ -415,4 +415,18 @@ if ($demo eq 'rede-convite-escolas') {
               WHERE gestor_id = ?}, {}, $cv->{conta}{id});
 }
 
+if ($demo eq 'rede-pedidos') {
+  # #1031, #1029: a rede confirma a conta da escola e já tem um pedido
+  # atrasado; o pedido novo nasce no vídeo e a diretora responde.
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  my ($pid) = $dbh->selectrow_array(<<~'SQL', {}, $DEP, $MUN, $rede);
+    INSERT INTO clean.rede_pedidos (tp_dependencia, co_municipio, titulo, motivo, espera, prazo, prazo_original, criado_por)
+    VALUES ($1, $2, 'Ata da última reunião do conselho escolar', 'A prestação de contas ao conselho do Fundeb pede a ata de cada escola.',
+            'documento', current_date - 3, current_date - 3, $3) RETURNING id
+    SQL
+  $dbh->do('INSERT INTO clean.rede_pedidos_escolas (pedido_id, cod_inep) VALUES (?, ?)', {}, $pid, $INEP);
+}
+
 say to_json(\%out);
