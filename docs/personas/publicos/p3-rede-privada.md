@@ -215,6 +215,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): impacto baixo: a mensagem da busca do entorno também vale para ela.
 - [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): sem impacto: o documento é da rede pública.
 - [2026-12-22 — os convites vencidos no painel da rede](ciclos/2026-12-22-painel-convites-vencidos.md): sem impacto: o painel é da rede pública.
+- [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): impacto baixo: a busca do entorno vale igual para ela.
 
 ## Pendências
 

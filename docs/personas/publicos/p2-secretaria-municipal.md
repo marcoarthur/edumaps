@@ -218,6 +218,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): impacto baixo: o e-mail sai com o nome da secretaria.
 - [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): impacto médio: o documento do ano que passou, sem montar à mão.
 - [2026-12-22 — os convites vencidos no painel da rede](ciclos/2026-12-22-painel-convites-vencidos.md): adotaria em piloto (mantido). Impacto médio: o painel conta os convites vencidos.
+- [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): impacto baixo: a instalação pode pôr um servidor próprio na frente.
 
 ## Pendências
 

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Ciclo "os servidores do mapa em ordem" (#1055): a v2.80
+
+- **Ciclo:** [ciclos/2026-12-23-overpass-servidores.md](publicos/ciclos/2026-12-23-overpass-servidores.md), nota técnica 383, PR #1058.
+- **No plano:** a linha da versão; a pergunta da P1 "por que o mapa ficou um dia sem funcionar?" respondida em parte; a §9 com a mitigação entregue e o achado da validação (os servidores públicos caem juntos); a proposta de um servidor próprio, decisão do developer.
+- **Pendência:** #1056; a decisão sobre o servidor próprio; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-22 — Ciclo "os convites vencidos no painel da rede" (#1054): a v2.79
 
 - **Ciclo:** [ciclos/2026-12-22-painel-convites-vencidos.md](publicos/ciclos/2026-12-22-painel-convites-vencidos.md), nota técnica 382, PR #1057.

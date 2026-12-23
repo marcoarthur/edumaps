@@ -219,10 +219,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-22 — as mensagens da diretora em palavras](ciclos/2026-12-22-mensagens-diretora.md): adotaria (mantido). Impacto médio: a falha do mapa em palavras; o convite diz quem convidou.
 - [2026-12-22 — o ano de referência no documento do conselho](ciclos/2026-12-22-conselho-ano.md): sem impacto: o documento é da secretaria.
 - [2026-12-22 — os convites vencidos no painel da rede](ciclos/2026-12-22-painel-convites-vencidos.md): impacto baixo: o link novo chega mais cedo.
+- [2026-12-23 — os servidores do mapa em ordem](ciclos/2026-12-23-overpass-servidores.md): adotaria (mantido). Impacto médio, condicionado: outro servidor quando o de sempre cai; todos caíram juntos na validação.
 
 ## Pendências
 
-- **(AR, 22/12)** AR-02: a busca do entorno com um segundo servidor? A cidade densa resolvida (São Paulo, 1 km com as vias, completou).
+- **(AR, 22/12)** AR-02 entregue (#1055, PR #1058); na validação, os servidores públicos caíram juntos: um servidor próprio é a decisão pendente (do developer).
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.

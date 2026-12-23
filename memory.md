@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-23: os servidores do Overpass (#1055)
+
+- **PR #1058 mergeado** com o OK do developer; #1055 fechada. `integrations.osm.overpass_urls` (Painel de Configuração) com os servidores em ordem; `Services::OSM` troca de servidor quando as tentativas falham por motivo passageiro; 200 com HTML ("runtime error") conta como fora do ar.
+- **Validação no LXC, 00h04 de 23/12:** a troca funcionou, mas `overpass-api.de` (502), `overpass.kumi.systems` e `overpass.private.coffee` (200, runtime error) estavam fora juntos. Um servidor Overpass próprio fica como decisão do developer.
+- **Ciclo:** nota técnica 383; ciclo `2026-12-23-overpass-servidores`; plano v2.80.
+- **Pendente da rodada AR:** #1056.
+
 ## Sessão 2026-12-22: rodada AR e os convites vencidos no painel (#1054)
 
 - **Rodada AR** (a rodada CV como entregue): vereditos mantidos; São Paulo com 1 km e as vias completou (a falha era o Overpass, ~19 h fora do ar em 21–22/12). Issues #1054 (AR-01), #1055 (AR-02, segundo servidor Overpass), #1056 (AR-03, o ano do dinheiro no documento do conselho), com o OK do developer.
