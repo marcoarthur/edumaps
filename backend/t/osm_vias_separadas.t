@@ -32,7 +32,7 @@ my ($lat, $lon) = (0 + $e->{latitude}, 0 + $e->{longitude});
 
 # uma biblioteca e uma rua de ~200 m ao lado da escola (ids fora do OSM real)
 $Test::OSM::Vias::FIXTURE = { version => 0.6, generator => 'teste-1044', elements => [
-  { type => 'node', id => 9104401, lat => $lat, lon => $lon, tags => { amenity => 'library', name => 'Biblioteca 1044' } },
+  { type => 'node', id => 9104401, lat => $lat, lon => $lon, tags => { amenity => 'library', name => 'Biblioteca São João 1044' } },
   { type => 'node', id => 9104402, lat => $lat + 0.0005, lon => $lon - 0.001 },
   { type => 'node', id => 9104403, lat => $lat + 0.0005, lon => $lon + 0.001 },
   { type => 'way', id => 9104404, nodes => [ 9104402, 9104403 ], tags => { highway => 'residential' } },
@@ -58,6 +58,10 @@ subtest 'com as vias: duas consultas, a das vias só de ruas e em 500 m' => sub 
   my $c2 = $model->iv_mobilidade_completude_malha(co_entidade => $e->{co_entidade}, nu_ano_censo => $r->{nu_ano_censo},
     digest => $r->{vias_digest}, profiles => $r->{profiles});
   is $c2->{valor}, $c->{valor}, 'o caminho do job dá o mesmo valor';
+  # o nome com acento: o banco devolve texto já decodificado (pg_enable_utf8);
+  # antes o decode_json (que espera bytes) dava 500 no status do entorno
+  my $gj = $model->school_pois_geojson($e->{co_entidade}, $r->{nu_ano_censo});
+  ok( (grep { ($_->{properties}{nome} // '') eq 'Biblioteca São João 1044' } @{ $gj->{features} }), 'o nome com acento no GeoJSON');
   my $sum = $model->school_pois_summary($e->{co_entidade}, $r->{nu_ano_censo});
   ok !grep({ ($_->{categoria} // $_->{category} // '') =~ /highway/ } @{ $sum->{resumo} // [] }), 'a rua não entra no resumo dos equipamentos';
 };

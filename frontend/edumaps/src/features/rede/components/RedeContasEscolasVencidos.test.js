@@ -42,6 +42,20 @@ describe("RedeContasEscolas: o convite vencido (#1048)", () => {
     expect(screen.queryAllByTestId("conta-convite-vencido")).toHaveLength(0);
   });
 
+  it("a recarga antes do job (o link novo nasce nele) ainda conta o vencido: a tela confirma o reenvio", async () => {
+    server.use(
+      http.get("/api/rede/contas-escolas", () => HttpResponse.json(lista(1))),
+      http.post("/api/rede/contas-escolas/convites-vencidos/reenviar", () => HttpResponse.json({ enfileirados: 1 }, { status: 202 })),
+    );
+    render(RedeContasEscolas);
+    const aviso = await screen.findByTestId("contas-vencidos");
+    await fireEvent.click(within(aviso).getByRole("button", { name: "Reenviar a esta convidada" }));
+    expect(await within(screen.getByTestId("contas-vencidos")).findByText(/1 convite reenviado/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reenviar a esta convidada" })).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId("conta-convite-vencido")).toHaveLength(0);
+    expect(screen.getAllByTestId("conta-convite-email")[0]).toHaveTextContent("E-mail do convite na fila.");
+  });
+
   it("no plural, e sem o e-mail da plataforma o botão fica desligado", async () => {
     const l = lista(1, false);
     l.totais.convites_vencidos = 2;

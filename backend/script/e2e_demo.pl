@@ -65,6 +65,37 @@ sub cnpj_dv ($base12) {
 my $CNPJ = cnpj_dv('423189500001');
 
 sub limpar {
+  # #1042/#1048 (demo rede-convite-escolas): as escolas fictícias 60974002 a
+  # 60974009, as contas convidadas nelas e o e-mail fictício da plataforma
+  my @vizinhas = map { sprintf '609740%02d', $_ } 2 .. 9;
+  my $conv = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE cod_inep = ANY(?)', {}, \@vizinhas);
+  if (@$conv) {
+    $dbh->do('DELETE FROM clean.rede_convites WHERE gestor_id = ANY(?)', {}, $conv);
+    $dbh->do('DELETE FROM clean.gestor_confirmacoes WHERE gestor_id = ANY(?)', {}, $conv);
+    $dbh->do('DELETE FROM clean.rede_auditoria WHERE gestor_id = ANY(?)', {}, $conv);
+    $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $conv);
+  }
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@vizinhas);
+  # #1028 (demo escola-entorno): os equipamentos e as vias fictícios do entorno
+  $dbh->do('DELETE FROM clean.school_osm_feature WHERE co_entidade = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.school_osm_query WHERE co_entidade = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.osm_feature WHERE osm_id BETWEEN 9974000001 AND 9974000099');
+  $dbh->do(q{DELETE FROM clean.osm_query WHERE digest = 'demo-1028'});
+  # #1032 (demo rede-canais): o WhatsApp fictício da rede e os envios das escolas
+  $dbh->do('DELETE FROM clean.canal_envios WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
+  $dbh->do("DELETE FROM clean.$_ WHERE tp_dependencia = ? AND co_municipio = ?", {}, $DEP, $MUN) for qw(rede_whatsapp_modelos rede_whatsapp_contas);
+  # #1033 (demo autoavaliacao-indique): as autoavaliações da escola e das vizinhas
+  my $avs = $dbh->selectcol_arrayref('SELECT id FROM clean.autoavaliacoes WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
+  if (@$avs) {
+    $dbh->do("DELETE FROM clean.$_ WHERE autoavaliacao_id = ANY(?)", {}, $avs) for qw(autoavaliacao_cores autoavaliacao_prioridades);
+    $dbh->do('DELETE FROM clean.autoavaliacoes WHERE id = ANY(?)', {}, $avs);
+  }
+  # #1030 (demo rede-conferencia-censo): as duas edições da série das escolas
+  $dbh->do("DELETE FROM clean.$_ WHERE co_entidade = ANY(?)", {}, [ $INEP, @vizinhas ]) for qw(censo_escolas_serie censo_matriculas_serie);
+  $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
+  # os jobs do e-mail que o demo enfileira (o backend do demo não tem worker)
+  $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('rede_convite', 'rede_convite_email') AND state = 'inactive'})
+    if $dbh->selectrow_array(q{SELECT to_regclass('minion_jobs')});
   my $ids = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE email = ANY(?)', {}, [ $EMAIL, $REDE ]);
   $dbh->do('DELETE FROM clean.mural_entradas WHERE cod_inep = ?', {}, $INEP);
   # #980: as imagens (e os arquivos), os links e as redes sociais da rede
@@ -369,6 +400,181 @@ elsif ($demo eq 'mural-rede') {
          retirada => 'pedido', pedido => 'Na foto aparece o rosto de uma criança atrás do canteiro.', ha => '5 hours');
   $img->(galeria => 2, 'A quadra coberta da escola, pintada de novo.',
          revisada => 1, pedido => 'Pedi de novo para tirar a foto da quadra.', ha => '1 hour');
+}
+
+# A conta da secretaria de Vila Esperança, com o vínculo da rede municipal.
+sub rede_conta {
+  my $pm = $app->model('Pesquisa');
+  my $c  = $pm->rede_conta_criar(undef, { nome => 'Secretaria de Vila Esperança', email => $REDE, cargo => 'Técnica da secretaria' });
+  $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
+  $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
+  @out{qw(token papel token_gestor)} = (login($REDE), 'rede', $token);
+  return $c->{conta}{id};
+}
+
+if ($demo eq 'rede-convite-escolas') {
+  # #1042, #1048, #1054: três escolas a convidar e uma com o convite vencido.
+  # O e-mail da plataforma é fictício (smtp.exemplo.test não existe) e o
+  # backend do demo não tem worker: nenhum e-mail sai.
+  my $rede = rede_conta();
+  my $ce = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+                             tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, ?, ?, ?, ?, 'Vila Esperança', 'ZZ', 1, 6)});
+  $ce->execute($ANO, @$_, $DEP, $MUN) for ['60974002', 'Escola Municipal Jatobá'], ['60974003', 'Escola Municipal Aroeira'],
+                                           ['60974004', 'Escola Municipal Buriti'];
+  my $cfgm = $app->model('AppConfig');
+  $cfgm->config_put("canais.email.$_->[0]", $_->[1], 'e2e-demo')
+    for [enabled => 'true'], [smtp_host => 'smtp.exemplo.test'], [from => 'nao-responda@exemplo.test'],
+        [public_base_url => 'http://127.0.0.1:4173'];
+  my $pm = $app->model('Pesquisa');
+  my $cv = $pm->rede_escola_convidar($rede, '60974004', { nome => 'Rosa Buriti', email => 'diretora.buriti@exemplo.test', cargo => 'Diretora' });
+  $dbh->do(q{UPDATE clean.rede_convites SET expira_em = now() - interval '2 days', email_enviado_em = now() - interval '9 days'
+              WHERE gestor_id = ?}, {}, $cv->{conta}{id});
+}
+
+if ($demo eq 'rede-pedidos') {
+  # #1031, #1029: a rede confirma a conta da escola e já tem um pedido
+  # atrasado; o pedido novo nasce no vídeo e a diretora responde.
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  my ($pid) = $dbh->selectrow_array(<<~'SQL', {}, $DEP, $MUN, $rede);
+    INSERT INTO clean.rede_pedidos (tp_dependencia, co_municipio, titulo, motivo, espera, prazo, prazo_original, criado_por)
+    VALUES ($1, $2, 'Ata da última reunião do conselho escolar', 'A prestação de contas ao conselho do Fundeb pede a ata de cada escola.',
+            'documento', current_date - 3, current_date - 3, $3) RETURNING id
+    SQL
+  $dbh->do('INSERT INTO clean.rede_pedidos_escolas (pedido_id, cod_inep) VALUES (?, ?)', {}, $pid, $INEP);
+}
+
+if ($demo eq 'rede-conferencia-censo') {
+  # #1030: duas edições do Censo (2024 e 2025) na série. A Ipê Amarelo perde
+  # 72 matrículas (23%), a pré-escola e a internet; a Jatobá fica estável.
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+             tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, '60974002', 'Escola Municipal Jatobá', ?, ?, 'Vila Esperança', 'ZZ', 1, 6)},
+           {}, $ANO, $DEP, $MUN);
+  my $esc = $dbh->prepare(q{INSERT INTO clean.censo_escolas_serie (nu_ano_censo, co_entidade, tp_situacao_funcionamento, qt_doc_bas, qt_salas_utilizadas,
+                              in_agua_potavel, in_energia_inexistente, in_esgoto_inexistente, in_banheiro, in_cozinha, in_alimentacao, in_internet, in_biblioteca)
+                            VALUES (?, ?, 1, ?, ?, 1, 0, 0, 1, 1, 1, ?, 1)});
+  my $mat = $dbh->prepare(q{INSERT INTO clean.censo_matriculas_serie (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai, qt_mat_fund_af)
+                            VALUES (?, ?, ?, 0, ?, ?, ?)});
+  for my $r ([2024, $INEP, 24, 8, 1, 312, 40, 152, 120], [2025, $INEP, 21, 8, 0, 240, 0, 130, 110],
+             [2024, '60974002', 14, 6, 1, 180, 30, 150, 0], [2025, '60974002', 14, 6, 1, 176, 28, 148, 0]) {
+    my ($a, $i, $doc, $salas, $net, $bas, $pre, $ai, $af) = @$r;
+    $esc->execute($a, $i, $doc, $salas, $net);
+    $mat->execute($a, $i, $bas, $pre, $ai, $af);
+  }
+}
+
+if ($demo eq 'autoavaliacao-indique') {
+  # #1033: a Ipê Amarelo tem a autoavaliação de 2025 concluída e registra a
+  # do ano no vídeo; quatro vizinhas fictícias (contas confirmadas pela rede)
+  # já concluíram a do ano, para o retrato da rede passar do piso de 5.
+  require EduMaps::Model::Autoavaliacao;
+  my $AA = 'EduMaps::Model::Autoavaliacao';
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  @out{qw(token papel token_rede)} = ($token, 'gestor', $out{token});   # o vídeo abre com a diretora
+  my $ano_atual = $AA->ano_atual($dbh);
+  my @cor = qw(verde amarelo vermelho);
+  my $cores = sub ($semente) {
+    my @c;
+    for my $d (1 .. 7) {
+      my $n = scalar @{ $AA->catalogo->{dimensoes}[ $d - 1 ]{indicadores} };
+      push @c, map { { dimensao => $d, indicador => $_, cor => $cor[ ($d * 3 + $_ + $semente) % 3 ] } } 0 .. $n;
+    }
+    return \@c;
+  };
+  my $registrar = sub ($g, $inep, $ano, $semente, %extra) {
+    my $c = $cores->($semente);
+    if (my $enc = $extra{encaminhar}) {
+      my ($l) = grep { $_->{dimensao} == $enc->[0] && $_->{indicador} == $enc->[1] } @$c;
+      @$l{qw(cor encaminhar problema)} = ('vermelho', 1, $enc->[2]);
+    }
+    my ($ok, $err) = $AA->salvar($dbh, $g, $inep, $ano, { realizada_em => "$ano-09-15", coordenacao => 'O Conselho Escolar',
+      participantes => { gestao => 2, professores => 12, familias => 18, estudantes => 9 }, cores => $c, prioridades => [] });
+    die "autoavaliação $inep/$ano: $err->[1]\n" unless $ok;
+    $AA->concluir($dbh, $g, $inep, $ano);
+  };
+  $registrar->($gid, $INEP, $ano_atual - 1, 0);
+  my $n = 0;
+  for my $e (['60974002', 'Escola Municipal Jatobá'], ['60974003', 'Escola Municipal Aroeira'], ['60974004', 'Escola Municipal Buriti'],
+             ['60974005', 'Escola Municipal Pequi']) {
+    $n++;
+    $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+               tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, ?, ?, ?, ?, 'Vila Esperança', 'ZZ', 1, 6)}, {}, $ANO, @$e, $DEP, $MUN);
+    my ($g) = $dbh->selectrow_array(q{INSERT INTO clean.gestores (cod_inep, nome, email, cargo, access_role)
+                                      VALUES (?, ?, ?, 'Diretora', 'gestor') RETURNING id}, {}, $e->[0], "Diretora $n", "diretora.aa$n\@edumaps.test");
+    $dbh->do(q{INSERT INTO clean.gestor_confirmacoes (gestor_id, situacao, decidido_por) VALUES (?, 'confirmada', ?)}, {}, $g, $rede);
+    $registrar->($g, $e->[0], $ano_atual, $n,
+      ($n == 2 ? (encaminhar => [7, 1, 'A quadra está sem cobertura e a reforma depende da prefeitura.']) : ()));
+  }
+}
+
+if ($demo eq 'rede-canais') {
+  # #1032: a conta de WhatsApp da rede, fictícia e já verificada (o token não
+  # é real e o vídeo não testa a conexão nem envia), os três modelos aprovados
+  # e as mensagens cobradas de dois meses, para o gasto por escola.
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  $dbh->do(q{INSERT INTO clean.rede_whatsapp_contas (tp_dependencia, co_municipio, waba_id, phone_number_id, numero_exibicao, token_cifrado,
+             app_secret_cifrado, verify_token, ligado, verificado_em, atualizado_por)
+             VALUES (?, ?, '100000000000001', '100000000000002', '+55 99 90000-0000', '00', '00', 'demo-verify-1032', true, now() - interval '20 days', ?)},
+           {}, $DEP, $MUN, $rede);
+  my $m = $dbh->prepare(q{INSERT INTO clean.rede_whatsapp_modelos (tp_dependencia, co_municipio, tipo, nome, idioma, situacao, categoria, parametros, corpo, verificado_em)
+                          VALUES (?, ?, ?, ?, 'pt_BR', 'APPROVED', 'UTILITY', 4, ?, now() - interval '20 days')});
+  $m->execute($DEP, $MUN, @$_) for
+    ['reuniao', 'convocacao_reuniao', 'A {{1}} convida para a reunião: {{2}}, em {{3}}. Para não receber mais: {{4}}'],
+    ['pesquisa', 'aviso_pesquisa', 'A {{1}} quer ouvir você: {{2}}. Responda até {{3}}. Para não receber mais: {{4}}'],
+    ['prazo', 'lembrete_prazo', 'A {{1}} lembra: {{2}} até {{3}}. Para não receber mais: {{4}}'];
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+             tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, '60974002', 'Escola Municipal Jatobá', ?, ?, 'Vila Esperança', 'ZZ', 1, 6)},
+           {}, $ANO, $DEP, $MUN);
+  for my $e ([$INEP, 'reuniao', 'Reunião de pais do 5º ano', 38, '0 days'], [$INEP, 'prazo', 'Matrícula de 2027', 41, '1 month'],
+             ['60974002', 'pesquisa', 'Pesquisa sobre a merenda', 25, '0 days']) {
+    my ($inep, $tipo, $titulo, $n, $quando) = @$e;
+    my ($id) = $dbh->selectrow_array(q{INSERT INTO clean.canal_envios (cod_inep, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo, status,
+                                         destinatarios, enviados, concluido_em, modelo_tipo, modelo_campos)
+                                       VALUES (?, 'lista', 0, 'Famílias (lista fictícia)', 'whatsapp', 'aviso', ?, '', 'concluido', ?, ?, now() - ?::interval, ?, '[]')
+                                       RETURNING id}, {}, $inep, $titulo, $n, $n, $quando, $tipo);
+    $dbh->do(q{INSERT INTO clean.canal_envio_destinatarios (envio_id, email_hash, status, processado_em, wa_cobrada, wa_categoria, wa_situacao)
+               SELECT ?, 'demo' || g, 'enviado', now() - ?::interval, true, 'utility', 'delivered' FROM generate_series(1, ?) g}, {}, $id, $quando, $n);
+  }
+}
+
+if ($demo eq 'escola-entorno') {
+  # #1028: o entorno já buscado (o vídeo não consulta o Overpass): seis
+  # equipamentos e duas vias fictícios em volta da escola, com as vias
+  # medidas. Duas vias num raio de 500 m dão a confiabilidade "baixa".
+  my ($lon, $lat) = (-62.9, 5.1);
+  $dbh->do(q{UPDATE clean.censo_escolas SET latitude = ?, longitude = ?, geometry = ST_SetSRID(ST_MakePoint(?, ?), 4674)
+             WHERE co_entidade = ? AND nu_ano_censo = ?}, {}, $lat, $lon, $lon, $lat, $INEP, $ANO);
+  my $DIG = 'demo-1028';
+  $dbh->do(q{INSERT INTO clean.osm_query (digest, query, city_fid, raw_results) VALUES (?, '/* demo #1028: sem consulta real */', 'demo', NULL)}, {}, $DIG);
+  $dbh->do(q{INSERT INTO clean.school_osm_query (co_entidade, nu_ano_censo, raio, profiles, digest, updated_at)
+             VALUES (?, ?, 1000, '["transporte","saude","educacao","malha_viaria"]', ?, now() - interval '2 days')}, {}, $INEP, $ANO, $DIG);
+  my $id = 9974000000;
+  my $f = $dbh->prepare(q{INSERT INTO clean.osm_feature (osm_type, osm_id, tags_key, tags_value, category, geom, properties)
+                          VALUES (?, ?, ?, ?, ?, ST_SetSRID(ST_GeomFromText(?), 4674), ?::jsonb)});
+  my $l = $dbh->prepare(q{INSERT INTO clean.school_osm_feature (co_entidade, nu_ano_censo, osm_type, osm_id, raio, distance_m, digest)
+                          VALUES (?, ?, ?, ?, 1000, ?, ?)});
+  my $g = 1 / 110_500;   # graus por metro, perto do equador
+  for my $p (['highway', 'bus_stop', 'Ponto da Praça', 120, 40], ['highway', 'bus_stop', 'Ponto do Mercado', -260, 310],
+             ['amenity', 'clinic', 'Posto de Saúde Vila Esperança', 420, -380], ['amenity', 'pharmacy', 'Farmácia Central', 180, 220],
+             ['amenity', 'library', 'Biblioteca Municipal', -510, -120], ['amenity', 'kindergarten', 'Creche Pequeno Ipê', 650, 560]) {
+    my ($k, $v, $nome, $dx, $dy) = @$p;
+    $f->execute('node', ++$id, $k, $v, "$k=$v", sprintf('POINT(%.7f %.7f)', $lon + $dx * $g, $lat + $dy * $g), to_json({ name => $nome }));
+    $l->execute($INEP, $ANO, 'node', $id, int(sqrt($dx**2 + $dy**2)), $DIG);
+  }
+  for my $v (['Rua das Flores', -700, 30, 700, 30], ['Avenida Central', 80, -700, 80, 700]) {
+    my ($nome, $x1, $y1, $x2, $y2) = @$v;
+    $f->execute('way', ++$id, 'highway', 'residential', 'highway=residential',
+      sprintf('LINESTRING(%.7f %.7f, %.7f %.7f)', $lon + $x1 * $g, $lat + $y1 * $g, $lon + $x2 * $g, $lat + $y2 * $g), to_json({ name => $nome }));
+    $l->execute($INEP, $ANO, 'way', $id, 30, $DIG);
+  }
 }
 
 say to_json(\%out);

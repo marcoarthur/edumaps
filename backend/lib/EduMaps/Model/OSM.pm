@@ -3,7 +3,7 @@ package EduMaps::Model::OSM;
 use Mojo::Base 'EduMaps::Model::Base', -signatures;
 use EduMaps::Services::OSM;
 use EduMaps::Services::OSM::Query;
-use Mojo::JSON qw(decode_json encode_json to_json);
+use Mojo::JSON qw(decode_json encode_json to_json from_json);
 use Time::Piece;
 use utf8;
 
@@ -307,7 +307,9 @@ sub school_pois_geojson($self, $co_entidade, $nu_ano_censo = undef) {
    WHERE $where AND f.geom IS NOT NULL
   }, undef, @params);
 
-  return $json ? decode_json($json) : { type => 'FeatureCollection', features => [] };
+  # o DBD::Pg devolve texto já decodificado (pg_enable_utf8): from_json, não
+  # decode_json, que espera bytes e quebrava com nome acentuado ("Praça")
+  return $json ? from_json($json) : { type => 'FeatureCollection', features => [] };
 }
 
 # ---------------------------------------------------------------------------
