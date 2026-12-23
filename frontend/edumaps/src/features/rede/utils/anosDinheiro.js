@@ -1,6 +1,6 @@
 // #1056 (AR-03): os anos do dinheiro da educação, numa frase, para o
-// cabeçalho do documento do conselho. Cada bloco do dinheiro mostra o último
-// ano com dado, que pode não ser o ano de referência das outras seções.
+// cabeçalho do documento do conselho. Cada bloco do dinheiro mostra o ano de
+// referência quando há dado dele (#1060); senão, o último ano com dado.
 
 /**
  * #1060 (SV-02): o ano dos repasses de uma rede: o de referência, quando há
@@ -32,7 +32,7 @@ export function anosDinheiro(dinheiro, execucao, fnde, ano = null) {
     const t = x.fechado ? `${x.exercicio} (fechada)` : `${x.exercicio} (até o ${x.bimestre}º bimestre)`;
     if (!exec.includes(t)) exec.push(t);
   }
-  return { repasses, execucao: exec, pdde: fnde?.ano ?? null };
+  return { repasses, execucao: exec, pdde: fnde?.ano ?? null, ano: ano ?? null };
 }
 
 /** A frase do cabeçalho; null sem nenhum ano. */
@@ -42,5 +42,11 @@ export function textoAnosDinheiro(a) {
   if (a.repasses?.length) partes.push(`os repasses de ${lista(a.repasses.map(String))}`);
   if (a.execucao?.length) partes.push(`a execução de ${lista(a.execucao)}`);
   if (a.pdde) partes.push(`o PDDE de ${a.pdde}`);
-  return partes.length ? `O dinheiro, no último ano com dado: ${partes.join("; ")}.` : null;
+  if (!partes.length) return null;
+  // #1060: com o ano de referência, a frase diz se o dinheiro é dele
+  const anos = [...(a.repasses ?? []), ...(a.execucao ?? []).map((x) => parseInt(x, 10)), ...(a.pdde ? [a.pdde] : [])];
+  const abre = !a.ano ? "O dinheiro, no último ano com dado"
+    : anos.every((x) => x === a.ano) ? `O dinheiro também é de ${a.ano}`
+    : `O dinheiro, de ${a.ano} quando já há dado; senão, do último ano com dado`;
+  return `${abre}: ${partes.join("; ")}.`;
 }

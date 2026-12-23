@@ -36,7 +36,7 @@ describe("RedeDocumentoDinheiro: o ano de referência (#1060)", () => {
     expect(await screen.findByRole("table", { name: "Repasses de 2024: rede Municipal de ALTA FLORESTA D'OESTE" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "As escolas no FNDE (PDDE) — exercício 2024" })).toBeInTheDocument();
     await waitFor(() => expect(onAnos).toHaveBeenCalled());
-    expect(onAnos.mock.calls.at(-1)[0]).toEqual({ repasses: [2024], execucao: ["2024 (fechada)"], pdde: 2024 });
+    expect(onAnos.mock.calls.at(-1)[0]).toEqual({ repasses: [2024], execucao: ["2024 (fechada)"], pdde: 2024, ano: 2024 });
     expect(pedidos).toContain("/api/rede/dinheiro/execucao?ano_execucao=2024");
     expect(pedidos).toContain("/api/rede/pdde/adimplencia?ano=2024");
   });

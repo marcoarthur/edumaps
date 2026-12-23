@@ -15,7 +15,7 @@ describe("anosDinheiro", () => {
 
   it("junta os anos de cada bloco, sem repetir", () => {
     expect(anosDinheiro(dinheiro, execucao, { ano: 2025 })).toEqual({
-      repasses: [2025], execucao: ["2025 (fechada)", "2026 (até o 5º bimestre)"], pdde: 2025,
+      repasses: [2025], execucao: ["2025 (fechada)", "2026 (até o 5º bimestre)"], pdde: 2025, ano: null,
     });
   });
 
@@ -32,10 +32,15 @@ describe("anosDinheiro", () => {
     expect(anoRepasse(dinheiro.totais[0], null)).toBe(2025);
     expect(anoRepasse({ linhas: [] }, 2024)).toBeUndefined();
     expect(anosDinheiro(dinheiro, null, null, 2024).repasses).toEqual([2025, 2024]);
+    // a frase diz se o dinheiro é do ano de referência
+    expect(textoAnosDinheiro({ repasses: [2024], execucao: ["2024 (fechada)"], pdde: 2024, ano: 2024 })).toBe(
+      "O dinheiro também é de 2024: os repasses de 2024; a execução de 2024 (fechada); o PDDE de 2024.");
+    expect(textoAnosDinheiro({ repasses: [2025], execucao: [], pdde: 2025, ano: 2026 })).toBe(
+      "O dinheiro, de 2026 quando já há dado; senão, do último ano com dado: os repasses de 2025; o PDDE de 2025.");
   });
 
   it("blocos que falharam (null) ou sem dado: sem frase", () => {
-    expect(anosDinheiro(null, null, null)).toEqual({ repasses: [], execucao: [], pdde: null });
+    expect(anosDinheiro(null, null, null)).toEqual({ repasses: [], execucao: [], pdde: null, ano: null });
     expect(textoAnosDinheiro(anosDinheiro(null, null, null))).toBeNull();
     expect(textoAnosDinheiro(anosDinheiro({ totais: [{ linhas: [] }] }, null, null))).toBeNull();
   });

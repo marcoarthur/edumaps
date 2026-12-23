@@ -332,8 +332,10 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   O dinheiro da educação segue o ano de referência quando há dado dele (os
   repasses daquele ano, a execução e o PDDE do exercício); quando ainda não
   há (o dinheiro chega com atraso), cada bloco mostra o último ano com dado.
-  O cabeçalho diz qual ficou, logo abaixo do ano de referência, por exemplo
-  "O dinheiro, no último ano com dado: os repasses de 2025; o PDDE de 2025".
+  O cabeçalho diz qual ficou, logo abaixo do ano de referência: "O dinheiro
+  também é de 2024: …" quando tudo é do ano escolhido, ou "O dinheiro, de
+  2026 quando já há dado; senão, do último ano com dado: os repasses de 2025;
+  o PDDE de 2025" quando algum bloco ainda não tem o ano.
   No fim vem **"As fotos do Mural"**: os pedidos de retirada de foto que
   chegaram no ano, nas escolas da rede, e o que foi decidido (quantos a
   secretaria manteve ou repôs, quantos a escola manteve, repôs ou apagou,
