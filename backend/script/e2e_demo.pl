@@ -65,6 +65,21 @@ sub cnpj_dv ($base12) {
 my $CNPJ = cnpj_dv('423189500001');
 
 sub limpar {
+  # #1042/#1048 (demo rede-convite-escolas): as escolas fictícias 60974002 a
+  # 60974009, as contas convidadas nelas e o e-mail fictício da plataforma
+  my @vizinhas = map { sprintf '609740%02d', $_ } 2 .. 9;
+  my $conv = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE cod_inep = ANY(?)', {}, \@vizinhas);
+  if (@$conv) {
+    $dbh->do('DELETE FROM clean.rede_convites WHERE gestor_id = ANY(?)', {}, $conv);
+    $dbh->do('DELETE FROM clean.gestor_confirmacoes WHERE gestor_id = ANY(?)', {}, $conv);
+    $dbh->do('DELETE FROM clean.rede_auditoria WHERE gestor_id = ANY(?)', {}, $conv);
+    $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $conv);
+  }
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@vizinhas);
+  $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
+  # os jobs do e-mail que o demo enfileira (o backend do demo não tem worker)
+  $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('rede_convite', 'rede_convite_email') AND state = 'inactive'})
+    if $dbh->selectrow_array(q{SELECT to_regclass('minion_jobs')});
   my $ids = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE email = ANY(?)', {}, [ $EMAIL, $REDE ]);
   $dbh->do('DELETE FROM clean.mural_entradas WHERE cod_inep = ?', {}, $INEP);
   # #980: as imagens (e os arquivos), os links e as redes sociais da rede
@@ -369,6 +384,35 @@ elsif ($demo eq 'mural-rede') {
          retirada => 'pedido', pedido => 'Na foto aparece o rosto de uma criança atrás do canteiro.', ha => '5 hours');
   $img->(galeria => 2, 'A quadra coberta da escola, pintada de novo.',
          revisada => 1, pedido => 'Pedi de novo para tirar a foto da quadra.', ha => '1 hour');
+}
+
+# A conta da secretaria de Vila Esperança, com o vínculo da rede municipal.
+sub rede_conta {
+  my $pm = $app->model('Pesquisa');
+  my $c  = $pm->rede_conta_criar(undef, { nome => 'Secretaria de Vila Esperança', email => $REDE, cargo => 'Técnica da secretaria' });
+  $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
+  $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
+  @out{qw(token papel token_gestor)} = (login($REDE), 'rede', $token);
+  return $c->{conta}{id};
+}
+
+if ($demo eq 'rede-convite-escolas') {
+  # #1042, #1048, #1054: três escolas a convidar e uma com o convite vencido.
+  # O e-mail da plataforma é fictício (smtp.exemplo.test não existe) e o
+  # backend do demo não tem worker: nenhum e-mail sai.
+  my $rede = rede_conta();
+  my $ce = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+                             tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, ?, ?, ?, ?, 'Vila Esperança', 'ZZ', 1, 6)});
+  $ce->execute($ANO, @$_, $DEP, $MUN) for ['60974002', 'Escola Municipal Jatobá'], ['60974003', 'Escola Municipal Aroeira'],
+                                           ['60974004', 'Escola Municipal Buriti'];
+  my $cfgm = $app->model('AppConfig');
+  $cfgm->config_put("canais.email.$_->[0]", $_->[1], 'e2e-demo')
+    for [enabled => 'true'], [smtp_host => 'smtp.exemplo.test'], [from => 'nao-responda@exemplo.test'],
+        [public_base_url => 'http://127.0.0.1:4173'];
+  my $pm = $app->model('Pesquisa');
+  my $cv = $pm->rede_escola_convidar($rede, '60974004', { nome => 'Rosa Buriti', email => 'diretora.buriti@exemplo.test', cargo => 'Diretora' });
+  $dbh->do(q{UPDATE clean.rede_convites SET expira_em = now() - interval '2 days', email_enviado_em = now() - interval '9 days'
+              WHERE gestor_id = ?}, {}, $cv->{conta}{id});
 }
 
 say to_json(\%out);

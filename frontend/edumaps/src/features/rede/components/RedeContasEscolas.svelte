@@ -189,7 +189,9 @@
 
     {#if dados.totais.convites_vencidos > 0 || reenvioLote}
       <div class="text-sm bg-amber-50 border border-amber-200 rounded p-3 flex flex-wrap items-center gap-3" data-testid="contas-vencidos">
-        {#if dados.totais.convites_vencidos > 0}
+        <!-- o link novo nasce no job: a recarga logo depois do reenvio ainda
+             pode contar o convite como vencido, e a confirmação vale (#1048) -->
+        {#if dados.totais.convites_vencidos > 0 && !reenvioLote}
           <p class="text-amber-900 flex-1 min-w-0">
             {dados.totais.convites_vencidos === 1 ? "1 convite com o link vencido" : `${dados.totais.convites_vencidos} convites com o link vencido`}:
             a diretora não entrou em 7 dias. Reenvie para mandar um link novo por e-mail.
@@ -245,11 +247,11 @@
                       <span class={`block ${COR[c.situacao] ?? ""}`}>{c.rotulo}</span>
                       {#if c.situacao === "convite_pendente"}
                         <span class="block text-gray-600" data-testid="conta-convite-email">
-                          {#if reenviado === c.id}E-mail do convite na fila.
+                          {#if reenviado === c.id || (reenvioLote && c.convite_vencido)}E-mail do convite na fila.
                           {:else if c.convite_email_falhou}<span class="text-red-800">O e-mail do convite falhou.</span>
                           {:else if c.convite_email_em}Convite enviado por e-mail em {dataHora(c.convite_email_em)}.
                           {/if}
-                          {#if c.convite_vencido && reenviado !== c.id}
+                          {#if c.convite_vencido && reenviado !== c.id && !reenvioLote}
                             <span class="block text-amber-800 font-semibold" data-testid="conta-convite-vencido">
                               {c.convite_expira_em ? `O link venceu em ${dia(c.convite_expira_em)}.` : "Sem link válido."}
                             </span>
