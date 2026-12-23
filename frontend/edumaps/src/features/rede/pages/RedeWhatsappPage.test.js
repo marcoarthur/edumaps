@@ -88,6 +88,8 @@ describe("RedeWhatsappPage", () => {
     await fireEvent.click(screen.getByRole("button", { name: /O aviso de entrega da Meta/ }));
     expect(screen.getByTestId("wa-webhook")).toHaveTextContent("/api/canais/whatsapp/webhook/abc");
     const gasto = within(screen.getByTestId("wa-gasto"));
+    // só a primeira letra do mês em maiúscula (o capitalize do CSS dava "De")
+    expect(screen.getByTestId("wa-gasto").querySelector("summary strong").textContent).toMatch(/^[A-Z][a-zç]+ de \d{4}$/);
     expect(gasto.getByText("Escola Zap: R$ 0,10 estimados em 2 mensagens cobradas")).toBeInTheDocument();
     expect(screen.getByText(/Preço usado: utilidade R\$ 0,05 por mensagem/)).toBeInTheDocument();
   });

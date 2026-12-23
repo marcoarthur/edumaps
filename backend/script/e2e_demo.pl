@@ -76,6 +76,9 @@ sub limpar {
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $conv);
   }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@vizinhas);
+  # #1032 (demo rede-canais): o WhatsApp fictício da rede e os envios das escolas
+  $dbh->do('DELETE FROM clean.canal_envios WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
+  $dbh->do("DELETE FROM clean.$_ WHERE tp_dependencia = ? AND co_municipio = ?", {}, $DEP, $MUN) for qw(rede_whatsapp_modelos rede_whatsapp_contas);
   # #1033 (demo autoavaliacao-indique): as autoavaliações da escola e das vizinhas
   my $avs = $dbh->selectcol_arrayref('SELECT id FROM clean.autoavaliacoes WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
   if (@$avs) {
@@ -502,6 +505,38 @@ if ($demo eq 'autoavaliacao-indique') {
     $dbh->do(q{INSERT INTO clean.gestor_confirmacoes (gestor_id, situacao, decidido_por) VALUES (?, 'confirmada', ?)}, {}, $g, $rede);
     $registrar->($g, $e->[0], $ano_atual, $n,
       ($n == 2 ? (encaminhar => [7, 1, 'A quadra está sem cobertura e a reforma depende da prefeitura.']) : ()));
+  }
+}
+
+if ($demo eq 'rede-canais') {
+  # #1032: a conta de WhatsApp da rede, fictícia e já verificada (o token não
+  # é real e o vídeo não testa a conexão nem envia), os três modelos aprovados
+  # e as mensagens cobradas de dois meses, para o gasto por escola.
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  $dbh->do(q{INSERT INTO clean.rede_whatsapp_contas (tp_dependencia, co_municipio, waba_id, phone_number_id, numero_exibicao, token_cifrado,
+             app_secret_cifrado, verify_token, ligado, verificado_em, atualizado_por)
+             VALUES (?, ?, '100000000000001', '100000000000002', '+55 99 90000-0000', '00', '00', 'demo-verify-1032', true, now() - interval '20 days', ?)},
+           {}, $DEP, $MUN, $rede);
+  my $m = $dbh->prepare(q{INSERT INTO clean.rede_whatsapp_modelos (tp_dependencia, co_municipio, tipo, nome, idioma, situacao, categoria, parametros, corpo, verificado_em)
+                          VALUES (?, ?, ?, ?, 'pt_BR', 'APPROVED', 'UTILITY', 4, ?, now() - interval '20 days')});
+  $m->execute($DEP, $MUN, @$_) for
+    ['reuniao', 'convocacao_reuniao', 'A {{1}} convida para a reunião: {{2}}, em {{3}}. Para não receber mais: {{4}}'],
+    ['pesquisa', 'aviso_pesquisa', 'A {{1}} quer ouvir você: {{2}}. Responda até {{3}}. Para não receber mais: {{4}}'],
+    ['prazo', 'lembrete_prazo', 'A {{1}} lembra: {{2}} até {{3}}. Para não receber mais: {{4}}'];
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+             tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, '60974002', 'Escola Municipal Jatobá', ?, ?, 'Vila Esperança', 'ZZ', 1, 6)},
+           {}, $ANO, $DEP, $MUN);
+  for my $e ([$INEP, 'reuniao', 'Reunião de pais do 5º ano', 38, '0 days'], [$INEP, 'prazo', 'Matrícula de 2027', 41, '1 month'],
+             ['60974002', 'pesquisa', 'Pesquisa sobre a merenda', 25, '0 days']) {
+    my ($inep, $tipo, $titulo, $n, $quando) = @$e;
+    my ($id) = $dbh->selectrow_array(q{INSERT INTO clean.canal_envios (cod_inep, alvo_tipo, alvo_id, alvo_nome, canal, operacao, assunto, corpo, status,
+                                         destinatarios, enviados, concluido_em, modelo_tipo, modelo_campos)
+                                       VALUES (?, 'lista', 0, 'Famílias (lista fictícia)', 'whatsapp', 'aviso', ?, '', 'concluido', ?, ?, now() - ?::interval, ?, '[]')
+                                       RETURNING id}, {}, $inep, $titulo, $n, $n, $quando, $tipo);
+    $dbh->do(q{INSERT INTO clean.canal_envio_destinatarios (envio_id, email_hash, status, processado_em, wa_cobrada, wa_categoria, wa_situacao)
+               SELECT ?, 'demo' || g, 'enviado', now() - ?::interval, true, 'utility', 'delivered' FROM generate_series(1, ?) g}, {}, $id, $quando, $n);
   }
 }
 

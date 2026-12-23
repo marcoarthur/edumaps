@@ -29,6 +29,8 @@
   const webhook = $derived(dados?.webhook_caminho ? `${window.location.origin}${dados.webhook_caminho}` : "");
   const podeLigar = $derived(dados?.configurada && !dados.suspenso && dados.verificado_em && dados.modelos.some((m) => m.usavel));
 
+  // só a primeira letra ("Dezembro de 2026"; o capitalize do CSS dava "De")
+  const inicialMaiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const nomeRede = (r) => {
     const v = vinculos.find((x) => x.tp_dependencia === r.tp_dependencia && x.co_municipio === r.co_municipio);
     return v ? `Rede ${String(v.dependencia).toLowerCase()} de ${v.municipio}` : `Rede ${r.tp_dependencia}/${r.co_municipio}`;
@@ -218,7 +220,7 @@
           {#each dados.gasto.meses as m (m.mes)}
             <li class="border-t border-regua pt-2">
               <details>
-                <summary class="cursor-pointer text-sm"><strong class="capitalize">{mesExtenso(m.mes)}</strong>: {gastoTexto(m)}</summary>
+                <summary class="cursor-pointer text-sm"><strong>{inicialMaiuscula(mesExtenso(m.mes))}</strong>: {gastoTexto(m)}</summary>
                 <ul class="mt-2 text-sm text-gray-700 space-y-1">
                   {#each m.escolas as e (e.cod_inep)}<li>{e.escola}: {gastoTexto(e)}</li>{/each}
                 </ul>
