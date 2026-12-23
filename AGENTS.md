@@ -246,6 +246,24 @@ Rscript inst/scripts/dependencias.R instalar DESCRIPTION https://cloud.r-project
 No host, o `plumber` exige a biblioteca de sistema `libsodium-dev`
 (`sudo apt-get install libsodium-dev`).
 
+## Vídeo de demonstração por funcionalidade (decisão de 2026-12-23)
+
+**Toda funcionalidade nova com tela ganha o seu demo no mesmo ciclo**: um
+teste e2e que grava e narra o fluxo (`frontend/edumaps/e2e/demo/`, como
+descreve o README da pasta), com os dados fictícios no
+`backend/script/e2e_demo.pl`. O demo entra **no PR da funcionalidade** e é
+gravado **antes de pedir a validação visual**:
+
+```bash
+EDUMAPS_PERL=$HOME/perl5/perlbrew/perls/perl-5.44.0/bin/perl \
+  sg docker -c 'frontend/edumaps/e2e/demo/run.sh <funcionalidade>-<fluxo>'
+```
+
+Mudança sem fluxo de usuário (só backend, configuração da administração)
+não precisa de demo; o PR diz isso. A regra nasceu quando se viu que, de 18
+a 23/12, nenhuma funcionalidade nova tinha ganho vídeo. O canal no YouTube
+espera 95% das funcionalidades com demo.
+
 ## Auditoria de telas (#1015)
 
 A verificação que segura a **página-depósito** (a página que cresce uma
