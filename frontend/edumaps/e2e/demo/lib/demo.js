@@ -8,6 +8,7 @@
 //     cada clique (o vídeo é sem áudio e o gravador não mostra o cursor);
 //   * pausa entre os passos (DEMO_PAUSA, em ms) e rola a página com suavidade;
 //   * bloqueia toda requisição fora de 127.0.0.1/localhost (sem rede externa);
+//     os tiles do mapa de fundo são desenhados aqui, fictícios (#1064);
 //   * no fim grava, em e2e-demo-output/<demo>/, o video.webm, o
 //     metadata.json e o script.md.
 import { test as base, expect } from "@playwright/test";
@@ -15,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { NARRACAO, VOZ, sintetizar, srt } from "./fala.js";
+import { tileDaUrl, svgDoTile } from "./tiles.js";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const SAIDA = path.resolve(AQUI, "../../../e2e-demo-output");
@@ -78,6 +80,7 @@ class Demo {
     this.cenas = [];
     this.info = null;
     this.externos = new Set();
+    this.tilesFicticios = 0;
     this.texto = "";
   }
 
@@ -260,6 +263,7 @@ class Demo {
       pausa_ms: PAUSA,
       dados: "fictícios (seed do e2e/demo/run.sh: escola, município e gestora inventados)",
       rede_externa_bloqueada: [...this.externos].sort(),
+      ...(this.tilesFicticios ? { mapa_de_fundo: `fictício, desenhado pelo demo (${this.tilesFicticios} tiles; nenhum baixado)` } : {}),
       cenas,
       passos: cenas.flatMap((c) => c.acoes.map((a) => ({ cena: c.ordem, t: a.t, acao: a.texto }))),
       narracao: this.#narracao(dir),
@@ -308,6 +312,12 @@ export const test = base.extend({
     await context.route("**/*", (route) => {
       const u = new URL(route.request().url());
       if (u.protocol === "data:" || u.protocol === "blob:" || LOCAIS.has(u.hostname)) return route.continue();
+      // #1064: o fundo do mapa, desenhado pelo demo (nenhum tile é baixado)
+      const tile = tileDaUrl(u.href);
+      if (tile) {
+        d.tilesFicticios++;
+        return route.fulfill({ status: 200, contentType: "image/svg+xml", body: svgDoTile(tile) });
+      }
       d.externos.add(u.host);
       return route.abort();
     });
