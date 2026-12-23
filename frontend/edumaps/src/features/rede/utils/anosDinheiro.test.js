@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { anosDinheiro, textoAnosDinheiro } from "./anosDinheiro.js";
+import { anosDinheiro, textoAnosDinheiro, anoRepasse } from "./anosDinheiro.js";
 
 // #1056 (AR-03): os anos do dinheiro no cabeçalho do documento do conselho.
 describe("anosDinheiro", () => {
@@ -24,6 +24,14 @@ describe("anosDinheiro", () => {
       "O dinheiro, no último ano com dado: os repasses de 2025; a execução de 2025 (fechada) e 2026 (até o 5º bimestre); o PDDE de 2025.",
     );
     expect(textoAnosDinheiro({ repasses: [2025], execucao: [], pdde: null })).toBe("O dinheiro, no último ano com dado: os repasses de 2025.");
+  });
+
+  it("#1060: os repasses no ano de referência quando há linha dele; senão, o último", () => {
+    expect(anoRepasse(dinheiro.totais[0], 2024)).toBe(2024);
+    expect(anoRepasse(dinheiro.totais[1], 2024)).toBe(2025);
+    expect(anoRepasse(dinheiro.totais[0], null)).toBe(2025);
+    expect(anoRepasse({ linhas: [] }, 2024)).toBeUndefined();
+    expect(anosDinheiro(dinheiro, null, null, 2024).repasses).toEqual([2025, 2024]);
   });
 
   it("blocos que falharam (null) ou sem dado: sem frase", () => {
