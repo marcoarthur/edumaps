@@ -176,6 +176,22 @@ subtest 'chat_llm_config: só campos definidos' => sub {
   is $cfg2->{api_key}, 'sk-teste-1234567890', 'config persistida (nova instância do model)';
 };
 
+subtest '#1055: os servidores do Overpass (osm_config)' => sub {
+  my $P = 'https://overpass-api.de/api/interpreter';
+  $t->app->schema->storage->dbh->do(q{DELETE FROM app_config.items WHERE key = 'integrations.osm.overpass_urls'});
+  is $model->osm_config->{overpass_urls}, [$P], 'sem config: o servidor de sempre';
+  $model->config_put('integrations.osm.overpass_urls',
+    'https://b.exemplo.test/api/interpreter, http://inseguro.exemplo.test/api ftp://x  https://b.exemplo.test/api/interpreter;https://c.exemplo.test/api/interpreter',
+    'admin@edumaps.test');
+  is $model->osm_config->{overpass_urls},
+    ['https://b.exemplo.test/api/interpreter', 'https://c.exemplo.test/api/interpreter'],
+    'em ordem, só https, sem repetição';
+  $model->config_put('integrations.osm.overpass_urls', join(' ', map { "https://s$_.exemplo.test/i" } 1 .. 7), 'admin@edumaps.test');
+  is scalar @{ $model->osm_config->{overpass_urls} }, 5, 'até 5';
+  $model->config_put('integrations.osm.overpass_urls', 'nada válido aqui', 'admin@edumaps.test');
+  is $model->osm_config->{overpass_urls}, [$P], 'nada válido: o servidor de sempre';
+};
+
 $ENV{EDUMAPS_CONFIG_MASTER_KEY} = $BACKUP_KEY if defined $BACKUP_KEY;
 
 done_testing;

@@ -24,6 +24,13 @@ sub register ($self, $app, $config){
 # outras perdem o "at <arquivo> line N" (o caminho do servidor não sai daqui).
 our $FALHA_MAPAS = 'O serviço de mapas (OpenStreetMap) não respondeu agora. Se havia uma busca anterior, os equipamentos dela continuam; tente de novo mais tarde.';
 
+# #1055 (AR-02): os servidores do Overpass do Painel de Configuração; sem a
+# config (ou se ela falhar), o servidor de sempre.
+sub overpass_urls ($app) {
+  my $u = eval { $app->model('AppConfig')->osm_config->{overpass_urls} };
+  return $u && @$u ? $u : [ $EduMaps::Services::OSM::OVERPASS_PADRAO ];
+}
+
 sub mensagem_falha ($err) {
   my $m = "$err";
   return $FALHA_MAPAS if $m =~ /Overpass|timeout|Bad Gateway|Service Unavailable|Gateway Time-?out|Falha na conex/i;
@@ -80,6 +87,7 @@ sub _query_osm_school($job, $args) {
       ? (service_class => $app->config->{osm_service_class}) : () ),
     ( defined $app->config->{osm_min_interval}
       ? (min_interval => $app->config->{osm_min_interval}) : () ),
+    overpass_urls => overpass_urls($app),   # #1055
   );
 
   # Encaminha o progresso do Model/Service para as "notes" do job

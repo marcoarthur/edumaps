@@ -81,6 +81,22 @@ my %TREE = (
         ],
       },
       {
+        # #1055 (AR-02): os servidores do Overpass. Lida por osm_config.
+        key      => 'osm',
+        label    => 'OpenStreetMap (a busca do entorno)',
+        children => [
+          {
+            key         => 'integrations.osm.overpass_urls',
+            label       => 'Servidores do Overpass, em ordem',
+            description => 'Endereços https da API do Overpass, separados por vírgula ou espaço. A busca do entorno usa o primeiro; quando ele não responde depois das tentativas, passa ao próximo. Use servidores cuja política de uso permite este volume (o EduMaps se identifica pelo User-Agent e espaça as chamadas). Até 5. Vazio: só https://overpass-api.de/api/interpreter.',
+            example     => 'https://overpass-api.de/api/interpreter, https://overpass.kumi.systems/api/interpreter',
+            type        => 'text',
+            sensitive   => 0,
+            enabled     => 1,
+          },
+        ],
+      },
+      {
         key      => 'assistant_censo',
         label    => 'Assistente do Censo',
         children => [
@@ -1046,6 +1062,23 @@ sub dinheiro_config ($self) {
   my $cfg = $self->_canais_group_config('dinheiro.pdde', [qw/saldo_parado_dias/], []);
   my $v = $cfg->{saldo_parado_dias};
   return { saldo_parado_dias => (defined $v && !ref $v && $v =~ /^\d+\z/ && $v >= 1) ? $v + 0 : 120 };
+}
+
+# #1055 (AR-02): os servidores do Overpass, em ordem. Só https com host,
+# sem repetição, até 5; vazio ou nada válido vale o servidor de sempre.
+sub osm_config ($self) {
+  require EduMaps::Services::OSM;
+  require Mojo::URL;
+  my $v = $self->_canais_group_config('integrations.osm', [qw/overpass_urls/], [])->{overpass_urls};
+  my (@urls, %visto);
+  for my $u (split /[\s,;]+/, (defined $v && !ref $v) ? $v : '') {
+    my $url = Mojo::URL->new($u);
+    next unless ($url->scheme // '') eq 'https' && $url->host;
+    next if $visto{"$url"}++;
+    push @urls, "$url";
+    last if @urls == 5;
+  }
+  return { overpass_urls => @urls ? \@urls : [ $EduMaps::Services::OSM::OVERPASS_PADRAO ] };
 }
 
 # #885: a config do monitoramento do dados.gov.br (chave decifrada em

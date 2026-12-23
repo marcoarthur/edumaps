@@ -59,7 +59,12 @@ has ua           => sub ($self) {
   $ua->transactor->name($self->user_agent);
   return $ua;
 };
-has overpass_url => sub { Mojo::URL->new('https://overpass-api.de/api/interpreter') };
+our $OVERPASS_PADRAO = 'https://overpass-api.de/api/interpreter';
+has overpass_url => sub { Mojo::URL->new($OVERPASS_PADRAO) };
+# #1055 (AR-02): os servidores, em ordem. Quando um não responde (falhas
+# transitórias em todas as tentativas), tenta o próximo. Sem a lista, só o
+# overpass_url.
+has overpass_urls => sub ($self) { [ $self->overpass_url ] };
 has offline      => sub { 0 };
 has fixture      => sub { undef };
 
@@ -129,6 +134,27 @@ sub _load_fixture($self) {
 # - `min_interval` (segundos) espaço chamadas consecutivas, se configurado.
 # - Retry só para falhas transitórias (429/504/5xx/rede); 4xx é definitivo.
 sub _request_com_retry($self, $ql) {
+  my @urls = map { ref $_ ? $_ : Mojo::URL->new($_) } @{ $self->overpass_urls || [] };
+  @urls = ($self->overpass_url) unless @urls;
+  my $erro;
+  for my $i (0 .. $#urls) {
+    $self->overpass_url($urls[$i]);
+    my $data = eval { $self->_request_servidor($ql) };
+    if (!$@) {
+      $self->log->info(sprintf 'Overpass respondeu: %s', $urls[$i]->host) if $i > 0;
+      return $data;
+    }
+    $erro = $@;
+    # 4xx (excepto 429) é definitivo: o pedido está errado em qualquer servidor
+    die $erro unless $erro =~ /^Overpass: falha persistente/;
+    $self->log->warn(sprintf 'Overpass %s não respondeu; %s', $urls[$i]->host,
+      $i < $#urls ? 'tentando o próximo servidor' : 'não há outro servidor') if @urls > 1;
+  }
+  die $erro;
+}
+
+# As tentativas num servidor (o overpass_url atual).
+sub _request_servidor($self, $ql) {
   return $self->_com_lock(sub {
     $self->_respeitar_intervalo;
 
@@ -225,6 +251,17 @@ sub _request($self, $ql) {
     $self->_http_code($res->code);   # lido pelo retry (429/504/5xx transitórios)
     $self->log->error(sprintf 'Overpass falhou: %s (HTTP %s)', $ql, $res->code);
     die sprintf 'Overpass retornou HTTP %s: %s', $res->code, $res->message;
+  }
+
+  # #1055: servidor que responde 200 com a página de erro do Overpass (HTML,
+  # "runtime error") em vez de JSON: falha do servidor, passageira.
+  if (($res->headers->content_type // '') !~ /json/i && $res->body !~ /^\s*\{/) {
+    $self->_http_code(503);
+    my ($motivo) = $res->body =~ m{<strong[^>]*>Error</strong>:\s*([^<]+)};
+    $motivo //= 'sem detalhe';
+    $motivo =~ s/\s+\z//;
+    $self->log->error(sprintf 'Overpass %s respondeu sem JSON: %s', $self->overpass_url->host, $motivo);
+    die sprintf "Overpass respondeu sem JSON: %s\n", $motivo;
   }
 
   $self->_http_code(undef);   # sucesso: limpa o rasto da tentativa anterior
