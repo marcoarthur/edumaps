@@ -76,6 +76,12 @@ sub limpar {
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $conv);
   }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@vizinhas);
+  # #1033 (demo autoavaliacao-indique): as autoavaliações da escola e das vizinhas
+  my $avs = $dbh->selectcol_arrayref('SELECT id FROM clean.autoavaliacoes WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
+  if (@$avs) {
+    $dbh->do("DELETE FROM clean.$_ WHERE autoavaliacao_id = ANY(?)", {}, $avs) for qw(autoavaliacao_cores autoavaliacao_prioridades);
+    $dbh->do('DELETE FROM clean.autoavaliacoes WHERE id = ANY(?)', {}, $avs);
+  }
   # #1030 (demo rede-conferencia-censo): as duas edições da série das escolas
   $dbh->do("DELETE FROM clean.$_ WHERE co_entidade = ANY(?)", {}, [ $INEP, @vizinhas ]) for qw(censo_escolas_serie censo_matriculas_serie);
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
@@ -450,6 +456,52 @@ if ($demo eq 'rede-conferencia-censo') {
     my ($a, $i, $doc, $salas, $net, $bas, $pre, $ai, $af) = @$r;
     $esc->execute($a, $i, $doc, $salas, $net);
     $mat->execute($a, $i, $bas, $pre, $ai, $af);
+  }
+}
+
+if ($demo eq 'autoavaliacao-indique') {
+  # #1033: a Ipê Amarelo tem a autoavaliação de 2025 concluída e registra a
+  # do ano no vídeo; quatro vizinhas fictícias (contas confirmadas pela rede)
+  # já concluíram a do ano, para o retrato da rede passar do piso de 5.
+  require EduMaps::Model::Autoavaliacao;
+  my $AA = 'EduMaps::Model::Autoavaliacao';
+  my $rede = rede_conta();
+  my ($gid) = $dbh->selectrow_array('SELECT id FROM clean.gestores WHERE email = ?', {}, $EMAIL);
+  $app->model('Pesquisa')->rede_conta_escola_decidir($rede, $gid, 'confirmada');
+  @out{qw(token papel token_rede)} = ($token, 'gestor', $out{token});   # o vídeo abre com a diretora
+  my $ano_atual = $AA->ano_atual($dbh);
+  my @cor = qw(verde amarelo vermelho);
+  my $cores = sub ($semente) {
+    my @c;
+    for my $d (1 .. 7) {
+      my $n = scalar @{ $AA->catalogo->{dimensoes}[ $d - 1 ]{indicadores} };
+      push @c, map { { dimensao => $d, indicador => $_, cor => $cor[ ($d * 3 + $_ + $semente) % 3 ] } } 0 .. $n;
+    }
+    return \@c;
+  };
+  my $registrar = sub ($g, $inep, $ano, $semente, %extra) {
+    my $c = $cores->($semente);
+    if (my $enc = $extra{encaminhar}) {
+      my ($l) = grep { $_->{dimensao} == $enc->[0] && $_->{indicador} == $enc->[1] } @$c;
+      @$l{qw(cor encaminhar problema)} = ('vermelho', 1, $enc->[2]);
+    }
+    my ($ok, $err) = $AA->salvar($dbh, $g, $inep, $ano, { realizada_em => "$ano-09-15", coordenacao => 'O Conselho Escolar',
+      participantes => { gestao => 2, professores => 12, familias => 18, estudantes => 9 }, cores => $c, prioridades => [] });
+    die "autoavaliação $inep/$ano: $err->[1]\n" unless $ok;
+    $AA->concluir($dbh, $g, $inep, $ano);
+  };
+  $registrar->($gid, $INEP, $ano_atual - 1, 0);
+  my $n = 0;
+  for my $e (['60974002', 'Escola Municipal Jatobá'], ['60974003', 'Escola Municipal Aroeira'], ['60974004', 'Escola Municipal Buriti'],
+             ['60974005', 'Escola Municipal Pequi']) {
+    $n++;
+    $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+               tp_situacao_funcionamento, qt_salas_utilizadas) VALUES (?, ?, ?, ?, ?, 'Vila Esperança', 'ZZ', 1, 6)}, {}, $ANO, @$e, $DEP, $MUN);
+    my ($g) = $dbh->selectrow_array(q{INSERT INTO clean.gestores (cod_inep, nome, email, cargo, access_role)
+                                      VALUES (?, ?, ?, 'Diretora', 'gestor') RETURNING id}, {}, $e->[0], "Diretora $n", "diretora.aa$n\@edumaps.test");
+    $dbh->do(q{INSERT INTO clean.gestor_confirmacoes (gestor_id, situacao, decidido_por) VALUES (?, 'confirmada', ?)}, {}, $g, $rede);
+    $registrar->($g, $e->[0], $ano_atual, $n,
+      ($n == 2 ? (encaminhar => [7, 1, 'A quadra está sem cobertura e a reforma depende da prefeitura.']) : ()));
   }
 }
 
