@@ -37,6 +37,7 @@ has stall_timeout        => 600;   # segundos sem progresso até abortar
 has stall_check_interval => 60;    # segundos entre verificações
 has _stall_last_at       => sub { time };
 has _stall_last_sig      => sub { '' };
+has '_stall_job';                  # o job em execução (#1063)
 
 # Contexto mínimo passado a cada job (ver EduMaps::Ingestion::App). Lazy:
 # construir o Runner não abre ligação nenhuma à base de dados. Nos testes é
@@ -90,16 +91,34 @@ sub register_job ($self, $job_class, $config = undef) {
 # mais contadores leves da BD. Se algo disto muda, houve progresso.
 # Directório de trabalho dos loaders. O contexto mínimo (App.pm) não expõe
 # `home`, por isso cai para o cwd — o ingestion_runner corre sempre de backend/.
+#
+# #1063: durante um job que declara o próprio diretório (`dir_trabalho`, ex.:
+# data/ingestao/cgu), o vigia olha esse diretório, com as subpastas. Antes ele
+# só listava os ficheiros soltos de data/ingestao: o download da CGU, numa
+# subpasta, ficava invisível, e os ficheiros parados de outras cargas faziam a
+# assinatura não mudar: a carga caía por [STALL] em pleno download.
 sub _stall_dir ($self) {
+  if (my $job = $self->_stall_job) {
+    my $d = $job->can('dir_trabalho') ? eval { $job->dir_trabalho } : undef;
+    return path($d) if defined $d && length $d;
+  }
   return path('data', 'ingestao');
+}
+
+# Os ficheiros que entram na assinatura: com o diretório do job, a árvore
+# dele; sem ele, só os soltos de data/ingestao, como antes.
+sub _stall_files ($self, $dir) {
+  return () unless $dir && -d $dir;
+  my $c = $self->_stall_job && $dir ne path('data', 'ingestao')
+    ? $dir->list_tree : $dir->list;
+  return grep { -f $_ } sort { "$a" cmp "$b" } $c->each;
 }
 
 sub _progress_sig ($self) {
   my @parts;
   my $dir = $self->_stall_dir;
-  if ($dir && -d $dir) {
-    for my $f (sort $dir->list->each) {
-      next unless -f $f;
+  {
+    for my $f ($self->_stall_files($dir)) {
       my @st = stat($f);
       next unless @st;
       my $lines = 0;
@@ -107,7 +126,7 @@ sub _progress_sig ($self) {
         if (open my $fh, '<', $f) { $lines = () = <$fh>; close $fh }
       }
       else { $lines = $st[7] }
-      push @parts, join(':', $f->basename, $st[7], int($st[9] // time), $lines);
+      push @parts, join(':', $f->to_rel($dir), $st[7], int($st[9] // time), $lines);
     }
   }
   if ($self->app && eval { $self->app->can('schema') && $self->app->schema }) {
@@ -212,6 +231,7 @@ sub run_job ($self, $job_name, $args = {}) {
   my $prazo_job = $job->can('stall_timeout') ? $job->stall_timeout : undef;
   $self->stall_timeout($prazo_job)
     if defined $prazo_job && $prazo_runner > 0 && $prazo_job > $prazo_runner;
+  $self->_stall_job($job);
   $self->_install_stall_watch;
 
   my $ok = eval {
@@ -219,6 +239,7 @@ sub run_job ($self, $job_name, $args = {}) {
     1;
   };
   $self->stall_timeout($prazo_runner);
+  $self->_stall_job(undef);
   $ok or do {
     my $error = $@ || 'Erro desconhecido';
     $self->_remove_stall_watch;
