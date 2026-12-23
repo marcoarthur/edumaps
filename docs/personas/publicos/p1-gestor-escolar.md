@@ -224,7 +224,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(SV, 23/12)** SV-01: a busca do entorno segue dependendo dos servidores públicos (caíram juntos e os alternativos voltaram depois); um servidor próprio é a decisão do developer.
+- **(SV, 23/12)** SV-01 decidido pelo developer (23/12): manter os servidores públicos do Overpass, decisão final. Não reabrir sem fato novo (por exemplo, um piloto que dependa do entorno).
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
 - Rodada GM (2026-12-18, **adotaria**): GM-01 → #998, entregue (#1000); GM-04 e GM-05 → #999, entregue (#1001); GM-06 → #1003, entregue (#1006). Reavaliar a trilha quando houver ofertas no catálogo.

@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-23: rodada SV e a decisão do Overpass
+
+- **Rodada SV** (a rodada AR como entregue): vereditos mantidos. Os servidores públicos alternativos do Overpass caíram junto com o de sempre e voltaram depois dele.
+- **Decisão do developer (23/12), final:** manter os servidores públicos do Overpass; sem servidor próprio (SV-01). Não reabrir sem fato novo.
+- **SV-02:** issue #1060 (o dinheiro do documento do conselho no ano de referência), aberta com o OK do developer.
+- **Plano:** v2.82 (a rodada) e v2.83 (a decisão).
+
 ## Sessão 2026-12-23: o ano do dinheiro no conselho (#1056)
 
 - **PR #1059 mergeado** com o OK do developer; #1056 fechada. Só frontend: `utils/anosDinheiro.js` e a linha "O dinheiro, no último ano com dado: …" no cabeçalho do modo do conselho.

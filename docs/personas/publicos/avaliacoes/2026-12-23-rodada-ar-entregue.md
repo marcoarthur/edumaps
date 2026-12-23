@@ -69,3 +69,8 @@ Issues só com o OK do developer.
 
 1. **SV-02, o dinheiro no ano de referência.** Pequeno, só frontend (as rotas já aceitam o ano).
 2. **SV-01:** levar ao developer a decisão sobre um servidor Overpass próprio (custo, onde roda, quem opera). Sem issue até a decisão.
+
+## Decisão e issue (developer, 23/12)
+
+- **SV-01: decisão final do developer, manter os servidores públicos do Overpass.** Sem servidor próprio; a lista em ordem (#1055) fica para a administração usar se quiser, e a falha segue explicada em palavras (#1049). O risco fica registrado no plano (§9) como aceito.
+- **SV-02:** issue #1060.

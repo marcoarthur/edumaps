@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-23 — Decisão do developer: os servidores públicos do Overpass (a v2.83)
+
+- **Decisão (developer, 23/12):** manter os servidores públicos do Overpass como decisão final; sem servidor próprio (SV-01).
+- **No plano:** a linha da versão; a §9 com o risco aceito por decisão do developer; o passo 4e com a decisão e a issue #1060 (SV-02).
+- **Pendência:** #1060; o e-mail da plataforma no ambiente do piloto.
+
 ### 2026-12-23 — Rodada SV (a rodada AR como entregue): a v2.82
 
 - **Rodada:** [avaliacoes/2026-12-23-rodada-ar-entregue.md](publicos/avaliacoes/2026-12-23-rodada-ar-entregue.md). Vereditos mantidos (P1, P2, P5); P3, P4 e P6 não se aplicam.
