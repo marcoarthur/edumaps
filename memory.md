@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-24: rodada TR e os repasses até o mês (#1067)
+
+- **Rodada TR** (23/12): vereditos mantidos; TR-01 → #1067; TR-02 → #1068 (licença e arquivos dos repasses em `/fontes`).
+- **PR #1069 mergeado** com o OK do developer; #1067 fechada. A rota do dinheiro da rede devolve a `cobertura` por ano; o documento do conselho e a tela do dinheiro dizem "até <mês>" / "até dezembro, parcial". Completo = dezembro + carga depois do fim do ano.
+- **Pendente:** #1068; `/municipio/dinheiro` sem o mês (sem issue); FV-02.
+- **Ciclo:** nota técnica 387; ciclo `2026-12-24-repasses-ate-o-mes`; plano v2.88.
+
 ## Sessão 2026-12-23: rodada FV, o vigia das cargas e os repasses (#1063, #1064)
 
 - **Rodada FV:** vereditos mantidos; FV-01 (repasses só de 2025) → #1063; FV-03 (mapa sem fundo no vídeo) → #1064; FV-02 (onde os vídeos ficam até o canal) é decisão do developer, pendente.

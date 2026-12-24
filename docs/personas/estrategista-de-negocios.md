@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-24 — Ciclo "os repasses dizem até que mês vão" (#1067): a v2.88
+
+- **Ciclo:** [ciclos/2026-12-24-repasses-ate-o-mes.md](publicos/ciclos/2026-12-24-repasses-ate-o-mes.md). Vereditos mantidos; P2 e P5 impacto médio; P1, P3, P4 e P6 sem impacto.
+- **No plano:** a linha da versão; em P5, o TR-01 respondido; o passo 4g com o TR-01 entregue.
+- **Pendência:** #1068 (TR-02); FV-02 (decisão do developer).
+
 ### 2026-12-23 — Rodada TR (o ciclo dos repasses como entregue): a v2.87
 
 - **Rodada:** [avaliacoes/2026-12-23-rodada-tr.md](publicos/avaliacoes/2026-12-23-rodada-tr.md). Vereditos mantidos (P1, P2, P4, P5); P3 e P6 não se aplicam.
