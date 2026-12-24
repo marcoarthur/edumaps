@@ -325,7 +325,8 @@ elsif ($demo eq 'mural-galeria') {
 }
 elsif ($demo eq 'rede-documento-conselho') {
   # #1060 (SV-02): o documento do conselho com o dinheiro de dois anos (2024
-  # e 2025, fechados), para o ano de referência escolher; 2026 sem dado.
+  # e 2025, fechados), para o ano de referência escolher; o ano corrente só
+  # com os repasses, até o mês anterior (#1067).
   # Tudo fictício, no município 9997401 (UF "ZZ").
   publicar(acao => $acao->{id}, \%ACAO);
   my $pm = $app->model('Pesquisa');
@@ -339,7 +340,19 @@ elsif ($demo eq 'rede-documento-conselho') {
   for my $r ([2024, 'FUNDEB', 1_480_000], [2024, 'PNAE', 212_000], [2024, 'PNATE', 64_000],
              [2025, 'FUNDEB', 1_615_000], [2025, 'PNAE', 228_000], [2025, 'PNATE', 71_000]) {
     my ($a, $p, $v) = @$r;
-    $tr->execute("$MUN", $p, $v, "$a-03-01", "$a-03-31");
+    $tr->execute("$MUN", $p, $v, "$a-12-01", "$a-12-31");   # dezembro: o ano completo (#1067)
+  }
+  # #1067: o ano corrente com repasse até o mês anterior, carregado hoje: o
+  # documento diz "os repasses de <ano> (até <mês>)"
+  {
+    my @t = localtime; my ($ano, $mes) = ($t[5] + 1900, $t[4] + 1);
+    my $ate = $mes > 1 ? $mes - 1 : 1;
+    my $tc = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
+                             VALUES (?, 'Vila Esperança', ?, ?, ?, (?::date + interval '1 month - 1 day')::date, CURRENT_DATE)});
+    for my $r (['FUNDEB', 1_390_000], ['PNAE', 196_000]) {
+      my $d = sprintf('%04d-%02d-01', $ano, $ate);
+      $tc->execute("$MUN", @$r, $d, $d);
+    }
   }
   my $ex = $dbh->prepare(q{INSERT INTO clean.siconfi_execucao_educacao (ente, esfera, exercicio, bimestre, subfuncao, nome, dotacao_inicial,
                              dotacao_atualizada, empenhado, liquidado, pago, rp_nao_processados, simplificado, dt_snapshot)

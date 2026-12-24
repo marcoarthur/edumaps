@@ -36,9 +36,20 @@ describe("RedeDocumentoDinheiro: o ano de referência (#1060)", () => {
     expect(await screen.findByRole("table", { name: "Repasses de 2024: rede Municipal de ALTA FLORESTA D'OESTE" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "As escolas no FNDE (PDDE) — exercício 2024" })).toBeInTheDocument();
     await waitFor(() => expect(onAnos).toHaveBeenCalled());
-    expect(onAnos.mock.calls.at(-1)[0]).toEqual({ repasses: [2024], execucao: ["2024 (fechada)"], pdde: 2024, ano: 2024 });
+    expect(onAnos.mock.calls.at(-1)[0]).toEqual({ repasses: [2024], ate: {}, execucao: ["2024 (fechada)"], pdde: 2024, ano: 2024 });
     expect(pedidos).toContain("/api/rede/dinheiro/execucao?ano_execucao=2024");
     expect(pedidos).toContain("/api/rede/pdde/adimplencia?ano=2024");
+  });
+
+  it("#1067: o ano aberto dos repasses diz até que mês vai", async () => {
+    server.use(http.get("/api/rede/dinheiro", () => HttpResponse.json({ ...DINHEIRO_2ANOS,
+      totais: [{ ...DINHEIRO_2ANOS.totais[0],
+        cobertura: [{ ano: 2024, ate_mes: 12, completo: true, mes_parcial: false }, { ano: 2025, ate_mes: 12, completo: false, mes_parcial: true }] }] })));
+    const onAnos = vi.fn();
+    render(RedeDocumentoDinheiro, { props: { ano: 2025, onAnos } });
+    expect(await screen.findByText(/rede Municipal \(2025, até dezembro, parcial\)/)).toBeInTheDocument();
+    await waitFor(() => expect(onAnos).toHaveBeenCalled());
+    expect(onAnos.mock.calls.at(-1)[0].ate).toEqual({ 2025: "até dezembro, parcial" });
   });
 
   it("sem dado do ano: o último, como antes", async () => {

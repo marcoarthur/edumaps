@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { http, HttpResponse } from "msw";
+import { server } from "../../../mocks/server.js";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/svelte";
 import { setApiToken } from "@/shared/api/client.js";
 import { setSessaoToken } from "@/features/gestor/utils/gestorSession.js";
@@ -33,6 +35,19 @@ describe("RedeDinheiroPage (#719)", () => {
     expect(within(dois).getByText("não acompanhado")).toBeInTheDocument();
     expect(screen.getByTestId("resumo-saldo")).toHaveTextContent(/Saldo estimado das 1 escola\(s\) que acompanham o PDDE no plano: R\$\s*300,00\s*· 1 escola\(s\) sem acompanhamento/);
     expect(screen.getByText(/1 escola\(s\) não registram ações do PDDE no plano/)).toBeInTheDocument();
+  });
+
+  it("#1067: o ano aberto dos repasses diz até que mês vai, no cabeçalho da coluna", async () => {
+    const T = { tp_dependencia: 3, co_municipio: 1100015, municipio: "ALTA FLORESTA D'OESTE", dependencia: "Municipal", fonte: "cgu_municipio", nota: "n",
+      linhas: [{ ano: 2025, programa: "PNAE", valor: 10 }, { ano: 2026, programa: "PNAE", valor: 5 }],
+      cobertura: [{ ano: 2025, ate_mes: 12, completo: true, mes_parcial: false }, { ano: 2026, ate_mes: 11, completo: false, mes_parcial: false }] };
+    server.use(http.get("/api/rede/dinheiro", () => HttpResponse.json({ ano: 2025, n_escolas: 0, n_com_alerta: 0, vinculos: [], escolas: [], nao_ligadas: [], totais: [T] })));
+    render(RedeDinheiroPage);
+    const tot = await screen.findByRole("table", { name: /Repasses da rede Municipal/ });
+    const ate = within(tot).getAllByTestId("repasse-ate");
+    expect(ate).toHaveLength(1);
+    expect(ate[0]).toHaveTextContent("até novembro");
+    expect(within(tot).getByRole("columnheader", { name: /2026/ })).toHaveTextContent("2026até novembro");
   });
 
   it("o filtro 'só com alerta' e a busca refazem a lista", async () => {

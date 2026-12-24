@@ -14,6 +14,7 @@
   import { setSessaoToken } from "@/features/gestor/utils/gestorSession.js";
   import { fmtMoeda } from "@/features/gestor/constants/planos.js";
   import { lacunas, TEXTO_LACUNA } from "@/shared/utils/lacunaPrograma.js";   // #749
+  import { coberturaRepasse } from "../utils/anosDinheiro.js";   // #1067
   import GestorLoginCard from "@/features/gestor/components/survey/GestorLoginCard.svelte";
   import RedePddePrestacao from "../components/RedePddePrestacao.svelte";
   import RedeAdesoes from "../components/RedeAdesoes.svelte";   // #869
@@ -134,7 +135,7 @@
               <table class="w-full text-sm" aria-label={`Repasses da rede ${t.dependencia} de ${t.municipio ?? t.co_municipio}`}>
                 <thead class="bg-gray-50 text-xs text-gray-600">
                   <tr><th class="px-3 py-2 text-left" scope="col">Programa</th>
-                    {#each tab.anos as a (a)}<th class="px-3 py-2 text-right" scope="col">{a}</th>{/each}</tr>
+                    {#each tab.anos as a (a)}<th class="px-3 py-2 text-right" scope="col">{a}{#if coberturaRepasse(t, a)}<span class="block font-normal text-amber-800" data-testid="repasse-ate">{coberturaRepasse(t, a)}</span>{/if}</th>{/each}</tr>
                 </thead>
                 <tbody>
                   {#each tab.programas as p (p)}

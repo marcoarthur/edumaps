@@ -3,7 +3,8 @@
 // Demo (#1060, com #1050 e #1056): a secretaria monta o documento da rede
 // para o conselho. O ano de referência vale para o Mural, os pedidos e a
 // autoavaliação, e o dinheiro da educação o segue quando há dado dele; sem
-// dado, cada bloco mostra o último ano, e o cabeçalho diz qual. Dados
+// dado, cada bloco mostra o último ano, e o cabeçalho diz qual. O ano que não
+// acabou diz até que mês vai (#1067). Dados
 // fictícios do seed (Vila Esperança, UF "ZZ").
 import { test, expect } from "./lib/demo.js";
 
@@ -11,7 +12,7 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
   demo.meta({
     titulo: "Documento para o conselho: o ano de referência e o dinheiro da educação",
     descricao:
-      "A secretaria monta o documento da rede para o conselho: escolhe o ano de referência, e o dinheiro da educação (repasses, execução e PDDE) segue esse ano quando já há dado dele. Quando ainda não há, o documento mostra o último ano com dado e diz isso no cabeçalho.",
+      "A secretaria monta o documento da rede para o conselho: escolhe o ano de referência, e o dinheiro da educação (repasses, execução e PDDE) segue esse ano quando já há dado dele. Quando ainda não há, mostra o último ano com dado; o ano que não acabou diz até que mês vai.",
     funcionalidade: "Documento da rede para o conselho",
     publicos: ["secretaria", "conselho"],
   });
@@ -28,12 +29,14 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
   await demo.destacar(page.getByTestId("doc-ano-referencia"),
     "O ano de referência vale para as fotos do Mural, os pedidos às escolas e a autoavaliação.", 2.5);
 
-  // Cena 2 — Sem dado do ano, o último ano.
-  await demo.cena(`O dinheiro de ${anoAtual}`, "Ainda sem dado: o último ano");
-  await expect(cab).toContainText(`de ${anoAtual} quando já há dado; senão, do último ano com dado`);
-  await demo.destacar(cab, `O dinheiro de ${anoAtual} ainda não chegou. O cabeçalho avisa: cada bloco mostra o último ano com dado, 2025.`, 3);
-  await expect(din.getByRole("table", { name: /^Repasses de 2025/ })).toBeVisible();
-  await demo.destacar(din.getByRole("table", { name: /^Repasses de 2025/ }), "Os repasses federais de 2025, por programa.", 2);
+  // Cena 2 — O ano corrente: os repasses até o mês anterior (#1067); o resto, o último ano.
+  const mes = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"][Math.max(0, new Date().getMonth() - 1)];
+  await demo.cena(`O dinheiro de ${anoAtual}`, "O que já chegou e até quando");
+  await expect(cab).toContainText(`os repasses de ${anoAtual} (até ${mes}`);
+  await demo.destacar(cab, `Os repasses de ${anoAtual} já chegaram, até ${mes}: o cabeçalho diz até que mês. A execução e o PDDE de ${anoAtual} ainda não chegaram: ficam em 2025.`, 3.5);
+  const rep = din.getByRole("table", { name: new RegExp(`^Repasses de ${anoAtual}`) });
+  await expect(rep).toBeVisible();
+  await demo.destacar(din.getByText(new RegExp(`rede Municipal \\(${anoAtual}, até ${mes}`)), `Os repasses federais de ${anoAtual}, por programa, até ${mes}: o ano ainda não acabou.`, 2.5);
   await expect(fnde).toContainText("exercício 2025");
   await demo.destacar(fnde, "E a situação das escolas no FNDE, no exercício de 2025.", 1.5);
 
