@@ -98,6 +98,22 @@ subtest 'os totais' => sub {
   like($est->{nota}, qr/não estão carregados/, 'e o aviso');
 };
 
+subtest '#1067: até que mês vai cada ano dos repasses' => sub {
+  my ($mun) = grep { $_->{tp_dependencia} == 3 } @{ $r->{totais} };
+  my ($est) = grep { $_->{tp_dependencia} == 2 } @{ $r->{totais} };
+  my $c = sub ($x) { [ map { "$_->{ano}:$_->{ate_mes}:" . ($_->{completo} ? 'completo' : 'aberto') . ($_->{mes_parcial} ? ':parcial' : '') } @{ $x->{cobertura} } ] };
+  is($c->($mun), ['2089:2:aberto'], 'municipal: 2089 vai até fevereiro, carregado no próprio ano');
+  is($c->($est), ['2089:4:aberto'], 'estadual (PDDE das escolas): o ano não passou, nunca completo');
+
+  # um ano fechado (dezembro, carregado depois) e um carregado no próprio último mês
+  $te->execute("$MUN", 'PNAE', 50, '2088-12-01', '2088-12-31', '2089-01-20');
+  $te->execute("$MUN", 'PNAE', 60, '2090-03-01', '2090-03-31', '2090-03-10');
+  my $r2 = $t->get_ok('/api/rede/dinheiro', $H)->status_is(200)->tx->res->json;
+  my ($m2) = grep { $_->{tp_dependencia} == 3 } @{ $r2->{totais} };
+  is($c->($m2), ['2088:12:completo', '2089:2:aberto', '2090:3:aberto:parcial'], 'o ano fechado; o mês corrente da carga, parcial');
+  $dbh->do(q{DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ? AND extract(year FROM data_inicio) IN (2088, 2090)}, {}, "$MUN");
+};
+
 subtest 'as escolas, os indicadores e os alertas' => sub {
   is($r->{n_escolas}, 4, 'as quatro escolas da conta');
   my %L = map { $_->{cod_inep} => $_ } @{ $r->{escolas} };

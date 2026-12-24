@@ -12,6 +12,20 @@ export function anoRepasse(t, ano = null) {
   return ano && anos.includes(ano) ? ano : Math.max(...anos);
 }
 
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/**
+ * #1067 (TR-01): até que mês vai o ano dos repasses de uma rede, quando ele
+ * não está completo na base ("até novembro", "até dezembro, parcial"); null
+ * no ano completo ou sem a cobertura.
+ */
+export function coberturaRepasse(t, ano) {
+  const c = (t?.cobertura ?? []).find((x) => x.ano === ano);
+  if (!c || c.completo || !c.ate_mes) return null;
+  const mes = MESES[c.ate_mes - 1];
+  return c.mes_parcial ? `até ${mes}, parcial` : `até ${mes}`;
+}
+
 const lista = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
 
 /**
@@ -25,6 +39,13 @@ export function anosDinheiro(dinheiro, execucao, fnde, ano = null) {
   const repasses = [...new Set((dinheiro?.totais ?? [])
     .map((t) => anoRepasse(t, ano))
     .filter(Number.isFinite))].sort((a, b) => b - a);
+  // #1067: o ano aberto diz até que mês vai (o da primeira rede que o tem)
+  const ate = {};
+  for (const t of dinheiro?.totais ?? []) {
+    const a = anoRepasse(t, ano);
+    const c = Number.isFinite(a) ? coberturaRepasse(t, a) : null;
+    if (c && !ate[a]) ate[a] = c;
+  }
   const exec = [];
   for (const e of execucao?.execucao ?? []) {
     const x = e.execucao;
@@ -32,14 +53,14 @@ export function anosDinheiro(dinheiro, execucao, fnde, ano = null) {
     const t = x.fechado ? `${x.exercicio} (fechada)` : `${x.exercicio} (até o ${x.bimestre}º bimestre)`;
     if (!exec.includes(t)) exec.push(t);
   }
-  return { repasses, execucao: exec, pdde: fnde?.ano ?? null, ano: ano ?? null };
+  return { repasses, ate, execucao: exec, pdde: fnde?.ano ?? null, ano: ano ?? null };
 }
 
 /** A frase do cabeçalho; null sem nenhum ano. */
 export function textoAnosDinheiro(a) {
   if (!a) return null;
   const partes = [];
-  if (a.repasses?.length) partes.push(`os repasses de ${lista(a.repasses.map(String))}`);
+  if (a.repasses?.length) partes.push(`os repasses de ${lista(a.repasses.map((r) => (a.ate?.[r] ? `${r} (${a.ate[r]})` : String(r))))}`);
   if (a.execucao?.length) partes.push(`a execução de ${lista(a.execucao)}`);
   if (a.pdde) partes.push(`o PDDE de ${a.pdde}`);
   if (!partes.length) return null;

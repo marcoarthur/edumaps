@@ -13,7 +13,7 @@
   import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
   import ExecucaoEducacaoTabela from "./ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "./MinimosLegais.svelte";
-  import { anosDinheiro, anoRepasse } from "../utils/anosDinheiro.js";
+  import { anosDinheiro, anoRepasse, coberturaRepasse } from "../utils/anosDinheiro.js";
 
   // #1056 (AR-03): a página recebe os anos que este bloco mostra
   // #1060 (SV-02): com o ano de referência, cada bloco usa esse ano quando
@@ -35,7 +35,7 @@
   const ultimoAno = (t) => {
     const a = anoRepasse(t, ano);
     const lac = lacunas(t.lacunas);
-    return { ano: a, linhas: t.linhas.filter((l) => l.ano === a), lacuna: (p) => lac(a, p) };
+    return { ano: a, ate: coberturaRepasse(t, a), linhas: t.linhas.filter((l) => l.ano === a), lacuna: (p) => lac(a, p) };
   };
   const periodo = (x) => (x.fechado ? `exercício ${x.exercicio}, fechado` : `${x.exercicio}, até o ${x.bimestre}º bimestre`);
   let pendentes = $derived((fnde?.escolas ?? []).filter((e) => e.pendencia_atual));
@@ -90,7 +90,7 @@
     {:else}
       {#each dinheiro.totais as t (`${t.tp_dependencia}-${t.co_municipio}`)}
         {@const u = ultimoAno(t)}
-        <p class="text-xs font-medium text-gray-700">{t.municipio ?? t.co_municipio} — rede {t.dependencia}{u.ano ? ` (${u.ano})` : ""}</p>
+        <p class="text-xs font-medium text-gray-700">{t.municipio ?? t.co_municipio} — rede {t.dependencia}{u.ano ? ` (${u.ano}${u.ate ? `, ${u.ate}` : ""})` : ""}</p>
         {#if !u.ano}
           <p class="text-gray-600">Sem repasse carregado para esta rede.</p>
         {:else}

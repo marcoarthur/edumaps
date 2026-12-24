@@ -59,12 +59,14 @@ sub totais ($class, $dbh, $vinculos, $escolas) {
           FROM ult GROUP BY 1, 2 ORDER BY 1, 3 DESC
         SQL
       @{ $t{linhas} } = sort { $a->{ano} <=> $b->{ano} || $b->{valor} <=> $a->{valor} } @{ $t{linhas} };
+      $t{cobertura} = $class->cobertura_cgu($dbh, $v->{co_municipio});   # #1067
       $t{nota} = 'Repasses federais ao município (CGU, Portal da Transparência): todos os programas da função Educação. '
         . 'O PDDE é o das UEx das escolas municipais (pela ligação UEx → escola); o das estaduais está na rede estadual, e o que não foi ligado, em "UEx sem escola ligada".';
     }
     else {
       $t{fonte} = 'pdde_escolas';
       $t{linhas} = $pdde_escolas->();
+      $t{cobertura} = $class->cobertura_pdde($dbh, \@ineps);   # #1067
       $t{nota} = 'Só o PDDE das escolas desta rede no município. Os outros repasses ao estado (FUNDEB, PNAE, PNATE…) não estão carregados no EduMaps.';
     }
     $_->{valor} = 0 + sprintf('%.2f', $_->{valor}) for @{ $t{linhas} };
@@ -73,6 +75,44 @@ sub totais ($class, $dbh, $vinculos, $escolas) {
     push @out, \%t;
   }
   return \@out;
+}
+
+# #1067 (TR-01): até que mês vai cada ano dos repasses. Um ano está completo
+# quando chega a dezembro E foi carregado depois de acabar (a CGU publica o
+# mês com atraso; o arquivo de dezembro baixado em 18/12 ainda é parcial).
+# Sem isso, "os repasses de 2026" pareciam o ano inteiro.
+#   ate_mes     o último mês com repasse no ano
+#   completo    1 se o ano está fechado na base
+#   mes_parcial 1 se a carga foi feita durante o próprio último mês
+sub _cobertura ($rows) {
+  return [ map {
+    my ($ano, $mes, $snap) = @$_{qw(ano ate_mes snap)};
+    my ($sa, $sm) = ($snap // '') =~ /^(\d{4})-(\d{2})/;
+    my $depois = defined $sa && $sa > $ano;
+    +{ ano => 0 + $ano, ate_mes => 0 + $mes,
+       completo    => ($mes == 12 && $depois) ? \1 : \0,
+       mes_parcial => (defined $sa && $sa == $ano && $sm == $mes) ? \1 : \0 };
+  } @$rows ];
+}
+
+sub cobertura_cgu ($class, $dbh, $codigo_ibge) {
+  _cobertura($dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "$codigo_ibge"));
+    SELECT extract(year FROM data_inicio)::int AS ano, max(extract(month FROM data_inicio))::int AS ate_mes,
+           max(dt_snapshot)::date::text AS snap
+      FROM clean.transferencia_educ WHERE codigo_ibge = ? GROUP BY 1 ORDER BY 1
+    SQL
+}
+
+# O PDDE das escolas (rede estadual) não tem a data da carga por linha: o ano
+# corrente nunca é dado como completo.
+sub cobertura_pdde ($class, $dbh, $ineps) {
+  return [] unless @$ineps;
+  my $corrente = (localtime)[5] + 1900;
+  _cobertura([ map { +{ %$_, snap => ($_->{ano} < $corrente ? ($_->{ano} + 1) . '-01-01' : undef) } }
+    @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps) } ]);
+    SELECT left(ano_mes, 4)::int AS ano, max(right(ano_mes, 2)::int) AS ate_mes
+      FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?) GROUP BY 1 ORDER BY 1
+    SQL
 }
 
 # Uma linha por escola, com os indicadores e os alertas. $dias: o saldo parado.

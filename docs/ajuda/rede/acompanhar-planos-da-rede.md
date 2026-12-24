@@ -98,7 +98,9 @@ rede** abre a página com tudo:
 - **Repasses por programa e ano:** para a rede **municipal**, todos os programas
   federais de educação do município (a complementação da União ao Fundeb, a
   alimentação escolar, o transporte escolar…, do Portal da Transparência), com
-  o nome do programa e a ação orçamentária na dica. O PDDE é o das escolas
+  o nome do programa e a ação orçamentária na dica. O ano que ainda não
+  acabou diz, no alto da coluna, até que mês vai ("até novembro"; "até
+  dezembro, parcial" quando o último mês foi carregado antes de fechar). O PDDE é o das escolas
   **municipais** (o das estaduais fica na rede estadual). **⚠️ sem registro** marca o ano sem
   repasse de um programa contínuo (merenda, transporte, PDDE, complementação do Fundeb) que aparece no ano anterior e no seguinte (sem repasse no
   Portal da Transparência; a causa mais comum é a suspensão pelo FNDE); para a rede **estadual**, só o PDDE das escolas estaduais do
@@ -335,7 +337,10 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   O cabeçalho diz qual ficou, logo abaixo do ano de referência: "O dinheiro
   também é de 2024: …" quando tudo é do ano escolhido, ou "O dinheiro, de
   2026 quando já há dado; senão, do último ano com dado: os repasses de 2025;
-  o PDDE de 2025" quando algum bloco ainda não tem o ano.
+  o PDDE de 2025" quando algum bloco ainda não tem o ano. O ano dos
+  repasses que ainda não acabou diz até que mês vai: "os repasses de 2026
+  (até novembro)", ou "(até dezembro, parcial)" quando o último mês foi
+  carregado antes de fechar, como a execução diz o bimestre.
   No fim vem **"As fotos do Mural"**: os pedidos de retirada de foto que
   chegaram no ano, nas escolas da rede, e o que foi decidido (quantos a
   secretaria manteve ou repôs, quantos a escola manteve, repôs ou apagou,
