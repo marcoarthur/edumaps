@@ -282,13 +282,14 @@ subtest '2c. upsert_metadata: licença undef preserva a do banco; manifesto vai 
   my ($sql, @p) = @{ $dbh->{dos}[0] };
   like $sql, qr/THEN COALESCE\(im\.source_license, EXCLUDED\.source_license\)/, 'SQL preserva a licença existente';
   is $p[3], 'CC0-1.0', 'sem linha prévia: licença do allowlist';
-  is $p[-1], 1, 'flag preservar = 1';
-  my $m = decode_json($p[-2]);
+  is $p[-2], 1, 'flag preservar = 1';
+  is $p[-1], 0, '#1068: sem acumular o manifesto (o padrão)';
+  my $m = decode_json($p[-3]);
   is_deeply [ map { $_->{url} } @$m ], ['u1'], 'manifesto filtrado pela tabela';
 
   @{ $dbh->{dos} } = ();
   $j->upsert_metadata('t.a', 'f', 'https://x', 'MIT', 5, 'n');
-  is $dbh->{dos}[0][-1], 0, 'licença explícita: flag preservar = 0';
+  is $dbh->{dos}[0][-2], 0, 'licença explícita: flag preservar = 0';
 };
 
 # =====================================================================

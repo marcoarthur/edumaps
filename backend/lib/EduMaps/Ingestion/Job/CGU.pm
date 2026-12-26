@@ -86,6 +86,10 @@ has fonte_url => 'https://portaldatransparencia.gov.br/download-de-dados/transfe
 # conexão a meio) são detectados por `unzip -t` e baixados de novo.
 has tentativas_zip => 3;
 
+# #1068: a tabela acumula anos (cada carga substitui só os seus meses); o
+# manifesto também, para `/fontes` listar os arquivos de todos os anos.
+has acumula_manifesto => 1;
+
 has dir_trabalho => sub ($self) {
   return ($self->config->{dir_trabalho} // 'data/ingestao') . '/cgu';
 };

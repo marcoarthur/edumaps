@@ -237,7 +237,8 @@ our @CATALOGO = (
       . 'Ano sem registro de um programa que aparece antes e depois é marcado "sem registro", nunca R$ 0.',
     url       => 'https://portaldatransparencia.gov.br/download-de-dados/transferencias',
     metodologia => 'https://portaldatransparencia.gov.br/pagina-interna/603399-download-de-dados-transferencias',
-    tabelas   => [],
+    # #1068: a tabela da carga, para a licença e os arquivos (antes, [], e só a data)
+    tabelas   => ['clean.transferencia_educ'],
     periodo_sql => q{SELECT min(extract(year FROM data_inicio))::int::text, max(extract(year FROM data_inicio))::int::text FROM clean.transferencia_educ},
     carga_sql => q{SELECT max(dt_snapshot)::text FROM clean.transferencia_educ},
     telas     => [qw(dinheiro_municipio dinheiro_rede comparacao_redes base_analise)],
