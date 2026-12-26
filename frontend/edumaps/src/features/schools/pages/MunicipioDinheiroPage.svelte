@@ -187,7 +187,8 @@
                 {@const est = redeValor(a, "estadual")}
                 {@const outras = outrasRedes(a)}
                 <tr class="border-t border-gray-100 align-top">
-                  <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900">{a.ano}</th>
+                  <!-- #1075 (PU-01): o ano aberto, com o mês dos repasses (os mesmos arquivos da CGU) -->
+                  <th scope="row" class="px-3 py-2 text-left font-medium text-gray-900">{a.ano}{#if coberturaRepasse(d.repasses, a.ano)}<span class="block text-xs font-normal text-amber-800" data-testid="pdde-ate">{coberturaRepasse(d.repasses, a.ano)}</span>{/if}</th>
                   <td class="px-3 py-2 text-right tabular-nums">{fmtMoeda(a.total_uex)}<span class="block text-xs text-gray-500">{a.n_uex} UEx</span></td>
                   <td class="px-3 py-2 text-right tabular-nums">{mun ? fmtMoeda(mun.valor) : "—"}<span class="block text-xs text-gray-500">{mun ? escolas(mun.n_escolas) : ""}</span></td>
                   <td class="px-3 py-2 text-right tabular-nums">{est ? fmtMoeda(est.valor) : "—"}<span class="block text-xs text-gray-500">{est ? escolas(est.n_escolas) : ""}</span></td>

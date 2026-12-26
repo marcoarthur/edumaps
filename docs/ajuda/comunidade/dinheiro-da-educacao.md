@@ -66,7 +66,10 @@ quando foi carregado. Não precisa de login.
   ainda não acabou diz, no cabeçalho da coluna, **até que mês vão os repasses**
   ("até novembro"; "até dezembro, parcial" quando a carga é do próprio mês):
   não compare essa coluna com um ano inteiro. O CSV traz a mesma informação
-  numa linha "ano ainda aberto na base". Logo abaixo, o **repasse federal por
+  numa linha "ano ainda aberto na base". A tabela do **PDDE por rede** marca o
+  mesmo ano com o mesmo mês: o PDDE vem dos mesmos arquivos mensais da CGU (e
+  não é pago todo mês, então o último mês com PDDE não diz até onde vai a
+  base). Logo abaixo, o **repasse federal por
   aluno** da rede municipal, com a complementação do Fundeb, contra a mediana
   das redes do mesmo porte na UF, e o link para comparar com elas.
 - **🌳 Amazônia Legal:** o selo no topo marca os municípios da Amazônia Legal

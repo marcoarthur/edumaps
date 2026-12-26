@@ -201,6 +201,7 @@ subtest 'o CSV' => sub {
   (my $csv = decode('UTF-8', $t->tx->res->body)) =~ tr/"//d;
   like($csv, qr/^\x{FEFF}Seção;Ano;Item;Indicador;Valor;Fonte;Data da carga/, 'cabeçalho');
   like($csv, qr/Repasses federais;2095;ano ainda aberto na base;meses com repasse;até fevereiro;CGU/, '#1071: até que mês vai o ano aberto');
+  like($csv, qr/PDDE;2095;ano ainda aberto na base;meses na base;até fevereiro;/, '#1075: o PDDE do ano aberto, com o mês dos repasses');
   like($csv, qr/Repasses federais;2095;Complementação da União ao Fundeb \(parte do Fundeb\) \(ação 00SB\);valor transferido \(R\$\);1100,00;CGU/, 'o repasse, com o rótulo');
   # #907 (FU-03): o Fundeb do exercício no CSV, como na tela
   like($csv, qr/Mínimos legais;2095;Base dos 70% do Fundeb declarada no RREO \(não é o Fundeb inteiro quando há complementação\);valor \(R\$\);1384,62;Calculado do declarado[^;]*Método minimos-v4\.;2026-12-02/, 'a base declarada, com o método');
