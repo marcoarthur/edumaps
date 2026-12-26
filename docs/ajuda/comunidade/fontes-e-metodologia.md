@@ -35,7 +35,10 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
    e o SHA-256, que permite verificar que é o mesmo arquivo publicado pelo
    órgão. A maior parte das bases foi carregada antes desse registro, e os
    arquivos delas aparecem a partir da próxima carga. A população por idade
-   do Censo Demográfico já traz o arquivo.
+   do Censo Demográfico já traz o arquivo. Nos **repasses da CGU**, que se
+   carregam ano a ano, o cartão diz **de que anos são os arquivos** listados
+   ("Arquivos baixados de 2025") e quais anos do período estão na base sem o
+   registro dos arquivos (carregados antes dele).
 4. **Para citar uma análise:** use o ano do selo **Fonte** da própria tela.
    O selo lista as bases da conta que a tela mostra: no ranking, com o
    indicador da creche ou da pré-escola, ele traz o Censo Escolar, a

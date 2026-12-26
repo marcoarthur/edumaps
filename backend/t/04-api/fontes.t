@@ -133,6 +133,11 @@ subtest '#1068 (TR-02): os repasses da CGU com a licença e os arquivos de todos
   is $f->{licenca}, 'CC-BY-4.0 (CGU)', 'a licença da carga';
   is [ map { $_->{sha256} } @{ $f->{carga}{arquivos} } ], [qw(sha202412 sha202512)], 'os arquivos dos dois anos';
   ok !exists $f->{carga}{arquivos}[0]{caminho}, 'sem o caminho interno';
+  # #1072 (MD-02): de que anos são os arquivos, e os anos do período sem arquivo
+  is $f->{carga}{anos_arquivos}, [2024, 2025], '#1072: os anos dos arquivos';
+  my %ano = map { $_ => 1 } 2024, 2025;
+  my ($ini, $fim) = @{ $f->{periodo} }{qw(inicio fim)};
+  is $f->{carga}{anos_sem_arquivo}, [ grep { !$ano{$_} } $ini .. $fim ], '#1072: os anos do período sem arquivo';
   1 };
   my $err = $@;
   $dbh->rollback;
@@ -145,6 +150,15 @@ subtest 'licença só quando verificada' => sub {
   is EduMaps::Fontes::licenca_publica('Não verificada (e-SIC INEP pendente; uso interno)'), undef, 'pendente some';
   is EduMaps::Fontes::licenca_publica('Public Domain / DECISÃO JURÍDICA PENDENTE'), undef, 'decisão pendente some';
   is EduMaps::Fontes::licenca_publica('-'), undef, 'traço some';
+};
+
+subtest '#1072: os anos dos arquivos, pelo nome' => sub {
+  my $p = qr{/(\d{4})\d{2}_Transferencias\.zip$};
+  my @a = map { +{ url => "https://x/${_}_Transferencias.zip" } } qw(202501 202512);
+  is { EduMaps::Fontes::anos_dos_arquivos(\@a, $p, '2023', '2025') }, { anos_arquivos => [2025], anos_sem_arquivo => [2023, 2024] }, 'período maior que os arquivos';
+  is { EduMaps::Fontes::anos_dos_arquivos(\@a, $p, '2025', '2025') }, { anos_arquivos => [2025], anos_sem_arquivo => [] }, 'período coberto';
+  is [ EduMaps::Fontes::anos_dos_arquivos(\@a, undef, '2023', '2025') ], [], 'sem padrão, nada';
+  is [ EduMaps::Fontes::anos_dos_arquivos([ { url => 'https://x/outro.csv' } ], $p, '2023', '2025') ], [], 'sem arquivo com ano, nada';
 };
 
 subtest 'arquivos do manifesto sem o caminho' => sub {
