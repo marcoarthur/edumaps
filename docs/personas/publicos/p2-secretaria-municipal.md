@@ -279,6 +279,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
+
+- **Perguntas:** "A coluna de 2026 é do ano inteiro?"
+- **Funciona:** a coluna do ano aberto diz até que mês vai.
+- **Barreiras:** nenhuma nova.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-26-rodada-md.md)
+
 ### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
 
 - **Perguntas:** "Quanto a rede recebeu em 2024?"

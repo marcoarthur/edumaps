@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-26 — Rodada MD (os repasses até o mês e a fonte dos repasses): a v2.90
+
+- **Rodada:** [avaliacoes/2026-12-26-rodada-md.md](publicos/avaliacoes/2026-12-26-rodada-md.md), medida na base local (LXC fora). Vereditos mantidos.
+- **Achados (issues só com o OK do developer):** MD-01 (atrapalha; P4, P5, P6), o ano aberto dos repasses na página pública do dinheiro do município; MD-02 (detalhe; P4), de que anos são os arquivos no cartão de `/fontes`.
+- **No plano:** a linha da versão; o "o que falta" de P4, P5 e P6 com MD-01; o passo 4g com a rodada.
+
 ### 2026-12-26 — Ciclo "a licença e os arquivos dos repasses em /fontes" (#1068): a v2.89
 
 - **Ciclo:** [ciclos/2026-12-26-fontes-repasses.md](publicos/ciclos/2026-12-26-fontes-repasses.md). Vereditos mantidos; P4 impacto médio; P2, P5 e P6 baixo; P1 e P3 sem impacto.

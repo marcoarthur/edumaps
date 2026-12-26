@@ -252,6 +252,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
+
+- **Perguntas:** "Posso comparar os anos dos repasses num relatório?"
+- **Funciona:** a página pública com os repasses por programa e ano.
+- **Barreiras:**
+  - **atrapalha (MD-01):** o ano aberto aparece ao lado dos anos inteiros, sem aviso.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-26-rodada-md.md)
+
 ### 2026-12-21 — O próximo ciclo da gestão, como entregue (rodada OE)
 
 - **Perguntas:** "Quanto São Paulo recebe e gasta com educação?"; "Quem está abaixo do piso?"

@@ -323,6 +323,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
+
+- **Perguntas:** "O que o documento diz bate com a página pública?"
+- **Funciona:** o documento diz "os repasses de 2026 (até novembro)".
+- **Barreiras:**
+  - **atrapalha (MD-01):** a página pública do município mostra o mesmo ano sem o aviso.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-26-rodada-md.md)
+
 ### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
 
 - **Perguntas:** "Os repasses deste documento são do ano que o conselho analisa? Do ano inteiro?"

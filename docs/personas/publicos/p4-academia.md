@@ -360,6 +360,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
+
+- **Perguntas:** "Posso reproduzir os repasses de cada ano?"
+- **Funciona:** a licença e os arquivos com sha256 no cartão dos repasses.
+- **Barreiras:**
+  - **atrapalha (MD-01):** a página pública do dinheiro do município não diz até que mês vai o ano aberto.
+  - **detalhe (MD-02):** o período diz "2023–2025" e os arquivos são só de 2025, sem dizer de que anos são.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-26-rodada-md.md)
+
 ### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
 
 - **Perguntas:** "Como eu cito os repasses e reproduzo a base?"
