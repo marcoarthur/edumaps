@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-26 — Rodada PU (o ano aberto na página pública e os anos dos arquivos): a v2.92
+
+- **Rodada:** [avaliacoes/2026-12-26-rodada-pu.md](publicos/avaliacoes/2026-12-26-rodada-pu.md), base local (LXC fora). Vereditos mantidos.
+- **Achado (issue só com o OK do developer):** PU-01 (atrapalha; P4, P5, P6), o ano aberto na seção do PDDE por rede da página pública.
+- **No plano:** a linha da versão; o passo 4g com a rodada.
+
 ### 2026-12-26 — Ciclo "o ano aberto na página pública e os anos dos arquivos" (#1071, #1072): a v2.91
 
 - **Ciclo:** [ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md](publicos/ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md). Vereditos mantidos; P4, P5 e P6 impacto médio; P2 baixo; P1 e P3 sem impacto.

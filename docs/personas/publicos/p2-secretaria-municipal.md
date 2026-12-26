@@ -280,6 +280,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — O ano aberto na página pública e os anos dos arquivos (rodada PU)
+
+- **Perguntas:** "A câmara vai ler 2026 como um ano inteiro?"
+- **Funciona:** a coluna de 2026 dos repasses diz "até novembro".
+- **Barreiras:** nenhuma nova.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-26-rodada-pu.md)
+
 ### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
 
 - **Perguntas:** "A coluna de 2026 é do ano inteiro?"

@@ -324,6 +324,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — O ano aberto na página pública e os anos dos arquivos (rodada PU)
+
+- **Perguntas:** "O documento e a página pública dizem o mesmo?"
+- **Funciona:** os repasses dizem o mesmo mês no documento e na página.
+- **Barreiras:**
+  - **atrapalha (PU-01):** o PDDE por rede, logo abaixo, não diz o mês do mesmo ano.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-26-rodada-pu.md)
+
 ### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
 
 - **Perguntas:** "O que o documento diz bate com a página pública?"

@@ -361,6 +361,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-26 — O ano aberto na página pública e os anos dos arquivos (rodada PU)
+
+- **Perguntas:** "Posso somar o PDDE das escolas por ano?"
+- **Funciona:** a linha "ano ainda aberto na base" no CSV; os anos dos arquivos no cartão da fonte.
+- **Barreiras:**
+  - **atrapalha (PU-01):** a seção do PDDE por rede e ano mostra o ano aberto como inteiro.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-26-rodada-pu.md)
+
 ### 2026-12-26 — Os repasses até o mês e a fonte dos repasses (rodada MD)
 
 - **Perguntas:** "Posso reproduzir os repasses de cada ano?"
