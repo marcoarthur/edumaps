@@ -239,6 +239,8 @@ our @CATALOGO = (
     metodologia => 'https://portaldatransparencia.gov.br/pagina-interna/603399-download-de-dados-transferencias',
     # #1068: a tabela da carga, para a licença e os arquivos (antes, [], e só a data)
     tabelas   => ['clean.transferencia_educ'],
+    # #1072: o ano de cada arquivo, do nome do ZIP (AAAAMM_Transferencias.zip)
+    ano_do_arquivo => qr{/(\d{4})\d{2}_Transferencias\.zip$},
     periodo_sql => q{SELECT min(extract(year FROM data_inicio))::int::text, max(extract(year FROM data_inicio))::int::text FROM clean.transferencia_educ},
     carga_sql => q{SELECT max(dt_snapshot)::text FROM clean.transferencia_educ},
     telas     => [qw(dinheiro_municipio dinheiro_rede comparacao_redes base_analise)],
@@ -498,6 +500,19 @@ sub licenca_publica ($texto) {
 }
 
 # Arquivos do manifesto sem o caminho interno: url, sha256, bytes, data.
+# #1072 (MD-02): os anos dos arquivos listados (pelo padrão do nome) e os anos
+# do período que não têm arquivo registrado (carga anterior ao manifesto
+# acumulado, #1068). Sem padrão, ou sem arquivo com ano, nada.
+sub anos_dos_arquivos ($arquivos, $padrao, $ini, $fim) {
+  return () unless $padrao && @$arquivos;
+  my %anos = map { ($_->{url} // '') =~ $padrao ? ($1 => 1) : () } @$arquivos;
+  return () unless %anos;
+  my @com = sort { $a <=> $b } map { 0 + $_ } keys %anos;
+  my @sem = (defined $ini && defined $fim && $ini =~ /^\d{4}$/ && $fim =~ /^\d{4}$/)
+    ? grep { !$anos{$_} } $ini .. $fim : ();
+  return (anos_arquivos => \@com, anos_sem_arquivo => \@sem);
+}
+
 sub arquivos_publicos ($manifesto) {
   return [] unless defined $manifesto;
   my $lista = ref $manifesto ? $manifesto : eval { decode_json($manifesto) };
@@ -553,9 +568,10 @@ sub resolver ($class, $dbh, $so = undef) {
         fim    => $fim,
         texto  => !defined $fim ? undef : (defined $ini && $ini ne $fim ? "$ini–$fim" : "$fim"),
       },
-      carga => $carga ? {
-        data     => $carga->{data},
-        arquivos => arquivos_publicos($carga->{manifesto}),
+      carga => $carga ? do {
+        my $arq = arquivos_publicos($carga->{manifesto});
+        +{ data => $carga->{data}, arquivos => $arq,
+           anos_dos_arquivos($arq, $f->{ano_do_arquivo}, $ini, $fim) };   # #1072
       } : undef,
       licenca => $carga ? licenca_publica($carga->{source_license}) : undef,
       # #512 (QZ-01): a folha do SIOPE cobre poucos municípios; a lista,
