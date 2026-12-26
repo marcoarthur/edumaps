@@ -15,6 +15,7 @@
   import PddeRetido from "@/shared/components/PddeRetido.svelte";   // #788
   import ExecucaoEducacaoTabela from "@/features/rede/components/ExecucaoEducacaoTabela.svelte";
   import MinimosLegais from "@/features/rede/components/MinimosLegais.svelte";   // #721
+  import { coberturaRepasse } from "@/features/rede/utils/anosDinheiro.js";   // #1071
 
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
@@ -131,7 +132,7 @@
           <table class="w-full text-sm" aria-label="Repasses federais por programa e ano">
             <thead class="bg-gray-50 text-xs text-gray-600">
               <tr><th class="px-3 py-2 text-left" scope="col">Programa</th>
-                {#each rep.anos as a (a)}<th class="px-3 py-2 text-right" scope="col">{a}</th>{/each}</tr>
+                {#each rep.anos as a (a)}<th class="px-3 py-2 text-right" scope="col">{a}{#if coberturaRepasse(d.repasses, a)}<span class="block font-normal text-amber-800" data-testid="repasse-ate">{coberturaRepasse(d.repasses, a)}</span>{/if}</th>{/each}</tr>
             </thead>
             <tbody>
               {#each rep.programas as p (p)}

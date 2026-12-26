@@ -4,7 +4,8 @@
 // para o conselho. O ano de referência vale para o Mural, os pedidos e a
 // autoavaliação, e o dinheiro da educação o segue quando há dado dele; sem
 // dado, cada bloco mostra o último ano, e o cabeçalho diz qual. O ano que não
-// acabou diz até que mês vai (#1067). Dados
+// acabou diz até que mês vai (#1067), e a página pública do município diz
+// o mesmo (#1071). Dados
 // fictícios do seed (Vila Esperança, UF "ZZ").
 import { test, expect } from "./lib/demo.js";
 
@@ -12,7 +13,7 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
   demo.meta({
     titulo: "Documento para o conselho: o ano de referência e o dinheiro da educação",
     descricao:
-      "A secretaria monta o documento da rede para o conselho: escolhe o ano de referência, e o dinheiro da educação (repasses, execução e PDDE) segue esse ano quando já há dado dele. Quando ainda não há, mostra o último ano com dado; o ano que não acabou diz até que mês vai.",
+      "A secretaria monta o documento da rede para o conselho: escolhe o ano de referência, e o dinheiro da educação segue esse ano quando já há dado dele; senão, mostra o último ano com dado. O ano que não acabou diz até que mês vai, no documento e na página pública do município.",
     funcionalidade: "Documento da rede para o conselho",
     publicos: ["secretaria", "conselho"],
   });
@@ -54,6 +55,14 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
   await demo.destacar(din.getByText(/exercício 2024, fechado/), "A execução orçamentária é a do exercício de 2024.", 2);
   await expect(fnde).toContainText("exercício 2024");
   await demo.destacar(fnde, "E o PDDE, no exercício de 2024, com a pendência que a escola tinha naquele ano.", 2.5);
+
+  // Cena 4 — A página pública (#1071): o conselheiro confere.
+  await demo.cena("A página pública do município", "O conselheiro confere o documento");
+  await demo.ir("/municipio/dinheiro?codigo_ibge=9997401", "O conselheiro confere o documento na página pública do dinheiro do município, aberta a qualquer pessoa.");
+  const repPub = page.getByRole("table", { name: "Repasses federais por programa e ano" });
+  await expect(repPub.getByTestId("repasse-ate")).toHaveText(`até ${mes}`);
+  await demo.destacar(repPub.getByRole("columnheader", { name: new RegExp(String(anoAtual)) }),
+    `A coluna de ${anoAtual} também diz até ${mes}: não se lê como um ano inteiro ao lado de 2024 e 2025.`, 3);
   demo.nota("O documento imprime ou vira PDF pelo botão do alto; o ano vai na URL (?ano=2024).");
   await demo.pausa(1);
 });
