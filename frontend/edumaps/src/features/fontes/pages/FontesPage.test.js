@@ -23,6 +23,23 @@ describe("FontesPage (#428)", () => {
     expect(screen.getByText("Como ler os números")).toBeInTheDocument();
   });
 
+  it("#1072: de que anos são os arquivos, e os anos sem o registro", async () => {
+    const { server } = await import("../../../mocks/server.js");
+    const { http, HttpResponse } = await import("msw");
+    const { FONTES_FIXTURE } = await import("../mocks/fixtures.js");
+    const cgu = { id: "cgu_transferencias", nome: "Transferências da União (CGU)", orgao: "CGU", descricao: "x", telas: [],
+      periodo: { inicio: "2023", fim: "2025", texto: "2023–2025" }, licenca: "CC-BY-4.0 (CGU)",
+      carga: { data: "2026-12-02", anos_arquivos: [2025], anos_sem_arquivo: [2023, 2024],
+        arquivos: [{ url: "https://exemplo.test/202501_Transferencias.zip", sha256: "aa11", bytes: 10 }] } };
+    server.use(http.get("*/api/fontes", () => HttpResponse.json([...FONTES_FIXTURE.filter((f) => f.id !== cgu.id), cgu])));
+    render(FontesPage);
+    const card = await screen.findByTestId("fonte-cgu_transferencias");
+    expect(card).toHaveTextContent("Arquivos baixados de 2025 (1), com SHA-256");
+    expect(screen.getByTestId("anos-sem-arquivo")).toHaveTextContent("Os anos 2023 e 2024 estão na base, mas a carga foi antes do registro dos arquivos");
+    // as outras bases seguem com "da última carga"
+    expect(screen.getByTestId("fonte-siope")).toHaveTextContent("Arquivos da última carga");
+  });
+
   it("SIOPE: a lista dos municípios com folha, com os anos (#512)", async () => {
     render(FontesPage);
     const lista = await screen.findByTestId("cobertura-siope");

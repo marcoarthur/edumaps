@@ -68,6 +68,8 @@
       loading = false;
     }
   });
+  // #1072: "2023", "2023 e 2024", "2022, 2023 e 2024"
+  const lista = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
 </script>
 
 <div class="mx-auto max-w-5xl space-y-3">
@@ -193,7 +195,13 @@
           {/if}
           {#if f.carga?.arquivos?.length}
             <details class="mt-2 text-xs text-gray-600">
-              <summary class="cursor-pointer">Arquivos da última carga ({f.carga.arquivos.length}), com SHA-256</summary>
+              <summary class="cursor-pointer">{#if f.carga.anos_arquivos?.length}Arquivos baixados de {lista(f.carga.anos_arquivos)}{:else}Arquivos da última carga{/if} ({f.carga.arquivos.length}), com SHA-256</summary>
+              {#if f.carga.anos_sem_arquivo?.length}
+                <!-- #1072 (MD-02): anos do período sem o registro dos arquivos -->
+                <p class="mt-1 text-amber-900" data-testid="anos-sem-arquivo">
+                  {f.carga.anos_sem_arquivo.length === 1 ? "O ano" : "Os anos"} {lista(f.carga.anos_sem_arquivo)} {f.carga.anos_sem_arquivo.length === 1 ? "está" : "estão"} na base, mas a carga foi antes do registro dos arquivos: eles não aparecem aqui.
+                </p>
+              {/if}
               <ul class="mt-1 space-y-1">
                 {#each f.carga.arquivos as a (a.sha256)}
                   <li class="break-all">
