@@ -223,6 +223,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-23 — o dinheiro no ano de referência e os demos](ciclos/2026-12-23-demos-e-dinheiro-do-ano.md): sem impacto: nada novo é público.
 - [2026-12-23 — os repasses de 2024 e 2026 e o mapa dos vídeos](ciclos/2026-12-23-repasses-e-mapa-dos-videos.md): impacto baixo: a série dos repasses passa de um a três anos.
 - [2026-12-24 — os repasses dizem até que mês vão](ciclos/2026-12-24-repasses-ate-o-mes.md): sem impacto: a página pública do dinheiro não mudou.
+- [2026-12-26 — a licença e os arquivos dos repasses em /fontes](ciclos/2026-12-26-fontes-repasses.md): adotaria (mantido). Impacto médio: a licença e os arquivos dos repasses para citar e reproduzir.
 
 ## Pendências
 

@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-26: a fonte dos repasses (#1068) e o LXC fora
+
+- **LXC fora desde 25/12, ~12 dias** (até ~06/01; "deixamos a rede onde está por 12 dias"). Deploy só no Docker local.
+- **Deploy pendente no LXC, para a volta:** #1069 (backend + frontend) e #1070 (backend). `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev` (nada em `data_pipeline/`; ele reinicia o Postgres). Conferir antes que nenhuma carga roda.
+- **PR #1070 mergeado** com o OK do developer; #1068 fechada. `/fontes` aponta `clean.transferencia_educ` (licença e arquivos); `acumula_manifesto` (ligado na CGU) junta o manifesto por URL no upsert.
+- No LXC, o manifesto dos repasses só tem 2024 até recarregar 2025 e 2026.
+- **Crash do cliente** no meio da suíte (25/12): o stash do teste "falha sem a correção" já tinha voltado; nada perdido. Daqui em diante, essa prova vai num worktree.
+- **Ciclo:** nota técnica 388; ciclo `2026-12-26-fontes-repasses`; plano v2.89.
+
 ## Sessão 2026-12-24: rodada TR e os repasses até o mês (#1067)
 
 - **Rodada TR** (23/12): vereditos mantidos; TR-01 → #1067; TR-02 → #1068 (licença e arquivos dos repasses em `/fontes`).

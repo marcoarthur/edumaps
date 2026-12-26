@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-26 — Ciclo "a licença e os arquivos dos repasses em /fontes" (#1068): a v2.89
+
+- **Ciclo:** [ciclos/2026-12-26-fontes-repasses.md](publicos/ciclos/2026-12-26-fontes-repasses.md). Vereditos mantidos; P4 impacto médio; P2, P5 e P6 baixo; P1 e P3 sem impacto.
+- **No plano:** a linha da versão; o passo 4g com o TR-02 entregue; o ambiente hospedado fora por ~12 dias (desde 25/12), com o deploy pendente.
+- **Pendência:** FV-02 (decisão do developer); o deploy no LXC na volta.
+
 ### 2026-12-24 — Ciclo "os repasses dizem até que mês vão" (#1067): a v2.88
 
 - **Ciclo:** [ciclos/2026-12-24-repasses-ate-o-mes.md](publicos/ciclos/2026-12-24-repasses-ate-o-mes.md). Vereditos mantidos; P2 e P5 impacto médio; P1, P3, P4 e P6 sem impacto.
