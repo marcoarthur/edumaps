@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-26 — Ciclo "o ano aberto na página pública e os anos dos arquivos" (#1071, #1072): a v2.91
+
+- **Ciclo:** [ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md](publicos/ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md). Vereditos mantidos; P4, P5 e P6 impacto médio; P2 baixo; P1 e P3 sem impacto.
+- **No plano:** a linha da versão; MD-01 e MD-02 entregues no passo 4g; o deploy no ambiente hospedado segue pendente.
+- **Pendência:** FV-02 (decisão do developer); o deploy no LXC na volta.
+
 ### 2026-12-26 — Rodada MD (os repasses até o mês e a fonte dos repasses): a v2.90
 
 - **Rodada:** [avaliacoes/2026-12-26-rodada-md.md](publicos/avaliacoes/2026-12-26-rodada-md.md), medida na base local (LXC fora). Vereditos mantidos.

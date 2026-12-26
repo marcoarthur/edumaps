@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-26 (2): rodada MD, #1071 e #1072
+
+- **Rodada MD** (base local): vereditos mantidos; MD-01 → #1071, MD-02 → #1072 (issues com o OK do developer).
+- **Modo autônomo** de 10:09 a ~15:09 (sem merge nem download): PRs #1073 (#1071) e #1074 (#1072) abertos sem a validação visual antes; **mergeados com o OK do developer**. Docker local reconstruído do `main`.
+- #1071: a página pública do dinheiro do município usa `DinheiroRede->cobertura_cgu`; o CSV ganha a linha "ano ainda aberto na base" (a coluna Ano segue número). O demo `rede-documento-conselho` ganhou a cena da página pública (105 s).
+- #1072: `ano_do_arquivo` no catálogo; `anos_arquivos` e `anos_sem_arquivo` no cartão.
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073 e #1074. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`.
+- **Ciclo:** nota técnica 389; ciclo `2026-12-26-ano-aberto-e-anos-dos-arquivos`; plano v2.91.
+
 ## Sessão 2026-12-26: a fonte dos repasses (#1068) e o LXC fora
 
 - **LXC fora desde 25/12, ~12 dias** (até ~06/01; "deixamos a rede onde está por 12 dias"). Deploy só no Docker local.
