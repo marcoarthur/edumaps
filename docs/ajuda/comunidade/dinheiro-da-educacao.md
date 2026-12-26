@@ -62,7 +62,11 @@ quando foi carregado. Não precisa de login.
 - **Repasses:** o que a União transferiu ao município na função Educação
   (Portal da Transparência, CGU), com o nome de cada programa e a ação
   orçamentária na dica. O PDDE dessa tabela é o de todas as UEx do município,
-  municipais e estaduais; a divisão por rede está na seção do PDDE. Logo abaixo, o **repasse federal por
+  municipais e estaduais; a divisão por rede está na seção do PDDE. O ano que
+  ainda não acabou diz, no cabeçalho da coluna, **até que mês vão os repasses**
+  ("até novembro"; "até dezembro, parcial" quando a carga é do próprio mês):
+  não compare essa coluna com um ano inteiro. O CSV traz a mesma informação
+  numa linha "ano ainda aberto na base". Logo abaixo, o **repasse federal por
   aluno** da rede municipal, com a complementação do Fundeb, contra a mediana
   das redes do mesmo porte na UF, e o link para comparar com elas.
 - **🌳 Amazônia Legal:** o selo no topo marca os municípios da Amazônia Legal
