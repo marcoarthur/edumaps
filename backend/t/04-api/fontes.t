@@ -137,7 +137,9 @@ subtest '#1068 (TR-02): os repasses da CGU com a licença e os arquivos de todos
   is $f->{carga}{anos_arquivos}, [2024, 2025], '#1072: os anos dos arquivos';
   my %ano = map { $_ => 1 } 2024, 2025;
   my ($ini, $fim) = @{ $f->{periodo} }{qw(inicio fim)};
-  is $f->{carga}{anos_sem_arquivo}, [ grep { !$ano{$_} } $ini .. $fim ], '#1072: os anos do período sem arquivo';
+  # (no banco de fixtures do CI não há repasse: sem período, nenhum ano a avisar)
+  my @esperado = (defined $ini && defined $fim) ? grep { !$ano{$_} } $ini .. $fim : ();
+  is $f->{carga}{anos_sem_arquivo}, \@esperado, '#1072: os anos do período sem arquivo';
   1 };
   my $err = $@;
   $dbh->rollback;
