@@ -120,6 +120,25 @@ subtest '#771 (DR-02): as fontes e os métodos do dinheiro da educação' => sub
   like $F{pdde_info}{metodologia}, qr/pdde-info-conferencia\.md$/, 'o PDDE Info aponta a conferência';
 };
 
+subtest '#1068 (TR-02): os repasses da CGU com a licença e os arquivos de todos os anos' => sub {
+  my $dbh = $t->app->schema->storage->dbh;
+  $dbh->begin_work;
+  my $ok = eval {
+  my $man = Mojo::JSON::encode_json([ map { +{ url => "https://exemplo.test/${_}_Transferencias.zip", sha256 => "sha$_", bytes => 1, caminho => "/raw/$_.zip" } } qw(202412 202512) ]);
+  $dbh->do(q{INSERT INTO clean.import_metadata AS im (table_name, source_file, source_license, retrieved_at, ultimo_status, raw_manifest)
+             VALUES ('clean.transferencia_educ', 'teste', 'CC-BY-4.0 (CGU)', NOW(), 'ok', ?::jsonb)
+             ON CONFLICT (table_name) DO UPDATE SET source_license = EXCLUDED.source_license, retrieved_at = NOW(),
+               ultimo_status = 'ok', raw_manifest = EXCLUDED.raw_manifest}, undef, $man);
+  my ($f) = @{ EduMaps::Fontes->resolver($dbh, { cgu_transferencias => 1 }) };
+  is $f->{licenca}, 'CC-BY-4.0 (CGU)', 'a licença da carga';
+  is [ map { $_->{sha256} } @{ $f->{carga}{arquivos} } ], [qw(sha202412 sha202512)], 'os arquivos dos dois anos';
+  ok !exists $f->{carga}{arquivos}[0]{caminho}, 'sem o caminho interno';
+  1 };
+  my $err = $@;
+  $dbh->rollback;
+  ok $ok, 'sem erro' or diag $err;
+};
+
 subtest 'licença só quando verificada' => sub {
   is EduMaps::Fontes::licenca_publica('CC-BY-4.0 (ANTT)'), 'CC-BY-4.0 (ANTT)', 'verificada passa';
   is EduMaps::Fontes::licenca_publica('Não verificada'), undef, 'não verificada some';

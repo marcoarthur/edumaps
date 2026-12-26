@@ -57,6 +57,11 @@ has data_raw  => sub { strftime('%Y-%m-%d', localtime) };
 # reaproveitado, tabelas?}]. Vai para clean.import_metadata.raw_manifest no
 # upsert_metadata de sucesso.
 has raw_manifest => sub { [] };
+# #1068: o job que carrega a tabela aos pedaços (a CGU, ano a ano) junta o
+# manifesto desta carga ao que já estava gravado: um arquivo com a mesma URL é
+# substituído, os outros ficam. Sem isso, `/fontes` listava só os arquivos da
+# última carga, e não os dos outros anos que estão na tabela.
+has acumula_manifesto => 0;
 
 sub run ($self, $args = {}) {
   die "Método run() deve ser implementado na subclasse";
@@ -397,10 +402,18 @@ sub upsert_metadata ($self, $table_name, $source_file, $source_url, $source_lice
         ultimo_status = 'ok',
         ultimo_motivo = NULL,
         ultima_tentativa_em = NOW(),
-        raw_manifest = EXCLUDED.raw_manifest},
+        raw_manifest = CASE WHEN ?::boolean AND im.raw_manifest IS NOT NULL THEN (
+          SELECT jsonb_agg(t.e ORDER BY t.e->>'url')
+            FROM (SELECT v.e FROM jsonb_array_elements(im.raw_manifest) AS v(e)
+                   WHERE NOT EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(EXCLUDED.raw_manifest, '[]'::jsonb)) AS n(x)
+                                      WHERE n.x->>'url' = v.e->>'url')
+                  UNION ALL
+                  SELECT n.x FROM jsonb_array_elements(COALESCE(EXCLUDED.raw_manifest, '[]'::jsonb)) AS n(x)) AS t(e))
+          ELSE EXCLUDED.raw_manifest END},
     undef, $table_name, $source_file, $source_url, $licenca, $row_count, $notes,
     (@$manifesto ? encode_json($manifesto) : undef),
     ($preservar ? 1 : 0),
+    ($self->acumula_manifesto ? 1 : 0),
   );
 }
 
