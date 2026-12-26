@@ -40,6 +40,8 @@ sub repasses ($class, $dbh, $ibge) {
   return {
     linhas => $linhas,
     lacunas => EduMaps::Model::ProgramasEducacao->lacunas($linhas),   # #772: a regra no servidor
+    # #1071 (MD-01): até que mês vai cada ano (o mesmo cálculo das telas da rede, #1067)
+    cobertura => do { require EduMaps::Model::DinheiroRede; EduMaps::Model::DinheiroRede->cobertura_cgu($dbh, $ibge) },
     # #748 (DM-06): o PDDE da CGU soma as UEx de todas as escolas do município
     nota_pdde => 'O PDDE desta tabela é o de todas as UEx do município (escolas municipais e estaduais); a divisão por rede está na seção 2.',
     fonte  => { nome => 'CGU, Portal da Transparência: transferências da União ao município (função Educação)',
@@ -219,6 +221,13 @@ sub repasse_por_aluno ($class, $dbh, $ibge, $uf) {
   };
 }
 
+
+# #1071: "até novembro", "até dezembro, parcial"; undef no ano completo.
+sub _ate_mes ($c) {
+  return undef if !$c->{ate_mes} || ${ $c->{completo} };
+  return 'até ' . $MESES[ $c->{ate_mes} - 1 ] . (${ $c->{mes_parcial} } ? ', parcial' : '');
+}
+
 sub csv ($class, $d) {
   my $csv = Text::CSV->new({ binary => 1, sep_char => ';', eol => "\r\n" });
   my $br = sub ($v) { return '' unless defined $v; (my $s = sprintf('%.2f', $v)) =~ tr/./,/; $s };
@@ -233,6 +242,12 @@ sub csv ($class, $d) {
       if defined $p->{mediana_porte};
   }
   $linha->('Amazônia Legal', $d->{amazonia_legal}{edicao} // '', '', 'município na Amazônia Legal', (${ $d->{amazonia_legal}{dentro} } ? 'sim' : 'não'), $d->{amazonia_legal}{fonte}, '');
+  # #1071 (MD-01): o ano aberto ganha uma linha que diz até que mês vai (a
+  # coluna Ano segue só com o número, para quem soma por ano)
+  for my $c (@{ $d->{repasses}{cobertura} // [] }) {
+    my $ate = _ate_mes($c) or next;
+    $linha->('Repasses federais', $c->{ano}, 'ano ainda aberto na base', 'meses com repasse', $ate, $rf->{nome}, $rf->{data_carga} // '');
+  }
   $linha->('Repasses federais', $_->{ano}, $_->{rotulo} . (defined $_->{acao} ? " (ação $_->{acao})" : ''), 'valor transferido (R$)', $br->($_->{valor}), $rf->{nome}, $rf->{data_carga} // '')
     for @{ $d->{repasses}{linhas} };
   my $pf = $d->{pdde}{fonte};

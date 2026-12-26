@@ -135,6 +135,20 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(screen.getByText(/A causa mais comum é a suspensão do repasse pelo FNDE/)).toBeInTheDocument();
   });
 
+  it("#1071: o ano aberto diz até que mês vão os repasses; o completo, nada", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
+    mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, repasses: { ...COMPLETO.repasses, linhas: [
+      { ano: 2025, programa: "PNAE", valor: 10 }, { ano: 2026, programa: "PNAE", valor: 9 }],
+      cobertura: [{ ano: 2025, ate_mes: 12, completo: true, mes_parcial: false },
+                  { ano: 2026, ate_mes: 12, completo: false, mes_parcial: true }] } });
+    render(MunicipioDinheiroPage);
+    const t = await screen.findByRole("table", { name: "Repasses federais por programa e ano" });
+    const ate = within(t).getAllByTestId("repasse-ate");
+    expect(ate).toHaveLength(1);
+    expect(ate[0]).toHaveTextContent("até dezembro, parcial");
+    expect(within(t).getByRole("columnheader", { name: /2026/ })).toHaveTextContent("até dezembro, parcial");
+  });
+
   it("#779: a pendência da prefeitura no FNDE, com a lista das escolas", async () => {
     window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=1200435");
     mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: {

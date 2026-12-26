@@ -94,6 +94,8 @@ subtest 'o município e os repasses' => sub {
   is($r->{repasses}{lacunas}, [], '#772: a lista das lacunas vem do servidor (nenhuma com um ano só)');
   like($r->{repasses}{nota_pdde}, qr/municipais e estaduais/, '#748: a nota do PDDE');
   like($r->{repasses}{fonte}{nome}, qr/CGU/, 'a fonte');
+  # #1071 (MD-01): até que mês vai o ano (fevereiro, com a carga de dezembro do mesmo ano)
+  is($r->{repasses}{cobertura}, [ { ano => 2095, ate_mes => 2, completo => F(), mes_parcial => F() } ], '#1071: a cobertura do ano');
 };
 
 subtest 'o PDDE por rede' => sub {
@@ -198,6 +200,7 @@ subtest 'o CSV' => sub {
     ->header_like('Content-Disposition' => qr/dinheiro-da-educacao-9972093\.csv/);
   (my $csv = decode('UTF-8', $t->tx->res->body)) =~ tr/"//d;
   like($csv, qr/^\x{FEFF}Seção;Ano;Item;Indicador;Valor;Fonte;Data da carga/, 'cabeçalho');
+  like($csv, qr/Repasses federais;2095;ano ainda aberto na base;meses com repasse;até fevereiro;CGU/, '#1071: até que mês vai o ano aberto');
   like($csv, qr/Repasses federais;2095;Complementação da União ao Fundeb \(parte do Fundeb\) \(ação 00SB\);valor transferido \(R\$\);1100,00;CGU/, 'o repasse, com o rótulo');
   # #907 (FU-03): o Fundeb do exercício no CSV, como na tela
   like($csv, qr/Mínimos legais;2095;Base dos 70% do Fundeb declarada no RREO \(não é o Fundeb inteiro quando há complementação\);valor \(R\$\);1384,62;Calculado do declarado[^;]*Método minimos-v4\.;2026-12-02/, 'a base declarada, com o método');
