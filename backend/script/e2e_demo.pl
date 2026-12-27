@@ -115,6 +115,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.pdde_fnde_repasse WHERE codigo_inep = ?', {}, $INEP);
   # #1060: o dinheiro fictício do município (repasses, execução e o PDDE no FNDE)
   $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, "$MUN");
+  $dbh->do('DELETE FROM clean.pdde_uex WHERE codigo_ibge = ?', {}, "$MUN");   # #1075
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, "$MUN");   # a FK dos repasses
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
   $dbh->do('DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ?', {}, $INEP);
@@ -353,6 +354,13 @@ elsif ($demo eq 'rede-documento-conselho') {
       my $d = sprintf('%04d-%02d-01', $ano, $ate);
       $tc->execute("$MUN", @$r, $d, $d);
     }
+    # #1075: o PDDE das UEx (CNPJs fictícios), em 2025 e no ano corrente: a
+    # página pública marca o ano aberto com o mês dos repasses
+    my $pu = $dbh->prepare(q{INSERT INTO clean.pdde_uex (cnpj_uex, nome_uex, codigo_ibge, uf, acao, ano_mes, valor, origem_municipio)
+                             VALUES (?, ?, ?, 'ZZ', '0515', ?, ?, 'cnpj')});
+    $pu->execute('60740100000101', 'APM DA ESCOLA MUNICIPAL (FICTÍCIA)', "$MUN", '202504', 18_000);
+    $pu->execute('60740100000102', 'CAIXA ESCOLAR DA ESCOLA ESTADUAL (FICTÍCIA)', "$MUN", '202504', 12_000);
+    $pu->execute('60740100000101', 'APM DA ESCOLA MUNICIPAL (FICTÍCIA)', "$MUN", sprintf('%04d%02d', $ano, $ate), 16_500);
   }
   my $ex = $dbh->prepare(q{INSERT INTO clean.siconfi_execucao_educacao (ente, esfera, exercicio, bimestre, subfuncao, nome, dotacao_inicial,
                              dotacao_atualizada, empenhado, liquidado, pago, rp_nao_processados, simplificado, dt_snapshot)

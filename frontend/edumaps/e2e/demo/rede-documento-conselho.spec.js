@@ -5,7 +5,7 @@
 // autoavaliação, e o dinheiro da educação o segue quando há dado dele; sem
 // dado, cada bloco mostra o último ano, e o cabeçalho diz qual. O ano que não
 // acabou diz até que mês vai (#1067), e a página pública do município diz
-// o mesmo (#1071). Dados
+// o mesmo, nos repasses (#1071) e no PDDE (#1075). Dados
 // fictícios do seed (Vila Esperança, UF "ZZ").
 import { test, expect } from "./lib/demo.js";
 
@@ -63,6 +63,11 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
   await expect(repPub.getByTestId("repasse-ate")).toHaveText(`até ${mes}`);
   await demo.destacar(repPub.getByRole("columnheader", { name: new RegExp(String(anoAtual)) }),
     `A coluna de ${anoAtual} também diz até ${mes}: não se lê como um ano inteiro ao lado de 2024 e 2025.`, 3);
+  // #1075: o PDDE por rede, logo abaixo, com o mesmo mês
+  const pddePub = page.getByRole("table", { name: "PDDE por rede e ano" });
+  await expect(pddePub.getByTestId("pdde-ate")).toHaveText(`até ${mes}`);
+  await demo.destacar(pddePub.getByRole("rowheader", { name: new RegExp(String(anoAtual)) }),
+    `E o PDDE das escolas, por rede: ${anoAtual} também vai até ${mes}.`, 2.5);
   demo.nota("O documento imprime ou vira PDF pelo botão do alto; o ano vai na URL (?ano=2024).");
   await demo.pausa(1);
 });

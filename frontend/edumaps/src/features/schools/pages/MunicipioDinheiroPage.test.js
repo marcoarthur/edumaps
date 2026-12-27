@@ -149,6 +149,20 @@ describe("MunicipioDinheiroPage (#722)", () => {
     expect(within(t).getByRole("columnheader", { name: /2026/ })).toHaveTextContent("até dezembro, parcial");
   });
 
+  it("#1075: o PDDE por rede marca o ano aberto com o mês dos repasses", async () => {
+    window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=3554102");
+    const ano = (n) => ({ ano: n, total_uex: 10, n_uex: 1, redes: [], sem_escola_ligada: 0 });
+    mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO,
+      repasses: { ...COMPLETO.repasses, cobertura: [{ ano: 2025, ate_mes: 12, completo: true, mes_parcial: false },
+                                                    { ano: 2026, ate_mes: 11, completo: false, mes_parcial: false }] },
+      pdde: { ...COMPLETO.pdde, anos: [ano(2026), ano(2025)] } });
+    render(MunicipioDinheiroPage);
+    const t = await screen.findByRole("table", { name: "PDDE por rede e ano" });
+    const ate = within(t).getAllByTestId("pdde-ate");
+    expect(ate).toHaveLength(1);
+    expect(within(t).getByRole("rowheader", { name: /2026/ })).toHaveTextContent("até novembro");
+  });
+
   it("#779: a pendência da prefeitura no FNDE, com a lista das escolas", async () => {
     window.history.replaceState({}, "", "/municipio/dinheiro?codigo_ibge=1200435");
     mocks.getCityDinheiro.mockResolvedValue({ ...COMPLETO, pdde: { ...COMPLETO.pdde, fnde: {

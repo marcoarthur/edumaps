@@ -251,7 +251,13 @@ sub csv ($class, $d) {
   $linha->('Repasses federais', $_->{ano}, $_->{rotulo} . (defined $_->{acao} ? " (ação $_->{acao})" : ''), 'valor transferido (R$)', $br->($_->{valor}), $rf->{nome}, $rf->{data_carga} // '')
     for @{ $d->{repasses}{linhas} };
   my $pf = $d->{pdde}{fonte};
+  # #1075 (PU-01): o PDDE vem dos mesmos arquivos mensais da CGU; o ano aberto
+  # dos repasses é o ano aberto do PDDE (o último mês pago não serve: o PDDE
+  # não sai todo mês)
+  my %ate_pdde = map { my $t = _ate_mes($_); $t ? ($_->{ano} => $t) : () } @{ $d->{repasses}{cobertura} // [] };
   for my $a (@{ $d->{pdde}{anos} }) {
+    $linha->('PDDE', $a->{ano}, 'ano ainda aberto na base', 'meses na base', $ate_pdde{ $a->{ano} }, $pf->{nome}, $pf->{data_carga} // '')
+      if $ate_pdde{ $a->{ano} };
     $linha->('PDDE', $a->{ano}, 'todas as UEx do município', 'valor (R$)', $br->($a->{total_uex}), $pf->{nome}, $pf->{data_carga} // '');
     $linha->('PDDE', $a->{ano}, 'todas as UEx do município', 'UEx que receberam', $a->{n_uex}, $pf->{nome}, $pf->{data_carga} // '');
     for my $r (@{ $a->{redes} }) {
