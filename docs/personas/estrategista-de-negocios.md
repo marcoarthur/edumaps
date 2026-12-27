@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2026-12-27 — Ciclo "a escola paralisada ou extinta" (#1081): a v2.100
+
+- **Ciclo:** [ciclos/2026-12-27-escola-fora-de-funcionamento.md](publicos/ciclos/2026-12-27-escola-fora-de-funcionamento.md). Vereditos mantidos; P4, P5 e P6 impacto médio; P1, P2 e P3 baixo.
+- **Versão:** v2.100, menor depois da v2.99 (a tese, os públicos e a receita não mudaram: não é v3.0).
+- **No plano:** a linha da versão; BU-01 entregue, com a correção da rodada (a busca pública já filtrava; o caminho era a sugestão, os links e o INEP digitado). A rodada BU fica sem achado aberto.
+- **Pendência:** FV-02; o deploy no LXC na volta.
+
 ### 2026-12-27 — Ciclo "o contexto do IDEB sem espera nas capitais" (#1082): a v2.99
 
 - **Ciclo:** [ciclos/2026-12-27-contexto-ideb-cache.md](publicos/ciclos/2026-12-27-contexto-ideb-cache.md). Vereditos mantidos; P2 e P4 impacto médio; P5 e P6 baixo.

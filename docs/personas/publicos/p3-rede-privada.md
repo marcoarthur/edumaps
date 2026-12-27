@@ -226,6 +226,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): sem impacto: o PDDE é da rede pública.
 - [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): sem impacto: o PDDE é da rede pública.
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): sem impacto: sem contexto do IDEB de rede privada.
+- [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): impacto baixo: a mesma regra vale para as privadas.
 
 ## Pendências
 

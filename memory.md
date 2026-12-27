@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-27 (5): #1081
+
+- **PR #1084 mergeado** com o OK do developer (depois da validação visual): o perfil da escola paralisada/extinta diz a situação (`EscolaSituacao`, sem chamar o R); INEP fora do Censo → 404; a sugestão traz a situação e é uma por escola (antes repetia por ano do Censo e quebrava o autocompletar).
+- **A rodada BU mediu `/api/school/search`, que não tem tela** (a busca pública é a paginada, que já filtrava): antes de medir uma rota numa rodada, conferir qual tela a usa.
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083 e #1084. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`; depois, `refresh_contexto_ideb_redes => []`. Conferir lá a sugestão de escola com vários anos do Censo.
+- **Ciclo:** nota técnica 394; ciclo `2026-12-27-escola-fora-de-funcionamento`; plano v2.100 (versão menor depois da v2.99: a tese não mudou, então não é v3.0).
+
 ## Sessão 2026-12-27 (4): rodada BU e #1082
 
 - **Rodada BU** (os caminhos públicos, base local): vereditos mantidos; BU-01 → #1081 (escola paralisada/extinta na busca e no perfil, aberta), BU-02 → #1082.

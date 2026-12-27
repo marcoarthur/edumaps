@@ -229,6 +229,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): impacto baixo: menos escolas perguntando por que o PDDE "caiu".
 - [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): adotaria em piloto (mantido). Impacto médio: o PDDE estadual de 2024 deixa de aparecer como parcial.
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): adotaria em piloto (mantido). Impacto médio: o contexto do IDEB das redes grandes abre sem espera.
+- [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): impacto baixo: o perfil de uma escola fechada da rede diz a situação.
 
 ## Pendências
 

@@ -230,6 +230,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): adotaria (mantido). Impacto alto: o PDDE do ano aberto não parece ter caído antes da 2ª parcela.
 - [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): sem impacto: o painel da escola já usava o mês da carga.
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): sem impacto: a diretora não usa o contexto do IDEB da rede.
+- [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): impacto baixo: a sugestão da busca deixa de repetir a escola.
 
 ## Pendências
 

@@ -229,6 +229,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): sem impacto: o painel fica na área do gestor.
 - [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): sem impacto: o dinheiro da rede fica na área logada.
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): adotaria (mantido). Impacto médio: as capitais abrem sem espera, com o mesmo resultado.
+- [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): adotaria (mantido). Impacto médio: a escola que não abre diz que fechou, e quando.
 
 ## Pendências
 
