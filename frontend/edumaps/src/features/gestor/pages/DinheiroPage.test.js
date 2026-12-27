@@ -83,6 +83,20 @@ describe("DinheiroPage", () => {
     expect(screen.queryByText("Os repasses por ano")).not.toBeInTheDocument();
   });
 
+  it("#1077: o ano aberto diz até que mês vai, e os meses não carregados não são \"sem repasse\"", async () => {
+    const aberto = { ano: 2093, meses: [0, 0, 0, 700, 0, 0, 0, 0, 0, 0, 0, 0], total: 700, primeira_parcela: 4,
+      calendario: null, depois_do_calendario: null, frase_calendario: "Em 2093, a primeira parcela chegou em abril.",
+      aberto: { ate_mes: 7, mes_parcial: false } };
+    logado({ ...dados, anos: [...dados.anos, aberto],
+      por_aluno: { ...dados.por_aluno, ano: 2093, aberto: { ate_mes: 7, mes_parcial: false } } });
+    render(DinheiroPage);
+    expect(await screen.findByTestId("pdde-escola-ate")).toHaveTextContent("até julho: o ano ainda não acabou na base");
+    expect(screen.getAllByTestId("pdde-escola-ate")).toHaveLength(1);
+    expect(screen.getAllByTestId("mes-nao-carregado")).toHaveLength(5);   // agosto a dezembro
+    expect(screen.getByRole("heading", { name: /Por aluno, em 2093/ })).toHaveTextContent("Por aluno, em 2093 (até julho)");
+    expect(screen.getByTestId("por-aluno-aberto")).toHaveTextContent("o valor é o recebido até agora");
+  });
+
   it("poucas semelhantes: sem comparação", async () => {
     logado({ ...dados, por_aluno: { ...dados.por_aluno, semelhantes: { n: 1, mediana: 4, posicao: null, escopo: "estado" } } });
     render(DinheiroPage);

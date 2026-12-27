@@ -118,6 +118,41 @@ subtest 'por aluno frente às semelhantes' => sub {
   is($p->{semelhantes}{posicao}, 'abaixo', 'abaixo das semelhantes');
 };
 
+subtest '#1077 (GP-01): o ano aberto da carga fica fora da inconstância e do por aluno' => sub {
+  # Na mesma conexão, numa transação desfeita no fim: a carga do PDDE "hoje",
+  # com repasse até o mês anterior no ano corrente.
+  my @t = localtime; my ($ano, $mes) = ($t[5] + 1900, $t[4] + 1);
+  my $ate = $mes > 1 ? $mes - 1 : 1;
+  my $am = sprintf('%04d%02d', $ano, $ate);
+  $dbh->begin_work;
+  my $ok = eval {
+    $dbh->do(q{INSERT INTO clean.import_metadata AS im (table_name, source_file, retrieved_at, ultimo_status)
+               VALUES ('clean.pdde_uex', 'teste', NOW(), 'ok')
+               ON CONFLICT (table_name) DO UPDATE SET retrieved_at = NOW()});
+    $repasse->($ALVO, $am, 100);
+    $dbh->do(q{INSERT INTO analytics.pdde_escola_mes (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
+               VALUES (?, ?, ?, 100, 'gestor', 'confirmada', 'uex-escola-v1', ?)}, {}, $ALVO, $am, $CNPJ{$ALVO}, $IBGE);
+    my $ab = EduMaps::Model::PddeEscola->ano_aberto($dbh);
+    is($ab->{ano}, $ano, 'o ano da carga é o aberto');
+    ok($ab->{ate_mes} >= $ate, 'até o último mês carregado dele');
+    my $l = EduMaps::Model::PddeEscola->linha_do_tempo($dbh, $ALVO, [$GAMA, $DELTA, $EPSILON]);
+    my ($corr) = grep { $_->{ano} == $ano } @{ $l->{anos} };
+    ok($corr && $corr->{aberto}, 'o ano corrente vem marcado como aberto');
+    ok(!(grep { $_->{ano} == 2091 && $_->{aberto} } @{ $l->{anos} }), 'os outros anos, não');
+    isnt($l->{inconstancia}{ano_menor}, $ano, 'a inconstância não compara o ano aberto');
+    isnt($l->{por_aluno}{ano}, $ano, 'o por aluno usa um ano completo');
+    1;
+  };
+  my $err = $@;
+  $dbh->rollback;
+  ok($ok, 'sem erro') or diag $err;
+};
+
+subtest '#1077: a frase do ano aberto sem repasse' => sub {
+  is(EduMaps::Model::PddeEscola::_frase_calendario(2096, undef, undef, 5), 'Até maio de 2096, a escola ainda não recebeu repasse do PDDE.', 'até o mês');
+  is(EduMaps::Model::PddeEscola::_frase_calendario(2096, undef, undef), 'Em 2096, a escola não recebeu repasse do PDDE.', 'ano completo');
+};
+
 ok($j->{fonte}{nome} =~ /CGU/, 'a fonte');
 is($j->{versoes}{calendario}, 'pdde-calendario-v1', 'a versão do calendário');
 

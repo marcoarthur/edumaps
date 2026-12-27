@@ -116,6 +116,7 @@ sub limpar {
   # #1060: o dinheiro fictício do município (repasses, execução e o PDDE no FNDE)
   $dbh->do('DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ?', {}, "$MUN");
   $dbh->do('DELETE FROM clean.pdde_uex WHERE codigo_ibge = ?', {}, "$MUN");   # #1075
+  $dbh->do('DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ?', {}, $INEP);   # #1077
   $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, "$MUN");   # a FK dos repasses
   $dbh->do('DELETE FROM clean.siconfi_execucao_educacao WHERE ente = ?', {}, "$MUN");
   $dbh->do('DELETE FROM clean.pdde_fnde_prestacao WHERE codigo_inep = ?', {}, $INEP);
@@ -306,6 +307,30 @@ elsif ($demo eq 'mural-publicar-consulta') {
 }
 elsif ($demo eq 'mural-publicar-pdde') {
   repasses();
+}
+elsif ($demo eq 'escola-pdde-ano-aberto') {
+  # #1077 (GP-01): o PDDE da escola em 2024, 2025 e no ano corrente, este só
+  # com a 1ª parcela (a 2ª ainda não chegou à base, carregada hoje até o mês
+  # anterior). UEx e CNPJ fictícios.
+  my @t = localtime; my ($ano, $mes) = ($t[5] + 1900, $t[4] + 1);
+  my $ate = $mes > 1 ? $mes - 1 : 1;
+  my $cnpj = '60740100000201';
+  my $pem = $dbh->prepare(q{INSERT INTO analytics.pdde_escola_mes (codigo_inep, ano_mes, cnpj_uex, valor, origem, confianca, versao, codigo_ibge)
+                            VALUES (?, ?, ?, ?, 'gestor', 'confirmada', 'uex-escola-v1', ?)});
+  my $pu = $dbh->prepare(q{INSERT INTO clean.pdde_uex (cnpj_uex, nome_uex, codigo_ibge, uf, acao, ano_mes, valor, origem_municipio)
+                           VALUES (?, 'APM DA ESCOLA MUNICIPAL IPÊ AMARELO (FICTÍCIA)', ?, 'ZZ', '0515', ?, ?, 'cnpj')});
+  my $primeira = $ate >= 5 ? 5 : $ate;
+  for my $r ([2024, 5, 2000], [2024, 9, 1500], [2025, 5, 2100], [2025, 9, 1600], [$ano, $primeira, 2200]) {
+    my ($a, $m, $v) = @$r;
+    my $am = sprintf('%04d%02d', $a, $m);
+    $pem->execute($INEP, $am, $cnpj, $v, "$MUN");
+    $pu->execute($cnpj, "$MUN", $am, $v);
+  }
+  # a base do ano corrente vai até o mês anterior (outra UEx do município)
+  $pu->execute('60740100000202', "$MUN", sprintf('%04d%02d', $ano, $ate), 300) if $ate != $primeira;
+  $dbh->do(q{INSERT INTO clean.import_metadata AS im (table_name, source_file, retrieved_at, ultimo_status)
+             VALUES ('clean.pdde_uex', 'demo', NOW(), 'ok')
+             ON CONFLICT (table_name) DO UPDATE SET retrieved_at = NOW(), ultimo_status = 'ok'});
 }
 elsif ($demo eq 'mural-contestar-parceria') {
   publicar(parceria => parceria(), { base_legal => 'Termo de colaboração (Lei 13.019/2014)' });
