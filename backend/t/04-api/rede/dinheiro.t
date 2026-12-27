@@ -9,6 +9,7 @@ use Test::Mojo;
 use utf8;
 use open ':std', ':encoding(UTF-8)';
 use Encode qw(decode);
+use EduMaps::Model::DinheiroRede;
 
 my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
@@ -112,6 +113,36 @@ subtest '#1067: até que mês vai cada ano dos repasses' => sub {
   my ($m2) = grep { $_->{tp_dependencia} == 3 } @{ $r2->{totais} };
   is($c->($m2), ['2088:12:completo', '2089:2:aberto', '2090:3:aberto:parcial'], 'o ano fechado; o mês corrente da carga, parcial');
   $dbh->do(q{DELETE FROM clean.transferencia_educ WHERE codigo_ibge = ? AND extract(year FROM data_inicio) IN (2088, 2090)}, {}, "$MUN");
+};
+
+subtest '#1079 (ES-01): o PDDE da rede estadual com o mês da base, não o do último pagamento' => sub {
+  # Um ano passado em que a escola estadual só recebeu em setembro: fechado.
+  $pdde->($E{E}, '200309', 80);
+  my $cob = sub { return +{ map { ($_->{ano} => $_) } @{ EduMaps::Model::DinheiroRede->cobertura_pdde($dbh, [ $E{E} ]) } } };
+  my $c = $cob->();
+  is([ @{ $c->{2003} }{qw(ate_mes)}, ${ $c->{2003}{completo} } ], [12, 1], 'o ano passado sem pagamento em dezembro é completo');
+
+  # Com a carga "hoje" (mesma conexão, transação desfeita): o ano corrente vai
+  # até o mês da base, não até o mês do pagamento da escola.
+  my @t = localtime; my ($ano, $mes) = ($t[5] + 1900, $t[4] + 1);
+  my $ate = $mes > 1 ? $mes - 1 : 1;
+  $dbh->begin_work;
+  my $ok = eval {
+    $dbh->do(q{INSERT INTO clean.import_metadata AS im (table_name, source_file, retrieved_at, ultimo_status)
+               VALUES ('clean.pdde_uex', 'teste', NOW(), 'ok') ON CONFLICT (table_name) DO UPDATE SET retrieved_at = NOW()});
+    $dbh->do(q{INSERT INTO clean.pdde_uex (cnpj_uex, nome_uex, codigo_ibge, uf, acao, ano_mes, valor, origem_municipio)
+               VALUES ('60719000000198', 'APM BASE', ?, 'ZZ', '0515', ?, 1, 'cnpj')}, {}, "$MUN", sprintf('%04d%02d', $ano, $ate));
+    $pdde->($E{E}, sprintf('%04d01', $ano), 90);   # a escola só recebeu em janeiro
+    my $d = $cob->();
+    is($d->{$ano}{ate_mes}, $ate, 'o ano da carga vai até o mês carregado');
+    is(${ $d->{$ano}{completo} }, 0, 'e não está completo');
+    is(${ $d->{2003}{completo} }, 1, 'o ano antes da carga, completo');
+    1;
+  };
+  my $err = $@;
+  $dbh->rollback;
+  ok($ok, 'sem erro') or diag $err;
+  $dbh->do(q{DELETE FROM analytics.pdde_escola_mes WHERE codigo_inep = ? AND ano_mes = '200309'}, {}, $E{E});
 };
 
 subtest 'as escolas, os indicadores e os alertas' => sub {

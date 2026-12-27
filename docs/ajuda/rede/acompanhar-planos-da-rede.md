@@ -100,7 +100,10 @@ rede** abre a página com tudo:
   alimentação escolar, o transporte escolar…, do Portal da Transparência), com
   o nome do programa e a ação orçamentária na dica. O ano que ainda não
   acabou diz, no alto da coluna, até que mês vai ("até novembro"; "até
-  dezembro, parcial" quando o último mês foi carregado antes de fechar). O PDDE é o das escolas
+  dezembro, parcial" quando o último mês foi carregado antes de fechar). Na
+  rede **estadual**, o mês do PDDE é o da base (a data da carga), não o do
+  último pagamento às escolas: o PDDE não é pago todo mês, e um ano fechado
+  sem pagamento em dezembro continua fechado. O PDDE é o das escolas
   **municipais** (o das estaduais fica na rede estadual). **⚠️ sem registro** marca o ano sem
   repasse de um programa contínuo (merenda, transporte, PDDE, complementação do Fundeb) que aparece no ano anterior e no seguinte (sem repasse no
   Portal da Transparência; a causa mais comum é a suspensão pelo FNDE); para a rede **estadual**, só o PDDE das escolas estaduais do

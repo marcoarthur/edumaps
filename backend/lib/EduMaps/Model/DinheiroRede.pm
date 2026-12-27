@@ -103,16 +103,30 @@ sub cobertura_cgu ($class, $dbh, $codigo_ibge) {
     SQL
 }
 
-# O PDDE das escolas (rede estadual) não tem a data da carga por linha: o ano
-# corrente nunca é dado como completo.
+# O PDDE das escolas (redes não municipais). #1079 (ES-01): o mês é o da
+# base, não o do último pagamento às escolas da rede (o PDDE não sai todo
+# mês: um ano fechado sem pagamento em dezembro aparecia "até setembro").
+# Com o registro da carga do PDDE, o critério da #1077 (o ano da carga até o
+# último mês carregado; os anteriores, completos). Sem ele, os anos passados
+# são completos e o corrente (ou depois) vai até o último mês da base inteira.
 sub cobertura_pdde ($class, $dbh, $ineps) {
   return [] unless @$ineps;
+  require EduMaps::Model::PddeEscola;
+  my $aberto = EduMaps::Model::PddeEscola->ano_aberto($dbh);
   my $corrente = (localtime)[5] + 1900;
-  _cobertura([ map { +{ %$_, snap => ($_->{ano} < $corrente ? ($_->{ano} + 1) . '-01-01' : undef) } }
-    @{ $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ineps) } ]);
-    SELECT left(ano_mes, 4)::int AS ano, max(right(ano_mes, 2)::int) AS ate_mes
-      FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?) GROUP BY 1 ORDER BY 1
+  my $anos = $dbh->selectcol_arrayref(<<~'SQL', undef, $ineps);
+    SELECT DISTINCT left(ano_mes, 4)::int FROM analytics.pdde_escola_mes WHERE codigo_inep = ANY(?) ORDER BY 1
     SQL
+  my $mes_base = sub ($ano) {
+    ($dbh->selectrow_array(q{SELECT max(right(ano_mes, 2)::int) FROM clean.pdde_uex WHERE left(ano_mes, 4) = ?}, undef, "$ano"))[0];
+  };
+  return [ map {
+    my $ano = 0 + $_;
+    my $em_aberto = $aberto ? $ano == $aberto->{ano} : $ano >= $corrente;
+    !$em_aberto ? +{ ano => $ano, ate_mes => 12, completo => \1, mes_parcial => \0 }
+      : $aberto ? +{ ano => $ano, ate_mes => $aberto->{ate_mes}, completo => \0, mes_parcial => $aberto->{mes_parcial} }
+      :           +{ ano => $ano, ate_mes => 0 + ($mes_base->($ano) // 12), completo => \0, mes_parcial => \0 };
+  } @$anos ];
 }
 
 # Uma linha por escola, com os indicadores e os alertas. $dias: o saldo parado.
