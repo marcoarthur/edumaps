@@ -70,7 +70,7 @@
 ### 2026-12-27 — Rodada BU (os caminhos públicos: a busca, o perfil e o contexto do IDEB): a v2.98
 
 - **Rodada:** [avaliacoes/2026-12-27-rodada-bu.md](publicos/avaliacoes/2026-12-27-rodada-bu.md), rotas públicas medidas na base local (LXC fora); sai do fio "até que mês". Vereditos mantidos.
-- **Achados (issues só com o OK do developer):** BU-01 (atrapalha; P4, P5, P6), a escola paralisada ou extinta na busca leva a "Escola não encontrada" (16% das escolas da base); BU-02 (atrapalha; P2, P4), o contexto do IDEB das capitais leva de 8 a 11 s, todas as vezes.
+- **Achados (issues abertas com o OK do developer: #1081 e #1082):** BU-01 (atrapalha; P4, P5, P6), a escola paralisada ou extinta na busca leva a "Escola não encontrada" (16% das escolas da base); BU-02 (atrapalha; P2, P4), o contexto do IDEB das capitais leva de 8 a 11 s, todas as vezes.
 - **No plano:** a linha da versão; o "o que falta" de P2, P4, P5 e P6.
 
 ### 2026-12-27 — Ciclo "o mês do PDDE nas redes não municipais" (#1079): a v2.97
