@@ -326,6 +326,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — O PDDE da escola no ano aberto e o mês da rede estadual (rodada ES)
+
+- **Perguntas:** "O documento da rede estadual diz o mês certo do PDDE?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (ES-01):** o ano fechado com "até <mês>", e o aberto com o mês do último pagamento.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-es.md)
+
 ### 2026-12-27 — O ano aberto no PDDE, da página pública à escola (rodada GP)
 
 - **Perguntas:** "Os repasses e o PDDE dizem o mesmo mês?"

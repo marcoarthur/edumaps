@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Rodada ES (o PDDE da escola no ano aberto e o mês da rede estadual): a v2.96
+
+- **Rodada:** [avaliacoes/2026-12-27-rodada-es.md](publicos/avaliacoes/2026-12-27-rodada-es.md), código e base local (LXC fora). Vereditos mantidos.
+- **Achado (issue só com o OK do developer):** ES-01 (atrapalha; P2, P5), o mês do PDDE nas redes não municipais vem do último pagamento (2024 fechado aparece "até <mês>" em 64% das redes estaduais por município).
+- **No plano:** a linha da versão; o "o que falta" de P2 e P5 com ES-01.
+
 ### 2026-12-27 — Ciclo "o ano aberto no painel do PDDE da escola" (#1077): a v2.95
 
 - **Ciclo:** [ciclos/2026-12-27-pdde-escola-ano-aberto.md](publicos/ciclos/2026-12-27-pdde-escola-ano-aberto.md). Vereditos mantidos; P1 impacto alto; P2 baixo; P3 a P6 sem impacto.

@@ -265,6 +265,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — O PDDE da escola no ano aberto e o mês da rede estadual (rodada ES)
+
+- **Perguntas:** "O PDDE da escola caiu este ano?"
+- **Funciona:** o ano aberto marcado; a comparação e o por aluno só com anos completos.
+- **Barreiras:** nenhuma nova.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-es.md)
+
 ### 2026-12-27 — O ano aberto no PDDE, da página pública à escola (rodada GP)
 
 - **Perguntas:** "O PDDE da escola caiu este ano?"

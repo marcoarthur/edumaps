@@ -282,6 +282,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — O PDDE da escola no ano aberto e o mês da rede estadual (rodada ES)
+
+- **Perguntas:** "O PDDE da rede estadual de 2024 parou em setembro?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (ES-01):** nas redes não municipais, o ano fechado sem pagamento em dezembro aparece "até <mês>" (64% das redes estaduais por município em 2024).
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-es.md)
+
 ### 2026-12-26 — O ano aberto na página pública e os anos dos arquivos (rodada PU)
 
 - **Perguntas:** "A câmara vai ler 2026 como um ano inteiro?"
