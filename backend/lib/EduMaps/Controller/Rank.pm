@@ -83,6 +83,7 @@ sub escolas_recorte ($self) {
 }
 
 # GET /api/ranking/redes?indicador=&uf=XX | regiao=NE (#445) | nacional=1 (#430)
+#     [&rede=municipal|estadual] (#1085)
 sub redes_municipais ($self) {
   my $v = $self->validation;
   $v->required('indicador', 'trim')->like(qr/^[a-z0-9_]+$/);
@@ -92,6 +93,7 @@ sub redes_municipais ($self) {
   $v->optional('minimo', 'trim')->like(qr/^\d{1,2}$/)->num(3, 30);
   $v->optional('porte', 'trim')->in(EduMaps::Porte->ids);
   $v->optional('destaque', 'trim')->like(qr/^\d{7}$/);
+  $v->optional('rede', 'trim')->in(qw/municipal estadual/);   # #1085
   return $self->bad_req if $self->any_error;
   return $self->bad_req('Informe a UF, a região ou nacional=1')
     unless $v->param('uf') || $v->param('regiao') || $v->param('nacional');
@@ -102,9 +104,14 @@ sub redes_municipais ($self) {
       { uf => $v->param('uf'), regiao => $v->param('regiao'), national => $v->param('nacional') ? 1 : 0,
         (defined $v->param('minimo') ? (minimo => 0 + $v->param('minimo')) : ()),
         (defined $v->param('porte') ? (porte => $v->param('porte')) : ()),
-        (defined $v->param('destaque') ? (destaque => $v->param('destaque')) : ()) });
+        (defined $v->param('destaque') ? (destaque => $v->param('destaque')) : ()),
+        (defined $v->param('rede') ? (rede => $v->param('rede')) : ()) });
   };
-  return $self->render(json => { error => 'Indicador inválido para o ranking de redes (use um do IDEB/SAEB ou da educação infantil).' }, status => 400) if $@;
+  if (my $err = $@) {
+    return $self->render(json => { error => 'A taxa de atendimento da educação infantil é do município, com todas as redes: sem a rede estadual.' }, status => 400)
+      if $err =~ /taxa de atendimento/;
+    return $self->render(json => { error => 'Indicador inválido para o ranking de redes (use um do IDEB/SAEB ou da educação infantil).' }, status => 400);
+  }
   return $self->render(json => { error => 'Sem redes com este indicador no recorte.' }, status => 404) unless $r;
   $self->res->headers->cache_control('public, max-age=600');
   $self->render(json => $r);

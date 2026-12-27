@@ -31,12 +31,12 @@ export function tabelaRedes(r, redes) {
     cabecalho: [
       "posicao_valor", "posicao_variacao", "codigo_ibge", "municipio", "uf", "escolas", "escolas_fora", `media_${r.ano}`, `variacao_${r.ano_anterior ?? ""}_${r.ano}`,
       "escolas_variacao", "salto_atipico", "inse_medio", "quinto_inse", "media_dos_municipios_do_mesmo_quinto",
-      `populacao_${r.populacao_fonte?.ano ?? ""}`, "porte", "ano_censo", "recorte", "porte_filtro", "minimo_escolas",
+      `populacao_${r.populacao_fonte?.ano ?? ""}`, "porte", "ano_censo", "recorte", "porte_filtro", "minimo_escolas", "rede",
     ],
     linhas: redes.map((x) => [
       x.posicao, x.posicao_variacao, x.codigo_ibge, x.municipio, x.uf, x.escolas, x.escolas_fora ?? null, x.media, x.variacao, x.escolas_variacao, x.atipico ? "sim" : "",
       x.inse, x.quinto_inse, x.media_quinto_inse, x.populacao, x.porte ? rotuloPorte(x.porte) : null,
-      r.ano_censo ?? null, recorte, porte, r.minimo_escolas,
+      r.ano_censo ?? null, recorte, porte, r.minimo_escolas, r.rede?.id ?? "municipal",
     ]),
   };
 }

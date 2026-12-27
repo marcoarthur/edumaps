@@ -16,7 +16,7 @@
   import { dataBR, fontesDaTela } from "@/features/fontes/utils.js";
   import { getFontes } from "@/features/fontes/api/fontesApi.js";
   import { getRankingRedes, getRankingEscolas } from "../api/rankingRecorteApi.js";
-  import { INDICADORES_IDEB, INDICADORES_ATENDIMENTO, ehAtendimento, INDICADORES_ESCOLA, UFS, REDES, MINIMOS, PORTES, REGIOES, rotuloPorte, rotuloRegiao } from "../constants.js";
+  import { INDICADORES_IDEB, INDICADORES_ATENDIMENTO, ehAtendimento, INDICADORES_ESCOLA, UFS, REDES, MINIMOS, PORTES, REGIOES, rotuloPorte, rotuloRegiao, REDES_RANKING, ehEnsinoMedio } from "../constants.js";
   import { num, variacao, contexto, csv, baixarCsv } from "../utils/formato.js";
   import TabelaAtendimento from "../components/TabelaAtendimento.svelte";
   import { tabelaRedes, tabelaEscolas, nomeCsvEscolas, tabelaAtendimento, nomeCsvAtendimento, comFontes } from "../utils/exportar.js";
@@ -47,6 +47,14 @@
   let sentido = $state(
     ["asc", "desc"].includes(inicial.get("sentido")) ? inicial.get("sentido") : (ehAtendimento(inicial.get("indicador")) ? "asc" : "desc"),
   );
+  // #1085 (ET-01): a rede de cada município (municipal ou estadual). No
+  // endereço vai como `rede`, que a aba das escolas também usa.
+  let redeRanking = $state(
+    inicial.get("aba") !== "escolas" && inicial.get("rede") === "estadual" && !ehAtendimento(inicial.get("indicador")) ? "estadual" : "municipal",
+  );
+  const estadual = $derived(redeRanking === "estadual");
+  // o ensino médio na rede municipal: quase sem redes, a dica aponta a estadual
+  const dicaEstadual = $derived(!estadual && ehEnsinoMedio(indicadorRede));
   // #439: porte do município (classes de população do IBGE); "" = todos.
   let porte = $state(PORTES.some((p) => p.id === inicial.get("porte")) ? inicial.get("porte") : "");
   let redes = $state(null);
@@ -91,6 +99,7 @@
       if (minimo !== 3) p.set("minimo", String(minimo));
       if (porte) p.set("porte", porte);
       if (destaque) p.set("destaque", destaque);
+      if (estadual) p.set("rede", "estadual");
     } else {
       p.set("indicador", indicadorEscola);
       if (codigoIbge) p.set("codigo_ibge", codigoIbge);
@@ -109,7 +118,7 @@
     error = null;
     definirUrl();
     try {
-      redes = await getRankingRedes({ indicador: indicadorRede, abrangencia, uf, regiao, minimo, porte, destaque });
+      redes = await getRankingRedes({ indicador: indicadorRede, abrangencia, uf, regiao, minimo, porte, destaque, rede: redeRanking });
       if (redes?.destaque?.municipio && !destaqueTexto) destaqueTexto = redes.destaque.municipio;
     } catch (err) {
       redes = null;
@@ -142,7 +151,15 @@
   // fábrica de cada um (a variação não existe na taxa).
   function trocarIndicadorRede() {
     sentido = sentidoPadrao();
-    if (atendimento) ordem = "media";
+    if (atendimento) {
+      ordem = "media";
+      redeRanking = "municipal";   // #1085: a taxa de atendimento é do município (todas as redes)
+    }
+    carregarRedes();
+  }
+
+  function verRedeEstadual() {
+    redeRanking = "estadual";
     carregarRedes();
   }
 
@@ -234,9 +251,9 @@
       case "sem_populacao":
         return `${fora} o município não tem estimativa de população carregada, então não entra com filtro de porte.`;
       case "poucas_escolas":
-        return `${fora} só ${x.escolas} ${x.escolas === 1 ? "escola municipal" : "escolas municipais"} com dado em ${r.ano}; o mínimo é ${r.minimo_escolas}.`;
+        return `${fora} só ${x.escolas} ${x.escolas === 1 ? `escola ${r.rede?.id ?? "municipal"}` : r.rede?.escolas ?? "escolas municipais"} com dado em ${r.ano}; o mínimo é ${r.minimo_escolas}.`;
       default:
-        return `${fora} nenhuma escola municipal com ${r.indicador.label} em ${r.ano}.`;
+        return `${fora} nenhuma escola ${r.rede?.id ?? "municipal"} com ${r.indicador.label} em ${r.ano}.`;
     }
   }
 
@@ -260,7 +277,7 @@
       baixarCsv(nomeCsvAtendimento(r), csvDe(comFontes(tabelaAtendimento(r, linhas), fontes)));
       return;
     }
-    const nome = `ranking-redes-${r.indicador.id}-${abrangencia === "brasil" ? "BR" : abrangencia === "regiao" ? regiao : uf}${porte ? `-${porte}` : ""}-${r.ano}-min${r.minimo_escolas}.csv`;
+    const nome = `ranking-redes-${r.rede?.id === "estadual" ? "estadual-" : ""}${r.indicador.id}-${abrangencia === "brasil" ? "BR" : abrangencia === "regiao" ? regiao : uf}${porte ? `-${porte}` : ""}-${r.ano}-min${r.minimo_escolas}.csv`;
     const fontes = await fontesDe("ranking");
     baixarCsv(nome, csvDe(comFontes(tabelaRedes(r, linhas), fontes)));
   }
@@ -287,12 +304,12 @@
         Compare os municípios de um estado, de uma região ou do Brasil pela taxa bruta de matrícula da creche ou da pré-escola,
         comparada à meta 1 do PNE: a menor taxa aparece primeiro.
       {:else}
-        Compare as redes municipais de um estado, de uma região ou do Brasil, ou as escolas de um município, por um indicador.
+        Compare as redes de cada município (a municipal ou a estadual) num estado, numa região ou no Brasil, ou as escolas de um município, por um indicador.
         O nível socioeconômico (INSE) aparece ao lado: posição sem contexto não diz quem faz mais com o que tem.
       {/if}
     </p>
-    {#if aba === "redes" && !atendimento}
-      <!-- #648 (QG-04 da P5): a folha e o Fundeb das redes, lado a lado -->
+    {#if aba === "redes" && !atendimento && !estadual}
+      <!-- #648 (QG-04 da P5): a folha e o Fundeb das redes, lado a lado (#1085: só das municipais) -->
       <a href={`/municipio/comparar-redes?uf=${abrangencia === "uf" ? uf : ""}${porte ? `&porte=${porte}` : ""}`} data-testid="link-comparar-redes"
         class="inline-block mt-1 text-sm text-blue-700 underline">
         Comparar a folha por aluno, o Fundeb e o IDEB das redes municipais{abrangencia === "uf" ? ` de ${uf}` : " de uma UF"} →
@@ -303,7 +320,7 @@
   <div class="flex gap-2 border-b border-gray-200" role="tablist">
     <button role="tab" aria-selected={aba === "redes"} onclick={() => trocarAba("redes")}
       class="px-4 py-2 text-sm font-medium border-b-2 {aba === 'redes' ? 'border-blue-700 text-blue-700' : 'border-transparent text-gray-600'}">
-      Redes municipais
+      Redes dos municípios
     </button>
     <button role="tab" aria-selected={aba === "escolas"} onclick={() => trocarAba("escolas")}
       class="px-4 py-2 text-sm font-medium border-b-2 {aba === 'escolas' ? 'border-blue-700 text-blue-700' : 'border-transparent text-gray-600'}">
@@ -353,6 +370,13 @@
           </select>
         </div>
         {#if !atendimento}
+        <div>
+          <label for="rede-ranking" class="block text-sm text-gray-600 mb-1">Rede</label>
+          <select id="rede-ranking" bind:value={redeRanking} onchange={carregarRedes} data-testid="rede-ranking"
+            class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm">
+            {#each REDES_RANKING as r}<option value={r.id}>{r.label}</option>{/each}
+          </select>
+        </div>
         <div>
           <label for="ordem" class="block text-sm text-gray-600 mb-1">Ordenar por</label>
           <select id="ordem" bind:value={ordem} onchange={definirUrl}
@@ -404,6 +428,20 @@
         </button>
       </div>
 
+      {#if dicaEstadual}
+        <!-- #1085 (ET-01): o ensino médio é quase todo da rede estadual -->
+        <div class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-gray-800 flex flex-wrap items-center gap-3" data-testid="dica-rede-estadual">
+          <p class="flex-1">
+            O ensino médio é quase todo da <strong>rede estadual</strong>: no Brasil, são cerca de 18 mil escolas estaduais com a etapa
+            e pouco mais de 100 municipais{redes && !loading && redes.rede?.id === "municipal" ? `; aqui, ${redes.total} ${redes.total === 1 ? "rede municipal entra" : "redes municipais entram"}` : ""}.
+          </p>
+          <button type="button" onclick={verRedeEstadual} data-testid="ver-rede-estadual"
+            class="px-3 py-1.5 text-sm rounded-md border border-amber-400 text-amber-900 hover:bg-amber-100">
+            Ver a rede estadual de cada município
+          </button>
+        </div>
+      {/if}
+
       {#if loading}
         <p class="text-sm text-gray-500">Carregando…</p>
       {:else if error}
@@ -448,10 +486,10 @@
         {:else}
         <div class="flex flex-wrap items-start justify-between gap-3">
           <p class="text-xs text-gray-600 max-w-3xl" data-testid="nota-redes">
-            Valor da rede = <strong>média simples das escolas municipais</strong> com {redes.indicador.label} em {redes.ano}
+            Valor da rede = <strong>média simples das {redes.rede?.escolas ?? "escolas municipais"} do município</strong> com {redes.indicador.label} em {redes.ano}
             (não é o IDEB oficial da rede, calculado pelo INEP).
             {#if redes.ano_censo}
-              <span data-testid="regra-funcionamento">Só as escolas em funcionamento na rede municipal no Censo {redes.ano_censo},
+              <span data-testid="regra-funcionamento">Só as escolas em funcionamento na {redes.rede?.rotulo ?? "rede municipal"} no Censo {redes.ano_censo},
                 como na lista de escolas e na base de análise{#if redes.escolas_fora > 0}:
                   <strong>{redes.escolas_fora.toLocaleString("pt-BR")} {redes.escolas_fora === 1 ? "escola" : "escolas"} com dado em {redes.ano}</strong>
                   {redes.escolas_fora === 1 ? "não está mais em funcionamento e fica" : "não estão mais em funcionamento e ficam"} de fora{/if}.</span>

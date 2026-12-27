@@ -6,25 +6,26 @@ nivel: basico
 status: ativo
 relacionadas: [comparar-redes, fontes-e-metodologia]
 funcionalidade: ../../funcionalidades/analise/ranking.md
-ultima_revisao: 2026-11-23
+ultima_revisao: 2026-12-27
 ---
 
 # Rankings de redes e de escolas
 
-> **Para quem:** quem quer comparar redes municipais ou as escolas de um município
+> **Para quem:** quem quer comparar as redes dos municípios (a municipal ou a estadual) ou as escolas de um município
 > **Tempo de leitura:** ~3 min
 
 ## Em 30 segundos
 A página **Rankings** (botão na página inicial, ou `/ranking`) tem duas
-abas: **Redes municipais**, que compara as redes dos municípios de um estado
-pelo IDEB/SAEB ou os municípios pela taxa de atendimento da educação
+abas: **Redes dos municípios**, que compara a rede municipal ou a rede
+estadual de cada município de um estado pelo IDEB/SAEB ou os municípios pela taxa de atendimento da educação
 infantil, e **Escolas de um município**, que lista as escolas por um
 indicador. Não precisa de login.
 
 ## Passo a passo
-1. **Redes municipais:** em **Abrangência**, escolha **uma UF**, **uma
+1. **Redes dos municípios:** em **Abrangência**, escolha **uma UF**, **uma
    região** (Norte, Nordeste, Sudeste, Sul ou Centro-Oeste) ou o **Brasil
-   inteiro**; depois o **indicador** e a **ordem**: pelo valor da edição mais recente ou por
+   inteiro**; depois o **indicador**, a **rede** (a **municipal** ou a
+   **estadual** de cada município) e a **ordem**: pelo valor da edição mais recente ou por
    **quanto mudou** desde a edição anterior. Em **Mínimo de escolas por
    rede** dá para deixar de fora as redes muito pequenas (3, 5, 10 ou 20).
    Em **Porte do município** dá para comparar só redes de cidades do mesmo
@@ -125,9 +126,10 @@ indicador. Não precisa de login.
   e entre as rurais, cerca de um quarto. A falta não é aleatória, então a
   lista não representa todas as escolas da etapa. Até 18/11/2026 a lista
   incluía também escolas paralisadas, extintas ou fora do Censo.
-- **Valor da rede** é a **média simples das escolas municipais** com o
+- **Valor da rede** é a **média simples das escolas da rede no município**
+  (as municipais, ou as estaduais com a rede estadual escolhida) com o
   indicador naquela edição. Não é o IDEB oficial da rede calculado pelo INEP.
-  Só entram as escolas **em funcionamento na rede municipal no Censo mais
+  Só entram as escolas **em funcionamento na rede escolhida no Censo mais
   recente**, como na lista de escolas e na base de análise: a escola
   paralisada, extinta, fora do Censo ou que hoje é de outra rede fica de
   fora, e a nota da tabela diz quantas são. O CSV traz essas escolas por
@@ -275,6 +277,15 @@ notas de versões diferentes não são comparáveis. O histórico está em
   que nenhuma escola tivesse mudado. Em São Sebastião da Boa Vista/PA, por
   exemplo, a variação dos anos iniciais de 2021 para 2023 era +1,15; nas 4
   escolas com IDEB nas duas edições, é +0,03.
+- **Por que o ensino médio da rede municipal quase não tem redes?** Porque
+  o ensino médio é da rede estadual: no Brasil, são cerca de 18 mil escolas
+  estaduais com a etapa e pouco mais de 100 municipais. Em **Rede**, escolha
+  a **estadual**: em São Paulo, 225 municípios entram com pelo menos 3
+  escolas estaduais com o IDEB do ensino médio de 2023, e os outros (com 1
+  ou 2) ficam de fora, contados. A tela aponta a rede estadual quando o
+  indicador é do ensino médio e a municipal está escolhida. A rede estadual
+  num município é a parte da rede do estado que fica ali: a comparação diz
+  onde ela entrega menos, não qual governo é melhor.
 
 ## Veja também
 - [Comparar redes](comparar-redes.md)

@@ -621,11 +621,28 @@ sub _metodo_ideb ($self, $def, $ano, $ano_censo) {
     . 'quase nunca têm: a falta não é aleatória, e a lista não representa todas as escolas que oferecem a etapa.';
 }
 
+# #1085 (ET-01): a rede de cada município no ranking, a municipal (o
+# padrão) ou a estadual: o ensino médio e boa parte dos anos finais são da
+# rede estadual (18,5 mil escolas estaduais com o médio contra 110
+# municipais), e o ranking só tinha a municipal. A mesma regra para as duas:
+# a média simples das escolas da rede no município, o mínimo de escolas, a
+# variação nas mesmas escolas e o INSE.
+our %REDE_RANKING = (
+  municipal => { tp => 3, ideb => 'Municipal', rotulo => 'rede municipal', escolas => 'escolas municipais' },
+  estadual  => { tp => 2, ideb => 'Estadual',  rotulo => 'rede estadual',  escolas => 'escolas estaduais' },
+);
+
 sub redes_municipais ($self, $indicator_id, $opts = {}) {
+  my $rede = $opts->{rede} // 'municipal';
+  my $R = $REDE_RANKING{$rede} or croak "Rede desconhecida: $rede";
   # #535 (QO-01 da P5): a taxa de atendimento da educação infantil tem
   # leitura própria (sem média de escolas, mínimo, variação nem INSE).
-  return $self->atendimento_municipios($indicator_id, $opts)
-    if $self->indicadores_atendimento->{$indicator_id};
+  if ($self->indicadores_atendimento->{$indicator_id}) {
+    croak "A taxa de atendimento é do município (todas as redes), sem a rede estadual"
+      unless $rede eq 'municipal';
+    return $self->atendimento_municipios($indicator_id, $opts);
+  }
+  my ($tp, $rede_ideb) = @$R{qw(tp ideb)};
   my $def = $self->indicator_registry->{$indicator_id}
     or croak "Indicador desconhecido: $indicator_id";
   croak "Ranking de redes só para indicadores do IDEB/SAEB: $indicator_id"
@@ -651,7 +668,7 @@ sub redes_municipais ($self, $indicator_id, $opts = {}) {
 
   my $anos = $dbh->selectcol_arrayref(
     "SELECT DISTINCT ano FROM clean.ideb_notas_escolas
-      WHERE etapa = ? AND rede = 'Municipal' AND $column IS NOT NULL $uf_sql
+      WHERE etapa = ? AND rede = '$rede_ideb' AND $column IS NOT NULL $uf_sql
       ORDER BY ano DESC LIMIT 2", undef, $def->{etapa}, @uf_bind);
   return undef unless @$anos;
   my ($ano, $ano_ant) = @$anos;
@@ -676,7 +693,7 @@ sub redes_municipais ($self, $indicator_id, $opts = {}) {
     ativa AS (
       SELECT co_entidade, co_municipio, no_municipio, sg_uf
         FROM clean.censo_escolas
-       WHERE nu_ano_censo = ? AND tp_situacao_funcionamento = 1 AND tp_dependencia = 3
+       WHERE nu_ano_censo = ? AND tp_situacao_funcionamento = 1 AND tp_dependencia = $tp
     ),
     atual AS (
       SELECT c.co_municipio, max(c.no_municipio) AS no_municipio, max(c.sg_uf) AS sg_uf,
@@ -695,7 +712,7 @@ sub redes_municipais ($self, $indicator_id, $opts = {}) {
       SELECT i.co_municipio, count(*) AS n
         FROM clean.ideb_notas_escolas i
         LEFT JOIN ativa c ON c.co_entidade = i.id_escola
-       WHERE i.ano = ? AND i.etapa = ? AND i.rede = 'Municipal' AND i.$column IS NOT NULL
+       WHERE i.ano = ? AND i.etapa = ? AND i.rede = '$rede_ideb' AND i.$column IS NOT NULL
          AND c.co_entidade IS NULL $uf_sql_i
        GROUP BY i.co_municipio
     ),
@@ -753,15 +770,15 @@ sub redes_municipais ($self, $indicator_id, $opts = {}) {
     SELECT count(*) FROM (
       SELECT c.co_municipio AS co_municipio FROM clean.ideb_notas_escolas i
         JOIN clean.censo_escolas c ON c.co_entidade = i.id_escola AND c.nu_ano_censo = ?
-         AND c.tp_situacao_funcionamento = 1 AND c.tp_dependencia = 3
+         AND c.tp_situacao_funcionamento = 1 AND c.tp_dependencia = $tp
        WHERE i.ano = ? AND i.etapa = ? AND i.$column IS NOT NULL $uf_sql_c @{[ $porte_fora =~ s/\bi\.co_municipio\b/c.co_municipio/r ]}
        GROUP BY c.co_municipio HAVING count(*) < $min
     ) t}, undef, $ano_censo // -1, $ano, $def->{etapa}, @uf_bind, (defined $porte ? ($porte) : ()));
   my ($fora_func) = $dbh->selectrow_array(qq{
     SELECT count(*) FROM clean.ideb_notas_escolas i
       LEFT JOIN clean.censo_escolas c ON c.co_entidade = i.id_escola AND c.nu_ano_censo = ?
-       AND c.tp_situacao_funcionamento = 1 AND c.tp_dependencia = 3
-     WHERE i.ano = ? AND i.etapa = ? AND i.rede = 'Municipal' AND i.$column IS NOT NULL
+       AND c.tp_situacao_funcionamento = 1 AND c.tp_dependencia = $tp
+     WHERE i.ano = ? AND i.etapa = ? AND i.rede = '$rede_ideb' AND i.$column IS NOT NULL
        AND c.co_entidade IS NULL $uf_sql_i $porte_fora
   }, undef, $ano_censo // -1, $ano, $def->{etapa}, @uf_bind, (defined $porte ? ($porte) : ()));
 
@@ -792,11 +809,12 @@ sub redes_municipais ($self, $indicator_id, $opts = {}) {
   my $destaque = defined $opts->{destaque}
     ? $self->_destaque_rede($opts->{destaque}, $rows, {
         column => $column, etapa => $def->{etapa}, ano => $ano, min => $min, ano_censo => $ano_censo,
-        uf => $uf, regiao => $regiao, porte => $porte, porte_case => $porte_case })
+        uf => $uf, regiao => $regiao, porte => $porte, porte_case => $porte_case, tp => $tp })
     : undef;
 
   return {
     indicador => { id => $indicator_id, label => $def->{label} },
+    rede => { id => $rede, rotulo => $R->{rotulo}, escolas => $R->{escolas} },   # #1085
     (defined $destaque ? (destaque => $destaque) : ()),
     atipico => {
       desvios       => $DESVIOS_ATIPICO,
@@ -1044,13 +1062,13 @@ sub _destaque_rede ($self, $codigo, $rows, $c) {
   my ($pop, $porte) = $dbh->selectrow_array(
     "SELECT pm.populacao_estimada, $c->{porte_case} FROM clean.populacao_municipal pm WHERE pm.codigo_ibge = ?",
     undef, "$codigo");
-  # #508: as escolas em funcionamento na rede municipal, como no ranking
+  # #508: as escolas em funcionamento na rede (#1085: municipal ou estadual), como no ranking
   my ($n) = $dbh->selectrow_array(
     "SELECT count(*) FROM clean.ideb_notas_escolas i
        JOIN clean.censo_escolas e ON e.co_entidade = i.id_escola AND e.nu_ano_censo = ?
-        AND e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = 3
+        AND e.tp_situacao_funcionamento = 1 AND e.tp_dependencia = ?
       WHERE e.co_municipio = ? AND i.ano = ? AND i.etapa = ? AND i.$col IS NOT NULL",
-    undef, $c->{ano_censo} // -1, $codigo, $c->{ano}, $c->{etapa});
+    undef, $c->{ano_censo} // -1, $c->{tp} // 3, $codigo, $c->{ano}, $c->{etapa});
   my ($row) = grep { "$_->{co_municipio}" eq "$codigo" } @$rows;
 
   my $situacao =

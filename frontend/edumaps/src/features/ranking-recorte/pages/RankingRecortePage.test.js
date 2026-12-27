@@ -49,7 +49,7 @@ describe("RankingRecortePage (#430)", () => {
   it("aba de escolas sem município pede a escolha", async () => {
     abrir("?aba=escolas");
     expect(await screen.findByText("Escolha um município para ver as escolas.")).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole("tab", { name: "Redes municipais" }));
+    await fireEvent.click(screen.getByRole("tab", { name: "Redes dos municípios" }));
     await waitFor(() => expect(screen.getByTestId("tabela-redes")).toBeInTheDocument());
   });
 });
@@ -86,6 +86,57 @@ describe("RankingRecortePage — atípico, mínimo e ordem (#437)", () => {
     expect(pedido.get("minimo")).toBe("10");
     expect(screen.getByLabelText("Mínimo de escolas por rede").value).toBe("10");
     expect(window.location.search).toContain("minimo=10");
+  });
+
+  it("a rede estadual (#1085): vai na consulta e na URL, e a nota fala das escolas estaduais", async () => {
+    let pedido = null;
+    server.use(http.get("*/api/ranking/redes", ({ request }) => {
+      pedido = new URL(request.url).searchParams;
+      const est = pedido.get("rede") === "estadual";
+      return HttpResponse.json({ ...REDES_FIXTURE,
+        rede: est ? { id: "estadual", rotulo: "rede estadual", escolas: "escolas estaduais" } : { id: "municipal", rotulo: "rede municipal", escolas: "escolas municipais" } });
+    }));
+    abrir("?aba=redes&uf=ES&rede=estadual&indicador=ideb_ensino_medio");
+    await screen.findByTestId("tabela-redes");
+    expect(pedido.get("rede")).toBe("estadual");
+    expect(screen.getByTestId("rede-ranking").value).toBe("estadual");
+    expect(screen.getByTestId("nota-redes")).toHaveTextContent("média simples das escolas estaduais do município");
+    expect(screen.getByTestId("regra-funcionamento")).toHaveTextContent("na rede estadual no Censo 2025");
+    expect(screen.queryByTestId("dica-rede-estadual")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("link-comparar-redes")).not.toBeInTheDocument();
+    expect(window.location.search).toContain("rede=estadual");
+  });
+
+  it("o ensino médio na rede municipal aponta a rede estadual (#1085)", async () => {
+    const pedidos = [];
+    server.use(http.get("*/api/ranking/redes", ({ request }) => {
+      const q = new URL(request.url).searchParams;
+      pedidos.push(q.get("rede"));
+      const est = q.get("rede") === "estadual";
+      return HttpResponse.json({ ...REDES_FIXTURE,
+        rede: est ? { id: "estadual", rotulo: "rede estadual", escolas: "escolas estaduais" } : { id: "municipal", rotulo: "rede municipal", escolas: "escolas municipais" } });
+    }));
+    abrir("?aba=redes&uf=ES&indicador=ideb_ensino_medio");
+    await screen.findByTestId("tabela-redes");
+    const dica = screen.getByTestId("dica-rede-estadual");
+    expect(dica).toHaveTextContent("O ensino médio é quase todo da rede estadual");
+    expect(dica).toHaveTextContent(`aqui, ${REDES_FIXTURE.total} redes municipais entram`);
+    await fireEvent.click(screen.getByTestId("ver-rede-estadual"));
+    await waitFor(() => expect(pedidos.at(-1)).toBe("estadual"));
+    await waitFor(() => expect(screen.queryByTestId("dica-rede-estadual")).not.toBeInTheDocument());
+    expect(window.location.search).toContain("rede=estadual");
+  });
+
+  it("os anos iniciais na rede municipal não mostram a dica, e a consulta não manda a rede", async () => {
+    let pedido = null;
+    server.use(http.get("*/api/ranking/redes", ({ request }) => {
+      pedido = new URL(request.url).searchParams;
+      return HttpResponse.json(REDES_FIXTURE);
+    }));
+    abrir("?aba=redes&uf=ES");
+    await screen.findByTestId("tabela-redes");
+    expect(pedido.has("rede")).toBe(false);
+    expect(screen.queryByTestId("dica-rede-estadual")).not.toBeInTheDocument();
   });
 
   it("porte (#439): coluna de população, filtro na consulta e na URL", async () => {
@@ -226,9 +277,9 @@ describe("RankingRecortePage — recorte no CSV (#448)", () => {
     abrir("?aba=redes&regiao=NE&porte=10_20mil");
     await screen.findByTestId("tabela-redes");
     const l = await baixado(screen.getByRole("button", { name: "Baixar CSV" }));
-    expect(l[0].slice(-5)).toEqual(["recorte", "porte_filtro", "minimo_escolas", "fontes", "fontes_links"]);
+    expect(l[0].slice(-6)).toEqual(["recorte", "porte_filtro", "minimo_escolas", "rede", "fontes", "fontes_links"]);
     expect(l).toHaveLength(4);
-    for (const linha of l.slice(1)) expect(linha.slice(-5, -2)).toEqual(["regiao:NE", "10_20mil", "3"]);
+    for (const linha of l.slice(1)) expect(linha.slice(-6, -2)).toEqual(["regiao:NE", "10_20mil", "3", "municipal"]);
     // #550: as fontes do rodapé da tela "ranking" em toda linha.
     expect(l[1].at(-2)).toContain("Censo Escolar 2025 (INEP, carga em 14/10/2026)");
     expect(l[1].at(-2)).toContain("IDEB e SAEB 2005–2023 (INEP, carga não registrada)");
@@ -341,7 +392,7 @@ describe("RankingRecortePage — município destacado (#449)", () => {
     await fireEvent.click(screen.getByRole("tab", { name: "Escolas de um município" }));
     await waitFor(() => expect(escolasPedido?.get("codigo_ibge")).toBe("3205309"));
 
-    await fireEvent.click(screen.getByRole("tab", { name: "Redes municipais" }));
+    await fireEvent.click(screen.getByRole("tab", { name: "Redes dos municípios" }));
     await screen.findByTestId("linha-destaque");
     await fireEvent.click(screen.getByRole("button", { name: "Tirar o destaque" }));
     await waitFor(() => expect(pedidos.at(-1).get("destaque")).toBeNull());
