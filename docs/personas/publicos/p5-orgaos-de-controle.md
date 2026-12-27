@@ -235,6 +235,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-26 — o ano aberto na página pública e os anos dos arquivos](ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md): adotaria em piloto, com ressalva (mantido). Impacto médio: o documento e a página pública dizem o mesmo mês.
 - [2026-12-27 — o ano aberto no PDDE da página pública](ciclos/2026-12-27-pdde-ano-aberto.md): adotaria em piloto, com ressalva (mantido). Impacto médio: repasses e PDDE dizem o mesmo mês.
 - [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): sem impacto direto: a página pública já marcava o ano aberto.
+- [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): adotaria em piloto, com ressalva (mantido). Impacto médio: o documento da rede estadual com o mês certo do PDDE.
 
 ## Pendências
 

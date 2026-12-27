@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Ciclo "o mês do PDDE nas redes não municipais" (#1079): a v2.97
+
+- **Ciclo:** [ciclos/2026-12-27-rede-pdde-mes-da-carga.md](publicos/ciclos/2026-12-27-rede-pdde-mes-da-carga.md). Vereditos mantidos; P2 e P5 impacto médio; os demais sem impacto.
+- **No plano:** a linha da versão; ES-01 entregue.
+- **Pendência:** FV-02; o deploy no LXC na volta.
+
 ### 2026-12-27 — Rodada ES (o PDDE da escola no ano aberto e o mês da rede estadual): a v2.96
 
 - **Rodada:** [avaliacoes/2026-12-27-rodada-es.md](publicos/avaliacoes/2026-12-27-rodada-es.md), código e base local (LXC fora). Vereditos mantidos.

@@ -4,6 +4,14 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-27 (3): rodada ES e #1079
+
+- **Rodada ES** (código e base local): vereditos mantidos; ES-01 → #1079 (issue com o OK do developer).
+- **PR #1080 mergeado** com o OK do developer: `cobertura_pdde` (redes não municipais) usa o critério da carga da #1077, não o último pagamento (64% das redes estaduais por município tinham 2024 marcado parcial).
+- No host, `t/04-api/rede/convites_lote.t` não roda (`Mojo::Pg` local em migração 25, banco em 26): ambiente.
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078 e #1080. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`.
+- **Ciclo:** nota técnica 392; ciclo `2026-12-27-rede-pdde-mes-da-carga`; plano v2.97.
+
 ## Sessão 2026-12-27 (2): rodada GP e #1077
 
 - **Rodada GP** (código e base local): vereditos mantidos; GP-01 → #1077 (issue com o OK do developer).

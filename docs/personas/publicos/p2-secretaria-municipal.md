@@ -227,6 +227,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-26 — o ano aberto na página pública e os anos dos arquivos](ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md): impacto baixo: a página pública não compara ano parcial com inteiro.
 - [2026-12-27 — o ano aberto no PDDE da página pública](ciclos/2026-12-27-pdde-ano-aberto.md): impacto baixo: o PDDE parcial não se compara com um ano inteiro.
 - [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): impacto baixo: menos escolas perguntando por que o PDDE "caiu".
+- [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): adotaria em piloto (mantido). Impacto médio: o PDDE estadual de 2024 deixa de aparecer como parcial.
 
 ## Pendências
 
