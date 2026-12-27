@@ -238,6 +238,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): adotaria em piloto, com ressalva (mantido). Impacto médio: o documento da rede estadual com o mês certo do PDDE.
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): impacto baixo: a página pública da capital abre sem espera.
 - [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): adotaria em piloto, com ressalva (mantido). Impacto médio: a escola paralisada aparece como paralisada.
+- [2026-12-27 — a rede estadual no ranking](ciclos/2026-12-27-ranking-rede-estadual.md): adotaria em piloto, com ressalva (mantido). Impacto alto: a rede estadual município a município.
 
 ## Pendências
 

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Ciclo "a rede estadual no ranking" (#1085): a v2.102
+
+- **Ciclo:** [ciclos/2026-12-27-ranking-rede-estadual.md](publicos/ciclos/2026-12-27-ranking-rede-estadual.md). Vereditos mantidos; P4 e P5 impacto alto; P6 médio; P2 baixo; P1 e P3 sem impacto.
+- **No plano:** a linha da versão; a pergunta nova em P4 e P5 ("onde a rede do estado entrega menos?"), com SP no ensino médio (225 redes estaduais por município, eram 3 municipais); o ET-01 riscado nas lacunas. Corrigido na v2.102: o item da rodada BU nas lacunas estava repetido e fora de ordem.
+- **Pendências:** o deploy no LXC (~06/01) com dez PRs; FV-02 (decisão do developer).
+
 ### 2026-12-27 — Rodada ET (as telas do estado: o mapa da UF, o fluxo e o ranking de redes): a v2.101
 
 - **Rodada:** [avaliacoes/2026-12-27-rodada-et.md](publicos/avaliacoes/2026-12-27-rodada-et.md), com as rotas conferidas nas telas (a lição da BU). Vereditos mantidos; a especialista geoespacial, sem achado no mapa.

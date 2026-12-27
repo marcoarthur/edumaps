@@ -224,6 +224,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o mês do PDDE nas redes não municipais](ciclos/2026-12-27-rede-pdde-mes-da-carga.md): sem impacto: o dinheiro da rede fica na área logada.
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): impacto baixo: o contexto da rede onde atua abre sem espera.
 - [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): mantido. Impacto médio: a escola rural não some sem explicação.
+- [2026-12-27 — a rede estadual no ranking](ciclos/2026-12-27-ranking-rede-estadual.md): mantido. Impacto médio: onde a rede estadual entrega menos no ensino médio.
 
 ## Pendências
 
