@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/svelte";
-import { fetchMunicipioSuggestions } from "../api/autocompleteApi.js";
+import { fetchMunicipioSuggestions, fetchSchoolSuggestions } from "../api/autocompleteApi.js";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import SchoolSearchForm from "./SchoolSearchForm.svelte";
 import { eventBus } from "@/shared/events";
@@ -81,6 +81,19 @@ describe("SchoolSearchForm", () => {
     await fireEvent.input(campo, { target: { value: "Vitória da" } });
     await fireEvent.click(screen.getByRole("button", { name: /buscar escolas/i }));
     expect(onSearch).toHaveBeenLastCalledWith({ escola: "", municipio: "Vitória da", codigo_ibge: null });
+  });
+
+  it("a sugestão de escola paralisada ou extinta diz a situação (#1081)", async () => {
+    fetchSchoolSuggestions.mockResolvedValueOnce([
+      { id: 60108101, nome: "Escola Paralisada", municipio: "Teste", situacao: "paralisada", ano_censo: 2025 },
+      { id: 60108103, nome: "Escola Ativa", municipio: "Teste", situacao: "em_atividade", ano_censo: 2025 },
+    ]);
+    render(SchoolSearchForm, {});
+    await fireEvent.input(screen.getByLabelText("Nome da Escola"), { target: { value: "Escola" } });
+    await screen.findByText("Escola Paralisada", { selector: "[role=option] *" }, { timeout: 2000 });
+    const marcas = screen.getAllByTestId("sugestao-situacao");
+    expect(marcas).toHaveLength(1);
+    expect(marcas[0]).toHaveTextContent("paralisada no Censo de 2025");
   });
 
   it("não submete (nem chama onSearch, nem emite) quando canSubmit é falso", async () => {

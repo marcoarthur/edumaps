@@ -43,6 +43,10 @@ que avaliam a escola no contexto da rede e do país.
 - Sistema pode comparar a rede de um município com o Brasil e dizer, pela cor,
   se a diferença é favorável conforme o sentido do indicador; proporções são
   comparadas em pontos percentuais.
+- Sistema pode dizer quando a escola está paralisada ou extinta no Censo
+  mais recente, com o último Censo em que funcionou e o último IDEB, em vez
+  de compará-la com as escolas em funcionamento; a sugestão do nome na busca
+  marca a situação.
 - Sistema pode sugerir escolas semelhantes para troca de experiências e
   benchmarking: as mais próximas do grupo de referência, pelo contexto, no
   município inteiro, com a diferença de IDEB de cada uma para a escola.

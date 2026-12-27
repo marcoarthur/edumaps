@@ -54,6 +54,16 @@ sub panel_info($self){
 sub profile($self) {
   my $params = { co_entidade => $self->param('cod_inep') };
 
+  # #1081: o INEP fora do Censo é 404; a escola paralisada ou extinta tem o
+  # perfil com a situação dela (o serviço R só compara as em funcionamento).
+  require EduMaps::Model::EscolaSituacao;
+  my $sit = EduMaps::Model::EscolaSituacao->da_escola($self->app->schema->storage->dbh, $params->{co_entidade});
+  return $self->render(status => 404, json => { erro => 'escola_nao_encontrada',
+      error => "Escola não encontrada no Censo Escolar: INEP $params->{co_entidade}" })
+    unless $sit;
+  return $self->render(json => { analysis => 'school_profile', fora_de_funcionamento => $sit })
+    unless ${ $sit->{em_funcionamento} };
+
   my $result = eval { $self->analytics->run_school_profile($params) };
 
   if (my $err = $@) {

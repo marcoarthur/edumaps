@@ -91,6 +91,13 @@
           {#if school.municipio}
             <span class="text-gray-400"> · {school.municipio}</span>
           {/if}
+          {#if school.situacao && school.situacao !== "em_atividade"}
+            <!-- #1081: a busca lista só as escolas em funcionamento -->
+            <span
+              class="ml-1 text-xs text-amber-800 bg-amber-100 rounded px-1"
+              title="A busca lista só as escolas em funcionamento; o perfil desta escola diz a situação dela."
+              data-testid="sugestao-situacao">{school.situacao}{school.ano_censo ? ` no Censo de ${school.ano_censo}` : ""}</span>
+          {/if}
         {/snippet}
       </InputAutocomplete>
     </div>
