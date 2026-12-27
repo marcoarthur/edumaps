@@ -101,6 +101,24 @@ sub _fonte ($class, $dbh) {
 }
 
 # A linha do tempo da escola. $semelhantes = [inep, ...] (do painel).
+# #1077 (GP-01): o ano que a carga do PDDE ainda não fechou. É o ano da data
+# da carga (COALESCE(retrieved_at, import_timestamp) de clean.pdde_uex), até
+# o último mês carregado dele; uma carga em janeiro sem linha do ano novo
+# deixa o anterior completo (a regra da #1067). Sem registro, nenhum aberto.
+# Pelo ano da carga, e não pelo maior ano da tabela: o PDDE não sai todo mês,
+# e os testes guardam anos fictícios no futuro.
+sub ano_aberto ($class, $dbh) {
+  my ($data) = eval { $dbh->selectrow_array(<<~'SQL') };
+    SELECT to_char(COALESCE(retrieved_at, import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM')
+      FROM clean.import_metadata WHERE table_name = 'clean.pdde_uex'
+    SQL
+  my ($ca, $cm) = ($data // '') =~ /^(\d{4})-(\d{2})$/ or return undef;
+  my ($ate) = $dbh->selectrow_array(
+    q{SELECT max(right(ano_mes, 2)::int) FROM clean.pdde_uex WHERE left(ano_mes, 4) = ?}, undef, $ca);
+  return undef unless $ate;
+  return { ano => 0 + $ca, ate_mes => 0 + $ate, mes_parcial => ($cm == $ate ? \1 : \0) };
+}
+
 sub linha_do_tempo ($class, $dbh, $inep, $semelhantes = []) {
   my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $inep);
     SELECT ano_mes, sum(valor)::float8 AS valor
@@ -119,6 +137,7 @@ sub linha_do_tempo ($class, $dbh, $inep, $semelhantes = []) {
 
   my %v = map { $_->{ano_mes} => $_->{valor} } @$rows;
   my $cal = $dbh->selectall_hashref('SELECT ano, mes_mediano, mes_p75, n_uex FROM analytics.pdde_calendario', 'ano');
+  my $aberto = $class->ano_aberto($dbh);   # #1077
 
   # Os anos carregados a partir do primeiro com repasse da escola: com a UEx
   # ligada, um ano carregado sem repasse é R$ 0 de verdade.
@@ -139,15 +158,21 @@ sub linha_do_tempo ($class, $dbh, $inep, $semelhantes = []) {
       primeira_parcela => $primeira,
       calendario => $c ? { mes_mediano => $c->{mes_mediano}, mes_p75 => $c->{mes_p75}, n_uex => $c->{n_uex} } : undef,
       depois_do_calendario => $depois,
-      frase_calendario => _frase_calendario($ano, $primeira, $c),
+      frase_calendario => _frase_calendario($ano, $primeira, $c,
+        ($aberto && $aberto->{ano} == $ano ? $aberto->{ate_mes} : undef)),
+      # #1077: o ano aberto diz até que mês a base vai (os meses depois dele
+      # não foram carregados, não são "sem repasse")
+      ($aberto && $aberto->{ano} == $ano ? (aberto => { ate_mes => $aberto->{ate_mes}, mes_parcial => $aberto->{mes_parcial} }) : ()),
     };
   }
 
-  # A inconstância: o menor ano frente ao maior.
+  # A inconstância: o menor ano frente ao maior, só entre os anos completos
+  # (#1077: o ano aberto parecia "recebeu menos" antes da 2ª parcela).
+  my @completos = grep { !$_->{aberto} } @anos;
   my $inconstancia;
-  if (@anos >= 2) {
-    my ($min) = sort { $a->{total} <=> $b->{total} } @anos;
-    my ($max) = sort { $b->{total} <=> $a->{total} } @anos;
+  if (@completos >= 2) {
+    my ($min) = sort { $a->{total} <=> $b->{total} } @completos;
+    my ($max) = sort { $b->{total} <=> $a->{total} } @completos;
     if ($max->{total} > 0) {
       my $pct = 0 + sprintf('%.0f', 100 * ($max->{total} - $min->{total}) / $max->{total});
       $inconstancia = {
@@ -160,10 +185,13 @@ sub linha_do_tempo ($class, $dbh, $inep, $semelhantes = []) {
   }
 
   return { %$base, ligada => \1, uex => $uex, anos => \@anos, inconstancia => $inconstancia,
-           por_aluno => $class->_por_aluno($dbh, $inep, $semelhantes, \@anos) };
+           # #1077: o último ano completo; só o aberto, se não houver outro
+           por_aluno => $class->_por_aluno($dbh, $inep, $semelhantes, @completos ? \@completos : \@anos) };
 }
 
-sub _frase_calendario ($ano, $primeira, $c) {
+sub _frase_calendario ($ano, $primeira, $c, $ate_mes = undef) {
+  # #1077: no ano aberto, "não recebeu" só até o mês carregado
+  return "Até " . nome_mes($ate_mes) . " de $ano, a escola ainda não recebeu repasse do PDDE." if !$primeira && $ate_mes;
   return "Em $ano, a escola não recebeu repasse do PDDE." unless $primeira;
   my $m = nome_mes($primeira);
   return "Em $ano, a primeira parcela chegou em $m." unless $c;
@@ -195,6 +223,7 @@ sub _por_aluno ($class, $dbh, $inep, $semelhantes, $anos) {
   }
   return {
     ano        => $ano,
+    ($ultimo->{aberto} ? (aberto => $ultimo->{aberto}) : ()),   # #1077: só o ano aberto, com o mês
     matriculas => $mine ? $mine->{matriculas} : undef,
     ano_censo  => $mine ? $mine->{ano_censo} : undef,
     valor      => $valor,

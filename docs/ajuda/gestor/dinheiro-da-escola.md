@@ -31,7 +31,10 @@ cartão "A UEx da sua escola".
    - um gráfico por **ano**, com uma barra por mês. A barra mais escura é a
      primeira parcela do ano, a linha tracejada é o mês usual no país e as
      barras abaixo da linha são **estornos**;
-   - o **total** de cada ano e uma frase sobre a **diferença entre os anos**;
+   - o **total** de cada ano e uma frase sobre a **diferença entre os anos**
+     (só entre os anos completos);
+   - no ano que ainda não acabou na base, a marca **"até <mês>"**: a parcela
+     que chegou depois desse mês ainda não aparece;
    - o repasse **por aluno** e a comparação com as escolas semelhantes.
 3. **O que fazer:** passe o mouse (ou o foco do teclado) sobre uma barra para
    ver o valor do mês, ou abra **Ver os valores em tabela**.
@@ -74,7 +77,13 @@ de algum plano ligados. O aviso só vale quando o EduMaps tem como saber:
   parcela daquele ano. A escola aparece "depois do calendário usual" quando a
   primeira parcela dela veio depois do mês em que três quartos das UEx já
   tinham recebido. O calendário é o observado, não uma data oficial.
-- **Por aluno:** o total do último ano carregado dividido pelas matrículas do
+- **O ano aberto:** a base do PDDE vem dos arquivos mensais da CGU e vai até o
+  mês da última carga. O ano dela diz "até <mês>"; na tabela, os meses depois
+  dele têm um ponto ("·", ainda não carregado), diferente do traço ("—", sem
+  repasse). A frase da diferença entre os anos e o repasse por aluno deixam o
+  ano aberto de fora, para que ele não pareça "a escola recebeu menos" antes
+  da 2ª parcela.
+- **Por aluno:** o total do último ano completo dividido pelas matrículas do
   Censo. As escolas semelhantes são as mesmas do painel (porte, localização,
   INSE e etapas), primeiro no município e, se forem poucas, no estado.
   - Só entram as que têm a UEx ligada.

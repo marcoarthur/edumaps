@@ -26,6 +26,9 @@
 
   const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   const ROTULO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  // #1077 (GP-01): o ano que a carga ainda não fechou
+  const MESES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const ateMes = (ab) => (ab ? `até ${MESES_NOME[ab.ate_mes - 1]}${ab.mes_parcial ? ", parcial" : ""}` : "");
   const POSICAO = {
     acima: "acima da mediana das escolas semelhantes",
     abaixo: "abaixo da mediana das escolas semelhantes",
@@ -114,13 +117,13 @@
           <p class="text-sm text-gray-700">{dados.inconstancia.frase}</p>
         {/if}
         <p class="text-xs text-gray-500">
-          Barras na mesma escala em todos os anos. A barra mais escura é a primeira parcela do ano; a linha tracejada,
+          Barras na mesma escala em todos os anos. A comparação entre anos usa só os anos completos; na tabela, "·" é mês ainda não carregado. A barra mais escura é a primeira parcela do ano; a linha tracejada,
           o mês em que metade das UEx do país recebeu a primeira parcela. Barras abaixo da linha são estornos.
         </p>
         {#each dados.anos as a (a.ano)}
           <div class="bg-white border border-gray-200 rounded-lg p-4 space-y-1">
             <div class="flex items-baseline justify-between gap-3">
-              <h3 class="font-semibold text-gray-900">{a.ano}</h3>
+              <h3 class="font-semibold text-gray-900">{a.ano}{#if a.aberto}<span class="ml-2 text-sm font-normal text-amber-800" data-testid="pdde-escola-ate">{ateMes(a.aberto)}: o ano ainda não acabou na base</span>{/if}</h3>
               <span class="text-sm text-gray-800">Total: <strong>{brl.format(a.total)}</strong></span>
             </div>
             <RepassesAno ano={a.ano} meses={a.meses} {escala} mesUsual={a.calendario?.mes_mediano} primeira={a.primeira_parcela} />
@@ -143,7 +146,7 @@
                 {#each dados.anos as a (a.ano)}
                   <tr class="border-t border-gray-100">
                     <td class="pr-2 py-1 font-medium">{a.ano}</td>
-                    {#each a.meses as v, i (i)}<td class="px-1 py-1 text-right tabular-nums">{v === 0 ? "—" : brl.format(v)}</td>{/each}
+                    {#each a.meses as v, i (i)}<td class="px-1 py-1 text-right tabular-nums">{#if a.aberto && i + 1 > a.aberto.ate_mes}<span class="text-gray-400" title="Ainda não carregado" data-testid="mes-nao-carregado">·</span>{:else}{v === 0 ? "—" : brl.format(v)}{/if}</td>{/each}
                     <td class="pl-2 py-1 text-right tabular-nums font-medium">{brl.format(a.total)}</td>
                   </tr>
                 {/each}
@@ -156,7 +159,8 @@
       {#if dados.por_aluno}
         {@const p = dados.por_aluno}
         <section class="bg-white border border-gray-200 rounded-lg p-4 space-y-1">
-          <h2 class="text-lg font-bold text-gray-900">Por aluno, em {p.ano}</h2>
+          <h2 class="text-lg font-bold text-gray-900">Por aluno, em {p.ano}{#if p.aberto}{" "}({ateMes(p.aberto)}){/if}</h2>
+          {#if p.aberto}<p class="text-xs text-amber-900" data-testid="por-aluno-aberto">O ano ainda não acabou na base: o valor é o recebido até agora, e as escolas semelhantes estão no mesmo corte.</p>{/if}
           {#if p.valor == null}
             <p class="text-sm text-gray-700">Sem matrículas da escola no Censo para calcular o repasse por aluno.</p>
           {:else}
