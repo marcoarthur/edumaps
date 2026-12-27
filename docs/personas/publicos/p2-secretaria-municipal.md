@@ -225,6 +225,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-24 — os repasses dizem até que mês vão](ciclos/2026-12-24-repasses-ate-o-mes.md): impacto médio: o ano corrente dos repasses diz até que mês vai.
 - [2026-12-26 — a licença e os arquivos dos repasses em /fontes](ciclos/2026-12-26-fontes-repasses.md): impacto baixo: a licença dos repasses à vista.
 - [2026-12-26 — o ano aberto na página pública e os anos dos arquivos](ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md): impacto baixo: a página pública não compara ano parcial com inteiro.
+- [2026-12-27 — o ano aberto no PDDE da página pública](ciclos/2026-12-27-pdde-ano-aberto.md): impacto baixo: o PDDE parcial não se compara com um ano inteiro.
 
 ## Pendências
 

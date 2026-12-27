@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Ciclo "o ano aberto no PDDE da página pública" (#1075): a v2.93
+
+- **Ciclo:** [ciclos/2026-12-27-pdde-ano-aberto.md](publicos/ciclos/2026-12-27-pdde-ano-aberto.md). Vereditos mantidos; P4, P5 e P6 impacto médio; P2 baixo; P1 e P3 sem impacto.
+- **No plano:** a linha da versão; PU-01 entregue no passo 4g.
+- **Pendência:** FV-02; o deploy no LXC na volta.
+
 ### 2026-12-26 — Rodada PU (o ano aberto na página pública e os anos dos arquivos): a v2.92
 
 - **Rodada:** [avaliacoes/2026-12-26-rodada-pu.md](publicos/avaliacoes/2026-12-26-rodada-pu.md), base local (LXC fora). Vereditos mantidos.

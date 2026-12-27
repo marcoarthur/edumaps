@@ -226,6 +226,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-24 — os repasses dizem até que mês vão](ciclos/2026-12-24-repasses-ate-o-mes.md): sem impacto: as telas do dinheiro da rede são da secretaria.
 - [2026-12-26 — a licença e os arquivos dos repasses em /fontes](ciclos/2026-12-26-fontes-repasses.md): sem impacto: /fontes não é tela do dia a dia da escola.
 - [2026-12-26 — o ano aberto na página pública e os anos dos arquivos](ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md): sem impacto: telas fora do dia a dia da escola.
+- [2026-12-27 — o ano aberto no PDDE da página pública](ciclos/2026-12-27-pdde-ano-aberto.md): sem impacto: a página pública do município não é tela da escola.
 
 ## Pendências
 

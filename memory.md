@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-27: rodada PU e #1075
+
+- **Rodada PU** (base local): vereditos mantidos; PU-01 → #1075 (issue com o OK do developer).
+- **PR #1076 mergeado** com o OK do developer: o PDDE por rede da página pública marca o ano aberto com o mês dos repasses (o PDDE não sai todo mês). Seed do demo com PDDE de UEx fictícias (prefixo 60).
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074 e #1076. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`.
+- **Ciclo:** nota técnica 390; ciclo `2026-12-27-pdde-ano-aberto`; plano v2.93.
+
 ## Sessão 2026-12-26 (2): rodada MD, #1071 e #1072
 
 - **Rodada MD** (base local): vereditos mantidos; MD-01 → #1071, MD-02 → #1072 (issues com o OK do developer).
