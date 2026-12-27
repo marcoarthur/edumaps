@@ -256,6 +256,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
+
+- **Perguntas:** "O que aconteceu com a escola rural que acompanhamos?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (BU-01):** o perfil da escola paralisada some sem explicação.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-27-rodada-bu.md)
+
 ### 2026-12-27 — O ano aberto no PDDE, da página pública à escola (rodada GP)
 
 - **Perguntas:** "O PDDE das escolas por ano já marca o ano aberto?"

@@ -364,6 +364,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
+
+- **Perguntas:** "A escola da lista ainda funciona? O contexto do IDEB das capitais abre?"
+- **Funciona:** a base de análise, o território e o IDEB decomposto, rápidos e explicados.
+- **Barreiras:**
+  - **atrapalha (BU-01):** a busca lista escolas paralisadas e extintas sem marca, e o perfil diz "Escola não encontrada".
+  - **atrapalha (BU-02):** o contexto do IDEB das capitais leva de 8 a 11 s.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-bu.md)
+
 ### 2026-12-27 — O ano aberto no PDDE, da página pública à escola (rodada GP)
 
 - **Perguntas:** "O CSV marca o PDDE do ano aberto?"

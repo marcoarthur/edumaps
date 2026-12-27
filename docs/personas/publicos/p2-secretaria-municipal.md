@@ -283,6 +283,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
+
+- **Perguntas:** "O contexto do IDEB da rede abre na reunião?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (BU-02):** numa capital, o contexto do IDEB leva de 8 a 11 s, todas as vezes.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-bu.md)
+
 ### 2026-12-27 — O PDDE da escola no ano aberto e o mês da rede estadual (rodada ES)
 
 - **Perguntas:** "O PDDE da rede estadual de 2024 parou em setembro?"

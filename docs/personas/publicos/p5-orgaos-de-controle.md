@@ -327,6 +327,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
+
+- **Perguntas:** "Esta escola foi paralisada?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (BU-01):** a escola paralisada aparece na busca e o perfil diz "não encontrada".
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-bu.md)
+
 ### 2026-12-27 — O PDDE da escola no ano aberto e o mês da rede estadual (rodada ES)
 
 - **Perguntas:** "O documento da rede estadual diz o mês certo do PDDE?"
