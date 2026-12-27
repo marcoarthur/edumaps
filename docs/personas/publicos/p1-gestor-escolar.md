@@ -264,6 +264,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — O ano aberto no PDDE, da página pública à escola (rodada GP)
+
+- **Perguntas:** "O PDDE da escola caiu este ano?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (GP-01):** no ano aberto, o painel do PDDE da escola diz que a escola recebeu menos (a 2ª parcela ainda não chegou à base), sem dizer até que mês vai.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-gp.md)
+
 ### 2026-12-23 — Os repasses e o mapa dos vídeos (rodada TR)
 
 - **Perguntas:** "O vídeo mostra a minha tela como ela é?"

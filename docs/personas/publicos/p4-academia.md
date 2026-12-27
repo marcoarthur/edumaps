@@ -362,6 +362,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — O ano aberto no PDDE, da página pública à escola (rodada GP)
+
+- **Perguntas:** "O CSV marca o PDDE do ano aberto?"
+- **Funciona:** a linha do PDDE do ano aberto no CSV.
+- **Barreiras:** nenhuma nova.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-gp.md)
+
 ### 2026-12-26 — O ano aberto na página pública e os anos dos arquivos (rodada PU)
 
 - **Perguntas:** "Posso somar o PDDE das escolas por ano?"

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Rodada GP (o ano aberto no PDDE, da página pública à escola): a v2.94
+
+- **Rodada:** [avaliacoes/2026-12-27-rodada-gp.md](publicos/avaliacoes/2026-12-27-rodada-gp.md), código e base local (LXC fora). Vereditos mantidos.
+- **Achado (issue só com o OK do developer):** GP-01 (atrapalha; P1), o ano aberto no painel do PDDE da escola (a frase da inconstância e o "por aluno" incluem o ano que não acabou).
+- **No plano:** a linha da versão; o "o que falta" de P1 com GP-01.
+
 ### 2026-12-27 — Ciclo "o ano aberto no PDDE da página pública" (#1075): a v2.93
 
 - **Ciclo:** [ciclos/2026-12-27-pdde-ano-aberto.md](publicos/ciclos/2026-12-27-pdde-ano-aberto.md). Vereditos mantidos; P4, P5 e P6 impacto médio; P2 baixo; P1 e P3 sem impacto.
