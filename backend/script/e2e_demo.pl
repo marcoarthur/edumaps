@@ -31,6 +31,7 @@ die "e2e_demo.pl: só roda com EDUMAPS_FIXTURES=1 (o banco de fixtures do CI)\n"
   unless ($ENV{EDUMAPS_FIXTURES} // '') eq '1';
 
 my $INEP   = '60974001';
+my $INEP_PARALISADA = '60974090';   # #1081: a escola fictícia paralisada
 my $DEP    = 3;                   # municipal
 my $MUN    = 9997401;
 my $EMAIL  = 'diretora.demo@edumaps.test';
@@ -128,6 +129,9 @@ sub limpar {
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $ids);
   }
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
+  # #1081 (demo escola-fora-de-funcionamento): a escola fictícia paralisada
+  $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $INEP_PARALISADA);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $INEP_PARALISADA);
   # #992: os gestores da escola e das vizinhas fictícias da rede
   my @viz = map { sprintf '609740%02d', $_ } 50 .. 74;
   $dbh->do('DELETE FROM clean.censo_gestor WHERE co_entidade = ANY(?)', {}, [ $INEP, @viz ]);
@@ -307,6 +311,15 @@ elsif ($demo eq 'mural-publicar-consulta') {
 }
 elsif ($demo eq 'mural-publicar-pdde') {
   repasses();
+}
+elsif ($demo eq 'escola-fora-de-funcionamento') {
+  # #1081 (BU-01): uma escola fictícia que funcionou em 2023 e está paralisada
+  # no Censo de 2025, com o IDEB de 2023.
+  my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
+                          VALUES (?, ?, 'Escola Municipal Sabiá-Laranjeira', ?, ?, 'Vila Esperança', 'ZZ', ?)});
+  $e->execute($_->[0], $INEP_PARALISADA, $DEP, $MUN, $_->[1]) for [2023, 1], [$ANO, 2];
+  $dbh->do(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, co_municipio, rede, ano, etapa, ideb_observado)
+             VALUES (?, 'ZZ', ?, 'Municipal', 2023, 'fundamental_i', 5.1)}, {}, $INEP_PARALISADA, $MUN);
 }
 elsif ($demo eq 'escola-pdde-ano-aberto') {
   # #1077 (GP-01): o PDDE da escola em 2024, 2025 e no ano corrente, este só

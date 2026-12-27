@@ -155,6 +155,7 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `mural-publicar-consulta` | com 9 respostas não publica; uma família responde pelo link; com 10, publica o agregado | gestor, conselho |
 | `mural-publicar-pdde` | o demonstrativo: o recebido oficial do FNDE, o gasto declarado e o saldo | gestor, conselho, controle |
 | `escola-pdde-ano-aberto` | o PDDE da escola no ano que não acabou: "até <mês>", os meses não carregados com ponto, a comparação e o por aluno só com anos completos (#1077) | gestor |
+| `escola-fora-de-funcionamento` | a escola paralisada: a sugestão do nome diz a situação no Censo, e o perfil mostra a situação, o último Censo em atividade e o último IDEB, em vez de "Escola não encontrada" (#1081) | controle, academia, terceiro setor |
 | `mural-pagina-publica` | a página sem login: o aviso, o "N de M", o filtro, o PDDE, a pesquisa e o selo | família, conselho |
 | `mural-rede` | a frase do alto do painel da rede aponta a fila (#1011); a secretaria decide a fila das fotos (mantém a revisada e abre as fotos da escola, #985), suspende e retoma o Mural de uma escola, liga o período eleitoral e mostra as retiradas ao conselho (#1004) | secretaria |
 | `mural-contestar-parceria` | alguém contesta a parceria, a diretora responde pelo painel e a resposta aparece | terceiro setor, gestor |

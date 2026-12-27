@@ -164,7 +164,6 @@ sub search_pageable($self, $params) {
 }
 
 sub suggests($self, $params = {}) {
-  my $rs = $self->schema->resultset('CensoEscolas');
   my $v = $self->validation;
 
   $v->input($params);
@@ -173,18 +172,26 @@ sub suggests($self, $params = {}) {
 
   croak "Erro dos parametros" if $v->has_error;
 
-  my $cols = [
-    {id => 'co_entidade'}, { nome => 'no_entidade'}, {municipio => 'no_municipio'}
-  ];
+  # #1081: uma sugestão por escola, a do Censo mais recente dela, com a
+  # situação de funcionamento. A busca lista só as em funcionamento, e a
+  # sugestão de uma paralisada ou extinta diz isso. Antes, uma linha por ano
+  # do Censo: a mesma escola (o mesmo id) se repetia, e o autocompletar,
+  # que usa o id como chave da lista, quebrava.
   my $limit = $params->{limit} // 50;
-  delete $params->{limit};
-
-  $params->{no_entidade} = {-ilike => "%$params->{no_entidade}%"};
-
-  my $results = $rs->search_rs($params)->limit($limit)->columns($cols)
-  ->order_by(['no_entidade', 'no_municipio'])->as_hash->get_all;
-
-  return $results->to_array;
+  (my $termo = $params->{no_entidade}) =~ s/([%_\\])/\\$1/g;
+  my $rows = $self->schema->storage->dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "%$termo%", $limit);
+    SELECT id, nome, municipio, situacao, ano_censo
+      FROM (SELECT DISTINCT ON (co_entidade)
+                   co_entidade AS id, no_entidade AS nome, no_municipio AS municipio, nu_ano_censo AS ano_censo,
+                   CASE tp_situacao_funcionamento WHEN 1 THEN 'em_atividade' WHEN 2 THEN 'paralisada'
+                                                  WHEN 3 THEN 'extinta' WHEN 4 THEN 'extinta' END AS situacao
+              FROM clean.censo_escolas
+             WHERE no_entidade ILIKE ?
+             ORDER BY co_entidade, nu_ano_censo DESC) s
+     ORDER BY nome, municipio
+     LIMIT ?
+    SQL
+  return $rows;
 }
 
 1;

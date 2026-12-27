@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [painel-da-escola, escolas-semelhantes, agrupamentos-de-escolas]
 funcionalidade: ../../funcionalidades/analise/perfil-escola.md
-ultima_revisao: 2026-11-23
+ultima_revisao: 2026-12-27
 ---
 
 # Perfil da escola: diagnóstico e comparação justa
@@ -142,6 +142,13 @@ só das primeiras 299 escolas do município.
 - **A escola está "em atenção" mas a nota parece boa?** O sinal é relativo ao
   grupo de escolas parecidas, não ao Brasil. Confira a coluna **Brasil** na
   mesma linha.
+- **E a escola paralisada ou extinta?** O perfil compara a escola com as
+  escolas em funcionamento; a que está paralisada ou extinta no Censo mais
+  recente abre com a situação dela, o último Censo em que funcionou e o
+  último IDEB, sem as comparações, e um atalho para o painel (o histórico
+  continua lá). Na busca, a sugestão do nome diz "paralisada no Censo de…":
+  a lista de resultados mostra só as escolas em funcionamento. Um INEP que não
+  está no Censo diz isso ("Escola não encontrada no Censo Escolar").
 - **Por que meu IDEB não aparece em um ano?** O IDEB só existe em anos de
   aplicação (ímpares) e só quando há resultado publicado para a escola.
 

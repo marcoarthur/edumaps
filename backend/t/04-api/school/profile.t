@@ -25,7 +25,15 @@ my $t = Test::Mojo->new('EduMaps');
 $t->app->log->level('fatal');
 $t->app->helper(analytics => sub { StubAnalytics->new });
 
-my $INEP = '23165669';
+# #1081: o perfil confere antes a situação da escola no Censo (o INEP fora do
+# Censo é 404): a escola de teste está em atividade (Censo no passado).
+my $INEP = '60108103';
+my $dbh = $t->app->schema->storage->dbh;
+my $limpa = sub { $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $INEP) };
+$limpa->();
+END { $limpa->() if $dbh }
+$dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, sg_uf, tp_situacao_funcionamento)
+           VALUES (2005, ?, 'Escola Teste Perfil 1081', 3, 6010810, 'ZZ', 1)}, {}, $INEP);
 
 subtest 'GET /api/school/:inep/profile devolve o payload do serviço' => sub {
   $StubAnalytics::result = {

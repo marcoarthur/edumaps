@@ -8,6 +8,7 @@
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
   import { onMount } from 'svelte';
   import SchoolProfile from '../components/profile/SchoolProfile.svelte';
+  import EscolaForaDeFuncionamento from '../components/profile/EscolaForaDeFuncionamento.svelte';
   import { getSchoolProfile } from '../api/schoolProfileApi.js';
   import { getSchoolEvolution } from '../api/schoolEvolutionApi.js';
   import { transformProfileData } from '../utils/transformProfileData.js';
@@ -16,6 +17,8 @@
 
   let inep = $state(null);
   let profile = $state(null);
+  // #1081: a escola paralisada ou extinta (sem as comparações do perfil)
+  let foraDeFuncionamento = $state(null);
   let evolutionGroups = $state([]);
   let loading = $state(true);
   let error = $state(null);
@@ -29,12 +32,14 @@
         // A evolução é complementar: falha nela não derruba o perfil.
         getSchoolEvolution(codInep).catch(() => null),
       ]);
-      profile = transformProfileData(rawProfile);
+      foraDeFuncionamento = rawProfile?.fora_de_funcionamento ?? null;
+      profile = foraDeFuncionamento ? null : transformProfileData(rawProfile);
       evolutionGroups = rawEvolution
         ? transformEvolutionData(rawEvolution).groups
         : [];
     } catch (err) {
       profile = null;
+      foraDeFuncionamento = null;
       evolutionGroups = [];
       error =
         err instanceof ApiError
@@ -89,6 +94,8 @@
     <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md p-4">
       {error}
     </div>
+  {:else if foraDeFuncionamento}
+    <EscolaForaDeFuncionamento situacao={foraDeFuncionamento} />
   {:else if profile}
     <SchoolProfile {profile} {evolutionGroups} onSelectPeer={selectPeer} />
   {/if}
