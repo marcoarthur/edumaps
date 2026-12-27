@@ -12,9 +12,14 @@ describe("CSVs do ranking com o recorte em toda linha (#448)", () => {
   it("redes: recorte, porte filtrado e mínimo no fim de cada linha", () => {
     const r = { ...REDES_FIXTURE, recorte: { regiao: { id: "NE", nome: "Nordeste" }, porte: "10_20mil" }, minimo_escolas: 5 };
     const t = tabelaRedes(r, r.redes);
-    expect(t.cabecalho.slice(-3)).toEqual(["recorte", "porte_filtro", "minimo_escolas"]);
+    expect(t.cabecalho.slice(-4)).toEqual(["recorte", "porte_filtro", "minimo_escolas", "rede"]);
     expect(t.linhas).toHaveLength(3);
-    for (const l of t.linhas) expect(l.slice(-3)).toEqual(["regiao:NE", "10_20mil", 5]);
+    for (const l of t.linhas) expect(l.slice(-4)).toEqual(["regiao:NE", "10_20mil", 5, "municipal"]);
+  });
+
+  it("redes: a rede estadual na coluna rede (#1085)", () => {
+    const r = { ...REDES_FIXTURE, rede: { id: "estadual", rotulo: "rede estadual", escolas: "escolas estaduais" } };
+    for (const l of tabelaRedes(r, r.redes).linhas) expect(l.at(-1)).toBe("estadual");
   });
 
   it("redes: as duas posições, com nome (#453)", () => {
@@ -44,7 +49,7 @@ describe("CSVs do ranking com o recorte em toda linha (#448)", () => {
 
   it("redes de uma UF sem porte: porte_filtro vazio", () => {
     const t = tabelaRedes(REDES_FIXTURE, REDES_FIXTURE.redes);
-    expect(t.linhas[0].slice(-3)).toEqual(["UF:ES", "", 3]);
+    expect(t.linhas[0].slice(-4)).toEqual(["UF:ES", "", 3, "municipal"]);
   });
 
   it("escolas: município e rede filtrada em cada linha", () => {

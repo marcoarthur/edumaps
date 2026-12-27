@@ -48,6 +48,12 @@ comparáveis; pesquisadores e investidores que avaliam desempenho relativo.
   Só entram as escolas em funcionamento na rede municipal no Censo mais
   recente, como na lista de escolas e na base de análise, e o ranking diz
   quantas ficaram de fora por isso; a conta se refaz pela base de análise.
+- Sistema pode **comparar a rede estadual de cada município**, com a mesma
+  regra da municipal (média das escolas estaduais do município, mínimo de
+  escolas, variação nas mesmas escolas, INSE parecido). Responde à pergunta
+  de quem acompanha o ensino médio, que é quase todo da rede estadual: "em
+  quais municípios a rede do estado entrega menos?". No ensino médio, a tela
+  aponta a rede estadual quando a municipal está escolhida.
 - Sistema pode **avisar do salto atípico**: a rede cuja variação fica muito
   acima ou abaixo das outras do recorte (mais de 2 desvios padrão) é marcada,
   com o convite a conferir o dado antes de citar.

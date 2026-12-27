@@ -9,7 +9,7 @@ import { apiClient } from "@/shared/api/client.js";
  * situação da rede dele.
  * @param {{indicador: string, abrangencia?: string, uf?: string, regiao?: string, minimo?: number, porte?: string, destaque?: string}} p
  */
-export function getRankingRedes({ indicador, abrangencia = "uf", uf, regiao, minimo, porte, destaque }) {
+export function getRankingRedes({ indicador, abrangencia = "uf", uf, regiao, minimo, porte, destaque, rede }) {
   return apiClient.get("/api/ranking/redes", {
     indicador,
     uf: abrangencia === "uf" ? uf : undefined,
@@ -18,6 +18,8 @@ export function getRankingRedes({ indicador, abrangencia = "uf", uf, regiao, min
     minimo: minimo && minimo !== 3 ? minimo : undefined,
     porte: porte || undefined,
     destaque: destaque || undefined,
+    // #1085: a rede de cada município (a municipal é o padrão)
+    rede: rede === "estadual" ? "estadual" : undefined,
   });
 }
 

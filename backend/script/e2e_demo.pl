@@ -32,6 +32,14 @@ die "e2e_demo.pl: só roda com EDUMAPS_FIXTURES=1 (o banco de fixtures do CI)\n"
 
 my $INEP   = '60974001';
 my $INEP_PARALISADA = '60974090';   # #1081: a escola fictícia paralisada
+# #1085: as redes fictícias do ranking (escolas 60974101 a 60974120, em
+# cinco municípios fictícios da UF "ZZ", todos de 10 a 20 mil habitantes)
+my @RANK_MUN = (
+  [9997411, 'Lagoa Clara', 14200], [9997412, 'Pedra Branca do Sul', 11800],
+  [9997413, 'Rio das Garças', 18900], [9997414, 'Campo Alegre da Serra', 16300],
+  [9997415, 'Porto Novo do Leste', 12500],
+);
+my @RANK_INEPS = map { sprintf '609741%02d', $_ } 1 .. 20;
 my $DEP    = 3;                   # municipal
 my $MUN    = 9997401;
 my $EMAIL  = 'diretora.demo@edumaps.test';
@@ -131,6 +139,10 @@ sub limpar {
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
   # #1081 (demo escola-fora-de-funcionamento): a escola fictícia paralisada
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $INEP_PARALISADA);
+  # #1085: as redes fictícias do ranking
+  $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', {}, \@RANK_INEPS);
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@RANK_INEPS);
+  $dbh->do('DELETE FROM clean.populacao_municipal WHERE codigo_ibge = ANY(?)', {}, [ map { "$_->[0]" } @RANK_MUN ]);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $INEP_PARALISADA);
   # #992: os gestores da escola e das vizinhas fictícias da rede
   my @viz = map { sprintf '609740%02d', $_ } 50 .. 74;
@@ -320,6 +332,37 @@ elsif ($demo eq 'escola-fora-de-funcionamento') {
   $e->execute($_->[0], $INEP_PARALISADA, $DEP, $MUN, $_->[1]) for [2023, 1], [$ANO, 2];
   $dbh->do(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, co_municipio, rede, ano, etapa, ideb_observado)
              VALUES (?, 'ZZ', ?, 'Municipal', 2023, 'fundamental_i', 5.1)}, {}, $INEP_PARALISADA, $MUN);
+}
+elsif ($demo eq 'ranking-rede-estadual') {
+  # #1085 (ET-01): a rede estadual de cada município no ranking. Escolas
+  # estaduais com o IDEB do ensino médio de 2021 e 2023; Campo Alegre tem
+  # também 3 municipais com a etapa (a única rede municipal da lista), e
+  # Porto Novo só 2 estaduais (fica de fora pelo mínimo).
+  my %mun = map { $_->[0] => $_->[1] } @RANK_MUN;
+  my @esc = (
+    # mun,     dep, 2023, 2021
+    [9997411, 2, 4.8, 4.5], [9997411, 2, 5.0, 4.7], [9997411, 2, 5.2, 5.0], [9997411, 2, 4.6, 4.4],
+    [9997412, 2, 3.9, 3.9], [9997412, 2, 4.1, 4.2], [9997412, 2, 4.3, 4.1],
+    [9997413, 2, 5.5, 5.0], [9997413, 2, 5.7, 5.1], [9997413, 2, 5.3, 5.0], [9997413, 2, 5.9, 5.4], [9997413, 2, 5.6, 5.2],
+    [9997414, 2, 4.4, 4.3], [9997414, 2, 4.6, 4.4], [9997414, 2, 4.2, 4.2],
+    [9997414, 3, 4.0, 3.8], [9997414, 3, 3.8, 3.7], [9997414, 3, 4.1, 3.9],
+    [9997415, 2, 4.9, 4.6], [9997415, 2, 5.1, 4.8],
+  );
+  my $c = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
+                          VALUES (?, ?, ?, ?, ?, ?, 'ZZ', 1)});
+  my $i = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas (id_escola, sg_uf, co_municipio, no_municipio, no_escola, rede, ano, etapa, ideb_observado)
+                          VALUES (?, 'ZZ', ?, ?, ?, ?, ?, 'ensino_medio', ?)});
+  for my $k (0 .. $#esc) {
+    my ($m, $dep, $v23, $v21) = @{ $esc[$k] };
+    my $inep = $RANK_INEPS[$k];
+    my $nome = ($dep == 2 ? 'Escola Estadual ' : 'Escola Municipal ') . "Demonstração $k";
+    my $rede = $dep == 2 ? 'Estadual' : 'Municipal';
+    $c->execute($ANO, $inep, $nome, $dep, $m, $mun{$m});
+    $i->execute($inep, $m, $mun{$m}, $nome, $rede, 2023, $v23);
+    $i->execute($inep, $m, $mun{$m}, $nome, $rede, 2021, $v21);
+  }
+  $dbh->do(q{INSERT INTO clean.populacao_municipal (nome_municipio, populacao_estimada, codigo_ibge) VALUES (?, ?, ?)}, {},
+    $_->[1], $_->[2], "$_->[0]") for @RANK_MUN;
 }
 elsif ($demo eq 'escola-pdde-ano-aberto') {
   # #1077 (GP-01): o PDDE da escola em 2024, 2025 e no ano corrente, este só

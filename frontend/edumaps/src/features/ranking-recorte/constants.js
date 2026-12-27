@@ -100,3 +100,11 @@ export const UF_POR_CODIGO = {
 export function ufDoMunicipio(codigoIbge) {
   return UF_POR_CODIGO[Number(String(codigoIbge ?? "").slice(0, 2))] ?? null;
 }
+
+// #1085 (ET-01): a rede de cada município no ranking de redes. O ensino
+// médio é quase todo da rede estadual.
+export const REDES_RANKING = [
+  { id: "municipal", label: "Rede municipal" },
+  { id: "estadual", label: "Rede estadual" },
+];
+export const ehEnsinoMedio = (id) => /medio$/.test(id ?? "");

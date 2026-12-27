@@ -460,4 +460,69 @@ subtest 'escolas de um município' => sub {
   $t->get_ok('/api/ranking/escolas?codigo_ibge=6000301&indicador=nao_existe')->status_is(400);
 };
 
+# #1085 (ET-01): a rede estadual de cada município, com a mesma regra da
+# municipal. UF "XE": Delta (6010851) com 3 escolas estaduais e 1 municipal
+# no ensino médio, Épsilon (6010852) com 2 estaduais (fora pelo mínimo).
+subtest 'a rede estadual de cada município (#1085)' => sub {
+  my $INEP_D1 = '60108501'; my $INEP_D2 = '60108502'; my $INEP_D3 = '60108503';
+  my $INEP_DM = '60108504'; my $INEP_E1 = '60108505'; my $INEP_E2 = '60108506';
+  my $INEP_DX = '60108507';
+  my @EST = (
+    # inep,      mun,     dep, rede IDEB,   2023, 2021
+    [$INEP_D1, 6010851, 2, 'Estadual',  4.0, 3.0],
+    [$INEP_D2, 6010851, 2, 'Estadual',  5.0, 4.0],
+    [$INEP_D3, 6010851, 2, 'Estadual',  6.0, 5.0],
+    [$INEP_DM, 6010851, 3, 'Municipal', 9.0, undef],
+    [$INEP_E1, 6010852, 2, 'Estadual',  7.0, undef],
+    [$INEP_E2, 6010852, 2, 'Estadual',  7.0, undef],
+  );
+  my %NOME_E = (6010851 => 'Delta do Teste', 6010852 => 'Épsilon do Teste');
+  my @ie = ((map { $_->[0] } @EST), $INEP_DX);
+  my $phe = join ',', ('?') x @ie;
+  my $limpa_e = sub {
+    $dbh->do("DELETE FROM clean.censo_escolas WHERE co_entidade IN ($phe)", {}, @ie);
+    $dbh->do("DELETE FROM clean.ideb_notas_escolas WHERE id_escola IN ($phe)", {}, @ie);
+  };
+  $limpa_e->();
+  my $ins_em = $dbh->prepare(q{INSERT INTO clean.ideb_notas_escolas
+    (id_escola, sg_uf, co_municipio, no_municipio, no_escola, rede, ano, etapa, ideb_observado)
+    VALUES (?, 'XE', ?, ?, ?, ?, ?, 'ensino_medio', ?)});
+  for my $e (@EST) {
+    my ($inep, $mun, $dep, $rede, $v23, $v21) = @$e;
+    $ins_censo->execute($ANO_CENSO, $inep, "Escola $inep", $dep, $mun, $NOME_E{$mun}, 'XE', 1, 0);
+    $ins_em->execute($inep, $mun, $NOME_E{$mun}, "Escola $inep", $rede, 2023, $v23);
+    $ins_em->execute($inep, $mun, $NOME_E{$mun}, "Escola $inep", $rede, 2021, $v21) if defined $v21;
+  }
+  # estadual com IDEB em 2023, hoje paralisada: fica de fora e é contada
+  $ins_censo->execute($ANO_CENSO, $INEP_DX, "Escola $INEP_DX", 2, 6010851, 'Delta do Teste', 'XE', 2, 0);
+  $ins_em->execute($INEP_DX, 6010851, 'Delta do Teste', "Escola $INEP_DX", 'Estadual', 2023, 9.5);
+
+  my $r = $t->get_ok('/api/ranking/redes?indicador=ideb_ensino_medio&uf=XE&rede=estadual')
+    ->status_is(200)->tx->res->json;
+  is $r->{rede}, { id => 'estadual', rotulo => 'rede estadual', escolas => 'escolas estaduais' }, 'a rede na resposta';
+  is [map { $_->{municipio} } @{ $r->{redes} }], ['Delta do Teste'], 'só Delta: Épsilon tem 2 estaduais';
+  my $d = $r->{redes}[0];
+  is $d->{escolas}, 3, 'as 3 estaduais (a municipal e a paralisada não entram)';
+  is $d->{media}, 5, 'média simples das estaduais';
+  is $d->{variacao}, 1, 'variação nas mesmas escolas';
+  is $d->{escolas_fora}, 1, 'a estadual paralisada, contada no município';
+  is $r->{fora_por_poucas_escolas}, 1, 'Épsilon fora pelo mínimo';
+  is $r->{escolas_fora}, 1, 'escolas fora de funcionamento no recorte';
+
+  $r = $t->get_ok('/api/ranking/redes?indicador=ideb_ensino_medio&uf=XE')->status_is(200)->tx->res->json;
+  is $r->{rede}{id}, 'municipal', 'sem o parâmetro: a municipal, como antes';
+  is $r->{total}, 0, 'nenhuma rede municipal com 3 escolas';
+  is $r->{fora_por_poucas_escolas}, 1, 'Delta (1 municipal) fora pelo mínimo';
+
+  $r = $t->get_ok('/api/ranking/redes?indicador=ideb_ensino_medio&uf=XE&rede=estadual&destaque=6010852')
+    ->status_is(200)->tx->res->json;
+  is $r->{destaque}{situacao}, 'poucas_escolas', 'o destaque conta as estaduais';
+  is $r->{destaque}{escolas}, 2, 'as 2 estaduais de Épsilon';
+
+  $t->get_ok('/api/ranking/redes?indicador=ideb_ensino_medio&uf=XE&rede=federal')->status_is(400, 'rede desconhecida');
+  $t->get_ok('/api/ranking/redes?indicador=atendimento_creche&uf=XE&rede=estadual')
+    ->status_is(400)->json_like('/error' => qr/taxa de atendimento/, 'a taxa de atendimento não tem rede estadual');
+  $limpa_e->();
+};
+
 done_testing;
