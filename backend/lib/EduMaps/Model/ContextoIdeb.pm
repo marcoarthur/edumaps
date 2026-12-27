@@ -3,6 +3,7 @@ use Mojo::Base -strict, -signatures;
 use utf8;
 use List::Util qw(sum0 max);
 use EduMaps::Porte;
+use Mojo::JSON ();
 
 # #691 (épico #689): o que pesa no IDEB da rede. Para uma rede municipal e uma
 # etapa, a associação do IDEB das escolas com fatores do território (#690),
@@ -258,6 +259,8 @@ sub escolas ($class, $dbh, $codigo_ibge, $etapa, $rede = 'municipal') {
 sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
   my $rede = $o{rede} // 'municipal';
   my $k = "$codigo_ibge|$etapa|$rede";
+  # sem_cache: sem o cache do processo; o compartilhado (#1082) vale sempre,
+  # porque a chave é a própria entrada da conta.
   my $c = $o{sem_cache} ? undef : $CACHE{$k};
   return $c->[1] if $c && time - $c->[0] < 600;
   my ($edicao, $anos, $rows) = $class->escolas($dbh, $codigo_ibge, $etapa, $rede);
@@ -285,6 +288,20 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
     return $base;
   }
   $base->{rede_pequena} = \0;
+  my @fatores = @{ _fatores_guardados($dbh, $rows, $anos, $sem) };
+  push @fatores, map { { %$_, tipo => 'a_carregar', n => 0, rho => undef, pearson => undef, ic95 => [undef, undef] } } @A_CARREGAR;
+  $base->{fatores} = \@fatores;
+  $base->{itens_infraestrutura} = _itens($rows, $dbh, $codigo_ibge, $etapa);
+  $base->{leitura} = leitura(\@fatores);
+  $base->{aviso_cor} = aviso_cor(\@fatores);   # #706
+  $CACHE{$k} = [time, $base] unless $o{sem_cache};
+  return $base;
+}
+
+# #1082 (BU-02): os fatores (o coeficiente, o intervalo por bootstrap e a
+# parcial) de uma rede. O bootstrap é a parte cara (8 a 11 s nas capitais:
+# 17 mil reamostragens em Perl); a consulta das escolas leva 0,2 s.
+sub _fatores ($rows, $anos, $sem) {
   my $ano_de = { renda_media => 'censo_demografico', pct_preta => 'censo_demografico', pct_analfabeto_15mais => 'censo_demografico',
                  pct_esgoto_inadequado => 'censo_demografico', inse => 'inse', distorcao => 'distorcao',
                  pct_brancos_matricula => 'censo_escolar', pct_doc_licenciatura => 'censo_escolar', infraestrutura => 'censo_escolar' };
@@ -316,13 +333,78 @@ sub sintese ($class, $dbh, $codigo_ibge, $etapa, %o) {
       ($f->{id} eq 'inse' ? () : (parcial => _parcial_fator(\@par, $f->{id}, $tipo, $rho, _semente("$sem|$f->{id}|parcial")))),
     };
   }
-  push @fatores, map { { %$_, tipo => 'a_carregar', n => 0, rho => undef, pearson => undef, ic95 => [undef, undef] } } @A_CARREGAR;
-  $base->{fatores} = \@fatores;
-  $base->{itens_infraestrutura} = _itens($rows, $dbh, $codigo_ibge, $etapa);
-  $base->{leitura} = leitura(\@fatores);
-  $base->{aviso_cor} = aviso_cor(\@fatores);   # #706
-  $CACHE{$k} = [time, $base] unless $o{sem_cache};
-  return $base;
+  return \@fatores;
+}
+
+# #1082: o resultado dos fatores guardado no cache compartilhado entre os
+# processos (analytics.analysis_cache, o das análises do R). O cache de
+# %CACHE é de cada processo do prefork (4), e a segunda visita caía em outro.
+# A chave é o SHA-1 da ENTRADA (as linhas das escolas, os anos, a semente e
+# os parâmetros do método): dado novo é chave nova, e o resultado é o mesmo
+# que a conta daria (o bootstrap é determinístico). O job da comparação
+# entre as redes (calcular_uf) passa por aqui e deixa o cache pronto para a
+# primeira visita das redes municipais.
+our $CACHE_ANALISE = 'contexto_ideb_fatores';
+sub _chave_fatores ($rows, $anos, $sem) {
+  my @ids = ('ideb', map { $_->{id} } @FATORES);
+  my $entrada = {
+    versao => $VERSAO, metodo => [ $REPS, $MIN_ESCOLAS, $NO_LIMITE ], semente => $sem, anos => $anos,
+    linhas => [ map { my $r = $_; [ "$r->{co_entidade}", map { defined $r->{$_} ? 0 + $r->{$_} : undef } @ids ] } @$rows ],
+  };
+  require JSON::PP;
+  require Mojo::Util;
+  return Mojo::Util::sha1_hex(JSON::PP->new->canonical->allow_nonref->encode($entrada));
+}
+
+sub _fatores_guardados ($dbh, $rows, $anos, $sem) {
+  my $chave = _chave_fatores($rows, $anos, $sem);
+  my $guardado = _no_cache($dbh, sub {
+    ($dbh->selectrow_array(
+      'SELECT payload FROM analytics.analysis_cache WHERE cache_key = ? AND (expires_at IS NULL OR expires_at > now())',
+      undef, $chave))[0];
+  });
+  if (defined $guardado) {
+    # texto em caracteres nos dois sentidos (pg_enable_utf8 da conexão); sem
+    # ele, o DBD::Pg devolve bytes
+    my $f = eval { utf8::is_utf8($guardado) ? Mojo::JSON::from_json($guardado) : Mojo::JSON::decode_json($guardado) };
+    return _booleanos($f) if ref $f eq 'ARRAY';
+  }
+  my $fatores = _fatores($rows, $anos, $sem);
+  _no_cache($dbh, sub {
+    $dbh->do(<<~'SQL', undef, $chave, $CACHE_ANALISE, Mojo::JSON::to_json({ semente => $sem, versao => $VERSAO }), Mojo::JSON::to_json($fatores), $VERSAO);
+      INSERT INTO analytics.analysis_cache (cache_key, analysis, params, payload, source_version, expires_at)
+      VALUES (?, ?, ?, ?, ?, now() + interval '30 days')
+      ON CONFLICT (cache_key) DO UPDATE SET payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at, updated_at = now()
+      SQL
+  });
+  return $fatores;
+}
+
+# Os booleanos do JSON voltam como \1 e \0, os da conta: o código os testa
+# como referência (`$f->{confirma} && !${ $f->{confirma} }`), e o falso do
+# JSON é falso, enquanto \0 é uma referência (verdadeira).
+sub _booleanos ($v) {
+  return [ map { _booleanos($_) } @$v ] if ref $v eq 'ARRAY';
+  return { map { ($_ => _booleanos($v->{$_})) } keys %$v } if ref $v eq 'HASH';
+  return ($v ? \1 : \0) if ref($v) && ref($v) =~ /Boolean/;
+  return $v;
+}
+
+# Lê ou grava no cache sem derrubar quem chamou: um erro (a tabela ausente)
+# vira "sem cache", e dentro de uma transação aberta fica num savepoint.
+sub _no_cache ($dbh, $faz) {
+  my $em_transacao = !$dbh->{AutoCommit};
+  local $dbh->{RaiseError} = 1;
+  local $dbh->{PrintError} = 0;
+  my $r;
+  my $ok = eval {
+    $dbh->do('SAVEPOINT contexto_ideb_cache') if $em_transacao;
+    $r = $faz->();
+    $dbh->do('RELEASE SAVEPOINT contexto_ideb_cache') if $em_transacao;
+    1;
+  };
+  eval { $dbh->do('ROLLBACK TO SAVEPOINT contexto_ideb_cache') } if !$ok && $em_transacao;
+  return $ok ? $r : undef;
 }
 
 # A correlação de cada item de infraestrutura (para o CSV, #696).
@@ -504,6 +586,17 @@ sub calcular_uf ($class, $dbh, $uf) {
         $n++;
       }
     }
+  }
+  # #1082: a rede estadual de cada município não entra na comparação (só as
+  # municipais), mas a síntese dela passa pelo cache compartilhado: a
+  # primeira visita à página de uma rede grande já o encontra pronto.
+  my $estaduais = $dbh->selectcol_arrayref(<<~'SQL', undef, $uf, $uf);
+    SELECT DISTINCT co_municipio FROM clean.censo_escolas
+     WHERE sg_uf = ? AND tp_dependencia = 2
+       AND nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_escolas WHERE sg_uf = ?)
+    SQL
+  for my $m (@$estaduais) {
+    $class->sintese($dbh, $m, $_, rede => 'estadual', sem_cache => 1) for @{ $REDE{estadual}{etapas} };
   }
   return $n;
 }
