@@ -227,6 +227,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-26 — a licença e os arquivos dos repasses em /fontes](ciclos/2026-12-26-fontes-repasses.md): sem impacto: /fontes não é tela do dia a dia da escola.
 - [2026-12-26 — o ano aberto na página pública e os anos dos arquivos](ciclos/2026-12-26-ano-aberto-e-anos-dos-arquivos.md): sem impacto: telas fora do dia a dia da escola.
 - [2026-12-27 — o ano aberto no PDDE da página pública](ciclos/2026-12-27-pdde-ano-aberto.md): sem impacto: a página pública do município não é tela da escola.
+- [2026-12-27 — o ano aberto no painel do PDDE da escola](ciclos/2026-12-27-pdde-escola-ano-aberto.md): adotaria (mantido). Impacto alto: o PDDE do ano aberto não parece ter caído antes da 2ª parcela.
 
 ## Pendências
 

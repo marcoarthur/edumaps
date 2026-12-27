@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-27 (2): rodada GP e #1077
+
+- **Rodada GP** (código e base local): vereditos mantidos; GP-01 → #1077 (issue com o OK do developer).
+- **PR #1078 mergeado** com o OK do developer: o painel do PDDE da escola marca o ano aberto (`PddeEscola->ano_aberto`, pelo ano da data da carga de `clean.pdde_uex`); inconstância e por aluno só com anos completos. Demo novo `escola-pdde-ano-aberto`.
+- **O PR foi aberto sem pedir a validação visual** (fora do modo autônomo); avisado ao developer.
+- `pdde_linha_do_tempo.t` passou a 2097–2099: os anos de PDDE de outros testes (2093, 2095) entravam no meio com `-j4` (falhava também no `main`).
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076 e #1078. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`.
+- **Ciclo:** nota técnica 391; ciclo `2026-12-27-pdde-escola-ano-aberto`; plano v2.95.
+
 ## Sessão 2026-12-27: rodada PU e #1075
 
 - **Rodada PU** (base local): vereditos mantidos; PU-01 → #1075 (issue com o OK do developer).

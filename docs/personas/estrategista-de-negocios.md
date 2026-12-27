@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Ciclo "o ano aberto no painel do PDDE da escola" (#1077): a v2.95
+
+- **Ciclo:** [ciclos/2026-12-27-pdde-escola-ano-aberto.md](publicos/ciclos/2026-12-27-pdde-escola-ano-aberto.md). Vereditos mantidos; P1 impacto alto; P2 baixo; P3 a P6 sem impacto.
+- **No plano:** a linha da versão; GP-01 entregue; o "o que falta" de P1 sem o GP-01.
+- **Pendência:** FV-02; o deploy no LXC na volta.
+
 ### 2026-12-27 — Rodada GP (o ano aberto no PDDE, da página pública à escola): a v2.94
 
 - **Rodada:** [avaliacoes/2026-12-27-rodada-gp.md](publicos/avaliacoes/2026-12-27-rodada-gp.md), código e base local (LXC fora). Vereditos mantidos.
