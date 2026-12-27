@@ -30,6 +30,7 @@ my @ESTADUAL = map { sprintf '600695%02d', $_ } 1 .. 16;   # #826: a rede estadu
 
 sub limpar {
   $dbh->do('DELETE FROM analytics.contexto_ideb_redes WHERE codigo_ibge = ANY(?)', {}, [$MUN, $PEQ, $OPO]);
+  $dbh->do(q{DELETE FROM analytics.analysis_cache WHERE analysis = 'contexto_ideb_fatores' AND params->>'semente' LIKE '60069%'});   # #1082
   for my $i (@GRANDE, @PEQUENA, @OPOSTA, @ESTADUAL) {
     $dbh->do("DELETE FROM $_ WHERE co_entidade = ?", {}, $i) for qw(analytics.escola_territorio clean.censo_escolas);
     $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $i);
@@ -241,6 +242,41 @@ subtest '#826: a rede estadual do município, com o ensino médio' => sub {
   # a comparação entre as redes segue municipal
   $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes?rede=estadual")->status_is(400)->json_is('/erro', 'so_rede_municipal');
   $t->get_ok("/api/redes/$MUN/contexto-ideb/entre-redes")->status_is(200)->json_is('/versao', 'contexto-v3')->json_is('/rede', 'municipal');
+};
+
+subtest '#1082: os fatores no cache compartilhado entre os processos' => sub {
+  require JSON::PP;
+  my $canon = sub ($v) { JSON::PP->new->canonical->encode(Mojo::JSON::decode_json(Mojo::JSON::encode_json($v))) };
+  my $guardado = sub { $dbh->selectall_arrayref(q{SELECT cache_key, payload::text FROM analytics.analysis_cache
+      WHERE analysis = 'contexto_ideb_fatores' AND params->>'semente' = ?}, undef, "$MUN|anos_iniciais") };
+  $dbh->do(q{DELETE FROM analytics.analysis_cache WHERE analysis = 'contexto_ideb_fatores' AND params->>'semente' LIKE '60069%'});
+
+  my $conta = $C->sintese($dbh, $MUN, 'anos_iniciais', sem_cache => 1);
+  is scalar @{ $guardado->() }, 1, 'a conta grava o resultado no cache compartilhado';
+  my $lido = $C->sintese($dbh, $MUN, 'anos_iniciais', sem_cache => 1);
+  is $canon->($lido), $canon->($conta), 'o resultado lido do cache é igual ao da conta';
+  my ($renda) = grep { $_->{id} eq 'renda_media' } @{ $lido->{fatores} };
+  is ref $renda->{confirma}, 'SCALAR', 'os booleanos voltam como \\1 e \\0, os da conta';
+  is $lido->{leitura}, $conta->{leitura}, 'a frase de leitura (que testa os booleanos) é a mesma';
+
+  # a leitura vem mesmo do cache: um payload adulterado aparece
+  my ($chave) = @{ $guardado->()->[0] };
+  $dbh->do(q{UPDATE analytics.analysis_cache SET payload = jsonb_set(payload, '{0,rho}', '0.42') WHERE cache_key = ?}, undef, $chave);
+  is $C->sintese($dbh, $MUN, 'anos_iniciais', sem_cache => 1)->{fatores}[0]{rho}, 0.42, 'o segundo pedido lê o cache';
+
+  # dado novo é chave nova: a conta se refaz
+  $dbh->do('UPDATE clean.ideb_notas_escolas SET ideb_observado = ideb_observado + 0.5 WHERE id_escola = ? AND ano = ?', undef, $GRANDE[0], $ED);
+  isnt $C->sintese($dbh, $MUN, 'anos_iniciais', sem_cache => 1)->{fatores}[0]{rho}, 0.42, 'com o IDEB mudado, a chave muda e a conta se refaz';
+  is scalar @{ $guardado->() }, 2, 'duas entradas: a da base de antes e a de agora';
+  $dbh->do('UPDATE clean.ideb_notas_escolas SET ideb_observado = ideb_observado - 0.5 WHERE id_escola = ? AND ano = ?', undef, $GRANDE[0], $ED);
+
+  # dentro de uma transação, uma falha do cache não derruba a transação
+  $dbh->begin_work;
+  $dbh->do('ALTER TABLE analytics.analysis_cache RENAME TO analysis_cache_1082');   # o cache "ausente"; o rollback desfaz
+  my $s = $C->sintese($dbh, $OPO, 'anos_iniciais', sem_cache => 1);
+  ok $s && @{ $s->{fatores} }, 'sem a tabela do cache, a síntese sai da conta, dentro da transação';
+  ok $dbh->selectrow_array('SELECT 1'), 'a transação segue utilizável';
+  $dbh->rollback;
 };
 
 done_testing;
