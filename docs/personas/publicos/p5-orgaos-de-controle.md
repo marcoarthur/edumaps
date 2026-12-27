@@ -329,6 +329,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — As telas do estado: o mapa da UF, o fluxo e o ranking de redes (rodada ET)
+
+- **Perguntas:** "Onde fica a rede estadual no ranking?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (ET-01):** a rede estadual, que o conselho do Fundeb estadual e o TCE fiscalizam, não existe no ranking de redes.
+- **Veredito:** **adotaria em piloto, com ressalva** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-et.md)
+
 ### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
 
 - **Perguntas:** "Esta escola foi paralisada?"

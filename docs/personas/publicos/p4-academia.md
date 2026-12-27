@@ -366,6 +366,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — As telas do estado: o mapa da UF, o fluxo e o ranking de redes (rodada ET)
+
+- **Perguntas:** "Como está o ensino médio da rede estadual em cada município?"
+- **Funciona:** o mapa da UF e o fluxo entre as redes se explicam (a reta com o R², o mínimo de escolas, o mínimo de crianças).
+- **Barreiras:**
+  - **atrapalha (ET-01):** o ranking do ensino médio compara só redes municipais (6 no Brasil, 3 em SP); a rede estadual, que tem a etapa, não entra.
+- **Veredito:** **adotaria** (mantido). [avaliação](avaliacoes/2026-12-27-rodada-et.md)
+
 ### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
 
 - **Perguntas:** "A escola da lista ainda funciona? O contexto do IDEB das capitais abre?"

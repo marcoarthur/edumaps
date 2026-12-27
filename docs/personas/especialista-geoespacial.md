@@ -59,6 +59,12 @@
 
 ## Entradas
 
+### 2026-12-27 — O mapa da UF e os municípios pequenos (rodada ET)
+
+- **O que olhou:** o mapa da UF (`/uf/mapa`), os sete indicadores, as classes e a frase de concentração regional, na base local.
+- **Funciona:** o problema dos números pequenos está tratado: o município com menos de 30 crianças fica "sem dado" (11 em SP), a dica mostra os números absolutos, e a concentração regional não muda sem os municípios com menos de 50 crianças (SP, MG e RS conferidos). A reta do IDEB contra o INSE diz o R² e que a rede pequena tem resíduo instável.
+- **Achados:** nenhum no mapa. [avaliação](publicos/avaliacoes/2026-12-27-rodada-et.md)
+
 ### 2026-12-10 — Primeira avaliação: as análises geoespaciais para estados e grandes municípios
 
 **Material:**

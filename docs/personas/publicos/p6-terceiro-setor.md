@@ -258,6 +258,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-27 — As telas do estado: o mapa da UF, o fluxo e o ranking de redes (rodada ET)
+
+- **Perguntas:** "Em que municípios o ensino médio estadual está pior?"
+- **Funciona:** —
+- **Barreiras:**
+  - **atrapalha (ET-01):** não há lista ordenada nem CSV da rede estadual por município.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-27-rodada-et.md)
+
 ### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
 
 - **Perguntas:** "O que aconteceu com a escola rural que acompanhamos?"
