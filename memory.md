@@ -4,6 +4,14 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-27 (4): rodada BU e #1082
+
+- **Rodada BU** (os caminhos públicos, base local): vereditos mantidos; BU-01 → #1081 (escola paralisada/extinta na busca e no perfil, aberta), BU-02 → #1082.
+- **PR #1083 mergeado** com o OK do developer: os fatores do contexto do IDEB em `analytics.analysis_cache`, com a chave no SHA-1 da entrada; `calcular_uf` aquece também a rede estadual. Capitais: de 8–11 s em toda visita para 0,25–0,37 s.
+- **Depois do deploy no LXC (e de cada carga): rodar `refresh_contexto_ideb_redes => []`** para aquecer o cache (o job não é agendado).
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080 e #1083. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`.
+- **Ciclo:** nota técnica 393; ciclo `2026-12-27-contexto-ideb-cache`; plano v2.99.
+
 ## Sessão 2026-12-27 (3): rodada ES e #1079
 
 - **Rodada ES** (código e base local): vereditos mantidos; ES-01 → #1079 (issue com o OK do developer).

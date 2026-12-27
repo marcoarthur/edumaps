@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-27 — Ciclo "o contexto do IDEB sem espera nas capitais" (#1082): a v2.99
+
+- **Ciclo:** [ciclos/2026-12-27-contexto-ideb-cache.md](publicos/ciclos/2026-12-27-contexto-ideb-cache.md). Vereditos mantidos; P2 e P4 impacto médio; P5 e P6 baixo.
+- **No plano:** a linha da versão; BU-02 entregue; BU-01 (#1081) segue aberta.
+- **Pendência:** #1081; FV-02; o deploy no LXC na volta.
+
 ### 2026-12-27 — Rodada BU (os caminhos públicos: a busca, o perfil e o contexto do IDEB): a v2.98
 
 - **Rodada:** [avaliacoes/2026-12-27-rodada-bu.md](publicos/avaliacoes/2026-12-27-rodada-bu.md), rotas públicas medidas na base local (LXC fora); sai do fio "até que mês". Vereditos mantidos.
