@@ -70,7 +70,7 @@
 ### 2026-12-27 — Rodada ET (as telas do estado: o mapa da UF, o fluxo e o ranking de redes): a v2.101
 
 - **Rodada:** [avaliacoes/2026-12-27-rodada-et.md](publicos/avaliacoes/2026-12-27-rodada-et.md), com as rotas conferidas nas telas (a lição da BU). Vereditos mantidos; a especialista geoespacial, sem achado no mapa.
-- **Achado (issue só com o OK do developer):** ET-01 (atrapalha; P4, P5, P6), o ranking de redes compara só as municipais: no ensino médio, 6 no Brasil e 3 em SP, contra 18,5 mil escolas estaduais.
+- **Achado (issue aberta com o OK do developer: #1085):** ET-01 (atrapalha; P4, P5, P6), o ranking de redes compara só as municipais: no ensino médio, 6 no Brasil e 3 em SP, contra 18,5 mil escolas estaduais.
 - **No plano:** a linha da versão; o "o que falta" de P4, P5 e P6.
 
 ### 2026-12-27 — Ciclo "a escola paralisada ou extinta" (#1081): a v2.100
