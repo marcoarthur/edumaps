@@ -59,6 +59,12 @@
 
 ## Entradas
 
+### 2026-12-28 — A agregação do IDEB nos relatórios do território (rodada RT)
+
+- **O que olhou:** o IDEB do território, a EDA do município, a tendência por região e a regressão de infraestrutura, na base local.
+- **Funciona:** a mesma rede e a mesma edição dentro de cada tabela; urbana e rural separadas, com o n; a reta com o R².
+- **Achado (RT-01):** o "IDEB do território" é a média simples das escolas, na edição 2023 fixa no código; o produto usa o oficial do INEP (#925) e a base tem 2025. [avaliação](publicos/avaliacoes/2026-12-28-rodada-rt.md)
+
 ### 2026-12-28 — A conta "longe" e as escolas sem coordenada (rodada MV)
 
 - **O que olhou:** o mercado do ponto e a conta das crianças longe de uma escola com a etapa (`/mercado`), na base local.

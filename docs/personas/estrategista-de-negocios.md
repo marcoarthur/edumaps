@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-28 — Rodada RT (os relatórios do território): a v2.106
+
+- **Rodada:** [avaliacoes/2026-12-28-rodada-rt.md](publicos/avaliacoes/2026-12-28-rodada-rt.md), com os 18 relatórios gerados no serviço local (texto em modo de demonstração). Vereditos mantidos; a especialista geoespacial confirmou o RT-01.
+- **Achados (issues só com o OK do developer):** RT-01 (atrapalha; P1, P2), o IDEB dos relatórios na edição 2023 fixa e em média das escolas, com o 2025 e o oficial na base; RT-02 (atrapalha; P2), a edição de cada IDEB na tabela das redes; RT-03 (lacuna; P2), os relatórios para a conta da rede, decisão do developer.
+- **No plano:** a linha da versão; as lacunas.
+
 ### 2026-12-28 — Ciclo "as crianças longe e as escolas sem coordenada" (#1087): a v2.105
 
 - **Ciclo:** [ciclos/2026-12-28-longe-escolas-sem-coordenada.md](publicos/ciclos/2026-12-28-longe-escolas-sem-coordenada.md). Vereditos mantidos; P2 e P6 impacto médio; P3 baixo; P1, P4 e P5 sem impacto.

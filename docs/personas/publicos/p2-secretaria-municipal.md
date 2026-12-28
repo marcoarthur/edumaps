@@ -288,6 +288,16 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-28 — A EDA e o IDEB do município (rodada RT)
+
+- **Perguntas:** "Qual é o IDEB da rede, para o plano e o conselho?"
+- **Funciona:** as redes, os professores e o IDEB por rede, com a fonte e o "como ler".
+- **Barreiras:**
+  - **atrapalha (RT-01):** "IDEB médio 2023: 6,1" (média das escolas) para a rede que teve 6,4 em 2025 (oficial); a mesma EDA diz 6,4 no capítulo das redes.
+  - **atrapalha (RT-02):** na tabela das redes, a estadual nos anos iniciais (4,6) é de 2011, sem a edição.
+  - **lacuna (RT-03):** só o gestor da escola gera relatórios; a conta da rede não tem a EDA do município.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-28-rodada-rt.md)
+
 ### 2026-12-28 — As crianças longe da creche (rodada MV)
 
 - **Perguntas:** "Onde faltam vagas de creche perto das famílias?"

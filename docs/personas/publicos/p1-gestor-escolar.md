@@ -271,6 +271,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-28 — Os relatórios do território (rodada RT)
+
+- **Perguntas:** "Como a minha escola está diante do município, para levar à reunião de pais?"
+- **Funciona:** a escola diante do município e do estado na mesma edição, o histórico e o "como ler"; a EDA em capítulos.
+- **Barreiras:**
+  - **atrapalha (RT-01):** na EDA, a "Minha escola" usa o IDEB 2025 e o "Escolas do município pelo IDEB" a põe em 8ª de 46 com as notas de 2023.
+  - **detalhe:** o cartão do alto traz o IDEB dos anos finais de 2007, etapa que a escola não oferece mais.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-28-rodada-rt.md)
+
 ### 2026-12-27 — O PDDE da escola no ano aberto e o mês da rede estadual (rodada ES)
 
 - **Perguntas:** "O PDDE da escola caiu este ano?"
