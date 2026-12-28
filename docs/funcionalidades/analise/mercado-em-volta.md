@@ -65,6 +65,8 @@ distância e o mapa.
   por rede, com o tamanho pelas matrículas; e quantas crianças da faixa moram
   a mais de 1 km e de 2 km da escola mais próxima com a etapa, com os setores
   longe destacados. O município, a camada e a vista ficam no endereço.
+  As escolas da etapa sem coordenada no Censo ficam fora dessa conta: a
+  tela diz quantas são e trata o número como um teto ("no máximo").
 - Sistema pode **ler o mercado da escola sem coordenada no Censo** (um terço
   das privadas): o mantenedor marca no mapa do município onde a escola fica,
   e a leitura em volta do ponto tira a escola dos concorrentes e põe as

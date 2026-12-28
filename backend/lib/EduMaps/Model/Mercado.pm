@@ -486,6 +486,14 @@ sub longe_da_oferta ($self, $ibge, $camada) {
                        AND ST_DWithin(g::geography, s.p::geography, 2000)) AS perto2
         FROM s
       SQL
+    # #1087 (MV-01): as escolas do município com a etapa (a mesma regra) sem
+    # coordenada no Censo: a conta não as vê, e o número vira um teto
+    my ($n_sem) = $dbh->selectrow_array(<<~"SQL", undef, $ano_mat, $ano, "$ibge");
+      SELECT count(*) FROM clean.censo_escolas e
+        JOIN clean.censo_matriculas mm ON mm.co_entidade = e.co_entidade AND mm.nu_ano_censo = ?
+       WHERE e.nu_ano_censo = ? AND e.tp_situacao_funcionamento = 1 AND e.geometry IS NULL
+         AND coalesce(mm.$col, 0) > 0 AND e.co_municipio::text = ?
+      SQL
     $dbh->commit;
     my ($tot, $l1, $l2, $sem) = (0, 0, 0, 0);
     my @longe;
@@ -500,6 +508,8 @@ sub longe_da_oferta ($self, $ibge, $camada) {
       codigo_ibge => "$ibge", municipio => $mun->{nome}, uf => $mun->{uf},
       camada => $camada, etapa => $ROTULO_LONGE{$camada},
       escolas_etapa => 0 + $n_mun, escolas_entorno => $n_esc - $n_mun,   # as do município e as de fora dele na conta
+      escolas_sem_coordenada => 0 + $n_sem,   # #1087: fora da conta
+      teto => $n_sem ? \1 : \0,              # #1087: com escola fora, o número é um teto
       total => 0 + sprintf('%.0f', $tot), longe_1km => 0 + sprintf('%.0f', $l1), longe_2km => 0 + sprintf('%.0f', $l2),
       pct_1km => $pct->($l1), pct_2km => $pct->($l2),
       setores => scalar @$setores, setores_sem_dado => $sem,
