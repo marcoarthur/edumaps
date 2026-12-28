@@ -235,6 +235,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): sem impacto: a escola pública não disputa alunos no raio.
 - [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): sem impacto: a diretora não usa a conta das crianças longe.
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): mantido. Impacto alto: a EDA tem um IDEB só, o de 2025, e o cartão da escola só as etapas ofertadas.
+- [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto médio: a secretaria gera a EDA sozinha, e a "Minha escola" não vem mais de outra diretora pelo cache.
 
 ## Pendências
 

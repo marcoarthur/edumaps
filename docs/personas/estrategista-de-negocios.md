@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-28 — Ciclo "os relatórios pela conta da rede" (#1092): a v2.108
+
+- **Ciclo:** [ciclos/2026-12-28-relatorios-pela-rede.md](publicos/ciclos/2026-12-28-relatorios-pela-rede.md), PR #1094, nota técnica 399. P2 impacto alto; P1 médio; P5 baixo; P3, P4 e P6 sem impacto. Vereditos mantidos.
+- **No plano:** a linha da versão; RT-03 riscado nas lacunas (entregue na v2.108). A rodada RT fica sem achado aberto.
+- **Pendências:** o deploy no LXC na volta (banco e serviço analítico incluídos).
+
 ### 2026-12-28 — Ciclo "os relatórios na edição mais recente do IDEB" (#1091): a v2.107
 
 - **Ciclo:** [ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md](publicos/ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md), PR #1093, nota técnica 398. P1 e P2 impacto alto; P3 e P4 baixo; P5 e P6 sem impacto. Vereditos mantidos.

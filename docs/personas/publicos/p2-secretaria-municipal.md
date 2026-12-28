@@ -234,6 +234,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): sem impacto: a secretaria não usa o mercado da escola.
 - [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): mantido. Impacto médio: o número das crianças longe vem como teto, com as escolas que a conta não vê.
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): mantido. Impacto alto: o IDEB oficial da rede ao lado da média das escolas e a edição de cada IDEB na tabela das redes.
+- [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto alto: a técnica gera a EDA do município pela conta da rede e salva os seus.
 
 ## Pendências
 

@@ -4,6 +4,15 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-28 (4): #1092
+
+- **PR #1094 mergeado** com o OK do developer (depois da validação visual e do CI verde, `3c28873`): a EDA e os temas pela conta da rede (`/rede/relatorios`), recorte padrão no município do vínculo, sem escola, salvos por conta (change `relatorios_salvos_rede`). Rodada RT sem achado aberto.
+- **Cache do relatório:** a chave não tinha a escola (`contexto`); o gestor seguinte do município recebia a "Minha escola" do anterior. Corrigido. O **catálogo** de assistentes/temas ficou **sem cache** (24 h escondiam o `publico: rede`).
+- **Demo `@analytics`:** o `run.sh` sobe um worker da fila `analytics` e usa o R do Docker local (base real) e o Ollama local; o seed usa municípios reais presentes no banco de fixtures. `ANALYTICS_TIMEOUT=300` no backend do demo.
+- **Testes do backend no host:** com o Minion do host atrás do contêiner, rodar contra o banco de fixtures (porta 55432, `t/ci/edu_maps.conf`, `EDUMAPS_FIXTURES=1`).
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086, #1089, #1090, #1093 e #1094. `rex prepare` + **`deploy_db_dev`** (#1093 e #1094; reinicia o Postgres) + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev` + **`deploy_analytics_dev`**. Depois, `refresh_contexto_ideb_redes => []`, conferir `/api/fontes/motor` e apagar `report_assistentes`/`report_temas` da `analytics.analysis_cache`.
+- **Ciclo:** nota técnica 399; ciclo `2026-12-28-relatorios-pela-rede`; plano v2.108.
+
 ## Sessão 2026-12-28 (3): rodada RT e #1091
 
 - **Rodada RT** (relatórios do território, provedor mock): vereditos mantidos. RT-01 e RT-02 → #1091; RT-03 → #1092 (EDA pela conta da rede, a decidir).

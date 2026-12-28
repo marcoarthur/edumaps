@@ -228,6 +228,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): impacto baixo: a conveniada sem coordenada pode ter o lugar marcado.
 - [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): adotaria a página pública (mantido). Impacto médio: o número do edital vem com o teto dito.
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): sem impacto: os relatórios exigem a conta do gestor.
+- [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): sem impacto: os relatórios exigem a conta do gestor ou da rede.
 
 ## Pendências
 
