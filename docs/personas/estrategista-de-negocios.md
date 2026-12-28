@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-28 — Ciclo "as crianças longe e as escolas sem coordenada" (#1087): a v2.105
+
+- **Ciclo:** [ciclos/2026-12-28-longe-escolas-sem-coordenada.md](publicos/ciclos/2026-12-28-longe-escolas-sem-coordenada.md). Vereditos mantidos; P2 e P6 impacto médio; P3 baixo; P1, P4 e P5 sem impacto.
+- **No plano:** a linha da versão; em P6, o "onde faltam creches" com o teto (Manaus, 137 de 311); o MV-01 riscado nas lacunas. A rodada MV fica sem achado aberto.
+- **Pendências:** o deploy no LXC (~06/01) com doze PRs; FV-02 (decisão do developer).
+
 ### 2026-12-28 — Ciclo "o mercado da escola sem coordenada" (#1088): a v2.104
 
 - **Ciclo:** [ciclos/2026-12-28-mercado-escola-sem-coordenada.md](publicos/ciclos/2026-12-28-mercado-escola-sem-coordenada.md). Vereditos mantidos; P3 impacto alto; P6 baixo; P1, P2, P4 e P5 sem impacto.

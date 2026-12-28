@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): adotaria em piloto, com ressalva (mantido). Impacto médio: a escola paralisada aparece como paralisada.
 - [2026-12-27 — a rede estadual no ranking](ciclos/2026-12-27-ranking-rede-estadual.md): adotaria em piloto, com ressalva (mantido). Impacto alto: a rede estadual município a município.
 - [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): sem impacto: o controle não usa o mercado em volta.
+- [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): sem impacto: o controle não usa o mercado em volta.
 
 ## Pendências
 

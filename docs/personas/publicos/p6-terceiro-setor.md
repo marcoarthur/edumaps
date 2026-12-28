@@ -226,6 +226,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): mantido. Impacto médio: a escola rural não some sem explicação.
 - [2026-12-27 — a rede estadual no ranking](ciclos/2026-12-27-ranking-rede-estadual.md): mantido. Impacto médio: onde a rede estadual entrega menos no ensino médio.
 - [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): impacto baixo: a conveniada sem coordenada pode ter o lugar marcado.
+- [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): adotaria a página pública (mantido). Impacto médio: o número do edital vem com o teto dito.
 
 ## Pendências
 

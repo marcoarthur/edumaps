@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-28 (2): #1087
+
+- **PR #1090 mergeado** com o OK do developer (depois da validação visual e do CI verde): a conta das crianças longe da etapa conta as escolas da etapa no município sem coordenada (`escolas_sem_coordenada`, `teto`); a frase diz "no máximo" e um aviso diz quantas ficaram fora. Manaus creche: no máximo 26,3%, 137 de 311. Sem demo nova (frase de tela que já tem demo).
+- **Rodada MV sem achado aberto** (MV-01 → #1087, MV-02 → #1088).
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086, #1089 e #1090. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`; depois, `refresh_contexto_ideb_redes => []`.
+- **Ciclo:** nota técnica 397; ciclo `2026-12-28-longe-escolas-sem-coordenada`; plano v2.105.
+
 ## Sessão 2026-12-28: rodada MV e #1088
 
 - **Rodada MV** (o mercado em volta, base local): vereditos mantidos; MV-01 → #1087 (a conta "longe" sem as escolas sem coordenada, aberta), MV-02 → #1088. 32% das privadas e 16% das municipais não têm coordenada no Censo 2025; o catálogo de escolas na base também não.
