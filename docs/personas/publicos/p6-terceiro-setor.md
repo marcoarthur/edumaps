@@ -259,6 +259,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-28 — As crianças longe de uma escola com a etapa (rodada MV)
+
+- **Perguntas:** "Quantas crianças moram longe de uma creche, para levar ao edital?"
+- **Funciona:** a frase por município, o mapa dos setores longe e os setores sem dado à parte.
+- **Barreiras:**
+  - **atrapalha (MV-01):** em Manaus, "26,3% a mais de 1 km de uma creche" ignora 137 das 310 escolas com creche (sem coordenada), e a frase não diz que é um teto.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-28-rodada-mv.md)
+
 ### 2026-12-27 — As telas do estado: o mapa da UF, o fluxo e o ranking de redes (rodada ET)
 
 - **Perguntas:** "Em que municípios o ensino médio estadual está pior?"

@@ -264,6 +264,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-28 — O mercado em volta da escola e do ponto (rodada MV)
+
+- **Perguntas:** "Quantas crianças há em volta da minha unidade, e quem disputa com ela?"
+- **Funciona:** a leitura do raio se explica (setores pela parte da área, célula suprimida contada como ausente, quem entrou e fechou, as irmãs à parte) e diz quantas privadas do município não têm coordenada; responde em menos de 1 s.
+- **Barreiras:**
+  - **atrapalha (MV-02):** uma em cada três privadas não tem coordenada no Censo (13.699; 1.316 em SP), e o mercado dela para em "sem o ponto, não há como medir o entorno", sem o atalho para o mercado do ponto.
+- **Veredito:** **adotaria em piloto** (mantido). [avaliação](avaliacoes/2026-12-28-rodada-mv.md)
+
 ### 2026-12-20 — O próximo ciclo da gestão (rodada OP, proposta)
 
 - **Sem impacto.** A escola privada já usa um sistema de gestão escolar com calendário, equipe, comunicação e ocorrências; o PDDE e o Censo ativo da rede pública não se aplicam do mesmo jeito. [avaliação](avaliacoes/2026-12-20-proximo-ciclo-gestao.md)

@@ -59,6 +59,12 @@
 
 ## Entradas
 
+### 2026-12-28 — A conta "longe" e as escolas sem coordenada (rodada MV)
+
+- **O que olhou:** o mercado do ponto e a conta das crianças longe de uma escola com a etapa (`/mercado`), na base local.
+- **Funciona:** o ponto de cada setor, as escolas além da borda do município, os setores sem dado à parte, a caixa grande recusada com o motivo; 99,6% dos pontos de escola caem no próprio município.
+- **Achado (MV-01):** a falta de coordenada não é aleatória (32% das privadas, 16% das municipais, 44% das creches de Manaus), e a conta a trata como falta de escola: o número é um teto apresentado como estimativa. [avaliação](publicos/avaliacoes/2026-12-28-rodada-mv.md)
+
 ### 2026-12-27 — O mapa da UF e os municípios pequenos (rodada ET)
 
 - **O que olhou:** o mapa da UF (`/uf/mapa`), os sete indicadores, as classes e a frase de concentração regional, na base local.

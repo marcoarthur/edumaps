@@ -286,6 +286,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Entradas
 
+### 2026-12-28 — As crianças longe da creche (rodada MV)
+
+- **Perguntas:** "Onde faltam vagas de creche perto das famílias?"
+- **Funciona:** a conta por setor e o mapa da cidade.
+- **Barreiras:**
+  - **atrapalha (MV-01):** as escolas sem coordenada (16% das municipais) ficam fora da conta sem aviso; a creche da própria rede pode estar entre elas.
+- **Veredito:** mantido. [avaliação](avaliacoes/2026-12-28-rodada-mv.md)
+
 ### 2026-12-27 — Os caminhos públicos: a busca, o perfil e o contexto do IDEB (rodada BU)
 
 - **Perguntas:** "O contexto do IDEB da rede abre na reunião?"
