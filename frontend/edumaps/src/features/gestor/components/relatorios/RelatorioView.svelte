@@ -274,7 +274,7 @@
     {#if relatorio?.rastreio}
       <p class="text-xs text-gray-400">
         Redação: {relatorio.rastreio.provedor ?? "—"}{#if relatorio.rastreio.modelo} / {relatorio.rastreio.modelo}{/if}
-        {#if relatorio.rastreio.versao_edubr}{" · "}eduBR {relatorio.rastreio.versao_edubr}{/if}
+        {#if relatorio.rastreio.versao_edubr}{" · "}<span data-testid="rastreio-edubr">eduBR {relatorio.rastreio.versao_edubr}{#if relatorio.rastreio.edubr?.commit}{` (${relatorio.rastreio.edubr.commit.slice(0, 7)})`}{/if}</span>{/if}
       </p>
     {/if}
   </footer>

@@ -78,6 +78,8 @@ test_that("município inexistente na UF é erro de cliente", {
 })
 
 test_that("redes_territorio fatia por rede quando a UF passa do teto", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   tools <- fake_edubr_tools()
   r <- fake_report(list(nivel = "municipio", codigo = "3550308"), "redes_territorio", tools = tools)
   calls <- fake_calls(tools, "redes_municipio")
@@ -92,9 +94,10 @@ test_that("redes_territorio fatia por rede quando a UF passa do teto", {
   expect_equal(tab$linhas$total_escolas, c(1000, 500, 750))
   expect_equal(tab$linhas$perc_superior, c(0.9, 0.9, 0.9))
   # IDEB da rede no município (só no nível município).
-  expect_equal(tab$linhas$ideb_fund_i[[1]], 6.1)
+  expect_equal(tab$linhas$ideb_fund_i_txt[[1]], "6,1")
   ids_col <- vapply(tab$colunas, `[[`, character(1), "id")
-  expect_true("ideb_fund_i" %in% ids_col)
+  expect_true("ideb_fund_i_txt" %in% ids_col)
+  expect_match(tab$nota, "edição 2023", fixed = TRUE)
   kpis <- report_secao(r, "kpis")
   expect_equal(kpis$itens[[1]]$valor, 2250)
 })
@@ -171,6 +174,8 @@ test_that("gestores_territorio compara a UF com a região", {
 })
 
 test_that("tendencia_ideb monta a série por edição e a tabela de tendência", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   tools <- fake_edubr_tools()
   r <- fake_report(list(nivel = "regiao", codigo = "SE"), "tendencia_ideb", tools = tools)
   serie <- report_secao(r, "grafico_serie")
@@ -188,6 +193,8 @@ test_that("tendencia_ideb monta a série por edição e a tabela de tendência",
 })
 
 test_that("tendencia_ideb do ensino médio avisa as edições sem dados", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   r <- fake_report(list(nivel = "regiao", codigo = "SE"), "tendencia_ideb",
                    opcoes = list(etapa = "ensino_medio"))
   serie <- report_secao(r, "grafico_serie")
@@ -273,5 +280,50 @@ test_that("os argumentos usados pelos roteiros existem nas ferramentas reais do 
       all(names(call$args) %in% formais),
       info = sprintf("%s(%s)", call$tool, paste(names(call$args), collapse = ", "))
     )
+  }
+})
+
+test_that("report_ideb_rede_txt diz a edição e a origem quando não é a última (#1091)", {
+  txt <- report_ideb_rede_txt(
+    valor = c(6.4, 4.6, 6.75, NA, 5.1),
+    edicao = c(2025L, 2011L, 2017L, 2025L, 2023L),
+    origem = c("inep", "inep", "media_escolas", NA, "inep"),
+    ultima = 2025L
+  )
+  expect_equal(txt, c("6,4", "4,6 (2011)", "6,8 (2017, média das escolas)", NA, "5,1 (2023)"))
+})
+
+test_that("redes_territorio no município: a edição de cada etapa vem da MV (#1091)", {
+  local_mocked_bindings(report_ideb_ano = function() 2025L)
+  tools <- fake_edubr_tools()
+  orig <- tools$redes_municipio
+  tools$redes_municipio <- function(uf = NULL, regiao = NULL, rede = NULL, n = NULL) {
+    env <- jsonlite::fromJSON(orig(uf = uf, regiao = regiao, rede = rede, n = n), simplifyVector = FALSE)
+    env$dados <- lapply(env$dados, function(l) {
+      l$ano_ideb <- 2025L
+      if (identical(l$rede, "Municipal")) {
+        l$ideb_fund_i <- 6.4; l$ano_ideb_fund_i <- 2025L; l$ideb_origem_fund_i <- "inep"
+      }
+      if (identical(l$rede, "Estadual")) {
+        l$ideb_fund_i <- 4.6; l$ano_ideb_fund_i <- 2011L; l$ideb_origem_fund_i <- "inep"
+      }
+      l
+    })
+    jsonlite::toJSON(env, auto_unbox = TRUE, null = "null")
+  }
+  r <- fake_report(list(nivel = "municipio", codigo = "3550308"), "redes_territorio", tools = tools)
+  tab <- report_secao(r, "redes")
+  expect_equal(tab$linhas$ideb_fund_i_txt[tab$linhas$rede == "Municipal"], "6,4")
+  expect_equal(tab$linhas$ideb_fund_i_txt[tab$linhas$rede == "Estadual"], "4,6 (2011)")
+  expect_match(tab$nota, "edição 2025", fixed = TRUE)
+})
+
+test_that("report_ideb_ano segue o eduBR instalado (#1091)", {
+  ano <- report_ideb_ano()
+  expect_true(is.integer(ano) && ano >= 2023L && ano %% 2L == 1L)
+  expect_equal(report_edicoes_ideb(), seq(2005L, ano, by = 2L))
+  if (requireNamespace("eduBR", quietly = TRUE) &&
+      exists("eduBR_ultima_edicao_ideb", envir = asNamespace("eduBR"))) {
+    expect_equal(ano, eduBR::eduBR_ultima_edicao_ideb())
   }
 })

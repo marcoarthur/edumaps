@@ -32,7 +32,7 @@ Suggests:
     eduBR,
     read.dbc
 Remotes:
-    marcoarthur/eduBR@2dc9af929742896d575e2e147e7e2c253a346ba8,
+    marcoarthur/eduBR@ea9b2c14f498199a9d222fa9f2079b54d3d160b2,
     danicat/read.dbc@52e0b15e79b8917e7814b0f8c20c14ae25b9f87e
 Config/testthat/edition: 3
 Collate:
@@ -91,6 +91,7 @@ Collate:
     'chat-translate.R'
     'chat-conferencia.R'
     'adapter-edubr.R'
+    'edubr-versao.R'
     'model-semantic-report-request-model.R'
     'report-sections.R'
     'report-roteiros.R'

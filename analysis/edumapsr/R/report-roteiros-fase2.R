@@ -16,9 +16,35 @@
 # vêm do complemento B (ferramentas sem persona, escolhidas por nome; ver
 # [edubr_source()]).
 
-#' Edição do IDEB dos temas da Fase 2 (fixa no contrato)
+#' Edição do IDEB sem o eduBR (testes com ferramentas injetadas)
 #' @keywords internal
-REPORT_IDEB_ANO <- 2023L
+REPORT_IDEB_ANO_PADRAO <- 2025L
+
+#' Última edição do IDEB (#1091)
+#'
+#' A do eduBR fixado (`eduBR_ultima_edicao_ideb()`, desde o eduBR 0.1.0): é
+#' ele que valida as edições das ferramentas, e a edição nova chega com a
+#' versão nova do eduBR (`inst/edubr.lock`). Antes, 2023 ficava fixo aqui.
+#' Com um eduBR anterior à 0.1.0, a maior edição que ele aceita; sem o
+#' eduBR, [REPORT_IDEB_ANO_PADRAO].
+#'
+#' @keywords internal
+report_ideb_ano <- function() {
+  if (requireNamespace("eduBR", quietly = TRUE)) {
+    ns <- asNamespace("eduBR")
+    if (exists("eduBR_ultima_edicao_ideb", envir = ns, inherits = FALSE)) {
+      return(as.integer(get("eduBR_ultima_edicao_ideb", envir = ns)()))
+    }
+    if (exists("eduBR_edicoes_ideb", envir = ns, inherits = FALSE)) {
+      return(as.integer(max(get("eduBR_edicoes_ideb", envir = ns)())))
+    }
+  }
+  REPORT_IDEB_ANO_PADRAO
+}
+
+#' Edições bienais do IDEB, de 2005 à mais recente
+#' @keywords internal
+report_edicoes_ideb <- function() seq(2005L, report_ideb_ano(), by = 2L)
 
 #' Ano do Censo Escolar usado pela regressão (padrão do eduBR)
 #' @keywords internal
@@ -129,7 +155,7 @@ report_resolve_escola <- function(source, model, acc) {
 
 #' Roteiro do tema `ideb_escolas` (`municipios` + `ideb`)
 #'
-#' Lista as escolas do município com o IDEB da etapa (edição 2023), com
+#' Lista as escolas do município com o IDEB da etapa (edição mais recente), com
 #' indicadores determinísticos (escolas com nota, mediana, mínimo, máximo),
 #' a posição da escola do gestor (`contexto.cod_inep`) e um gráfico por faixa.
 #' A ferramenta `ideb` filtra o município pelo NOME (com a UF); o código IBGE
@@ -140,7 +166,7 @@ roteiro_ideb_escolas <- function(model, source) {
   acc <- report_acc()
   etapa <- model$opcoes$etapa
   rede <- model$opcoes$rede
-  ano <- REPORT_IDEB_ANO
+  ano <- report_ideb_ano()
   recorte <- report_resolve_municipio(source, model, acc)
 
   res <- edubr_fetch_within(
@@ -282,7 +308,7 @@ roteiro_ideb_escolas <- function(model, source) {
 
 #' Roteiro do tema `infraestrutura_ideb` (`regressao_escolas`)
 #'
-#' Especificação FIXA (contrato da Fase 2): desfecho = IDEB 2023 da etapa;
+#' Especificação FIXA (contrato da Fase 2): desfecho = IDEB da etapa na edição mais recente;
 #' preditores [REPORT_PREDITORES]; corte por localização; modelo linear;
 #' só escolas em atividade da UF (e da rede escolhida; padrão "publica").
 #' `limite_excedido` (recorte maior que o teto de amostra do eduBR) volta ao
@@ -302,7 +328,7 @@ roteiro_infraestrutura_ideb <- function(model, source) {
     list(
       outcome = outcome, predictors = preditores, cuts = REPORT_REG_CORTE,
       uf = model$uf, rede = rede, ano = REPORT_CENSO_ANO,
-      ano_ideb = REPORT_IDEB_ANO, ativas = TRUE, modelo = "linear"
+      ano_ideb = report_ideb_ano(), ativas = TRUE, modelo = "linear"
     ),
     .tolerar = "limite_excedido"
   )
@@ -326,7 +352,7 @@ roteiro_infraestrutura_ideb <- function(model, source) {
   rede_txt <- report_rede_label(rede)
   escopo <- sprintf("escolas em atividade de %s (%s)", model$uf, rede_txt)
   edicao_txt <- sprintf(
-    "Censo Escolar %s; IDEB %s — %s", REPORT_CENSO_ANO, REPORT_IDEB_ANO,
+    "Censo Escolar %s; IDEB %s — %s", REPORT_CENSO_ANO, report_ideb_ano(),
     report_etapa_short(etapa)
   )
 
@@ -412,7 +438,7 @@ roteiro_infraestrutura_ideb <- function(model, source) {
           "localização. Estimativa = variação média do IDEB por unidade do item",
           "(ter o recurso; um professor ou uma matrícula a mais), mantidos os demais."
         ),
-        REPORT_IDEB_ANO, report_etapa_label(etapa),
+        report_ideb_ano(), report_etapa_label(etapa),
         tolower(paste(REPORT_PREDITORES, collapse = ", "))
       ),
       recolhida = TRUE
@@ -422,7 +448,7 @@ roteiro_infraestrutura_ideb <- function(model, source) {
       tipo = "sem_dados",
       mensagem = sprintf(
         "Sem escolas suficientes com IDEB %s (%s) em %s para a análise.",
-        REPORT_IDEB_ANO, report_etapa_label(etapa), recorte$nome
+        report_ideb_ano(), report_etapa_label(etapa), recorte$nome
       )
     )))
   }
@@ -471,7 +497,7 @@ roteiro_infraestrutura_ideb <- function(model, source) {
       "- Associação não é causa: ter o item não garante IDEB maior, e outras diferenças entre as escolas não entram no modelo.",
       "- A segurança vem do p-valor: alta e média indicam um padrão claro nos dados; \"sem relação clara\" quer dizer que não dá para afirmar nada.",
       sprintf("- Entraram %s escolas em atividade de %s com IDEB %s na etapa; o n de cada localização aparece em cada item.",
-              report_format_value(n_usado, "inteiro"), recorte$nome, REPORT_IDEB_ANO),
+              report_format_value(n_usado, "inteiro"), recorte$nome, report_ideb_ano()),
       "- Os coeficientes e o R² estão em \"Ver detalhes técnicos\".",
       sep = "\n"
     )
@@ -557,7 +583,7 @@ roteiro_historico_escola <- function(model, source) {
   } else {
     report_add_avisos(acc, list(list(
       tipo = "sem_dados",
-      mensagem = "A escola não tem IDEB em nenhuma edição (2005 a 2023)."
+      mensagem = sprintf("A escola não tem IDEB em nenhuma edição (2005 a %s).", report_ideb_ano())
     )))
   }
 
@@ -588,7 +614,14 @@ roteiro_historico_escola <- function(model, source) {
 
   report_add_fonte(acc, report_fonte(
     "serie_ideb_escola", "IDEB observado da escola por etapa e edição",
-    "IDEB 2005 a 2023", "a escola", n_serie
+    # A faixa vem da própria série (#1091): antes, "2005 a 2023" fixo, com a
+    # série já indo até 2025.
+    if (n_serie) {
+      sprintf("IDEB %s a %s", min(serie$ano), max(serie$ano))
+    } else {
+      sprintf("IDEB 2005 a %s", report_ideb_ano())
+    },
+    "a escola", n_serie
   ))
   report_add_fonte(acc, report_fonte(
     "scores_escola", "Scores compostos do EduMaps (presença de recursos, 0 a 10)",

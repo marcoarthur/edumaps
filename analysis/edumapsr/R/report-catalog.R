@@ -75,7 +75,7 @@ report_catalog <- function() {
       niveis = c("municipio", "uf", "regiao"),
       profundidade = "descritiva",
       perfis = "gestor",
-      ferramentas = "ideb_agregado",
+      ferramentas = c("ideb_agregado", "redes_municipio"),
       opcoes = list(etapa = opt_etapa, rede = opt_rede),
       roteiro = roteiro_ideb_territorio
     ),
@@ -155,7 +155,7 @@ report_catalog <- function() {
       id = "ideb_escolas",
       titulo = "IDEB escola a escola",
       descricao = paste(
-        "IDEB de cada escola do município numa etapa (edição 2023), com a",
+        "IDEB de cada escola do município numa etapa (edição mais recente), com a",
         "mediana, o intervalo das notas e a posição da sua escola na lista."
       ),
       niveis = "municipio",

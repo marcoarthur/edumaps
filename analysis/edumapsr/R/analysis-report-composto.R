@@ -160,6 +160,8 @@ analyze_report_composto <- function(model, source, cfg, llm = NULL) {
     modelo = if (identical(cfg$provider, "mock")) "mock" else cfg$model,
     llm = texto$llm,
     versao_edubr = edubr_version(),
+    # O commit do eduBR instalado e se é o do pino (inst/edubr.lock, #1091).
+    edubr = edubr_versao_info(),
     chamadas = edubr_call_count(source),
     duracao_ms = as.integer(round((proc.time()[["elapsed"]] - t0) * 1000))
   )

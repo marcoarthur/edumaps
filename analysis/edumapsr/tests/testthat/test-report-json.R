@@ -53,7 +53,7 @@ check_report <- function(j) {
   for (a in j$avisos) expect_setequal(names(a), c("tipo", "mensagem"))
   expect_setequal(
     names(j$rastreio),
-    c("provedor", "modelo", "llm", "versao_edubr", "chamadas", "duracao_ms")
+    c("provedor", "modelo", "llm", "versao_edubr", "edubr", "chamadas", "duracao_ms")
   )
 }
 
@@ -89,12 +89,14 @@ test_that("arrays continuam arrays com um único elemento e NA vira null", {
 })
 
 test_that("valores ausentes em tabelas viram null", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   r <- fake_report(list(nivel = "municipio", codigo = "3550308"), "redes_territorio")
   j <- roundtrip(r)
   redes <- Filter(function(s) s$id == "redes", j$secoes)[[1]]
   privada <- Filter(function(l) l$rede == "Privada", redes$linhas)[[1]]
-  expect_null(privada$ideb_fund_i)
-  expect_true("ideb_fund_i" %in% names(privada))
+  expect_null(privada$ideb_fund_i_txt)
+  expect_true("ideb_fund_i_txt" %in% names(privada))
 })
 
 test_that("render_report_json recusa outro analysis_result", {

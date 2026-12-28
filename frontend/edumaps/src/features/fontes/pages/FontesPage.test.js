@@ -23,6 +23,22 @@ describe("FontesPage (#428)", () => {
     expect(screen.getByText("Como ler os números")).toBeInTheDocument();
   });
 
+  it("#1091: a versão e o commit do eduBR que gera os relatórios", async () => {
+    render(FontesPage);
+    const linha = await screen.findByTestId("motor-edubr");
+    expect(linha).toHaveTextContent("eduBR 0.1.0 (commit ea9b2c1)");
+    expect(linha).not.toHaveTextContent("diferente do fixado");
+  });
+
+  it("#1091: sem o serviço analítico, a página segue sem a linha do eduBR", async () => {
+    const { server } = await import("../../../mocks/server.js");
+    const { http, HttpResponse } = await import("msw");
+    server.use(http.get("*/api/fontes/motor", () => HttpResponse.json({ error: "x" }, { status: 503 })));
+    render(FontesPage);
+    await screen.findByTestId("fonte-censo");
+    expect(screen.queryByTestId("motor-edubr")).toBeNull();
+  });
+
   it("#1072: de que anos são os arquivos, e os anos sem o registro", async () => {
     const { server } = await import("../../../mocks/server.js");
     const { http, HttpResponse } = await import("msw");

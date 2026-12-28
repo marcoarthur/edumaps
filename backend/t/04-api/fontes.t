@@ -194,4 +194,40 @@ subtest '#696: o contexto do IDEB do EduMaps' => sub {
   is $c->{telas}, [qw(contexto_ideb base_analise)], 'as telas';
 };
 
+# #1091: a versão do eduBR que o serviço analítico usa, pelo /health dele.
+subtest 'GET /api/fontes/motor: o eduBR do serviço analítico' => sub {
+  my $url_orig = $t->app->analytics->url;
+  # Serviço fora do ar (porta fechada): 503, sem cache.
+  $t->app->analytics->url('http://127.0.0.1:9');
+  $t->get_ok('/api/fontes/motor')->status_is(503)->json_has('/error');
+
+  # Serviço no ar: o /health responde (UA trocado só aqui).
+  my $health = {
+    status => 'ok', edumaps_analytics => '0.4.0',
+    edubr  => { versao => '0.1.0', commit => 'ea9b2c14f498199a9d222fa9f2079b54d3d160b2',
+                tag_fixada => 'v0.1.0', commit_fixado => 'ea9b2c14f498199a9d222fa9f2079b54d3d160b2',
+                confere => Mojo::JSON::true, extra => 'não vaza' },
+  };
+  {
+    no warnings 'redefine';
+    my $orig = \&Mojo::UserAgent::get;
+    local *Mojo::UserAgent::get = sub ($ua, $u, @rest) {
+      return $orig->($ua, $u, @rest) unless "$u" =~ m{/health$};
+      my $tx = Mojo::Transaction::HTTP->new;
+      $tx->res->code(200);
+      $tx->res->headers->content_type('application/json');
+      $tx->res->body(Mojo::JSON::encode_json($health));
+      return $tx;
+    };
+    $t->get_ok('/api/fontes/motor')->status_is(200)
+      ->header_like('Cache-Control' => qr/max-age=600/)
+      ->json_is('/edubr/versao' => '0.1.0')
+      ->json_is('/edubr/tag_fixada' => 'v0.1.0')
+      ->json_is('/edubr/confere' => Mojo::JSON::true)
+      ->json_is('/edumaps_analytics' => '0.4.0')
+      ->json_hasnt('/edubr/extra');
+  }
+  $t->app->analytics->url($url_orig);
+};
+
 done_testing;
