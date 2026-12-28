@@ -70,7 +70,7 @@
 ### 2026-12-28 — Rodada MV (o mercado em volta da escola e do ponto): a v2.103
 
 - **Rodada:** [avaliacoes/2026-12-28-rodada-mv.md](publicos/avaliacoes/2026-12-28-rodada-mv.md), com as rotas conferidas nas telas. Vereditos mantidos; a especialista geoespacial confirmou o MV-01.
-- **Achados (issues só com o OK do developer):** MV-01 (atrapalha; P6, P2), a conta das crianças longe da etapa não vê as escolas sem coordenada e não diz (Manaus, creche: 137 de 310 fora); MV-02 (atrapalha; P3), o mercado da escola sem coordenada (32% das privadas) para numa frase, sem o atalho para o mercado do ponto.
+- **Achados (issues abertas com o OK do developer: #1087 e #1088):** MV-01 (atrapalha; P6, P2), a conta das crianças longe da etapa não vê as escolas sem coordenada e não diz (Manaus, creche: 137 de 310 fora); MV-02 (atrapalha; P3), o mercado da escola sem coordenada (32% das privadas) para numa frase, sem o atalho para o mercado do ponto.
 - **No plano:** a linha da versão; o "o que falta" de P3; as lacunas.
 
 ### 2026-12-27 — Ciclo "a rede estadual no ranking" (#1085): a v2.102
