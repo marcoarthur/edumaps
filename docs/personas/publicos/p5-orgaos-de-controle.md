@@ -241,6 +241,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — a rede estadual no ranking](ciclos/2026-12-27-ranking-rede-estadual.md): adotaria em piloto, com ressalva (mantido). Impacto alto: a rede estadual município a município.
 - [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): sem impacto: o controle não usa o mercado em volta.
 - [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): sem impacto: o controle não usa o mercado em volta.
+- [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): sem impacto: o controle não usa os relatórios do território.
 
 ## Pendências
 

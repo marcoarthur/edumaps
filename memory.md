@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-28 (3): rodada RT e #1091
+
+- **Rodada RT** (relatórios do território, provedor mock): vereditos mantidos. RT-01 e RT-02 → #1091; RT-03 → #1092 (EDA pela conta da rede, a decidir).
+- **eduBR v0.1.0** (marcoarthur/eduBR#182, merge `ea9b2c1`, tag anotada `v0.1.0`): a edição mais recente do IDEB (2025) no pacote. É a **exceção autorizada pelo developer, só para a #1091**, à regra do eduBR somente-leitura; a regra continua valendo. O hook post-commit do eduBR faz rsync para o LXC fora do ar e trava: lá, `git -c core.hooksPath=/dev/null commit`.
+- **Pino do eduBR:** `analysis/edumapsr/inst/edubr.lock`, lido pelo Dockerfile, pelo CI e pelo Rexfile, com o `Remotes` do `DESCRIPTION` travado por `t/06-tools/edubr_lock.t`. A versão em uso aparece no `/health`, no rodapé do relatório e em `/api/fontes/motor`. O procedimento está no AGENTS.md.
+- **PR #1093 mergeado** com o OK do developer depois do CI verde (`ec958b4`). Os relatórios usam o IDEB 2025, o oficial da rede ao lado da média e a edição de cada IDEB das redes (change `rede_escolas_ano_ideb_etapa`). Taubaté: 6,4 (antes 6,1 de 2023).
+- **Minion do host (12.0) < do contêiner (13.02):** `gestor/relatorios.t` e `relatorio_gerar.t` abortam no host ("Active version 26"); o CI passa.
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086, #1089, #1090 e #1093. `rex prepare` + **`deploy_db_dev`** (#1093; reinicia o Postgres, conferir antes que não há ingestão rodando) + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev` + **`deploy_analytics_dev`** (eduBR do pino). Depois, `refresh_contexto_ideb_redes => []`, e conferir `/api/fontes/motor` com `confere: true`.
+- **Ciclo:** nota técnica 398; ciclo `2026-12-28-relatorios-ideb-ultima-edicao`; plano v2.107.
+
 ## Sessão 2026-12-28 (2): #1087
 
 - **PR #1090 mergeado** com o OK do developer (depois da validação visual e do CI verde): a conta das crianças longe da etapa conta as escolas da etapa no município sem coordenada (`escolas_sem_coordenada`, `teto`); a frase diz "no máximo" e um aviso diz quantas ficaram fora. Manaus creche: no máximo 26,3%, 137 de 311. Sem demo nova (frase de tela que já tem demo).
