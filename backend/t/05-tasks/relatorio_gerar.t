@@ -113,15 +113,24 @@ subtest 'finish com ReportResult + cache_hit; segundo job vem do cache' => sub {
   is $R{ultimo}{config}{api_key}, 'segredo-123', 'config (com api_key) vai no body';
 
   my $antes = $R{chamadas};
-  my $info2 = roda(gestor_id => 2, cod_inep => '11111111');
+  my $info2 = roda(gestor_id => 2);
   is $info2->{state}, 'finished', 'finished (cache)';
   ok $info2->{result}{cache_hit}, 'cache_hit verdadeiro';
-  is $R{chamadas}, $antes, 'R não foi chamado de novo (contexto fora da chave)';
+  is $R{chamadas}, $antes, 'mesma escola, outro gestor: R não foi chamado de novo';
+
+  # #1092: a escola entra na chave (a "Minha escola" e a posição da escola).
+  my $info3 = roda(gestor_id => 3, cod_inep => '11111111');
+  ok !$info3->{result}{cache_hit}, 'outra escola: sem cache';
+  is $R{chamadas}, $antes + 1, 'outra escola: o R é chamado';
+  is $R{ultimo}{contexto}, { cod_inep => '11111111' }, 'com a escola dela';
+  my $info4 = roda(gestor_id => 4, cod_inep => undef);
+  ok !$info4->{result}{cache_hit}, 'sem escola (conta da rede): sem cache';
+  is $R{ultimo}{contexto}, {}, 'sem escola no contexto';
 };
 
 subtest 'cache_params: sem api_key; config_version muda com a config' => sub {
   my $p = $client->report_cache_params({ %ARGS, config => { %CFG } });
-  is [ sort keys %$p ], [qw(assistente config_version geotag opcoes tema)], 'só as chaves do contrato';
+  is [ sort keys %$p ], [qw(assistente config_version contexto geotag opcoes tema)], 'só as chaves do contrato';
   is $p->{assistente}, 'relatorio', 'assistente ausente = relatorio';
   is $client->report_cache_params({ %ARGS, assistente => 'relatorio', config => { %CFG } }), $p,
     'assistente padrão explícito = mesma chave (jobs antigos continuam no cache)';

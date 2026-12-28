@@ -25,9 +25,11 @@
    *   acoes?: boolean,
    *   onSalvar?: (() => Promise<unknown>) | null,
    *   salvo?: boolean,
+   *   urlSalvos?: string,
    * }}
    */
-  let { relatorio, acoes = false, onSalvar = null, salvo = false } = $props();
+  // #1092: `urlSalvos` — a lista dos salvos da conta (a da rede é outra).
+  let { relatorio, acoes = false, onSalvar = null, salvo = false, urlSalvos = "/gestor/relatorios/salvos" } = $props();
 
   let artigo = $state(null);
   let estadoSalvar = $state("ocioso"); // ocioso | salvando | salvo | erro
@@ -126,7 +128,7 @@
           <span class="text-sm font-medium text-emerald-700" role="status" data-testid="relatorio-salvo">
             <span aria-hidden="true">✓</span>{" "}Salvo
           </span>
-          <a href="/gestor/relatorios/salvos" class="text-sm text-blue-700 hover:underline">Ver meus relatórios</a>
+          <a href={urlSalvos} class="text-sm text-blue-700 hover:underline">Ver meus relatórios</a>
         {:else}
           <button
             type="button"

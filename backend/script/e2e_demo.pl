@@ -107,6 +107,10 @@ sub limpar {
   # #1030 (demo rede-conferencia-censo): as duas edições da série das escolas
   $dbh->do("DELETE FROM clean.$_ WHERE co_entidade = ANY(?)", {}, [ $INEP, @vizinhas ]) for qw(censo_escolas_serie censo_matriculas_serie);
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
+  # #1092 (demo rede-relatorios): o LLM local da demo e os jobs dos relatórios
+  $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'integrations.assistant_censo.%' AND updated_by = 'e2e-demo'});
+  $dbh->do(q{DELETE FROM minion_jobs WHERE task = 'relatorio_gerar'})
+    if $dbh->selectrow_array(q{SELECT to_regclass('minion_jobs')});
   # os jobs do e-mail que o demo enfileira (o backend do demo não tem worker)
   $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('rede_convite', 'rede_convite_email') AND state = 'inactive'})
     if $dbh->selectrow_array(q{SELECT to_regclass('minion_jobs')});
@@ -594,6 +598,23 @@ if ($demo eq 'rede-pedidos') {
             'documento', current_date - 3, current_date - 3, $3) RETURNING id
     SQL
   $dbh->do('INSERT INTO clean.rede_pedidos_escolas (pedido_id, cod_inep) VALUES (?, ?)', {}, $pid, $INEP);
+}
+
+if ($demo eq 'rede-relatorios') {
+  # #1092 (RT-03): a conta da rede gera a EDA do município. O relatório sai do
+  # serviço R do Docker local, que lê a base dele: a conta é ligada a dois
+  # municípios reais (dados públicos) que também estão no banco de fixtures,
+  # para o recorte padrão ter nome. A redação é do Ollama local (nenhum LLM
+  # externo); o run.sh sobe o worker da fila analytics para os demos @analytics.
+  my $pm = $app->model('Pesquisa');
+  my $c  = $pm->rede_conta_criar(undef, { nome => 'Secretaria (demonstração)', email => $REDE, cargo => 'Técnica da secretaria' });
+  $pm->rede_convite_aceitar($c->{convite}{token}, $SENHA);
+  $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, 3, $_) for 3553807, 3555406;   # Taquarituba e Ubatuba (SP)
+  my $cfg = $app->model('AppConfig');
+  $cfg->config_put("integrations.assistant_censo.$_->[0]", $_->[1], 'e2e-demo')
+    for [provider => 'ollama'], [model => $ENV{DEMO_OLLAMA_MODEL} // 'qwen3.5:9b'],
+        [url => $ENV{DEMO_OLLAMA_URL} // 'http://host.docker.internal:11434'];
+  @out{qw(token papel)} = (login($REDE), 'rede');
 }
 
 if ($demo eq 'rede-conferencia-censo') {

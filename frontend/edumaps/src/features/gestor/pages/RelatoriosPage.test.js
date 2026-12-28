@@ -578,6 +578,7 @@ describe("RelatoriosPage", () => {
         "Escolas do município pelo IDEB",
         "Redes de ensino",
         "Professores",
+        "Minha escola no município", // o gestor vê o capítulo da escola (#1092: a rede, não)
       ]);
       expect(screen.queryByTestId("temas")).toBeNull();
       expect(niveisVisiveis()).toEqual(["municipio"]);

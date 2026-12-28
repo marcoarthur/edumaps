@@ -40,6 +40,16 @@ sub register ($self, $app, @args) {
   $auth->post('/whatsapp/testar')->to('rede_whatsapp#testar')->name('rede_whatsapp_testar');
   $auth->post('/whatsapp/ligar')->to('rede_whatsapp#ligar')->name('rede_whatsapp_ligar');
   $auth->delete('/whatsapp')->to('rede_whatsapp#remover')->name('rede_whatsapp_remover');
+  # #1092 (RT-03): os relatórios do território pela conta da rede (os salvos: literais antes de /:id)
+  $auth->get('/relatorios/recorte-padrao')->to('rede_relatorios#recorte_padrao')->name('rede_relatorios_recorte_padrao');
+  $auth->get('/relatorios/assistentes')->to('rede_relatorios#assistentes')->name('rede_relatorios_assistentes');
+  $auth->get('/relatorios/temas')->to('rede_relatorios#temas')->name('rede_relatorios_temas');
+  $auth->post('/relatorios')->to('rede_relatorios#criar')->name('rede_relatorios_criar');
+  $auth->get('/relatorios/jobs/:job_id' => [ job_id => qr/\d+/ ])->to('rede_relatorios#job')->name('rede_relatorios_job');
+  $auth->post('/relatorios/salvos')->to('rede_relatorios#salvos_criar')->name('rede_relatorios_salvos_criar');
+  $auth->get('/relatorios/salvos')->to('rede_relatorios#salvos_listar')->name('rede_relatorios_salvos');
+  $auth->get('/relatorios/salvos/:id' => $pid)->to('rede_relatorios#salvos_detalhe')->name('rede_relatorios_salvos_detalhe');
+  $auth->delete('/relatorios/salvos/:id' => $pid)->to('rede_relatorios#salvos_excluir')->name('rede_relatorios_salvos_excluir');
   $auth->get('/matriculas')->to('rede#matriculas')->name('rede_matriculas');                        # #780
   $auth->get('/indicadores')->to('rede#indicadores')->name('rede_indicadores');
   $auth->get('/custos')->to('rede#custos')->name('rede_custos');

@@ -7,8 +7,9 @@
   // Fase 4: o título do assistente aparece quando não é o padrão.
   // Exige sessão do gestor: sem token mostra o cartão de login; 401 volta ao login.
   import { onMount } from "svelte";
-  import { listarSalvos, excluirSalvo } from "../api/gestorRelatoriosApi.js";
+  import { listarSalvos, excluirSalvo, CONTA_REDE } from "../api/gestorRelatoriosApi.js";
   import { fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
+  import { getRedeMe } from "@/features/rede/api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
   import { restaurarSessao } from "../utils/gestorAuth.js";
@@ -16,6 +17,12 @@
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
   import ConfirmDialog from "@/shared/ui/components/ConfirmDialog.svelte";
   import { formatarDataHora, textoRecorteSalvo, assistenteNaoPadrao } from "../utils/relatorioSalvos.js";
+
+  // #1092: `conta="rede"` (rota /rede/relatorios/salvos): os salvos da conta da rede.
+  /** @type {{conta?: "gestor"|"rede"}} */
+  let { conta = "gestor" } = $props();
+  const ehRede = conta === "rede";
+  const BASE_PAGINA = ehRede ? "/rede/relatorios" : "/gestor/relatorios";
 
   const POR_PAGINA = 20;
 
@@ -49,8 +56,8 @@
     error = null;
     precisaLogin = false;
     try {
-      const me = await fetchMe();
-      inep = me.cod_inep;
+      const me = ehRede ? await getRedeMe() : await fetchMe();
+      inep = ehRede ? CONTA_REDE : me.cod_inep;
       gestor = me;
       await carregarPagina(1);
     } catch (err) {
@@ -150,14 +157,14 @@
         >Sair</button>
       {/if}
       <a
-        href="/gestor/relatorios"
+        href={BASE_PAGINA}
         data-tour="salvos-novo"
         class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
       >Novo relatório</a>
       <a
-        href={inep ? `/gestor/painel?inep=${inep}` : "/gestor/painel"}
+        href={ehRede ? "/rede" : inep ? `/gestor/painel?inep=${inep}` : "/gestor/painel"}
         class="px-4 py-2 rounded-md bg-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-300 transition-colors"
-      >← Painel</a>
+      >{ehRede ? "← Rede" : "← Painel"}</a>
     </div>
   </header>
 
@@ -173,7 +180,7 @@
       <p class="text-sm text-gray-500">
         Gere um relatório e use "Salvar relatório" para guardá-lo aqui.
       </p>
-      <a href="/gestor/relatorios" class="inline-block text-sm text-blue-700 hover:underline">Gerar um relatório</a>
+      <a href={BASE_PAGINA} class="inline-block text-sm text-blue-700 hover:underline">Gerar um relatório</a>
     </div>
   {:else}
     <div class="bg-white border border-gray-200 rounded-card shadow-card overflow-x-auto" aria-busy={carregandoLista} data-tour="salvos-lista">
@@ -209,7 +216,7 @@
               <td class="px-4 py-2 text-gray-700 whitespace-nowrap">{formatarDataHora(item.salvo_em)}</td>
               <td class="px-4 py-2 text-right whitespace-nowrap space-x-2">
                 <a
-                  href="/gestor/relatorios/salvos/{item.id}"
+                  href="{BASE_PAGINA}/salvos/{item.id}"
                   class="text-blue-700 hover:underline"
                   aria-label="Abrir {item.titulo}"
                 >Abrir</a>

@@ -8,8 +8,9 @@
   // login; 404 → "Relatório não encontrado".
   // Fase 4: mostra o assistente quando não é o padrão; o "gerar de novo" o leva.
   import { onMount } from "svelte";
-  import { getSalvo, excluirSalvo } from "../api/gestorRelatoriosApi.js";
+  import { getSalvo, excluirSalvo, CONTA_REDE } from "../api/gestorRelatoriosApi.js";
   import { fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
+  import { getRedeMe } from "@/features/rede/api/redeApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
   import { router } from "@/app/router.svelte.js";
@@ -21,9 +22,12 @@
   import ConfirmDialog from "@/shared/ui/components/ConfirmDialog.svelte";
 
   /** @type {{id?: string|number}} */
-  let { id = undefined } = $props();
+  // #1092: `conta="rede"` (rota /rede/relatorios/salvos/:id): o salvo da conta da rede.
+  let { id = undefined, conta = "gestor" } = $props();
+  const ehRede = conta === "rede";
+  const BASE_PAGINA = ehRede ? "/rede/relatorios" : "/gestor/relatorios";
 
-  const LISTA = "/gestor/relatorios/salvos";
+  const LISTA = `${BASE_PAGINA}/salvos`;
 
   // a rota passa o :id; sem ele (render direto), lê da URL
   const salvoId = $derived(
@@ -60,8 +64,8 @@
     naoEncontrado = false;
     precisaLogin = false;
     try {
-      const me = await fetchMe();
-      inep = me.cod_inep;
+      const me = ehRede ? await getRedeMe() : await fetchMe();
+      inep = ehRede ? CONTA_REDE : me.cod_inep;
       gestor = me;
       if (!/^\d+$/.test(salvoId)) {
         naoEncontrado = true;
@@ -171,7 +175,7 @@
 
     <div class="flex flex-wrap items-center gap-2 print:hidden">
       <a
-        href={urlGerarDeNovo(salvo)}
+        href={urlGerarDeNovo(salvo, BASE_PAGINA)}
         class="px-3 py-1.5 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
         data-testid="gerar-de-novo"
         data-tour="salvo-gerar"

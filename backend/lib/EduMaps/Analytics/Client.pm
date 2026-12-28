@@ -273,8 +273,10 @@ sub run_chat ($self, $args) {
 # redige. Cacheável por 24 h: a chave é {geotag, assistente, tema, opcoes,
 # config_version} — a `config` (com api_key) vai só no body, nunca na chave,
 # e uma troca de provedor/modelo/chave invalida o cache via config_version.
-# O `contexto` (cod_inep do gestor) não entra na chave: o relatório de um
-# território é o mesmo para qualquer gestor. `assistente` ausente = o padrão
+# O `contexto` (a escola do gestor) entra na chave (#1092): a EDA traz o
+# capítulo "Minha escola" e o tema das escolas, a posição da escola; sem ele
+# na chave, o gestor seguinte do mesmo município recebia a escola do anterior,
+# e a conta da rede (sem escola), a de um gestor. `assistente` ausente = o padrão
 # `relatorio` (Relatório por tema), o mesmo comportamento das Fases 1–3.
 sub run_report ($self, $args) {
   my $geotag     = $args->{geotag}  // {};
@@ -304,6 +306,7 @@ sub report_cache_params ($self, $args) {
     assistente     => _assistente($args->{assistente}),
     tema           => $args->{tema},
     opcoes         => $args->{opcoes} // {},
+    contexto       => $args->{contexto} // {},
     config_version => Mojo::Util::sha1_hex(JSON::PP->new->canonical->encode($config)),
   };
 }
@@ -313,7 +316,9 @@ sub _assistente ($v) {
 }
 
 # Catálogo de temas do Assistente de Relatório:
-# GET /report/temas?nivel=&assistente=. Cacheável (por nível e assistente);
+# GET /report/temas?nivel=&assistente=. Sem cache (#1092): o catálogo é lido
+# dos YAML do R em ~10 ms, e o cache de 24 h escondia por um dia o assistente
+# novo ou mudado (o `publico: rede` da #1092 não aparecia);
 # `nivel` ausente devolve o catálogo inteiro do assistente; `assistente`
 # ausente é o padrão `relatorio`.
 sub run_report_temas ($self, $nivel = undef, $assistente = undef) {
@@ -322,21 +327,14 @@ sub run_report_temas ($self, $nivel = undef, $assistente = undef) {
   push @q, (nivel => $nivel) if defined $nivel && length $nivel;
   my $endpoint = 'report/temas?' . Mojo::Parameters->new(@q)->to_string;
 
-  $self->_run($endpoint, undef, 'report_temas', {
-    cacheable    => 1,
-    get          => 1,
-    cache_params => { nivel => $nivel, assistente => $assistente },
-  });
+  $self->_run($endpoint, undef, 'report_temas', { get => 1 });
 }
 
 # Lista de assistentes declarados no R (Fase 4): GET /report/assistentes.
-# Cacheável; o filtro por público fica a cargo de quem chama.
+# Sem cache, como os temas (#1092); o filtro por público fica a cargo de quem
+# chama.
 sub run_report_assistentes ($self) {
-  $self->_run('report/assistentes', undef, 'report_assistentes', {
-    cacheable    => 1,
-    get          => 1,
-    cache_params => {},
-  });
+  $self->_run('report/assistentes', undef, 'report_assistentes', { get => 1 });
 }
 
 sub flush_cache ($self, $analysis, $params) {

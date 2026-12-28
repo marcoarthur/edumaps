@@ -40,10 +40,21 @@ if [ "${1:-}" = clean ]; then
   exit 0
 fi
 FILTRO=${1:-}
+# #1092: demos com @analytics (relatórios) precisam do serviço R e de um
+# worker da fila analytics. O R é o do Docker local (DEMO_ANALYTICS_URL), que
+# lê a base dele: o seed desses demos usa municípios reais (dados públicos).
+if [ -n "$FILTRO" ]; then SPECS=("$AQUI/$FILTRO.spec.js"); else SPECS=("$AQUI"/*.spec.js); fi
+PRECISA_R=
+grep -lq "@analytics" "${SPECS[@]}" 2>/dev/null && PRECISA_R=1
 
 backend_env=(env -u PERL5LIB EDUMAPS_CONF=./t/ci/edu_maps.conf EDUMAPS_DB_HOST=127.0.0.1
   EDUMAPS_DB_PORT="$PORTA_DB" EDUMAPS_DB_NAME=edumaps_ci EDUMAPS_DB_USER=ci EDUMAPS_DB_PASS=ci
   EDUMAPS_FIXTURES=1)
+if [ -n "$PRECISA_R" ]; then
+  ANALYTICS=${DEMO_ANALYTICS_URL:-http://127.0.0.1:8000}
+  curl -sf -m 5 "$ANALYTICS/health" >/dev/null || { echo "[demo] o serviço analítico não responde em $ANALYTICS"; exit 1; }
+  backend_env+=(ANALYTICS_URL="$ANALYTICS" ANALYTICS_TIMEOUT=300)   # a EDA com o Ollama leva ~1 min
+fi
 
 # 1. o banco de fixtures
 if ! (exec 3<>/dev/tcp/127.0.0.1/"$PORTA_DB") 2>/dev/null; then
@@ -54,12 +65,14 @@ fi
 mkdir -p "$SAIDA"
 cd "$RAIZ/backend"
 BACK_PID=
+WORKER_PID=
 TTS_NOSSO=
 limpar() {
   [ -n "$TTS_NOSSO" ] && dk stop edumaps-demo-kokoro >/dev/null 2>&1 || true
   "${backend_env[@]}" "$PERL" -Ilib script/e2e_demo.pl limpar >/dev/null 2>&1 || echo "[demo] aviso: o limpar do seed falhou"
   rm -f "$SAIDA/.seed.json"
   [ -n "$BACK_PID" ] && kill "$BACK_PID" 2>/dev/null || true
+  [ -n "$WORKER_PID" ] && kill "$WORKER_PID" 2>/dev/null || true
 }
 trap limpar EXIT
 
@@ -73,6 +86,14 @@ for _ in $(seq 1 60); do
   kill -0 "$BACK_PID" 2>/dev/null || { echo "[demo] o backend não subiu:"; tail -20 "$SAIDA/.backend.log"; exit 1; }
   sleep 1
 done
+
+# 2a. o worker da fila analytics (só para os demos @analytics)
+if [ -n "$PRECISA_R" ]; then
+  echo "[demo] worker da fila analytics (R em $ANALYTICS)"
+  "${backend_env[@]}" "$PERL" script/edumaps.pl minion worker -q analytics \
+    > "$SAIDA/.worker.log" 2>&1 < /dev/null &
+  WORKER_PID=$!
+fi
 
 # 2b. o Kokoro (a voz da narração)
 if [ "$NARRACAO" != 0 ]; then

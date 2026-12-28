@@ -12,7 +12,7 @@
 id: eda_municipio
 titulo: EDA do município
 descricao: Relatório exploratório completo de um município, em capítulos (redes, professores, IDEB do município e de cada escola e, se for o caso, a sua escola).
-publico: [gestor]
+publico: [gestor, rede]
 modo: composto
 niveis: [municipio]
 capitulos:

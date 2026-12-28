@@ -2,13 +2,13 @@
 titulo: Relatórios do território
 modulo: analise
 status: parcial
-audiencia: [gestor]
+audiencia: [gestor, rede]
 relacionadas: [assistente-censo, perfil-escola, rede-municipal, painel-escola]
 ---
 
 # Relatórios do território
 
-> Módulo: `analise` · Status: 🟡 parcial · Público: `gestor`
+> Módulo: `analise` · Status: 🟡 parcial · Público: `gestor`, `rede`
 
 ## Resumo
 
@@ -43,8 +43,8 @@ pesquisador, ele concentrará as análises mais profundas.
     assim, com o aviso.
 - Sistema permite que a equipe **crie novos assistentes sem programação**,
   apenas descrevendo quais temas entram, em que ordem, para quais níveis e
-  para quais perfis de usuário. Os assistentes novos aparecem sozinhos na
-  tela do gestor.
+  para quais perfis de usuário (gestor, rede). Os assistentes novos ou
+  mudados aparecem sozinhos na tela, na hora.
 - Sistema pode gerar relatórios para **a escola do gestor, um município, um
   estado ou uma região**. O recorte padrão vem da escola do gestor, e ele pode
   escolher qualquer outro lugar do país.
@@ -84,6 +84,10 @@ pesquisador, ele concentrará as análises mais profundas.
   capítulos, e mostra, no município, o **IDEB oficial da rede** publicado pelo
   INEP ao lado da média das escolas. Na tabela das redes, diz a edição de cada
   IDEB quando a rede não teve nota na mais recente.
+- Sistema permite que a **secretaria gere os relatórios pela conta da rede**:
+  a EDA do município e os temas do município, da UF e da região, com o
+  município da rede já escolhido, sem os relatórios por escola, e com os
+  salvos da própria conta.
 - Sistema pode dizer **qual versão do motor de análise** gerou cada relatório
   (no rodapé) e, na página de fontes, qual versão está em uso.
 - Sistema pode **reaproveitar relatórios já gerados** no mesmo dia, entregando

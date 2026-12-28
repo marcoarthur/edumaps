@@ -73,6 +73,39 @@ sub recorte_padrao($self, $cod_inep) {
   };
 }
 
+# #1092: o recorte padrão da conta da rede, a partir dos vínculos ativos
+# (rede_vinculos_ativos): o município do primeiro vínculo, a UF e a região
+# dele, e a lista dos municípios vinculados (sem repetir o município de duas
+# dependências). Sem escola. undef sem vínculo ou município fora do Censo.
+sub recorte_padrao_rede($self, $vinculos) {
+  my (%visto, @municipios);
+  for my $v (@{ $vinculos // [] }) {
+    my $cod = sprintf('%07d', $v->{co_municipio} // 0);
+    next if $visto{$cod}++ || $cod eq '0000000';
+    push @municipios, { codigo => $cod, nome => $v->{municipio}, uf => $v->{uf} };
+  }
+  return unless @municipios;
+
+  my $row = $self->schema->resultset('CensoEscolas')
+    ->search_rs(
+      { co_municipio => $municipios[0]{codigo} + 0 },
+      { order_by => { -desc => 'nu_ano_censo' }, rows => 1 },
+    )
+    ->columns([qw(co_municipio no_municipio sg_uf no_uf co_regiao no_regiao)])
+    ->as_hash->first;
+  return unless $row;
+
+  my $uf     = defined $row->{sg_uf} ? uc $row->{sg_uf} : undef;
+  my $regiao = defined $row->{co_regiao} ? $REGIAO_SIGLA{ $row->{co_regiao} } : undef;
+  return {
+    escola    => undef,
+    municipio => { codigo => $municipios[0]{codigo}, nome => $row->{no_municipio} },
+    uf        => { codigo => $uf, nome => $row->{no_uf} // ($uf ? $UF_NOME{$uf} : undef) },
+    regiao    => { codigo => $regiao, nome => $row->{no_regiao} // ($regiao ? $REGIAO_NOME{$regiao} : undef) },
+    municipios => \@municipios,
+  };
+}
+
 # Valida o geotag {nivel, codigo} contra o contrato. `escola` só é aceito
 # para o INEP do próprio gestor. Devolve ({nivel, codigo}, undef) normalizado
 # ou (undef, mensagem de erro).
@@ -100,8 +133,10 @@ sub geotag_valido($self, $geotag, $cod_inep_gestor) {
       unless exists $REGIAO_NOME{$codigo};
   }
   else {    # escola
+    return (undef, 'A conta da rede não gera relatórios por escola; escolha o município, a UF ou a região.')
+      unless defined $cod_inep_gestor;
     return (undef, 'Relatórios por escola só são permitidos para a sua própria escola.')
-      unless $codigo =~ /^\d{8}\z/ && $codigo eq ('' . ($cod_inep_gestor // ''));
+      unless $codigo =~ /^\d{8}\z/ && $codigo eq ('' . $cod_inep_gestor);
   }
 
   return ({ nivel => $nivel, codigo => $codigo }, undef);

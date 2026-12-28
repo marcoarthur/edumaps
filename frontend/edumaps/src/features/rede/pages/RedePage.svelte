@@ -175,6 +175,7 @@
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/formacoes">As formações em gestão</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/indicadores">Metas comparáveis por indicador</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/ideb-esperado">IDEB e o esperado pelo contexto</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/relatorios" data-testid="link-rede-relatorios">Relatórios do território (EDA do município)</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline font-semibold" href="/rede/documento">Documento da rede</a>
     </nav>
   {/if}

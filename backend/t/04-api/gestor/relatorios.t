@@ -171,7 +171,7 @@ subtest 'recorte-padrão da escola do gestor (edição mais recente)' => sub {
     ->json_is('/regiao/nome', 'Nordeste');
 };
 
-subtest 'temas: proxy do R (com filtro de nível e cache)' => sub {
+subtest 'temas: proxy do R (com filtro de nível, sem cache)' => sub {
   $client->cache_enabled(1);
   $t->get_ok("$base/temas?nivel=uf", $auth)->status_is(200)
     ->json_is('/temas/0/id', 'ideb_territorio');
@@ -179,9 +179,10 @@ subtest 'temas: proxy do R (com filtro de nível e cache)' => sub {
   is $ids, [qw(ideb_territorio redes_territorio gestores_territorio)], 'temas do nível uf';
   ok !exists $t->tx->res->json->{cache_hit}, 'cache_hit não vaza na resposta';
 
+  # #1092: o catálogo não tem cache (um assistente novo ou mudado aparece na hora).
   my $antes = $R{chamadas_temas};
   $t->get_ok("$base/temas?nivel=uf", $auth)->status_is(200);
-  is $R{chamadas_temas}, $antes, 'segunda chamada servida do cache';
+  is $R{chamadas_temas}, $antes + 1, 'segunda chamada vai ao R (sem cache)';
 
   $t->get_ok("$base/temas", $auth)->status_is(200);
   is scalar @{ $t->tx->res->json->{temas} }, 4, 'sem nivel: catálogo inteiro';
@@ -191,7 +192,7 @@ subtest 'temas: proxy do R (com filtro de nível e cache)' => sub {
   is $R{ultimo_temas}{assistente}, 'relatorio', 'sem ?assistente: o padrão vai ao R';
 };
 
-subtest 'assistentes: proxy do R filtrado por público gestor (cache)' => sub {
+subtest 'assistentes: proxy do R filtrado por público gestor (sem cache)' => sub {
   $client->cache_enabled(1);
   $t->get_ok("$base/assistentes")->status_is(401);
   $t->get_ok("$base/assistentes", $oauth)->status_is(403);
@@ -207,7 +208,7 @@ subtest 'assistentes: proxy do R filtrado por público gestor (cache)' => sub {
 
   my $antes = $R{chamadas_assistentes};
   $t->get_ok("$base/assistentes", $auth)->status_is(200);
-  is $R{chamadas_assistentes}, $antes, 'segunda chamada servida do cache';
+  is $R{chamadas_assistentes}, $antes + 1, 'segunda chamada vai ao R (sem cache)';
 };
 
 subtest 'assistentes: R fora do ar -> 502 genérico' => sub {
@@ -238,11 +239,11 @@ subtest 'temas: ?assistente repassado ao R e validado' => sub {
   $client->cache_enabled(1);
 };
 
-subtest 'cache: chave de temas inclui o assistente' => sub {
+subtest 'temas de assistentes diferentes não se misturam' => sub {
   $client->cache_enabled(1);
   $t->get_ok("$base/temas?nivel=uf&assistente=uf_so", $auth)->status_is(200);
   $t->get_ok("$base/temas?nivel=uf", $auth)->status_is(200);
-  is scalar @{ $t->tx->res->json->{temas} }, 3, 'cache do padrão não colide com o de uf_so';
+  is scalar @{ $t->tx->res->json->{temas} }, 3, 'os temas do padrão, não os de uf_so';
 };
 
 subtest 'temas: R fora do ar -> 502 com mensagem genérica' => sub {
