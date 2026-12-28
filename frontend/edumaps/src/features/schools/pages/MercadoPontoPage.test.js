@@ -55,6 +55,33 @@ describe("MercadoPontoPage (#634)", () => {
     await waitFor(() => expect(window.location.search).toContain("raio=2000"));
   });
 
+  it("#1088: o lugar marcado para a escola sem coordenada vai com a escola na consulta e no endereço", async () => {
+    window.history.replaceState({}, "", "/mercado?ibge=3538006&inep=35999999&raio=1000");
+    mocks.getMercadoMunicipio.mockResolvedValue({ codigo_ibge: "3538006", nome: "Pindamonhangaba", uf: "SP", bbox: [-45.6, -23, -45.3, -22.8] });
+    mocks.getMercadoLonge.mockResolvedValue(null);
+    mocks.getMercadoPonto.mockResolvedValue({ ...R, escola: { cod_inep: "35999999", escola: "COLEGIO SEM PONTO", rede: "privada",
+      co_municipio: "3538006", tem_coordenada: false, mesmo_municipio: true },
+      mesma_mantenedora: [{ cod_inep: "2", escola: "COLEGIO IRMAO", distancia_m: 700, total: 90 }] });
+    render(MercadoPontoPage);
+    expect(screen.getByTestId("marcar-escola")).toHaveTextContent("A escola 35999999 não tem coordenada no Censo Escolar");
+    expect(screen.queryByTestId("sem-ponto")).toBeInTheDocument();
+    await fireEvent.click(screen.getByTestId("clique-mapa"));
+    await screen.findByTestId("ponto-municipio");
+    expect(mocks.getMercadoPonto).toHaveBeenCalledWith(-22.925, -45.46, 1000, "35999999");
+    expect(screen.getByTestId("marcar-escola")).toHaveTextContent("COLEGIO SEM PONTO não tem coordenada");
+    expect(screen.queryByTestId("outro-municipio")).toBeNull();
+    await waitFor(() => expect(window.location.search).toContain("inep=35999999"));
+  });
+
+  it("#1088: o ponto em outro município que o da escola pede para conferir", async () => {
+    window.history.replaceState({}, "", "/mercado?lat=-22.925&lon=-45.46&raio=1000&inep=35999999");
+    mocks.getMercadoLonge.mockResolvedValue(null);
+    mocks.getMercadoPonto.mockResolvedValue({ ...R, escola: { cod_inep: "35999999", escola: "COLEGIO SEM PONTO", rede: "privada",
+      co_municipio: "3549904", tem_coordenada: false, mesmo_municipio: false } });
+    render(MercadoPontoPage);
+    expect(await screen.findByTestId("outro-municipio")).toHaveTextContent("outro município");
+  });
+
   it("a legenda da camada em 5 classes e o sem dado", async () => {
     window.history.replaceState({}, "", "/mercado");
     render(MercadoPontoPage);

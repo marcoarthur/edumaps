@@ -33,6 +33,9 @@
   let longe = $state(null);
   let carregandoLonge = $state(false);
   let destacar = $state(true);
+  // #1088 (MV-02): a escola sem coordenada no Censo cujo lugar o mantenedor
+  // marca no mapa (vem do mercado da escola, ?inep=)
+  let inepEscola = $state(null);
   const destaque = $derived(destacar && longe?.camada === camada ? new Set(longe.setores_longe) : null);
 
   async function carregarLonge() {
@@ -49,6 +52,7 @@
     const u = new URL(window.location.href);
     if (ponto) { u.searchParams.set("lat", String(ponto.latitude)); u.searchParams.set("lon", String(ponto.longitude)); }
     if (ibge) u.searchParams.set("ibge", ibge);
+    if (inepEscola) u.searchParams.set("inep", inepEscola);
     if (vista) { u.searchParams.set("c", `${vista[0][0]},${vista[0][1]}`); u.searchParams.set("z", String(vista[1])); }
     u.searchParams.set("raio", String(raio));
     u.searchParams.set("camada", camada);
@@ -59,7 +63,7 @@
     if (!ponto) return;
     loading = true; error = null;
     try {
-      m = await getMercadoPonto(ponto.latitude, ponto.longitude, raio);
+      m = await getMercadoPonto(ponto.latitude, ponto.longitude, raio, ...(inepEscola ? [inepEscola] : []));
       if (m?.municipio?.codigo_ibge && m.municipio.codigo_ibge !== ibge) { ibge = m.municipio.codigo_ibge; carregarLonge(); }
       poeNoEndereco();
     } catch (err) {
@@ -85,6 +89,7 @@
     const lat = Number(p.get("lat")), lon = Number(p.get("lon")), r = Number(p.get("raio"));
     if ([500, 1000, 2000].includes(r)) raio = r;
     if (CAMADAS.some((c) => c.id === p.get("camada"))) camada = p.get("camada");
+    if (/^\d{8}$/.test(p.get("inep") ?? "")) inepEscola = p.get("inep");
     // #646: o município e a vista do link
     const c = (p.get("c") ?? "").split(",").map(Number), z = Number(p.get("z"));
     if (c.length === 2 && c.every(Number.isFinite)) { centro = c; if (Number.isFinite(z) && z > 0) zoom = z; }
@@ -104,7 +109,21 @@
 <div class="space-y-6">
   <header>
     <h1 class="text-2xl font-bold text-gray-900">Vale abrir aqui? O mercado em volta de um ponto</h1>
-    <p class="text-sm text-gray-600 mt-1">Escolha o município, aproxime o mapa e clique onde pensa em abrir uma unidade.</p>
+    {#if inepEscola}
+      <div class="mt-2 text-sm text-blue-900 bg-blue-50 border border-blue-200 rounded-md p-3 space-y-1" data-testid="marcar-escola">
+        <p>
+          <strong>{m?.escola?.escola ?? `A escola ${inepEscola}`}</strong> não tem coordenada no Censo Escolar.
+          Aproxime o mapa e clique onde ela fica: a leitura abaixo vira o mercado em volta dela, sem ela entre os concorrentes
+          e com as unidades da mesma mantenedora à parte.
+        </p>
+        {#if m?.escola && m.escola.mesmo_municipio === false}
+          <p class="text-amber-800" data-testid="outro-municipio">O ponto marcado fica em outro município que o da escola no Censo: confira o lugar.</p>
+        {/if}
+        <p class="text-xs text-gray-600">O ponto fica só no endereço desta página: o EduMaps não grava nem corrige o Censo.</p>
+      </div>
+    {:else}
+      <p class="text-sm text-gray-600 mt-1">Escolha o município, aproxime o mapa e clique onde pensa em abrir uma unidade.</p>
+    {/if}
   </header>
 
   <div class="flex flex-wrap items-end gap-4">

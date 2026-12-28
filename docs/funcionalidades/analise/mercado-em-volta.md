@@ -65,11 +65,16 @@ distância e o mapa.
   por rede, com o tamanho pelas matrículas; e quantas crianças da faixa moram
   a mais de 1 km e de 2 km da escola mais próxima com a etapa, com os setores
   longe destacados. O município, a camada e a vista ficam no endereço.
+- Sistema pode **ler o mercado da escola sem coordenada no Censo** (um terço
+  das privadas): o mantenedor marca no mapa do município onde a escola fica,
+  e a leitura em volta do ponto tira a escola dos concorrentes e põe as
+  unidades da mesma mantenedora à parte, como no mercado da escola. O ponto
+  fica no endereço da página; o Censo não é alterado.
 
 ## Limites
 
 - O raio ignora barreiras (rio, rodovia) e os alunos atravessam o raio:
   crianças e matrículas lado a lado não são uma taxa de atendimento.
 - As faixas de idade do Censo não batem com as idades das etapas.
-- Escola sem coordenada no Censo não tem a leitura.
+- Escola sem coordenada no Censo só tem a leitura pelo ponto marcado no mapa.
 - O mapa de setores só aparece com o mapa aproximado.

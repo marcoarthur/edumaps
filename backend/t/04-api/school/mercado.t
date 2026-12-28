@@ -256,6 +256,27 @@ subtest '#634: o mercado em volta de um ponto do mapa' => sub {
   $t->get_ok('/api/mercado?lon=-20')->status_is(400);
 };
 
+# #1088 (MV-02): a escola sem coordenada no Censo e o ponto que o mantenedor
+# marca para ela. Com a mesma mantenedora da Perto, só neste subteste.
+subtest '#1088: o ponto marcado para a escola sem coordenada' => sub {
+  my $s = $t->get_ok("/api/school/$I{semcoord}/mercado")->status_is(200)->tx->res->json;
+  is [ $s->{erro}, $s->{escola}{co_municipio} ], ['sem_coordenada', $CO_MUN], 'sem coordenada: o município da escola, para o atalho';
+  my $set = $dbh->prepare('UPDATE clean.censo_escolas SET nu_cnpj_mantenedora = ? WHERE co_entidade = ? AND nu_ano_censo = ?');
+  $set->execute('60000000000113', $I{semcoord}, $ano);
+  my $r = $t->get_ok("/api/mercado?lat=-30&lon=-20&raio=1000&inep=$I{semcoord}")->status_is(200)->tx->res->json;
+  is [ @{ $r->{escola} }{qw(cod_inep escola rede co_municipio)} ], [$I{semcoord}, 'Privada Sem Mapa', 'privada', $CO_MUN], 'a escola do ponto marcado';
+  ok !$r->{escola}{tem_coordenada} && $r->{escola}{mesmo_municipio}, 'sem coordenada no Censo; o ponto no município dela';
+  is [ map { $_->{escola} } @{ $r->{mesma_mantenedora} } ], ['Privada Perto'], 'a Perto é da mesma mantenedora: à parte';
+  is [ map { $_->{escola} } @{ $r->{concorrentes} } ], ['Conveniada'], 'os concorrentes sem a irmã';
+  is $r->{privadas_sem_coordenada}, 0, 'a própria escola não conta entre as privadas sem coordenada';
+  ok !exists $r->{escola}{cnpj_mantenedora}, 'o CNPJ não sai na resposta';
+  $set->execute(undef, $I{semcoord}, $ano);
+
+  $r = $t->get_ok('/api/mercado?lat=-30&lon=-20&raio=1000&inep=60061399')->status_is(200)->tx->res->json;
+  ok !exists $r->{escola}, 'INEP que não está no Censo: o ponto sem escola';
+  $t->get_ok('/api/mercado?lat=-30&lon=-20&inep=123')->status_is(400);
+};
+
 subtest '#807: a geração da pré-escola da cidade (a escola e o ponto)' => sub {
   plan skip_all => 'clean.sinasc_nascidos ausente' unless $dbh->selectrow_array("SELECT to_regclass('clean.sinasc_nascidos')");
   local $EduMaps::Model::MatriculasSerie::UFS_SINASC = 1;   # os arquivos DNXM* bastam como "todas as UFs"

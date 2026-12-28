@@ -76,9 +76,24 @@
   {:else if error}
     <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md p-4" role="alert">{error}</div>
   {:else if m?.erro === "sem_coordenada"}
-    <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-4" data-testid="sem-coordenada">
-      Esta escola não tem coordenada no Censo Escolar: sem o ponto, não há como medir o entorno.
-    </p>
+    <!-- #1088 (MV-02): um terço das privadas não tem o ponto no Censo; o
+         mercado do ponto responde, com o lugar que o mantenedor marca -->
+    <div class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-md p-4 space-y-3" data-testid="sem-coordenada">
+      <p>
+        Esta escola não tem coordenada no Censo Escolar, então o EduMaps não sabe onde ela fica. Isso acontece com
+        cerca de uma em cada três escolas privadas.
+      </p>
+      <p>
+        Você pode marcar no mapa{m.escola?.municipio ? ` de ${m.escola.municipio}` : ""} onde a escola fica: a leitura do
+        entorno é a mesma, e as unidades da mesma mantenedora ficam à parte.
+      </p>
+      {#if m.escola?.co_municipio}
+        <a href={`/mercado?ibge=${m.escola.co_municipio}&inep=${inep}&raio=${raio}`} data-testid="link-marcar-escola"
+          class="inline-block px-3 py-2 text-sm font-medium rounded-md bg-blue-700 text-white hover:bg-blue-800">
+          Marcar no mapa onde a escola fica
+        </a>
+      {/if}
+    </div>
   {:else if m}
     <MercadoLeitura {m} />
   {/if}

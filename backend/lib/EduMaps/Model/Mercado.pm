@@ -63,6 +63,7 @@ sub em_volta ($self, $cod_inep, $raio) {
   return { erro => 'escola_inexistente' } unless $ano;
   my $e = $dbh->selectrow_hashref(<<~'SQL', undef, $cod_inep, $ano);
     SELECT co_entidade::text AS cod_inep, no_entidade AS escola, tp_dependencia, co_municipio::text AS co_municipio,
+           no_municipio AS municipio, sg_uf AS uf,
            nullif(trim(nu_cnpj_mantenedora::text), '') AS cnpj_mantenedora,
            no_bairro AS bairro, ST_Y(geometry) AS latitude, ST_X(geometry) AS longitude
       FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?
@@ -95,7 +96,11 @@ sub cnpj_valido ($class, $c) {
 # #634 (fase 2 da #429): a mesma leitura em volta de um ponto livre do mapa
 # ("vale abrir aqui?"). Sem escola de referência: sem a linha dos índices
 # nem as unidades da mesma mantenedora. O ponto precisa cair num município.
-sub em_volta_ponto ($self, $lat, $lon, $raio) {
+# #1088 (MV-02): com a escola ($cod_inep, opcional), o ponto é o lugar que o
+# mantenedor marcou para ela (a escola sem coordenada no Censo): ela sai dos
+# concorrentes e as unidades da mesma mantenedora ficam à parte, como no
+# mercado da escola.
+sub em_volta_ponto ($self, $lat, $lon, $raio, $cod_inep = undef) {
   my $dbh = $self->_dbh;
   my $mun = $dbh->selectrow_hashref(<<~'SQL', undef, $lon, $lat);
     SELECT codigo_ibge, nome_municipio, sigla_uf FROM clean.malha_municipio
@@ -103,10 +108,24 @@ sub em_volta_ponto ($self, $lat, $lon, $raio) {
     SQL
   return { erro => 'fora_do_brasil' } unless $mun;
   my ($ano) = $dbh->selectrow_array('SELECT max(nu_ano_censo) FROM clean.censo_escolas');
-  my $r = $self->_leitura($lat, $lon, $raio, $ano, co_municipio => $mun->{codigo_ibge});
+  my $e = defined $cod_inep ? $dbh->selectrow_hashref(<<~'SQL', undef, $cod_inep) : undef;
+    SELECT co_entidade::text AS cod_inep, no_entidade AS escola, tp_dependencia,
+           co_municipio::text AS co_municipio, nullif(trim(nu_cnpj_mantenedora::text), '') AS cnpj_mantenedora,
+           geometry IS NOT NULL AS tem_coordenada
+      FROM clean.censo_escolas WHERE co_entidade = ? ORDER BY nu_ano_censo DESC LIMIT 1
+    SQL
+  my $r = $self->_leitura($lat, $lon, $raio, $ano, co_municipio => $mun->{codigo_ibge},
+    ($e ? (excluir => $e->{cod_inep}, cnpj => $e->{cnpj_mantenedora}) : ()));
   return {
     ponto     => { latitude => 0 + $lat, longitude => 0 + $lon },
     municipio => { codigo_ibge => $mun->{codigo_ibge}, nome => $mun->{nome_municipio}, uf => $mun->{sigla_uf} },
+    ($e ? (escola => {
+      cod_inep => $e->{cod_inep}, escola => $e->{escola}, rede => $REDE{ $e->{tp_dependencia} // 0 },
+      co_municipio => $e->{co_municipio},
+      tem_coordenada => $e->{tem_coordenada} ? \1 : \0,
+      # o ponto marcado cai em outro município que o do Censo
+      mesmo_municipio => ($e->{co_municipio} eq "$mun->{codigo_ibge}") ? \1 : \0,
+    }) : ()),
     %$r,
   };
 }
@@ -239,10 +258,11 @@ sub _leitura ($self, $lat, $lon, $raio, $ano, %o) {
       fecharam => $self->_fecharam($fech),
     };
   }
-  my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $o{co_municipio} // '', $ano);
+  # #1088: sem a escola do centro (a sem coordenada cujo lugar foi marcado)
+  my ($sem_coord) = $dbh->selectrow_array(<<~'SQL', undef, $o{co_municipio} // '', $ano, $excluir);
     SELECT count(*)::int FROM clean.censo_escolas
      WHERE co_municipio::text = ? AND nu_ano_censo = ? AND tp_dependencia = 4
-       AND tp_situacao_funcionamento = 1 AND geometry IS NULL
+       AND tp_situacao_funcionamento = 1 AND geometry IS NULL AND co_entidade::text <> ?
     SQL
 
   my $r0 = sub ($v) { defined $v ? 0 + sprintf('%.0f', $v) : undef };
