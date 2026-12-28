@@ -295,6 +295,23 @@ const pct1 = (v) => `${Number(v).toLocaleString("pt-BR", { minimumFractionDigits
 export function textoLonge(l) {
   if (!l || !(Number(l.total) > 0)) return "";
   const nn = (v) => Math.round(Number(v)).toLocaleString("pt-BR");
-  return `Em ${l.municipio}, cerca de ${nn(l.longe_1km)} das ${nn(l.total)} ${FAIXA_TXT[l.camada]} (${pct1(l.pct_1km)}) moram a mais de 1 km `
+  // #1087 (MV-01): com escola da etapa sem coordenada no Censo, a conta não
+  // a vê e o número é um teto: "no máximo", não "cerca de"
+  const quanto = l.teto ? "no máximo" : "cerca de";
+  return `Em ${l.municipio}, ${quanto} ${nn(l.longe_1km)} das ${nn(l.total)} ${FAIXA_TXT[l.camada]} (${pct1(l.pct_1km)}) moram a mais de 1 km `
     + `de uma escola com ${l.etapa}; ${nn(l.longe_2km)} (${pct1(l.pct_2km)}) a mais de 2 km.`;
+}
+
+/**
+ * #1087 (MV-01): "137 das 310 escolas com creche do município não têm
+ * coordenada no Censo e ficam fora da conta: ..." (vazio sem escola fora).
+ */
+export function textoLongeSemCoordenada(l) {
+  const n = Number(l?.escolas_sem_coordenada) || 0;
+  if (!n) return "";
+  const tot = n + (Number(l.escolas_etapa) || 0);
+  const nn = (v) => Number(v).toLocaleString("pt-BR");
+  return `${nn(n)} das ${nn(tot)} escolas com ${l.etapa} do município não ${n === 1 ? "tem" : "têm"} coordenada no Censo Escolar `
+    + `e ${n === 1 ? "fica" : "ficam"} fora da conta: a criança que mora perto de uma delas conta como longe. `
+    + "Por isso o número é um teto, não uma estimativa.";
 }

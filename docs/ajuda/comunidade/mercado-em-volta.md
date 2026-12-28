@@ -133,7 +133,11 @@ uma faixa de idade, a tela diz **quantas crianças moram longe** de uma escola
 com a etapa (a mais de 1 km e de 2 km, em linha reta, contando as escolas do
 entorno do município) e destaca esses setores no mapa com um contorno
 tracejado. Perto não é ter vaga: a conta mede distância, não lugar na
-escola. O endereço guarda o município, a camada e a vista do mapa: o link
+escola. A conta só vê as escolas com coordenada no Censo: quando alguma
+escola da etapa no município não tem o ponto, a tela diz quantas ficaram
+fora e o número passa a ser **no máximo** (um teto), porque a criança que
+mora perto de uma delas conta como longe. Em Manaus, por exemplo, 137 das
+311 escolas com creche estão sem coordenada no Censo 2025. O endereço guarda o município, a camada e a vista do mapa: o link
 abre a mesma cidade. O ponto, o raio e a camada ficam no
 endereço: o link compartilhado abre o mesmo lugar.
 

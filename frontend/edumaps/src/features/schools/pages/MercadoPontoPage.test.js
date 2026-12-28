@@ -126,6 +126,27 @@ describe("MercadoPontoPage (#634)", () => {
     expect(window.location.search).toContain("z=13");
   });
 
+  it("#1087: com escola da etapa sem coordenada, o número é teto e a tela diz quantas ficaram fora", async () => {
+    window.history.replaceState({}, "", "/mercado?ibge=1302603&camada=idade_0_4");
+    mocks.getMercadoMunicipio.mockResolvedValue({ codigo_ibge: "1302603", nome: "Manaus", uf: "AM", bbox: [-60.3, -3.2, -59.8, -2.9] });
+    mocks.getMercadoLonge.mockResolvedValue({ ...L, municipio: "Manaus", escolas_etapa: 173, escolas_entorno: 1, total: 153545,
+      longe_1km: 40393, longe_2km: 9775, pct_1km: 26.3, pct_2km: 6.4, escolas_sem_coordenada: 137, teto: true });
+    render(MercadoPontoPage);
+    expect(await screen.findByTestId("texto-longe")).toHaveTextContent("Em Manaus, no máximo 40.393 das 153.545 crianças de 0 a 4 anos (26,3%)");
+    expect(screen.getByTestId("longe-sem-coordenada")).toHaveTextContent(
+      "137 das 310 escolas com creche do município não têm coordenada no Censo Escolar e ficam fora da conta");
+    expect(screen.getByTestId("longe-sem-coordenada")).toHaveTextContent("o número é um teto");
+  });
+
+  it("#1087: sem escola fora da conta, 'cerca de' e sem o aviso", async () => {
+    window.history.replaceState({}, "", "/mercado?ibge=3538006&camada=idade_0_4");
+    mocks.getMercadoMunicipio.mockResolvedValue({ codigo_ibge: "3538006", nome: "Pindamonhangaba", uf: "SP", bbox: [-45.7, -23.1, -45.3, -22.7] });
+    mocks.getMercadoLonge.mockResolvedValue({ ...L, escolas_sem_coordenada: 0, teto: false });
+    render(MercadoPontoPage);
+    expect(await screen.findByTestId("texto-longe")).toHaveTextContent("cerca de 3.239");
+    expect(screen.queryByTestId("longe-sem-coordenada")).toBeNull();
+  });
+
   it("na camada da renda, sem a conta; o ponto traz o município (#645)", async () => {
     window.history.replaceState({}, "", "/mercado?lat=-22.925&lon=-45.46&camada=renda");
     mocks.getMercadoPonto.mockResolvedValue(R);

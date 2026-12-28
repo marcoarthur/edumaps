@@ -13,7 +13,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import MercadoPontoMap from "../components/mercado/MercadoPontoMap.svelte";
   import MercadoLeitura from "../components/mercado/MercadoLeitura.svelte";
-  import { raioTxt, CAMADAS, RAMPA, SEM_DADO, rotulosClasses, OFERTA_CAMADA, textoLonge } from "../utils/mercado.js";
+  import { raioTxt, CAMADAS, RAMPA, SEM_DADO, rotulosClasses, OFERTA_CAMADA, textoLonge, textoLongeSemCoordenada } from "../utils/mercado.js";
 
   let municipioTexto = $state("");
   let caixa = $state(null);
@@ -179,6 +179,12 @@
         <p class="text-sm text-gray-500">Calculando as crianças longe da oferta… (em cidades grandes, alguns segundos)</p>
       {:else if longe}
         <p class="text-sm text-gray-800" data-testid="texto-longe">{textoLonge(longe)}</p>
+        {#if longe.escolas_sem_coordenada > 0}
+          <!-- #1087 (MV-01): as escolas sem coordenada, fora da conta -->
+          <p class="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mt-2" data-testid="longe-sem-coordenada">
+            {textoLongeSemCoordenada(longe)}
+          </p>
+        {/if}
         <label class="inline-flex items-center gap-2 text-xs text-gray-700 mt-2">
           <input type="checkbox" bind:checked={destacar} data-testid="destacar-longe" />
           Destacar no mapa os setores a mais de 1 km (contorno tracejado)

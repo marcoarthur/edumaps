@@ -326,14 +326,19 @@ subtest '#641: a oferta da etapa no mapa guia' => sub {
 };
 
 subtest '#645: as crianças longe de uma escola com a etapa' => sub {
+  # #1087 (MV-01): a Privada Sem Mapa com creche: fora da conta, e contada
+  $dbh->do(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre) VALUES (?, ?, 20, 20)}, {}, $ano_mat, $I{semcoord});
   my $r = $t->get_ok("/api/mercado/longe/$CO_MUN?camada=idade_0_4")->status_is(200)->tx->res->json;
   is [ @$r{qw(municipio etapa total longe_1km longe_2km pct_1km setores)} ], ['Teste Mercado', 'creche', 1500, 500, 500, 33.3, 2],
      'o setor perto da creche (Perto, a ~550 m) fica fora; o de leste, a ~2,9 km, conta nos dois raios';
   is $r->{setores_longe}, ["${SETOR}L"], 'o setor longe, para o contorno no mapa';
   ok $r->{escolas_etapa} >= 3, 'as escolas com creche do município';
   ok defined $r->{escolas_entorno}, 'e as do entorno, à parte';
+  is [ $r->{escolas_sem_coordenada}, !!$r->{teto} ], [1, !!1], '#1087: a creche sem coordenada fica fora da conta, e o número vira teto';
   my $f = $t->get_ok("/api/mercado/longe/$CO_MUN?camada=idade_5_9")->status_is(200)->tx->res->json;
   is [ @$f{qw(etapa total longe_1km)} ], ['anos iniciais', 1000, 0], 'anos iniciais: a Escola Centro atende o setor do centro';
+  is [ $f->{escolas_sem_coordenada}, !!$f->{teto} ], [0, !!0], '#1087: sem escola dos anos iniciais sem coordenada, não é teto';
+  $dbh->do('DELETE FROM clean.censo_matriculas WHERE co_entidade = ?', {}, $I{semcoord});
   $t->get_ok("/api/mercado/longe/$CO_MUN?camada=renda")->status_is(400);
   $t->get_ok('/api/mercado/longe/6006139?camada=idade_0_4')->status_is(404);
 };
