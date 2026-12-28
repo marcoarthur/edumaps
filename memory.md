@@ -4,6 +4,14 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-28: rodada MV e #1088
+
+- **Rodada MV** (o mercado em volta, base local): vereditos mantidos; MV-01 → #1087 (a conta "longe" sem as escolas sem coordenada, aberta), MV-02 → #1088. 32% das privadas e 16% das municipais não têm coordenada no Censo 2025; o catálogo de escolas na base também não.
+- **PR #1089 mergeado** com o OK do developer (depois da validação visual e do CI verde): o mercado da escola sem coordenada leva ao mapa do município (`/mercado?ibge=&inep=`); o mercado do ponto aceita `inep` (a escola sai dos concorrentes e da contagem das sem coordenada; irmãs à parte). O ponto fica só no endereço.
+- **Demo com mapa no banco de fixtures:** ele não tem setores do Censo 2022; o seed cria malha, setores e escolas fictícios (Serra do Sol, UF "ZZ", em -62,9/5,1).
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086 e #1089. `rex prepare` + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev`; **sem** `deploy_db_dev`; depois, `refresh_contexto_ideb_redes => []`.
+- **Ciclo:** nota técnica 396; ciclo `2026-12-28-mercado-escola-sem-coordenada`; plano v2.104.
+
 ## Sessão 2026-12-27 (6): rodada ET e #1085
 
 - **Rodada ET** (as telas do estado, base local): vereditos mantidos; ET-01 → #1085 (issue com o OK do developer).

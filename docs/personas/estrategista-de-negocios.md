@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-28 — Ciclo "o mercado da escola sem coordenada" (#1088): a v2.104
+
+- **Ciclo:** [ciclos/2026-12-28-mercado-escola-sem-coordenada.md](publicos/ciclos/2026-12-28-mercado-escola-sem-coordenada.md). Vereditos mantidos; P3 impacto alto; P6 baixo; P1, P2, P4 e P5 sem impacto.
+- **No plano:** a linha da versão; a pergunta nova em P3 ("e o mercado da minha escola sem o ponto no Censo?"), o MV-02 respondido e riscado nas lacunas; o MV-01 (#1087) segue aberto.
+- **Pendências:** #1087; o deploy no LXC (~06/01) com onze PRs; FV-02 (decisão do developer).
+
 ### 2026-12-28 — Rodada MV (o mercado em volta da escola e do ponto): a v2.103
 
 - **Rodada:** [avaliacoes/2026-12-28-rodada-mv.md](publicos/avaliacoes/2026-12-28-rodada-mv.md), com as rotas conferidas nas telas. Vereditos mantidos; a especialista geoespacial confirmou o MV-01.

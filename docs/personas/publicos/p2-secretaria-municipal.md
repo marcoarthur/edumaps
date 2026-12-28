@@ -231,6 +231,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-27 — o contexto do IDEB sem espera nas capitais](ciclos/2026-12-27-contexto-ideb-cache.md): adotaria em piloto (mantido). Impacto médio: o contexto do IDEB das redes grandes abre sem espera.
 - [2026-12-27 — a escola paralisada ou extinta](ciclos/2026-12-27-escola-fora-de-funcionamento.md): impacto baixo: o perfil de uma escola fechada da rede diz a situação.
 - [2026-12-27 — a rede estadual no ranking](ciclos/2026-12-27-ranking-rede-estadual.md): impacto baixo: a rede do estado no município, no mesmo ranking.
+- [2026-12-28 — o mercado da escola sem coordenada](ciclos/2026-12-28-mercado-escola-sem-coordenada.md): sem impacto: a secretaria não usa o mercado da escola.
 
 ## Pendências
 
