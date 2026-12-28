@@ -238,6 +238,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 proposto. Refazer as perguntas da rede quando houver.
 - **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
 - Rodada OP (2026-12-20, proposta, **adotaria em piloto**): OP-05 (os pedidos da rede, #1031) é a prioridade dele; o calendário #1029, o Censo #1030; OP-06: decidido (20/12) que a rede paga a mensagem; ele pediu ver o custo por mensagem antes de ligar, então a tela precisa mostrar o gasto da rede.
@@ -289,6 +290,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-28 — O Assistente do Censo (rodada AC)
+
+- **Perguntas:** "Quais escolas da rede têm o IDEB mais baixo?", "Quantas crianças da creche terei em 2027?", "Qual o salário médio dos professores?"
+- **Funciona** (na conta de um gestor): as crianças da idade com os números do painel; o IDEB médio das escolas.
+- **Barreiras:**
+  - **lacuna (AC-05):** a conta da rede não entra no Assistente ("use o painel da rede"), e a ajuda diz que ele é para gestor e rede.
+  - **atrapalha (AC-02):** a lista das escolas e o salário voltaram vazios, um com o resultado certo (R$ 6.972,40).
+- **Veredito:** para o Assistente, não se aplica hoje (sem acesso); geral mantido. [avaliação](avaliacoes/2026-12-28-rodada-ac.md)
 
 ### 2026-12-28 — A EDA e o IDEB do município (rodada RT)
 

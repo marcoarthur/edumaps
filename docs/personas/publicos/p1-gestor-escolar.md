@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AC, 28/12)** AC-01 a AC-04 propostos (issues só com o OK do developer). Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
 - **(SV, 23/12)** SV-01 decidido pelo developer (23/12): manter os servidores públicos do Overpass, decisão final. Não reabrir sem fato novo (por exemplo, um piloto que dependa do entorno).
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.
@@ -272,6 +273,17 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-28 — O Assistente do Censo (rodada AC)
+
+- **Perguntas:** "Qual é o IDEB da minha escola, para a reunião de pais?", "Quantos alunos eu tenho?", "Quanto recebi de PDDE?"
+- **Funciona:** a formação dos professores, as bibliotecas da rede com o critério; o escopo vem da conta; a consulta e o resultado à vista.
+- **Barreiras:**
+  - **bloqueia (AC-01):** IDEB 5,34 "em Fundamental II" para a escola que só tem anos iniciais e tirou 7,0; rede 5,3 em vez de 6,4. A consulta mostrada lê uma linha qualquer.
+  - **atrapalha (AC-02):** duas de seis respostas vazias, com o número certo no resultado.
+  - **atrapalha (AC-03):** o PDDE "não está disponível", com o nome errado do programa; o painel tem R$ 10.018 em 2025.
+  - **atrapalha (AC-04):** 5 a 6 minutos nas perguntas da escola; a do IDEB passaria do limite da tela.
+- **Veredito:** para o Assistente, adotaria com ressalvas (conferindo no painel); geral mantido. [avaliação](avaliacoes/2026-12-28-rodada-ac.md)
 
 ### 2026-12-28 — Os relatórios do território (rodada RT)
 

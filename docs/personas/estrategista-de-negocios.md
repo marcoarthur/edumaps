@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-28 — Rodada AC (o Assistente do Censo): a v2.109
+
+- **Rodada:** [avaliacoes/2026-12-28-rodada-ac.md](publicos/avaliacoes/2026-12-28-rodada-ac.md), modelo local, provedor remoto não avaliado. 4 de 10 respostas certas. Vereditos gerais mantidos.
+- **No plano:** a linha da versão; AC-01 a AC-05 nas lacunas; o "confiar no Assistente" de P1 com os números da rodada.
+- **Pendências:** as issues da rodada (OK do developer) e a decisão do AC-05.
+
 ### 2026-12-28 — Ciclo "os relatórios pela conta da rede" (#1092): a v2.108
 
 - **Ciclo:** [ciclos/2026-12-28-relatorios-pela-rede.md](publicos/ciclos/2026-12-28-relatorios-pela-rede.md), PR #1094, nota técnica 399. P2 impacto alto; P1 médio; P5 baixo; P3, P4 e P6 sem impacto. Vereditos mantidos.
