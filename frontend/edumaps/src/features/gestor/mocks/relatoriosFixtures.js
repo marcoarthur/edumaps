@@ -369,6 +369,7 @@ export const ASSISTENTES_FIXTURE = [
       { tema: "ideb_escolas", titulo: "Escolas do município pelo IDEB" },
       { tema: "redes_territorio", titulo: "Redes de ensino" },
       { tema: "docentes_territorio", titulo: "Professores" },
+      { tema: "minha_escola", titulo: "Minha escola no município", opcional: true },
     ],
     opcoes: { etapa: ETAPAS },
     padroes: { etapa: "fundamental_i" },

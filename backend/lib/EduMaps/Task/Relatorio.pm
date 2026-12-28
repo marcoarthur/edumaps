@@ -50,7 +50,8 @@ sub _relatorio_gerar ($job, $args) {
       assistente => $args->{assistente},    # undef (jobs antigos) = relatorio
       tema       => $args->{tema},
       opcoes     => $args->{opcoes} // {},
-      contexto   => { cod_inep => $args->{cod_inep} },
+      # #1092: o job da conta da rede não tem escola (sem "Minha escola").
+      contexto   => { defined $args->{cod_inep} ? (cod_inep => $args->{cod_inep}) : () },
       config     => $config,
     });
   } catch ($err) {

@@ -6,6 +6,7 @@
 // composto), `?assistente` nos temas e `assistente` no POST e nos salvos.
 import { http, HttpResponse } from "msw";
 import { SESSION_TOKEN } from "./fixtures.js";
+import { REDE_TOKEN } from "@/features/rede/mocks/redeFixtures.js";
 import {
   RECORTE_PADRAO_FIXTURE,
   TEMAS_FIXTURE,
@@ -125,8 +126,8 @@ export function getConsultasJobMock(id) {
   return jobs.get(Number(id))?.consultas ?? 0;
 }
 
-const naoAutorizado = (request) =>
-  (request.headers.get("Authorization") ?? "") !== `Bearer ${SESSION_TOKEN}`;
+const naoAutorizadoCom = (token) => (request) =>
+  (request.headers.get("Authorization") ?? "") !== `Bearer ${token}`;
 
 const erro401 = () => HttpResponse.json({ error: "Faça login como gestor." }, { status: 401 });
 const erro400 = (msg) => HttpResponse.json({ error: msg }, { status: 400 });
@@ -144,21 +145,40 @@ function resultadoJob(job) {
   return { ...base, cache_hit: !!c.cacheHit };
 }
 
-export const gestorRelatoriosHandlers = [
-  http.get(`${BASE}/recorte-padrao`, ({ request, params }) => {
+/** #1092: o recorte padrão da conta da rede (sem escola; dois municípios vinculados). */
+export const RECORTE_PADRAO_REDE_FIXTURE = {
+  escola: null,
+  municipio: { codigo: "1100205", nome: "Porto Velho" },
+  uf: { codigo: "RO", nome: "Rondônia" },
+  regiao: { codigo: "N", nome: "Norte" },
+  municipios: [
+    { codigo: "1100205", nome: "Porto Velho", uf: "RO" },
+    { codigo: "1100122", nome: "Ji-Paraná", uf: "RO" },
+  ],
+};
+
+/**
+ * Os handlers dos relatórios numa base: a do gestor (/api/gestor/:cod_inep,
+ * sessão do gestor) ou a da conta da rede (#1092: /api/rede, sem escola).
+ */
+function criarHandlers({ base, token, rede = false }) {
+  const naoAutorizado = naoAutorizadoCom(token);
+  return [
+  http.get(`${base}/recorte-padrao`, ({ request, params }) => {
     if (naoAutorizado(request)) return erro401();
+    if (rede) return HttpResponse.json(RECORTE_PADRAO_REDE_FIXTURE);
     return HttpResponse.json({
       ...RECORTE_PADRAO_FIXTURE,
       escola: { ...RECORTE_PADRAO_FIXTURE.escola, cod_inep: String(params.cod_inep) },
     });
   }),
 
-  http.get(`${BASE}/assistentes`, ({ request }) => {
+  http.get(`${base}/assistentes`, ({ request }) => {
     if (naoAutorizado(request)) return erro401();
     return HttpResponse.json({ assistentes: ASSISTENTES_FIXTURE });
   }),
 
-  http.get(`${BASE}/temas`, ({ request }) => {
+  http.get(`${base}/temas`, ({ request }) => {
     if (naoAutorizado(request)) return erro401();
     const q = new URL(request.url).searchParams;
     const nivel = q.get("nivel");
@@ -170,13 +190,16 @@ export const gestorRelatoriosHandlers = [
     return HttpResponse.json({ temas });
   }),
 
-  http.post(BASE, async ({ request, params }) => {
+  http.post(base, async ({ request, params }) => {
     if (naoAutorizado(request)) return erro401();
     const body = await request.json();
     pedidos.push(body);
     const { geotag, tema } = body ?? {};
     const re = GEOTAG_RE[geotag?.nivel];
     if (!re || !re.test(String(geotag?.codigo ?? ""))) return erro400("Recorte inválido.");
+    if (geotag.nivel === "escola" && rede) {
+      return erro400("A conta da rede não gera relatórios por escola; escolha o município, a UF ou a região.");
+    }
     if (geotag.nivel === "escola" && String(geotag.codigo) !== String(params.cod_inep)) {
       return erro400("Só é possível gerar relatório da sua escola.");
     }
@@ -194,7 +217,7 @@ export const gestorRelatoriosHandlers = [
     return HttpResponse.json({ job_id: id }, { status: 202 });
   }),
 
-  http.get(`${BASE}/jobs/:job_id`, ({ request, params }) => {
+  http.get(`${base}/jobs/:job_id`, ({ request, params }) => {
     if (naoAutorizado(request)) return erro401();
     const job = jobs.get(Number(params.job_id));
     if (!job) return HttpResponse.json({ error: "Job não encontrado." }, { status: 404 });
@@ -210,7 +233,7 @@ export const gestorRelatoriosHandlers = [
 
   // ------------------------------------------------------------ salvos (fase 3)
 
-  http.post(`${BASE}/salvos`, async ({ request }) => {
+  http.post(`${base}/salvos`, async ({ request }) => {
     if (naoAutorizado(request)) return erro401();
     const body = await request.json().catch(() => ({}));
     const jobId = Number(body?.job_id);
@@ -229,7 +252,7 @@ export const gestorRelatoriosHandlers = [
     return HttpResponse.json(resumoSalvo(salvo), { status: 201 });
   }),
 
-  http.get(`${BASE}/salvos`, ({ request }) => {
+  http.get(`${base}/salvos`, ({ request }) => {
     if (naoAutorizado(request)) return erro401();
     const q = new URL(request.url).searchParams;
     const page = Math.max(1, Number(q.get("page") ?? 1) || 1);
@@ -239,18 +262,22 @@ export const gestorRelatoriosHandlers = [
     return HttpResponse.json({ items, total: salvos.length, page, per_page: perPage });
   }),
 
-  http.get(`${BASE}/salvos/:id`, ({ request, params }) => {
+  http.get(`${base}/salvos/:id`, ({ request, params }) => {
     if (naoAutorizado(request)) return erro401();
     const s = salvos.find((x) => x.id === Number(params.id));
     if (!s) return erro404("Relatório não encontrado.");
     return HttpResponse.json({ ...resumoSalvo(s), relatorio: s.relatorio });
   }),
 
-  http.delete(`${BASE}/salvos/:id`, ({ request, params }) => {
+  http.delete(`${base}/salvos/:id`, ({ request, params }) => {
     if (naoAutorizado(request)) return erro401();
     const i = salvos.findIndex((x) => x.id === Number(params.id));
     if (i < 0) return erro404("Relatório não encontrado.");
     salvos.splice(i, 1);
     return HttpResponse.json({ ok: 1 });
   }),
-];
+  ];
+}
+
+export const gestorRelatoriosHandlers = criarHandlers({ base: BASE, token: SESSION_TOKEN });
+export const redeRelatoriosHandlers = criarHandlers({ base: "/api/rede/relatorios", token: REDE_TOKEN, rede: true });

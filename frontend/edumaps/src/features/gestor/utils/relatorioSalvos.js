@@ -52,7 +52,7 @@ export function assistenteNaoPadrao(salvo) {
  * próprio assistente (modo composto: o ReportResult leva `tema.id = assistente.id`).
  * @param {{recorte?: object, tema?: object, opcoes?: object, assistente?: object, relatorio?: object}} salvo
  */
-export function urlGerarDeNovo(salvo) {
+export function urlGerarDeNovo(salvo, base = "/gestor/relatorios") {
   const recorte = salvo?.recorte ?? salvo?.relatorio?.recorte ?? {};
   const tema = salvo?.tema?.id ?? salvo?.relatorio?.tema?.id;
   const assistente = assistenteNaoPadrao(salvo);
@@ -66,5 +66,5 @@ export function urlGerarDeNovo(salvo) {
     if (v !== undefined && v !== null && v !== "") q.set(k, String(v));
   }
   q.set("gerar", "1");
-  return `/gestor/relatorios?${q.toString()}`;
+  return `${base}?${q.toString()}`;
 }

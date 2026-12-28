@@ -21,6 +21,11 @@
   // lugar ao sumário dos capítulos e às opções do próprio assistente, e o
   // pedido vai sem tema. A query aceita `assistente`. Trocar de assistente
   // cancela o polling e reajusta nível e opções.
+  //
+  // #1092: `conta="rede"` (rota /rede/relatorios) abre a mesma página para a
+  // conta da rede: sem o nível escola, o recorte padrão no município do
+  // vínculo (com a escolha entre os vínculos, quando há mais de um) e os
+  // links da rede.
   import { onMount, onDestroy } from "svelte";
   import {
     getRecortePadrao,
@@ -30,7 +35,9 @@
     gerarRelatorio,
     getJobRelatorio,
     salvarRelatorio,
+    CONTA_REDE,
   } from "../api/gestorRelatoriosApi.js";
+  import { getRedeMe } from "@/features/rede/api/redeApi.js";
   import { getRegions, getUfs, getMunicipalities } from "@/features/cluster-geotag/api/clusterApi.js";
   import { fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
   import { ApiError } from "@/shared/api/client.js";
@@ -44,6 +51,11 @@
   } from "../utils/relatorioFormatos.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
   import RelatorioView from "../components/relatorios/RelatorioView.svelte";
+
+  /** @type {{conta?: "gestor"|"rede"}} */
+  let { conta = "gestor" } = $props();
+  const ehRede = conta === "rede";
+  const BASE_PAGINA = ehRede ? "/rede/relatorios" : "/gestor/relatorios";
 
   const INTERVALO_POLLING_MS = 1500;
 
@@ -116,6 +128,7 @@
   let assistenteId = $state(ASSISTENTE_PADRAO);
 
   let padrao = $state(null);
+  let vinculo = $state(""); // #1092: o município do vínculo escolhido (conta da rede)
   let nivel = $state("municipio");
   let origem = $state("padrao"); // "padrao" | "outro" | "query"
   let recorteQuery = $state(null); // {nivel, codigo, nome} vindo da query
@@ -154,6 +167,8 @@
   );
   const composto = $derived(assistente.modo === "composto");
   const niveisDisponiveis = $derived(niveisDo(assistente));
+  // #1092: os capítulos opcionais (os da escola do gestor) não saem na conta da rede
+  const capitulos = $derived((assistente.capitulos ?? []).filter((c) => !(ehRede && c.opcional)));
 
   const tema = $derived(temas.find((t) => t.id === temaId) ?? null);
   // de onde vêm as opções (e os padrões): do tema, ou do assistente no composto
@@ -173,6 +188,10 @@
       return recorteQuery?.nivel === nivel ? { ...recorteQuery } : null;
     }
     if (origem === "padrao") {
+      if (ehRede && nivel === "municipio" && vinculo) {
+        const v = (padrao.municipios ?? []).find((x) => x.codigo === vinculo);
+        if (v) return { nivel, codigo: v.codigo, nome: v.nome };
+      }
       const p = padrao[nivel];
       return p?.codigo ? { nivel, codigo: String(p.codigo), nome: p.nome } : null;
     }
@@ -197,7 +216,8 @@
   /** Níveis (na ordem de NIVEIS) que o assistente aceita; sem `niveis`, todos. */
   function niveisDo(a) {
     const lista = Array.isArray(a?.niveis) && a.niveis.length ? a.niveis : null;
-    return lista ? NIVEIS.filter((n) => lista.includes(n.valor)) : NIVEIS;
+    const ns = lista ? NIVEIS.filter((n) => lista.includes(n.valor)) : NIVEIS;
+    return ehRede ? ns.filter((n) => n.valor !== "escola") : ns; // a rede não tem escola
   }
 
   /** O nível atual, se o assistente aceita; senão o município, ou o primeiro. */
@@ -235,11 +255,12 @@
     precisaLogin = false;
     let gerarAgora = false;
     try {
-      const me = await fetchMe();
-      inep = me.cod_inep;
+      const me = ehRede ? await getRedeMe() : await fetchMe();
+      inep = ehRede ? CONTA_REDE : me.cod_inep;
       gestor = me;
       const [recorte, lista] = await Promise.all([getRecortePadrao(inep), carregarAssistentes()]);
       padrao = recorte;
+      vinculo = recorte?.municipio?.codigo ?? "";
       assistentes = lista;
       const q = queryPendente;
       if (q?.assistente && lista.some((a) => a.id === q.assistente)) assistenteId = q.assistente;
@@ -558,7 +579,11 @@
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Relatórios</h1>
       <p class="text-sm text-gray-600 mt-1">
-        {inep ? `Escola ${inep} · ` : ""}relatórios sobre a escola e o território, a partir dos dados públicos.
+        {#if ehRede}
+          Relatórios sobre o município da rede, a UF e a região, a partir dos dados públicos.
+        {:else}
+          {inep ? `Escola ${inep} · ` : ""}relatórios sobre a escola e o território, a partir dos dados públicos.
+        {/if}
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
@@ -571,21 +596,21 @@
         >Sair</button>
       {/if}
       <a
-        href="/gestor/relatorios/salvos"
+        href="{BASE_PAGINA}/salvos"
         data-tour="relatorio-salvos"
         class="px-4 py-2 rounded-md bg-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-300 transition-colors"
       >Meus relatórios</a>
       <a
-        href={inep ? `/gestor/painel?inep=${inep}` : "/gestor/painel"}
+        href={ehRede ? "/rede" : inep ? `/gestor/painel?inep=${inep}` : "/gestor/painel"}
         class="px-4 py-2 rounded-md bg-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-300 transition-colors"
-      >← Painel</a>
+      >{ehRede ? "← Rede" : "← Painel"}</a>
     </div>
   </header>
 
   {#if carregando}
     <div class="text-center py-12"><p class="text-gray-500">Carregando o Assistente de Relatório…</p></div>
   {:else if precisaLogin}
-    <GestorLoginCard onLogin={onLogin} mensagem="Entre para gerar relatórios." />
+    <GestorLoginCard onLogin={onLogin} mensagem={ehRede ? "Entre com a conta da rede para gerar relatórios." : "Entre para gerar relatórios."} />
   {:else if error}
     <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm p-4" role="alert">{error}</div>
   {:else if padrao}
@@ -676,8 +701,25 @@
                 checked={origem === "padrao"}
                 onchange={() => trocarOrigem("padrao")}
               />
-              Da minha escola{#if padrao[nivel]?.nome}: <strong>{padrao[nivel].nome}</strong>{/if}
+              {#if ehRede}
+                Da minha rede{#if nivel !== "municipio" || (padrao.municipios ?? []).length <= 1}{#if padrao[nivel]?.nome}: <strong>{padrao[nivel].nome}</strong>{/if}{/if}
+              {:else}
+                Da minha escola{#if padrao[nivel]?.nome}: <strong>{padrao[nivel].nome}</strong>{/if}
+              {/if}
             </label>
+            {#if ehRede && nivel === "municipio" && origem === "padrao" && (padrao.municipios ?? []).length > 1}
+              <select
+                class="rounded-md border border-gray-300 px-2 py-1"
+                aria-label="Município da rede"
+                data-testid="vinculo-municipio"
+                value={vinculo}
+                onchange={(e) => { cancelarJob(); vinculo = e.currentTarget.value; }}
+              >
+                {#each padrao.municipios as m (m.codigo)}
+                  <option value={m.codigo}>{m.nome} ({m.uf})</option>
+                {/each}
+              </select>
+            {/if}
             <label class="flex items-center gap-1">
               <input
                 type="radio"
@@ -750,9 +792,9 @@
         {#if composto}
           <fieldset class="space-y-2">
             <legend class="text-sm font-semibold text-gray-900">Capítulos</legend>
-            {#if assistente.capitulos?.length}
+            {#if capitulos.length}
               <ol class="list-decimal pl-5 space-y-1 text-sm text-gray-800" data-testid="capitulos">
-                {#each assistente.capitulos as c, i (i)}
+                {#each capitulos as c, i (i)}
                   <li>{c.titulo ?? c.tema}</li>
                 {/each}
               </ol>
@@ -859,7 +901,7 @@
     {#if relatorio}
       <div class="bg-white border border-gray-200 rounded-card shadow-card p-5 print:border-0 print:shadow-none print:p-0">
         {#key relatorioJobId}
-          <RelatorioView {relatorio} acoes onSalvar={relatorioJobId ? salvarAtual : null} />
+          <RelatorioView {relatorio} acoes onSalvar={relatorioJobId ? salvarAtual : null} urlSalvos="{BASE_PAGINA}/salvos" />
         {/key}
       </div>
     {/if}

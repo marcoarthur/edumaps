@@ -16,7 +16,7 @@ import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisP
 import { RedePage,
   RedeEscolasPage,
   RedeMuralPage,
-  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedePedidosPage, RedeAutoavaliacaoPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage } from "@/features/rede";
+  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedePedidosPage, RedeAutoavaliacaoPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage, RedeRelatoriosPage, RedeRelatoriosSalvosPage, RedeRelatorioSalvoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
 import { InscricaoPublicaPage } from "@/features/inscricao";
@@ -127,6 +127,9 @@ export const routes = [
   { path: "/rede/indicadores", component: RedeIndicadoresPage },
   { path: "/rede/dinheiro", component: RedeDinheiroPage },   // #719
   { path: "/rede/ideb-esperado", component: RedeIdebEsperadoPage },   // #697
+  { path: "/rede/relatorios/salvos/:id", component: RedeRelatorioSalvoPage },   // #1092
+  { path: "/rede/relatorios/salvos", component: RedeRelatoriosSalvosPage },
+  { path: "/rede/relatorios", component: RedeRelatoriosPage },
   { path: "/rede/documento", component: RedeDocumentoPage },
   { path: "/rede/escolas/:inep/planos/:id/relatorio", component: RedeRelatorioPage },
   { path: "/admin", component: AdminTelemetryPage },

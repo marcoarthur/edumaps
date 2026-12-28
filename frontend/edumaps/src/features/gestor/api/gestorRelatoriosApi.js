@@ -13,7 +13,10 @@
 //   GET  /jobs/:job_id    → {state, progress?, result?: ReportResult+{cache_hit}, error?}
 import { apiClient } from "@/shared/api/client.js";
 
-const BASE = (inep) => `/api/gestor/${inep}/relatorios`;
+// #1092: a conta da rede usa as mesmas funções com o dono CONTA_REDE no
+// lugar do INEP (base /api/rede/relatorios, sem escola).
+export const CONTA_REDE = "rede";
+const BASE = (inep) => (inep === CONTA_REDE ? "/api/rede/relatorios" : `/api/gestor/${inep}/relatorios`);
 
 export const ESTADOS_FINAIS = ["finished", "failed"];
 

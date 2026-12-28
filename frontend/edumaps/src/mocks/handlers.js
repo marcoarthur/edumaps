@@ -12,7 +12,7 @@ import { gestorCanaisHandlers } from "@/features/gestor/mocks/canaisHandlers.js"
 import { gestorEnviosHandlers } from "@/features/gestor/mocks/enviosHandlers.js";
 import { gestorOsmHandlers } from "@/features/gestor/mocks/osmHandlers.js";
 import { gestorInfluenciaHandlers } from "@/features/gestor/mocks/influenciaHandlers.js";
-import { gestorRelatoriosHandlers } from "@/features/gestor/mocks/relatoriosHandlers.js";
+import { gestorRelatoriosHandlers, redeRelatoriosHandlers } from "@/features/gestor/mocks/relatoriosHandlers.js";
 import { gestorPlanosHandlers } from "@/features/gestor/mocks/planosHandlers.js";
 import { gestorMuralHandlers } from "@/features/gestor/mocks/muralHandlers.js";
 import { gestorAssessorHandlers } from "@/features/gestor/mocks/assessorHandlers.js";
@@ -52,6 +52,7 @@ export const handlers = [
   ...gestorOsmHandlers,
   ...gestorInfluenciaHandlers,
   ...gestorRelatoriosHandlers,
+  ...redeRelatoriosHandlers,
   ...gestorPlanosHandlers,
   ...redeHandlers,
   ...configHandlers,

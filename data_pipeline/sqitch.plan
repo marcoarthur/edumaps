@@ -261,3 +261,4 @@ rede_whatsapp [canal_envios_telegram] 2026-12-21T20:00:00Z Marco Arthur <arthurp
 autoavaliacao_indique [rede_whatsapp] 2026-12-21T22:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1033: a autoavaliacao da escola pelo Indique, as cores, as prioridades e o vinculo com o plano
 rede_convites_email [autoavaliacao_indique] 2026-12-21T23:30:00Z Marco Arthur <arthurpbs@gmail.com> # #1042: o convite das escolas em lote por e-mail, a situacao do e-mail no convite
 rede_escolas_ano_ideb_etapa [ideb_oficial_rede_escolas] 2026-12-28T16:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1091 (RT-02): a edição do IDEB por etapa na mv_rede_escolas
+relatorios_salvos_rede [relatorios_salvos_assistente] 2026-12-28T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1092 (RT-03): os salvos da conta da rede, sem escola (cod_inep opcional)

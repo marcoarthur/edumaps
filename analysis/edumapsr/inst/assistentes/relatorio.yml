@@ -7,7 +7,7 @@
 id: relatorio
 titulo: Relatório por tema
 descricao: Um relatório sobre um tema escolhido (IDEB, redes, professores, gestores, a sua escola...), para o recorte que você escolher.
-publico: [gestor]
+publico: [gestor, rede]
 modo: tema
 niveis: [municipio, uf, regiao, escola]
 temas:

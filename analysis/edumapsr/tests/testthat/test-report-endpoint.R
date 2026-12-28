@@ -142,7 +142,7 @@ test_that("GET /report/assistentes lista os assistentes do pacote", {
   eda <- r$body$assistentes[[2]]
   expect_equal(eda$modo, "composto")
   expect_equal(eda$niveis, list("municipio"))
-  expect_equal(eda$publico, list("gestor"))
+  expect_equal(eda$publico, list("gestor", "rede"))
   expect_equal(eda$padroes$etapa, "fundamental_i")
   expect_equal(eda$capitulos[[1]], list(id = "redes_territorio", tema = "redes_territorio", titulo = "Redes de ensino"))
   expect_true(isTRUE(eda$capitulos[[5]]$opcional))

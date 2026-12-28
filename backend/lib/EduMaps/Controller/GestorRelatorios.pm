@@ -20,6 +20,15 @@ use EduMaps::Roles::Business::Gestor::Relatorios ();
 #   GET    .../relatorios/salvos/:id    resumo + relatorio (ReportResult)
 #   DELETE .../relatorios/salvos/:id    exclui
 
+# Ganchos da conta (#1092): o EduMaps::Controller::RedeRelatorios troca a
+# checagem de dono, o INEP da sessão, o público dos assistentes e a base das
+# URLs; o resto (validação, job, salvos) é o mesmo.
+sub _dono_ok($self)        { $self->_gestor_inep_ok }
+sub _cod_inep_sessao($self) { '' . $self->param('cod_inep') }
+sub _publico($self)        { 'gestor' }
+sub _base_url($self)       { '/api/gestor/' . $self->param('cod_inep') . '/relatorios' }
+sub _conta_job($self)      { () }
+
 use constant ERRO_R_INDISPONIVEL =>
   'O serviço de relatórios está indisponível no momento. Tente novamente em alguns minutos.';
 
@@ -31,7 +40,7 @@ sub _scalar ($v) {
 }
 
 sub recorte_padrao($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
   my $cod_inep = $self->param('cod_inep');
 
   my $recorte = $self->model('Gestor')->recorte_padrao($cod_inep)
@@ -53,7 +62,7 @@ sub _lista ($v) {
 }
 
 sub assistentes($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
 
   my $assistentes = $self->_assistentes
     // return $self->render(json => { error => ERRO_R_INDISPONIVEL }, status => 502);
@@ -62,7 +71,7 @@ sub assistentes($self) {
 }
 
 sub temas($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
 
   my $assistente = $self->param('assistente');
   if (defined $assistente && length $assistente) {
@@ -96,15 +105,15 @@ sub temas($self) {
 }
 
 sub criar($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
   my $gestor   = $self->stash('gestor');
-  my $cod_inep = '' . $self->param('cod_inep');
+  my $cod_inep = $self->_cod_inep_sessao;
 
   my $input = $self->_input;
   return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400)
     unless ref $input eq 'HASH';
 
-  my ($geotag, $erro) = $self->model('Gestor')->geotag_valido($input->{geotag}, $gestor->{cod_inep});
+  my ($geotag, $erro) = $self->model('Gestor')->geotag_valido($input->{geotag}, $cod_inep);
   return $self->render(json => { error => $erro }, status => 400) unless $geotag;
 
   # Fase 4: assistente opcional (padrão: Relatório por tema).
@@ -135,6 +144,7 @@ sub criar($self) {
     geotag     => $geotag,
     assistente => $assistente,
     opcoes     => $opcoes,
+    $self->_conta_job,
   );
 
   # No `composto` os capítulos são fixos: o tema é opcional e ignorado.
@@ -155,14 +165,12 @@ sub criar($self) {
 
   my $job_id = $self->gerar_relatorio(\%job);
 
-  $self->res->headers->header(
-    Location => "/api/gestor/$cod_inep/relatorios/jobs/$job_id"
-  );
+  $self->res->headers->header(Location => $self->_base_url . "/jobs/$job_id");
   $self->render(status => 202, json => { job_id => $job_id });
 }
 
 sub job($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
 
   my $info = $self->_job_do_gestor($self->param('job_id'))
     or return $self->_render_not_found('Relatório não encontrado.');
@@ -189,9 +197,9 @@ sub job($self) {
 # --- relatórios salvos (Fase 3) ---------------------------------------------
 
 sub salvos_criar($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
   my $gestor   = $self->stash('gestor');
-  my $cod_inep = '' . $self->param('cod_inep');
+  my $cod_inep = $self->_cod_inep_sessao;
 
   my $input = $self->_input;
   return $self->render(json => { error => 'Corpo JSON inválido' }, status => 400)
@@ -217,14 +225,12 @@ sub salvos_criar($self) {
     status => 409,
   ) unless $salvo;
 
-  $self->res->headers->header(
-    Location => "/api/gestor/$cod_inep/relatorios/salvos/$salvo->{id}"
-  );
+  $self->res->headers->header(Location => $self->_base_url . "/salvos/$salvo->{id}");
   $self->render(status => ($novo ? 201 : 200), json => $salvo);
 }
 
 sub salvos_listar($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
   my $gestor = $self->stash('gestor');
 
   my $page     = $self->param('page')     // 1;
@@ -238,7 +244,7 @@ sub salvos_listar($self) {
 }
 
 sub salvos_detalhe($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
   my $gestor = $self->stash('gestor');
 
   my $salvo = $self->model('Gestor')->relatorio_salvo($gestor->{id}, $self->param('id'))
@@ -247,7 +253,7 @@ sub salvos_detalhe($self) {
 }
 
 sub salvos_excluir($self) {
-  return unless $self->_gestor_inep_ok;
+  return unless $self->_dono_ok;
   my $gestor = $self->stash('gestor');
 
   $self->model('Gestor')->excluir_relatorio_salvo($gestor->{id}, $self->param('id'))
@@ -260,7 +266,7 @@ sub salvos_excluir($self) {
 # sem distinguir os casos (não vaza a existência de jobs alheios).
 sub _job_do_gestor($self, $job_id) {
   my $gestor   = $self->stash('gestor');
-  my $cod_inep = '' . $self->param('cod_inep');
+  my $cod_inep = $self->_cod_inep_sessao // '';
 
   my $job  = $self->minion->job($job_id);
   my $info = $job ? $job->info : undef;
@@ -271,11 +277,12 @@ sub _job_do_gestor($self, $job_id) {
         && $info->{task} eq 'relatorio_gerar'
         && ref $args eq 'HASH'
         && ($args->{gestor_id} // '') eq ($gestor->{id} // '')
-        && ($args->{cod_inep}  // '') eq $cod_inep;
+        && ($args->{cod_inep}  // '') eq $cod_inep
+        && ($args->{conta} // 'gestor') eq $self->_publico;
   return $info;
 }
 
-# Assistentes do R visíveis ao gestor (`publico` contém `gestor`), como
+# Assistentes do R visíveis à conta (`publico` contém `gestor`, ou `rede`), como
 # arrayref, ou undef se o R falhar.
 sub _assistentes($self) {
   my $res = eval { $self->analytics->run_report_assistentes };
@@ -292,7 +299,7 @@ sub _assistentes($self) {
     grep {
       my $def = $_;
       ref $def eq 'HASH'
-        && grep { defined $_ && !ref $_ && $_ eq 'gestor' } _lista($def->{publico})
+        && grep { defined $_ && !ref $_ && $_ eq $self->_publico } _lista($def->{publico})
     } @$lista
   ];
 }

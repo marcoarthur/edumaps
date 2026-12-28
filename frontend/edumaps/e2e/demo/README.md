@@ -50,6 +50,17 @@ Variáveis:
 | `DEMO_RES` | `1280x720` | a resolução do viewport e do vídeo (ex.: `1920x1080`) |
 | `DEMO_PAUSA` | `1000` | a pausa base entre os passos, em ms |
 | `DEMO_IMAGEM` | `mcr.microsoft.com/playwright:v1.66.0-noble` | a imagem do Playwright |
+| `DEMO_ANALYTICS_URL` | `http://127.0.0.1:8000` | o serviço R dos demos `@analytics` |
+| `DEMO_OLLAMA_MODEL` / `DEMO_OLLAMA_URL` | `qwen3.5:9b` / `http://host.docker.internal:11434` | o modelo local que redige os relatórios dos demos `@analytics` |
+
+**Demos `@analytics`** (#1092): o título do teste com `@analytics` faz o
+`run.sh` exigir o serviço R (o `analytic` do Docker local, que lê a base
+dele), passar `ANALYTICS_URL` e um timeout de 300 s ao backend e subir um
+worker da fila `analytics`. O R lê a base do Docker local, não o banco de
+fixtures. Por isso o seed desses demos usa **municípios reais** (dados públicos)
+que também estejam no banco de fixtures. A redação vai ao Ollama local, nunca a
+um LLM externo. O cache dos relatórios fica no banco de fixtures, então a
+segunda gravação já não espera o R.
 
 Cada demo leva de 30 s a 1 min, mais cerca de 10 s de contêiner; o build da SPA é feito uma vez, no primeiro (em `e2e-demo-output/.dist`).
 
