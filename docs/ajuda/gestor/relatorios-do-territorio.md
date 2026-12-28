@@ -1,7 +1,7 @@
 ---
 titulo: "Relatórios do território"
 publico: [gestor]
-modulo: analise
+modulo: gestor
 nivel: basico
 status: ativo
 relacionadas: [painel-da-escola, escolas-semelhantes, rede-municipal]
