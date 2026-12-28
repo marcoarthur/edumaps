@@ -31,6 +31,15 @@ group all => qw( backend.edumaps database.edumaps analytic.edumaps );
 # Sem a variável, a unit era reescrita com a chave vazia e todos os segredos
 # do AppConfig (tokens de bot, WhatsApp, chave do Assistente) ficavam
 # ilegíveis no servidor, sem nenhum aviso. Agora o deploy aborta antes.
+# Commit do eduBR fixado no pino único analysis/edumapsr/inst/edubr.lock
+# (#1091), lido do working tree local (o rex roda de backend/script/deploy).
+sub edubr_lock_commit {
+  my $lock = path(__FILE__)->dirname->child('../../../analysis/edumapsr/inst/edubr.lock');
+  my ($sha) = $lock->slurp =~ /^Commit:\s*([0-9a-f]{40})\s*$/m;
+  die "edubr.lock sem Commit válido: $lock\n" unless $sha;
+  return $sha;
+}
+
 sub _require_master_key {
   return if length get('config_master_key');
   die "EDUMAPS_CONFIG_MASTER_KEY vazia: exporte a master key antes do deploy "
@@ -377,10 +386,12 @@ task deploy_analytics_dev => 'analytic.edumaps' => sub {
   }, cwd => $path, env => $env;
 
   # eduBR (#219): pacote de outro repositório, instalado do GitHub público em
-  # COMMIT FIXO — reprodutível e independente do clone local. Para atualizar,
-  # troque $edubr_ref (e registre no memory.md). Reinstala só se o commit
-  # instalado (RemoteSha) for outro.
-  my $edubr_ref = '2dc9af929742896d575e2e147e7e2c253a346ba8';
+  # COMMIT FIXO — reprodutível e independente do clone local. O commit vem de
+  # analysis/edumapsr/inst/edubr.lock, o pino único (#1091): para atualizar,
+  # troque esse arquivo (e o Remotes do DESCRIPTION; o teste
+  # t/06-tools/edubr_lock.t confere). Reinstala só se o commit instalado
+  # (RemoteSha) for outro.
+  my $edubr_ref = edubr_lock_commit();
   run qq{
     set -e
     ATUAL=\$(Rscript -e "cat(tryCatch(utils::packageDescription('eduBR')\\\$RemoteSha, error=function(e) ''))" 2>/dev/null || true)

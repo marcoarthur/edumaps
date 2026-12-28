@@ -246,6 +246,22 @@ Rscript inst/scripts/dependencias.R instalar DESCRIPTION https://cloud.r-project
 No host, o `plumber` exige a biblioteca de sistema `libsodium-dev`
 (`sudo apt-get install libsodium-dev`).
 
+**O eduBR fica fixado num pino só** (#1091): `analysis/edumapsr/inst/edubr.lock`,
+com a tag (`vX.Y.Z`) e o commit do eduBR. A imagem `analytic` (Dockerfile), o
+CI (`analytics-tests.yml`) e o deploy no LXC (`Rexfile`) leem o commit desse
+arquivo; o `Remotes` do `DESCRIPTION` repete o commit por extenso (o R não lê
+outro arquivo), e `backend/t/06-tools/edubr_lock.t` falha se divergirem. Em
+tempo de execução, o `/health` do serviço analítico, o rodapé de cada
+relatório e a página de fontes (`/api/fontes/motor`) dizem a versão e o
+commit do eduBR em uso.
+
+Para atualizar o eduBR: no repositório dele, a mudança com a versão nova no
+`DESCRIPTION` e no `NEWS.md`, o merge e a tag anotada `vX.Y.Z` no commit do
+merge; aqui, o `Commit` e a `Tag` do `edubr.lock` e o `Remotes` do
+`DESCRIPTION`, no mesmo PR, e a linha no `memory.md`. A edição mais recente do
+IDEB vem do eduBR (`eduBR_ultima_edicao_ideb()`): a edição nova chega com a
+versão nova dele, não com uma constante no `edumapsr`.
+
 ## Vídeo de demonstração por funcionalidade (decisão de 2026-12-23)
 
 **Toda funcionalidade nova com tela ganha o seu demo no mesmo ciclo**: um

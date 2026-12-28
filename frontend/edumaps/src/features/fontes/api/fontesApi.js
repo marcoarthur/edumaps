@@ -17,6 +17,15 @@ export function getFontes() {
   return promessa;
 }
 
+/**
+ * A versão do eduBR (o motor dos relatórios) que o serviço analítico usa
+ * (#1091). `null` quando o serviço não responde: a página segue sem a linha.
+ * @returns {Promise<object|null>}
+ */
+export function getMotor() {
+  return apiClient.get("/api/fontes/motor").catch(() => null);
+}
+
 /** Só para testes: esquece a promessa guardada. */
 export function _resetFontes() {
   promessa = null;

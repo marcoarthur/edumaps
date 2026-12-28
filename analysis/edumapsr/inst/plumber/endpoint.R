@@ -795,6 +795,13 @@ function(req, res) {
 }
 
 #* @get /health
-function() {
-  list(status = "ok")
+function(res) {
+  res$serializer <- plumber::serializer_json(auto_unbox = TRUE, na = "null", null = "null")
+  # As versões do motor (#1091): o edumapsr e o eduBR instalado diante do
+  # pino (inst/edubr.lock). O backend mostra o eduBR em /fontes.
+  list(
+    status = "ok",
+    edumaps_analytics = as.character(utils::packageVersion("edumapsAnalytics")),
+    edubr = edubr_versao_info()
+  )
 }

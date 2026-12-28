@@ -80,6 +80,12 @@ pesquisador, ele concentrará as análises mais profundas.
 - Sistema pode **citar a fonte de cada número** (edição do IDEB ou do Censo,
   recorte e quantidade de escolas ou municípios) e avisar quando os dados
   estão incompletos.
+- Sistema usa **sempre a edição mais recente do IDEB** em todos os temas e
+  capítulos, e mostra, no município, o **IDEB oficial da rede** publicado pelo
+  INEP ao lado da média das escolas. Na tabela das redes, diz a edição de cada
+  IDEB quando a rede não teve nota na mais recente.
+- Sistema pode dizer **qual versão do motor de análise** gerou cada relatório
+  (no rodapé) e, na página de fontes, qual versão está em uso.
 - Sistema pode **reaproveitar relatórios já gerados** no mesmo dia, entregando
   na hora o mesmo pedido repetido.
 - Gestor pode **exportar** o relatório em **PDF**, pela impressão do

@@ -27,6 +27,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 | ver os indicadores da escola | [Painel da Escola](painel-da-escola.md) |
 | saber onde a escola precisa de atenção | [Perfil da escola](perfil-da-escola.md) |
 | achar escolas parecidas para comparar | [Escolas semelhantes](escolas-semelhantes.md) |
+| gerar um relatório pronto da escola ou do município | [Relatórios do território](relatorios-do-territorio.md) |
 | saber de onde vêm os alunos | [Área de influência](area-de-influencia.md) |
 | ver serviços e equipamentos perto da escola | [Equipamentos no entorno](equipamentos-no-entorno.md) |
 | entender o índice de vulnerabilidade | [IVET](ivet.md) |

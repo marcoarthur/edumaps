@@ -94,6 +94,8 @@ test_that("os preditores fixos existem nas covariáveis do eduBR", {
 # ideb_escolas
 
 test_that("ideb_escolas lista as escolas do município ordenadas e com indicadores determinísticos", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   tools <- fake_edubr_tools()
   r <- fake_report(geo_ubatuba, "ideb_escolas", tools = tools, contexto = gestor)
 
@@ -233,6 +235,8 @@ test_that("a linha do gestor vai ao LLM mesmo além do teto de linhas", {
 # infraestrutura_ideb
 
 test_that("infraestrutura_ideb chama a regressão com a especificação fixa", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   tools <- fake_edubr_tools()
   fake_report(list(nivel = "uf", codigo = "BA"), "infraestrutura_ideb",
               opcoes = list(etapa = "fundamental_ii"), tools = tools)
@@ -305,6 +309,8 @@ test_that("report_direcao e report_seguranca aplicam os limiares do contrato", {
 })
 
 test_that("infraestrutura_ideb: tabelas técnicas recolhidas, formatos e aviso associacao", {
+  # A edição dos fakes é 2023; a mais recente vem do eduBR instalado (#1091).
+  local_mocked_bindings(report_ideb_ano = function() 2023L)
   r <- fake_report(list(nivel = "uf", codigo = "SP"), "infraestrutura_ideb")
   coef <- report_secao(r, "coeficientes")
   expect_true(isTRUE(coef$recolhida))

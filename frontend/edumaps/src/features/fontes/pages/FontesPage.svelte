@@ -5,7 +5,7 @@
   // análises — órgão, ano/período do dado, data da carga, arquivos com
   // SHA-256 — e as regras de leitura que valem para todas as telas.
   import { onMount } from "svelte";
-  import { getFontes } from "../api/fontesApi.js";
+  import { getFontes, getMotor } from "../api/fontesApi.js";
   import { dataBR, textoAnoFolha } from "../utils.js";
   import { IndiceSecoes, Secao } from "@/shared/ui";
 
@@ -59,7 +59,11 @@
   const tamanho = (b) =>
     b == null ? "" : b >= 1048576 ? `${(b / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB` : `${Math.round(b / 1024)} KB`;
 
+  // #1091: o eduBR que gera os relatórios (versão e commit), do serviço analítico.
+  let motor = $state(null);
+
   onMount(async () => {
+    getMotor().then((m) => (motor = m));
     try {
       fontes = await getFontes();
     } catch {
@@ -219,6 +223,14 @@
     </div>
     </Secao>
     {/each}
+  {/if}
+  {#if motor?.edubr?.versao}
+    <p class="text-xs text-gray-600" data-testid="motor-edubr">
+      Os relatórios do território são gerados pelo pacote eduBR {motor.edubr.versao}{#if motor.edubr.commit}{` (commit ${motor.edubr.commit.slice(0, 7)})`}{/if}.
+      {#if motor.edubr.confere === false}
+        <span class="text-amber-900">O serviço roda um commit diferente do fixado ({motor.edubr.tag_fixada}).</span>
+      {/if}
+    </p>
   {/if}
   </div>
 </div>

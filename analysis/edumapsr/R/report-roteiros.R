@@ -124,6 +124,42 @@ report_prop <- function(num, den) {
 # ---------------------------------------------------------------------------
 # Tema: IDEB do território
 
+#' IDEB oficial do INEP das redes de um município (#1091)
+#'
+#' Lido de `redes_municipio` (a `mv_rede_escolas`): só os valores de origem
+#' `inep`, com a edição da etapa (`ano_ideb_<etapa>`). Sem a ferramenta
+#' (testes com ferramentas injetadas) ou sem as colunas, devolve vazio e o
+#' tema segue só com a média das escolas.
+#'
+#' @return data.frame `rede` (minúsculas), `ideb`, `ano`.
+#' @keywords internal
+report_ideb_oficial_municipio <- function(source, model, etapa, alvo, acc) {
+  vazio <- data.frame(rede = character(), ideb = numeric(), ano = integer())
+  col <- REPORT_DESFECHO_ETAPA[[etapa]]
+  if (is.null(col) || !"redes_municipio" %in% names(source$tools)) return(vazio)
+  # Só as redes que o INEP publica por município (municipal e estadual): uma
+  # chamada por rede, cada uma abaixo do teto de linhas. Sem filtro de rede,
+  # a UF grande passa do teto e vira cinco chamadas (~12 s em SP).
+  rows <- edubr_bind_rows(lapply(c("Municipal", "Estadual"), function(r) {
+    edubr_fetch_within(
+      source, "redes_municipio", list(uf = model$uf, rede = r, n = 1000L),
+      keep = alvo, splits = report_rede_splits(r)
+    )$rows
+  }))
+  ed_col <- paste0("ano_", col)
+  or_col <- sub("^ideb_", "ideb_origem_", col)
+  if (!nrow(rows) || is.null(rows[[col]]) || is.null(rows[[ed_col]]) || is.null(rows[[or_col]])) {
+    return(vazio)
+  }
+  ok <- !is.na(rows[[col]]) & rows[[or_col]] %in% "inep"
+  data.frame(
+    rede = tolower(as.character(rows$rede[ok])),
+    ideb = as.numeric(rows[[col]][ok]),
+    ano = as.integer(rows[[ed_col]][ok]),
+    stringsAsFactors = FALSE
+  )
+}
+
 #' Roteiro do tema `ideb_territorio` (`ideb_agregado`)
 #' @keywords internal
 roteiro_ideb_territorio <- function(model, source) {
@@ -136,7 +172,7 @@ roteiro_ideb_territorio <- function(model, source) {
   # territorio: linha do recorte; ref: linha do nível de cima;
   # comparativo: linhas do mesmo nível (para o gráfico);
   # terr_rede/ref_rede: separação por rede (só sem filtro de rede).
-  terr <- ref <- comparativo <- terr_rede <- ref_rede <- data.frame()
+  terr <- ref <- comparativo <- terr_rede <- ref_rede <- oficial <- data.frame()
   ref_label <- NULL
   escopo <- NULL
 
@@ -176,6 +212,7 @@ roteiro_ideb_territorio <- function(model, source) {
       ref_rede <- chamar(list(nivel = "uf", uf = model$uf, por_rede = TRUE))
     }
     escopo <- sprintf("municípios de %s", model$uf)
+    oficial <- report_ideb_oficial_municipio(source, model, etapa, alvo, acc)
   } else if (model$nivel == "uf") {
     recorte <- report_recorte_static(model)
     comparativo <- chamar(list(nivel = "uf", regiao = model$regiao))
@@ -214,7 +251,13 @@ roteiro_ideb_territorio <- function(model, source) {
           "Escolas com nota", terr$escolas_com_nota, "inteiro",
           if (nrow(ref)) list(rotulo = ref_label, valor = ref$escolas_com_nota)
         ),
-        report_kpi("Escolas no IDEB", terr$escolas, "inteiro")
+        report_kpi("Escolas no IDEB", terr$escolas, "inteiro"),
+        {
+          # O IDEB que o INEP publica para a rede municipal (#1091), na
+          # mesma edição; a média acima é das escolas, todas as redes.
+          mun <- if (nrow(oficial)) oficial[oficial$rede == "municipal" & oficial$ano == ano, , drop = FALSE] else oficial
+          if (nrow(mun)) report_kpi(sprintf("IDEB oficial da rede municipal %s (INEP)", ano), mun$ideb[[1]], "decimal1")
+        }
       )
     )
   } else {
@@ -235,15 +278,26 @@ roteiro_ideb_territorio <- function(model, source) {
     tab <- report_order_rede(tab)
     colunas <- list(
       report_col("rede", "Rede"),
-      report_col("ideb_medio", sprintf("IDEB — %s", recorte$nome), "decimal1"),
+      report_col("ideb_medio", sprintf("IDEB — %s (média das escolas)", recorte$nome), "decimal1"),
       report_col("escolas_com_nota", "Escolas com nota", "inteiro")
     )
+    if (nrow(oficial)) {
+      of <- oficial[oficial$ano == ano, , drop = FALSE]
+      tab$ideb_oficial <- of$ideb[match(tolower(tab$rede), of$rede)]
+      if (any(!is.na(tab$ideb_oficial))) {
+        colunas[[length(colunas) + 1L]] <- report_col("ideb_oficial", "IDEB oficial da rede (INEP)", "decimal1")
+      }
+    }
     if (!is.null(ref_label)) {
       colunas[[length(colunas) + 1L]] <- report_col("ideb_referencia", sprintf("IDEB — %s", ref_label), "decimal1")
     }
     secoes[[length(secoes) + 1L]] <- report_section_table(
       "ideb_por_rede", "IDEB por rede", colunas, tab,
-      nota = "Média simples das escolas com nota (não ponderada por matrículas). Compare só dentro da mesma edição e etapa."
+      nota = paste(
+        "Média simples das escolas com nota (não ponderada por matrículas).",
+        if (nrow(oficial)) "O IDEB oficial é o que o INEP publica para a rede no município, na mesma edição; difere da média porque é calculado sobre os alunos da rede." else NULL,
+        "Compare só dentro da mesma edição e etapa."
+      )
     )
     if (!is.null(ref_label) && nrow(ref_rede)) {
       series <- list(
@@ -292,6 +346,7 @@ roteiro_ideb_territorio <- function(model, source) {
       "- O IDEB vai de 0 a 10 e combina aprovação e notas do SAEB.",
       sprintf("- Os números são da edição %s do IDEB, %s.", ano, report_etapa_label(etapa)),
       "- A média é simples entre as escolas com nota: escolas grandes e pequenas pesam igual.",
+      if (nrow(oficial)) "- No município, o IDEB oficial da rede é o que o INEP publica; é ele que aparece nas outras telas do EduMaps." else NULL,
       "- Compare só dentro da mesma edição, etapa e rede; escolas sem nota (poucos alunos avaliados) ficam de fora.",
       "- Diferenças entre territórios descrevem a situação, não explicam as causas.",
       sep = "\n"
@@ -306,6 +361,34 @@ REDES_COUNT_COLS <- c(
   "total_escolas", "total_matriculas", "total_docentes",
   "docentes_superior", "docentes_concursados"
 )
+
+#' Colunas do IDEB por etapa na tabela das redes (rótulos)
+#' @keywords internal
+REDES_IDEB_COLS <- c(
+  ideb_fund_i = "IDEB anos iniciais",
+  ideb_fund_ii = "IDEB anos finais",
+  ideb_medio = "IDEB ensino médio"
+)
+
+#' Texto do IDEB de uma rede com a edição e a origem (#1091)
+#'
+#' "6,4" na edição mais recente; "4,6 (2011)" quando a rede só teve nota numa
+#' edição anterior; "6,8 (2017, média das escolas)" quando o valor não é o
+#' oficial do INEP. Vazio (`NA`) quando a rede não foi avaliada.
+#'
+#' @keywords internal
+report_ideb_rede_txt <- function(valor, edicao, origem, ultima) {
+  vapply(seq_along(valor), function(i) {
+    v <- suppressWarnings(as.numeric(valor[[i]]))
+    if (is.na(v)) return(NA_character_)
+    partes <- character()
+    ed <- suppressWarnings(as.integer(edicao[[i]]))
+    if (!is.na(ed) && ed != ultima) partes <- c(partes, as.character(ed))
+    if (identical(as.character(origem[[i]]), "media_escolas")) partes <- c(partes, "média das escolas")
+    txt <- report_format_value(v, "decimal1")
+    if (length(partes)) paste0(txt, " (", paste(partes, collapse = ", "), ")") else txt
+  }, character(1))
+}
 
 #' Roteiro do tema `redes_territorio` (`redes_municipio`)
 #' @keywords internal
@@ -373,20 +456,30 @@ roteiro_redes_territorio <- function(model, source) {
       "calculados pelo EduMaps sobre essas somas."
     )
     if (model$nivel == "municipio") {
-      # No município a linha da rede já traz o IDEB médio da rede.
-      por_rede$ideb_fund_i <- rows$ideb_fund_i[match(por_rede$rede, rows$rede)]
-      por_rede$ideb_fund_ii <- rows$ideb_fund_ii[match(por_rede$rede, rows$rede)]
-      por_rede$ideb_medio <- rows$ideb_medio[match(por_rede$rede, rows$rede)]
-      ano_ideb <- suppressWarnings(max(rows$ano_ideb, na.rm = TRUE))
-      colunas <- c(colunas, list(
-        report_col("ideb_fund_i", sprintf("IDEB anos iniciais (%s)", ano_ideb), "decimal1"),
-        report_col("ideb_fund_ii", sprintf("IDEB anos finais (%s)", ano_ideb), "decimal1"),
-        report_col("ideb_medio", sprintf("IDEB ensino médio (%s)", ano_ideb), "decimal1")
-      ))
-      nota <- paste(
-        "Dados do Censo Escolar por rede no município; o IDEB é a média das",
-        "escolas da rede na edição indicada (vazio = rede não avaliada)."
-      )
+      # No município a linha da rede já traz o IDEB da rede: o oficial do
+      # INEP ou, sem ele, a média das escolas (#925), cada etapa na última
+      # edição em que a rede teve nota. A edição de cada etapa vem da MV
+      # (ano_ideb_<etapa>, #1091); a etapa de edição anterior à mais recente
+      # leva o ano no texto, para não ser lida como um retrato do mesmo ano.
+      m <- match(por_rede$rede, rows$rede)
+      ult <- report_ideb_ano()
+      for (col in names(REDES_IDEB_COLS)) {
+        por_rede[[col]] <- rows[[col]][m]
+        ed_col <- paste0("ano_", col)
+        edicao <- if (!is.null(rows[[ed_col]])) rows[[ed_col]][m] else rows$ano_ideb[m]
+        origem <- rows[[sub("^ideb_", "ideb_origem_", col)]]
+        origem <- if (!is.null(origem)) origem[m] else rep(NA_character_, length(m))
+        por_rede[[paste0(col, "_txt")]] <- report_ideb_rede_txt(por_rede[[col]], edicao, origem, ult)
+      }
+      colunas <- c(colunas, lapply(names(REDES_IDEB_COLS), function(col) {
+        report_col(paste0(col, "_txt"), REDES_IDEB_COLS[[col]])
+      }))
+      nota <- sprintf(paste(
+        "Dados do Censo Escolar por rede no município. O IDEB é o oficial do",
+        "INEP para a rede, na edição %s; entre parênteses, a edição quando a",
+        "rede não teve nota na mais recente, e \"média das escolas\" onde o INEP",
+        "não divulga o IDEB da rede (vazio = rede não avaliada)."
+      ), ult)
     }
     secoes[[length(secoes) + 1L]] <- report_section_table(
       "redes", "Redes de ensino", colunas, por_rede, nota = nota
@@ -422,7 +515,7 @@ roteiro_redes_territorio <- function(model, source) {
 
   report_add_fonte(acc, report_fonte(
     "redes_municipio",
-    "Redes escolares por município (escolas, matrículas, professores e IDEB médio)",
+    "Redes escolares por município (escolas, matrículas, professores e IDEB da rede)",
     "Censo Escolar 2025", escopo, n_lidas
   ))
 
@@ -710,10 +803,6 @@ roteiro_gestores_territorio <- function(model, source) {
 # ---------------------------------------------------------------------------
 # Tema: Tendência do IDEB
 
-#' Edições bienais do IDEB
-#' @keywords internal
-REPORT_EDICOES_IDEB <- seq(2005L, 2023L, by = 2L)
-
 #' Roteiro do tema `tendencia_ideb` (`tendencia_ideb_regiao` + série do
 #' `ideb_agregado` por edição)
 #' @keywords internal
@@ -733,7 +822,7 @@ roteiro_tendencia_ideb <- function(model, source) {
   serie <- list()
   sem_edicao <- integer()
   n_serie <- 0L
-  for (ano in REPORT_EDICOES_IDEB) {
+  for (ano in report_edicoes_ideb()) {
     e <- edubr_call(source, "ideb_agregado", list(etapa = etapa, rede = rede, nivel = "regiao", ano = ano))
     rows <- edubr_rows(e)
     if (!nrow(rows)) {
@@ -821,7 +910,11 @@ roteiro_tendencia_ideb <- function(model, source) {
   report_add_fonte(acc, report_fonte(
     "tendencia_ideb_regiao",
     "Tendência linear do IDEB médio por macrorregião",
-    sprintf("IDEB %s — %s", paste(range(REPORT_EDICOES_IDEB), collapse = "–"), report_etapa_short(etapa)),
+    sprintf(
+      "IDEB %s — %s",
+      paste(if (nrow(serie)) range(serie$ano) else range(report_edicoes_ideb()), collapse = "–"),
+      report_etapa_short(etapa)
+    ),
     "macrorregiões do Brasil", length(env$dados)
   ))
   if (n_serie) {
@@ -883,7 +976,13 @@ roteiro_minha_escola <- function(model, source) {
   doc <- rows[rows$dimensao == "Docentes", , drop = FALSE]
   infra <- rows[rows$dimensao == "Infraestrutura", , drop = FALSE]
 
-  itens <- lapply(seq_len(nrow(ideb)), function(i) {
+  # Nos números do alto, só as etapas que a escola ainda oferta (#1091): a
+  # nota de uma etapa encerrada (ex.: anos finais de 2007) fica na tabela,
+  # marcada como histórica, e não entre os números principais.
+  of_kpi <- ideb$ofertada %||% rep(NA, nrow(ideb))
+  ideb_kpi <- ideb[!(of_kpi %in% FALSE), , drop = FALSE]
+  itens <- lapply(seq_len(nrow(ideb_kpi)), function(i) {
+    ideb <- ideb_kpi
     report_kpi(
       ideb$item[[i]], ideb$escola[[i]], "decimal1",
       list(rotulo = sprintf("%s (%s)", ctx$municipio %||% "Município", rede_txt), valor = ideb$municipio[[i]])

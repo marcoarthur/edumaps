@@ -49,6 +49,11 @@ describe("RelatorioView", () => {
     expect(within(screen.getByTestId("relatorio-avisos")).getByText(/limitada a 1000 linhas/)).toBeInTheDocument();
   });
 
+  it("rodapé diz a versão e o commit do eduBR que gerou o relatório (#1091)", () => {
+    render(RelatorioView, { props: { relatorio: RELATORIO_RESULT_FIXTURE } });
+    expect(screen.getByTestId("rastreio-edubr").textContent).toBe("eduBR 0.1.0 (ea9b2c1)");
+  });
+
   it("selo quando veio do cache", () => {
     render(RelatorioView, { props: { relatorio: { ...RELATORIO_RESULT_FIXTURE, cache_hit: true } } });
     expect(screen.getByTestId("selo-cache")).toHaveTextContent("Gerado a partir do cache");

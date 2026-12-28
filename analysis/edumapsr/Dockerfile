@@ -28,9 +28,12 @@ RUN Rscript /tmp/edumapsr/dependencias.R instalar /tmp/edumapsr/DESCRIPTION \
 # mais as dependências que a Fase 0 mostrou faltar: dbplyr (Imports do
 # eduBR) e parsnip/broom (Suggests do eduBR, exigidos por
 # `tendencia_ideb_regiao`). `upgrade = 'never'` não mexe no que já está
-# instalado acima.
-ARG EDUBR_REF=2dc9af929742896d575e2e147e7e2c253a346ba8
-RUN R -q -e "options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/__linux__/jammy/latest'), Ncpus = max(1L, parallel::detectCores())); install.packages(c('remotes','dplyr','dbplyr','tibble','rlang','bit64','parsnip','broom')); remotes::install_github('marcoarthur/eduBR@${EDUBR_REF}', upgrade = 'never', dependencies = NA); stopifnot(requireNamespace('eduBR', quietly = TRUE))"
+# instalado acima. O commit vem de inst/edubr.lock, o pino único do eduBR no
+# EduMaps (#1091): para atualizar, troque esse arquivo e o Remotes do
+# DESCRIPTION (o teste backend/t/06-tools/edubr_lock.t confere os dois).
+COPY inst/edubr.lock /tmp/edumapsr/edubr.lock
+RUN EDUBR_REF=$(sed -n 's/^Commit: //p' /tmp/edumapsr/edubr.lock) && test -n "$EDUBR_REF" && \
+    R -q -e "options(repos = c(CRAN = 'https://packagemanager.posit.co/cran/__linux__/jammy/latest'), Ncpus = max(1L, parallel::detectCores())); install.packages(c('remotes','dplyr','dbplyr','tibble','rlang','bit64','parsnip','broom')); remotes::install_github('marcoarthur/eduBR@${EDUBR_REF}', upgrade = 'never', dependencies = NA); stopifnot(requireNamespace('eduBR', quietly = TRUE))"
 
 # #801: read.dbc (Suggests; leitor dos .dbc do SINASC) em commit FIXO do
 # GitHub: o pacote saiu do CRAN. Tem código C, compilado aqui.
