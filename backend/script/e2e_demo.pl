@@ -40,6 +40,11 @@ my @RANK_MUN = (
   [9997415, 'Porto Novo do Leste', 12500],
 );
 my @RANK_INEPS = map { sprintf '609741%02d', $_ } 1 .. 20;
+# #1088: a escola privada fictícia sem coordenada e as do entorno dela
+# (60974121 a 60974126), num município fictício com malha e setores
+my @MV_INEPS = map { sprintf '609741%02d', $_ } 21 .. 26;
+my $MV_MUN   = 9997421;
+my $MV_SETOR = '9997421000';   # prefixo dos setores fictícios
 my $DEP    = 3;                   # municipal
 my $MUN    = 9997401;
 my $EMAIL  = 'diretora.demo@edumaps.test';
@@ -139,6 +144,11 @@ sub limpar {
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
   # #1081 (demo escola-fora-de-funcionamento): a escola fictícia paralisada
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $INEP_PARALISADA);
+  # #1088: o mercado da escola sem coordenada
+  $dbh->do("DELETE FROM clean.$_ WHERE co_entidade = ANY(?)", {}, \@MV_INEPS) for qw(censo_matriculas censo_escolas);
+  $dbh->do('DELETE FROM clean.censo2022_setor WHERE codigo_setor LIKE ?', {}, "$MV_SETOR%");
+  $dbh->do('DELETE FROM clean.malha_setor_censitario WHERE codigo_setor LIKE ?', {}, "$MV_SETOR%");
+  $dbh->do('DELETE FROM clean.malha_municipio WHERE codigo_ibge = ?', {}, "$MV_MUN");
   # #1085: as redes fictícias do ranking
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ANY(?)', {}, \@RANK_INEPS);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ANY(?)', {}, \@RANK_INEPS);
@@ -363,6 +373,45 @@ elsif ($demo eq 'ranking-rede-estadual') {
   }
   $dbh->do(q{INSERT INTO clean.populacao_municipal (nome_municipio, populacao_estimada, codigo_ibge) VALUES (?, ?, ?)}, {},
     $_->[1], $_->[2], "$_->[0]") for @RANK_MUN;
+}
+elsif ($demo eq 'mercado-escola-sem-coordenada') {
+  # #1088 (MV-02): Colégio Horizonte (fictício) sem coordenada no Censo, em
+  # Serra do Sol (fictícia, UF "ZZ"), com uma unidade irmã (mesmo CNPJ),
+  # duas privadas concorrentes e uma municipal no entorno. Um quadrado de
+  # 0,1° com uma grade de 4 × 4 setores, longe de qualquer dado real.
+  my ($x0, $y0, $p) = (-62.95, 5.05, 0.025);
+  $dbh->do(q{INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf, geometry)
+             VALUES (?, 'Serra do Sol', 'ZZ', ST_Multi(ST_MakeEnvelope(?, ?, ?, ?, 4674)))}, {}, "$MV_MUN", $x0, $y0, $x0 + 4 * $p, $y0 + 4 * $p);
+  my $ms = $dbh->prepare(q{INSERT INTO clean.malha_setor_censitario (codigo_setor, codigo_ibge, geometry) VALUES (?, ?, ST_SetSRID(ST_MakeEnvelope(?, ?, ?, ?), 4674))});
+  my $cs = $dbh->prepare(q{INSERT INTO clean.censo2022_setor (codigo_setor, codigo_ibge, pop_total, idade_0_4, idade_5_9, idade_10_14, idade_15_19,
+                           rend_media, rend_mediana, rend_resp_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)});
+  for my $i (0 .. 3) { for my $j (0 .. 3) {
+    my $cod = sprintf '%s%02d', $MV_SETOR, $i * 4 + $j;
+    my $f = 1 + (($i + $j) % 3);   # densidades diferentes, para a camada ter classes
+    $ms->execute($cod, "$MV_MUN", $x0 + $i * $p, $y0 + $j * $p, $x0 + ($i + 1) * $p, $y0 + ($j + 1) * $p);
+    $cs->execute($cod, "$MV_MUN", 1500 * $f, 90 * $f, 100 * $f, 105 * $f, 110 * $f, 2200 + 600 * $f, 1800 + 500 * $f, 400 * $f);
+  } }
+  my $cnpj = cnpj_dv('512345670001');
+  my $e = $dbh->prepare(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+    tp_situacao_funcionamento, tp_categoria_escola_privada, nu_cnpj_mantenedora, no_bairro, geometry)
+    VALUES (?, ?, ?, ?, ?, 'Serra do Sol', 'ZZ', 1, ?, ?, ?, CASE WHEN ?::float IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint(?, ?), 4674) END)});
+  my $mt = $dbh->prepare(q{INSERT INTO clean.censo_matriculas (nu_ano_censo, co_entidade, qt_mat_bas, qt_mat_inf_cre, qt_mat_inf_pre, qt_mat_fund_ai, qt_mat_fund_af)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)});
+  my ($cx, $cy) = ($x0 + 2 * $p, $y0 + 2 * $p);   # o centro, onde o Colégio Horizonte fica
+  my @esc = (
+    # inep,          nome,                          dep, cat,  cnpj,  bairro,   lon,            lat,           cre, pre, ai,  af
+    [$MV_INEPS[0], 'Colégio Horizonte',             4,   1,    $cnpj, 'Centro', undef,          undef,          40, 60, 180, 120],
+    [$MV_INEPS[1], 'Colégio Horizonte Unidade Sul', 4,   1,    $cnpj, 'Sul',    $cx - 0.004,    $cy - 0.006,    30, 40, 120,   0],
+    [$MV_INEPS[2], 'Escola Particular Aurora',      4,   1,    undef, 'Centro', $cx + 0.003,    $cy + 0.002,    50, 70, 150,  90],
+    [$MV_INEPS[3], 'Instituto Educacional Ipê',     4,   2,    undef, 'Norte',  $cx + 0.006,    $cy + 0.007,     0, 30, 200, 160],
+    [$MV_INEPS[4], 'Escola Municipal Rio Claro',    3,   undef, undef, 'Centro', $cx - 0.002,   $cy + 0.004,    80, 120, 260, 0],
+  );
+  for my $x (@esc) {
+    my ($inep, $nome, $dep, $cat, $c, $bairro, $lon, $lat, @mat) = @$x;
+    $e->execute($ANO, $inep, $nome, $dep, $MV_MUN, $cat, $c, $bairro, $lon, $lon, $lat);
+    my $tot = 0; $tot += $_ for @mat;
+    $mt->execute($ANO, $inep, $tot, @mat);
+  }
 }
 elsif ($demo eq 'escola-pdde-ano-aberto') {
   # #1077 (GP-01): o PDDE da escola em 2024, 2025 e no ano corrente, este só

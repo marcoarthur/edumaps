@@ -138,8 +138,9 @@ export function getSchoolMercado(codInep, raio = 1000) {
 }
 
 /** #634 (fase 2 da #429): o mercado em volta de um ponto do mapa. */
-export function getMercadoPonto(lat, lon, raio = 1000) {
-  return apiClient.get("/api/mercado", { lat, lon, raio });
+export function getMercadoPonto(lat, lon, raio = 1000, inep = null) {
+  // #1088 (MV-02): com a escola, o ponto é o lugar marcado para ela
+  return apiClient.get("/api/mercado", { lat, lon, raio, ...(inep ? { inep } : {}) });
 }
 
 /** #634: a caixa e o nome do município (para enquadrar o mapa). */

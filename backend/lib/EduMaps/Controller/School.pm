@@ -160,7 +160,11 @@ sub mercado_ponto($self) {
   return $self->render(json => { error => 'Parâmetros lat e lon (graus) obrigatórios; raio deve ser 500, 1000 ou 2000' }, status => 400)
     unless defined $lat && defined $lon && $lat =~ $num && $lon =~ $num && $raio =~ /^(500|1000|2000)$/
       && abs($lat) <= 90 && abs($lon) <= 180;
-  my $r = $self->instantiate_model(model => 'Mercado')->em_volta_ponto(0 + $lat, 0 + $lon, 0 + $raio);
+  # #1088 (MV-02): a escola cujo lugar o mantenedor marcou no mapa (opcional)
+  my $inep = $self->param('inep');
+  return $self->render(json => { error => 'inep deve ter 8 dígitos' }, status => 400)
+    if defined $inep && $inep !~ /^\d{8}$/;
+  my $r = $self->instantiate_model(model => 'Mercado')->em_volta_ponto(0 + $lat, 0 + $lon, 0 + $raio, $inep);
   return $self->render(json => { error => 'O ponto não cai em nenhum município do Brasil' }, status => 404)
     if ($r->{erro} // '') eq 'fora_do_brasil';
   $self->render(json => $r);

@@ -71,9 +71,13 @@ describe("MercadoPage (#429)", () => {
 
   it("escola sem coordenada e erro", async () => {
     window.history.replaceState({}, "", "/escola/mercado?inep=1");
-    mocks.getSchoolMercado.mockResolvedValue({ erro: "sem_coordenada", escola: { escola: "X" } });
+    mocks.getSchoolMercado.mockResolvedValue({ erro: "sem_coordenada", escola: { escola: "X", co_municipio: "3550308", municipio: "São Paulo" } });
     const { unmount } = render(MercadoPage);
-    expect(await screen.findByTestId("sem-coordenada")).toHaveTextContent("Esta escola não tem coordenada no Censo Escolar");
+    const aviso = await screen.findByTestId("sem-coordenada");
+    expect(aviso).toHaveTextContent("Esta escola não tem coordenada no Censo Escolar");
+    // #1088 (MV-02): o atalho para marcar no mapa onde a escola fica
+    expect(aviso).toHaveTextContent("marcar no mapa de São Paulo onde a escola fica");
+    expect(screen.getByTestId("link-marcar-escola")).toHaveAttribute("href", "/mercado?ibge=3550308&inep=1&raio=1000");
     unmount();
     mocks.getSchoolMercado.mockRejectedValue(new ApiError("Escola não encontrada no Censo Escolar", { status: 404 }));
     render(MercadoPage);

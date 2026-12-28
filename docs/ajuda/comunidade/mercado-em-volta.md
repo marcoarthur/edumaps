@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [painel-publico-da-escola, posicao-da-escola, base-de-analise]
 funcionalidade: ../../funcionalidades/analise/mercado-em-volta.md
-ultima_revisao: 2026-11-28
+ultima_revisao: 2026-12-28
 ---
 
 # Mercado em volta da escola
@@ -137,10 +137,25 @@ escola. O endereço guarda o município, a camada e a vista do mapa: o link
 abre a mesma cidade. O ponto, o raio e a camada ficam no
 endereço: o link compartilhado abre o mesmo lugar.
 
+## A escola sem coordenada no Censo
+
+Cerca de uma em cada três escolas privadas não tem a coordenada no Censo
+Escolar (no Censo 2025, 13,7 mil de 42,5 mil). Sem o ponto, o EduMaps não
+sabe onde ela fica, e o mercado dela não abre sozinho. A tela oferece
+**Marcar no mapa onde a escola fica**: abre o mapa do município da escola;
+aproxime e clique no lugar dela. A leitura é a mesma do mercado da escola:
+ela não entra entre os concorrentes, e as unidades da mesma mantenedora
+(pelo CNPJ declarado ao Censo) ficam à parte. Se o ponto cair em outro
+município que o da escola no Censo, a tela pede para conferir. O ponto fica
+só no endereço da página (dá para guardar o link): o EduMaps não grava nem
+corrige o Censo.
+
 ## Limitações conhecidas
 
 - O raio é em linha reta e ignora barreiras (rio, rodovia, linha de trem).
-- Escola sem coordenada no Censo não tem a leitura.
+- Escola sem coordenada no Censo só tem a leitura pelo ponto marcado no
+  mapa; as outras escolas sem coordenada não aparecem nos concorrentes nem
+  no mapa (a tela diz quantas privadas do município estão nessa situação).
 - O mapa de setores só aparece com o mapa aproximado (as cidades grandes
   têm dezenas de milhares de setores).
 
