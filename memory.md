@@ -4,6 +4,16 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2026-12-29: rodada AC, #1095 e o vídeo do Assistente
+
+- **Rodada AC** (o Assistente do Censo, modelo local): 4 de 10 certas. AC-01, AC-02 e AC-04 → #1095; AC-03 → #1096 (issues com o OK do developer). **AC-05** (o Assistente pela conta da rede, ou a ajuda corrigida para só gestor) segue **decisão do developer**.
+- **PR #1097 mergeado** com o OK do developer (validação visual e CI verde): ferramentas prontas `ideb` e `escola` (e `colunas`), `SELECT *` recusado, todas as consultas na conferência, resumo quando o texto vem vazio, aviso dos números sem fonte. Raciocínio do Ollama ligado (`EDUMAPS_CHAT_RACIOCINIO=0` desliga). As 10 perguntas: de 4 para 6 certas, nenhuma vazia, de 359 s para 148 s no máximo.
+- **PR #1098 mergeado** com o OK do developer: o vídeo `assistente-censo` (escola real de Taubaté 35457197, conta fictícia, R e Ollama locais). As respostas ficam no cache do banco de fixtures; para outra resposta, apagar `analysis_cache` com `analysis LIKE 'chat_%'` lá.
+- **O host reiniciou** em 29/12: `docker compose up -d` para a stack e `EDUMAPS_CI_PORT=55432 db/fixtures/ci_db.sh up` para o banco de fixtures (sem a porta, ele tenta a 5432 do banco local). O reinício limpa o scratchpad: scripts que precisam sobreviver ficam em `~/.cache/edumaps-rodada-ac/`.
+- **Rebuild do `analytic` recriou o `db`** e derrubou os dois workers (~45 min): conferir os minions depois de qualquer `up -d`.
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086, #1089, #1090, #1093, #1094, #1097 e #1098. `rex prepare` + **`deploy_db_dev`** (#1093 e #1094; reinicia o Postgres) + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev` + **`deploy_analytics_dev`**. Depois, `refresh_contexto_ideb_redes => []`, conferir `/api/fontes/motor` e apagar `report_assistentes`/`report_temas` da `analytics.analysis_cache`.
+- **Ciclo:** nota técnica 400; ciclo `2026-12-29-assistente-confiavel`; plano v2.110.
+
 ## Sessão 2026-12-28 (4): #1092
 
 - **PR #1094 mergeado** com o OK do developer (depois da validação visual e do CI verde, `3c28873`): a EDA e os temas pela conta da rede (`/rede/relatorios`), recorte padrão no município do vínculo, sem escola, salvos por conta (change `relatorios_salvos_rede`). Rodada RT sem achado aberto.

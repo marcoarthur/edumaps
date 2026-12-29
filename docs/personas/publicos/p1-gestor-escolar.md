@@ -236,10 +236,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): sem impacto: a diretora não usa a conta das crianças longe.
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): mantido. Impacto alto: a EDA tem um IDEB só, o de 2025, e o cartão da escola só as etapas ofertadas.
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto médio: a secretaria gera a EDA sozinha, e a "Minha escola" não vem mais de outra diretora pelo cache.
+- [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto alto: o IDEB, os alunos e a matrícula da escola certos e em menos de um minuto, com o aviso do número sem fonte.
 
 ## Pendências
 
-- **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095; AC-03 → #1096. Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
+- **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095, entregue (#1097: 6 de 10 certas); AC-03 → #1096. Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
 - **(SV, 23/12)** SV-01 decidido pelo developer (23/12): manter os servidores públicos do Overpass, decisão final. Não reabrir sem fato novo (por exemplo, um piloto que dependa do entorno).
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
 - Rodada OP (2026-12-20, proposta, **adotaria**): OP-01 corrigido; OP-02 a OP-07 → #1028 a #1033; a ordem dela: o calendário, o Censo, o WhatsApp. A ressalva do WhatsApp cai: o developer decidiu (20/12) que a rede paga, pelo número da rede.

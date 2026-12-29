@@ -1,0 +1,37 @@
+# Ciclo 2026-12-29: a resposta confiável do Assistente do Censo
+
+- **Período:** 2026-12-29.
+- **História:** PR #1097 (#1095: AC-01, AC-02, AC-04) e PR #1098 (o vídeo do Assistente).
+- **Engenharia:** nota técnica 400.
+- **Rodada de personas:** a rodada AC pediu. A entrega foi medida com as 10 perguntas da rodada (de 4 para 6 certas) mas não reavaliada pelas personas; os vereditos ficam **mantidos**.
+- **Ambiente:** o LXC está fora desde 25/12. A entrega chega lá na volta.
+
+## Resumo
+
+- **"Qual é o IDEB da minha escola e da minha rede?"** O Assistente responde com a mesma consulta dos painéis: a escola, o oficial do INEP da rede e a média das escolas, cada um com o nome e a edição.
+- **"Quantos alunos eu tenho, e a matrícula caiu?"** As matrículas por etapa e a série das edições saem de uma consulta pronta, a do painel.
+- **"Posso confiar nesse número?"** A conferência lista todas as consultas. Um aviso amarelo diz qual número da resposta não veio de nenhuma delas. E a resposta não volta mais em branco.
+
+## P1 — Gestor escolar (diretora de escola municipal)
+
+**Veredito:** mantido. **Impacto alto:** as perguntas da escola que ela levaria à reunião (o IDEB, os alunos, a matrícula, os professores) saem certas e em menos de um minuto. Quando o modelo inventa um número, a tela avisa. O PDDE segue em #1096.
+
+## P2 — Secretaria municipal
+
+**Veredito:** mantido. **Impacto baixo:** a conta da rede ainda não entra no Assistente (AC-05, decisão do developer). Para a técnica que usa a conta de uma escola, o IDEB da rede sai o oficial, e as perguntas de lista da rede seguem instáveis.
+
+## P3 — Rede privada (mantenedor)
+
+**Sem impacto.** O mantenedor não tem conta de gestor de escola pública.
+
+## P4 — Academia (pesquisadora)
+
+**Sem impacto.** A pesquisadora usa a base de análise.
+
+## P5 — Órgãos de controle (conselheiro do CACS/CAE)
+
+**Sem impacto.** O conselheiro não tem conta de gestor.
+
+## P6 — Terceiro setor (fundação)
+
+**Sem impacto.** A fundação não tem conta de gestor.

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-29 — Ciclo "a resposta confiável do Assistente" (#1095, #1098): a v2.110
+
+- **Ciclo:** [ciclos/2026-12-29-assistente-confiavel.md](publicos/ciclos/2026-12-29-assistente-confiavel.md), PRs #1097 e #1098, nota técnica 400. P1 impacto alto; P2 baixo; P3 a P6 sem impacto. Vereditos mantidos.
+- **No plano:** a linha da versão; AC-01, AC-02 e AC-04 riscados nas lacunas; o "confiar no Assistente" de P1 com a medição (6 de 10).
+- **Pendências:** #1096 (o PDDE no Assistente), a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-28 — Rodada AC (o Assistente do Censo): a v2.109
 
 - **Rodada:** [avaliacoes/2026-12-28-rodada-ac.md](publicos/avaliacoes/2026-12-28-rodada-ac.md), modelo local, provedor remoto não avaliado. 4 de 10 respostas certas. Vereditos gerais mantidos.
