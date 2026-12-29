@@ -49,6 +49,11 @@ my $DEP    = 3;                   # municipal
 my $MUN    = 9997401;
 my $EMAIL  = 'diretora.demo@edumaps.test';
 my $REDE   = 'secretaria.demo@edumaps.test';
+# #1095 (demo assistente-censo): a diretora fictícia de uma escola real (dados
+# públicos), porque o Assistente consulta a base do Docker local, não a de
+# fixtures; a escola está nas duas
+my $ASSIST       = 'diretora.assistente@edumaps.test';
+my $INEP_ASSIST  = '35457197';   # EMEF Profa. Anna dos R. Signorini, Taubaté (SP)
 my $SENHA  = 'demo-e2e-974';      # senha de teste, só do banco de fixtures
 my $ANO    = 2025;
 my $VERSAO = 'demonstração';
@@ -109,12 +114,12 @@ sub limpar {
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
   # #1092 (demo rede-relatorios): o LLM local da demo e os jobs dos relatórios
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'integrations.assistant_censo.%' AND updated_by = 'e2e-demo'});
-  $dbh->do(q{DELETE FROM minion_jobs WHERE task = 'relatorio_gerar'})
+  $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('relatorio_gerar', 'chat_ask')})
     if $dbh->selectrow_array(q{SELECT to_regclass('minion_jobs')});
   # os jobs do e-mail que o demo enfileira (o backend do demo não tem worker)
   $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('rede_convite', 'rede_convite_email') AND state = 'inactive'})
     if $dbh->selectrow_array(q{SELECT to_regclass('minion_jobs')});
-  my $ids = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE email = ANY(?)', {}, [ $EMAIL, $REDE ]);
+  my $ids = $dbh->selectcol_arrayref('SELECT id FROM clean.gestores WHERE email = ANY(?)', {}, [ $EMAIL, $REDE, $ASSIST ]);
   $dbh->do('DELETE FROM clean.mural_entradas WHERE cod_inep = ?', {}, $INEP);
   # #980: as imagens (e os arquivos), os links e as redes sociais da rede
   my $base = $app->config->{upload_dir} // './var/uploads';
@@ -615,6 +620,20 @@ if ($demo eq 'rede-relatorios') {
     for [provider => 'ollama'], [model => $ENV{DEMO_OLLAMA_MODEL} // 'qwen3.5:9b'],
         [url => $ENV{DEMO_OLLAMA_URL} // 'http://host.docker.internal:11434'];
   @out{qw(token papel)} = (login($REDE), 'rede');
+}
+
+if ($demo eq 'assistente-censo') {
+  # #1095: a diretora pergunta ao Assistente do Censo pela escola dela. O
+  # Assistente responde do serviço R do Docker local (dados públicos reais) e
+  # redige com o Ollama local (nenhum LLM externo); o run.sh sobe o worker da
+  # fila analytics para os demos @analytics.
+  my $r = $ua->post('/api/gestor/pesquisas/perfil' => json => { cod_inep => $INEP_ASSIST, nome => 'Diretora (demonstração)', email => $ASSIST, senha => $SENHA })->result;
+  die 'perfil assistente: ' . $r->code . ' ' . $r->body . "\n" unless $r->is_success;
+  my $cfg = $app->model('AppConfig');
+  $cfg->config_put("integrations.assistant_censo.$_->[0]", $_->[1], 'e2e-demo')
+    for [provider => 'ollama'], [model => $ENV{DEMO_OLLAMA_MODEL} // 'qwen3.5:9b'],
+        [url => $ENV{DEMO_OLLAMA_URL} // 'http://host.docker.internal:11434'];
+  @out{qw(token papel)} = (login($ASSIST), 'gestor');
 }
 
 if ($demo eq 'rede-conferencia-censo') {
