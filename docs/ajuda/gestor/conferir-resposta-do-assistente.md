@@ -33,7 +33,10 @@ da escola, e confira lá antes de usar o número.
    - **o aviso amarelo dos números**: quando a resposta traz um número que
      não aparece em nenhum resultado das consultas, o aviso diz qual. É o
      sinal de que o modelo pode ter inventado ou calculado o número: confira
-     no painel antes de usar;
+     no painel antes de usar. Quando a resposta vem só das consultas
+     prontas da escola, até os números pequenos ("2 professores") são
+     conferidos. Nas outras, os números até 10 ficam de fora, e o aviso
+     não cobre esses;
    - **Tabelas**: de onde vieram os números;
    - **Respondido por …**: o modelo, local (na instalação) ou remoto;
    - **a nota**, com o link do painel da escola.
@@ -55,6 +58,9 @@ linha embaixo avisa.
 - **O IDEB da escola e o da rede** vêm da mesma fonte dos painéis. O IDEB da
   rede é o **oficial do INEP**. A **média das escolas** é outra conta, e a
   resposta diz qual número é qual e de que edição ele é.
+- **O IDEB vem só da edição mais recente.** Se a escola não teve nota de
+  uma etapa nessa edição, a resposta diz isso e o ano da última nota, sem
+  pôr um número antigo ao lado dos atuais.
 - **Os alunos e os professores da escola** (as matrículas por etapa, a
   série das edições, quantos professores têm curso superior) também saem de
   consultas prontas, as mesmas do painel.
