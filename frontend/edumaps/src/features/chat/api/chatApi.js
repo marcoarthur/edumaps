@@ -240,6 +240,20 @@ export function extractChart(jobResult) {
 }
 
 /**
+ * #1095: todas as consultas da resposta, quem redigiu e os números do texto
+ * que não aparecem em nenhum resultado.
+ * @param {object} jobResult
+ * @returns {{consultas: object[], redacao: string, numeros_sem_fonte: string[]}}
+ */
+export function extractConferencia(jobResult) {
+  return {
+    consultas: Array.isArray(jobResult?.consultas) ? jobResult.consultas : [],
+    redacao: jobResult?.redacao ?? "modelo",
+    numeros_sem_fonte: Array.isArray(jobResult?.numeros_sem_fonte) ? jobResult.numeros_sem_fonte : [],
+  };
+}
+
+/**
  * Extrai as linhas/colunas do resultado.
  * @param {object} jobResult
  * @returns {{linhas: number, colunas: number}}

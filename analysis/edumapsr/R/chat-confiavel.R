@@ -1,0 +1,340 @@
+# R/chat-confiavel.R
+#
+# A resposta confiável do Assistente do Censo (#1095, rodada AC). Três
+# defesas em volta da conversa com o modelo, nenhuma no lugar dele:
+#
+#   1. todas as consultas da resposta ficam registradas (a conferência mostra
+#      cada uma, não só a última: na rodada, a última era um `LIMIT 1` sem
+#      filtro e não sustentava o IDEB redigido);
+#   2. o IDEB da escola e da rede sai de uma ferramenta pronta, com a mesma
+#      fonte dos painéis (o oficial do INEP para a rede, #925), não do SQL
+#      livre; `SELECT *` é recusado (237 colunas, minutos de modelo) e a
+#      ferramenta `colunas` diz o que existe;
+#   3. depois da redação, os números do texto são conferidos contra os
+#      resultados das consultas; o que não aparece em nenhum vira o aviso
+#      `numeros_sem_fonte`. Texto vazio com resultado na mão vira um resumo
+#      curto do resultado (`redacao = "resumo"`) ou, sem ele, `"vazia"`.
+
+#' A consulta pede todas as colunas (`SELECT *` ou `t.*`)?
+#'
+#' `count(*)` não conta. A segurança continua no [chat_validate_sql()] e nos
+#' grants; isto só poupa o modelo de ler centenas de colunas.
+#' @keywords internal
+chat_select_estrela <- function(sql) {
+  sql <- sql %||% ""
+  grepl("(?i)\\bselect[[:space:]]+(distinct[[:space:]]+)?([a-z_][a-z0-9_]*\\.)?\\*", sql, perl = TRUE) ||
+    grepl("(?i),[[:space:]]*([a-z_][a-z0-9_]*\\.)?\\*[[:space:]]*(,|from\\b)", sql, perl = TRUE)
+}
+
+#' Registra uma consulta no estado da conversa
+#'
+#' Guarda a lista de todas (`estado$consultas`: sql, linhas, origem) e os
+#' resultados (para a conferência dos números), e mantém `sql`, `resultado`
+#' e `origem` da última, como antes.
+#' @keywords internal
+chat_registrar_consulta <- function(estado, sql, res, origem = chat_origem(sql)) {
+  estado$consultas <- c(estado$consultas %||% list(), list(list(
+    sql = sql, linhas = nrow(res), origem = as.list(origem)
+  )))
+  estado$resultados <- c(estado$resultados %||% list(), list(res))
+  estado$sql <- sql
+  estado$resultado <- res
+  estado$origem <- unique(c(estado$origem %||% character(), origem))
+  invisible(estado)
+}
+
+#' Os números de um texto em PT-BR
+#'
+#' Devolve um data.frame com `texto` (como está escrito) e `valor`
+#' (numérico) e `passo` (meia unidade da última casa escrita: 5,34 -> 0,005;
+#' 226 -> 0,5). Lê "6.972,40", "8 784" (espaço, inclusive o fino), "5,3" e
+#' "226". Fica de fora: o número seguido de "%" (percentual calculado), o ano
+#' (1990 a 2040, inteiro), o inteiro até 10 (contagens que vêm da pergunta:
+#' "as 5 escolas") e o código de 7 ou mais dígitos sem separador (o INEP, o
+#' IBGE).
+#' @keywords internal
+chat_numeros_texto <- function(texto) {
+  vazio <- data.frame(texto = character(), valor = numeric(), passo = numeric())
+  texto <- paste(texto %||% "", collapse = " ")
+  if (!nzchar(texto)) return(vazio)
+  # espaços de milhar: o comum, o não separável e o fino
+  t <- gsub("(\\d)[ \u00a0\u202f](?=\\d{3}(\\D|$))", "\\1", texto, perl = TRUE)
+  # o "%" entra no casamento (e o número sai depois): posição em caractere
+  # não é confiável fora de um locale UTF-8
+  re <- "(?<![\\w.,])(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)(?![\\w])(?:\\s?%)?"
+  achados <- regmatches(t, gregexpr(re, t, perl = TRUE))[[1]]
+  if (!length(achados)) return(vazio)
+  pct <- grepl("%$", achados)
+  achados <- trimws(sub("\\s?%$", "", achados))
+  sem_milhar <- gsub(".", "", achados, fixed = TRUE)
+  valor <- as.numeric(sub(",", ".", sem_milhar, fixed = TRUE))
+  casas <- ifelse(grepl(",", achados), nchar(sub("^[^,]*,", "", achados)), 0)
+  passo <- 0.5 * 10^(-casas)
+  ano <- casas == 0 & valor >= 1990 & valor <= 2040
+  pequeno <- casas == 0 & valor <= 10
+  # código (INEP, IBGE): inteiro de 7 ou mais dígitos escrito sem separador
+  codigo <- casas == 0 & !grepl(".", achados, fixed = TRUE) & nchar(achados) >= 7
+  ok <- !pct & !ano & !pequeno & !codigo & !is.na(valor)
+  data.frame(texto = achados[ok], valor = valor[ok], passo = passo[ok])
+}
+
+#' Os valores numéricos dos resultados (a soma de cada coluna e, nos pequenos,
+#' a diferença entre dois valores)
+#' @keywords internal
+chat_valores_resultados <- function(resultados) {
+  vals <- numeric()
+  for (res in resultados %||% list()) {
+    if (is.null(res) || !is.data.frame(res) || !nrow(res)) next
+    for (col in res) {
+      v <- suppressWarnings(as.numeric(if (is.factor(col)) as.character(col) else col))
+      v <- v[!is.na(v)]
+      if (length(v)) vals <- c(vals, v, if (length(v) > 1) sum(v))
+    }
+  }
+  vals <- unique(vals)
+  # as diferenças entre dois valores ("+0,6 em relação à rede", "−10 alunos"),
+  # só em resultados pequenos (a ferramenta pronta, a série)
+  if (length(vals) > 1 && length(vals) <= 60) {
+    vals <- unique(c(vals, abs(as.vector(outer(vals, vals, "-")))))
+  }
+  vals
+}
+
+#' Os números da resposta que não aparecem em nenhum resultado
+#'
+#' Compara cada número do texto com os valores das consultas, com a
+#' tolerância do arredondamento escrito (5,34 casa com 5,3412; 6,4 com
+#' 6,43). Também vale o mesmo valor em percentual de proporção (0,934 -> 93,4
+#' não entra: percentuais já ficam fora) e os números da própria pergunta.
+#' @param resposta o texto redigido.
+#' @param resultados lista de data.frames (todas as consultas).
+#' @param pergunta a pergunta (os números dela não são conferidos).
+#' @return vetor de caracteres, como escritos no texto, sem repetição.
+#' @keywords internal
+chat_numeros_sem_fonte <- function(resposta, resultados, pergunta = "") {
+  nums <- chat_numeros_texto(resposta)
+  if (!nrow(nums)) return(character())
+  vals <- chat_valores_resultados(resultados)
+  da_pergunta <- chat_numeros_texto(pergunta)$valor
+  soltos <- vapply(seq_len(nrow(nums)), function(i) {
+    x <- nums$valor[[i]]; tol <- nums$passo[[i]] + 1e-9
+    if (any(abs(da_pergunta - x) < 1e-9)) return(FALSE)
+    !any(abs(vals - x) <= tol)
+  }, logical(1))
+  unique(nums$texto[soltos])
+}
+
+#' O texto da resposta está vazio?
+#' @keywords internal
+chat_texto_vazio <- function(x) {
+  x <- paste(x %||% "", collapse = "")
+  !nzchar(trimws(x))
+}
+
+#' O modelo local raciocina ("thinking")? (#1095)
+#'
+#' Ligado por padrão; `EDUMAPS_CHAT_RACIOCINIO=0` desliga no Ollama (como nas
+#' diretrizes do PDDE). A medição está no PR da #1095.
+#' @keywords internal
+chat_raciocinio <- function() {
+  !(Sys.getenv("EDUMAPS_CHAT_RACIOCINIO", "1") %in% c("0", "false", "nao", "não"))
+}
+
+#' O SQL da ferramenta `ideb` (a escola, a rede oficial e a média)
+#'
+#' Três blocos, cada um na edição mais recente com nota de cada etapa:
+#' a escola (`clean.ideb_notas_escolas`), o IDEB oficial do INEP das redes
+#' municipal e estadual do município (`clean.ideb_redes`, o dos painéis,
+#' #925) e a média simples das escolas de cada rede, dita como média.
+#' @param cod_inep INEP da escola ou NULL.
+#' @param cod_municipio código IBGE do município (7 dígitos).
+#' @keywords internal
+chat_ideb_sql <- function(cod_inep, cod_municipio) {
+  mun <- as.integer(cod_municipio)
+  etapa <- "CASE etapa WHEN 'fundamental_i' THEN 'anos iniciais' WHEN 'fundamental_ii' THEN 'anos finais' WHEN 'ensino_medio' THEN 'ensino médio' ELSE etapa END"
+  blocos <- character()
+  if (!is.null(cod_inep) && grepl("^\\d{8}$", as.character(cod_inep))) {
+    blocos <- c(blocos, sprintf(paste(
+      "SELECT 'a escola' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas",
+      "FROM clean.ideb_notas_escolas e WHERE id_escola = %s AND ideb_observado IS NOT NULL",
+      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas x WHERE x.id_escola = e.id_escola AND x.etapa = e.etapa AND x.ideb_observado IS NOT NULL)"
+    ), etapa, as.character(cod_inep)))
+  }
+  blocos <- c(blocos,
+    sprintf(paste(
+      "SELECT 'a rede (IDEB oficial do INEP)' AS quem, rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas",
+      "FROM clean.ideb_redes r WHERE codigo_ibge = %d AND rede IN ('municipal', 'estadual') AND ideb_observado IS NOT NULL",
+      "AND ano = (SELECT max(ano) FROM clean.ideb_redes x WHERE x.codigo_ibge = r.codigo_ibge AND x.rede = r.rede AND x.etapa = r.etapa AND x.ideb_observado IS NOT NULL)"
+    ), etapa, mun),
+    sprintf(paste(
+      "SELECT 'a média das escolas da rede' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(avg(ideb_observado), 1) AS ideb, count(*)::int AS escolas",
+      "FROM clean.ideb_notas_escolas e WHERE co_municipio = %d AND rede IN ('Municipal', 'Estadual') AND ideb_observado IS NOT NULL",
+      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas x WHERE x.co_municipio = e.co_municipio AND x.rede = e.rede AND x.etapa = e.etapa AND x.ideb_observado IS NOT NULL)",
+      "GROUP BY rede, etapa, ano"
+    ), etapa, mun)
+  )
+  paste(paste0("(", blocos, ")"), collapse = " UNION ALL ")
+}
+
+#' Ferramenta `ideb`: o IDEB da escola e da rede, com a fonte dos painéis
+#'
+#' Sem argumento, o município e a escola do gestor. Com outro município, só
+#' a rede dele (a escola é a do gestor).
+#' @keywords internal
+chat_tool_ideb <- function(con, contexto, estado) {
+  contexto <- contexto %||% list()
+  ellmer::tool(
+    function(co_municipio = NULL) {
+      mun_ctx <- contexto$cod_municipio
+      mun <- if (!is.null(co_municipio) && !is.na(co_municipio) && nzchar(as.character(co_municipio))) co_municipio else mun_ctx
+      if (is.null(mun) || !grepl("^\\d{7}$", as.character(mun))) {
+        return("Sem município: informe o co_municipio (7 dígitos).")
+      }
+      inep <- if (identical(as.character(mun), as.character(mun_ctx))) contexto$cod_inep else NULL
+      sql <- chat_ideb_sql(inep, mun)
+      res <- tryCatch(DBI::dbGetQuery(con, sql), error = function(e) e)
+      if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
+      chat_registrar_consulta(estado, sql, res, c("clean.ideb_notas_escolas", "clean.ideb_redes"))
+      paste0(
+        "IDEB (a edição mais recente com nota de cada etapa). 'a rede (IDEB oficial do INEP)' é o IDEB da rede; ",
+        "'a média das escolas' é outra conta: diga qual é qual. Etapa sem linha = sem IDEB.\n",
+        as.character(jsonlite::toJSON(res, dataframe = "rows", na = "null", auto_unbox = TRUE))
+      )
+    },
+    paste(
+      "O IDEB da escola do gestor e o da rede do município (o oficial do INEP e a média das escolas), na edição mais recente.",
+      "Use SEMPRE para perguntas de IDEB da escola, da rede ou do município, em vez de run_sql."
+    ),
+    arguments = list(co_municipio = ellmer::type_string(
+      "Código IBGE de 7 dígitos de outro município; vazio = o do gestor", required = FALSE
+    ))
+  )
+}
+
+#' Ferramenta `colunas`: as colunas de uma tabela do dicionário
+#' @keywords internal
+chat_tool_colunas <- function(con, glossario) {
+  ellmer::tool(
+    function(tabela) {
+      tabela <- tolower(trimws(tabela %||% ""))
+      if (!(tabela %in% chat_tabelas_permitidas(glossario))) {
+        return(sprintf("Tabela fora do dicionário: %s.", tabela))
+      }
+      partes <- strsplit(tabela, ".", fixed = TRUE)[[1]]
+      cols <- tryCatch(DBI::dbGetQuery(con, paste(
+        "SELECT column_name FROM information_schema.columns",
+        "WHERE table_schema = $1 AND table_name = $2 ORDER BY ordinal_position"
+      ), params = list(partes[[1]], partes[[2]]))$column_name, error = function(e) character())
+      if (!length(cols)) return(sprintf("Sem colunas visíveis em %s.", tabela))
+      paste0("Colunas de ", tabela, ": ", paste(cols, collapse = ", "),
+             ". Selecione só as que a pergunta pede (nunca SELECT *).")
+    },
+    "Lista as colunas de uma tabela do dicionário. Use quando a coluna de que precisa não está no dicionário, em vez de SELECT *.",
+    arguments = list(tabela = ellmer::type_string("A tabela, com o schema (ex.: clean.censo_matriculas)"))
+  )
+}
+
+#' A conversa com o modelo, devolvendo o texto (vazio vira "")
+#' @keywords internal
+chat_conversar <- function(chat, pergunta) {
+  paste(as.character(chat$chat(pergunta, echo = "none")), collapse = "")
+}
+
+#' Fecha a resposta: o resumo quando o texto veio vazio, a conferência dos
+#' números e a lista das consultas (#1095)
+#'
+#' @param out a lista de [chat_run()] ou [chat_run_single()].
+#' @param estado o estado da conversa (consultas e resultados).
+#' @param resumir função (pergunta, sql, resultado, cfg) -> texto; injetável.
+#' @keywords internal
+chat_fechar <- function(out, estado, pergunta, cfg, resumir = chat_resumir) {
+  redacao <- "modelo"
+  if (chat_texto_vazio(out$resposta) && !is.null(out$resultado) && NROW(out$resultado) > 0) {
+    texto <- tryCatch(
+      paste(as.character(resumir(pergunta, out$sql, out$resultado, cfg)), collapse = ""),
+      error = function(e) ""
+    )
+    if (chat_texto_vazio(texto)) {
+      redacao <- "vazia"
+    } else {
+      out$resposta <- texto
+      redacao <- "resumo"
+    }
+  } else if (chat_texto_vazio(out$resposta)) {
+    redacao <- "vazia"
+  }
+  out$redacao <- redacao
+  out$consultas <- estado$consultas %||% list()
+  out$numeros_sem_fonte <- if (redacao == "vazia") character() else
+    chat_numeros_sem_fonte(out$resposta, estado$resultados %||% list(), pergunta)
+  out
+}
+
+#' O SQL da ferramenta `escola`: matrículas por etapa (a série) e professores
+#'
+#' Duas consultas pequenas e filtradas na escola, com rótulos legíveis: as
+#' matrículas de cada edição da série (`clean.censo_matriculas_serie`, a do
+#' painel; só as etapas com matrícula e o total) e os professores da edição
+#' mais recente, com a formação (`clean.censo_docentes`). Pequenas de
+#' propósito: com centenas de colunas, o modelo errava a coluna e o número
+#' errado casava com alguma outra (rodada AC, medição da #1095).
+#' @param cod_inep INEP da escola (8 dígitos).
+#' @return lista com `matriculas` e `professores` (SQL).
+#' @keywords internal
+chat_escola_sql <- function(cod_inep) {
+  inep <- as.character(cod_inep)
+  stopifnot(grepl("^\\d{8}$", inep))
+  list(
+    matriculas = sprintf(paste(
+      "SELECT s.nu_ano_censo AS ano, e.etapa, e.matriculas FROM clean.censo_matriculas_serie s",
+      "CROSS JOIN LATERAL (VALUES (0, 'total (educação básica)', s.qt_mat_bas), (1, 'creche', s.qt_mat_inf_cre),",
+      "(2, 'pré-escola', s.qt_mat_inf_pre), (3, 'anos iniciais do fundamental', s.qt_mat_fund_ai),",
+      "(4, 'anos finais do fundamental', s.qt_mat_fund_af), (5, 'ensino médio', s.qt_mat_med),",
+      "(6, 'EJA', s.qt_mat_eja), (7, 'educação especial', s.qt_mat_esp), (8, 'educação profissional', s.qt_mat_prof))",
+      "AS e(ordem, etapa, matriculas)",
+      "WHERE s.co_entidade = %s AND (e.matriculas > 0 OR e.ordem = 0) ORDER BY s.nu_ano_censo DESC, e.ordem"
+    ), inep),
+    professores = sprintf(paste(
+      "SELECT nu_ano_censo AS ano, qt_doc_bas AS professores, qt_doc_bas_esco_sup_grad AS com_curso_superior,",
+      "qt_doc_bas_esco_sup_grad_licen AS com_licenciatura,",
+      "coalesce(qt_doc_bas_esco_ef, 0) + coalesce(qt_doc_bas_esco_em, 0) AS sem_curso_superior,",
+      "qt_doc_bas_esco_sup_pos_espec AS com_especializacao, qt_doc_bas_esco_sup_pos_mestra AS com_mestrado,",
+      "qt_doc_bas_esco_sup_pos_douto AS com_doutorado",
+      "FROM clean.censo_docentes WHERE co_entidade = %s",
+      "AND nu_ano_censo = (SELECT max(nu_ano_censo) FROM clean.censo_docentes WHERE co_entidade = %s)"
+    ), inep, inep)
+  )
+}
+
+#' Ferramenta `escola`: os alunos e os professores da escola do gestor
+#' @keywords internal
+chat_tool_escola <- function(con, contexto, estado) {
+  contexto <- contexto %||% list()
+  ellmer::tool(
+    function() {
+      inep <- contexto$cod_inep
+      if (is.null(inep) || !grepl("^\\d{8}$", as.character(inep))) {
+        return("Sem escola na conta: a ferramenta escola só responde pela escola do gestor.")
+      }
+      sqls <- chat_escola_sql(inep)
+      partes <- character()
+      for (nome in names(sqls)) {
+        res <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
+        if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
+        chat_registrar_consulta(estado, sqls[[nome]], res)
+        partes <- c(partes, sprintf("%s:\n%s", toupper(nome),
+          as.character(jsonlite::toJSON(res, dataframe = "rows", na = "null", auto_unbox = TRUE))))
+      }
+      paste0(
+        "A escola do gestor no Censo (mesmos números do painel). MATRICULAS: uma linha por edição e etapa ",
+        "(só as etapas com matrícula; o total é a educação básica). PROFESSORES: a edição mais recente; ",
+        "com_curso_superior inclui os com licenciatura.\n",
+        paste(partes, collapse = "\n")
+      )
+    },
+    paste(
+      "Os alunos (matrículas por etapa, nas edições da série do Censo) e os professores (quantos e a formação) da escola do gestor.",
+      "Use SEMPRE para perguntas de alunos, matrículas, queda de matrícula ou professores da escola, em vez de run_sql."
+    )
+  )
+}

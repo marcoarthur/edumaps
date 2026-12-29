@@ -80,6 +80,15 @@ chat_llm <- function(cfg) {
 
   credentials <- chat_llm_credenciais(cfg)
 
+  # #1095: sem o raciocínio no Ollama (EDUMAPS_CHAT_RACIOCINIO=0), como nas
+  # diretrizes do PDDE
+  if (identical(cfg$provider, "ollama") && !chat_raciocinio()) {
+    return(ellmer::chat_openai_compatible(
+      model = cfg$model, base_url = url, credentials = credentials,
+      api_args = list(reasoning_effort = "none")
+    ))
+  }
+
   ellmer::chat_openai_compatible(
     model = cfg$model,
     base_url = url,
@@ -238,7 +247,15 @@ chat_system_prompt <- function(dicionario, glossario, contexto) {
     "- Só SELECT (leitura). Filtre escolas ativas com tp_situacao_funcionamento = 1.",
     "- Nunca presuma o ano (o Censo atual é 2025): use o mais recente com",
     "  `nu_ano_censo = (SELECT MAX(nu_ano_censo) FROM clean.censo_escolas)`.",
-    "- Prefira colunas listadas no dicionário; se faltar, descubra com `SELECT * LIMIT 1`.",
+    "- Prefira colunas listadas no dicionário; se faltar, use a ferramenta colunas.",
+    "  NUNCA use SELECT * (a consulta é recusada): liste as colunas que a pergunta pede.",
+    "- Para os alunos (matrículas, por etapa, a série) e os professores (quantos,",
+    "  a formação) da escola do gestor, use SEMPRE a ferramenta escola.",
+    "- Para o IDEB da escola, da rede ou do município, use SEMPRE a ferramenta ideb",
+    "  (a mesma fonte dos painéis). O IDEB da rede é o oficial do INEP; a média das",
+    "  escolas é outra conta: diga qual número é qual e a edição (ano).",
+    "- Só escreva números que vieram dos resultados das ferramentas. Se a consulta",
+    "  não trouxe a escola ou o município pedido, diga que não encontrou.",
     "- NUNCA selecione colunas geométricas (`geometry`/`geom`): não são serializáveis.",
     "- Agregue (COUNT/SUM/AVG/GROUP BY) quando houver muitas escolas; LIMIT 200.",
     "- Prefira clean.school_indicators para indicadores já calculados.",
@@ -275,6 +292,12 @@ chat_tool_run_sql <- function(con, cfg, glossario, estado) {
   ellmer::tool(
     function(sql) {
       sql <- trimws(sql)
+      if (chat_select_estrela(sql)) {
+        return(paste0(
+          "ERRO: SELECT * não é aceito (as tabelas têm centenas de colunas). ",
+          "Liste só as colunas que a pergunta pede; a ferramenta colunas diz quais existem."
+        ))
+      }
       if (!chat_validate_sql(sql)) {
         return(paste0(
           "ERRO: consulta recusada pela política de segurança (apenas SELECT ",
@@ -292,9 +315,7 @@ chat_tool_run_sql <- function(con, cfg, glossario, estado) {
             res <- res[seq_len(cfg$max_rows), , drop = FALSE]
           }
 
-          estado$sql <- sql
-          estado$resultado <- res
-          estado$origem <- chat_origem(sql)
+          chat_registrar_consulta(estado, sql, res)   # #1095: todas as consultas
 
           modelo_res <- res
           if (nrow(modelo_res) > CHAT_MAX_LINHAS_MODELO) {
@@ -446,7 +467,9 @@ chat_translate_mock <- function(pergunta, contexto, con, cfg) {
 #'
 #' @return Lista com: resposta (markdown), sql (última consulta), origem
 #'   (tabelas usadas), linhas, colunas, resultado (linhas redigidas/limitadas)
-#'   e chart (especificação plotly `{data, layout}`) ou NULL.
+#'   e chart (especificação plotly `{data, layout}`) ou NULL; e (#1095)
+#'   consultas (todas: sql, linhas, origem), redacao ("modelo", "resumo" ou
+#'   "vazia") e numeros_sem_fonte (os números do texto fora dos resultados).
 #'
 #' @export
 ask_censo <- function(pergunta, contexto = NULL, config = NULL) {
@@ -468,6 +491,9 @@ ask_censo <- function(pergunta, contexto = NULL, config = NULL) {
 
   if (cfg$provider == "mock") {
     out <- chat_translate_mock(pergunta, contexto, con, cfg)
+    estado <- new.env(parent = emptyenv())
+    if (!is.null(out$resultado)) chat_registrar_consulta(estado, out$sql, out$resultado)
+    out <- chat_fechar(out, estado, pergunta, cfg)   # #1095: os mesmos campos
     out$llm <- llm_info(cfg)   # #815: também no mock (o fallback de demonstração)
     return(out)
   }
@@ -555,8 +581,10 @@ chat_run_single <- function(pergunta, contexto, dicionario, glossario, con, cfg)
 
   resposta <- chat_resumir(pergunta, sql, resultado, cfg)
   origem <- chat_origem(sql_original)
+  estado <- new.env(parent = emptyenv())
+  chat_registrar_consulta(estado, sql_original, resultado, origem)
 
-  list(
+  chat_fechar(list(
     resposta = resposta %||% "",
     sql = sql_original,
     origem = origem,
@@ -564,7 +592,7 @@ chat_run_single <- function(pergunta, contexto, dicionario, glossario, con, cfg)
     colunas = ncol(resultado),
     resultado = resultado,
     chart = NULL
-  )
+  ), estado, pergunta, cfg)
 }
 
 #' Instruções do motor de 1 turno (só devolver SQL)
@@ -630,13 +658,18 @@ chat_run <- function(pergunta, contexto, dicionario, glossario, con, cfg) {
   estado$resultado <- NULL
   estado$origem <- character()
   estado$chart <- NULL
+  estado$consultas <- list()
+  estado$resultados <- list()
 
   chat <- chat_llm(cfg)
   chat$set_system_prompt(chat_system_prompt(dicionario, glossario, contexto))
   chat$register_tool(chat_tool_run_sql(con, cfg, glossario, estado))
   chat$register_tool(chat_tool_chart(estado))
+  chat$register_tool(chat_tool_ideb(con, contexto, estado))     # #1095
+  chat$register_tool(chat_tool_escola(con, contexto, estado))   # #1095
+  chat$register_tool(chat_tool_colunas(con, glossario))         # #1095
 
-  resposta <- as.character(chat$chat(pergunta))
+  resposta <- chat_conversar(chat, pergunta)
 
   resultado <- estado$resultado
   linhas <- if (!is.null(resultado)) nrow(resultado) else 0
@@ -654,7 +687,7 @@ chat_run <- function(pergunta, contexto, dicionario, glossario, con, cfg) {
     )
   }
 
-  list(
+  chat_fechar(list(
     resposta = resposta %||% "",
     sql = estado$sql %||% NA_character_,
     origem = estado$origem %||% character(),
@@ -662,5 +695,5 @@ chat_run <- function(pergunta, contexto, dicionario, glossario, con, cfg) {
     colunas = colunas,
     resultado = resultado,
     chart = chart
-  )
+  ), estado, pergunta, cfg)
 }

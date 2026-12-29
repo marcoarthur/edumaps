@@ -1,0 +1,113 @@
+# #1095 (rodada AC): a resposta confiável do Assistente do Censo
+
+test_that("chat_select_estrela pega SELECT * e t.*, não count(*)", {
+  f <- edumapsAnalytics:::chat_select_estrela
+  expect_true(f("SELECT * FROM clean.censo_matriculas WHERE co_entidade = 1 LIMIT 1"))
+  expect_true(f("select distinct * from clean.censo_escolas"))
+  expect_true(f("SELECT e.* FROM clean.censo_escolas e"))
+  expect_true(f("SELECT a, b.* FROM clean.x b"))
+  expect_false(f("SELECT count(*) FROM clean.censo_escolas"))
+  expect_false(f("SELECT co_entidade, qt_mat_bas FROM clean.censo_matriculas"))
+  expect_false(f(NULL))
+})
+
+test_that("chat_numeros_texto lê os números em PT-BR e deixa de fora percentual, ano e contagem pequena", {
+  n <- edumapsAnalytics:::chat_numeros_texto(
+    "O IDEB é **5,34** em 2025; a rede tem 6.972,40 de salário, 8\u202f784 crianças, 93% superior, as 5 escolas e 226 alunos."
+  )
+  expect_equal(n$texto, c("5,34", "6.972,40", "8784", "226"))
+  expect_equal(n$valor, c(5.34, 6972.4, 8784, 226))
+  expect_equal(n$passo, c(0.005, 0.005, 0.5, 0.5))
+  expect_equal(nrow(edumapsAnalytics:::chat_numeros_texto("")), 0)
+})
+
+test_that("chat_numeros_sem_fonte: o IDEB inventado da rodada AC é apontado", {
+  # a consulta da rodada: uma linha qualquer da tabela, de outra escola
+  res <- data.frame(id_escola = 11000023, ano = 2005, etapa = "fundamental_i", ideb_observado = 3.4)
+  soltos <- edumapsAnalytics:::chat_numeros_sem_fonte(
+    "O IDEB da sua escola é **5,34** em Fundamental II; a rede municipal está em **5,3**.",
+    list(res)
+  )
+  expect_equal(soltos, c("5,34", "5,3"))
+})
+
+test_that("chat_numeros_sem_fonte aceita o arredondamento, a soma da coluna e os números da pergunta", {
+  ideb <- data.frame(quem = c("a escola", "a rede"), ideb = c(7.0, 6.43), escolas = c(NA, 46L))
+  f <- edumapsAnalytics:::chat_numeros_sem_fonte
+  expect_length(f("A escola tem 7,0; a rede, 6,4, com 46 escolas.", list(ideb)), 0)
+  criancas <- data.frame(etapa = c("creche", "pre"), total = c(8784, 6814))
+  expect_length(f("Creche 8 784, pré 6 814, total 15 598.", list(criancas)), 0)
+  expect_length(f("As 20 escolas de 3554102 com IDEB 6,4", list(ideb), pergunta = "as 20 escolas de 3554102"), 0)
+  expect_equal(f("São 300 alunos.", list(ideb)), "300")
+  # a diferença entre dois valores do resultado (a escola 0,6 acima da rede)
+  expect_length(f("A escola está 0,6 acima da rede.", list(data.frame(ideb = c(7.0, 6.4)))), 0)
+  # o INEP da escola na resposta não é número sem fonte (falso positivo da medição)
+  expect_length(f("A EMEF (INEP: 35195819) tem 7,0.", list(ideb)), 0)
+})
+
+test_that("chat_fechar: texto vazio com resultado vira o resumo; sem resumo, 'vazia'", {
+  estado <- new.env(parent = emptyenv())
+  res <- data.frame(nu_ano_censo = c(2025, 2024, 2023), qt_mat_bas = c(226, 232, 242))
+  edumapsAnalytics:::chat_registrar_consulta(estado, "SELECT nu_ano_censo, qt_mat_bas FROM clean.censo_matriculas_serie", res)
+  out <- list(resposta = "", sql = estado$sql, resultado = res)
+
+  com <- edumapsAnalytics:::chat_fechar(out, estado, "A matrícula caiu?", list(),
+    resumir = function(...) "Caiu: 242 em 2023, 232 em 2024 e 226 em 2025.")
+  expect_equal(com$redacao, "resumo")
+  expect_match(com$resposta, "226")
+  expect_length(com$numeros_sem_fonte, 0)
+  expect_length(com$consultas, 1)
+
+  sem <- edumapsAnalytics:::chat_fechar(out, estado, "A matrícula caiu?", list(), resumir = function(...) "")
+  expect_equal(sem$redacao, "vazia")
+  expect_length(sem$numeros_sem_fonte, 0)
+
+  erro <- edumapsAnalytics:::chat_fechar(out, estado, "x", list(), resumir = function(...) stop("fora do ar"))
+  expect_equal(erro$redacao, "vazia")
+
+  ok <- edumapsAnalytics:::chat_fechar(list(resposta = "São 226.", resultado = res), estado, "x", list())
+  expect_equal(ok$redacao, "modelo")
+})
+
+test_that("chat_registrar_consulta guarda todas as consultas, e a última segue em sql", {
+  estado <- new.env(parent = emptyenv())
+  r <- edumapsAnalytics:::chat_registrar_consulta
+  r(estado, "SELECT a FROM clean.censo_escolas", data.frame(a = 1))
+  r(estado, "SELECT b FROM clean.censo_matriculas", data.frame(b = 1:2))
+  expect_length(estado$consultas, 2)
+  expect_equal(estado$consultas[[2]]$linhas, 2L)
+  expect_equal(estado$sql, "SELECT b FROM clean.censo_matriculas")
+  expect_setequal(estado$origem, c("clean.censo_escolas", "clean.censo_matriculas"))
+})
+
+test_that("chat_ideb_sql: a escola, a rede oficial e a média, cada uma dita", {
+  sql <- edumapsAnalytics:::chat_ideb_sql("35195819", "3554102")
+  expect_match(sql, "id_escola = 35195819", fixed = TRUE)
+  expect_match(sql, "clean.ideb_redes", fixed = TRUE)
+  expect_match(sql, "IDEB oficial do INEP", fixed = TRUE)
+  expect_match(sql, "média das escolas", fixed = TRUE)
+  sem_escola <- edumapsAnalytics:::chat_ideb_sql(NULL, "3554102")
+  expect_false(grepl("id_escola =", sem_escola, fixed = TRUE))
+})
+
+test_that("chat_raciocinio: ligado por padrão; EDUMAPS_CHAT_RACIOCINIO=0 desliga", {
+  antes <- Sys.getenv("EDUMAPS_CHAT_RACIOCINIO", NA)
+  on.exit(if (is.na(antes)) Sys.unsetenv("EDUMAPS_CHAT_RACIOCINIO") else Sys.setenv(EDUMAPS_CHAT_RACIOCINIO = antes))
+  Sys.unsetenv("EDUMAPS_CHAT_RACIOCINIO")
+  expect_true(edumapsAnalytics:::chat_raciocinio())
+  Sys.setenv(EDUMAPS_CHAT_RACIOCINIO = "0")
+  expect_false(edumapsAnalytics:::chat_raciocinio())
+})
+
+test_that("chat_escola_sql: as matrículas da série e os professores, filtrados na escola", {
+  sql <- edumapsAnalytics:::chat_escola_sql("35195819")
+  expect_named(sql, c("matriculas", "professores"))
+  expect_match(sql$matriculas, "clean.censo_matriculas_serie s", fixed = TRUE)
+  expect_match(sql$matriculas, "s.co_entidade = 35195819", fixed = TRUE)
+  expect_match(sql$matriculas, "anos iniciais do fundamental", fixed = TRUE)
+  expect_match(sql$professores, "co_entidade = 35195819", fixed = TRUE)
+  expect_match(sql$professores, "com_curso_superior", fixed = TRUE)
+  expect_false(edumapsAnalytics:::chat_select_estrela(sql$matriculas))
+  expect_false(edumapsAnalytics:::chat_select_estrela(sql$professores))
+  expect_error(edumapsAnalytics:::chat_escola_sql("123"))
+})

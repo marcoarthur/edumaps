@@ -142,6 +142,33 @@ subtest '#818: o job passa adiante quem respondeu (llm)' => sub {
   my $r = $minion->job($id)->info->{result};
   is $r->{llm}, { provider => 'ollama', model => 'qwen3.5:9b', motivo => 'auto: ollama disponível' }, 'o llm sai como escalares';
   is $r->{resposta}, 'São **67** escolas.', 'a resposta segue igual';
+  is $r->{consultas}, [], 'sem consultas do R, lista vazia';
+  is $r->{redacao}, 'modelo', 'redação padrão: o modelo';
+  is $r->{numeros_sem_fonte}, [], 'sem números soltos';
+};
+
+subtest '#1095: as consultas todas, a redação e os números sem fonte' => sub {
+  require EduMaps::Analytics::Client;
+  no warnings 'redefine';
+  local *EduMaps::Analytics::Client::run_chat = sub ($self, $args) {
+    return { resposta => ['O IDEB é **5,34**.'], sql => ['SELECT 2'], linhas => [1], colunas => [1],
+             redacao => ['modelo'], numeros_sem_fonte => ['5,34', '5,3'],
+             consultas => [
+               { sql => ['SELECT 1'], linhas => [3], origem => ['clean.ideb_redes', 'clean.ideb_notas_escolas'] },
+               { sql => ['SELECT 2'], linhas => [1], origem => ['clean.censo_escolas'] },
+             ] };
+  };
+  my $id = $minion->enqueue(chat_ask => [{ pergunta => 'IDEB?', contexto => {}, gestor_id => "$gestor_id", cod_inep => $INEP }]
+                            => { queue => 'teste_chat_1095' });
+  push @JOBS, $id;
+  $minion->perform_jobs({ queues => ['teste_chat_1095'] });
+  my $r = $minion->job($id)->info->{result};
+  is $r->{consultas}, [
+    { sql => 'SELECT 1', linhas => 3, origem => ['clean.ideb_redes', 'clean.ideb_notas_escolas'] },
+    { sql => 'SELECT 2', linhas => 1, origem => ['clean.censo_escolas'] },
+  ], 'as duas consultas, em escalares';
+  is $r->{numeros_sem_fonte}, ['5,34', '5,3'], 'os números sem fonte';
+  is $r->{redacao}, 'modelo', 'a redação';
 };
 
 subtest 'progress: job inexistente -> 404' => sub {

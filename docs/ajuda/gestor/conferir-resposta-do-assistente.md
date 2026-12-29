@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [historico-do-assistente.md, ajuda-guiada-painel.md]
 funcionalidade: ../../funcionalidades/analise/assistente-censo.md
-ultima_revisao: 2026-12-09
+ultima_revisao: 2026-12-29
 ---
 
 # Conferir a resposta do Assistente do Censo
@@ -28,7 +28,12 @@ da escola, e confira lá antes de usar o número.
    da idade da pré-escola a minha cidade terá em 2029?".
 2. Embaixo da resposta:
    - **Ver SQL executado** e **Ver resultado**: a consulta e os dados que o
-     Assistente usou;
+     Assistente usou. Quando ele fez mais de uma consulta, **Ver as N
+     consultas executadas** lista todas, na ordem;
+   - **o aviso amarelo dos números**: quando a resposta traz um número que
+     não aparece em nenhum resultado das consultas, o aviso diz qual. É o
+     sinal de que o modelo pode ter inventado ou calculado o número: confira
+     no painel antes de usar;
    - **Tabelas**: de onde vieram os números;
    - **Respondido por …**: o modelo, local (na instalação) ou remoto;
    - **a nota**, com o link do painel da escola.
@@ -40,7 +45,20 @@ local estava disponível, ou estava fora do ar e o provedor remoto assumiu.
 Não é um erro. Para usar sempre um provedor, o administrador o escolhe no
 Painel de Configuração (Integrações › Assistente do Censo › Provedor).
 
+**Quando o modelo não redige.** Às vezes o modelo consulta os dados, mas não
+escreve o texto. A resposta diz isso e mostra a tabela com os números que a
+consulta trouxe. Quando o texto vem de um resumo automático do resultado, uma
+linha embaixo avisa.
+
 ## Entendendo os números
+
+- **O IDEB da escola e o da rede** vêm da mesma fonte dos painéis. O IDEB da
+  rede é o **oficial do INEP**. A **média das escolas** é outra conta, e a
+  resposta diz qual número é qual e de que edição ele é.
+- **Os alunos e os professores da escola** (as matrículas por etapa, a
+  série das edições, quantos professores têm curso superior) também saem de
+  consultas prontas, as mesmas do painel. As outras perguntas dependem da
+  consulta que o modelo escreve: confira nela a escola, o ano e a etapa.
 
 - **Pré-escola** (4 e 5 anos) não é **educação infantil**, que soma a creche
   e a pré-escola. Se a resposta disser "educação infantil", o número inclui a

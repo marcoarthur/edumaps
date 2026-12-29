@@ -75,7 +75,25 @@ sub _chat_ask ($job, $args) {
     # #818: quem respondeu (#815: {provider, model, motivo}), para a tela
     llm       => (ref $result->{llm} eq 'HASH'
                   ? { map { ($_ => _scalar($result->{llm}{$_})) } qw(provider model motivo) } : undef),
+    # #1095: todas as consultas, quem redigiu (modelo, resumo ou vazia) e os
+    # números do texto que não estão em nenhum resultado (o aviso da tela)
+    consultas         => _consultas($result->{consultas}),
+    redacao           => _scalar($result->{redacao}) // 'modelo',
+    numeros_sem_fonte => [ ref $result->{numeros_sem_fonte} eq 'ARRAY' ? @{ $result->{numeros_sem_fonte} } : () ],
   });
+}
+
+# [{sql, linhas, origem}] do R (cada campo vem em array) -> escalares
+sub _consultas ($lista) {
+  return [] unless ref $lista eq 'ARRAY';
+  return [ map {
+    my $c = $_;
+    ref $c eq 'HASH' ? {
+      sql    => _scalar($c->{sql}),
+      linhas => _scalar($c->{linhas}) // 0,
+      origem => [ ref $c->{origem} eq 'ARRAY' ? map { _scalar($_) } @{ $c->{origem} } : () ],
+    } : ()
+  } @$lista ];
 }
 
 sub _enqueue_chat ($app, $args) {
