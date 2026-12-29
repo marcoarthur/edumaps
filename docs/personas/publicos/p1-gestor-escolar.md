@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): issue só com o OK do developer. Refazer as 9 perguntas da rodada AE quando corrigido.
 - **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095, entregue (#1097: 6 de 10 certas); AC-03 → #1096, entregue (#1099). Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
 - **(SV, 23/12)** SV-01 decidido pelo developer (23/12): manter os servidores públicos do Overpass, decisão final. Não reabrir sem fato novo (por exemplo, um piloto que dependa do entorno).
 - **(OE, 21/12)** OE-03: a confiabilidade do mapa aparece sem marcar a opção? OE-04: o dia da autoavaliação no calendário? Reavaliar quando a issue de ajustes for entregue.
@@ -274,6 +275,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-29 — O Assistente do Censo como entregue (rodada AE)
+
+- **Tentou:** sete perguntas novas, na escola de Taubaté e numa de Barreiras (BA), só de anos finais. Material em [avaliacoes/2026-12-29-rodada-ae.md](avaliacoes/2026-12-29-rodada-ae.md).
+- **Funciona:** o PDDE com o valor do painel, inclusive comparando os anos; os alunos e a educação especial; a quadra e a internet. Tudo em menos de um minuto.
+- **Bloqueia (AE-01):** o IDEB dos anos iniciais de 2009 (3,8) aparece como de 2025, numa escola que só tem anos finais.
+- **Atrapalha (AE-02):** "2 professores sem licenciatura" quando são zero, e sem aviso, porque a checagem ignora os inteiros até 10.
+- **Veredito:** adotaria com ressalvas (para o Assistente); geral mantido.
 
 ### 2026-12-28 — O Assistente do Censo (rodada AC)
 

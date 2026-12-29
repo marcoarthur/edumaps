@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-29 — Rodada AE (o Assistente como entregue): a v2.112
+
+- [avaliacoes/2026-12-29-rodada-ae.md](publicos/avaliacoes/2026-12-29-rodada-ae.md): 9 perguntas novas, 4 certas e meia; P1 AE-01 (bloqueia) e AE-02; P2 AE-03. Vereditos mantidos.
+- No plano: a linha da versão, as lacunas e o "confiar no Assistente" de P1.
+- Pendências: o OK do developer para as issues; a decisão do AC-05.
+
 ### 2026-12-29 — O PDDE no Assistente (#1096, PR #1099): a v2.111
 
 - P1 impacto médio: o valor do PDDE da escola sai igual ao do painel. Vereditos mantidos.

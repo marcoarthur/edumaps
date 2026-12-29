@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) depende do AC-05; issue só com o OK do developer.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
 - **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
@@ -291,6 +292,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-29 — O Assistente do Censo como entregue (rodada AE)
+
+- **Tentou:** pela conta de uma escola (a da rede não entra, AC-05), as escolas abaixo de 6 no IDEB e os alunos da creche da rede.
+- **Funciona:** o IDEB oficial da rede; o aviso amarelo no número inventado da creche.
+- **Atrapalha (AE-03):** as contagens da rede seguem no SQL livre. Uma ficou sem número depois de 181 s; a outra deu 26.847 em vez de 5.673, com o aviso.
+- **Veredito:** o Assistente não se aplica à conta da rede hoje; geral mantido.
 
 ### 2026-12-28 — O Assistente do Censo (rodada AC)
 
