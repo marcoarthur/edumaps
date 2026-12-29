@@ -239,7 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) depende do AC-05; issue só com o OK do developer.
+- **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, depende do AC-05.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
 - **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.
