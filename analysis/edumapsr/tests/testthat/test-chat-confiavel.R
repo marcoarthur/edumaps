@@ -134,3 +134,57 @@ test_that("os R$ do PDDE da rodada AC passam na conferência dos números", {
   expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
     "Em 2025, a escola recebeu **R$ 10.018,00** do PDDE, em 3 repasses.", list(totais)), 0)
 })
+
+test_that("chat_ideb_sql (#1100): todos os blocos na edição mais recente, não a última nota de cada etapa", {
+  sql <- edumapsAnalytics:::chat_ideb_sql("29000785", "2903201")
+  expect_false(grepl("x.etapa = e.etapa", sql, fixed = TRUE))
+  expect_false(grepl("x.etapa = r.etapa", sql, fixed = TRUE))
+  expect_match(sql, "ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)", fixed = TRUE)
+  expect_match(sql, "ano = (SELECT max(ano) FROM clean.ideb_redes WHERE ideb_observado IS NOT NULL)", fixed = TRUE)
+})
+
+test_that("chat_ideb_antigas_sql e o aviso: a etapa sem nota na edição, sem o número", {
+  sql <- edumapsAnalytics:::chat_ideb_antigas_sql("29000785", "2903201")
+  expect_match(sql, "HAVING max(ano) <", fixed = TRUE)
+  expect_false(grepl("ideb_observado, 1", sql, fixed = TRUE))
+  expect_false(grepl("id_escola", edumapsAnalytics:::chat_ideb_antigas_sql(NULL, "2903201")))
+  av <- edumapsAnalytics:::chat_ideb_aviso_antigas(
+    data.frame(quem = "a escola", etapa = "anos iniciais", ultimo_ano = 2009L, edicao = 2025L))
+  expect_match(av, "a escola, anos iniciais: sem IDEB na edição 2025 (a última nota é de 2009)", fixed = TRUE)
+  expect_false(grepl("3,8|3\\.8", av))
+  expect_identical(edumapsAnalytics:::chat_ideb_aviso_antigas(data.frame()), "")
+})
+
+test_that("AE-02 (#1100): só com ferramentas prontas, os inteiros pequenos também são conferidos", {
+  prof <- data.frame(ano = 2025L, professores = 28L, com_licenciatura = 28L, sem_curso_superior = 0L, com_mestrado = 2L)
+  txt <- "Na sua escola, há 3 professores que não têm licenciatura."
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(txt, list(prof)), 0)
+  expect_identical(edumapsAnalytics:::chat_numeros_sem_fonte(txt, list(prof), pequenos = TRUE), "3")
+  # o zero e o que está no resultado passam; a contagem da pergunta também
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "Nenhum: 0 sem licenciatura, e 2 com mestrado.", list(prof), pequenos = TRUE), 0)
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "As 5 escolas: 28 professores.", list(prof), "Quais as 5 escolas?", pequenos = TRUE), 0)
+})
+
+test_that("chat_so_prontas: só quando todas as consultas são de ferramenta pronta", {
+  f <- edumapsAnalytics:::chat_so_prontas
+  expect_false(f(list()))
+  expect_true(f(list(list(pronta = TRUE), list(pronta = TRUE))))
+  expect_false(f(list(list(pronta = TRUE), list(pronta = FALSE))))
+  e <- new.env()
+  edumapsAnalytics:::chat_registrar_consulta(e, "SELECT 1", data.frame(x = 1))
+  edumapsAnalytics:::chat_registrar_consulta(e, "SELECT 2", data.frame(x = 2), "t", pronta = TRUE)
+  expect_identical(vapply(e$consultas, `[[`, logical(1), "pronta"), c(FALSE, TRUE))
+})
+
+test_that("chat_ideb_linhas: uma frase por linha, com quem, etapa e ano juntos", {
+  res <- data.frame(quem = c("a escola", "a rede (IDEB oficial do INEP)", "a média das escolas da rede"),
+                    rede = c("municipal", "municipal", "municipal"), etapa = c("anos finais", "anos finais", "anos iniciais"),
+                    ano = 2025L, ideb = c(4.4, 4.8, 5.6), escolas = c(NA, NA, 35L))
+  txt <- edumapsAnalytics:::chat_ideb_linhas(res)
+  expect_match(txt, "- a escola do gestor (rede municipal), anos finais, 2025: IDEB 4,4", fixed = TRUE)
+  expect_match(txt, "- a rede municipal (IDEB oficial do INEP), anos finais, 2025: IDEB 4,8", fixed = TRUE)
+  expect_match(txt, "- a média das 35 escolas da rede municipal (não é o IDEB oficial), anos iniciais, 2025: IDEB 5,6", fixed = TRUE)
+  expect_match(edumapsAnalytics:::chat_ideb_linhas(data.frame()), "Nenhum IDEB")
+})

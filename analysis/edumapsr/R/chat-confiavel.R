@@ -30,11 +30,13 @@ chat_select_estrela <- function(sql) {
 #'
 #' Guarda a lista de todas (`estado$consultas`: sql, linhas, origem) e os
 #' resultados (para a conferência dos números), e mantém `sql`, `resultado`
-#' e `origem` da última, como antes.
+#' e `origem` da última, como antes. `pronta` marca a consulta de uma
+#' ferramenta pronta (#1100: com todas prontas, a conferência dos números
+#' também confere os inteiros pequenos).
 #' @keywords internal
-chat_registrar_consulta <- function(estado, sql, res, origem = chat_origem(sql)) {
+chat_registrar_consulta <- function(estado, sql, res, origem = chat_origem(sql), pronta = FALSE) {
   estado$consultas <- c(estado$consultas %||% list(), list(list(
-    sql = sql, linhas = nrow(res), origem = as.list(origem)
+    sql = sql, linhas = nrow(res), origem = as.list(origem), pronta = isTRUE(pronta)
   )))
   estado$resultados <- c(estado$resultados %||% list(), list(res))
   estado$sql <- sql
@@ -51,9 +53,11 @@ chat_registrar_consulta <- function(estado, sql, res, origem = chat_origem(sql))
 #' "226". Fica de fora: o número seguido de "%" (percentual calculado), o ano
 #' (1990 a 2040, inteiro), o inteiro até 10 (contagens que vêm da pergunta:
 #' "as 5 escolas") e o código de 7 ou mais dígitos sem separador (o INEP, o
-#' IBGE).
+#' IBGE). Com `pequenos = TRUE` (#1100), os inteiros até 10 também entram:
+#' a resposta só de ferramentas prontas, de poucas colunas ("2 professores
+#' sem licenciatura" com 0 no resultado).
 #' @keywords internal
-chat_numeros_texto <- function(texto) {
+chat_numeros_texto <- function(texto, pequenos = FALSE) {
   vazio <- data.frame(texto = character(), valor = numeric(), passo = numeric())
   texto <- paste(texto %||% "", collapse = " ")
   if (!nzchar(texto)) return(vazio)
@@ -71,7 +75,7 @@ chat_numeros_texto <- function(texto) {
   casas <- ifelse(grepl(",", achados), nchar(sub("^[^,]*,", "", achados)), 0)
   passo <- 0.5 * 10^(-casas)
   ano <- casas == 0 & valor >= 1990 & valor <= 2040
-  pequeno <- casas == 0 & valor <= 10
+  pequeno <- if (isTRUE(pequenos)) rep(FALSE, length(valor)) else casas == 0 & valor <= 10
   # código (INEP, IBGE): inteiro de 7 ou mais dígitos escrito sem separador
   codigo <- casas == 0 & !grepl(".", achados, fixed = TRUE) & nchar(achados) >= 7
   ok <- !pct & !ano & !pequeno & !codigo & !is.na(valor)
@@ -109,13 +113,14 @@ chat_valores_resultados <- function(resultados) {
 #' @param resposta o texto redigido.
 #' @param resultados lista de data.frames (todas as consultas).
 #' @param pergunta a pergunta (os números dela não são conferidos).
+#' @param pequenos conferir também os inteiros até 10 (só ferramentas prontas).
 #' @return vetor de caracteres, como escritos no texto, sem repetição.
 #' @keywords internal
-chat_numeros_sem_fonte <- function(resposta, resultados, pergunta = "") {
-  nums <- chat_numeros_texto(resposta)
+chat_numeros_sem_fonte <- function(resposta, resultados, pergunta = "", pequenos = FALSE) {
+  nums <- chat_numeros_texto(resposta, pequenos = pequenos)
   if (!nrow(nums)) return(character())
   vals <- chat_valores_resultados(resultados)
-  da_pergunta <- chat_numeros_texto(pergunta)$valor
+  da_pergunta <- chat_numeros_texto(pergunta, pequenos = pequenos)$valor
   soltos <- vapply(seq_len(nrow(nums)), function(i) {
     x <- nums$valor[[i]]; tol <- nums$passo[[i]] + 1e-9
     if (any(abs(da_pergunta - x) < 1e-9)) return(FALSE)
@@ -142,8 +147,10 @@ chat_raciocinio <- function() {
 
 #' O SQL da ferramenta `ideb` (a escola, a rede oficial e a média)
 #'
-#' Três blocos, cada um na edição mais recente com nota de cada etapa:
-#' a escola (`clean.ideb_notas_escolas`), o IDEB oficial do INEP das redes
+#' Três blocos, todos na **edição mais recente** do IDEB (#1100: antes, a
+#' última nota de cada etapa, de qualquer ano; o 3,8 de 2009 de uma escola
+#' que só tem anos finais saiu como de 2025). As etapas sem nota nessa edição
+#' vêm de [chat_ideb_antigas_sql()], sem o número. Os blocos: a escola (`clean.ideb_notas_escolas`), o IDEB oficial do INEP das redes
 #' municipal e estadual do município (`clean.ideb_redes`, o dos painéis,
 #' #925) e a média simples das escolas de cada rede, dita como média.
 #' @param cod_inep INEP da escola ou NULL.
@@ -157,23 +164,80 @@ chat_ideb_sql <- function(cod_inep, cod_municipio) {
     blocos <- c(blocos, sprintf(paste(
       "SELECT 'a escola' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas",
       "FROM clean.ideb_notas_escolas e WHERE id_escola = %s AND ideb_observado IS NOT NULL",
-      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas x WHERE x.id_escola = e.id_escola AND x.etapa = e.etapa AND x.ideb_observado IS NOT NULL)"
+      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)"
     ), etapa, as.character(cod_inep)))
   }
   blocos <- c(blocos,
     sprintf(paste(
       "SELECT 'a rede (IDEB oficial do INEP)' AS quem, rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas",
       "FROM clean.ideb_redes r WHERE codigo_ibge = %d AND rede IN ('municipal', 'estadual') AND ideb_observado IS NOT NULL",
-      "AND ano = (SELECT max(ano) FROM clean.ideb_redes x WHERE x.codigo_ibge = r.codigo_ibge AND x.rede = r.rede AND x.etapa = r.etapa AND x.ideb_observado IS NOT NULL)"
+      "AND ano = (SELECT max(ano) FROM clean.ideb_redes WHERE ideb_observado IS NOT NULL)"
     ), etapa, mun),
     sprintf(paste(
       "SELECT 'a média das escolas da rede' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(avg(ideb_observado), 1) AS ideb, count(*)::int AS escolas",
       "FROM clean.ideb_notas_escolas e WHERE co_municipio = %d AND rede IN ('Municipal', 'Estadual') AND ideb_observado IS NOT NULL",
-      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas x WHERE x.co_municipio = e.co_municipio AND x.rede = e.rede AND x.etapa = e.etapa AND x.ideb_observado IS NOT NULL)",
+      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)",
       "GROUP BY rede, etapa, ano"
     ), etapa, mun)
   )
   paste(paste0("(", blocos, ")"), collapse = " UNION ALL ")
+}
+
+#' As etapas da escola e da rede sem nota na edição mais recente (#1100)
+#'
+#' Quem, a etapa e o ano da última nota, **sem o número**: a ferramenta diz
+#' "sem nota nesta edição (a última é de 2009)", e o modelo não tem um valor
+#' antigo para pôr na tabela da edição atual.
+#' @inheritParams chat_ideb_sql
+#' @keywords internal
+chat_ideb_antigas_sql <- function(cod_inep, cod_municipio) {
+  mun <- as.integer(cod_municipio)
+  etapa <- "CASE etapa WHEN 'fundamental_i' THEN 'anos iniciais' WHEN 'fundamental_ii' THEN 'anos finais' WHEN 'ensino_medio' THEN 'ensino médio' ELSE etapa END"
+  ed_esc <- "(SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)"
+  ed_rede <- "(SELECT max(ano) FROM clean.ideb_redes WHERE ideb_observado IS NOT NULL)"
+  blocos <- character()
+  if (!is.null(cod_inep) && grepl("^\\d{8}$", as.character(cod_inep))) {
+    blocos <- c(blocos, sprintf(paste(
+      "SELECT 'a escola' AS quem, %s AS etapa, max(ano) AS ultimo_ano, %s AS edicao",
+      "FROM clean.ideb_notas_escolas WHERE id_escola = %s AND ideb_observado IS NOT NULL",
+      "GROUP BY etapa HAVING max(ano) < %s"
+    ), etapa, ed_esc, as.character(cod_inep), ed_esc))
+  }
+  blocos <- c(blocos, sprintf(paste(
+    "SELECT 'a rede ' || rede || ' (IDEB oficial do INEP)' AS quem, %s AS etapa, max(ano) AS ultimo_ano, %s AS edicao",
+    "FROM clean.ideb_redes WHERE codigo_ibge = %d AND rede IN ('municipal', 'estadual') AND ideb_observado IS NOT NULL",
+    "GROUP BY rede, etapa HAVING max(ano) < %s"
+  ), etapa, ed_rede, mun, ed_rede))
+  paste(paste0("(", blocos, ")"), collapse = " UNION ALL ")
+}
+
+#' As linhas do IDEB em frases prontas (#1100)
+#'
+#' Uma frase por linha, com quem, a rede, a etapa e o ano juntos: lendo o
+#' JSON, o modelo local trocava a etapa e a rede de linha ("a escola, ensino
+#' médio 4,4" para uma escola só de anos finais).
+#' @keywords internal
+chat_ideb_linhas <- function(res) {
+  if (is.null(res) || !NROW(res)) return("Nenhum IDEB na edição mais recente para este escopo.")
+  num <- formatC(as.numeric(res$ideb), format = "f", digits = 1, decimal.mark = ",")
+  quem <- ifelse(grepl("^a rede", res$quem), sprintf("a rede %s (IDEB oficial do INEP)", res$rede),
+          ifelse(grepl("^a média", res$quem),
+                 sprintf("a média das %s escolas da rede %s (não é o IDEB oficial)", res$escolas, res$rede),
+                 sprintf("a escola do gestor (rede %s)", res$rede)))
+  paste0("IDEB NA EDIÇÃO MAIS RECENTE (copie cada linha como está):\n",
+         paste(sprintf("- %s, %s, %s: IDEB %s", quem, res$etapa, res$ano, num), collapse = "\n"))
+}
+
+#' O aviso das etapas sem nota na edição mais recente
+#' @keywords internal
+chat_ideb_aviso_antigas <- function(antigas) {
+  if (is.null(antigas) || !NROW(antigas)) return("")
+  linhas <- sprintf("- %s, %s: sem IDEB na edição %s (a última nota é de %s).",
+                    antigas$quem, antigas$etapa, antigas$edicao, antigas$ultimo_ano)
+  paste0(
+    "SEM NOTA NA EDIÇÃO MAIS RECENTE (diga isso com estas palavras; NÃO ponha número de outra edição ",
+    "nem compare esta etapa):\n", paste(linhas, collapse = "\n"), "\n"
+  )
 }
 
 #' Ferramenta `ideb`: o IDEB da escola e da rede, com a fonte dos painéis
@@ -194,11 +258,13 @@ chat_tool_ideb <- function(con, contexto, estado) {
       sql <- chat_ideb_sql(inep, mun)
       res <- tryCatch(DBI::dbGetQuery(con, sql), error = function(e) e)
       if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
-      chat_registrar_consulta(estado, sql, res, c("clean.ideb_notas_escolas", "clean.ideb_redes"))
+      chat_registrar_consulta(estado, sql, res, c("clean.ideb_notas_escolas", "clean.ideb_redes"), pronta = TRUE)
+      antigas <- tryCatch(DBI::dbGetQuery(con, chat_ideb_antigas_sql(inep, mun)), error = function(e) NULL)
       paste0(
-        "IDEB (a edição mais recente com nota de cada etapa). 'a rede (IDEB oficial do INEP)' é o IDEB da rede; ",
-        "'a média das escolas' é outra conta: diga qual é qual. Etapa sem linha = sem IDEB.\n",
-        as.character(jsonlite::toJSON(res, dataframe = "rows", na = "null", auto_unbox = TRUE))
+        "IDEB, só a edição mais recente. 'a rede (IDEB oficial do INEP)' é o IDEB da rede; ",
+        "'a média das escolas' é outra conta: diga qual é qual. Diga o ano.\n",
+        chat_ideb_aviso_antigas(antigas),
+        chat_ideb_linhas(res)
       )
     },
     paste(
@@ -234,6 +300,12 @@ chat_tool_colunas <- function(con, glossario) {
   )
 }
 
+#' Todas as consultas vieram de ferramentas prontas? (#1100)
+#' @keywords internal
+chat_so_prontas <- function(consultas) {
+  length(consultas) > 0 && all(vapply(consultas, function(c) isTRUE(c$pronta), logical(1)))
+}
+
 #' A conversa com o modelo, devolvendo o texto (vazio vira "")
 #' @keywords internal
 chat_conversar <- function(chat, pergunta) {
@@ -266,7 +338,8 @@ chat_fechar <- function(out, estado, pergunta, cfg, resumir = chat_resumir) {
   out$redacao <- redacao
   out$consultas <- estado$consultas %||% list()
   out$numeros_sem_fonte <- if (redacao == "vazia") character() else
-    chat_numeros_sem_fonte(out$resposta, estado$resultados %||% list(), pergunta)
+    chat_numeros_sem_fonte(out$resposta, estado$resultados %||% list(), pergunta,
+                           pequenos = chat_so_prontas(out$consultas))
   out
 }
 
@@ -323,7 +396,7 @@ chat_tool_escola <- function(con, contexto, estado) {
         if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
         # a origem dita: o leitor de FROM/JOIN tomaria o LATERAL por tabela
         origem <- if (nome == "matriculas") "clean.censo_matriculas_serie" else "clean.censo_docentes"
-        chat_registrar_consulta(estado, sqls[[nome]], res, origem)
+        chat_registrar_consulta(estado, sqls[[nome]], res, origem, pronta = TRUE)
         partes <- c(partes, sprintf("%s:\n%s", toupper(nome),
           as.character(jsonlite::toJSON(res, dataframe = "rows", na = "null", auto_unbox = TRUE))))
       }
@@ -404,8 +477,8 @@ chat_tool_pdde <- function(con, contexto, estado) {
         res[[nome]] <- r
       }
       origem <- "analytics.pdde_escola_mes"
-      chat_registrar_consulta(estado, sqls$totais, res$totais, origem)
-      chat_registrar_consulta(estado, sqls$meses, res$meses, origem)
+      chat_registrar_consulta(estado, sqls$totais, res$totais, origem, pronta = TRUE)
+      chat_registrar_consulta(estado, sqls$meses, res$meses, origem, pronta = TRUE)
       if (!NROW(res$totais)) {
         return(paste(
           "SEM REPASSE LIGADO: o EduMaps não ligou a escola a uma Unidade Executora (UEx) do PDDE, então não sabe",

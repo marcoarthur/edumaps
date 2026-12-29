@@ -62,6 +62,10 @@ instalação; visitantes sem conta veem o convite para entrar.
   (o total por ano e mês a mês, com o ano que a carga não fechou), os mesmos
   números do painel do PDDE da escola (#1096). Sem a Unidade Executora
   ligada, diz que não sabe, e não R$ 0.
+- Sistema pode responder o IDEB **só da edição mais recente**. A etapa sem
+  nota nessa edição é dita com o ano da última, sem o número antigo. Quando
+  a resposta vem só das consultas prontas, até os números pequenos são
+  conferidos (#1100).
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas
