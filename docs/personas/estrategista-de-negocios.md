@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-29 — O PDDE no Assistente (#1096, PR #1099): a v2.111
+
+- P1 impacto médio: o valor do PDDE da escola sai igual ao do painel. Vereditos mantidos.
+- No plano: a linha da versão, e o AC-03 riscado nas lacunas.
+- Pendências: a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-29 — Ciclo "a resposta confiável do Assistente" (#1095, #1098): a v2.110
 
 - **Ciclo:** [ciclos/2026-12-29-assistente-confiavel.md](publicos/ciclos/2026-12-29-assistente-confiavel.md), PRs #1097 e #1098, nota técnica 400. P1 impacto alto; P2 baixo; P3 a P6 sem impacto. Vereditos mantidos.

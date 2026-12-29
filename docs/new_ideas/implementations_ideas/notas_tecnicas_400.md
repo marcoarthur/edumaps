@@ -49,3 +49,12 @@ Ao recriar o `analytic`, o `docker compose up -d` recriou o `db`. Os dois worker
 - **AC-05**, decisão do developer: o Assistente pela conta da rede, ou a ajuda corrigida para só gestor.
 - As perguntas de SQL livre seguem instáveis no modelo local. Candidatas a ferramenta pronta: as crianças da idade, as escolas da rede pelo IDEB, a folha da rede.
 - **Deploy no LXC na volta (~06/01):** #1069 a #1094, e agora #1097 e #1098. `deploy_db_dev` (das #1093 e #1094) e `deploy_analytics_dev`.
+
+## Adendo: o PDDE da escola no Assistente (#1096, PR #1099)
+
+Mergeado no mesmo dia com o OK do developer, depois do CI verde. É o AC-03 da rodada.
+
+- **Ferramenta pronta `pdde`:** os repasses da escola na mesma fonte do painel do PDDE (`analytics.pdde_escola_mes`). Traz o total e os meses com repasse por ano, o mês a mês e o ano aberto pela regra da #1077.
+- **Sem a UEx ligada,** a ferramenta manda o modelo dizer que não sabe, e não R$ 0. É a regra da linha do tempo do PDDE.
+- **Medição:** a pergunta do PDDE passou de "não disponível" a R$ 10.018,00 em 2025, em 3 repasses, em 18 s; confere com o painel. As outras ficaram como antes. A da matrícula, desta vez, não chamou a `escola`: variação do modelo local.
+- **Sem demo nova:** a tela não mudou.

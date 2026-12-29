@@ -35,3 +35,8 @@
 ## P6 — Terceiro setor (fundação)
 
 **Sem impacto.** A fundação não tem conta de gestor.
+
+## Adendo: o PDDE no Assistente (#1096, PR #1099)
+
+- **P1, impacto médio:** "quanto recebi de PDDE em 2025?" sai com o valor do painel, R$ 10.018,00 em 3 repasses, e diz até que mês vai o ano aberto.
+- **Os outros públicos:** sem mudança no impacto.
