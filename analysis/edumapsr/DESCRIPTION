@@ -89,6 +89,7 @@ Collate:
     'chat-dictionary.R'
     'chat-plotly.R'
     'chat-translate.R'
+    'chat-confiavel.R'
     'chat-conferencia.R'
     'adapter-edubr.R'
     'edubr-versao.R'

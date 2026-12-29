@@ -41,7 +41,8 @@ instalação; visitantes sem conta veem o convite para entrar.
   os dados. A dispersão mostra a relação entre duas medidas (o IDEB contra o
   INSE das escolas, por exemplo), com o nome de cada ponto e o r de Pearson,
   e avisa que associação não é causa (#832).
-- Sistema pode mostrar, para conferência, a consulta usada e o resultado bruto,
+- Sistema pode mostrar, para conferência, **todas** as consultas da resposta
+  e o resultado bruto,
   as tabelas de onde vieram os números, **qual modelo respondeu** (local ou
   remoto) e a nota de que os painéis da escola e da rede são a referência,
   com o link (#818).
@@ -49,6 +50,15 @@ instalação; visitantes sem conta veem o convite para entrar.
   edições do Censo, por etapa) e sobre as **crianças da idade** da creche e
   da pré-escola do município, inclusive as dos próximos anos, que já
   nasceram, com os mesmos números dos painéis (#818).
+- Sistema pode **avisar quando um número da resposta não aparece em nenhum
+  resultado** das consultas, para o gestor conferir no painel antes de usar;
+  quando o modelo não redige, a tela diz isso e mostra a tabela do resultado
+  (#1095).
+- Sistema pode responder o **IDEB da escola e o da rede** com a mesma fonte
+  dos painéis: o IDEB oficial do INEP para a rede, com a média das escolas
+  dita como tal; e os **alunos por etapa** (nas edições da série) e os
+  **professores e a formação** da escola, com consultas prontas, sem depender
+  da consulta que o modelo escreve (#1095).
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas

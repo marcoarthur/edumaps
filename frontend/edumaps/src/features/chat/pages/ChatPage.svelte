@@ -22,6 +22,7 @@
     extractOrigem, extractLlm, avisoLlm,
     extractMeta,
     extractChart,
+    extractConferencia,
   } from "../api/chatApi.js";
   import { saveConversa } from "../api/chatApi.js";
   import { router } from "@/app/router.svelte.js";
@@ -177,6 +178,7 @@
       llm: extractLlm(result),   // #818: quem respondeu
       cod_inep: escopo?.escola?.cod_inep ?? null,   // #818: o link do painel na nota
       ...extractMeta(result),
+      ...extractConferencia(result),   // #1095
       chart: extractChart(result),
       timestamp: new Date().toISOString(),
     };
