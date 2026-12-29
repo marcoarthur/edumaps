@@ -321,7 +321,9 @@ chat_tool_escola <- function(con, contexto, estado) {
       for (nome in names(sqls)) {
         res <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
         if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
-        chat_registrar_consulta(estado, sqls[[nome]], res)
+        # a origem dita: o leitor de FROM/JOIN tomaria o LATERAL por tabela
+        origem <- if (nome == "matriculas") "clean.censo_matriculas_serie" else "clean.censo_docentes"
+        chat_registrar_consulta(estado, sqls[[nome]], res, origem)
         partes <- c(partes, sprintf("%s:\n%s", toupper(nome),
           as.character(jsonlite::toJSON(res, dataframe = "rows", na = "null", auto_unbox = TRUE))))
       }
