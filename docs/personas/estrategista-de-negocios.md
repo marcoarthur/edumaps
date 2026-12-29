@@ -67,6 +67,11 @@
 
 ## Entradas
 
+### 2026-12-29 — O IDEB só da última edição (#1100, PR #1102): a v2.113
+
+- P1 impacto alto (a rodada AE passa a 7 de 9); P2 sem mudança, esperando o AC-05. Vereditos mantidos.
+- No plano: a linha da versão; AE-01 e AE-02 riscados nas lacunas.
+
 ### 2026-12-29 — Rodada AE (o Assistente como entregue): a v2.112
 
 - [avaliacoes/2026-12-29-rodada-ae.md](publicos/avaliacoes/2026-12-29-rodada-ae.md): 9 perguntas novas, 4 certas e meia; P1 AE-01 (bloqueia) e AE-02; P2 AE-03. Vereditos mantidos.

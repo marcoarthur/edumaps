@@ -40,3 +40,9 @@
 
 - **P1, impacto médio:** "quanto recebi de PDDE em 2025?" sai com o valor do painel, R$ 10.018,00 em 3 repasses, e diz até que mês vai o ano aberto.
 - **Os outros públicos:** sem mudança no impacto.
+
+## Adendo: a rodada AE e o IDEB só da última edição (#1100, PR #1102)
+
+- **P1, impacto alto:** o IDEB da escola agora vem só da edição atual. A etapa sem nota aparece dita, sem número antigo. Um "quantos professores…" errado agora ganha o aviso.
+- **P2:** sem mudança. As contagens da rede (#1101) esperam o AC-05.
+- **P3 a P6:** sem impacto.

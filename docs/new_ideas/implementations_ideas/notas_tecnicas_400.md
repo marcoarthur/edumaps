@@ -58,3 +58,16 @@ Mergeado no mesmo dia com o OK do developer, depois do CI verde. É o AC-03 da r
 - **Sem a UEx ligada,** a ferramenta manda o modelo dizer que não sabe, e não R$ 0. É a regra da linha do tempo do PDDE.
 - **Medição:** a pergunta do PDDE passou de "não disponível" a R$ 10.018,00 em 2025, em 3 repasses, em 18 s; confere com o painel. As outras ficaram como antes. A da matrícula, desta vez, não chamou a `escola`: variação do modelo local.
 - **Sem demo nova:** a tela não mudou.
+
+## Adendo: a rodada AE e o IDEB só da última edição (#1100, PR #1102)
+
+A rodada AE fez 9 perguntas novas, numa segunda escola (Barreiras, BA). Acertaram 4 e meia, e achou-se:
+- **AE-01:** o IDEB de 2009 saía como de 2025;
+- **AE-02:** "2 professores sem licenciatura" quando eram zero, sem aviso.
+
+O PR #1102 foi mergeado com o OK do developer, depois do CI verde.
+
+- **A ferramenta `ideb` lê só a edição mais recente.** As etapas sem nota nela vêm de uma consulta à parte, com o ano da última nota e sem o número. A regra anterior, "a última nota de cada etapa", parecia generosa: dava um número a toda etapa. Mas o modelo apaga o ano, e um número velho vira um número de hoje.
+- **Frases prontas em vez de JSON.** Com o JSON, o modelo de 9B trocava a etapa e a rede de linha. Com uma frase por linha, que junta quem, a rede, a etapa e o ano, acertou 5 de 5.
+- **Os inteiros pequenos entram na conferência quando todas as consultas são de ferramentas prontas.** São poucas colunas, e o "2" errado não casa por acaso. Com SQL livre, eles seguem de fora: senão, "as 5 escolas" viraria aviso. A marca `pronta` vai em cada consulta.
+- **Medição:** a rodada AE passou de 4 certas e meia para 7 de 9, e as 6 perguntas da escola da rodada AC acertaram as 6. As duas que seguem erradas são contagens da rede: AE-03, #1101, que depende do AC-05.
