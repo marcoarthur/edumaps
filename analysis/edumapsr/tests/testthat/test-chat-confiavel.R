@@ -111,3 +111,26 @@ test_that("chat_escola_sql: as matrículas da série e os professores, filtrados
   expect_false(edumapsAnalytics:::chat_select_estrela(sql$professores))
   expect_error(edumapsAnalytics:::chat_escola_sql("123"))
 })
+
+test_that("chat_pdde_sql (#1096): os totais, os meses e o ano aberto, filtrados na escola", {
+  sql <- edumapsAnalytics:::chat_pdde_sql("35195819")
+  expect_named(sql, c("totais", "meses", "aberto"))
+  expect_match(sql$totais, "analytics.pdde_escola_mes WHERE codigo_inep = 35195819", fixed = TRUE)
+  expect_match(sql$meses, "right(ano_mes, 2)", fixed = TRUE)
+  expect_match(sql$aberto, "clean.pdde_uex", fixed = TRUE)
+  expect_false(edumapsAnalytics:::chat_select_estrela(sql$totais))
+  expect_error(edumapsAnalytics:::chat_pdde_sql("x"))
+})
+
+test_that("chat_pdde_aviso_aberto: o ano aberto diz até que mês; sem ele, os anos estão completos", {
+  f <- edumapsAnalytics:::chat_pdde_aviso_aberto
+  expect_match(f(data.frame(ano_aberto = 2026L, carregado_ate_o_mes = 5L)), "2026 está ABERTO: a base vai até maio")
+  expect_match(f(data.frame(ano_aberto = 2026L, carregado_ate_o_mes = NA_integer_)), "Nenhum ano aberto")
+  expect_match(f(NULL), "Nenhum ano aberto")
+})
+
+test_that("os R$ do PDDE da rodada AC passam na conferência dos números", {
+  totais <- data.frame(ano = c(2024L, 2025L), meses_com_repasse = c(3L, 3L), total_recebido = c(10218, 10018))
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "Em 2025, a escola recebeu **R$ 10.018,00** do PDDE, em 3 repasses.", list(totais)), 0)
+})

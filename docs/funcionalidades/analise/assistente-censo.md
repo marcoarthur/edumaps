@@ -58,7 +58,10 @@ instalação; visitantes sem conta veem o convite para entrar.
   dos painéis: o IDEB oficial do INEP para a rede, com a média das escolas
   dita como tal; e os **alunos por etapa** (nas edições da série) e os
   **professores e a formação** da escola, com consultas prontas, sem depender
-  da consulta que o modelo escreve (#1095).
+  da consulta que o modelo escreve (#1095); e o **PDDE que a escola recebeu**
+  (o total por ano e mês a mês, com o ano que a carga não fechou), os mesmos
+  números do painel do PDDE da escola (#1096). Sem a Unidade Executora
+  ligada, diz que não sabe, e não R$ 0.
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas
