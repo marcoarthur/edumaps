@@ -340,3 +340,90 @@ chat_tool_escola <- function(con, contexto, estado) {
     )
   )
 }
+
+#' O SQL da ferramenta `pdde`: os repasses do PDDE da escola (#1096)
+#'
+#' A mesma fonte do painel do PDDE da escola (`analytics.pdde_escola_mes`,
+#' #714): o total e o número de meses com repasse por ano, os repasses mês a
+#' mês e o ano que a carga ainda não fechou (#1077: o ano da data da carga de
+#' `clean.pdde_uex`, até o último mês carregado dele).
+#' @param cod_inep INEP da escola (8 dígitos).
+#' @return lista com `totais`, `meses` e `aberto` (SQL).
+#' @keywords internal
+chat_pdde_sql <- function(cod_inep) {
+  inep <- as.character(cod_inep)
+  stopifnot(grepl("^\\d{8}$", inep))
+  list(
+    totais = sprintf(paste(
+      "SELECT left(ano_mes, 4)::int AS ano, count(DISTINCT ano_mes)::int AS meses_com_repasse,",
+      "round(sum(valor)::numeric, 2) AS total_recebido",
+      "FROM analytics.pdde_escola_mes WHERE codigo_inep = %s GROUP BY 1 ORDER BY 1"
+    ), inep),
+    meses = sprintf(paste(
+      "SELECT left(ano_mes, 4)::int AS ano, right(ano_mes, 2)::int AS mes, round(sum(valor)::numeric, 2) AS valor",
+      "FROM analytics.pdde_escola_mes WHERE codigo_inep = %s GROUP BY 1, 2 ORDER BY 1, 2"
+    ), inep),
+    aberto = paste(
+      "SELECT left(d, 4)::int AS ano_aberto,",
+      "(SELECT max(right(ano_mes, 2)::int) FROM clean.pdde_uex WHERE left(ano_mes, 4) = left(d, 4)) AS carregado_ate_o_mes",
+      "FROM (SELECT to_char(COALESCE(retrieved_at, import_timestamp) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM') AS d",
+      "FROM clean.import_metadata WHERE table_name = 'clean.pdde_uex' ORDER BY import_timestamp DESC LIMIT 1) x"
+    )
+  )
+}
+
+#' O aviso do ano aberto, a partir da linha da consulta `aberto`
+#' @keywords internal
+chat_pdde_aviso_aberto <- function(aberto) {
+  if (is.null(aberto) || !NROW(aberto) || is.na(aberto$carregado_ate_o_mes[[1]])) {
+    return("Nenhum ano aberto: os anos da tabela estão completos.")
+  }
+  meses <- c("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho",
+             "agosto", "setembro", "outubro", "novembro", "dezembro")
+  sprintf(paste(
+    "O ano %d está ABERTO: a base vai até %s; os meses depois não foram carregados",
+    "(não é 'sem repasse'). Diga isso se falar de %d."
+  ), aberto$ano_aberto[[1]], meses[[aberto$carregado_ate_o_mes[[1]]]], aberto$ano_aberto[[1]])
+}
+
+#' Ferramenta `pdde`: o PDDE que a escola do gestor recebeu
+#' @keywords internal
+chat_tool_pdde <- function(con, contexto, estado) {
+  contexto <- contexto %||% list()
+  ellmer::tool(
+    function() {
+      inep <- contexto$cod_inep
+      if (is.null(inep) || !grepl("^\\d{8}$", as.character(inep))) {
+        return("Sem escola na conta: a ferramenta pdde só responde pela escola do gestor.")
+      }
+      sqls <- chat_pdde_sql(inep)
+      res <- list()
+      for (nome in names(sqls)) {
+        r <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
+        if (inherits(r, "error")) return(paste("ERRO DE BANCO:", conditionMessage(r)))
+        res[[nome]] <- r
+      }
+      origem <- "analytics.pdde_escola_mes"
+      chat_registrar_consulta(estado, sqls$totais, res$totais, origem)
+      chat_registrar_consulta(estado, sqls$meses, res$meses, origem)
+      if (!NROW(res$totais)) {
+        return(paste(
+          "SEM REPASSE LIGADO: o EduMaps não ligou a escola a uma Unidade Executora (UEx) do PDDE, então não sabe",
+          "quanto ela recebeu. NÃO diga R$ 0: diga que o valor não está disponível para esta escola e que o gestor",
+          "pode confirmar a UEx no painel do PDDE da escola."
+        ))
+      }
+      paste0(
+        "PDDE (Programa Dinheiro Direto na Escola) da escola do gestor, os mesmos números do painel do PDDE da escola. ",
+        "Fonte: CGU, Portal da Transparência, transferências mensais (ação 0515). Valores em reais.\n",
+        chat_pdde_aviso_aberto(res$aberto), "\n",
+        "TOTAIS POR ANO:\n", as.character(jsonlite::toJSON(res$totais, dataframe = "rows", na = "null", auto_unbox = TRUE)), "\n",
+        "MÊS A MÊS:\n", as.character(jsonlite::toJSON(res$meses, dataframe = "rows", na = "null", auto_unbox = TRUE))
+      )
+    },
+    paste(
+      "Os repasses do PDDE (Programa Dinheiro Direto na Escola) que a escola do gestor recebeu: o total por ano e mês a mês.",
+      "Use SEMPRE para perguntas de PDDE, de dinheiro ou repasse da escola, em vez de run_sql."
+    )
+  )
+}

@@ -42,6 +42,9 @@ tabelas:
   clean.ideb_redes:
     descricao: "IDEB oficial do INEP por rede (municipal, estadual, federal, publica) do município, por etapa (fundamental_i, fundamental_ii, ensino_medio) e ano. É o IDEB da rede que os painéis mostram; a média das escolas é outra conta. Prefira a ferramenta ideb."
     chave: codigo_ibge
+  analytics.pdde_escola_mes:
+    descricao: "PDDE (Programa Dinheiro Direto na Escola): os repasses por escola (codigo_inep) e mês (ano_mes AAAAMM, valor em reais), da Unidade Executora ligada à escola. Escola sem linha = UEx não ligada (não é R$ 0). Prefira a ferramenta pdde."
+    chave: codigo_inep
   clean.inep:
     descricao: "Série histórica wide (2005-2023) dos indicadores INEP por escola: fluxo, notas e IDEB observado/projetado. Colunas seguem o padrão vl_nota_matematica_<ano>, vl_nota_portugues_<ano>, vl_nota_media_<ano>, vl_observado_<ano>, vl_projecao_<ano>, vl_aprovacao_<ano>_1..4; os anos pares não existem (aplicações ímpares)."
     chave: id_escola

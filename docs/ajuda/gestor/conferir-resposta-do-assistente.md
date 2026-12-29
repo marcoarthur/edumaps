@@ -57,7 +57,12 @@ linha embaixo avisa.
   resposta diz qual número é qual e de que edição ele é.
 - **Os alunos e os professores da escola** (as matrículas por etapa, a
   série das edições, quantos professores têm curso superior) também saem de
-  consultas prontas, as mesmas do painel. As outras perguntas dependem da
+  consultas prontas, as mesmas do painel.
+- **O PDDE da escola** ("quanto recebi de PDDE em 2025?") sai dos mesmos
+  repasses do painel do PDDE: o total do ano e os meses. Se o ano ainda está
+  aberto, a resposta diz até que mês a base vai. Se a escola não tem a
+  Unidade Executora ligada, o Assistente diz que não sabe o valor: confirme a
+  UEx no painel do PDDE. As outras perguntas dependem da
   consulta que o modelo escreve: confira nela a escola, o ano e a etapa.
 
 - **Pré-escola** (4 e 5 anos) não é **educação infantil**, que soma a creche
