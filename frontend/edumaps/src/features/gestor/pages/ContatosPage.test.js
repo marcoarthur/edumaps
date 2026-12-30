@@ -68,6 +68,8 @@ describe("ContatosPage", () => {
       expect(addToast).toHaveBeenCalledWith("1 contato(s) importado(s).", "success"),
     );
     expect(await screen.findByText("Novato")).toBeInTheDocument();
+    // #1159: o grupo novo da linha aparece sem recarregar a página
+    expect(await screen.findByText(/Conselho atualizado \(1\)/)).toBeInTheDocument();
   });
 
   it("importa os profissionais da folha como contatos", async () => {
