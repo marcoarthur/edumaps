@@ -94,3 +94,13 @@ A rodada AF fez 10 perguntas novas em Ibirité (MG) e acertou 6 e meia. As de fe
 - **A infraestrutura diz o que tem e o que não tem**, com rótulos. Biblioteca e sala de leitura são itens separados, e o banheiro acessível tem coluna própria.
 - **Medição:** pós-graduação 5 de 5, infraestrutura 2 de 2, turmas 2 de 2. As outras perguntas da escola seguem certas, entre 9 e 48 s.
 - **Sem demo nova:** a tela não mudou.
+
+## Adendo: a série da matrícula da rede (#1105, PR #1107)
+
+Mergeado com o OK do developer, depois do CI verde. É o AF-03, o último achado da rodada AF.
+
+- **A ferramenta `rede` traz a série** (`clean.censo_matriculas_serie`, por município e rede): o total e as escolas com matrícula de cada edição. Entre edições seguidas, a diferença já calculada, com PERDEU/GANHOU, o percentual e o valor por etapa. As matrículas de 2025 batem com o painel da rede em todas as etapas. As escolas são as "com matrícula": a série conta 124 em Taubaté e o painel conta 127.
+- **A palavra vai pronta.** Na rodada AF, o modelo errou o sinal e o valor. Com "PERDEU 459" escrito, acertou 3 de 3, e somou certo um intervalo de dois anos (Taubaté, 2023 a 2025).
+- **O ordinal fica fora da conferência.** O "1ª" de uma tabela de escolas virava aviso.
+- **Segue como detalhe:** o aviso em números certos que o modelo deriva por conta própria (a soma de duas etapas, "quase 2 mil").
+- **Sem demo nova:** a tela não mudou.

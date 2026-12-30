@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — A série da matrícula da rede (#1105, PR #1107): a v2.117
+
+- P2 impacto médio (perdeu ou ganhou, certo, pela conta de escola); P1 baixo. Vereditos mantidos. A rodada AF fica sem achado aberto.
+- No plano: a linha da versão e o AF-03 riscado nas lacunas.
+- Pendências: a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-29 — A escola em frases no Assistente (#1104, PR #1106): a v2.116
 
 - P1 impacto médio (pós-graduação, turmas e infraestrutura certas); P2 sem mudança. Vereditos mantidos.

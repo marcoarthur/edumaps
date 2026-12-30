@@ -58,3 +58,9 @@
 - **P1, impacto médio:** "quantos professores têm pós-graduação?", "a escola tem biblioteca e banheiro acessível?" e "quantas turmas e alunos por turma?" saem certos, sem nome de coluna. As turmas de 2025, que não estão na base, aparecem ditas.
 - **P2:** sem mudança. A série da matrícula da rede (#1105) e a conta da rede (AC-05) seguem.
 - **P3 a P6:** sem impacto.
+
+## Adendo: a série da matrícula da rede (#1105, PR #1107)
+
+- **P2, impacto médio:** "a rede perdeu ou ganhou matrícula de 2024 para 2025?" sai com a diferença certa, no total e por etapa, da mesma série do painel. Por ora pela conta de escola; a conta da rede espera o AC-05.
+- **P1, impacto baixo:** o gestor vê se a queda da escola acompanha a da rede.
+- **P3 a P6:** sem impacto.
