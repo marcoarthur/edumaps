@@ -64,3 +64,9 @@
 - **P2, impacto médio:** "a rede perdeu ou ganhou matrícula de 2024 para 2025?" sai com a diferença certa, no total e por etapa, da mesma série do painel. Por ora pela conta de escola; a conta da rede espera o AC-05.
 - **P1, impacto baixo:** o gestor vê se a queda da escola acompanha a da rede.
 - **P3 a P6:** sem impacto.
+
+## Adendo: a rodada AG, o SAEB e a educação especial (#1108, PR #1111)
+
+- **P1, impacto médio:** as notas do SAEB e a aprovação saem com o IDEB. "Estou abaixo da rede?" compara todas as etapas. A educação especial (classes comuns, exclusivas, sala de AEE) sai certa, com o total da escola ao lado.
+- **P2:** sem mudança. Seguem as escolas que perderam matrícula (#1109) e a conta da rede (AC-05).
+- **P3 a P6:** sem impacto.

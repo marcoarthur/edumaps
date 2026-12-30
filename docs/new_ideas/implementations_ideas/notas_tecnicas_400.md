@@ -104,3 +104,20 @@ Mergeado com o OK do developer, depois do CI verde. É o AF-03, o último achado
 - **O ordinal fica fora da conferência.** O "1ª" de uma tabela de escolas virava aviso.
 - **Segue como detalhe:** o aviso em números certos que o modelo deriva por conta própria (a soma de duas etapas, "quase 2 mil").
 - **Sem demo nova:** a tela não mudou.
+
+## Adendo: a rodada AG, o SAEB e a educação especial (#1108, PR #1111)
+
+A rodada AG fez 10 perguntas novas em Quixadá (CE), entre compostas e de temas sem ferramenta pronta. Acertou 6 e meia, e as compostas funcionaram. Achou:
+- **AG-01:** as notas do SAEB fora do alcance;
+- **AG-02:** a educação especial lida errada, sem aviso;
+- **AG-03:** as escolas que perderam matrícula (#1109);
+- **AG-04:** o aviso em soma certa (#1110).
+
+O PR #1111 foi mergeado com o OK do developer, depois do CI verde.
+
+- **O SAEB e a aprovação vão na frase do IDEB,** da mesma consulta e da mesma edição. A média das escolas fica sem notas.
+- **A comparação da escola com a rede vem pronta, em todas as etapas da escola.** Com as linhas do IDEB soltas, o modelo comparava só uma etapa. Com a linha "ABAIXO da rede (0,5 ponto a menos)" por etapa, acertou 4 de 4.
+- **O total da escola vai ao lado da educação especial e dito como total** ("108 de 689; o total da escola NÃO é o número de alunos com deficiência"). É a mesma lição da pós-graduação (#1104): o complemento e o todo escritos impedem a troca. A conferência não pegaria, porque 689, 108 e a diferença entre eles estão no resultado.
+- **Sem redação, o resumo parte do texto das ferramentas prontas.** A `escola` registra cinco consultas, e o resumo de "quantos têm pós?" vinha da última, a infraestrutura.
+- **Medição:** SAEB 3 de 3, educação especial 3 de 3, a composta com as duas etapas 4 de 4. **Segue instável** a parte da matrícula da pergunta composta ("caiu mais que a da rede?"): numa resposta, -284 para a rede (com aviso; são -107).
+- **Sem demo nova:** a tela não mudou.

@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — O SAEB e a educação especial no Assistente (#1108, PR #1111): a v2.119
+
+- P1 impacto médio (SAEB, comparação em todas as etapas, educação especial); P2 sem mudança. Vereditos mantidos.
+- No plano: a linha da versão, AG-01 e AG-02 riscados nas lacunas.
+- Pendências: #1109 (AG-03), #1110 (AG-04), a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-30 — Rodada AG (perguntas compostas e o que segue no SQL livre): a v2.118
 
 - [avaliacoes/2026-12-30-rodada-ag.md](publicos/avaliacoes/2026-12-30-rodada-ag.md): 10 perguntas novas em Quixadá (CE), 6 certas e meia; as compostas acertam. P1 AG-01, AG-02, AG-04; P2 AG-03, AG-04. Vereditos mantidos.
