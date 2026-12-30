@@ -233,7 +233,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **Rodada BP (2026-12-30):** decisões aceitas (a busca pelo nome só no escopo da conta, sem contato); reavaliar quando #1116 (BP-01) e #1117 (BP-02) tiverem tela.
+- **Rodada BP (2026-12-30):** reavaliada na [rodada RB](avaliacoes/2026-12-30-rodada-rb.md), com as telas: veredito mantido. Pendente: RB-01 (a lista em CSV na conta da rede) → #1151.
 - Rodada GM (2026-12-18, mantido): GM-03 entregue (#1007), no documento do conselho.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
