@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — O aviso não marca soma certa (#1110, PR #1112): a v2.120
+
+- P1 e P2 impacto baixo (o aviso fica para o número sem fonte). Vereditos mantidos.
+- No plano: a linha da versão e o AG-04 riscado nas lacunas.
+- Pendências: #1109 (AG-03), a issue proposta da ferramenta `escola` (transporte, tempo integral), a decisão do AC-05 e o deploy no LXC.
+
 ### 2026-12-30 — O SAEB e a educação especial no Assistente (#1108, PR #1111): a v2.119
 
 - P1 impacto médio (SAEB, comparação em todas as etapas, educação especial); P2 sem mudança. Vereditos mantidos.

@@ -121,3 +121,12 @@ O PR #1111 foi mergeado com o OK do developer, depois do CI verde.
 - **Sem redação, o resumo parte do texto das ferramentas prontas.** A `escola` registra cinco consultas, e o resumo de "quantos têm pós?" vinha da última, a infraestrutura.
 - **Medição:** SAEB 3 de 3, educação especial 3 de 3, a composta com as duas etapas 4 de 4. **Segue instável** a parte da matrícula da pergunta composta ("caiu mais que a da rede?"): numa resposta, -284 para a rede (com aviso; são -107).
 - **Sem demo nova:** a tela não mudou.
+
+## Adendo: o aviso não marca soma certa (#1110, PR #1112)
+
+Mergeado com o OK do developer, depois do CI verde. É o AG-04 da rodada AG.
+
+- **Os pares ficam dentro de cada consulta.** A soma e a diferença de dois valores da mesma consulta contam como conferidas, nas consultas de até 30 valores, sem os anos. Antes, só havia a diferença, e no conjunto de todas as consultas (até 60 valores). A `escola`, com cinco consultas, passava do limite, e nem a queda 715 → 689 conferia.
+- **O limite é o que segura o aviso.** Com mais valores, as somas de pares casariam com quase todo número inventado. O teste guarda os inventados das rodadas: o 26.847 (AE) e o 8.675 e o 7.361 (AF) continuam avisados.
+- **Medição:** as quatro respostas com soma ou diferença (608, 2.863, 889, 26) saíram sem aviso falso.
+- **Achado na medição, fora do PR:** a descrição da `escola` ("SEMPRE para perguntas de alunos") prende o modelo nela em perguntas que ela não cobre: o transporte ("o Censo não traz", são 103) e o tempo integral ("450", são 29). Proposta de issue, com o OK do developer.

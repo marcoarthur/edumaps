@@ -70,3 +70,8 @@
 - **P1, impacto médio:** as notas do SAEB e a aprovação saem com o IDEB. "Estou abaixo da rede?" compara todas as etapas. A educação especial (classes comuns, exclusivas, sala de AEE) sai certa, com o total da escola ao lado.
 - **P2:** sem mudança. Seguem as escolas que perderam matrícula (#1109) e a conta da rede (AC-05).
 - **P3 a P6:** sem impacto.
+
+## Adendo: o aviso não marca soma certa (#1110, PR #1112)
+
+- **P1 e P2, impacto baixo:** o aviso amarelo deixa de marcar as somas certas (pretos e pardos, a educação infantil) e fica para o número que não vem das consultas.
+- **P3 a P6:** sem impacto.
