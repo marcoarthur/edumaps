@@ -81,7 +81,8 @@ subtest 'a rede (#826)' => sub {
   ok !$M->na_rede($M->indicador('pdde_retido'), 'estadual'), 'o PDDE é da prefeitura';
   ok !$M->na_rede($M->indicador('geracao'), 'estadual'), 'a geração é do município';
   is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual') } ], [qw(matriculas ideb ideb_inse)], 'o catálogo da estadual';
-  is scalar @{ $M->catalogo }, 7, 'e o da municipal';
+  is scalar @{ $M->catalogo }, 8, 'e o da municipal (com o magistério efetivo, #1133)';
+  ok !$M->na_rede($M->indicador('magisterio_efetivo'), 'estadual'), 'a folha do SIOPE é do município';
   is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual')->[2]{etapas} } ], [qw(anos_iniciais anos_finais medio)], '#825: o IDEB contra o INSE com o médio na estadual';
   is_deeply [ map { $_->{id} } @{ $M->catalogo('estadual')->[1]{etapas} } ], [qw(anos_iniciais anos_finais medio)], 'as etapas do IDEB na estadual';
 };
