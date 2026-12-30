@@ -240,7 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AG, 30/12)** AG-01 (as notas do SAEB fora da ferramenta), AG-02 (a educação especial lida errada, sem aviso) e AG-04 (o aviso amarelo em soma certa): propostas de issue, esperando o OK do developer.
+- **(AG, 30/12)** AG-01 (as notas do SAEB fora da ferramenta), AG-02 (a educação especial lida errada, sem aviso) e AG-04 (o aviso amarelo em soma certa): AG-01 e AG-02 → #1108; AG-04 → #1110.
 - **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): → #1104, entregue (#1106: pós-graduação 5 de 5; infraestrutura e turmas, 2 de 2).
 - **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): → #1100, entregue (#1102: 7 de 9 certas; o IDEB, 5 de 5).
 - **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095, entregue (#1097: 6 de 10 certas); AC-03 → #1096, entregue (#1099). Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
