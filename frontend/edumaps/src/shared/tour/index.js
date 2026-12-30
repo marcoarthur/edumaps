@@ -40,6 +40,8 @@ import historicoAssistente from "./tours/historicoAssistente.js";
 import painelRede from "./tours/painelRede.js";   // #1131
 import compararRedes from "./tours/compararRedes.js";   // #1131
 import painelEscola from "./tours/painelEscola.js";   // #1137
+import mapaUf from "./tours/mapaUf.js";   // #1145
+import baseAnalise from "./tours/baseAnalise.js";   // #1145
 
 export const tourManager = new TourManager({
   router,
@@ -71,6 +73,8 @@ export const tourManager = new TourManager({
   painelRede,
   compararRedes,
   painelEscola,
+  mapaUf,
+  baseAnalise,
   // telas secundárias (rotas com :id e listas — ver rotaCasa)
   pesquisaAssistente,
   pesquisaResultados,

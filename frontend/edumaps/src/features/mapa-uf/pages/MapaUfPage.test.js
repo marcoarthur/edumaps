@@ -123,3 +123,19 @@ describe("MapaUfPage (#825)", () => {
     await waitFor(() => expect(mocks.getMapaUf).toHaveBeenCalledWith({ uf: "SP", rede: "estadual", indicador: null, etapa: null }));
   });
 });
+
+// #1145 (TM-01): o roteiro do mapa aponta para o markup real
+import { seletorDoAlvo } from "@/shared/tour/tourManager.svelte.js";
+import tourMapa from "@/shared/tour/tours/mapaUf.js";
+describe("tour mapa-uf × markup (#1145)", () => {
+  it("com a UF, todos os alvos existem; sem ela, o de prontoQuando já existe", async () => {
+    window.history.replaceState({}, "", "/uf/mapa");
+    const sem = render(MapaUfPage);
+    expect(sem.container.querySelector(seletorDoAlvo(tourMapa.prontoQuando))).not.toBeNull();
+    sem.unmount();
+    window.history.replaceState({}, "", "/uf/mapa?uf=sp&indicador=geracao_futura");
+    const { container } = render(MapaUfPage);
+    await screen.findByTestId("mapa-uf-regioes");
+    expect(tourMapa.passos.map((p) => p.alvo).filter((a) => !container.querySelector(seletorDoAlvo(a)))).toEqual([]);
+  });
+});

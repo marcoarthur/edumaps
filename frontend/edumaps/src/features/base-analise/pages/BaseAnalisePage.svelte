@@ -197,7 +197,7 @@
 {/snippet}
 
 <div class="space-y-6">
-  <header>
+  <header data-tour="base-cabecalho">
     <h1 class="text-2xl font-bold text-gray-900">Base de análise</h1>
     <p class="mt-1 text-sm text-gray-600 max-w-3xl">
       Baixe uma planilha com uma linha por escola e os indicadores que escolher (infraestrutura, docência,
@@ -211,7 +211,7 @@
   {/if}
 
   {#if catalogo}
-    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-4" aria-labelledby="recorte">
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-4" aria-labelledby="recorte" data-tour="base-recorte">
       <h2 id="recorte" class="font-semibold text-gray-900">1. Recorte</h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
         <div>
@@ -265,7 +265,7 @@
       </p>
     </section>
 
-    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" aria-labelledby="blocos">
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" aria-labelledby="blocos" data-tour="base-blocos">
       <h2 id="blocos" class="font-semibold text-gray-900">2. Indicadores</h2>
       <ul class="space-y-3">
         {#each catalogo.blocos as b (b.id)}
@@ -368,7 +368,7 @@
       </ul>
     </section>
 
-    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" aria-labelledby="baixar">
+    <section class="bg-white border border-gray-200 rounded-card shadow-card p-5 space-y-3" aria-labelledby="baixar" data-tour="base-baixar">
       <h2 id="baixar" class="font-semibold text-gray-900">3. Baixar</h2>
       <p class="text-xs text-gray-600" data-testid="versao-dados">
         {nColunas} colunas, mais a versão dos dados no fim de cada linha:
