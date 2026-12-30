@@ -413,3 +413,15 @@ test_that("chat_numeros_sem_fonte: soma e diferença de dois valores de uma cons
   # os anos não entram nos pares
   expect_false(4049 %in% edumapsAnalytics:::chat_pares_consulta(data.frame(ano = 2024L, n = 2025L)))
 })
+
+test_that("a ferramenta escola diz o que não cobre e onde buscar (#1113)", {
+  fora <- edumapsAnalytics:::CHAT_ESCOLA_FORA
+  for (tema in c("cor/raça", "transporte escolar", "tempo integral", "turno")) expect_match(fora, tema, fixed = TRUE)
+  expect_match(fora, "run_sql em clean.censo_matriculas", fixed = TRUE)
+  expect_match(fora, "qt_transp_publico", fixed = TRUE)
+  # o prompt também diz
+  glossario <- edumapsAnalytics:::chat_glossary()
+  p <- paste(edumapsAnalytics:::chat_system_prompt(edumapsAnalytics:::chat_curated_columns(glossario), glossario,
+    list(cod_inep = "23100672", cod_municipio = "2311306")), collapse = " ")
+  expect_match(p, "NÃO estão na ferramenta escola", fixed = TRUE)
+})
