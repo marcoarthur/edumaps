@@ -12,7 +12,7 @@ test("rede-conferencia-censo @demo", async ({ demo, page }) => {
     titulo: "A conferência do Censo: as escolas que mudaram muito",
     descricao:
       "A secretaria vê quais escolas da rede tiveram mudança forte no Censo de um ano para o outro (matrícula que caiu, etapa que zerou, item essencial que sumiu), e a diretora confere a folha da escola antes do Educacenso. O EduMaps mostra o que o INEP publicou; quem declara é a escola.",
-    funcionalidade: "Conferência do Censo",
+    funcionalidade: "A conferência do Censo",
     publicos: ["secretaria", "gestor"],
   });
   const entrarComo = (t, papel) =>

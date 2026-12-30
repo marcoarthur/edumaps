@@ -153,6 +153,25 @@ Ritmo: a pausa mais longa vai na cena que o público precisa ler. A narrativa se
 
 Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, sempre fictícios, e a saída JSON do seed os devolve ao teste.
 
+## A cobertura (#1135)
+
+O canal do YouTube só abre com demos de **95% das funcionalidades** (decisão
+de 2026-12-17). A régua é a ficha, não o número de vídeos:
+
+- o `funcionalidade` do `demo.meta` é o **título de uma ficha** de
+  `docs/funcionalidades/`, ou "Título: o recorte" quando o demo mostra uma parte
+  dela (ex.: "Visão da rede (secretaria): as contas das escolas");
+- `backend/t/06-tools/demo_funcionalidade.t` **falha** quando o nome não bate
+  com nenhuma ficha e diz a cobertura (fichas ativas e parciais com ao menos um
+  demo). Para a lista das que faltam:
+  `DEMO_COBERTURA_LISTA=1 prove -lv t/06-tools/demo_funcionalidade.t` (de `backend/`);
+- o demo **não inventa dado sobre lugar real** (D-DM-2): a comparação das redes
+  e o mapa da UF esperam a folha e a malha reais de uma UF no banco de fixtures.
+  Com escola real do banco de fixtures, o que depende do total do município
+  (as posições) é do recorte, e o vídeo diz isso numa nota.
+
+Em 2026-12-30: 21 de 58 (36%).
+
 ## O que está pronto
 
 | Demo | Fluxo | Para quem |
@@ -175,6 +194,8 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `rede-documento-conselho` | a secretaria monta o documento para o conselho: o ano de referência; sem dado do ano, o dinheiro mostra o último ano e o cabeçalho avisa; em 2024, os repasses, a execução e o PDDE seguem o ano (#1050, #1056, #1060) O ano corrente diz até que mês vão os repasses (#1067). | secretaria, conselho |
 | `rede-convite-escolas` | o painel da rede avisa do convite vencido; a secretaria reenvia o link e convida várias escolas colando a planilha, com a prévia por linha (#1042, #1048, #1054). O e-mail da plataforma é fictício e nada sai | secretaria |
 | `rede-pedidos` | a secretaria pede uma confirmação às escolas, com o motivo e o prazo; a diretora vê no calendário e responde; a secretaria vê a resposta e os prazos no calendário da rede (#1029, #1031) | secretaria, gestor |
+| `escola-busca` | a busca de escolas pelo nome, sem login, com uma escola real do banco de fixtures (#1135) | comunidade, gestor, pesquisa, imprensa |
+| `escola-painel` | o painel público da escola, sem login; as posições no município são do recorte do banco de fixtures, e o vídeo diz isso (#1135) | comunidade, gestor, pesquisa, imprensa |
 | `rede-roteiro` | a ajuda guiada do painel da rede, aberta pelo "?" do menu (#1131) | secretaria |
 | `historico-continuar` | a busca do histórico sem acento e pelo título, e a conversa salva aberta no Assistente para continuar (#1128, #1129) | gestor |
 | `analises-busca` | na página Análises, a busca pela pergunta acha a seção certa dentro de uma análise, e o link abre a seção recolhida (#1126) | pesquisa, secretaria, controle, imprensa |

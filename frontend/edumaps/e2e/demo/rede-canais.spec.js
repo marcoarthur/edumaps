@@ -13,7 +13,7 @@ test("rede-canais @demo", async ({ demo, page }) => {
     titulo: "O WhatsApp da rede: a conta, os modelos e o gasto por escola",
     descricao:
       "A secretaria liga o WhatsApp da rede com a própria conta da Meta: o token fica guardado e não aparece, os modelos aprovados ficam à vista e o gasto sai por mês e por escola. A escola escreve o envio pelo modelo e vê como a mensagem fica.",
-    funcionalidade: "O WhatsApp da rede",
+    funcionalidade: "O WhatsApp da rede nas listas da escola",
     publicos: ["secretaria", "gestor"],
   });
   const entrarComo = (t, papel) =>
