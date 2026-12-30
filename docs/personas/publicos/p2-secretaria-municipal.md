@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AG, 30/12)** AG-03 (quantas escolas perderam matrícula, escola a escola) e AG-04 (o aviso em soma certa): propostas de issue, esperando o OK do developer.
 - **(AF, 29/12)** AF-03 (a série da matrícula da rede na ferramenta da rede): → #1105, entregue (#1107: perdeu 459, 3 de 3). Chega à conta da rede com o AC-05.
 - **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, entregue (#1103). Chega à conta da rede quando o AC-05 for decidido.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
@@ -293,6 +294,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-30 — O Assistente nas perguntas compostas (rodada AG)
+
+- **Tentou:** pela conta de uma escola de Quixadá (CE), o cruzamento de duas listas do IDEB, quantas escolas perderam matrícula, a parte da educação infantil e a rede estadual.
+- **Funciona:** o cruzamento (a escola abaixo de 5 nas duas etapas), a educação infantil (25%), a rede estadual.
+- **Atrapalha (AG-03):** "quantas escolas perderam matrícula?" para em "não lista escola por escola"; são 36 de 60.
+- **Atrapalha (AG-04):** o aviso amarelo na soma certa da educação infantil.
+- **Veredito:** o Assistente segue fora da conta da rede (AC-05); geral mantido.
 
 ### 2026-12-29 — O Assistente com as contagens da rede (rodada AF)
 

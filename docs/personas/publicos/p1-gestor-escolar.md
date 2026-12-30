@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AG, 30/12)** AG-01 (as notas do SAEB fora da ferramenta), AG-02 (a educação especial lida errada, sem aviso) e AG-04 (o aviso amarelo em soma certa): propostas de issue, esperando o OK do developer.
 - **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): → #1104, entregue (#1106: pós-graduação 5 de 5; infraestrutura e turmas, 2 de 2).
 - **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): → #1100, entregue (#1102: 7 de 9 certas; o IDEB, 5 de 5).
 - **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095, entregue (#1097: 6 de 10 certas); AC-03 → #1096, entregue (#1099). Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
@@ -276,6 +277,15 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-30 — O Assistente nas perguntas compostas (rodada AG)
+
+- **Tentou:** seis perguntas novas, numa escola de Quixadá (CE) abaixo da rede nas duas etapas. Material em [avaliacoes/2026-12-30-rodada-ag.md](avaliacoes/2026-12-30-rodada-ag.md).
+- **Funciona:** a matrícula da escola diante da rede numa pergunta só; o transporte; a cor/raça; o PDDE somado de três anos.
+- **Atrapalha (AG-01):** as notas do SAEB saem "não disponível" (são 220,30 e 225,13), e o IDEB dos anos finais vem 4,3 (é 4,1).
+- **Atrapalha (AG-02):** "689 alunos com deficiência, 581 em classes comuns" quando são 108, todos em classes comuns. Sem aviso.
+- **Atrapalha (AG-04):** o aviso amarelo em soma certa (608 pretos e pardos).
+- **Veredito:** adotaria com ressalvas (para o Assistente); geral mantido.
 
 ### 2026-12-29 — O Assistente com as contagens da rede (rodada AF)
 

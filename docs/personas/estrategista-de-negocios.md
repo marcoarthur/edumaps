@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — Rodada AG (perguntas compostas e o que segue no SQL livre): a v2.118
+
+- [avaliacoes/2026-12-30-rodada-ag.md](publicos/avaliacoes/2026-12-30-rodada-ag.md): 10 perguntas novas em Quixadá (CE), 6 certas e meia; as compostas acertam. P1 AG-01, AG-02, AG-04; P2 AG-03, AG-04. Vereditos mantidos.
+- No plano: a linha da versão, as lacunas e o "confiar no Assistente" de P1.
+- Pendências: o OK do developer para as issues; a decisão do AC-05.
+
 ### 2026-12-30 — A série da matrícula da rede (#1105, PR #1107): a v2.117
 
 - P2 impacto médio (perdeu ou ganhou, certo, pela conta de escola); P1 baixo. Vereditos mantidos. A rodada AF fica sem achado aberto.
