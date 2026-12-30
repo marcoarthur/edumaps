@@ -27,8 +27,9 @@ use EduMaps::Model::Redes;
 use EduMaps::Model::MatriculasSerie;
 use EduMaps::Model::IdebInse;
 
-our $VERSAO = 'mapa-uf-v4';
+our $VERSAO = 'mapa-uf-v5';
 our @HISTORICO = (
+  { versao => 'mapa-uf-v5', data => '2026-12-30', mudou => 'O magistério efetivo da rede municipal, da folha do SIOPE no mês de referência (método efetivos-v1), em classes fixas pela referência do PNE: menos de 30%, de 30% a 50%, de 50% a 70%, de 70% a 90% e 90% ou mais. A rede de vínculo incerto fica sem dado (#1133).' },
   { versao => 'mapa-uf-v4', data => '2026-12-15', mudou => 'O IDEB da rede é o oficial do INEP (divulgado por município e rede), não mais a média das escolas; a média só onde o INEP não divulga a rede, com a marca "média das escolas" (#915).' },
   { versao => 'mapa-uf-v3', data => '2026-12-10', mudou => 'O IDEB da rede contra o esperado pelo INSE (método ideb-inse-uf-v1), nas duas redes: o resíduo em pontos do IDEB, em escala divergente com quebras fixas de −0,6, −0,2, +0,2 e +0,6 (#825).' },
   { versao => 'mapa-uf-v2', data => '2026-12-10', mudou => 'A rede estadual: o IDEB das escolas estaduais (anos iniciais, anos finais e ensino médio) e a matrícula da rede estadual por município, com as mesmas classes e a mesma regra de concentração. A geração, o "além da geração" e o PDDE seguem só na rede municipal (#826).' },
@@ -40,6 +41,7 @@ our $MIN_QUINTIS      = 5;    # municípios com dado para haver quintis
 our @QUEBRAS_PCT  = (-15, -5, 5, 15);
 our @QUEBRAS_PP   = (-5, -1, 1, 5);
 our @QUEBRAS_PDDE = (75, 50, 25);
+our @QUEBRAS_PNE  = (30, 50, 70, 90);   # #1133: % do magistério efetivo; 90 é a referência do PNE (estratégia 18.1)
 our @QUEBRAS_IDEB = (-0.6, -0.2, 0.2, 0.6);   # o resíduo do IDEB contra o INSE, em pontos   # % do devido sem pagamento, da classe 1 à 3
 
 our $FONTE_IDEB = 'IDEB (INEP): o IDEB oficial da rede municipal, divulgado por município, na edição mais recente da UF (a média das escolas municipais só onde o INEP não divulga a rede)';
@@ -51,6 +53,7 @@ our %REDE = (
   estadual  => { tp => 2,     rotulo => 'Rede estadual',  padrao => 'ideb' },
 );
 our $FONTE_PDDE = 'PDDE Info (FNDE): o devido e o pago às escolas com pendência da prefeitura (pdde-retido-v2)';
+our $FONTE_EFETIVOS = 'Folha de pagamento da educação declarada pelo município ao SIOPE (FNDE), no mês de referência (efetivos-v1)';
 
 my @ETAPAS_MAT = qw(total creche pre_escola anos_iniciais anos_finais);
 our %ROTULO_ETAPA = (total => 'Todas as etapas', creche => 'Creche', pre_escola => 'Pré-escola',
@@ -82,6 +85,10 @@ our @INDICADORES = (
   { id => 'pdde_retido', rotulo => 'O PDDE retido sem pagamento', escala => 'pdde', unidade => 'pct',
     etapas => [], fonte => $FONTE_PDDE,
     explica => 'A parte do PDDE devido às escolas com pendência da prefeitura que ficou sem pagamento no exercício. A tela mostra que a pendência e a falta de pagamento coincidem, sem afirmar que uma causou a outra.' },
+  # #1133 (rodada MF): os efetivos da folha (D-MF-1 a D-MF-3)
+  { id => 'magisterio_efetivo', rotulo => 'O magistério efetivo da rede municipal', escala => 'pne', unidade => 'pct',
+    etapas => [], fonte => $FONTE_EFETIVOS,
+    explica => 'A parte do magistério da rede municipal com vínculo efetivo na folha que o município declarou ao SIOPE, no mês de referência. A referência da estratégia 18.1 do PNE é de 90%; a classe mostra a distância dela, não diz se a rede cumpre. A folha declarada não é o quadro de pessoal: cedidos e comissionados contam como não efetivos. A rede que declarou a maior parte da folha sem vínculo fica sem dado.' },
 );
 $_->{redes} //= ['municipal'] for @INDICADORES;
 our %INDICADOR = map { ($_->{id} => $_) } @INDICADORES;
@@ -178,6 +185,14 @@ sub classe_pdde ($class, $pct, $tem_pendencia = 1) {
   return 4;
 }
 
+# #1133: o magistério efetivo (%), em classes fixas; 1 é a crítica (menos de 30%).
+sub classe_pne ($class, $pct) {
+  return undef unless defined $pct;
+  my $k = 1;
+  $k++ for grep { $pct >= $_ } @QUEBRAS_PNE;
+  return $k;
+}
+
 sub _br ($v, $casas = 0) {
   my $s = sprintf("%.${casas}f", abs $v);
   $s =~ s/\./,/;
@@ -200,6 +215,11 @@ sub textos ($class, $escala, $unidade, $cortes = undef) {
     my @c = map { _br($_, 1) } @$cortes;
     return [ "1º quintil (até $c[0])", "2º quintil ($c[0] a $c[1])", "3º quintil ($c[1] a $c[2])",
              "4º quintil ($c[2] a $c[3])", "5º quintil (acima de $c[3])" ];
+  }
+  if ($escala eq 'pne') {
+    my @q = @QUEBRAS_PNE;
+    return [ "menos de $q[0]% efetivo", "de $q[0]% a $q[1]% efetivo", "de $q[1]% a $q[2]% efetivo",
+             "de $q[2]% a $q[3]% efetivo", "$q[3]% ou mais efetivo (a referência do PNE)" ];
   }
   return [ "$QUEBRAS_PDDE[0]% ou mais sem pagamento", "de $QUEBRAS_PDDE[1]% a $QUEBRAS_PDDE[0]% sem pagamento",
            "de $QUEBRAS_PDDE[2]% a $QUEBRAS_PDDE[1]% sem pagamento", "menos de $QUEBRAS_PDDE[2]% sem pagamento",
@@ -268,6 +288,21 @@ sub _valores ($class, $dbh, $uf, $ind, $etapa, $cods, $rede = 'municipal') {
     }
     my %reta = map { ($_ => $r->{$_}) } qw(versao n a b r2 min_escolas min_redes edicao);
     return (\%v, { edicao => $r->{edicao}, reta => \%reta }, \%extra);
+  }
+  if ($id eq 'magisterio_efetivo') {
+    require EduMaps::Model::FolhaEfetivos;
+    my $r = EduMaps::Model::FolhaEfetivos->uf($dbh, $uf);
+    my (%v, %extra, %meses);
+    for my $l (@{ $r->{redes} // [] }) {
+      my $c = $l->{codigo_ibge};
+      $v{$c} = $l->{pct_magisterio};
+      $extra{$c} = { magisterio => $l->{magisterio}, magisterio_efetivos => $l->{magisterio_efetivos},
+                     mes => $l->{mes}, vinculo_incerto => $l->{vinculo_incerto} };
+      $meses{"$l->{mes_nome}"}++ if $l->{mes_nome};
+    }
+    # o mês mais comum entre as redes (cada rede usa o seu mês de referência)
+    my ($mes) = sort { $meses{$b} <=> $meses{$a} } keys %meses;
+    return (\%v, { ano => $r->{ano}, ($mes ? (mes => $mes) : ()), metodo => $r->{metodo} }, \%extra);
   }
   if ($id eq 'pdde_retido') {
     require EduMaps::Model::PddePrestacao;
@@ -340,6 +375,7 @@ sub mapa ($class, $dbh, %o) {
     my $val = $v->{$c};
     my $k = $ind->{escala} eq 'divergente' ? $class->classe_divergente($val, $quebras)
           : $ind->{escala} eq 'quintis'    ? $class->classe_quintil($val, $cortes)
+          : $ind->{escala} eq 'pne'        ? $class->classe_pne($val)
           :                                  $class->classe_pdde($val, $pend->{$c});
     +{ %$_, valor => $val, classe => $k, %{ $extra->{$c} // {} } }
   } @$mun;
@@ -352,7 +388,8 @@ sub mapa ($class, $dbh, %o) {
     escala => $ind->{escala}, unidade => $ind->{unidade}, fonte => $ind->{fonte},
     etapa => $etapa, rotulo_etapa => (defined $etapa ? $ROTULO_ETAPA{$etapa} : undef),
     periodo => $periodo,
-    quebras => $quebras, cortes => $cortes,
+    quebras => ($ind->{escala} eq 'pne' ? \@QUEBRAS_PNE : $quebras), cortes => $cortes,
+    (($ind->{escala} eq 'pne') ? (aviso => $EduMaps::Model::FolhaEfetivos::AVISO) : ()),
     ($reta ? (reta => $reta) : ()),
     (($reta && !defined $reta->{r2}) ? (aviso => "Menos de $reta->{min_redes} redes com $reta->{min_escolas} escolas com IDEB e INSE: sem a reta.") : ()),
     (($ind->{escala} eq 'quintis' && !$cortes) ? (aviso => "Menos de $MIN_QUINTIS municípios com dado: sem quintis.") : ()),

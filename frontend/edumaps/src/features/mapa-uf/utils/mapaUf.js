@@ -7,12 +7,15 @@
 const DIVERGENTE = ["#ca0020", "#f4a582", "#f7f7f7", "#92c5de", "#0571b0"];
 // PDDE: do vermelho (a maior parte retida) ao claro; 5 é "sem pendência".
 const PDDE = ["#a50f15", "#de2d26", "#fb6a4a", "#fcbba1", "#92c5de"];
+// #1133: o magistério efetivo, do vermelho (menos de 30%) ao azul (90% ou mais,
+// a referência do PNE); sequencial, sem o branco do meio da divergente.
+const PNE = ["#b2182b", "#ef8a62", "#fddbc7", "#92c5de", "#2166ac"];
 export const COR_SEM_DADO = "#9ca3af";
 
 /** A cor da classe (1 a 5) na escala; sem classe, o cinza do "sem dado". */
 export function corClasse(classe, escala = "divergente") {
   if (classe == null) return COR_SEM_DADO;
-  return (escala === "pdde" ? PDDE : DIVERGENTE)[classe - 1] ?? COR_SEM_DADO;
+  return (escala === "pdde" ? PDDE : escala === "pne" ? PNE : DIVERGENTE)[classe - 1] ?? COR_SEM_DADO;
 }
 
 const num = (v, casas = 1) => Math.abs(v).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -24,12 +27,15 @@ export function formatarValor(v, unidade) {
   if (unidade === "ideb") return num(v, 1);
   if (unidade === "pp") return `${sinal(v)}${num(v, 1)} pp`;
   if (unidade === "pdde") return `${num(v, 0)}%`;
+  if (unidade === "pne") return `${num(v, 1)}% efetivo`;
   return `${sinal(v)}${num(v, 1)}%`;
 }
 
 /** O valor do município no mapa (o PDDE é a parte retida, sem sinal). */
 export function textoValor(dados, m) {
   if (dados?.escala === "pdde" && m?.classe === 5) return "sem pendência da prefeitura";
+  if (dados?.escala === "pne" && m?.vinculo_incerto) return "vínculo incerto (a maior parte da folha veio sem vínculo)";
+  if (dados?.escala === "pne") return formatarValor(m?.valor, "pne");
   // #825: o resíduo do IDEB contra o INSE, com sinal e em pontos
   if (dados?.indicador === "ideb_inse") return m?.valor == null ? "sem dado" : `${sinal(m.valor)}${num(m.valor, 2)} ponto do IDEB`;
   return formatarValor(m?.valor, dados?.escala === "pdde" ? "pdde" : dados?.unidade);
@@ -40,6 +46,7 @@ export function textoPeriodo(dados) {
   const p = dados?.periodo ?? {};
   if (p.edicao) return `IDEB ${p.edicao}`;
   if (p.exercicio) return `exercício ${p.exercicio}`;
+  if (p.mes && p.ano) return `folha de ${p.mes} de ${p.ano}`;   // #1133
   if (p.de && p.ate) return `${p.de} a ${p.ate}`;
   return "";
 }
@@ -100,10 +107,15 @@ export function tabelaMapa(dados) {
   // #825: o IDEB contra o INSE leva os termos da conta e a versão do método
   const comReta = dados?.indicador === "ideb_inse";
   if (comReta) cabecalho.push("ideb", "ideb_origem", "inse", "ideb_esperado", "escolas", "versao_metodo");   // #921: ideb_origem
+  // #1133: o magistério efetivo leva as contagens, o mês e o vínculo incerto
+  const comFolha = dados?.escala === "pne";
+  if (comFolha) cabecalho.push("magisterio", "magisterio_efetivos", "mes", "vinculo_incerto", "versao_metodo");
   const linhas = (dados?.municipios ?? []).map((m) => [
     m.codigo_ibge, m.municipio, m.nm_rgint ?? "", dados.rede ?? "municipal", dados.indicador, dados.etapa ?? "", textoPeriodo(dados),
     m.valor ?? null, m.classe ?? "", textoClasse(dados, m.classe), dados.versao,
     ...(comReta ? [m.ideb ?? null, m.origem ?? null, m.inse ?? null, m.esperado ?? null, m.escolas ?? null, dados.reta?.versao ?? ""] : []),
+    ...(comFolha ? [m.magisterio ?? null, m.magisterio_efetivos ?? null, m.mes ?? null, m.vinculo_incerto == null ? "" : (m.vinculo_incerto ? "sim" : "não"),
+      dados.periodo?.metodo ?? ""] : []),
   ]);
   return { cabecalho, linhas };
 }

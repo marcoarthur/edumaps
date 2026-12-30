@@ -1,9 +1,10 @@
-# O método do mapa da UF (`mapa-uf-v4`)
+# O método do mapa da UF (`mapa-uf-v5`)
 
 #825 (GE-01, especialista em análise geoespacial), 2026-12-10. A v2 traz a rede estadual (#826, GE-02); a v3, o IDEB contra o esperado pelo INSE (`ideb-inse-uf-v1`, PR 2 do #825).
 
 | Versão | O que mudou |
 |---|---|
+| `mapa-uf-v5` | O magistério efetivo da rede municipal, da folha do SIOPE no mês de referência (`efetivos-v1`), em classes fixas pela referência do PNE: menos de 30%, de 30% a 50%, de 50% a 70%, de 70% a 90% e 90% ou mais. A classe crítica é a de menos de 30%; a rede de vínculo incerto fica sem dado. A legenda diz "referência", nunca "cumpre" (#1133). |
 | `mapa-uf-v4` | O IDEB da rede é o oficial do INEP (por município e rede), não a média das escolas; a média só onde o INEP não divulga a rede (#915). |
 | `mapa-uf-v3` | O IDEB da rede contra o esperado pelo INSE, nas duas redes, em escala divergente (−0,6, −0,2, +0,2 e +0,6 ponto). |
 | `mapa-uf-v2` | A rede estadual: o IDEB das escolas estaduais (anos iniciais, anos finais e ensino médio) e a matrícula da rede estadual, com as mesmas classes e a mesma regra de concentração. |
