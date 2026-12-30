@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
 - Análises públicas: reavaliada em 2026-11-16 (**adotaria**). Os achados
@@ -371,6 +372,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde o IDEB perde (2026-12-12, **adotaria**): DX-02 → #881, entregue (#883).
 
 ## Entradas
+
+### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
+
+- **Adotaria a parte agregada; o nome não serve à pesquisa** e pesa no comitê de ética.
+- **BP-03 (detalhe):** a parte de temporários e a de pessoas em mais de uma escola, por escola e por rede, na tela (BP-01) e dela na base de análise. Detalhe na [rodada BP](avaliacoes/2026-12-30-rodada-bp.md).
 
 ### 2026-12-27 — As telas do estado: o mapa da UF, o fluxo e o ranking de redes (rodada ET)
 

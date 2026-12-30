@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — Rodada BP, a busca de pessoas (planejada): a v2.123
+
+- A primeira rodada sobre uma funcionalidade que não existe: o escopo proposto e três decisões do developer (D-BP-1 a D-BP-3). Vereditos mantidos.
+- No plano: a linha da versão, o risco "índice de pessoas" em §9 e o passo 4h em §11.
+- Pendências: as decisões D-BP; o AC-05; o deploy no LXC na volta.
+
 ### 2026-12-30 — As escolas que perderam matrícula (#1109, PR #1115): a v2.122
 
 - P2 impacto médio (a contagem e os nomes, pela conta de escola); P1 baixo. Vereditos mantidos. A rodada AG fica sem achado aberto.

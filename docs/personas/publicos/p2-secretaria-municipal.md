@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
 - **(AG, 30/12)** AG-03 (quantas escolas perderam matrícula, escola a escola) e AG-04 (o aviso em soma certa): AG-03 → #1109, entregue (#1115: 36 de 60, com os nomes), chega à conta da rede com o AC-05; AG-04 → #1110, entregue (#1112).
 - **(AF, 29/12)** AF-03 (a série da matrícula da rede na ferramenta da rede): → #1105, entregue (#1107: perdeu 459, 3 de 3). Chega à conta da rede com o AC-05.
 - **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, entregue (#1103). Chega à conta da rede quando o AC-05 for decidido.
@@ -294,6 +295,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
+
+- **Adotaria com ressalvas, pela conta da rede e no escopo dela.**
+- **Sem resposta na tela (BP-01):** onde a pessoa X está lotada; a composição por escola (função, vínculo); quem está em 2 ou mais escolas; quem está só no total da Secretaria. É a lista do que corrigir antes do próximo envio ao SIOPE.
+- **BP-02:** a carga somada acima de 60 h, contada sem as linhas repetidas do SIOPE (em MT: 123, não 5.695). Detalhe na [rodada BP](avaliacoes/2026-12-30-rodada-bp.md).
 
 ### 2026-12-30 — O Assistente nas perguntas compostas (rodada AG)
 

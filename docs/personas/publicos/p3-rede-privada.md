@@ -236,6 +236,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
 - Análises públicas (2026-11-14): reavaliar quando houver leitura de mercado
@@ -268,6 +269,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde o IDEB perde (2026-12-12): **não se aplica** (a rede privada quase não tem IDEB).
 
 ## Entradas
+
+### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
+
+- **Não se aplica.** A rede privada não declara folha ao SIOPE, e procurar professores da rede pública para recrutar foge da finalidade da publicação. A busca não deve virar ferramenta de recrutamento. Detalhe na [rodada BP](avaliacoes/2026-12-30-rodada-bp.md).
 
 ### 2026-12-28 — O mercado em volta da escola e do ponto (rodada MV)
 

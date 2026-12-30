@@ -233,6 +233,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
 - Rodada GM (2026-12-18, mantido): GM-03 entregue (#1007), no documento do conselho.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
@@ -263,6 +264,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
+
+- **Adotaria a busca pelo nome entre municípios, e é o ponto que pede decisão (D-BP-1).** Juntar numa tela a folha de todos os municípios faz um índice de pessoas, que expõe todo servidor.
+- Aceitaria no lugar o indicador de acúmulo por rede (BP-02) e a folha por escola como está. Detalhe na [rodada BP](avaliacoes/2026-12-30-rodada-bp.md).
 
 ### 2026-12-28 — As crianças longe de uma escola com a etapa (rodada MV)
 

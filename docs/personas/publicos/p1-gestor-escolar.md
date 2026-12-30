@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
 - **(AG, 30/12)** AG-01 (as notas do SAEB fora da ferramenta), AG-02 (a educação especial lida errada, sem aviso) e AG-04 (o aviso amarelo em soma certa): AG-01 e AG-02 → #1108, entregue (#1111: SAEB e educação especial 3 de 3); AG-04 → #1110, entregue (#1112). Achado na medição: a ferramenta escola prende o modelo em transporte e tempo integral → #1113, entregue (#1114).
 - **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): → #1104, entregue (#1106: pós-graduação 5 de 5; infraestrutura e turmas, 2 de 2).
 - **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): → #1100, entregue (#1102: 7 de 9 certas; o IDEB, 5 de 5).
@@ -277,6 +278,12 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
+
+- **Adotaria a parte da equipe; a busca pelo nome não é dela.** Já tem a folha da escola com a busca pelo nome na lista.
+- **Sem resposta na tela (BP-01):** quem da equipe trabalha também em outra escola, e em qual (decide o horário e a reunião pedagógica); quantos são temporários, ao lado da rede.
+- **Não quer** o contato de profissionais de outras escolas: troca experiência pela escola parecida. Detalhe na [rodada BP](avaliacoes/2026-12-30-rodada-bp.md).
 
 ### 2026-12-30 — O Assistente nas perguntas compostas (rodada AG)
 
