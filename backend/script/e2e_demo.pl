@@ -150,6 +150,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.rede_pedidos WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #1031
   $dbh->do('DELETE FROM clean.reunioes WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-calendario)
   $dbh->do('DELETE FROM clean.manutencao_necessidades WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-manutencao)
+  $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(inventario_itens inventario_fornecedores inventario_categorias);   # #1155
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.gestor_pesquisas WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.relacoes WHERE cod_inep = ?', {}, $INEP);
@@ -347,6 +348,15 @@ elsif ($demo eq 'gestor-calendario') {
              VALUES (?, ?, 'Reunião do conselho escolar', ?::timestamptz, 90, 'Sala de leitura', 'A prestação de contas do PDDE e o cantinho de leitura.')},
            {}, $INEP, $gid, $reuniao);
 }
+elsif ($demo eq 'gestor-plano') {
+  # #1155 (rodada DO): o plano da base, com uma ação atrasada e uma que vence
+  # na semana (datas relativas ao dia da gravação).
+  my ($atras, $semana) = $dbh->selectrow_array(q{SELECT (current_date - 9)::text, (current_date + 5)::text});
+  $m->acao_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id}, meta_id => $meta->{id},
+    descricao => 'Comprar os livros do cantinho de leitura', responsavel => 'Joana Lima', prazo => $atras, fonte_recurso => 'pdde' });
+  $m->acao_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id},
+    descricao => 'Ler com as famílias no sábado letivo', responsavel => 'Coordenação pedagógica', prazo => $semana });
+}
 elsif ($demo eq 'gestor-reunioes') {
   # #1153 (rodada DN): a reunião do conselho de ontem, ainda agendada, e a
   # próxima. Gravadas direto, sem participantes: nenhum aviso sai.
@@ -361,9 +371,10 @@ elsif ($demo eq 'gestor-reunioes') {
   $r->execute($INEP, $gid, 'Reunião de pais do 2º ano', $prox, 60, 'Pátio', 'A leitura em casa.');
   $r->finish;
 }
-elsif ($demo eq 'gestor-manutencao') {
+elsif ($demo eq 'gestor-manutencao' || $demo eq 'gestor-inventario') {
   # #1153 (rodada DN): o Censo fictício da escola, com tudo o que a lista
-  # confere, menos o banheiro acessível, as rampas e a quadra.
+  # confere, menos o banheiro acessível, as rampas e a quadra. O inventário
+  # (#1155, rodada DO) importa os recursos desse Censo.
   my @tem = qw(in_agua_potavel in_energia_rede_publica in_esgoto_rede_publica in_lixo_servico_coleta in_banheiro in_cozinha
                in_acessibilidade_corrimao in_acessibilidade_sinal_visual in_biblioteca_sala_leitura in_patio_coberto in_area_verde);
   my @falta = qw(in_banheiro_pne in_acessibilidade_rampas in_quadra_esportes in_quadra_esportes_coberta in_quadra_esportes_descoberta
