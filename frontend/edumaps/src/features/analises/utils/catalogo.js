@@ -106,9 +106,13 @@ export const PERGUNTAS = [
   { analise: "comparar-redes", secao: "pdde", texto: "Quanto do PDDE ficou parado nas contas das escolas de cada rede?", termos: ["pdde", "saldo", "conta", "dinheiro na escola", "retido", "parado"] },
   { analise: "comparar-redes", secao: "acumulo", texto: "Quantos profissionais de cada rede têm a carga somada acima de 60 h ou estão na folha de outro município?", termos: ["acúmulo", "carga horária", "dois cargos", "60 horas", "outro município", "folha"] },
   { analise: "comparar-redes", secao: "efetivos", texto: "Quanto do magistério e dos não docentes de cada rede é efetivo, perto da referência do PNE?", termos: ["temporários", "temporário", "efetivos", "concursados", "contratados", "vínculo", "pne", "meta 18"] },
+  // #1143 (rodada BC, D-BC-1): a pergunta pode abrir a página já no filtro
+  // (`query`); o teste confere que a página lê o parâmetro.
+  { analise: "mapa-uf", query: "indicador=magisterio_efetivo", texto: "Onde, no estado, a rede municipal tem menos magistério efetivo na folha, perto da referência do PNE?", termos: ["temporários", "temporário", "efetivos", "concursados", "contratados", "vínculo", "pne", "meta 18", "mapa", "folha"] },
+  { analise: "base-analise", query: "blocos=remuneracao", texto: "A folha por escola numa planilha: o gasto com pessoal, a equipe, os temporários e os efetivos da rede.", termos: ["folha", "salário", "remuneração", "equipe", "temporários", "efetivos", "siope", "planilha", "csv", "por escola"] },
 ].map((p) => {
   const a = TEMAS.flatMap((t) => t.analises).find((x) => x.id === p.analise);
-  return { ...p, titulo: a.titulo, rota: p.secao ? `${a.rota}#${p.secao}` : a.rota };
+  return { ...p, titulo: a.titulo, rota: `${a.rota}${p.query ? `?${p.query}` : ""}${p.secao ? `#${p.secao}` : ""}` };
 });
 
 // As palavras extra de cada análise na pergunta principal.
@@ -122,7 +126,7 @@ const TERMOS_ANALISE = {
   ranking: ["ranking", "ordem", "índices", "atendimento", "melhores escolas"],
   "base-analise": ["planilha", "csv", "dados", "microdados", "r", "python", "dicionário", "temporários", "piso", "folha"],
 };
-for (const p of PERGUNTAS) if (!p.secao) p.termos = TERMOS_ANALISE[p.analise] ?? [];
+for (const p of PERGUNTAS) if (!p.secao && !p.query) p.termos = TERMOS_ANALISE[p.analise] ?? [];
 
 /** Sem acento e em minúsculas. */
 export const normalizar = (s) => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

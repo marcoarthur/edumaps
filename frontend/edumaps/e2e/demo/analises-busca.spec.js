@@ -17,10 +17,17 @@ test("analises-busca @demo", async ({ demo, page }) => {
   await demo.cena("Onde está a resposta?", "A página Análises, sem login");
   await demo.ir("/analises", "A pesquisadora abre as análises do EduMaps.");
   await demo.digitar(page.getByTestId("analises-termo"), "temporários", "Ela escreve o assunto: temporários.");
-  const resultado = page.getByTestId("analises-resultado").filter({ hasText: "efetivo" });
+  const resultado = page.getByTestId("analises-resultado").filter({ hasText: "de cada rede é efetivo" });
   await expect(resultado).toHaveCount(1);
   await demo.destacar(page.getByTestId("analises-resultados"),
-    "A busca mostra as perguntas que falam disso: os efetivos de cada rede, ao lado da referência do PNE, e a base de análise.", 4);
+    "A busca mostra as perguntas que falam disso: os efetivos de cada rede ao lado da referência do PNE, o mapa da UF dos efetivos e a folha por escola na base de análise.", 5);
+
+  // #1143 (rodada BC): a pergunta que abre a página já no filtro
+  await demo.digitar(page.getByTestId("analises-termo"), "efetivos mapa", "Ela quer ver no mapa.");
+  const mapa = page.getByTestId("analises-resultado");
+  await expect(mapa).toHaveCount(1);
+  await expect(mapa).toHaveAttribute("href", "/uf/mapa?indicador=magisterio_efetivo");
+  await demo.destacar(mapa, "Uma pergunta só: o mapa da UF, que abre já no magistério efetivo da rede municipal.", 3.5);
 
   await demo.digitar(page.getByTestId("analises-termo"), "fundeb 70", "Outra pergunta: o Fundeb na remuneração.");
   await expect(page.getByTestId("analises-resultado")).toHaveCount(1);
@@ -28,7 +35,7 @@ test("analises-busca @demo", async ({ demo, page }) => {
     "Os setenta por cento do Fundeb estão numa seção da comparação das redes da UF, que antes não aparecia aqui.", 3.5);
 
   await demo.digitar(page.getByTestId("analises-termo"), "temporários", "Ela volta aos temporários.");
-  await demo.clicar(page.getByTestId("analises-resultado").filter({ hasText: "efetivo" }), "E abre a pergunta dos efetivos.");
+  await demo.clicar(page.getByTestId("analises-resultado").filter({ hasText: "de cada rede é efetivo" }), "E abre a pergunta dos efetivos de cada rede.");
   await expect(page).toHaveURL(/comparar-redes\??#efetivos$/);
   await page.getByTestId("filtro-uf").selectOption("SP");
   demo.nota("Ela escolhe a UF.");

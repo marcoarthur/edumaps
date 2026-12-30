@@ -19,7 +19,10 @@ ultima_revisao: 2026-12-30
 Na página **Análises**, o campo **Que pergunta você quer responder?** acha as
 perguntas que o EduMaps responde, uma por seção de cada análise. Escreva o
 assunto (temporários, Fundeb, PDDE, piso, reprovação) e abra o resultado: o
-link leva direto à seção e a abre, mesmo se ela estiver recolhida.
+link leva direto à seção e a abre, mesmo se ela estiver recolhida. Algumas
+perguntas abrem a análise já no filtro certo: "efetivos mapa" abre o mapa da
+UF no magistério efetivo, e "folha planilha" abre a base de análise no bloco
+da remuneração.
 
 ## Passo a passo
 
@@ -27,8 +30,8 @@ link leva direto à seção e a abre, mesmo se ela estiver recolhida.
 2. **O que fazer:** escreva uma ou mais palavras no campo do alto. A busca
    ignora acentos e maiúsculas e procura todas as palavras.
 3. **O que ver:** a lista das perguntas, cada uma com a análise em que está.
-4. **Como saber que deu certo:** a análise abre já na seção da pergunta. Na
-   comparação das redes da UF, escolha a UF.
+4. **Como saber que deu certo:** a análise abre já na seção ou no filtro da
+   pergunta. Na comparação das redes e no mapa, escolha a UF.
 
 ## Limitações conhecidas
 

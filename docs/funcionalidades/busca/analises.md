@@ -28,6 +28,8 @@ produzir nova análise.
   Fundeb, PDDE, piso), sem diferença de acento nem de maiúsculas. (#1126)
 - Sistema pode levar direto à seção da análise que responde, abrindo a seção
   recolhida pelo link, em qualquer página. (#1126)
+- Sistema pode abrir a análise já no filtro da pergunta (o mapa da UF no
+  magistério efetivo, a base de análise no bloco da folha). (#1143)
 - A busca é num catálogo curado das perguntas, não nos dados; a pergunta livre
   sobre os dados fica com o Assistente do Censo. (decisão D-BA-1)
 
