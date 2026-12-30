@@ -240,7 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): → #1104.
+- **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): → #1104, entregue (#1106: pós-graduação 5 de 5; infraestrutura e turmas, 2 de 2).
 - **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): → #1100, entregue (#1102: 7 de 9 certas; o IDEB, 5 de 5).
 - **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095, entregue (#1097: 6 de 10 certas); AC-03 → #1096, entregue (#1099). Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
 - **(SV, 23/12)** SV-01 decidido pelo developer (23/12): manter os servidores públicos do Overpass, decisão final. Não reabrir sem fato novo (por exemplo, um piloto que dependa do entorno).

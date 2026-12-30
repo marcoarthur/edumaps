@@ -14,8 +14,10 @@
 - **Rodada AE** (o Assistente como entregue: 9 perguntas novas, Barreiras/BA e Taubaté): 4 certas e meia. AE-01 e AE-02 → #1100; AE-03 → #1101 (depende do AC-05). Issues com o OK do developer.
 - **PR #1102 mergeado** com o OK do developer (#1100): o IDEB só da última edição, as etapas sem nota ditas sem o número, as frases prontas no lugar do JSON e os inteiros pequenos conferidos quando só há ferramentas prontas. A rodada AE passou a 7 de 9.
 - **PR #1103 mergeado** com o OK do developer (#1101): a ferramenta pronta `rede` no Assistente (totais do painel da rede e as escolas pelo IDEB: mais baixas, mais altas, abaixo e acima de um valor, com os nomes). As contagens da rede acertaram; a conta da rede segue com 403 até o AC-05.
+- **Rodada AF** (Ibirité, MG): 6 e meia de 10; issues #1104 (AF-01 e AF-02) e #1105 (AF-03).
+- **PR #1106 mergeado** com o OK do developer (#1104): a ferramenta `escola` em frases (a formação com a pós-graduação em faixa, as turmas com as de 2025 fora da base, a infraestrutura com rótulos). Pós-graduação 5 de 5.
 - **Rebuild do `analytic` recriou o `db`** e derrubou os dois workers (~45 min): conferir os minions depois de qualquer `up -d`.
-- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086, #1089, #1090, #1093, #1094, #1097, #1098, #1099, #1102 e #1103. `rex prepare` + **`deploy_db_dev`** (#1093 e #1094; reinicia o Postgres) + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev` + **`deploy_analytics_dev`**. Depois, `refresh_contexto_ideb_redes => []`, conferir `/api/fontes/motor` e apagar `report_assistentes`/`report_temas` da `analytics.analysis_cache`.
+- **Deploy pendente no LXC, para a volta (~06/01):** #1069, #1070, #1073, #1074, #1076, #1078, #1080, #1083, #1084, #1086, #1089, #1090, #1093, #1094, #1097, #1098, #1099, #1102, #1103 e #1106. `rex prepare` + **`deploy_db_dev`** (#1093 e #1094; reinicia o Postgres) + `deploy_backend_dev` + `deploy_minion_dev` + `deploy_frontend_dev` + **`deploy_analytics_dev`**. Depois, `refresh_contexto_ideb_redes => []`, conferir `/api/fontes/motor` e apagar `report_assistentes`/`report_temas` da `analytics.analysis_cache`.
 - **Ciclo:** nota técnica 400 (com os adendos da #1096 e da #1100); ciclo `2026-12-29-assistente-confiavel`; plano v2.110 a v2.113.
 
 ## Sessão 2026-12-28 (4): #1092

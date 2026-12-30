@@ -82,3 +82,15 @@ Mergeado com o OK do developer, depois do CI verde. É o AE-03 da rodada AE.
 - **Medição (conta de escola):** "abaixo de 6" deu 10 de 46 (2 de 2); a creche da rede, 5.673 (antes 26.847); as 5 mais baixas, certas (2 de 2); Barreiras "acima de 5", 5 escolas com os nomes (2 de 2); os totais de Barreiras e os professores da rede estadual de Taubaté, certos.
 - **A conta da rede segue com 403 no Assistente** até a decisão do AC-05. Se abrir, a ferramenta vale no município do vínculo.
 - **Sem demo nova:** a tela não mudou.
+
+## Adendo: a rodada AF e a escola em frases (#1104, PR #1106)
+
+A rodada AF fez 10 perguntas novas em Ibirité (MG) e acertou 6 e meia. As de ferramenta pronta acertaram todas. Achou AF-01 (a pós-graduação: "1 professor" quando eram 30 a 31, sem aviso), AF-02 (a infraestrutura confusa no SQL livre) e AF-03 (a série da matrícula da rede, #1105). O PR #1106 foi mergeado com o OK do developer, depois do CI verde.
+
+- **A ferramenta `escola` em frases:** a formação dos professores, as turmas e a infraestrutura. As matrículas seguem em JSON, que o modelo já lia bem.
+- **A pós-graduação é uma faixa.** O Censo conta cada título, e quem tem especialização e mestrado aparece nos dois. O total vai do maior título até a soma, limitada ao número de professores. A frase diz que especialização é pós-graduação.
+- **Cada contagem com o total ao lado ("de 54") e o complemento ("sem pós-graduação").** Sem eles, o modelo trocava o complemento: "5 sem pós" quando 5 era sem licenciatura. A conferência não pegava, porque o 5 existe no resultado. A defesa aqui é a frase, não o aviso.
+- **As turmas de 2025 não estão na base** (decisão de 21/12). A frase diz isso e traz as de 2024 com a média de alunos por turma. Antes, o modelo dizia que o Censo não registra turmas.
+- **A infraestrutura diz o que tem e o que não tem**, com rótulos. Biblioteca e sala de leitura são itens separados, e o banheiro acessível tem coluna própria.
+- **Medição:** pós-graduação 5 de 5, infraestrutura 2 de 2, turmas 2 de 2. As outras perguntas da escola seguem certas, entre 9 e 48 s.
+- **Sem demo nova:** a tela não mudou.

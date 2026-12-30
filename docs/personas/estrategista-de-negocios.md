@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-29 — A escola em frases no Assistente (#1104, PR #1106): a v2.116
+
+- P1 impacto médio (pós-graduação, turmas e infraestrutura certas); P2 sem mudança. Vereditos mantidos.
+- No plano: a linha da versão, AF-01 e AF-02 riscados nas lacunas.
+- Pendências: #1105 (AF-03), a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-29 — Rodada AF (o Assistente com as contagens da rede): a v2.115
 
 - [avaliacoes/2026-12-29-rodada-af.md](publicos/avaliacoes/2026-12-29-rodada-af.md): 10 perguntas novas em Ibirité (MG), 6 certas e meia; as de ferramenta pronta, todas certas. P1 AF-01 e AF-02; P2 AF-03. Vereditos mantidos.

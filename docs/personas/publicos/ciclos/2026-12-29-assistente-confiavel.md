@@ -52,3 +52,9 @@
 - **P2, impacto médio:** "quantas escolas da rede ficam abaixo de 6?", "quantos alunos na creche da rede?" e "quais as 5 escolas com o IDEB mais baixo?" saem com os números do painel da rede e os nomes das escolas. Por ora só pela conta de escola: a conta da rede espera o AC-05.
 - **P1, impacto baixo:** o gestor compara a escola com a rede do município sem sair do Assistente.
 - **P3 a P6:** sem impacto.
+
+## Adendo: a rodada AF e a escola em frases (#1104, PR #1106)
+
+- **P1, impacto médio:** "quantos professores têm pós-graduação?", "a escola tem biblioteca e banheiro acessível?" e "quantas turmas e alunos por turma?" saem certos, sem nome de coluna. As turmas de 2025, que não estão na base, aparecem ditas.
+- **P2:** sem mudança. A série da matrícula da rede (#1105) e a conta da rede (AC-05) seguem.
+- **P3 a P6:** sem impacto.
