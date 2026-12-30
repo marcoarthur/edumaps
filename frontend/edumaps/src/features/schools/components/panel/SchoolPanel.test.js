@@ -321,3 +321,19 @@ describe("SchoolPanel", () => {
     );
   });
 });
+
+// #1137 (PE-02): o roteiro do painel da escola aponta para o markup real
+import { seletorDoAlvo } from "@/shared/tour/tourManager.svelte.js";
+import tourEscola from "@/shared/tour/tours/painelEscola.js";
+describe("tour painel-escola × markup (#1137)", () => {
+  it("os alvos fixos existem (a linha da equipe depende da folha)", () => {
+    const { container } = render(SchoolPanel, {
+      school: { id_escola: "12345678", nome: "Escola Municipal Exemplo", municipio: "São Paulo", uf: "SP", rede: "municipal",
+        matriculas: 450, etapas: {}, infraestrutura: {} },
+      indicators: [], similarSchools: [],
+    });
+    const fixos = tourEscola.passos.map((p) => p.alvo).filter((a) => a !== "escola-equipe");
+    expect(fixos.filter((a) => !container.querySelector(seletorDoAlvo(a)))).toEqual([]);
+    expect(container.querySelector(seletorDoAlvo(tourEscola.prontoQuando))).not.toBeNull();
+  });
+});

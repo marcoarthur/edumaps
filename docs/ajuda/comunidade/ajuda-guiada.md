@@ -43,7 +43,7 @@ menu.
 
 - Têm roteiro, entre as páginas abertas, a página inicial, a busca de
   escolas (com a passagem para a comparação de redes), o agrupamento de
-  escolas e a **comparação das redes municipais da UF** (a UF primeiro, os
+  escolas, o **painel público da escola** e a **comparação das redes municipais da UF** (a UF primeiro, os
   filtros e o índice das seções recolhidas). Nas contas, o painel do gestor
   (ver [ajuda do gestor](../gestor/ajuda-guiada-painel.md)) e o **painel da
   rede**. O botão **?** só aparece nas páginas que têm roteiro.

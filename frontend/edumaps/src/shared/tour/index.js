@@ -39,6 +39,7 @@ import consentimentoVersoes from "./tours/consentimentoVersoes.js";
 import historicoAssistente from "./tours/historicoAssistente.js";
 import painelRede from "./tours/painelRede.js";   // #1131
 import compararRedes from "./tours/compararRedes.js";   // #1131
+import painelEscola from "./tours/painelEscola.js";   // #1137
 
 export const tourManager = new TourManager({
   router,
@@ -69,6 +70,7 @@ export const tourManager = new TourManager({
   configPainel,
   painelRede,
   compararRedes,
+  painelEscola,
   // telas secundárias (rotas com :id e listas — ver rotaCasa)
   pesquisaAssistente,
   pesquisaResultados,

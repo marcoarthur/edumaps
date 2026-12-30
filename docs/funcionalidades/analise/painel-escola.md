@@ -24,6 +24,12 @@ uma escola.
 
 ## O que o sistema permite
 
+- Sistema pode dizer, numa linha logo abaixo da frase do alto, quantas pessoas
+  a rede declarou na folha da escola no mês de referência e a parte temporária
+  ao lado da rede, com o link para a folha da escola naquele mês. Só contagens
+  (#1137).
+- Sistema pode guiar a primeira leitura do painel com um roteiro, aberto pelo
+  botão "?" do menu (#1137).
 - Sistema pode **abrir o painel público pelo que o visitante procura**
   (#1012): no alto, numa frase, o IDEB mais recente por etapa, a posição do
   IDEB no município e o que o Censo registra de básico faltando; depois, os
