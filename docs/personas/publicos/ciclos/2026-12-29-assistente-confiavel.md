@@ -75,3 +75,8 @@
 
 - **P1 e P2, impacto baixo:** o aviso amarelo deixa de marcar as somas certas (pretos e pardos, a educação infantil) e fica para o número que não vem das consultas.
 - **P3 a P6:** sem impacto.
+
+## Adendo: a ferramenta escola diz o que não cobre (#1113, PR #1114)
+
+- **P1, impacto baixo:** o transporte, o tempo integral e a cor/raça dos alunos voltam a sair certos.
+- **P2 a P6:** sem impacto.

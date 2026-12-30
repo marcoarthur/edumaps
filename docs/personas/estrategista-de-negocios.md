@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — A ferramenta escola diz o que não cobre (#1113, PR #1114): a v2.121
+
+- P1 impacto baixo (transporte, tempo integral e cor/raça certos de novo). Vereditos mantidos.
+- No plano: a linha da versão.
+- Pendências: #1109 (AG-03), a decisão do AC-05 e o deploy no LXC.
+
 ### 2026-12-30 — O aviso não marca soma certa (#1110, PR #1112): a v2.120
 
 - P1 e P2 impacto baixo (o aviso fica para o número sem fonte). Vereditos mantidos.

@@ -130,3 +130,12 @@ Mergeado com o OK do developer, depois do CI verde. É o AG-04 da rodada AG.
 - **O limite é o que segura o aviso.** Com mais valores, as somas de pares casariam com quase todo número inventado. O teste guarda os inventados das rodadas: o 26.847 (AE) e o 8.675 e o 7.361 (AF) continuam avisados.
 - **Medição:** as quatro respostas com soma ou diferença (608, 2.863, 889, 26) saíram sem aviso falso.
 - **Achado na medição, fora do PR:** a descrição da `escola` ("SEMPRE para perguntas de alunos") prende o modelo nela em perguntas que ela não cobre: o transporte ("o Censo não traz", são 103) e o tempo integral ("450", são 29). Proposta de issue, com o OK do developer.
+
+## Adendo: a ferramenta escola diz o que não cobre (#1113, PR #1114)
+
+Mergeado com o OK do developer, depois do CI verde. O defeito apareceu na medição da #1110.
+
+- **Uma ferramenta pronta precisa dizer o seu limite.** A cada tema novo na `escola` (#1104, #1108), a descrição ficou mais forte ("SEMPRE para perguntas de alunos"). O modelo passou a parar nela em perguntas que ela não cobre: "o Censo não traz" o transporte, "450" no tempo integral (são 29).
+- **O remédio é listar o que fica de fora e onde buscar:** cor/raça, transporte, tempo integral, turno, idade e sexo, por `run_sql` em `clean.censo_matriculas`, filtrado na escola. A lista vai na descrição, no fim do texto da ferramenta e no prompt.
+- **Medição:** transporte 3 de 3, tempo integral 3 de 3, cor/raça 2 de 2. As perguntas das ferramentas prontas seguem certas.
+- **Sem demo nova:** a tela não mudou.
