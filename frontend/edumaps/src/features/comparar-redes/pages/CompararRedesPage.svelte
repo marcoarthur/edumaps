@@ -106,7 +106,8 @@
   }
 
   function atualizaEndereco() {
-    window.history.replaceState(window.history.state, "", endereco({ uf, ano, porte, etapa, destaque }));
+    // #1126: o #seção do link fica no endereço (a seção recolhida abre por ele)
+    window.history.replaceState(window.history.state, "", endereco({ uf, ano, porte, etapa, destaque }) + window.location.hash);
   }
 
   async function carregar() {

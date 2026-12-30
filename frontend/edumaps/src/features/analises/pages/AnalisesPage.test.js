@@ -1,7 +1,7 @@
 // src/features/analises/pages/AnalisesPage.test.js
 // #829: a página de Análises: um bloco por tema e um card por análise.
 import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/svelte";
+import { render, screen, within, fireEvent } from "@testing-library/svelte";
 import AnalisesPage from "./AnalisesPage.svelte";
 import { TEMAS } from "../utils/catalogo.js";
 
@@ -33,5 +33,16 @@ describe("AnalisesPage (#829)", () => {
       // o genérico (análise sem desenho) é só um retângulo
       expect(svg.querySelectorAll("*").length, card.dataset.analise).toBeGreaterThan(1);
     }
+  });
+
+  it("a busca pela pergunta leva à seção (#1126)", async () => {
+    render(AnalisesPage);
+    expect(screen.queryByTestId("analises-resultados")).toBeNull();
+    await fireEvent.input(screen.getByTestId("analises-termo"), { target: { value: "temporarios" } });
+    const r = screen.getAllByTestId("analises-resultado");
+    expect(r.map((a) => a.dataset.rota)).toContain("/municipio/comparar-redes#efetivos");
+    expect(screen.getByTestId("analises-contagem")).toHaveTextContent("com essas palavras");
+    await fireEvent.input(screen.getByTestId("analises-termo"), { target: { value: "zzzz" } });
+    expect(screen.getByTestId("analises-contagem")).toHaveTextContent("Nenhuma pergunta");
   });
 });

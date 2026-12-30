@@ -89,3 +89,50 @@ export const TEMAS = [
 
 /** As rotas de todas as análises (o menu "Análises" fica marcado nelas). */
 export const ROTAS_ANALISES = TEMAS.flatMap((t) => t.analises.map((a) => a.rota));
+
+// #1126 (rodada BA, BA-01): as perguntas que as análises respondem, uma por
+// seção, para a busca de /analises. A seção nova de uma análise entra aqui com
+// a pergunta e as palavras que as pessoas usam; `secao` é o id da <Secao> na
+// página (o link abre a seção recolhida, D-BA-2). Catálogo curado, sem índice
+// de texto nem LLM (D-BA-1). O teste confere que cada `secao` existe.
+export const PERGUNTAS = [
+  ...TEMAS.flatMap((t) => t.analises.map((a) => ({ analise: a.id, secao: null, texto: a.pergunta, termos: [] }))),
+  { analise: "comparar-redes", secao: "grafico", texto: "Quanto cada rede gasta com a folha por aluno, e o IDEB acompanha?", termos: ["folha por aluno", "gasto", "salário", "custo", "ideb"] },
+  { analise: "comparar-redes", secao: "gastam", texto: "Que redes gastam mais por aluno e entregam menos IDEB que as redes semelhantes?", termos: ["eficiência", "gasto", "semelhantes", "desempenho"] },
+  { analise: "comparar-redes", secao: "redes", texto: "As redes numa tabela: folha por aluno, Fundeb na folha, magistério abaixo do piso e IDEB, com a planilha.", termos: ["piso", "magistério", "fundeb", "tabela", "csv", "planilha"] },
+  { analise: "comparar-redes", secao: "matriculas-uf", texto: "Que redes perdem alunos, por etapa, e quais perdem mais que a geração na creche e na pré-escola?", termos: ["matrícula", "matrículas", "creche", "pré-escola", "demografia", "perdem alunos", "evasão"] },
+  { analise: "comparar-redes", secao: "repasse", texto: "Quanto cada rede recebe de repasse federal por aluno?", termos: ["fnde", "transferência", "repasse", "salário-educação", "pnae", "merenda", "pnate", "transporte"] },
+  { analise: "comparar-redes", secao: "minimos", texto: "A rede aplica os 25% da receita em educação e os 70% do Fundeb na remuneração?", termos: ["mde", "siope", "mínimo constitucional", "25%", "70%", "fundeb", "complementação da união", "vaar", "vaat"] },
+  { analise: "comparar-redes", secao: "pdde", texto: "Quanto do PDDE ficou parado nas contas das escolas de cada rede?", termos: ["pdde", "saldo", "conta", "dinheiro na escola", "retido", "parado"] },
+  { analise: "comparar-redes", secao: "acumulo", texto: "Quantos profissionais de cada rede têm a carga somada acima de 60 h ou estão na folha de outro município?", termos: ["acúmulo", "carga horária", "dois cargos", "60 horas", "outro município", "folha"] },
+  { analise: "comparar-redes", secao: "efetivos", texto: "Quanto do magistério e dos não docentes de cada rede é efetivo, perto da referência do PNE?", termos: ["temporários", "temporário", "efetivos", "concursados", "contratados", "vínculo", "pne", "meta 18"] },
+].map((p) => {
+  const a = TEMAS.flatMap((t) => t.analises).find((x) => x.id === p.analise);
+  return { ...p, titulo: a.titulo, rota: p.secao ? `${a.rota}#${p.secao}` : a.rota };
+});
+
+// As palavras extra de cada análise na pergunta principal.
+const TERMOS_ANALISE = {
+  "mapa-uf": ["mapa", "estado", "região", "pré-escola", "pdde retido", "ideb"],
+  "contexto-ideb": ["território", "setor censitário", "renda", "inse", "gestão", "contexto"],
+  mercado: ["rede privada", "vagas", "crianças", "abrir escola", "concorrência", "mercado"],
+  clusters: ["agrupamento", "perfil", "semelhantes", "parecidas", "grupos"],
+  "comparar-redes": ["redes municipais", "comparar", "uf"],
+  "fluxo-redes": ["reprovação", "abandono", "rendimento", "aprovação", "fluxo"],
+  ranking: ["ranking", "ordem", "índices", "atendimento", "melhores escolas"],
+  "base-analise": ["planilha", "csv", "dados", "microdados", "r", "python", "dicionário", "temporários", "piso", "folha"],
+};
+for (const p of PERGUNTAS) if (!p.secao) p.termos = TERMOS_ANALISE[p.analise] ?? [];
+
+/** Sem acento e em minúsculas. */
+export const normalizar = (s) => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** As perguntas que casam com todas as palavras do termo (na pergunta, no título ou nas palavras). */
+export function buscarPerguntas(termo, perguntas = PERGUNTAS) {
+  const palavras = normalizar(termo).split(/\s+/).filter((w) => w.length >= 2);
+  if (!palavras.length) return [];
+  return perguntas.filter((p) => {
+    const alvo = normalizar([p.texto, p.titulo, ...p.termos].join(" "));
+    return palavras.every((w) => alvo.includes(w));
+  });
+}
