@@ -235,11 +235,11 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — as crianças longe e as escolas sem coordenada](ciclos/2026-12-28-longe-escolas-sem-coordenada.md): mantido. Impacto médio: o número das crianças longe vem como teto, com as escolas que a conta não vê.
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): mantido. Impacto alto: o IDEB oficial da rede ao lado da média das escolas e a edição de cada IDEB na tabela das redes.
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto alto: a técnica gera a EDA do município pela conta da rede e salva os seus.
-- [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto baixo: a conta da rede ainda não entra no Assistente (AC-05).
+- [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto baixo: a conta da rede ainda não entra no Assistente (AC-05). Adendo #1103: as contagens da rede (escolas por faixa de IDEB, matrículas por etapa) saem com os números do painel, por ora pela conta de escola.
 
 ## Pendências
 
-- **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, depende do AC-05.
+- **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, entregue (#1103). Chega à conta da rede quando o AC-05 for decidido.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
 - **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
 - **(OE, 21/12)** OE-01: convidar as escolas da rede de uma vez (a porta do piloto). Reavaliar quando entregue; e com uma rede real, quantas contas confirmadas na primeira semana.

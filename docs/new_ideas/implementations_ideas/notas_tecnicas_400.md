@@ -71,3 +71,14 @@ O PR #1102 foi mergeado com o OK do developer, depois do CI verde.
 - **Frases prontas em vez de JSON.** Com o JSON, o modelo de 9B trocava a etapa e a rede de linha. Com uma frase por linha, que junta quem, a rede, a etapa e o ano, acertou 5 de 5.
 - **Os inteiros pequenos entram na conferência quando todas as consultas são de ferramentas prontas.** São poucas colunas, e o "2" errado não casa por acaso. Com SQL livre, eles seguem de fora: senão, "as 5 escolas" viraria aviso. A marca `pronta` vai em cada consulta.
 - **Medição:** a rodada AE passou de 4 certas e meia para 7 de 9, e as 6 perguntas da escola da rodada AC acertaram as 6. As duas que seguem erradas são contagens da rede: AE-03, #1101, que depende do AC-05.
+
+## Adendo: as contagens da rede no Assistente (#1101, PR #1103)
+
+Mergeado com o OK do developer, depois do CI verde. É o AE-03 da rodada AE.
+
+- **Ferramenta pronta `rede`:** os totais da rede do município (escolas, matrículas por etapa, professores), na mesma fonte do painel da rede (`analytics.mv_rede_escolas`), e as escolas da rede pelo IDEB da edição mais recente.
+- **A contagem é da ferramenta, não do modelo.** Por etapa, ela já traz quantas escolas têm nota, a média simples (dita como "não é o IDEB oficial"), as 5 mais baixas, as 5 mais altas e, com `limite_ideb`, as listas com nome de quem fica abaixo e acima do valor. A primeira versão só tinha a lista de baixo, e "acima de 5" voltou com 13 (eram 5): o modelo subtraiu errado. Com as duas listas prontas, acertou.
+- **Os números dentro de texto entram na conferência.** O "5,3" no nome de uma lista ou o "10 de 46" numa frase pronta agora casam com a resposta.
+- **Medição (conta de escola):** "abaixo de 6" deu 10 de 46 (2 de 2); a creche da rede, 5.673 (antes 26.847); as 5 mais baixas, certas (2 de 2); Barreiras "acima de 5", 5 escolas com os nomes (2 de 2); os totais de Barreiras e os professores da rede estadual de Taubaté, certos.
+- **A conta da rede segue com 403 no Assistente** até a decisão do AC-05. Se abrir, a ferramenta vale no município do vínculo.
+- **Sem demo nova:** a tela não mudou.

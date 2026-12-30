@@ -46,3 +46,9 @@
 - **P1, impacto alto:** o IDEB da escola agora vem só da edição atual. A etapa sem nota aparece dita, sem número antigo. Um "quantos professores…" errado agora ganha o aviso.
 - **P2:** sem mudança. As contagens da rede (#1101) esperam o AC-05.
 - **P3 a P6:** sem impacto.
+
+## Adendo: as contagens da rede no Assistente (#1101, PR #1103)
+
+- **P2, impacto médio:** "quantas escolas da rede ficam abaixo de 6?", "quantos alunos na creche da rede?" e "quais as 5 escolas com o IDEB mais baixo?" saem com os números do painel da rede e os nomes das escolas. Por ora só pela conta de escola: a conta da rede espera o AC-05.
+- **P1, impacto baixo:** o gestor compara a escola com a rede do município sem sair do Assistente.
+- **P3 a P6:** sem impacto.

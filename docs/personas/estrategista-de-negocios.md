@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-29 — As contagens da rede no Assistente (#1101, PR #1103): a v2.114
+
+- P2 impacto médio (as contagens da rede com os números do painel, por ora pela conta de escola); P1 baixo. Vereditos mantidos.
+- No plano: a linha da versão, o AE-03 riscado nas lacunas e a frase do Assistente em P1.
+- Pendências: a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-29 — O IDEB só da última edição (#1100, PR #1102): a v2.113
 
 - P1 impacto alto (a rodada AE passa a 7 de 9); P2 sem mudança, esperando o AC-05. Vereditos mantidos.
