@@ -71,7 +71,9 @@ instalação; visitantes sem conta veem o convite para entrar.
   escolas, as matrículas por etapa (a creche, a pré-escola…) e os
   professores da rede municipal ou estadual, e as escolas da rede pelo IDEB
   da edição mais recente: as mais baixas, as mais altas e quantas ficam
-  abaixo de um valor, com os nomes.
+  abaixo de um valor, com os nomes. E a **série da matrícula da rede**, ano a
+  ano, total e por etapa, com quanto a rede perdeu ou ganhou entre as edições
+  já calculado (#1105).
 - Sistema pode responder a **formação dos professores**, as **turmas** e a
   **infraestrutura** da escola por consulta pronta, em frases (#1104). A
   pós-graduação conta a especialização. As turmas dizem a edição que ainda

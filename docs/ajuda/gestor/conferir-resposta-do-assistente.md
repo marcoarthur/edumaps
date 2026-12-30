@@ -65,6 +65,8 @@ linha embaixo avisa.
   rede: "quantos alunos a rede tem na creche?", "quantas escolas da rede
   estão abaixo de 6 no IDEB?". A resposta traz o nome das escolas. A média
   das escolas aparece dita como média, que não é o IDEB oficial da rede.
+  "A rede perdeu ou ganhou matrícula de 2024 para 2025?" sai da mesma série
+  do painel, com a diferença já calculada, no total e por etapa.
 - **Os alunos e os professores da escola** (as matrículas por etapa, a
   série das edições, quantos professores têm curso superior) também saem de
   consultas prontas, as mesmas do painel. Na **pós-graduação**, a

@@ -65,7 +65,8 @@ chat_numeros_texto <- function(texto, pequenos = FALSE) {
   t <- gsub("(\\d)[ \u00a0\u202f](?=\\d{3}(\\D|$))", "\\1", texto, perl = TRUE)
   # o "%" entra no casamento (e o número sai depois): posição em caractere
   # não é confiável fora de um locale UTF-8
-  re <- "(?<![\\w.,])(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)(?![\\w])(?:\\s?%)?"
+  # o ordinal ("1ª", "2º") é posição, não número (#1105)
+  re <- "(?<![\\w.,])(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?)(?![\\w\u00aa\u00ba\u00b0])(?:\\s?%)?"
   achados <- regmatches(t, gregexpr(re, t, perl = TRUE))[[1]]
   if (!length(achados)) return(vazio)
   pct <- grepl("%$", achados)
@@ -695,7 +696,59 @@ chat_rede_sql <- function(cod_municipio, rede = "municipal") {
       "FROM clean.ideb_notas_escolas WHERE co_municipio = %s AND lower(rede) = '%s' AND ideb_observado IS NOT NULL",
       "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)",
       "ORDER BY etapa, ideb_observado, no_escola"
-    ), etapa, mun, rede)
+    ), etapa, mun, rede),
+    # #1105: a série das edições do Censo, a mesma das matrículas do painel
+    serie = sprintf(paste(
+      "SELECT nu_ano_censo AS ano, count(*) FILTER (WHERE qt_mat_bas > 0) AS escolas, sum(qt_mat_bas) AS matriculas,",
+      "sum(qt_mat_inf_cre) AS creche, sum(qt_mat_inf_pre) AS pre_escola, sum(qt_mat_fund_ai) AS anos_iniciais,",
+      "sum(qt_mat_fund_af) AS anos_finais, sum(qt_mat_med) AS ensino_medio, sum(qt_mat_eja) AS eja,",
+      "sum(qt_mat_esp) AS educacao_especial, sum(qt_mat_prof) AS educacao_profissional",
+      "FROM clean.censo_matriculas_serie WHERE co_municipio = %s AND tp_dependencia = %d",
+      "GROUP BY nu_ano_censo ORDER BY nu_ano_censo"
+    ), mun, if (rede == "municipal") 3L else 2L)
+  )
+}
+
+#' A série da matrícula da rede em frases (#1105)
+#'
+#' Rodada AF: "a rede perdeu ou ganhou matrícula de 2024 para 2025?" caía no
+#' SQL livre e saía um ganho de 7.361 quando a rede perdeu 459. Aqui, o total
+#' de cada edição e a diferença entre edições seguidas já vêm calculados,
+#' com a palavra (perdeu/ganhou) e por etapa.
+#' @param serie data.frame da consulta `serie` de [chat_rede_sql()].
+#' @return lista com `texto` e `contagens` (as diferenças, para a conferência).
+#' @keywords internal
+chat_rede_serie_texto <- function(serie) {
+  if (is.null(serie) || !NROW(serie)) {
+    return(list(texto = "SÉRIE DA MATRÍCULA: sem a série desta rede.", contagens = data.frame()))
+  }
+  serie <- serie[order(serie$ano), , drop = FALSE]
+  num <- function(x) formatC(as.numeric(x), format = "d", big.mark = ".", decimal.mark = ",")
+  etapas <- c(creche = "creche", pre_escola = "pré-escola", anos_iniciais = "anos iniciais",
+              anos_finais = "anos finais", ensino_medio = "ensino médio", eja = "EJA",
+              educacao_especial = "educação especial", educacao_profissional = "educação profissional")
+  verbo <- function(d) if (d < 0) sprintf("PERDEU %s", num(-d)) else if (d > 0) sprintf("GANHOU %s", num(d)) else "ficou igual"
+  sinal <- function(d) if (d > 0) paste0("+", num(d)) else if (d < 0) paste0("-", num(-d)) else "0"
+  v <- function(x) { x <- suppressWarnings(as.numeric(x)); ifelse(is.na(x), 0, x) }
+  anos <- sprintf("- %s: %s matrículas, em %s escolas com matrícula", serie$ano, num(v(serie$matriculas)), num(v(serie$escolas)))
+  difs <- character(); cont <- list()
+  if (nrow(serie) > 1) for (k in nrow(serie):2) {
+    a0 <- serie[k - 1, ]; a1 <- serie[k, ]
+    d <- v(a1$matriculas) - v(a0$matriculas)
+    pct <- if (v(a0$matriculas) > 0) formatC(100 * d / v(a0$matriculas), format = "f", digits = 1, decimal.mark = ",") else NA
+    por <- vapply(names(etapas), function(e) {
+      if (is.null(a1[[e]]) || (v(a1[[e]]) == 0 && v(a0[[e]]) == 0)) "" else sprintf("%s %s", etapas[[e]], sinal(v(a1[[e]]) - v(a0[[e]])))
+    }, character(1))
+    difs <- c(difs, sprintf("- de %s para %s, a rede %s matrículas%s (%s → %s). Por etapa: %s",
+      a0$ano, a1$ano, verbo(d), if (is.na(pct)) "" else sprintf(" (%s%%)", pct),
+      num(v(a0$matriculas)), num(v(a1$matriculas)), paste(por[nzchar(por)], collapse = "; ")))
+    cont[[length(cont) + 1]] <- data.frame(de = a0$ano, para = a1$ano, diferenca = d, diferenca_absoluta = abs(d),
+      t(vapply(names(etapas), function(e) abs(v(a1[[e]]) - v(a0[[e]])), numeric(1))))
+  }
+  list(
+    texto = paste0("SÉRIE DA MATRÍCULA DA REDE (Censo, a mesma série do painel; copie os números e a palavra PERDEU/GANHOU):\n",
+                   paste(c(anos, difs), collapse = "\n")),
+    contagens = if (length(cont)) do.call(rbind, cont) else data.frame()
   )
 }
 
@@ -780,15 +833,20 @@ chat_tool_rede <- function(con, contexto, estado) {
         acima_do_limite = if (is.na(lim)) NA_integer_ else sum(d$ideb > lim)
       ))) else data.frame()
       chat_registrar_consulta(estado, sqls$ideb, ideb, "clean.ideb_notas_escolas", pronta = TRUE)
-      estado$resultados <- c(estado$resultados, list(contagens))
-      paste0(chat_rede_totais_texto(res$totais), "\n", chat_rede_ideb_texto(ideb, if (is.na(lim)) NULL else lim))
+      chat_registrar_consulta(estado, sqls$serie, res$serie, "clean.censo_matriculas_serie", pronta = TRUE)
+      serie <- chat_rede_serie_texto(res$serie)
+      estado$resultados <- c(estado$resultados, Filter(NROW, list(contagens, serie$contagens)))
+      paste0(chat_rede_totais_texto(res$totais), "\n", serie$texto, "\n",
+             chat_rede_ideb_texto(ideb, if (is.na(lim)) NULL else lim))
     },
     paste(
       "As contagens da rede municipal ou estadual do município da conta: escolas, matrículas por etapa (creche,",
-      "pré-escola...), professores, e as escolas da rede pelo IDEB de cada etapa, com o nome: as 5 mais baixas, as 5",
+      "pré-escola...), professores, a série da matrícula ano a ano (total e por etapa, com quanto a rede perdeu ou",
+      "ganhou entre as edições), e as escolas da rede pelo IDEB de cada etapa, com o nome: as 5 mais baixas, as 5",
       "mais altas e, com limite_ideb, quais ficam abaixo e acima do valor.",
-      "Use SEMPRE para perguntas de quantos alunos/escolas/professores da rede e de quais escolas da rede têm o IDEB",
-      "mais baixo, mais alto, abaixo ou acima de um valor, em vez de run_sql."
+      "Use SEMPRE para perguntas de quantos alunos/escolas/professores da rede, de quanto a matrícula da rede caiu,",
+      "subiu, perdeu ou ganhou entre anos, e de quais escolas da rede têm o IDEB mais baixo, mais alto, abaixo ou",
+      "acima de um valor, em vez de run_sql."
     ),
     arguments = list(
       rede = ellmer::type_string("'municipal' (padrão) ou 'estadual'", required = FALSE),
