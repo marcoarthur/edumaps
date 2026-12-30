@@ -76,6 +76,8 @@
 ## 9. Literatura (Zotero)
 - 🟢 Z:10454 `A sensibilidade do Ideb a variáveis educacionais` · Z:10673 `Assessing the educational performance of different Brazilian…` · Z:10456 (tese: DEA/IDEB) · Z:11901 (vídeo: SAIA/SAEB e Censo — Aula 3) · Z:10453.
 
+- 🟢 `docs/analises/literatura-formacao-diretores.md` — **a formação e a indução de diretores** (#994, 2026-12-30): o Referencial do MEC (D3.3), o Proditec, a mentoria, o PDI imposto de SP (Lei municipal 18.221/2024) e os estudos do primeiro ano no cargo; 20 PDFs a ler com permissão.
+
 ## 10. Backlogs / Relatórios (Zotero)
 - 🟢 Z:11110 `Backlog dos Assuntos diários` · Z:11558 `Gemini e DeepSeek Backlogs` · Z:9347 `Lessons Learned (Technical)` · Z:10466 `Sandbox - EDA notas vs etapas` · Z:9998 `Estudos e Pesquisas` (INEP/FUNDEB).
 - 🟢 Notas `Relatórios` (Z:11591, Z:11887, Z:12069, Z:12155, Z:12329) — relatórios de commits/refatoração.

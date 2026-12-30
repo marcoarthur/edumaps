@@ -98,6 +98,16 @@ PY
 
 ## Entradas
 
+### 2026-12-30 — Passada: a literatura da formação e da indução de diretores (#994)
+
+- **Produto:** `docs/analises/literatura-formacao-diretores.md`. São 12 seções lidas na página, 3 só pelo resumo e cerca de 10 fontes não confirmadas. Só páginas HTML; os 20 PDFs ficam a ler com permissão.
+- **Correções à proposta da rodada PD:**
+  - a Lei 18.221/2024 é **municipal** (cidade de São Paulo), não estadual;
+  - o evento de São José (SC) foi da rede **estadual** de SC.
+  - Não foram achados o "TDPG" do ES, um programa municipal de São José nem a portaria da SME-SP do art. 44-A.
+- **Veredito (proposta):** o plano de desenvolvimento voluntário e privado tem lastro direto no Referencial do MEC (2026, D3.3: plano individual como entrega do próprio diretor, com autoavaliação). O PDI de SP é o contraexemplo (imposto, depois de avaliação insatisfatória). O "primeiro ano no cargo" tem lastro descritivo (Simielli e Weinstein, 2025; revisão de Alves e Darius; mentoria da Sedu-ES): a trilha aponta para a mentoria oficial, não a substitui. Nenhuma fonte brasileira mede o efeito de um plano voluntário.
+- **Pendência:** a decisão de desenho é do developer, e os PDFs (o Referencial completo e o guia do MEC) só com permissão. Achado novo vira issue só com a aprovação dele.
+
 ### 2026-12-17 — Proposta: testes E2E que gravam vídeos de demonstração (rodada VD)
 
 - **Contra o que existe:** o e2e do projeto é conduzido por agente via CDP, com o registro à mão; não há Playwright nem Cypress, e não há `node` no host. A proposta supõe um framework a reaproveitar (VD-01). Quatro dos nove fluxos são do "Seguir Murais", fora da v1 pela spec do Mural (VD-02).
