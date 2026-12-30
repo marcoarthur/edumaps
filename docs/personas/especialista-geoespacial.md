@@ -136,3 +136,11 @@ Também falta a **rede estadual** como objeto de análise.
 | GE-01 | **O mapa da UF na comparação de redes:** os municípios coloridos pelo indicador escolhido (o IDEB da rede contra o esperado pelo INSE, a geração até 2029, o "além da geração", o PDDE retido), em quintis declarados na legenda, com o n e "sem dado" em cinza. O clique leva à rede. Uma frase destaca a concentração regional (a região intermediária do IBGE com mais municípios no quintil crítico). O CSV e o GeoJSON acompanham. |
 | GE-02 | **O contexto do IDEB e o mapa do território para a rede estadual:** a mesma análise com `tp_dependencia = 2`, no recorte da UF ou da diretoria de ensino, para a conta de rede estadual e na página pública. |
 | GE-03 | **A agregação por distrito nos grandes municípios:** no mapa da rede, uma camada de distritos com a proporção de escolas abaixo da média (com o n e o mínimo de escolas), o IDEB em gradação (quintis da rede) e as escolas sem IDEB num filtro à parte. |
+
+### 2026-12-30: o magistério efetivo no mapa da UF (rodada MF, #1133, PR #1134)
+
+- **Unidade e escala:** o município e a rede municipal, na escala da UF. A unidade é a certa para a pergunta: onde estão as redes que dependem de contrato temporário, para o concurso regional e o regime de colaboração.
+- **Classificação:** as classes fixas pela referência do PNE (30, 50, 70 e 90%) servem mais que quintis. A referência é nacional, e quintis mudariam de UF para UF. A classe crítica (menos de 30%) alimenta a mesma regra de concentração dos outros indicadores. Em MT, ela se concentra em Barra do Garças, com 2,8 vezes a parte da UF.
+- **Instabilidade das bases pequenas:** em MT, 3 de 128 redes legíveis têm menos de 10 pessoas no magistério, e 10 têm de 10 a 29. A mediana é 107. Com menos de 10, uma pessoa muda a parte em mais de 10 pontos. **Recomendação aplicada no PR:** avisar no cartão, sem esconder a rede (a contagem já vai no CSV). Não é issue nova.
+- **Ressalva de método mantida:** a folha declarada não é o quadro de pessoal, e a rede de vínculo incerto fica sem dado, com o motivo.
+- **Veredito:** o método serve para a pergunta. Sem achado aberto.
