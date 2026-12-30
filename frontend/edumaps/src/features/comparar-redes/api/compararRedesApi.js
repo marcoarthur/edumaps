@@ -22,3 +22,11 @@ export function getPddeRetido({ uf, porte = null, exercicio = null }) {
   if (exercicio) q.set("exercicio", exercicio);   // #810
   return apiClient.get(`/api/redes/pdde-retido?${q}`);
 }
+
+/** #1117 (BP-02): o indício de acúmulo na folha, só as contagens de cada rede da UF. */
+export function getAcumulo({ uf, porte = null, ano = null }) {
+  const q = new URLSearchParams({ uf });
+  if (porte) q.set("porte", porte);
+  if (ano) q.set("ano", String(ano));
+  return apiClient.get(`/api/redes/acumulo?${q}`);
+}

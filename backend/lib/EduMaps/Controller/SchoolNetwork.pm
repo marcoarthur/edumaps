@@ -91,6 +91,24 @@ sub pdde_retido($self) {
   $self->render(json => EduMaps::Model::PddePrestacao->retido_uf($dbh, $uf, porte => $porte, exercicio => $ex));
 }
 
+# #1117 (BP-02): o indício de acúmulo na folha do SIOPE, por rede municipal da
+# UF. Em público só as contagens (D-BP-1); os nomes ficam na conta da rede.
+sub acumulo($self) {
+  my $uf    = uc($self->param('uf') // '');
+  my $porte = $self->param('porte');
+  $porte = undef if defined $porte && $porte eq '';
+  my $ano = $self->param('ano');
+  $ano = undef if defined $ano && $ano eq '';
+  return $self->render(status => 400, json => { erro => 'uf_invalida' })
+    unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
+  return $self->render(status => 400, json => { erro => 'porte_invalido' })
+    if defined $porte && !EduMaps::Porte->valido($porte);
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano && $ano !~ /^\d{4}$/;
+  require EduMaps::Model::FolhaAcumulo;
+  $self->render(json => EduMaps::Model::FolhaAcumulo->uf($self->app->schema->storage->dbh, $uf, porte => $porte, ano => $ano));
+}
+
 # #825 (GE-01): o mapa da UF, os municípios por um indicador com a classe,
 # a legenda e a concentração regional. Sem indicador: o catálogo.
 sub mapa_uf($self) {

@@ -16,7 +16,7 @@ import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisP
 import { RedePage,
   RedeEscolasPage,
   RedeMuralPage,
-  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedePedidosPage, RedeAutoavaliacaoPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage, RedeRelatoriosPage, RedeRelatoriosSalvosPage, RedeRelatorioSalvoPage } from "@/features/rede";
+  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedeAcumuloPage, RedePedidosPage, RedeAutoavaliacaoPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage, RedeRelatoriosPage, RedeRelatoriosSalvosPage, RedeRelatorioSalvoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
 import { InscricaoPublicaPage } from "@/features/inscricao";
@@ -121,6 +121,7 @@ export const routes = [
   { path: "/rede/formacoes", component: RedeFormacoesPage },   // #1011
   { path: "/rede/calendario", component: RedeCalendarioPage },   // #1029
   { path: "/rede/censo", component: RedeConferenciaCensoPage },   // #1030
+  { path: "/rede/acumulo", component: RedeAcumuloPage },   // #1117
   { path: "/rede/pedidos", component: RedePedidosPage },   // #1031
   { path: "/rede/autoavaliacao", component: RedeAutoavaliacaoPage },   // #1033
   { path: "/rede/whatsapp", component: RedeWhatsappPage },   // #1032

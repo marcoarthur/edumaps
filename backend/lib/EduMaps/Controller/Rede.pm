@@ -171,6 +171,20 @@ sub conferencia_censo($self) {
   $self->render(json => $out);
 }
 
+# #1117 (BP-02): as pessoas com indício de acúmulo na folha das redes do
+# vínculo (só a conta da própria rede vê os nomes, D-BP-1).
+sub acumulo($self) {
+  require EduMaps::Model::FolhaAcumulo;
+  my $ano = $self->param('ano');
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano && $ano ne '' && $ano !~ /^\d{4}$/;
+  my ($v) = $self->_redes_vinculo;
+  my $out = eval { EduMaps::Model::FolhaAcumulo->rede($self->app->schema->storage->dbh, $v,
+    ano => (defined $ano && $ano ne '' ? $ano : undef)) };
+  unless ($out) { $self->app->log->error("Rede acumulo: $@"); return $self->render(json => { error => 'Não foi possível carregar o indício de acúmulo agora.' }, status => 500) }
+  $self->render(json => $out);
+}
+
 sub calendario_ics($self) {
   my ($de, $ate) = ($self->param('de'), $self->param('ate'));
   unless ($de || $ate) {

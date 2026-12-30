@@ -9,7 +9,7 @@
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
   import { ApiError } from "@/shared/api/client.js";
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
-  import { getCompararRedes, getPddeRetido } from "../api/compararRedesApi.js";
+  import { getCompararRedes, getPddeRetido, getAcumulo } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
   import RepasseFederalRedes from "../components/RepasseFederalRedes.svelte";   // #723
   import MatriculasRedes from "../components/MatriculasRedes.svelte";   // #790
@@ -17,6 +17,7 @@
   import MinimosRedes from "../components/MinimosRedes.svelte";   // #770
   import FundebRedes from "../components/FundebRedes.svelte";   // #906
   import PddeRetidoRedes from "../components/PddeRetidoRedes.svelte";   // #797
+  import AcumuloRedes from "../components/AcumuloRedes.svelte";   // #1117
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, textoPartesVariacao, tituloPartesVariacao, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
@@ -520,6 +521,12 @@
     <Secao id="pdde" titulo="O PDDE parado nas contas das escolas" resumo="Quanto do PDDE ficou sem gastar nas escolas de cada rede." recolhivel aberta={false}>
       {#key `${dados.uf}|${dados.porte ?? ""}`}
         <PddeRetidoRedes carregar={(exercicio) => getPddeRetido({ uf: dados.uf, porte: dados.porte || null, exercicio })} />
+      {/key}
+    </Secao>
+    <!-- #1117 (BP-02): o indício de acúmulo na folha, só as contagens; carrega à parte -->
+    <Secao id="acumulo" titulo="O indício de acúmulo na folha" resumo="Quantos profissionais de cada rede têm a carga somada acima de 60 h ou estão na folha de outro município." recolhivel aberta={false}>
+      {#key `${dados.uf}|${dados.porte ?? ""}`}
+        <AcumuloRedes carregar={(ano) => getAcumulo({ uf: dados.uf, porte: dados.porte || null, ano })} />
       {/key}
     </Secao>
     </div>

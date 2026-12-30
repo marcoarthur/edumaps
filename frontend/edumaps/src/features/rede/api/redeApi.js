@@ -351,3 +351,8 @@ export function removerRedeWhatsapp(rede) {
   const q = new URLSearchParams(redeQuery(rede)).toString();
   return apiClient.delete(`/api/rede/whatsapp${q ? `?${q}` : ""}`);
 }
+
+/** #1117 (BP-02): as pessoas com indício de acúmulo na folha das redes do vínculo (sem CPF). */
+export function getRedeAcumulo(ano = null) {
+  return apiClient.get(`/api/rede/acumulo${ano ? `?ano=${ano}` : ""}`);
+}

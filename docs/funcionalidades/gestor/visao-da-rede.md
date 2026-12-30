@@ -158,6 +158,12 @@ só lê: não altera nada do que a escola cadastra.
   declarada, a fonte e a data da conferência; só as escolas da rede a veem
   na [trilha de formação](formacao-em-gestao.md).
 
+- **O indício de acúmulo na folha (#1117):** quem da folha da rede municipal,
+  declarada ao SIOPE, tem a carga somada acima de 60 h ou está na folha de
+  outro município no mesmo mês, com a carga, as escolas e os outros
+  municípios, sem CPF, para conferir antes do próximo envio. Indício, não
+  irregularidade. Só a conta da própria rede vê os nomes.
+
 ## Valor
 
 É o primeiro passo do que o plano de negócios chama de alvo principal: a

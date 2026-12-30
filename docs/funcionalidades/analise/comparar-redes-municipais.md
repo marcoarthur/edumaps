@@ -147,6 +147,12 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   ano** (#772): merenda, transporte, PDDE ou complementação do Fundeb sem
   repasse entre dois anos com registro, por programa, com o link para a
   página pública, o texto da causa provável e o CSV.
+- Sistema pode **contar o indício de acúmulo na folha de cada rede**: quantos
+  profissionais têm a carga somada acima de 60 h ou estão na folha de outro
+  município no mesmo mês, contando cada pessoa uma vez (o SIOPE repete a
+  pessoa em linhas por fonte), com o aviso de que é indício e não
+  irregularidade. Só as contagens; os nomes ficam na conta da própria rede
+  (#1117).
 - Sistema pode **marcar os municípios da Amazônia Legal** pela lista oficial
   do IBGE e filtrar as redes de dentro ou de fora dela.
 - A UF, o ano, o porte, a etapa e a rede destacada ficam no endereço: o link compartilhado abre
