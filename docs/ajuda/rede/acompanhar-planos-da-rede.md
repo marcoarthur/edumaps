@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [primeiros-passos]
 funcionalidade: ../../funcionalidades/gestor/visao-da-rede.md
-ultima_revisao: 2026-12-22
+ultima_revisao: 2026-12-30
 ---
 
 # Acompanhar os planos de gestão da rede
@@ -344,6 +344,14 @@ que segue. Dois botões no topo escolhem **para quem** é o documento:
   repasses que ainda não acabou diz até que mês vai: "os repasses de 2026
   (até novembro)", ou "(até dezembro, parcial)" quando o último mês foi
   carregado antes de fechar, como a execução diz o bimestre.
+  Logo depois do dinheiro vem **"A equipe na folha"**: na folha que a rede
+  declarou ao SIOPE, as pessoas nas escolas, quantas estão em duas escolas ou
+  mais e quantas só no total da Secretaria; a parte de temporários e a
+  escola com a maior parte deles; e a parte de efetivos no magistério e nos
+  não docentes, ao lado da referência do PNE (90% e 50%). O título diz o mês
+  da folha. Quando a folha do ano de referência ainda não está na base, vale
+  a mais recente, e o documento diz isso. São só contagens: a lista com os
+  nomes fica na página **A equipe**.
   No fim vem **"As fotos do Mural"**: os pedidos de retirada de foto que
   chegaram no ano, nas escolas da rede, e o que foi decidido (quantos a
   secretaria manteve ou repôs, quantos a escola manteve, repôs ou apagou,

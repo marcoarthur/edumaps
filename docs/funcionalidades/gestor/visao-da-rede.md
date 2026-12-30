@@ -145,7 +145,10 @@ só lê: não altera nada do que a escola cadastra.
   as escolas sem plano numa linha (#902). Os mesmos números do painel e do dinheiro da
   rede; a emissão traz a data e o cargo de quem emitiu, sem o nome. No modo
   para o conselho, "As fotos do Mural": os pedidos de retirada do ano e o
-  que a escola e a secretaria decidiram, só em totais da rede (#1004).
+  que a escola e a secretaria decidiram, só em totais da rede (#1004); e,
+  depois do dinheiro, "A equipe na folha": as pessoas nas escolas, os
+  temporários e os efetivos ao lado da referência do PNE, só em contagens
+  (#1141).
 
 - **A gestão das escolas no Censo (#992, rodada PD):** a proporção dos
   gestores da rede com formação em gestão de 80 horas ou mais, sem nenhum

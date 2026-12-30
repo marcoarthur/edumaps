@@ -4,6 +4,8 @@
 // do SIOPE. Puro (testável sem tela). Usado pela conta da escola
 // (/gestor/equipe) e pela da rede (/rede/equipe).
 
+import { itemEfetivosRede } from "@/features/comparar-redes/utils/efetivos.js";   // #1141
+
 const fmt = new Intl.NumberFormat("pt-BR");
 const pct = (v) => (v == null ? "—" : `${String(v).replace(".", ",")}%`);
 const plural = (n, um, varios) => `${fmt.format(n)} ${n === 1 ? um : varios}`;
@@ -97,3 +99,22 @@ export function linhaEquipePainel(d, inep) {
   };
 }
 
+
+/**
+ * #1141 (rodada DC, DC-01): os textos da equipe no documento para o conselho.
+ * Só contagens (D-DC-1). { titulo, aviso, linhas }.
+ */
+export function textosDocumentoEquipe(r, anoConselho = null) {
+  if (!r?.ano) {
+    return { titulo: "A equipe na folha", aviso: "A folha da rede (SIOPE) não está na base do EduMaps: o documento não traz a equipe.", linhas: [] };
+  }
+  const base = respostaRedeEquipe(r);
+  const ef = r.efetivos;
+  const linhas = [base.frase, ...base.itens.map((i) => i.texto)];
+  const item = itemEfetivosRede(ef);   // o mesmo texto da página "A equipe" (#1121)
+  if (item) linhas.push(item.texto);
+  const aviso = anoConselho && Number(anoConselho) !== Number(r.ano)
+    ? `A folha de ${anoConselho} não está na base do EduMaps; vale a mais recente, de ${r.ano}.`
+    : null;
+  return { titulo: `A equipe na folha (${quando(r)})`, aviso, linhas };
+}
