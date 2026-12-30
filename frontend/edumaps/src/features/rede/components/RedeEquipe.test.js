@@ -9,7 +9,8 @@ const esc = (cod, nome, pct) => ({ cod_inep: cod, nome, pessoas: 2, pct_temporar
   funcoes: [{ funcao: "magisterio", n: 1 }, { funcao: "auxiliar", n: 0 }, { funcao: "apoio", n: 1 }],
   vinculos: [{ vinculo: "efetivo", n: 1 }, { vinculo: "temporario", n: 1 }, { vinculo: "outro", n: 0 }] });
 const rede = (busca = null) => ({ co_municipio: 6011601, municipio: "Vila Demo", ano: 2025, anos: [2025], mes: 12, mes_nome: "Dezembro",
-  pessoas_multi_escola: 1, so_secretaria: 2, pct_temporarios: 40, escolas: [esc(1, "Escola B", 50), esc(2, "Escola A", 0)], busca });
+  pessoas_multi_escola: 1, so_secretaria: 2, pct_temporarios: 40,
+  efetivos: { pct_magisterio: 56.3, pct_nao_docentes: 60, meta_pct_magisterio: 90, meta_pct_nao_docentes: 50, vinculo_incerto: false }, escolas: [esc(1, "Escola B", 50), esc(2, "Escola A", 0)], busca });
 const BASE = { metodo: "equipe-v1", como: "A pessoa conta uma vez por escola.", aviso: "A folha é a declarada.", estadual_sem_folha: false, busca_min: 3 };
 
 describe("RedeEquipe (#1116)", () => {
@@ -25,6 +26,7 @@ describe("RedeEquipe (#1116)", () => {
     expect(screen.queryAllByTestId("rede-equipe-escola")).toHaveLength(0);
     await fireEvent.click(screen.getByRole("button", { name: /A equipe de cada escola/ }));
     expect(screen.getAllByTestId("rede-equipe-escola")).toHaveLength(2);
+    expect(screen.getAllByTestId("resposta-item")[0]).toHaveTextContent("56,3% do magistério é efetivo na folha (a referência do PNE é 90%)");
     const campo = screen.getByTestId("rede-equipe-termo");
     await fireEvent.input(campo, { target: { value: "bi" } });
     expect(screen.getByRole("button", { name: "Buscar" })).toBeDisabled();

@@ -153,6 +153,12 @@ menos que as parecidas, e com que resultado?" sem montar planilha.
   pessoa em linhas por fonte), com o aviso de que é indício e não
   irregularidade. Só as contagens; os nomes ficam na conta da própria rede
   (#1117).
+- Sistema pode **mostrar os efetivos na folha de cada rede**: a parte do
+  magistério e a dos não docentes com vínculo efetivo, ao lado da referência
+  do PNE (90% e 50%, estratégia 18.1), no mês de referência de cada rede, com
+  CSV. É referência, não veredito: a folha é a declarada ao SIOPE, e a rede
+  que declarou a maior parte da folha sem vínculo fica marcada e fora dos
+  totais (#1121).
 - Sistema pode **marcar os municípios da Amazônia Legal** pela lista oficial
   do IBGE e filtrar as redes de dentro ou de fora dela.
 - A UF, o ano, o porte, a etapa e a rede destacada ficam no endereço: o link compartilhado abre

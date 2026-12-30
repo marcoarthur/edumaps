@@ -9,7 +9,7 @@
   import FonteDado from "@/features/fontes/components/FonteDado.svelte";
   import { ApiError } from "@/shared/api/client.js";
   import { UFS, PORTES, rotuloPorte } from "@/features/ranking-recorte/constants.js";
-  import { getCompararRedes, getPddeRetido, getAcumulo } from "../api/compararRedesApi.js";
+  import { getCompararRedes, getPddeRetido, getAcumulo, getEfetivos } from "../api/compararRedesApi.js";
   import RedesDispersao from "../components/RedesDispersao.svelte";
   import RepasseFederalRedes from "../components/RepasseFederalRedes.svelte";   // #723
   import MatriculasRedes from "../components/MatriculasRedes.svelte";   // #790
@@ -18,6 +18,7 @@
   import FundebRedes from "../components/FundebRedes.svelte";   // #906
   import PddeRetidoRedes from "../components/PddeRetidoRedes.svelte";   // #797
   import AcumuloRedes from "../components/AcumuloRedes.svelte";   // #1117
+  import EfetivosRedes from "../components/EfetivosRedes.svelte";   // #1121
   import { ETAPAS, brl, pct, dec, int, idebDa, avisos, ordenar, resumo, endereco, vsMediana, normalizar, textoPiso, marcada, vsIdeb, textoCriterioGasta, tabelaComparacao, nomeCsvComparacao, temEstimada, textoDependencia, excluidaPelaEstimativa, excluidasPelaEstimativa, textoExcluida, linhasCortes, textoRegraCortes, brlCorte, idebCorte, alcance, textoAlcance, textoMotivoFora, textoInse, textoInseQuadro, fraseInseMarcadas, textoInseParecido, soComInseParecido, textoRegraInseParecido, textoResumoQuadro, textoIdebEscolas, textoIdebCelula, textoVariacaoIdeb, motivoSemVariacao, fraseVariacaoIdeb, textoPartesVariacao, tituloPartesVariacao, fraseIdebUmaEscola, textoPersistencia, textoRegraPersistencia, leiturasRede, contagemLeituras, textoContagem, ordenarPorLeituras } from "../utils/comparar.js";
   import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
   import { comFontes } from "@/features/ranking-recorte/utils/exportar.js";
@@ -527,6 +528,12 @@
     <Secao id="acumulo" titulo="O indício de acúmulo na folha" resumo="Quantos profissionais de cada rede têm a carga somada acima de 60 h ou estão na folha de outro município." recolhivel aberta={false}>
       {#key `${dados.uf}|${dados.porte ?? ""}`}
         <AcumuloRedes carregar={(ano) => getAcumulo({ uf: dados.uf, porte: dados.porte || null, ano })} />
+      {/key}
+    </Secao>
+    <!-- #1121 (EQ-01): os efetivos da folha, a referência do PNE; carrega à parte -->
+    <Secao id="efetivos" titulo="Os efetivos na folha" resumo="Quanto do magistério e dos não docentes de cada rede é efetivo, ao lado da referência do PNE (90% e 50%)." recolhivel aberta={false}>
+      {#key `${dados.uf}|${dados.porte ?? ""}`}
+        <EfetivosRedes carregar={(ano) => getEfetivos({ uf: dados.uf, porte: dados.porte || null, ano })} />
       {/key}
     </Secao>
     </div>

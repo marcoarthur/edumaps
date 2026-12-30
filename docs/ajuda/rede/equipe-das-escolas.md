@@ -43,6 +43,12 @@ uma pessoa da rede está na folha.
   educacional, e apoio e administração (secretaria escolar, alimentação,
   manutenção).
 - **Vínculos:** efetivo, temporário e outro (cedido, comissionado).
+- **Os efetivos:** no alto, a parte do magistério e a dos não docentes com
+  vínculo efetivo na folha, ao lado da referência do PNE (90% e 50%,
+  estratégia 18.1 da Lei 13.005/2014). É referência, não veredito: cedidos e
+  comissionados contam como não efetivos. Se a rede declarou a maior parte da
+  folha sem vínculo ("Outros"), a página avisa em vez de dar a parte de
+  efetivos. A comparação das redes da UF tem a mesma conta para todas as redes.
 - **O mês** é o mais recente com a maior parte da folha em escola, fora
   janeiro, porque nas férias os temporários ainda não foram contratados.
 

@@ -33,6 +33,8 @@ my $SENHA = 'senha123';
 sub limpa {
   $dbh->do('DELETE FROM clean.remuneracao_municipal WHERE ano = ? AND cod_municipio = ?', {}, $ANO, $C6);
   $dbh->do('DELETE FROM analytics.folha_equipe_escola WHERE ano = ? AND cod6 = ?', {}, $ANO, $C6);
+  $dbh->do('DELETE FROM analytics.folha_efetivos_rede WHERE ano = ? AND cod6 = ?', {}, $ANO, $C6)
+    if $dbh->selectrow_array("SELECT to_regclass('analytics.folha_efetivos_rede')");
   $dbh->do('DELETE FROM clean.gestores WHERE email IN (?, ?)', {}, $EMAIL, $REDE);
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade IN (?, ?)', {}, $A, $B);
 }
@@ -71,6 +73,8 @@ for my $mes ('Novembro', 'Janeiro') {
 $l->('Dezembro', 99999999, 'xxx.166.006-xx', "PESSOA $_", $APO, 40, 'Efetivo') for 1 .. 3;
 
 $dbh->do('SELECT analytics.refresh_folha_equipe_municipio(?, ?)', {}, $ANO, $C6);
+my $TEM_EFETIVOS = $dbh->selectrow_array("SELECT to_regclass('analytics.folha_efetivos_rede')");
+$dbh->do('SELECT analytics.refresh_folha_efetivos_municipio(?, ?)', {}, $ANO, $C6) if $TEM_EFETIVOS;
 
 subtest 'as contagens por escola' => sub {
   my %e = map { ($_->{cod_inep} => $_) } @{ $dbh->selectall_arrayref(
@@ -115,6 +119,14 @@ subtest 'a rede vê as escolas e busca pelo nome dentro da rede' => sub {
   is $rede->{municipio}, 'Vila Equipe (ZZ)', 'o nome do município (do Censo, fora da malha)';
   is [ map { $_->{nome} } @{ $rede->{escolas} } ], [ 'Escola Equipe B', 'Escola Equipe A' ], 'na ordem da parte de temporários';
   is $rede->{busca}, undef, 'sem busca';
+  if ($TEM_EFETIVOS) {   # #1121 (EQ-01): os efetivos do PNE, no mesmo mês
+    my $e = $rede->{efetivos};
+    is [ @{$e}{qw(mes magisterio magisterio_efetivos pct_magisterio)} ], [ 11, 2, 1, 50 ], 'magistério: Ana efetiva, Bia temporária';
+    is [ @{$e}{qw(nao_docentes nao_docentes_efetivos pct_nao_docentes)} ], [ 3, 2, 66.7 ], 'não docentes: Caio e Duda efetivos, Edu outro vínculo';
+    ok !${ $e->{meta_magisterio} } && ${ $e->{meta_nao_docentes} }, 'a meta: 90% no magistério (não), 50% nos não docentes (sim)';
+    is [ @{$e}{qw(pessoas sem_vinculo)} ], [ 5, 1 ], 'o Edu é o único sem vínculo efetivo nem temporário';
+    ok !${ $e->{vinculo_incerto} }, 'o vínculo é legível';
+  }
   my $b = $t->get_ok("/api/rede/equipe?ano=$ANO&nome=bi", $HR)->status_is(200)->tx->res->json->{redes}[0]{busca};
   is $b, undef, 'menos de 3 letras: sem busca';
   $b = $t->get_ok("/api/rede/equipe?ano=$ANO&nome=bia", $HR)->status_is(200)->tx->res->json->{redes}[0]{busca};
@@ -124,6 +136,15 @@ subtest 'a rede vê as escolas e busca pelo nome dentro da rede' => sub {
   $b = $t->get_ok("/api/rede/equipe?ano=$ANO&nome=mariano", $HR)->status_is(200)->tx->res->json->{redes}[0]{busca};
   ok ${ $b->{pessoas}[0]{secretaria} } && !@{ $b->{pessoas}[0]{escolas} }, 'o Edu, só no total da Secretaria';
   unlike $t->tx->res->body, qr/xxx\.\d|"cpf"/, 'nenhum CPF';
+};
+
+subtest 'os efetivos das redes da UF (#1121)' => sub {
+  $t->get_ok('/api/redes/efetivos?uf=XX')->status_is(400);
+  $t->get_ok('/api/redes/efetivos?uf=MT&porte=zzz')->status_is(400);
+  $t->get_ok('/api/redes/efetivos?uf=MT&ano=19x7')->status_is(400);
+  my $r = $t->get_ok('/api/redes/efetivos?uf=MT')->status_is(200)->tx->res->json;
+  is [ @{$r}{qw(meta_pct_magisterio meta_pct_nao_docentes)} ], [ 90, 50 ], 'as metas do PNE';
+  unlike $t->tx->res->body, qr/"nome"|xxx\.\d/, 'só contagens';
 };
 
 done_testing;

@@ -98,6 +98,8 @@ sub limpar {
   # #1116 (demo rede-equipe): a equipe calculada da folha fictícia
   $dbh->do('DELETE FROM analytics.folha_equipe_escola WHERE cod6 = ANY(?)', {}, \@acu)
     if $dbh->selectrow_array(q{SELECT to_regclass('analytics.folha_equipe_escola')});
+  $dbh->do('DELETE FROM analytics.folha_efetivos_rede WHERE cod6 = ANY(?)', {}, \@acu)
+    if $dbh->selectrow_array(q{SELECT to_regclass('analytics.folha_efetivos_rede')});
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $ACU_INEP);
   # #1042/#1048 (demo rede-convite-escolas): as escolas fictícias 60974002 a
   # 60974009, as contas convidadas nelas e o e-mail fictício da plataforma
@@ -711,6 +713,7 @@ if ($demo eq 'rede-equipe') {
   );
   $f->execute($c1, $_->[0], $_->[1], $_->[2], @{ $_->[3] }, $_->[4], $_->[5]) for @l;
   $dbh->do('SELECT analytics.refresh_folha_equipe_municipio(2025, ?)', {}, $c1);
+  $dbh->do('SELECT analytics.refresh_folha_efetivos_municipio(2025, ?)', {}, $c1);   # #1121
 }
 
 if ($demo eq 'rede-conferencia-censo') {

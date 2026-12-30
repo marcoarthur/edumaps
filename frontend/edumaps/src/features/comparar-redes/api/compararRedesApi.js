@@ -23,6 +23,14 @@ export function getPddeRetido({ uf, porte = null, exercicio = null }) {
   return apiClient.get(`/api/redes/pdde-retido?${q}`);
 }
 
+/** #1121 (EQ-01): os efetivos da folha de cada rede da UF (PNE, estratégia 18.1), só contagens. */
+export function getEfetivos({ uf, porte = null, ano = null }) {
+  const q = new URLSearchParams({ uf });
+  if (porte) q.set("porte", porte);
+  if (ano) q.set("ano", String(ano));
+  return apiClient.get(`/api/redes/efetivos?${q}`);
+}
+
 /** #1117 (BP-02): o indício de acúmulo na folha, só as contagens de cada rede da UF. */
 export function getAcumulo({ uf, porte = null, ano = null }) {
   const q = new URLSearchParams({ uf });
