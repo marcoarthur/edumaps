@@ -88,7 +88,10 @@ instalação; visitantes sem conta veem o convite para entrar.
   IDEB oficial da rede em todas as etapas dela. Também responde a **educação
   especial** da escola: quantos alunos, em classes comuns ou exclusivas, com
   o total da escola ao lado, e se há sala de AEE (#1108). Quando o modelo não
-  redige, o resumo parte do que as consultas prontas responderam.
+  redige, o resumo parte do que as consultas prontas responderam. A consulta
+  pronta da escola diz o que não cobre (cor/raça, transporte, tempo integral,
+  turno), e essas perguntas seguem pela consulta que o modelo escreve, na
+  escola (#1113).
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas

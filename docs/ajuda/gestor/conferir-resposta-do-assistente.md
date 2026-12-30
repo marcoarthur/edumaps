@@ -84,6 +84,9 @@ linha embaixo avisa.
   edição. A educação especial diz quantos alunos estão em classes comuns e em
   classes exclusivas, ao lado do total da escola, e se a escola tem sala de
   AEE.
+- **A cor/raça, o transporte escolar, o tempo integral e o turno** dos alunos
+  não estão nas consultas prontas: saem da consulta que o modelo escreve,
+  filtrada na sua escola. Confira na tabela que ela usou a coluna certa.
 - **O PDDE da escola** ("quanto recebi de PDDE em 2025?") sai dos mesmos
   repasses do painel do PDDE: o total do ano e os meses. Se o ano ainda está
   aberto, a resposta diz até que mês a base vai. Se a escola não tem a

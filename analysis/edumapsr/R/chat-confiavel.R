@@ -657,6 +657,19 @@ chat_escola_especial_texto <- function(esp, infra = NULL) {
   list(texto = texto, contagens = data.frame(especial = esp_n, classes_comuns = cc, classes_exclusivas = ce))
 }
 
+#' O que a ferramenta `escola` não cobre (#1113)
+#'
+#' Medição da #1110: com "SEMPRE para perguntas de alunos", o modelo parava
+#' na `escola` em perguntas que ela não cobre (o transporte saía "o Censo não
+#' traz"; o tempo integral, 450 no lugar de 29). A ferramenta diz o que não
+#' tem e onde buscar.
+#' @keywords internal
+CHAT_ESCOLA_FORA <- paste(
+  "ESTA FERRAMENTA NÃO TEM: cor/raça, transporte escolar, tempo integral, turno, idade e sexo dos alunos.",
+  "Para esses recortes, chame run_sql em clean.censo_matriculas com WHERE co_entidade = <INEP da escola>",
+  "(ex.: qt_transp_publico, qt_mat_bas_int, qt_mat_bas_preta, qt_mat_bas_parda). NÃO diga que o Censo não tem esses dados."
+)
+
 #' Ferramenta `escola`: os alunos, os professores, as turmas e a
 #' infraestrutura da escola do gestor
 #' @keywords internal
@@ -689,7 +702,8 @@ chat_tool_escola <- function(con, contexto, estado) {
         "A escola do gestor no Censo (mesmos números do painel).\n",
         "MATRICULAS: uma linha por edição e etapa (só as etapas com matrícula; o total é a educação básica):\n",
         as.character(jsonlite::toJSON(res$matriculas, dataframe = "rows", na = "null", auto_unbox = TRUE)), "\n",
-        prof$texto, "\n", tur$texto, "\n", esp$texto, "\n", chat_escola_infra_texto(res$infraestrutura)
+        prof$texto, "\n", tur$texto, "\n", esp$texto, "\n", chat_escola_infra_texto(res$infraestrutura), "\n",
+        CHAT_ESCOLA_FORA
       )
       chat_guardar_texto(estado, txt)
     },
@@ -698,9 +712,10 @@ chat_tool_escola <- function(con, contexto, estado) {
       "curso superior, licenciatura, pós-graduação), as turmas, a educação especial (alunos com deficiência, em classes",
       "comuns ou exclusivas, sala de AEE) e a infraestrutura (biblioteca, sala de leitura,",
       "laboratórios, quadra, internet, banheiro acessível, acessibilidade, salas, computadores) da escola do gestor.",
-      "Use SEMPRE para perguntas de alunos, matrículas, queda de matrícula, professores, turmas, educação especial,",
-      "alunos com deficiência, inclusão ou infraestrutura",
-      "da escola, em vez de run_sql."
+      "Use SEMPRE para perguntas de matrículas por etapa, queda de matrícula, professores, turmas, educação especial,",
+      "alunos com deficiência, inclusão ou infraestrutura da escola, em vez de run_sql.",
+      "NÃO tem cor/raça, transporte escolar, tempo integral, turno, idade nem sexo dos alunos: para esses, use run_sql",
+      "em clean.censo_matriculas filtrado na escola."
     )
   )
 }
