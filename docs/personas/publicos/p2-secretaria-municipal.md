@@ -239,7 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AF, 29/12)** AF-03 (a série da matrícula da rede na ferramenta da rede): proposta de uma issue, esperando o OK do developer.
+- **(AF, 29/12)** AF-03 (a série da matrícula da rede na ferramenta da rede): → #1105, depende do AC-05 para a conta da rede.
 - **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, entregue (#1103). Chega à conta da rede quando o AC-05 for decidido.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
 - **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
