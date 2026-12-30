@@ -225,3 +225,65 @@ test_that("os números do nome de uma escola não viram número sem fonte", {
   ideb <- data.frame(escola = "EMEF 25 DE JULHO", ideb = 5.3)
   expect_length(edumapsAnalytics:::chat_numeros_sem_fonte("A EMEF 25 de Julho tem 5,3.", list(ideb), pequenos = TRUE), 0)
 })
+
+test_that("chat_escola_professores_texto: a especialização conta como pós-graduação (AF-01)", {
+  prof <- data.frame(ano = 2025L, professores = 54L, com_curso_superior = 52L, com_licenciatura = 49L,
+                     sem_curso_superior = 2L, com_especializacao = 30L, com_mestrado = 1L, com_doutorado = 0L)
+  out <- edumapsAnalytics:::chat_escola_professores_texto(prof)
+  expect_match(out$texto, "com pós-graduação (especialização, mestrado ou doutorado): entre 30 e 31 de 54", fixed = TRUE)
+  expect_match(out$texto, "sem pós-graduação: entre 23 e 24 de 54", fixed = TRUE)
+  expect_match(out$texto, "com curso superior: 52 de 54", fixed = TRUE)
+  expect_match(out$texto, "Especialização É pós-graduação", fixed = TRUE)
+  expect_match(out$texto, "sem licenciatura: 5 de 54", fixed = TRUE)
+  expect_equal(out$contagens$pos_graduacao_min, 30L)
+  expect_equal(out$contagens$pos_graduacao_max, 31L)
+  # um título só: o número exato
+  prof$com_mestrado <- 0L
+  expect_match(edumapsAnalytics:::chat_escola_professores_texto(prof)$texto, "doutorado): 30 de 54.", fixed = TRUE)
+  # a resposta certa (a faixa, os 5 sem licenciatura) não ganha aviso
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "Entre 30 e 31 professores têm pós-graduação; 5 não têm licenciatura.",
+    list(prof, out$contagens), pequenos = TRUE), 0)
+  expect_match(edumapsAnalytics:::chat_escola_professores_texto(data.frame())$texto, "sem dados")
+})
+
+test_that("chat_escola_turmas_texto: as turmas de 2025 fora da base, ditas (AF, detalhe)", {
+  tur <- data.frame(ano = c(2025L, 2024L, 2023L), turmas = c(NA, 32L, 30L), matriculas = c(838L, 810L, 790L))
+  out <- edumapsAnalytics:::chat_escola_turmas_texto(tur)
+  expect_match(out$texto, "as turmas do Censo 2025 ainda não estão na base", fixed = TRUE)
+  expect_match(out$texto, "NÃO diga que o Censo não registra turmas", fixed = TRUE)
+  expect_match(out$texto, "no Censo 2024: 32 turmas e 810 alunos, cerca de 25,3 alunos por turma", fixed = TRUE)
+  expect_equal(out$contagens$alunos_por_turma, 25.3)
+  # com as turmas da edição mais recente, sem o aviso
+  tur$turmas[1] <- 33L
+  expect_false(grepl("não estão na base", edumapsAnalytics:::chat_escola_turmas_texto(tur)$texto))
+})
+
+test_that("chat_escola_infra_texto: o que tem e o que não tem, com rótulos (AF-02)", {
+  itens <- c(names(edumapsAnalytics:::chat_escola_infra_itens), names(edumapsAnalytics:::chat_escola_acessibilidade_itens))
+  infra <- as.data.frame(setNames(as.list(rep(0L, length(itens))), itens))
+  infra$ano <- 2025L
+  infra[c("in_sala_leitura", "in_laboratorio_informatica", "in_banheiro_pne", "in_acessibilidade_rampas")] <- 1L
+  infra$in_auditorio <- NA_integer_
+  infra$salas_em_uso <- 20L; infra$salas_acessiveis <- 12L
+  infra$computadores_de_mesa_alunos <- 15L; infra$computadores_portateis_alunos <- NA_integer_
+  txt <- edumapsAnalytics:::chat_escola_infra_texto(infra)
+  expect_match(txt, "- TEM: sala de leitura; laboratório de informática; banheiro acessível a pessoas com deficiência", fixed = TRUE)
+  expect_match(txt, "- NÃO TEM: biblioteca;", fixed = TRUE)
+  expect_match(txt, "- sem informação: auditório", fixed = TRUE)
+  expect_match(txt, "acessibilidade que TEM: rampas; que NÃO TEM: corrimão", fixed = TRUE)
+  expect_match(txt, "salas de aula em uso: 20 (12 acessíveis); computadores para os alunos: 15 de mesa e sem informação portáteis", fixed = TRUE)
+  expect_false(grepl("in_", txt, fixed = TRUE))
+  expect_match(edumapsAnalytics:::chat_escola_infra_texto(data.frame()), "sem dados")
+})
+
+test_that("chat_escola_estrutura_sql: turmas da série e infraestrutura, filtradas na escola", {
+  sql <- edumapsAnalytics:::chat_escola_estrutura_sql("31012319")
+  expect_named(sql, c("turmas", "infraestrutura"))
+  expect_match(sql$turmas, "clean.censo_escolas_serie", fixed = TRUE)
+  expect_match(sql$turmas, "e.co_entidade = 31012319", fixed = TRUE)
+  expect_match(sql$infraestrutura, "in_banheiro_pne", fixed = TRUE)
+  expect_match(sql$infraestrutura, "co_entidade = 31012319", fixed = TRUE)
+  expect_false(edumapsAnalytics:::chat_select_estrela(sql$infraestrutura))
+  expect_error(edumapsAnalytics:::chat_escola_estrutura_sql("abc"))
+})

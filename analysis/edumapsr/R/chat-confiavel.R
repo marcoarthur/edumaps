@@ -387,7 +387,157 @@ chat_escola_sql <- function(cod_inep) {
   )
 }
 
-#' Ferramenta `escola`: os alunos e os professores da escola do gestor
+#' Os itens de infraestrutura da ferramenta `escola` (#1104)
+#'
+#' Coluna de `clean.censo_escolas` e o rótulo que vai na frase. A biblioteca e
+#' a sala de leitura são itens separados no Censo (rodada AF: a escola sem
+#' biblioteca e com sala de leitura saía só "sem biblioteca").
+#' @keywords internal
+chat_escola_infra_itens <- c(
+  in_biblioteca = "biblioteca", in_sala_leitura = "sala de leitura",
+  in_laboratorio_informatica = "laboratório de informática", in_laboratorio_ciencias = "laboratório de ciências",
+  in_quadra_esportes = "quadra de esportes", in_quadra_esportes_coberta = "quadra coberta",
+  in_internet = "internet", in_internet_alunos = "internet para uso dos alunos", in_banda_larga = "banda larga",
+  in_banheiro_pne = "banheiro acessível a pessoas com deficiência",
+  in_sala_atendimento_especial = "sala de atendimento educacional especializado (AEE)",
+  in_refeitorio = "refeitório", in_cozinha = "cozinha", in_patio_coberto = "pátio coberto",
+  in_parque_infantil = "parque infantil", in_auditorio = "auditório", in_agua_potavel = "água potável"
+)
+
+#' Os recursos de acessibilidade da ferramenta `escola` (#1104)
+#' @keywords internal
+chat_escola_acessibilidade_itens <- c(
+  in_acessibilidade_rampas = "rampas", in_acessibilidade_corrimao = "corrimão",
+  in_acessibilidade_elevador = "elevador", in_acessibilidade_pisos_tateis = "pisos táteis",
+  in_acessibilidade_vao_livre = "vão livre", in_acessibilidade_sinal_sonoro = "sinal sonoro",
+  in_acessibilidade_sinal_tatil = "sinal tátil", in_acessibilidade_sinal_visual = "sinal visual"
+)
+
+#' O SQL das turmas e da infraestrutura da escola (#1104)
+#'
+#' As turmas vêm da série (`clean.censo_escolas_serie`), com as matrículas da
+#' mesma edição, para a média de alunos por turma; a infraestrutura, da
+#' edição mais recente de `clean.censo_escolas`.
+#' @param cod_inep INEP da escola (8 dígitos).
+#' @return lista com `turmas` e `infraestrutura` (SQL).
+#' @keywords internal
+chat_escola_estrutura_sql <- function(cod_inep) {
+  inep <- as.character(cod_inep)
+  stopifnot(grepl("^\\d{8}$", inep))
+  cols <- c(names(chat_escola_infra_itens), names(chat_escola_acessibilidade_itens))
+  list(
+    turmas = sprintf(paste(
+      "SELECT e.nu_ano_censo AS ano, e.qt_tur_bas AS turmas, m.qt_mat_bas AS matriculas",
+      "FROM clean.censo_escolas_serie e LEFT JOIN clean.censo_matriculas_serie m",
+      "ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = e.nu_ano_censo",
+      "WHERE e.co_entidade = %s ORDER BY e.nu_ano_censo DESC"
+    ), inep),
+    infraestrutura = sprintf(paste(
+      "SELECT nu_ano_censo AS ano, %s, qt_salas_utilizadas AS salas_em_uso,",
+      "qt_salas_utilizadas_acessiveis AS salas_acessiveis, qt_desktop_aluno AS computadores_de_mesa_alunos,",
+      "qt_comp_portatil_aluno AS computadores_portateis_alunos",
+      "FROM clean.censo_escolas WHERE co_entidade = %s ORDER BY nu_ano_censo DESC LIMIT 1"
+    ), paste(cols, collapse = ", "), inep)
+  )
+}
+
+#' Os professores da escola em frases (#1104)
+#'
+#' Rodada AF: com o JSON, "quantos têm pós-graduação?" saía 1 (o mestrado)
+#' quando 30 tinham especialização. A frase diz que especialização é
+#' pós-graduação. O Censo conta cada título (quem tem especialização e
+#' mestrado aparece nos dois), por isso o total de pós-graduados é uma
+#' faixa: do maior título ao total dos títulos, limitado aos professores.
+#' @param prof data.frame da consulta `professores` de [chat_escola_sql()].
+#' @return lista com `texto` e `contagens` (data.frame, para a conferência).
+#' @keywords internal
+chat_escola_professores_texto <- function(prof) {
+  if (is.null(prof) || !NROW(prof)) {
+    return(list(texto = "PROFESSORES: sem dados de docentes da escola no Censo.", contagens = data.frame()))
+  }
+  p <- prof[1, ]
+  n <- function(x) { v <- suppressWarnings(as.integer(x)); if (length(v) && !is.na(v)) v else 0L }
+  total <- n(p$professores); licen <- n(p$com_licenciatura)
+  esp <- n(p$com_especializacao); mes <- n(p$com_mestrado); dou <- n(p$com_doutorado)
+  lo <- max(esp, mes, dou); hi <- min(esp + mes + dou, total)
+  pos <- if (lo == hi) as.character(lo) else sprintf("entre %d e %d", lo, hi)
+  sem_pos <- if (lo == hi) as.character(total - lo) else sprintf("entre %d e %d", total - hi, total - lo)
+  texto <- paste0(
+    sprintf("PROFESSORES DA ESCOLA (Censo %s; copie os números como estão):\n", p$ano),
+    sprintf("- %d professores no total\n", total),
+    sprintf("- com curso superior: %d de %d (destes, %d com licenciatura); sem curso superior: %d de %d\n",
+            n(p$com_curso_superior), total, licen, n(p$sem_curso_superior), total),
+    sprintf("- sem licenciatura: %d de %d\n", max(total - licen, 0L), total),
+    sprintf(paste0("- com pós-graduação (especialização, mestrado ou doutorado): %s de %d. Especialização É pós-graduação. ",
+                   "Por título: %d com especialização, %d com mestrado, %d com doutorado ",
+                   "(quem tem mais de um título conta em cada um)\n"), pos, total, esp, mes, dou),
+    sprintf("- sem pós-graduação: %s de %d", sem_pos, total)
+  )
+  list(texto = texto, contagens = data.frame(
+    sem_licenciatura = max(total - licen, 0L), pos_graduacao_min = lo, pos_graduacao_max = hi,
+    sem_pos_min = total - hi, sem_pos_max = total - lo
+  ))
+}
+
+#' As turmas da escola em frase (#1104)
+#'
+#' As turmas de 2025 não estão na base (decisão de 21/12/2026: o arquivo de
+#' turmas de 2025 não foi baixado). Sem a frase, o modelo dizia que o Censo
+#' não registra turmas (rodada AF). Diz a edição mais recente sem turmas e a
+#' última com elas, com a média de alunos por turma.
+#' @param tur data.frame da consulta `turmas` de [chat_escola_estrutura_sql()].
+#' @return lista com `texto` e `contagens`.
+#' @keywords internal
+chat_escola_turmas_texto <- function(tur) {
+  if (is.null(tur) || !NROW(tur)) return(list(texto = "TURMAS: sem dados de turmas da escola.", contagens = data.frame()))
+  tur <- tur[order(-tur$ano), , drop = FALSE]
+  com <- tur[!is.na(tur$turmas) & tur$turmas > 0, , drop = FALSE]
+  aviso <- if (is.na(tur$turmas[[1]])) {
+    sprintf(paste("- as turmas do Censo %s ainda não estão na base do EduMaps (o Censo registra turmas;",
+                  "o arquivo dessa edição não foi carregado). NÃO diga que o Censo não registra turmas.\n"), tur$ano[[1]])
+  } else ""
+  if (!NROW(com)) return(list(texto = paste0("TURMAS:\n", aviso, "- sem turmas da escola nas edições da base."),
+                              contagens = data.frame()))
+  c1 <- com[1, ]
+  media <- if (!is.na(c1$matriculas)) round(c1$matriculas / c1$turmas, 1) else NA_real_
+  linha <- sprintf("- no Censo %s: %d turmas%s", c1$ano, as.integer(c1$turmas),
+    if (is.na(media)) "" else sprintf(" e %d alunos, cerca de %s alunos por turma", as.integer(c1$matriculas),
+                                      formatC(media, format = "f", digits = 1, decimal.mark = ",")))
+  list(texto = paste0("TURMAS:\n", aviso, linha), contagens = data.frame(ano = c1$ano, alunos_por_turma = media))
+}
+
+#' A infraestrutura da escola em frases (#1104)
+#'
+#' Rodada AF: no SQL livre, a resposta abria com "Não" e a tabela dizia o
+#' contrário, o banheiro acessível saía pelas rampas e os nomes das colunas
+#' apareciam. Aqui, o que a escola tem e o que não tem, com os rótulos.
+#' @param infra data.frame da consulta `infraestrutura`.
+#' @keywords internal
+chat_escola_infra_texto <- function(infra) {
+  if (is.null(infra) || !NROW(infra)) return("INFRAESTRUTURA: sem dados de infraestrutura da escola no Censo.")
+  i <- infra[1, ]
+  grupo <- function(itens) {
+    v <- vapply(names(itens), function(k) { x <- i[[k]]; if (is.null(x) || is.na(x)) NA_integer_ else as.integer(x) }, integer(1))
+    list(tem = unname(itens[v %in% 1L]), nao = unname(itens[v %in% 0L]), sem = unname(itens[is.na(v)]))
+  }
+  lista <- function(x) if (length(x)) paste(x, collapse = "; ") else "nenhum"
+  g <- grupo(chat_escola_infra_itens); a <- grupo(chat_escola_acessibilidade_itens)
+  num <- function(x) if (is.null(x) || is.na(x)) "sem informação" else as.character(as.integer(x))
+  paste0(
+    sprintf("INFRAESTRUTURA DA ESCOLA (Censo %s; responda item a item, sem nomes de coluna):\n", i$ano),
+    "- TEM: ", lista(g$tem), "\n",
+    "- NÃO TEM: ", lista(g$nao), "\n",
+    if (length(g$sem)) paste0("- sem informação: ", lista(g$sem), "\n") else "",
+    "- recursos de acessibilidade que TEM: ", lista(a$tem), "; que NÃO TEM: ", lista(a$nao), "\n",
+    "- biblioteca e sala de leitura são itens diferentes no Censo; o banheiro acessível é o item próprio, não as rampas\n",
+    sprintf("- salas de aula em uso: %s (%s acessíveis); computadores para os alunos: %s de mesa e %s portáteis",
+            num(i$salas_em_uso), num(i$salas_acessiveis), num(i$computadores_de_mesa_alunos),
+            num(i$computadores_portateis_alunos))
+  )
+}
+
+#' Ferramenta `escola`: os alunos, os professores, as turmas e a
+#' infraestrutura da escola do gestor
 #' @keywords internal
 chat_tool_escola <- function(con, contexto, estado) {
   contexto <- contexto %||% list()
@@ -397,27 +547,34 @@ chat_tool_escola <- function(con, contexto, estado) {
       if (is.null(inep) || !grepl("^\\d{8}$", as.character(inep))) {
         return("Sem escola na conta: a ferramenta escola só responde pela escola do gestor.")
       }
-      sqls <- chat_escola_sql(inep)
-      partes <- character()
+      sqls <- c(chat_escola_sql(inep), chat_escola_estrutura_sql(inep))
+      # a origem dita: o leitor de FROM/JOIN tomaria o LATERAL por tabela
+      origens <- c(matriculas = "clean.censo_matriculas_serie", professores = "clean.censo_docentes",
+                   turmas = "clean.censo_escolas_serie", infraestrutura = "clean.censo_escolas")
+      res <- list()
       for (nome in names(sqls)) {
-        res <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
-        if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
-        # a origem dita: o leitor de FROM/JOIN tomaria o LATERAL por tabela
-        origem <- if (nome == "matriculas") "clean.censo_matriculas_serie" else "clean.censo_docentes"
-        chat_registrar_consulta(estado, sqls[[nome]], res, origem, pronta = TRUE)
-        partes <- c(partes, sprintf("%s:\n%s", toupper(nome),
-          as.character(jsonlite::toJSON(res, dataframe = "rows", na = "null", auto_unbox = TRUE))))
+        r <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
+        if (inherits(r, "error")) return(paste("ERRO DE BANCO:", conditionMessage(r)))
+        chat_registrar_consulta(estado, sqls[[nome]], r, origens[[nome]], pronta = TRUE)
+        res[[nome]] <- r
       }
+      prof <- chat_escola_professores_texto(res$professores)
+      tur <- chat_escola_turmas_texto(res$turmas)
+      # as contas feitas aqui entram nos resultados, para a conferência dos números
+      estado$resultados <- c(estado$resultados, Filter(NROW, list(prof$contagens, tur$contagens)))
       paste0(
-        "A escola do gestor no Censo (mesmos números do painel). MATRICULAS: uma linha por edição e etapa ",
-        "(só as etapas com matrícula; o total é a educação básica). PROFESSORES: a edição mais recente; ",
-        "com_curso_superior inclui os com licenciatura.\n",
-        paste(partes, collapse = "\n")
+        "A escola do gestor no Censo (mesmos números do painel).\n",
+        "MATRICULAS: uma linha por edição e etapa (só as etapas com matrícula; o total é a educação básica):\n",
+        as.character(jsonlite::toJSON(res$matriculas, dataframe = "rows", na = "null", auto_unbox = TRUE)), "\n",
+        prof$texto, "\n", tur$texto, "\n", chat_escola_infra_texto(res$infraestrutura)
       )
     },
     paste(
-      "Os alunos (matrículas por etapa, nas edições da série do Censo) e os professores (quantos e a formação) da escola do gestor.",
-      "Use SEMPRE para perguntas de alunos, matrículas, queda de matrícula ou professores da escola, em vez de run_sql."
+      "Os alunos (matrículas por etapa, nas edições da série do Censo), os professores (quantos e a formação:",
+      "curso superior, licenciatura, pós-graduação), as turmas e a infraestrutura (biblioteca, sala de leitura,",
+      "laboratórios, quadra, internet, banheiro acessível, acessibilidade, salas, computadores) da escola do gestor.",
+      "Use SEMPRE para perguntas de alunos, matrículas, queda de matrícula, professores, turmas ou infraestrutura",
+      "da escola, em vez de run_sql."
     )
   )
 }

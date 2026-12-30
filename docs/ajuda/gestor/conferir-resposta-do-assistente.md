@@ -67,7 +67,14 @@ linha embaixo avisa.
   das escolas aparece dita como média, que não é o IDEB oficial da rede.
 - **Os alunos e os professores da escola** (as matrículas por etapa, a
   série das edições, quantos professores têm curso superior) também saem de
-  consultas prontas, as mesmas do painel.
+  consultas prontas, as mesmas do painel. Na **pós-graduação**, a
+  especialização conta. O Censo conta cada título, por isso a resposta pode
+  vir como faixa ("entre 30 e 31"): quem tem especialização e mestrado
+  aparece nos dois.
+- **As turmas e a infraestrutura da escola** (biblioteca, sala de leitura,
+  laboratórios, quadra, internet para os alunos, banheiro acessível) também
+  saem de uma consulta pronta. As turmas do Censo 2025 ainda não estão na
+  base: a resposta diz isso e traz as de 2024.
 - **O PDDE da escola** ("quanto recebi de PDDE em 2025?") sai dos mesmos
   repasses do painel do PDDE: o total do ano e os meses. Se o ano ainda está
   aberto, a resposta diz até que mês a base vai. Se a escola não tem a

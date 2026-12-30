@@ -72,6 +72,13 @@ instalação; visitantes sem conta veem o convite para entrar.
   professores da rede municipal ou estadual, e as escolas da rede pelo IDEB
   da edição mais recente: as mais baixas, as mais altas e quantas ficam
   abaixo de um valor, com os nomes.
+- Sistema pode responder a **formação dos professores**, as **turmas** e a
+  **infraestrutura** da escola por consulta pronta, em frases (#1104). A
+  pós-graduação conta a especialização. As turmas dizem a edição que ainda
+  não está na base e a última que está, com a média de alunos por turma. A
+  infraestrutura diz o que a escola tem e o que não tem (biblioteca e sala de
+  leitura à parte, laboratórios, quadra, internet para os alunos, banheiro
+  acessível, recursos de acessibilidade), sem nome de coluna.
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas
