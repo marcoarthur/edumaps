@@ -40,7 +40,9 @@ Faz parte do épico "O dinheiro da escola" (#712).
     fica fora.
   - Item sem dado no Censo não vira necessidade.
 - O sistema pode **trazer do inventário os bens estragados**: a conservação ruim
-  ou inservível.
+  ou inservível. O bem que veio do Censo fica com a categoria da lista do Censo
+  (o pátio e a área verde são desejáveis); o bem cadastrado pelo gestor fica
+  essencial (`manutencao-v3`, #1156).
 - O sistema pode **registrar o custo e a fonte** que o gestor informa. Ele não
   estima preço: a necessidade sem custo é contada à parte, nunca como R$ 0.
 - Com o PDDE como fonte, o sistema pode **registrar a natureza da despesa**

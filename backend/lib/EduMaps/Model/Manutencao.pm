@@ -19,8 +19,9 @@ use List::Util qw(sum0 any);
 # necessidade vira ação do plano de gestão (no objetivo "Manutenção e
 # infraestrutura") e acompanha a situação dela.
 
-our $VERSAO = 'manutencao-v2';
+our $VERSAO = 'manutencao-v3';
 our @HISTORICO = (
+  { versao => 'manutencao-v3', data => '2026-12-30', mudou => 'O bem do inventário importado do Censo herda a categoria que a lista do Censo dá ao item (o pátio e a área verde são desejáveis); o bem cadastrado pelo gestor segue essencial (#1156, rodada DO).' },
   { versao => 'manutencao-v2', data => '2026-12-11', mudou => 'A educação especial (#870): o material pedagógico de educação especial (essencial) e a sala de atendimento educacional especializado (desejável), só para a escola com matrícula da educação especial no mesmo ano do Censo.' },
   { versao => 'manutencao-v1', data => '2026-12-03', mudou => 'A lista curada de necessidades do Censo (8 essenciais e 6 desejáveis: água, energia, esgotamento, lixo, banheiro, cozinha, banheiro acessível, rampas; corrimão, sinalização, biblioteca ou sala de leitura, quadra, pátio, área verde) e o bem do inventário com conservação ruim ou inservível (#718).' },
 );
@@ -71,6 +72,19 @@ our @NECESSIDADES = (
 
 my %CONSERVACAO_RUIM = (ruim => 'ruim', inservivel => 'inservível');
 
+# #1156 (rodada DO, v3): a categoria da necessidade de um bem do inventário. O
+# bem importado do Censo (censo_ref) herda a categoria da lista curada pela
+# coluna do Censo; fora da lista ou cadastrado pelo gestor, essencial.
+sub categoria_do_item ($class, $censo_ref) {
+  return 'essencial' unless defined $censo_ref;
+  # a coluna do Censo do item importado: in_<chave>, menos as chaves abaixo
+  # (o inventário, EduMaps::Roles::Business::Gestor::Inventario, não é
+  # carregado aqui: o role só existe composto no modelo Gestor)
+  state %col_fora_da_regra = (sala_leitura => 'in_biblioteca_sala_leitura', quadra_coberta => 'in_quadra_esportes_coberta');
+  state %cat_da_col = map { my $n = $_; map { ($_ => $n->{categoria}) } @{ $n->{cols} } } @NECESSIDADES;
+  return $cat_da_col{ $col_fora_da_regra{$censo_ref} // "in_$censo_ref" } // 'essencial';
+}
+
 # As necessidades do Censo para uma linha (função pura, testável).
 sub do_censo ($class, $c) {
   my @out;
@@ -119,11 +133,16 @@ sub sincronizar ($class, $dbh, $inep) {
     }
     # o inventário: conservação ruim ou inservível
     my $itens = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, 0 + $inep);
-      SELECT id, nome, conservacao FROM clean.inventario_itens WHERE cod_inep = ?
+      SELECT id, nome, conservacao, censo_ref FROM clean.inventario_itens WHERE cod_inep = ?
       SQL
     for my $it (@$itens) {
       if (my $rot = $CONSERVACAO_RUIM{ $it->{conservacao} // '' }) {
-        $ins->execute(0 + $inep, 'inventario', "item:$it->{id}", "Reparar ou substituir: $it->{nome} ($rot)", 'essencial', $VERSAO);
+        my $cat = $class->categoria_do_item($it->{censo_ref});
+        $ins->execute(0 + $inep, 'inventario', "item:$it->{id}", "Reparar ou substituir: $it->{nome} ($rot)", $cat, $VERSAO);
+        # v3: a necessidade aberta antes da v3 passa à categoria do item
+        $dbh->do(q{UPDATE clean.manutencao_necessidades SET categoria = ?, atualizado_em = now()
+                    WHERE cod_inep = ? AND origem = 'inventario' AND chave = ? AND categoria <> ?},
+          undef, $cat, 0 + $inep, "item:$it->{id}", $cat);
         $dbh->do(q{UPDATE clean.manutencao_necessidades SET situacao = 'aberta', resolvida_por = NULL, atualizado_em = now()
                     WHERE cod_inep = ? AND origem = 'inventario' AND chave = ? AND situacao = 'resolvida' AND resolvida_por = 'inventario'},
           undef, 0 + $inep, "item:$it->{id}");

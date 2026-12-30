@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [inventario, planos-de-gestao, dinheiro-da-escola]
 funcionalidade: ../../funcionalidades/gestor/plano-de-manutencao.md
-ultima_revisao: 2026-12-03
+ultima_revisao: 2026-12-30
 ---
 
 # Plano de manutenção
@@ -60,6 +60,9 @@ a necessidade em **ação do plano de gestão** com um clique.
   especializado, quando o Censo não os declara. As necessidades do Censo
   aparecem mesmo sem você abrir esta tela: o Assessor do gestor as traz.
 - **Do inventário:** entra o bem com conservação **ruim** ou **inservível**.
+  O bem importado do Censo fica com a categoria da lista do Censo (o pátio
+  estragado é desejável, a cozinha é essencial); o bem que você cadastrou
+  entra como essencial.
   Marque a conservação no item do Inventário. Quando o bem voltar a "bom" ou
   "regular", a necessidade aparece como resolvida.
 
