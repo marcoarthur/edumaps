@@ -191,7 +191,7 @@ test_that("chat_ideb_linhas: uma frase por linha, com quem, etapa e ano juntos",
 
 test_that("chat_rede_sql (#1101): os totais do painel da rede e o IDEB das escolas na edição mais recente", {
   sql <- edumapsAnalytics:::chat_rede_sql("3554102")
-  expect_named(sql, c("totais", "ideb"))
+  expect_named(sql, c("totais", "ideb", "serie"))
   expect_match(sql$totais, "analytics.mv_rede_escolas WHERE co_municipio = '3554102' AND rede = 'municipal'", fixed = TRUE)
   expect_match(sql$ideb, "ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)", fixed = TRUE)
   expect_match(edumapsAnalytics:::chat_rede_sql("3554102", "estadual")$ideb, "lower(rede) = 'estadual'", fixed = TRUE)
@@ -286,4 +286,42 @@ test_that("chat_escola_estrutura_sql: turmas da série e infraestrutura, filtrad
   expect_match(sql$infraestrutura, "co_entidade = 31012319", fixed = TRUE)
   expect_false(edumapsAnalytics:::chat_select_estrela(sql$infraestrutura))
   expect_error(edumapsAnalytics:::chat_escola_estrutura_sql("abc"))
+})
+
+test_that("chat_rede_sql: a série da matrícula da rede, na rede pedida (#1105)", {
+  sql <- edumapsAnalytics:::chat_rede_sql("3129806")
+  expect_true("serie" %in% names(sql))
+  expect_match(sql$serie, "clean.censo_matriculas_serie", fixed = TRUE)
+  expect_match(sql$serie, "co_municipio = 3129806 AND tp_dependencia = 3", fixed = TRUE)
+  expect_match(edumapsAnalytics:::chat_rede_sql("3129806", "estadual")$serie, "tp_dependencia = 2", fixed = TRUE)
+  expect_false(edumapsAnalytics:::chat_select_estrela(sql$serie))
+})
+
+test_that("chat_rede_serie_texto: perdeu ou ganhou, já calculado (AF-03)", {
+  serie <- data.frame(ano = c(2023L, 2024L, 2025L), escolas = c(35L, 35L, 35L),
+    matriculas = c(15913, 15495, 15036), creche = c(877, 838, 907), pre_escola = c(3339, 3186, 2946),
+    anos_iniciais = c(7617, 7453, 7321), anos_finais = c(4032, 3968, 3780), ensino_medio = c(0, 0, 0),
+    eja = c(48, 50, 82), educacao_especial = c(523, 647, 807), educacao_profissional = c(0, 0, 0))
+  out <- edumapsAnalytics:::chat_rede_serie_texto(serie)
+  expect_match(out$texto, "- 2025: 15.036 matrículas, em 35 escolas com matrícula", fixed = TRUE)
+  expect_match(out$texto, "de 2024 para 2025, a rede PERDEU 459 matrículas (-3,0%) (15.495 → 15.036)", fixed = TRUE)
+  expect_match(out$texto, "Por etapa: creche +69; pré-escola -240;", fixed = TRUE)
+  expect_false(grepl("ensino médio", out$texto, fixed = TRUE))
+  # a edição mais recente primeiro, entre as diferenças
+  expect_lt(regexpr("de 2024 para 2025", out$texto), regexpr("de 2023 para 2024", out$texto))
+  expect_equal(out$contagens$diferenca[1], -459)
+  # a resposta certa não ganha aviso; o número inventado da rodada AF ganha
+  f <- edumapsAnalytics:::chat_numeros_sem_fonte
+  expect_length(f("A rede perdeu 459 matrículas: de 15.495 para 15.036; a creche ganhou 69.",
+                  list(serie, out$contagens), pequenos = TRUE), 0)
+  expect_true("7.361" %in% f("Ganho de 7.361 matrículas.", list(serie, out$contagens), pequenos = TRUE))
+  # ganhou
+  serie$matriculas[3] <- 15600
+  expect_match(edumapsAnalytics:::chat_rede_serie_texto(serie)$texto, "a rede GANHOU 105 matrículas", fixed = TRUE)
+  expect_match(edumapsAnalytics:::chat_rede_serie_texto(data.frame())$texto, "sem a série")
+})
+
+test_that("chat_numeros_texto: o ordinal é posição, não número (#1105)", {
+  n <- edumapsAnalytics:::chat_numeros_texto("| 1ª | escola | 3,3 |; a 2º colocada; 459 matrículas", pequenos = TRUE)
+  expect_equal(n$texto, c("3,3", "459"))
 })
