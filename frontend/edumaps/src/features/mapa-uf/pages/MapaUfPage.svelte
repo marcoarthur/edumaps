@@ -94,7 +94,10 @@
         + `${m.devido.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} devidos (${m.escolas} escolas)` : "";
     }
     if (dados?.escala === "pne") {
-      return m.magisterio ? `${m.magisterio_efetivos.toLocaleString("pt-BR")} de ${m.magisterio.toLocaleString("pt-BR")} no magistério` : "";
+      if (!m.magisterio) return "";
+      // a rede pequena muda de classe com uma pessoa (a especialista geoespacial, rodada MF)
+      const base = m.magisterio < 10 ? "; base pequena: uma pessoa muda a parte em mais de 10 pontos" : "";
+      return `${m.magisterio_efetivos.toLocaleString("pt-BR")} de ${m.magisterio.toLocaleString("pt-BR")} no magistério${base}`;
     }
     if (dados?.indicador === "ideb_inse") return textoEsperado(m);
     if (dados?.indicador === "ideb") {
