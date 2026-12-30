@@ -146,6 +146,9 @@ Toda a plataforma; e quem precisa saber de onde vêm os números.
   (IBGE), cada uma com o período e a data da carga. As regras próprias — a
   ligação UEx → escola, os alertas da execução e a marca dos mínimos — têm
   versão citável e histórico, com o link da conferência contra o FNDE.
+- Sistema pode **publicar os métodos da folha do SIOPE** (#1149): a equipe
+  da escola, o indício de acúmulo e os efetivos da rede, cada um com a
+  versão citável, o histórico e a mesma regra e o mesmo aviso das telas.
 - Sistema pode **dizer quando a carga não foi registrada**, em vez de inventar
   uma data para trás.
 - Sistema pode **guardar a versão dos dados junto de um resultado**: cada

@@ -14,6 +14,10 @@ use EduMaps::Porte;
 # Calculado aos pedaços pela analytics.refresh_folha_acumulo().
 
 our $METODO = 'acumulo-v1';
+# #1149 (rodada FM): o histórico do método, para o cartão de /fontes.
+our @HISTORICO = (
+  { versao => 'acumulo-v1', data => '2026-12-30', mudou => 'O indício de acúmulo por rede: a carga somada acima de 60 horas semanais e a presença na folha de outro município, no mês de referência, com a pessoa contada uma vez por escola, função e carga (#1117).' },
+);
 our $LIMITE_HORAS = 60;
 our $AVISO = 'É indício, não irregularidade. A pessoa é o CPF mascarado mais o nome, '
   . 'e duas pessoas diferentes podem coincidir. A Constituição permite dois cargos de professor, '

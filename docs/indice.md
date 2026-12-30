@@ -96,6 +96,7 @@
 - 🟢 `docs/analises/fontes_de_dados.md` — **matriz-mestre**: lacunas do IVET,
   método de pontuação, priorização das 61 fontes candidatas e plano de
   integração faseado.
+- 🟢 `docs/analises/folha-metodos.md` — **os métodos da folha do SIOPE** (#1149): a pessoa, o mês de referência, `equipe-v1`, `acumulo-v1` e `efetivos-v1`, publicados em `/fontes`.
 - 🟢 `docs/analises/ivet.md` — **fórmula versionada do IVET** (`ivet-v1.0`) +
   decisão de leitura **territorial** (#137, entregáveis 1 e 2): inventário dos
   quatro sistemas de score existentes (A–D), qual é canônico e a fórmula-alvo.
