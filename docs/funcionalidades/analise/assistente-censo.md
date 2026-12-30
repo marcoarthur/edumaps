@@ -81,6 +81,12 @@ instalação; visitantes sem conta veem o convite para entrar.
   infraestrutura diz o que a escola tem e o que não tem (biblioteca e sala de
   leitura à parte, laboratórios, quadra, internet para os alunos, banheiro
   acessível, recursos de acessibilidade), sem nome de coluna.
+- Sistema pode responder as **notas do SAEB** (matemática e português) e a
+  aprovação da escola e da rede, junto do IDEB, e comparar a escola com o
+  IDEB oficial da rede em todas as etapas dela. Também responde a **educação
+  especial** da escola: quantos alunos, em classes comuns ou exclusivas, com
+  o total da escola ao lado, e se há sala de AEE (#1108). Quando o modelo não
+  redige, o resumo parte do que as consultas prontas responderam.
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas

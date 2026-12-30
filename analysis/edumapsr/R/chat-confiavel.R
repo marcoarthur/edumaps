@@ -45,6 +45,17 @@ chat_registrar_consulta <- function(estado, sql, res, origem = chat_origem(sql),
   invisible(estado)
 }
 
+#' Guarda o texto de uma ferramenta pronta (#1108)
+#'
+#' Se o modelo não redige, o resumo parte do texto das ferramentas prontas, e
+#' não da última tabela registrada: a `escola` registra cinco consultas, e a
+#' última (a infraestrutura) virava o resumo de uma pergunta de professores.
+#' @keywords internal
+chat_guardar_texto <- function(estado, txt) {
+  estado$textos_prontos <- c(estado$textos_prontos %||% character(), txt)
+  txt
+}
+
 #' Os números de um texto em PT-BR
 #'
 #' Devolve um data.frame com `texto` (como está escrito) e `valor`
@@ -171,19 +182,22 @@ chat_ideb_sql <- function(cod_inep, cod_municipio) {
   blocos <- character()
   if (!is.null(cod_inep) && grepl("^\\d{8}$", as.character(cod_inep))) {
     blocos <- c(blocos, sprintf(paste(
-      "SELECT 'a escola' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas",
+      "SELECT 'a escola' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas,",
+      "round(nota_matematica, 2) AS matematica, round(nota_portugues, 2) AS portugues, round(100 * indicador_rendimento, 1) AS aprovacao",
       "FROM clean.ideb_notas_escolas e WHERE id_escola = %s AND ideb_observado IS NOT NULL",
       "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)"
     ), etapa, as.character(cod_inep)))
   }
   blocos <- c(blocos,
     sprintf(paste(
-      "SELECT 'a rede (IDEB oficial do INEP)' AS quem, rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas",
+      "SELECT 'a rede (IDEB oficial do INEP)' AS quem, rede, %s AS etapa, ano, round(ideb_observado, 1) AS ideb, NULL::int AS escolas,",
+      "round(nota_matematica, 2) AS matematica, round(nota_portugues, 2) AS portugues, round(100 * indicador_rendimento, 1) AS aprovacao",
       "FROM clean.ideb_redes r WHERE codigo_ibge = %d AND rede IN ('municipal', 'estadual') AND ideb_observado IS NOT NULL",
       "AND ano = (SELECT max(ano) FROM clean.ideb_redes WHERE ideb_observado IS NOT NULL)"
     ), etapa, mun),
     sprintf(paste(
-      "SELECT 'a média das escolas da rede' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(avg(ideb_observado), 1) AS ideb, count(*)::int AS escolas",
+      "SELECT 'a média das escolas da rede' AS quem, lower(rede) AS rede, %s AS etapa, ano, round(avg(ideb_observado), 1) AS ideb, count(*)::int AS escolas,",
+      "NULL::numeric AS matematica, NULL::numeric AS portugues, NULL::numeric AS aprovacao",
       "FROM clean.ideb_notas_escolas e WHERE co_municipio = %d AND rede IN ('Municipal', 'Estadual') AND ideb_observado IS NOT NULL",
       "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)",
       "GROUP BY rede, etapa, ano"
@@ -233,8 +247,48 @@ chat_ideb_linhas <- function(res) {
           ifelse(grepl("^a média", res$quem),
                  sprintf("a média das %s escolas da rede %s (não é o IDEB oficial)", res$escolas, res$rede),
                  sprintf("a escola do gestor (rede %s)", res$rede)))
-  paste0("IDEB NA EDIÇÃO MAIS RECENTE (copie cada linha como está):\n",
-         paste(sprintf("- %s, %s, %s: IDEB %s", quem, res$etapa, res$ano, num), collapse = "\n"))
+  # #1108: as notas do SAEB e a aprovação (o rendimento do IDEB) na mesma frase
+  f2 <- function(x) formatC(as.numeric(x), format = "f", digits = 2, decimal.mark = ",")
+  saeb <- if (all(c("matematica", "portugues") %in% names(res))) {
+    ifelse(is.na(res$matematica) | is.na(res$portugues), "",
+           sprintf("; notas do SAEB: matemática %s e português %s", f2(res$matematica), f2(res$portugues)))
+  } else ""
+  aprov <- if ("aprovacao" %in% names(res)) {
+    ifelse(is.na(res$aprovacao), "", sprintf("; aprovação (rendimento do IDEB) %s%%",
+      formatC(as.numeric(res$aprovacao), format = "f", digits = 1, decimal.mark = ",")))
+  } else ""
+  paste0("IDEB NA EDIÇÃO MAIS RECENTE (copie cada linha como está; as notas do SAEB são da mesma edição):\n",
+         paste(sprintf("- %s, %s, %s: IDEB %s%s%s", quem, res$etapa, res$ano, num, saeb, aprov), collapse = "\n"))
+}
+
+#' A escola diante do IDEB oficial da rede, etapa por etapa (#1108)
+#'
+#' Rodada AG: em "a minha escola está abaixo da rede?", o modelo comparou só
+#' os anos iniciais e deixou os finais de fora, embora as duas linhas
+#' estivessem no resultado. A comparação vem pronta, com todas as etapas.
+#' @param res data.frame da consulta de [chat_ideb_sql()].
+#' @return lista com `texto` ("" sem escola) e `contagens` (as diferenças).
+#' @keywords internal
+chat_ideb_comparacao <- function(res) {
+  vazio <- list(texto = "", contagens = data.frame())
+  if (is.null(res) || !NROW(res)) return(vazio)
+  esc <- res[res$quem == "a escola", , drop = FALSE]
+  rede <- res[grepl("^a rede", res$quem), , drop = FALSE]
+  if (!NROW(esc) || !NROW(rede)) return(vazio)
+  fmt <- function(x) formatC(as.numeric(x), format = "f", digits = 1, decimal.mark = ",")
+  linhas <- character(); difs <- numeric()
+  for (k in seq_len(nrow(esc))) {
+    r <- rede[rede$rede == esc$rede[k] & rede$etapa == esc$etapa[k], , drop = FALSE]
+    if (!NROW(r)) next
+    d <- round(as.numeric(esc$ideb[k]) - as.numeric(r$ideb[1]), 1)
+    pos <- if (d < 0) sprintf("ABAIXO da rede (%s ponto a menos)", fmt(-d)) else
+           if (d > 0) sprintf("ACIMA da rede (%s ponto a mais)", fmt(d)) else "IGUAL à rede"
+    linhas <- c(linhas, sprintf("- %s: a escola %s, a rede %s (IDEB oficial): %s", esc$etapa[k], fmt(esc$ideb[k]), fmt(r$ideb[1]), pos))
+    difs <- c(difs, abs(d))
+  }
+  if (!length(linhas)) return(vazio)
+  list(texto = paste0("A ESCOLA DIANTE DA REDE, EM TODAS AS ETAPAS DA ESCOLA (cite todas):\n", paste(linhas, collapse = "\n"), "\n"),
+       contagens = data.frame(diferenca_ideb = difs))
 }
 
 #' O aviso das etapas sem nota na edição mais recente
@@ -269,16 +323,22 @@ chat_tool_ideb <- function(con, contexto, estado) {
       if (inherits(res, "error")) return(paste("ERRO DE BANCO:", conditionMessage(res)))
       chat_registrar_consulta(estado, sql, res, c("clean.ideb_notas_escolas", "clean.ideb_redes"), pronta = TRUE)
       antigas <- tryCatch(DBI::dbGetQuery(con, chat_ideb_antigas_sql(inep, mun)), error = function(e) NULL)
-      paste0(
+      comp <- chat_ideb_comparacao(res)
+      if (NROW(comp$contagens)) estado$resultados <- c(estado$resultados, list(comp$contagens))
+      txt <- paste0(
         "IDEB, só a edição mais recente. 'a rede (IDEB oficial do INEP)' é o IDEB da rede; ",
         "'a média das escolas' é outra conta: diga qual é qual. Diga o ano.\n",
         chat_ideb_aviso_antigas(antigas),
+        comp$texto,
         chat_ideb_linhas(res)
       )
+      chat_guardar_texto(estado, txt)
     },
     paste(
-      "O IDEB da escola do gestor e o da rede do município (o oficial do INEP e a média das escolas), na edição mais recente.",
-      "Use SEMPRE para perguntas de IDEB da escola, da rede ou do município, em vez de run_sql."
+      "O IDEB da escola do gestor e o da rede do município (o oficial do INEP e a média das escolas), na edição mais recente,",
+      "com as notas do SAEB (matemática e português) e a aprovação de cada etapa.",
+      "Use SEMPRE para perguntas de IDEB, SAEB, notas de matemática ou português e aprovação da escola, da rede ou do",
+      "município, em vez de run_sql."
     ),
     arguments = list(co_municipio = ellmer::type_string(
       "Código IBGE de 7 dígitos de outro município; vazio = o do gestor", required = FALSE
@@ -330,9 +390,15 @@ chat_conversar <- function(chat, pergunta) {
 #' @keywords internal
 chat_fechar <- function(out, estado, pergunta, cfg, resumir = chat_resumir) {
   redacao <- "modelo"
-  if (chat_texto_vazio(out$resposta) && !is.null(out$resultado) && NROW(out$resultado) > 0) {
+  prontos <- estado$textos_prontos %||% character()
+  if (chat_texto_vazio(out$resposta) && (length(prontos) || (!is.null(out$resultado) && NROW(out$resultado) > 0))) {
+    # #1108: com ferramenta pronta, o resumo parte do texto dela (as frases),
+    # não da última tabela registrada
+    base <- if (length(prontos)) {
+      list(sql = "(ferramentas prontas)", res = data.frame(linha = unlist(strsplit(prontos, "\n", fixed = TRUE))))
+    } else list(sql = out$sql, res = out$resultado)
     texto <- tryCatch(
-      paste(as.character(resumir(pergunta, out$sql, out$resultado, cfg)), collapse = ""),
+      paste(as.character(resumir(pergunta, base$sql, base$res, cfg)), collapse = ""),
       error = function(e) ""
     )
     if (chat_texto_vazio(texto)) {
@@ -420,7 +486,7 @@ chat_escola_acessibilidade_itens <- c(
 #' mesma edição, para a média de alunos por turma; a infraestrutura, da
 #' edição mais recente de `clean.censo_escolas`.
 #' @param cod_inep INEP da escola (8 dígitos).
-#' @return lista com `turmas` e `infraestrutura` (SQL).
+#' @return lista com `turmas`, `especial` (#1108) e `infraestrutura` (SQL).
 #' @keywords internal
 chat_escola_estrutura_sql <- function(cod_inep) {
   inep <- as.character(cod_inep)
@@ -432,6 +498,11 @@ chat_escola_estrutura_sql <- function(cod_inep) {
       "FROM clean.censo_escolas_serie e LEFT JOIN clean.censo_matriculas_serie m",
       "ON m.co_entidade = e.co_entidade AND m.nu_ano_censo = e.nu_ano_censo",
       "WHERE e.co_entidade = %s ORDER BY e.nu_ano_censo DESC"
+    ), inep),
+    especial = sprintf(paste(
+      "SELECT nu_ano_censo AS ano, qt_mat_bas AS total, qt_mat_esp AS especial, qt_mat_esp_cc AS classes_comuns,",
+      "qt_mat_esp_ce AS classes_exclusivas FROM clean.censo_matriculas WHERE co_entidade = %s",
+      "ORDER BY nu_ano_censo DESC LIMIT 1"
     ), inep),
     infraestrutura = sprintf(paste(
       "SELECT nu_ano_censo AS ano, %s, qt_salas_utilizadas AS salas_em_uso,",
@@ -537,6 +608,34 @@ chat_escola_infra_texto <- function(infra) {
   )
 }
 
+#' A educação especial da escola em frases (#1108)
+#'
+#' Rodada AG: "quantos alunos com deficiência em classes comuns?" saiu "689
+#' alunos com deficiência, 581 em classes comuns": o modelo tomou o total da
+#' escola por alunos com deficiência e subtraiu os 108. A frase põe o total
+#' da escola ao lado, dito como total, e as classes comuns e exclusivas já
+#' contadas.
+#' @param esp data.frame da consulta `especial` de [chat_escola_estrutura_sql()].
+#' @param infra data.frame da consulta `infraestrutura` (para a sala de AEE).
+#' @return lista com `texto` e `contagens`.
+#' @keywords internal
+chat_escola_especial_texto <- function(esp, infra = NULL) {
+  if (is.null(esp) || !NROW(esp)) return(list(texto = "EDUCAÇÃO ESPECIAL: sem dados de matrícula da escola.", contagens = data.frame()))
+  e <- esp[1, ]
+  n <- function(x) { v <- suppressWarnings(as.integer(x)); if (length(v) && !is.na(v)) v else 0L }
+  total <- n(e$total); esp_n <- n(e$especial); cc <- n(e$classes_comuns); ce <- n(e$classes_exclusivas)
+  aee <- if (!is.null(infra) && NROW(infra) && "in_sala_atendimento_especial" %in% names(infra)) infra$in_sala_atendimento_especial[[1]] else NA
+  sala <- if (is.na(aee)) "sem informação da sala de AEE" else if (aee == 1) "a escola TEM sala de atendimento educacional especializado (AEE)" else "a escola NÃO TEM sala de AEE"
+  texto <- paste0(
+    sprintf("EDUCAÇÃO ESPECIAL (Censo %s; alunos com deficiência, transtorno do espectro autista ou altas habilidades):\n", e$ano),
+    sprintf("- %d de %d alunos da escola são da educação especial (o total da escola, %d, NÃO é o número de alunos com deficiência)\n",
+            esp_n, total, total),
+    sprintf("- em classes comuns (incluídos): %d de %d; em classes exclusivas (especiais): %d de %d\n", cc, esp_n, ce, esp_n),
+    sprintf("- %s", sala)
+  )
+  list(texto = texto, contagens = data.frame(especial = esp_n, classes_comuns = cc, classes_exclusivas = ce))
+}
+
 #' Ferramenta `escola`: os alunos, os professores, as turmas e a
 #' infraestrutura da escola do gestor
 #' @keywords internal
@@ -551,7 +650,8 @@ chat_tool_escola <- function(con, contexto, estado) {
       sqls <- c(chat_escola_sql(inep), chat_escola_estrutura_sql(inep))
       # a origem dita: o leitor de FROM/JOIN tomaria o LATERAL por tabela
       origens <- c(matriculas = "clean.censo_matriculas_serie", professores = "clean.censo_docentes",
-                   turmas = "clean.censo_escolas_serie", infraestrutura = "clean.censo_escolas")
+                   turmas = "clean.censo_escolas_serie", especial = "clean.censo_matriculas",
+                   infraestrutura = "clean.censo_escolas")
       res <- list()
       for (nome in names(sqls)) {
         r <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
@@ -561,20 +661,24 @@ chat_tool_escola <- function(con, contexto, estado) {
       }
       prof <- chat_escola_professores_texto(res$professores)
       tur <- chat_escola_turmas_texto(res$turmas)
+      esp <- chat_escola_especial_texto(res$especial, res$infraestrutura)
       # as contas feitas aqui entram nos resultados, para a conferência dos números
-      estado$resultados <- c(estado$resultados, Filter(NROW, list(prof$contagens, tur$contagens)))
-      paste0(
+      estado$resultados <- c(estado$resultados, Filter(NROW, list(prof$contagens, tur$contagens, esp$contagens)))
+      txt <- paste0(
         "A escola do gestor no Censo (mesmos números do painel).\n",
         "MATRICULAS: uma linha por edição e etapa (só as etapas com matrícula; o total é a educação básica):\n",
         as.character(jsonlite::toJSON(res$matriculas, dataframe = "rows", na = "null", auto_unbox = TRUE)), "\n",
-        prof$texto, "\n", tur$texto, "\n", chat_escola_infra_texto(res$infraestrutura)
+        prof$texto, "\n", tur$texto, "\n", esp$texto, "\n", chat_escola_infra_texto(res$infraestrutura)
       )
+      chat_guardar_texto(estado, txt)
     },
     paste(
       "Os alunos (matrículas por etapa, nas edições da série do Censo), os professores (quantos e a formação:",
-      "curso superior, licenciatura, pós-graduação), as turmas e a infraestrutura (biblioteca, sala de leitura,",
+      "curso superior, licenciatura, pós-graduação), as turmas, a educação especial (alunos com deficiência, em classes",
+      "comuns ou exclusivas, sala de AEE) e a infraestrutura (biblioteca, sala de leitura,",
       "laboratórios, quadra, internet, banheiro acessível, acessibilidade, salas, computadores) da escola do gestor.",
-      "Use SEMPRE para perguntas de alunos, matrículas, queda de matrícula, professores, turmas ou infraestrutura",
+      "Use SEMPRE para perguntas de alunos, matrículas, queda de matrícula, professores, turmas, educação especial,",
+      "alunos com deficiência, inclusão ou infraestrutura",
       "da escola, em vez de run_sql."
     )
   )
@@ -652,13 +756,14 @@ chat_tool_pdde <- function(con, contexto, estado) {
           "pode confirmar a UEx no painel do PDDE da escola."
         ))
       }
-      paste0(
+      txt <- paste0(
         "PDDE (Programa Dinheiro Direto na Escola) da escola do gestor, os mesmos números do painel do PDDE da escola. ",
         "Fonte: CGU, Portal da Transparência, transferências mensais (ação 0515). Valores em reais.\n",
         chat_pdde_aviso_aberto(res$aberto), "\n",
         "TOTAIS POR ANO:\n", as.character(jsonlite::toJSON(res$totais, dataframe = "rows", na = "null", auto_unbox = TRUE)), "\n",
         "MÊS A MÊS:\n", as.character(jsonlite::toJSON(res$meses, dataframe = "rows", na = "null", auto_unbox = TRUE))
       )
+      chat_guardar_texto(estado, txt)
     },
     paste(
       "Os repasses do PDDE (Programa Dinheiro Direto na Escola) que a escola do gestor recebeu: o total por ano e mês a mês.",
@@ -836,8 +941,9 @@ chat_tool_rede <- function(con, contexto, estado) {
       chat_registrar_consulta(estado, sqls$serie, res$serie, "clean.censo_matriculas_serie", pronta = TRUE)
       serie <- chat_rede_serie_texto(res$serie)
       estado$resultados <- c(estado$resultados, Filter(NROW, list(contagens, serie$contagens)))
-      paste0(chat_rede_totais_texto(res$totais), "\n", serie$texto, "\n",
+      txt <- paste0(chat_rede_totais_texto(res$totais), "\n", serie$texto, "\n",
              chat_rede_ideb_texto(ideb, if (is.na(lim)) NULL else lim))
+      chat_guardar_texto(estado, txt)
     },
     paste(
       "As contagens da rede municipal ou estadual do município da conta: escolas, matrículas por etapa (creche,",

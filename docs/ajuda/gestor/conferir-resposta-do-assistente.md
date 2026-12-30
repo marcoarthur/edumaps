@@ -77,6 +77,11 @@ linha embaixo avisa.
   laboratórios, quadra, internet para os alunos, banheiro acessível) também
   saem de uma consulta pronta. As turmas do Censo 2025 ainda não estão na
   base: a resposta diz isso e traz as de 2024.
+- **As notas do SAEB e a educação especial** saem de consultas prontas. As
+  notas de matemática e português e a aprovação vêm junto do IDEB, da mesma
+  edição. A educação especial diz quantos alunos estão em classes comuns e em
+  classes exclusivas, ao lado do total da escola, e se a escola tem sala de
+  AEE.
 - **O PDDE da escola** ("quanto recebi de PDDE em 2025?") sai dos mesmos
   repasses do painel do PDDE: o total do ano e os meses. Se o ano ainda está
   aberto, a resposta diz até que mês a base vai. Se a escola não tem a
