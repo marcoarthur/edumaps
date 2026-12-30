@@ -1,7 +1,7 @@
 ---
 titulo: "O indício de acúmulo na folha da rede"
 publico: [rede]
-modulo: busca
+modulo: gestor
 nivel: intermediario
 status: ativo
 relacionadas: [conferencia-do-censo]
