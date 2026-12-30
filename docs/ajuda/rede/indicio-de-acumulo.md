@@ -46,7 +46,10 @@ público, a comparação das redes da UF mostra apenas as contagens.
   acima de 60 h; contando cada pessoa uma vez, são 123.
 - **A carga somada** junta todos os municípios da base no mesmo mês. A carga
   na rede é só a desta rede.
-- **O mês** é o último que a rede declarou no ano escolhido.
+- **O mês** é o mais recente do ano com a maior parte da folha em escola, fora
+  janeiro (nas férias, os temporários ainda não foram contratados). Um mês que
+  chegou só no total da Secretaria está parcial e fica de fora. É o mesmo mês
+  da equipe das escolas.
 - **Na folha de outro município:** a mesma pessoa (o CPF mascarado mais o
   nome) na folha de outra prefeitura no mesmo mês.
 

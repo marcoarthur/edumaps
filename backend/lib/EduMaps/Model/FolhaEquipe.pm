@@ -34,34 +34,31 @@ my %VINCULO = (efetivo => 'efetivo', temporario => 'temporário', outro => 'outr
 
 sub _pct ($n, $d) { $d ? 0 + sprintf('%.1f', 100 * $n / $d) : undef }
 
-# O ano e o mês. O padrão é o mês mais recente em que ao menos metade das
-# pessoas da folha da rede está em escola: um mês que chegou só no total da
-# Secretaria (Cuiabá, de julho de 2026 em diante) não vira o padrão, nem
-# janeiro (as férias). Com
-# $cod_inep, o mês também precisa ter a escola. Com o ano pedido, o mesmo
-# critério dentro dele (senão, o último mês do ano).
+# O ano e o mês. Sem $cod_inep, a regra da analytics.folha_mes_ref (#1120),
+# a mesma do indício de acúmulo: o mês mais recente fora janeiro (as férias)
+# e com a maior parte das pessoas em escola (um mês que chegou só no total da
+# Secretaria, como Cuiabá de julho de 2026 em diante, está parcial). O ano
+# padrão é o mais recente com mês completo. Com $cod_inep, o mês também
+# precisa ter a escola.
 sub _ano_mes ($class, $dbh, $cod6, $ano = undef, $cod_inep = undef) {
   my $m = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $cod_inep, $cod6);
-    SELECT ano, mes,
-           coalesce(sum(pessoas) FILTER (WHERE cod_inep <> 99999999), 0) AS em_escola,
-           coalesce(sum(pessoas) FILTER (WHERE cod_inep = 99999999), 0) AS secretaria,
-           bool_or(cod_inep = ?::bigint) AS tem_escola
-      FROM analytics.folha_equipe_escola WHERE cod6 = ?
+    SELECT e.ano, e.mes,
+           (e.mes <> 1 AND coalesce(sum(e.pessoas) FILTER (WHERE e.cod_inep <> 99999999), 0)
+                        >= coalesce(sum(e.pessoas) FILTER (WHERE e.cod_inep = 99999999), 0)) AS completo,
+           bool_or(e.cod_inep = ?::bigint) AS tem_escola
+      FROM analytics.folha_equipe_escola e WHERE e.cod6 = ?
      GROUP BY 1, 2 ORDER BY 1 DESC, 2 DESC
     SQL
   my %vistos; my $anos = [ grep { !$vistos{$_}++ } map { 0 + $_->{ano} } @$m ];
-  # janeiro fica fora do padrão: nas férias, os temporários ainda não foram
-  # contratados (Cuiabá: 1,4% de temporários em janeiro de 2026, 40% em dezembro)
-  my $bom = sub ($x) { $x->{mes} != 1 && $x->{em_escola} >= $x->{secretaria} && (!defined $cod_inep || $x->{tem_escola}) };
+  my $ok = sub ($x) { !defined $cod_inep || $x->{tem_escola} };
   my @cand = defined $ano && grep({ $_ == $ano } @$anos) ? grep { $_->{ano} == $ano } @$m : @$m;
-  my ($x) = grep { $bom->($_) } @cand;
-  ($x) = grep { !defined $cod_inep || $_->{tem_escola} } @cand unless $x;
+  my ($x) = grep { $_->{completo} && $ok->($_) } @cand;
+  ($x) = grep { $ok->($_) } @cand unless $x;
   $x //= $cand[0];
   return ($anos, undef, undef) unless $x;
   return ($anos, 0 + $x->{ano}, 0 + $x->{mes});
 }
 
-# O nome do município: o da malha; fora dela, o do Censo; senão, o código.
 sub _nome_municipio ($class, $dbh, $cod6) {
   my ($n) = $dbh->selectrow_array(q{SELECT nome_municipio || ' (' || sigla_uf || ')' FROM clean.malha_municipio
     WHERE left(codigo_ibge::text, 6) = ? LIMIT 1}, undef, $cod6);
