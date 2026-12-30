@@ -139,6 +139,8 @@ export const POLITICAS_REDE = {
 };
 
 export const redeHandlers = [
+  // #1141: a equipe na folha (documento do conselho); por padrão, sem rede municipal
+  http.get("/api/rede/equipe", () => HttpResponse.json({ redes: [] })),
   http.get("/api/rede/mural", () => HttpResponse.json(muralPainel())),
   http.put("/api/rede/mural/galeria", async ({ request }) => {
     mural.rede.galeria_permitida = (await request.json()).permitida;

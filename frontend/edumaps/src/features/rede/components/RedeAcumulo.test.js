@@ -39,3 +39,19 @@ describe("RedeAcumulo (#1117)", () => {
     expect(screen.getByTestId("rede-acumulo-estadual")).toBeInTheDocument();
   });
 });
+
+// #1151 (RB-01): o botão do CSV da lista, para o RH
+describe("RedeAcumulo — a lista em CSV (#1151)", () => {
+  it("há o botão quando há pessoas para conferir", async () => {
+    const { http, HttpResponse } = await import("msw");
+    const { server } = await import("../../../mocks/server.js");
+    server.use(http.get("/api/rede/acumulo", () => HttpResponse.json({ ...BASE, redes: [{
+      co_municipio: 6011701, municipio: "Vila Demo (ZZ)", mes: 12, pessoas_folha: 120, acima_60: 1, acima_80: 0, outro_municipio: 0, algum: 1,
+      pessoas: [{ nome: "PESSOA UM", carga_rede: 70, carga_total: 70, escolas_rede: 2, municipios: 1, outros: [], acima_60: true, outro_municipio: false }],
+    }] })));
+    const { render, screen } = await import("@testing-library/svelte");
+    const { default: RedeAcumulo } = await import("./RedeAcumulo.svelte");
+    render(RedeAcumulo);
+    expect(await screen.findByTestId("rede-acumulo-csv")).toHaveTextContent("Baixar a lista (CSV)");
+  });
+});

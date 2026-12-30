@@ -10,6 +10,8 @@
   import { ApiError } from "@/shared/api/client.js";
   import { Resposta, Secao } from "@/shared/ui";
   import { respostaRedeAcumulo, marcasPessoa, ondePessoa } from "@/features/comparar-redes/utils/acumulo.js";
+  import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
+  import { csvAcumuloRede } from "../utils/listasCsv.js";   // #1151
 
   let carregando = $state(true);
   let error = $state(null);
@@ -73,6 +75,10 @@
               </tbody>
             </table>
           </div>
+          <button type="button" class="mt-2 text-sm text-acao underline underline-offset-2" data-testid="rede-acumulo-csv"
+            onclick={() => { const t = csvAcumuloRede(rede, { ano: dados.ano, limite: dados.limite_horas, metodo: dados.metodo, aviso: dados.aviso }); baixarCsv(t.nome, csv(t.cabecalho, t.linhas)); }}>
+            Baixar a lista (CSV), para o RH conferir
+          </button>
         </Secao>
       {/if}
     </div>

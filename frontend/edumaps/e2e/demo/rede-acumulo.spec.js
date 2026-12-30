@@ -33,6 +33,13 @@ test("rede-acumulo @demo", async ({ demo, page }) => {
   await expect(pessoas.filter({ hasText: "ANA FICTÍCIA" })).toHaveCount(0);
   demo.nota("Ana aparece duas vezes na folha, uma linha por fonte de recurso: conta uma vez, com quarenta horas, e fica fora.");
 
+  // #1151 (RB-01): a lista sai em CSV para o RH conferir
+  const botao = page.getByTestId("rede-acumulo-csv");
+  await demo.destacar(botao, "A lista sai numa planilha, para o RH conferir antes do próximo envio ao SIOPE: as mesmas colunas da tela, sem CPF.", 3.5);
+  const [arquivo] = await Promise.all([page.waitForEvent("download"), botao.click()]);
+  expect(arquivo.suggestedFilename()).toBe("acumulo-vila-esperanca-zz-2025-12.csv");
+  demo.acao("Baixa a lista em CSV.");
+
   await demo.destacar(page.getByTestId("rede-acumulo-aviso"),
     "É indício, não irregularidade: o CPF mascarado mais o nome pode coincidir, e dois cargos de professor são permitidos.", 4);
   await demo.destacar(page.getByTestId("rede-acumulo-como"),

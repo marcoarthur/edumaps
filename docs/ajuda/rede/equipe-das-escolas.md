@@ -30,7 +30,8 @@ uma pessoa da rede está na folha.
    cada pessoa achada.
 3. **A equipe de cada escola:** abra a seção para ver as pessoas por função,
    a parte de temporários e quantas estão também em outra escola. As escolas
-   com mais temporários vêm primeiro.
+   com mais temporários vêm primeiro. **Baixar a equipe das escolas (CSV)**
+   leva a tabela, em contagens, a uma planilha.
 4. **O que fazer:** conferir com o RH a lotação que destoa: a pessoa sem
    escola que deveria ter, a escola com muitos temporários. Corrigir no
    próximo envio ao SIOPE se a folha estiver errada.
