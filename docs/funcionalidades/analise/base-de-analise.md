@@ -110,6 +110,10 @@ que montam diagnósticos, sem precisar juntar as bases do INEP e do IBGE à mão
   13º, salário para 40 horas e gasto com pessoal do ano. Sem nomes nem CPF;
   vazio fora da rede municipal e onde o SIOPE não separa as escolas, com o
   ano no arquivo.
+- Sistema pode **pôr os efetivos da rede na linha da escola municipal**: a
+  parte do magistério e a dos não docentes da folha com vínculo efetivo
+  (estratégia 18.1 do PNE), no mês de referência, com a marca da rede de
+  vínculo incerto, sem número que pareça medida (#1139).
 - Sistema pode **dizer quem tem a folha**: os municípios da UF com folha,
   os anos e os meses de cada um, e quantas escolas do recorte têm folha no
   ano escolhido, que por padrão é o último ano completo da própria UF; e
