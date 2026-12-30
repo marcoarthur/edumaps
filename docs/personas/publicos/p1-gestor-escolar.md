@@ -240,7 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
+- **Rodada BP (2026-12-30):** decisões aceitas (a busca pelo nome só no escopo da conta, sem contato); reavaliar quando #1116 (BP-01) e #1117 (BP-02) tiverem tela.
 - **(AG, 30/12)** AG-01 (as notas do SAEB fora da ferramenta), AG-02 (a educação especial lida errada, sem aviso) e AG-04 (o aviso amarelo em soma certa): AG-01 e AG-02 → #1108, entregue (#1111: SAEB e educação especial 3 de 3); AG-04 → #1110, entregue (#1112). Achado na medição: a ferramenta escola prende o modelo em transporte e tempo integral → #1113, entregue (#1114).
 - **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): → #1104, entregue (#1106: pós-graduação 5 de 5; infraestrutura e turmas, 2 de 2).
 - **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): → #1100, entregue (#1102: 7 de 9 certas; o IDEB, 5 de 5).

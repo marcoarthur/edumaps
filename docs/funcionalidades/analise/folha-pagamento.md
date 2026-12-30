@@ -39,5 +39,5 @@ carreira docente.
 ## Relacionadas
 
 - [Painel financeiro](financeiro.md)
-- [Busca de pessoas](../busca/pessoas.md)
+- [A equipe da escola e da rede](../busca/pessoas.md)
 - [Painel da escola](painel-escola.md)

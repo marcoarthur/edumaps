@@ -239,7 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
+- **Rodada BP (2026-12-30):** decisões aceitas (a busca pelo nome só no escopo da conta, sem contato); reavaliar quando #1116 (BP-01) e #1117 (BP-02) tiverem tela.
 - Planos de gestão: **não se aplica** (motivo na matriz do
   [`README.md`](README.md)).
 - Análises públicas: reavaliada em 2026-11-16 (**adotaria**). Os achados

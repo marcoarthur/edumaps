@@ -247,7 +247,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **Rodada BP (2026-12-30):** a busca de pessoas espera as decisões D-BP-1 a D-BP-3; reavaliar quando BP-01/BP-02 tiverem tela.
+- **Rodada BP (2026-12-30):** decisões aceitas (a busca pelo nome só no escopo da conta, sem contato); reavaliar quando #1116 (BP-01) e #1117 (BP-02) tiverem tela.
 - **(SV, 23/12)** SV-02: o dinheiro segue o ano de referência quando há dado dele? Issue #1060.
 - **(OE, 21/12)** OE-02: a autoavaliação das escolas (concluídas e encaminhados, em totais) no documento do conselho.
 - Rodada OP (2026-12-20, proposta): a conferência do Censo (OP-04) só serve se mostrar o publicado pelo INEP e não receber correção da rede.

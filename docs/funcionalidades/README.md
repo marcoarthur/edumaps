@@ -23,7 +23,7 @@
 
 | Módulo | O que reúne |
 |--------|-------------|
-| **busca** | Encontrar escolas, similares, análises e pessoas. |
+| **busca** | Encontrar escolas, similares, análises e a equipe da escola e da rede. |
 | **analise** | Leitura analítica: raio-x, ranking, clusters, rede, finanças, folha. |
 | **gestor** | Gestão escolar: acesso, painel, pesquisas, reuniões, contatos, inventário, relações. |
 | **comunidade** | Participação da comunidade (resposta pública). |
@@ -37,7 +37,7 @@
 | [Busca de escolas](busca/escolas.md) | Encontrar escolas por nome/município, com contato, mapa e atalhos de acesso. | 🟢 |
 | [Escolas similares](busca/similaridade.md) | Identificar escolas semelhantes para comparação e troca de experiências. | 🟢 |
 | [Busca de análises](busca/analises.md) | Explorar as análises disponíveis por tema, recorte e indicador. | ⚪ |
-| [Busca de pessoas](busca/pessoas.md) | Localizar profissionais da educação por escola, função e rede. | ⚪ |
+| [A equipe da escola e da rede](busca/pessoas.md) | A equipe da escola e da rede pela folha do SIOPE: composição por função e vínculo, quem está em mais de uma escola e o indício de acúmulo por rede; a busca pelo nome só no escopo da conta, sem contato. | ⚪ |
 
 ### analise
 | Capacidade | Resumo | Status |
