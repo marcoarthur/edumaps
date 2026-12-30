@@ -188,3 +188,40 @@ test_that("chat_ideb_linhas: uma frase por linha, com quem, etapa e ano juntos",
   expect_match(txt, "- a média das 35 escolas da rede municipal (não é o IDEB oficial), anos iniciais, 2025: IDEB 5,6", fixed = TRUE)
   expect_match(edumapsAnalytics:::chat_ideb_linhas(data.frame()), "Nenhum IDEB")
 })
+
+test_that("chat_rede_sql (#1101): os totais do painel da rede e o IDEB das escolas na edição mais recente", {
+  sql <- edumapsAnalytics:::chat_rede_sql("3554102")
+  expect_named(sql, c("totais", "ideb"))
+  expect_match(sql$totais, "analytics.mv_rede_escolas WHERE co_municipio = '3554102' AND rede = 'municipal'", fixed = TRUE)
+  expect_match(sql$ideb, "ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)", fixed = TRUE)
+  expect_match(edumapsAnalytics:::chat_rede_sql("3554102", "estadual")$ideb, "lower(rede) = 'estadual'", fixed = TRUE)
+  expect_error(edumapsAnalytics:::chat_rede_sql("3554102", "privada"))
+  expect_error(edumapsAnalytics:::chat_rede_sql("x"))
+})
+
+test_that("chat_rede_ideb_texto: conta, ordena e lista as abaixo do limite", {
+  ideb <- data.frame(etapa = "anos iniciais", ano = 2025L,
+                     escola = c("EMEF A", "EMEF B", "EMEF C", "EMEF D"), ideb = c(5.3, 5.9, 6.4, 7.1))
+  txt <- edumapsAnalytics:::chat_rede_ideb_texto(ideb, 6)
+  expect_match(txt, "anos iniciais, edição 2025: 4 escolas com nota", fixed = TRUE)
+  expect_match(txt, "Abaixo de 6,0: 2 de 4 escolas: EMEF A (5,3); EMEF B (5,9).", fixed = TRUE)
+  expect_match(txt, "As mais altas: EMEF D (7,1)", fixed = TRUE)
+  expect_match(txt, "Acima de 6,0: 2 de 4 escolas: EMEF D (7,1); EMEF C (6,4).", fixed = TRUE)
+  expect_false(grepl("Abaixo", edumapsAnalytics:::chat_rede_ideb_texto(ideb)))
+  expect_match(edumapsAnalytics:::chat_rede_ideb_texto(data.frame()), "nenhuma escola")
+})
+
+test_that("chat_rede_totais_texto: só as etapas com matrícula", {
+  t <- data.frame(rede = "municipal", escolas = 127L, matriculas = 39225L, creche = 5673L, pre_escola = 5606L,
+                  anos_iniciais = 15039L, anos_finais = 12454L, ensino_medio = 0L, eja = 93L,
+                  educacao_especial = 2014L, educacao_profissional = 0L, professores = 1807L, ano_censo = 2025L)
+  txt <- edumapsAnalytics:::chat_rede_totais_texto(t)
+  expect_match(txt, "REDE MUNICIPAL (Censo 2025, os números do painel da rede): 127 escolas, 39.225 matrículas, 1.807 professores.", fixed = TRUE)
+  expect_match(txt, "- creche: 5.673 matrículas", fixed = TRUE)
+  expect_false(grepl("ensino médio", txt))
+})
+
+test_that("os números do nome de uma escola não viram número sem fonte", {
+  ideb <- data.frame(escola = "EMEF 25 DE JULHO", ideb = 5.3)
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte("A EMEF 25 de Julho tem 5,3.", list(ideb), pequenos = TRUE), 0)
+})

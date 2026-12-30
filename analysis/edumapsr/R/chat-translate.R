@@ -251,6 +251,9 @@ chat_system_prompt <- function(dicionario, glossario, contexto) {
     "  NUNCA use SELECT * (a consulta é recusada): liste as colunas que a pergunta pede.",
     "- Para os alunos (matrículas, por etapa, a série) e os professores (quantos,",
     "  a formação) da escola do gestor, use SEMPRE a ferramenta escola.",
+    "- Para quantos alunos, escolas ou professores a REDE tem, e para as escolas da",
+    "  rede pelo IDEB (as mais baixas, as mais altas, abaixo ou acima de um valor), use SEMPRE a",
+    "  ferramenta rede (com limite_ideb quando a pergunta disser um valor).",
     "- Para o PDDE (Programa Dinheiro Direto na Escola) que a escola recebeu, use",
     "  SEMPRE a ferramenta pdde. Nunca invente o nome do programa.",
     "- Para o IDEB da escola, da rede ou do município, use SEMPRE a ferramenta ideb",
@@ -670,6 +673,7 @@ chat_run <- function(pergunta, contexto, dicionario, glossario, con, cfg) {
   chat$register_tool(chat_tool_ideb(con, contexto, estado))     # #1095
   chat$register_tool(chat_tool_escola(con, contexto, estado))   # #1095
   chat$register_tool(chat_tool_pdde(con, contexto, estado))     # #1096
+  chat$register_tool(chat_tool_rede(con, contexto, estado))     # #1101
   chat$register_tool(chat_tool_colunas(con, glossario))         # #1095
 
   resposta <- chat_conversar(chat, pergunta)

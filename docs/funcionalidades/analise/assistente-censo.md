@@ -66,6 +66,12 @@ instalação; visitantes sem conta veem o convite para entrar.
   nota nessa edição é dita com o ano da última, sem o número antigo. Quando
   a resposta vem só das consultas prontas, até os números pequenos são
   conferidos (#1100).
+- Sistema pode responder as **contagens da rede do município** da conta,
+  com os números do painel da rede, por uma consulta pronta (#1101). São as
+  escolas, as matrículas por etapa (a creche, a pré-escola…) e os
+  professores da rede municipal ou estadual, e as escolas da rede pelo IDEB
+  da edição mais recente: as mais baixas, as mais altas e quantas ficam
+  abaixo de um valor, com os nomes.
 - Sistema pode restringir a consulta à leitura de dados públicos e remover
   informações pessoais do retorno. O Assistente só consulta as bases públicas
   curadas (Censo, avaliações, IBGE, indicadores); contas, contatos, conversas

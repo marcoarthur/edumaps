@@ -61,6 +61,10 @@ linha embaixo avisa.
 - **O IDEB vem só da edição mais recente.** Se a escola não teve nota de
   uma etapa nessa edição, a resposta diz isso e o ano da última nota, sem
   pôr um número antigo ao lado dos atuais.
+- **As contagens da rede do seu município** saem dos números do painel da
+  rede: "quantos alunos a rede tem na creche?", "quantas escolas da rede
+  estão abaixo de 6 no IDEB?". A resposta traz o nome das escolas. A média
+  das escolas aparece dita como média, que não é o IDEB oficial da rede.
 - **Os alunos e os professores da escola** (as matrículas por etapa, a
   série das edições, quantos professores têm curso superior) também saem de
   consultas prontas, as mesmas do painel.

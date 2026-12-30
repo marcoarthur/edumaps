@@ -90,6 +90,14 @@ chat_valores_resultados <- function(resultados) {
   for (res in resultados %||% list()) {
     if (is.null(res) || !is.data.frame(res) || !nrow(res)) next
     for (col in res) {
+      # os números dentro dos textos ("EMEF 25 de Julho"), para o nome de uma
+      # escola não virar um número sem fonte (#1101)
+      if (is.character(col) || is.factor(col)) {
+        txt <- unique(as.character(col[!is.na(col)]))
+        if (length(txt) && length(txt) <= 2000) {
+          vals <- c(vals, chat_numeros_texto(paste(txt, collapse = " ; "), pequenos = TRUE)$valor)
+        }
+      }
       v <- suppressWarnings(as.numeric(if (is.factor(col)) as.character(col) else col))
       v <- v[!is.na(v)]
       if (length(v)) vals <- c(vals, v, if (length(v) > 1) sum(v))
@@ -497,6 +505,137 @@ chat_tool_pdde <- function(con, contexto, estado) {
     paste(
       "Os repasses do PDDE (Programa Dinheiro Direto na Escola) que a escola do gestor recebeu: o total por ano e mês a mês.",
       "Use SEMPRE para perguntas de PDDE, de dinheiro ou repasse da escola, em vez de run_sql."
+    )
+  )
+}
+
+#' O SQL da ferramenta `rede`: as contagens da rede do município (#1101)
+#'
+#' Duas consultas. `totais`: escolas, matrículas por etapa e professores da
+#' rede, de `analytics.mv_rede_escolas` (a do painel da rede). `ideb`: as
+#' escolas da rede com IDEB na **edição mais recente** (#1100), uma linha
+#' por escola e etapa, com o nome; a ferramenta conta e ordena em R, para o
+#' modelo não ter de escrever a contagem.
+#' @param cod_municipio código IBGE (7 dígitos).
+#' @param rede "municipal" ou "estadual".
+#' @return lista com `totais` e `ideb` (SQL).
+#' @keywords internal
+chat_rede_sql <- function(cod_municipio, rede = "municipal") {
+  mun <- as.character(cod_municipio)
+  stopifnot(grepl("^\\d{7}$", mun), rede %in% c("municipal", "estadual"))
+  etapa <- "CASE etapa WHEN 'fundamental_i' THEN 'anos iniciais' WHEN 'fundamental_ii' THEN 'anos finais' WHEN 'ensino_medio' THEN 'ensino médio' ELSE etapa END"
+  list(
+    totais = sprintf(paste(
+      "SELECT rede, total_escolas AS escolas, total_matriculas AS matriculas, matriculas_creche AS creche,",
+      "matriculas_pre AS pre_escola, matriculas_fundamental_ai AS anos_iniciais, matriculas_fundamental_af AS anos_finais,",
+      "matriculas_medio AS ensino_medio, matriculas_eja AS eja, matriculas_especial AS educacao_especial,",
+      "matriculas_profissional AS educacao_profissional, total_docentes AS professores,",
+      "(SELECT max(nu_ano_censo) FROM clean.censo_matriculas_serie) AS ano_censo",
+      "FROM analytics.mv_rede_escolas WHERE co_municipio = '%s' AND rede = '%s'"
+    ), mun, rede),
+    ideb = sprintf(paste(
+      "SELECT %s AS etapa, ano, no_escola AS escola, round(ideb_observado, 1) AS ideb",
+      "FROM clean.ideb_notas_escolas WHERE co_municipio = %s AND lower(rede) = '%s' AND ideb_observado IS NOT NULL",
+      "AND ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)",
+      "ORDER BY etapa, ideb_observado, no_escola"
+    ), etapa, mun, rede)
+  )
+}
+
+#' O resumo do IDEB das escolas da rede, em frases prontas
+#'
+#' Por etapa: quantas escolas têm nota, a média simples (dita como média, não
+#' o IDEB oficial), as 5 mais baixas e as 5 mais altas com o nome e, com
+#' `limite`, quantas ficam abaixo dele e quais (até 30).
+#' @keywords internal
+chat_rede_ideb_texto <- function(ideb, limite = NULL) {
+  if (is.null(ideb) || !NROW(ideb)) return("IDEB: nenhuma escola da rede com nota na edição mais recente.")
+  fmt <- function(x) formatC(as.numeric(x), format = "f", digits = 1, decimal.mark = ",")
+  lista <- function(d) paste(sprintf("%s (%s)", d$escola, fmt(d$ideb)), collapse = "; ")
+  partes <- character()
+  for (et in unique(ideb$etapa)) {
+    d <- ideb[ideb$etapa == et, , drop = FALSE]
+    d <- d[order(d$ideb, d$escola), , drop = FALSE]
+    n <- nrow(d)
+    txt <- sprintf("- %s, edição %s: %d escolas com nota; média simples das escolas %s (não é o IDEB oficial da rede).",
+                   et, d$ano[[1]], n, fmt(mean(d$ideb)))
+    txt <- c(txt, sprintf("  As mais baixas: %s.", lista(utils::head(d, 5))),
+             sprintf("  As mais altas: %s.", lista(utils::head(d[order(-d$ideb, d$escola), , drop = FALSE], 5))))
+    if (!is.null(limite) && !is.na(limite)) {
+      abaixo <- d[d$ideb < limite, , drop = FALSE]
+      acima <- d[d$ideb > limite, , drop = FALSE]
+      acima <- acima[order(-acima$ideb, acima$escola), , drop = FALSE]
+      faixa <- function(rotulo, x) sprintf("  %s %s: %d de %d escolas%s", rotulo, fmt(limite), nrow(x), n,
+        if (nrow(x)) paste0(": ", lista(utils::head(x, 30)), if (nrow(x) > 30) " (e outras)" else "", ".") else ".")
+      txt <- c(txt, faixa("Abaixo de", abaixo), faixa("Acima de", acima))
+    }
+    partes <- c(partes, txt)
+  }
+  paste0("IDEB DAS ESCOLAS DA REDE (copie os números como estão):\n", paste(partes, collapse = "\n"))
+}
+
+#' Os totais da rede em frases prontas
+#' @keywords internal
+chat_rede_totais_texto <- function(totais) {
+  if (is.null(totais) || !NROW(totais)) return("Sem dados da rede neste município.")
+  t <- totais[1, ]
+  num <- function(x) formatC(as.numeric(x), format = "d", big.mark = ".", decimal.mark = ",")
+  etapas <- c(creche = "creche", pre_escola = "pré-escola", anos_iniciais = "anos iniciais do fundamental",
+              anos_finais = "anos finais do fundamental", ensino_medio = "ensino médio", eja = "EJA",
+              educacao_especial = "educação especial", educacao_profissional = "educação profissional")
+  linhas <- vapply(names(etapas), function(k) {
+    v <- t[[k]]
+    if (is.null(v) || is.na(v) || v == 0) "" else sprintf("- %s: %s matrículas", etapas[[k]], num(v))
+  }, character(1))
+  paste0(
+    sprintf("REDE %s (Censo %s, os números do painel da rede): %s escolas, %s matrículas, %s professores.\n",
+            toupper(t$rede), t$ano_censo, num(t$escolas), num(t$matriculas), num(t$professores)),
+    paste(linhas[nzchar(linhas)], collapse = "\n")
+  )
+}
+
+#' Ferramenta `rede`: as contagens da rede do município do escopo (#1101)
+#' @keywords internal
+chat_tool_rede <- function(con, contexto, estado) {
+  contexto <- contexto %||% list()
+  ellmer::tool(
+    function(rede = "municipal", limite_ideb = NULL) {
+      mun <- contexto$cod_municipio
+      if (is.null(mun) || !grepl("^\\d{7}$", as.character(mun))) {
+        return("Sem município no escopo: a ferramenta rede responde pelo município da conta.")
+      }
+      rede <- tolower(trimws(rede %||% "municipal"))
+      if (!(rede %in% c("municipal", "estadual"))) rede <- "municipal"
+      lim <- suppressWarnings(as.numeric(sub(",", ".", as.character(limite_ideb %||% NA), fixed = TRUE)))
+      sqls <- chat_rede_sql(mun, rede)
+      res <- list()
+      for (nome in names(sqls)) {
+        r <- tryCatch(DBI::dbGetQuery(con, sqls[[nome]]), error = function(e) e)
+        if (inherits(r, "error")) return(paste("ERRO DE BANCO:", conditionMessage(r)))
+        res[[nome]] <- r
+      }
+      chat_registrar_consulta(estado, sqls$totais, res$totais, "analytics.mv_rede_escolas", pronta = TRUE)
+      # a contagem feita aqui entra nos resultados, para a conferência dos números
+      ideb <- res$ideb
+      contagens <- if (NROW(ideb)) do.call(rbind, lapply(split(ideb, ideb$etapa), function(d) data.frame(
+        etapa = d$etapa[[1]], escolas_com_nota = nrow(d), media = round(mean(d$ideb), 1),
+        abaixo_do_limite = if (is.na(lim)) NA_integer_ else sum(d$ideb < lim),
+        acima_do_limite = if (is.na(lim)) NA_integer_ else sum(d$ideb > lim)
+      ))) else data.frame()
+      chat_registrar_consulta(estado, sqls$ideb, ideb, "clean.ideb_notas_escolas", pronta = TRUE)
+      estado$resultados <- c(estado$resultados, list(contagens))
+      paste0(chat_rede_totais_texto(res$totais), "\n", chat_rede_ideb_texto(ideb, if (is.na(lim)) NULL else lim))
+    },
+    paste(
+      "As contagens da rede municipal ou estadual do município da conta: escolas, matrículas por etapa (creche,",
+      "pré-escola...), professores, e as escolas da rede pelo IDEB de cada etapa, com o nome: as 5 mais baixas, as 5",
+      "mais altas e, com limite_ideb, quais ficam abaixo e acima do valor.",
+      "Use SEMPRE para perguntas de quantos alunos/escolas/professores da rede e de quais escolas da rede têm o IDEB",
+      "mais baixo, mais alto, abaixo ou acima de um valor, em vez de run_sql."
+    ),
+    arguments = list(
+      rede = ellmer::type_string("'municipal' (padrão) ou 'estadual'", required = FALSE),
+      limite_ideb = ellmer::type_number("Um valor de IDEB para listar as escolas abaixo e acima dele (ex.: 6)", required = FALSE)
     )
   )
 }
