@@ -149,7 +149,7 @@
 </script>
 
 <div class="mx-auto max-w-6xl space-y-4">
-  <header class="space-y-1">
+  <header class="space-y-1" data-tour="comparar-cabecalho">
     <h1 class="text-pagina font-semibold text-tinta">Comparar as redes municipais</h1>
     <p class="max-w-prose text-gray-700">
       Quanto cada rede municipal da UF gasta com a folha por aluno, quanto do Fundeb vai para a folha e qual o IDEB da rede,
@@ -158,7 +158,7 @@
     <a href={uf ? `/uf/mapa?uf=${uf}` : "/uf/mapa"} class="text-sm text-acao underline underline-offset-2 hover:no-underline" data-testid="link-mapa-uf">Ver no mapa da UF</a>
   </header>
 
-  <div class="flex flex-wrap items-end gap-3" data-testid="filtros">
+  <div class="flex flex-wrap items-end gap-3" data-testid="filtros" data-tour="comparar-filtros">
     <label class="text-sm text-gray-600 flex flex-col gap-1">UF
       <select bind:value={uf} onchange={() => { ano = null; anoRepasse = null; anoMinimos = null; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
         <option value="">Escolha a UF</option>
@@ -205,7 +205,7 @@
     {/if}
     {#if frase}<p class="text-sm text-gray-800" data-testid="resumo">{frase}</p>{/if}
 
-    <IndiceSecoes secoes={SECOES} />
+    <IndiceSecoes secoes={SECOES} tour="comparar-indice" />
 
     <div class="[&>section:first-child]:border-t-0">
     {#if (dados.redes ?? []).length}

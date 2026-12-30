@@ -134,3 +134,20 @@ describe("RedePage (painel da rede)", () => {
     expect(await screen.findByText("Entre com a conta da rede.")).toBeInTheDocument();
   });
 });
+
+// #1131 (TG-01): o roteiro do painel da rede aponta para o markup real
+import { waitFor as esperar } from "@testing-library/svelte";
+import { seletorDoAlvo } from "@/shared/tour/tourManager.svelte.js";
+import tourRede from "@/shared/tour/tours/painelRede.js";
+
+describe("tour painel-rede × markup (#1131)", () => {
+  afterEach(() => { clearSessaoToken(); setApiToken(null); });
+  it("com a conta da rede: prontoQuando e todos os alvos existem", async () => {
+    entrarCom(REDE_TOKEN);
+    const { container } = render(RedePage);
+    await esperar(() => expect(container.querySelector(seletorDoAlvo(tourRede.prontoQuando))).not.toBeNull(), { timeout: 5000 });
+    await screen.findByTestId("rede-totais");
+    const faltando = tourRede.passos.map((p) => p.alvo).filter((a) => !container.querySelector(seletorDoAlvo(a)));
+    expect(faltando).toEqual([]);
+  });
+});

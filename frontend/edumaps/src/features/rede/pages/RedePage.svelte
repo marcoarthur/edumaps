@@ -151,7 +151,7 @@
 </script>
 
 <div class="space-y-2 max-w-5xl mx-auto">
-  <header class="flex flex-wrap items-start justify-between gap-3">
+  <header class="flex flex-wrap items-start justify-between gap-3" data-tour="rede-cabecalho">
     <div>
       <p class="text-sm text-gray-600">Painel da rede</p>
       <h1 class="text-pagina font-semibold text-tinta">{rotuloRede}</h1>
@@ -164,7 +164,7 @@
     {/if}
   </header>
   {#if conta?.vinculos.length}
-    <nav aria-label="Páginas da rede" class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="rede-paginas">
+    <nav aria-label="Páginas da rede" class="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="rede-paginas" data-tour="rede-paginas">
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/calendario" data-testid="link-rede-calendario">O calendário da rede</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/pedidos" data-testid="link-rede-pedidos">Os pedidos às escolas</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/autoavaliacao" data-testid="link-rede-autoavaliacao">A autoavaliação das escolas</a>
@@ -198,7 +198,7 @@
     {/if}
 
     {#if conta.vinculos.length && painel}
-      <div class="min-h-16">
+      <div class="min-h-16" data-tour="rede-resposta">
         {#if resposta}
           <Resposta frase={resposta.frase} itens={resposta.itens} />
         {:else}
@@ -206,12 +206,12 @@
         {/if}
       </div>
 
-      <IndiceSecoes secoes={SECOES} />
+      <IndiceSecoes secoes={SECOES} tour="rede-indice" />
 
       <!-- o índice já traça a linha: a primeira seção não repete a borda -->
       <div class="[&>section:first-child]:border-t-0">
       <Secao id="escolas" titulo="As escolas e os planos">
-      <p class="mb-3 text-gray-700" data-testid="rede-totais">
+      <p class="mb-3 text-gray-700" data-testid="rede-totais" data-tour="rede-escolas">
         {painel.totais.escolas} {painel.totais.escolas === 1 ? "escola" : "escolas"} em atividade: {painel.totais.com_plano_vigente} com plano vigente e {painel.totais.sem_plano_vigente} sem; {painel.totais.acoes_atrasadas} {painel.totais.acoes_atrasadas === 1 ? "ação atrasada" : "ações atrasadas"}.
       </p>
       <section class="space-y-2" aria-label="Escolas da rede">

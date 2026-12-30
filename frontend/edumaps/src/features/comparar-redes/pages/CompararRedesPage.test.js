@@ -316,3 +316,20 @@ describe("CompararRedesPage (#648)", () => {
     expect(mocks.getPddeRetido).toHaveBeenCalledWith({ uf: "MT", porte: null, exercicio: null });
   });
 });
+
+// #1131 (TG-02): o roteiro da comparação aponta para o markup real
+import { seletorDoAlvo } from "@/shared/tour/tourManager.svelte.js";
+import tourComparar from "@/shared/tour/tours/compararRedes.js";
+
+describe("tour comparar-redes × markup (#1131)", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+  it("com a UF, todos os alvos existem", async () => {
+    window.history.replaceState({}, "", "/municipio/comparar-redes?uf=MT&ano=2025");
+    mocks.getCompararRedes.mockResolvedValue(DADOS);
+    mocks.getPddeRetido.mockResolvedValue(null);
+    const { container } = render(CompararRedesPage);
+    await screen.findByTestId("indice-secoes");
+    const faltando = tourComparar.passos.map((p) => p.alvo).filter((a) => !container.querySelector(seletorDoAlvo(a)));
+    expect(faltando).toEqual([]);
+  });
+});
