@@ -149,6 +149,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.mural_periodos_eleitorais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.rede_pedidos WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #1031
   $dbh->do('DELETE FROM clean.reunioes WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-calendario)
+  $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(contatos contato_grupos);   # #1158 (demo gestor-contatos)
   $dbh->do('DELETE FROM clean.manutencao_necessidades WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-manutencao)
   $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(inventario_itens inventario_fornecedores inventario_categorias);   # #1155
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
@@ -356,6 +357,11 @@ elsif ($demo eq 'gestor-plano') {
     descricao => 'Comprar os livros do cantinho de leitura', responsavel => 'Joana Lima', prazo => $atras, fonte_recurso => 'pdde' });
   $m->acao_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id},
     descricao => 'Ler com as famílias no sábado letivo', responsavel => 'Coordenação pedagógica', prazo => $semana });
+}
+elsif ($demo eq 'gestor-contatos') {
+  # #1158 (rodada DP): a folha fictícia da escola, de onde a agenda importa os
+  # profissionais (nome e cargo, sem contato).
+  folha_vila_esperanca();
 }
 elsif ($demo eq 'gestor-reunioes') {
   # #1153 (rodada DN): a reunião do conselho de ontem, ainda agendada, e a
