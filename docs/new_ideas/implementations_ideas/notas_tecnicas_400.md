@@ -139,3 +139,13 @@ Mergeado com o OK do developer, depois do CI verde. O defeito apareceu na mediç
 - **O remédio é listar o que fica de fora e onde buscar:** cor/raça, transporte, tempo integral, turno, idade e sexo, por `run_sql` em `clean.censo_matriculas`, filtrado na escola. A lista vai na descrição, no fim do texto da ferramenta e no prompt.
 - **Medição:** transporte 3 de 3, tempo integral 3 de 3, cor/raça 2 de 2. As perguntas das ferramentas prontas seguem certas.
 - **Sem demo nova:** a tela não mudou.
+
+## Adendo: as escolas que perderam matrícula (#1109, PR #1115)
+
+Mergeado com o OK do developer, depois do CI verde. É o AG-03, o último achado da rodada AG.
+
+- **A ferramenta `rede` conta escola a escola** entre as duas últimas edições: quantas perderam, ganharam e ficaram iguais, e as 5 maiores quedas e altas com o nome. A escola entra pela rede e pelo município da edição mais recente.
+- **A ferramenta diz que a lista está completa.** Na primeira versão, o modelo recebeu a lista certa e refez a consulta sem o filtro da rede, o que pôs duas escolas estaduais entre as municipais. Com "NÃO refaça com run_sql, que misturaria outras redes", as cinco respostas seguintes usaram só a ferramenta.
+- **As diferenças das listas entram na conferência.** A consulta escola a escola tem valores demais para os pares da #1110.
+- **Medição:** Quixadá 36 de 60 (4 de 4); as maiores quedas e altas certas. **Segue instável** o cruzamento de duas listas do IDEB ("abaixo de 5 nas duas etapas"): 2 de 4.
+- **Sem demo nova:** a tela não mudou.

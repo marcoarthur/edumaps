@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-30 — As escolas que perderam matrícula (#1109, PR #1115): a v2.122
+
+- P2 impacto médio (a contagem e os nomes, pela conta de escola); P1 baixo. Vereditos mantidos. A rodada AG fica sem achado aberto.
+- No plano: a linha da versão e o AG-03 riscado nas lacunas.
+- Pendências: a decisão do AC-05 e o deploy no LXC na volta.
+
 ### 2026-12-30 — A ferramenta escola diz o que não cobre (#1113, PR #1114): a v2.121
 
 - P1 impacto baixo (transporte, tempo integral e cor/raça certos de novo). Vereditos mantidos.

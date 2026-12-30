@@ -80,3 +80,9 @@
 
 - **P1, impacto baixo:** o transporte, o tempo integral e a cor/raça dos alunos voltam a sair certos.
 - **P2 a P6:** sem impacto.
+
+## Adendo: as escolas que perderam matrícula (#1109, PR #1115)
+
+- **P2, impacto médio:** "quantas escolas da rede perderam matrícula?" e "quais mais perderam?" saem com a contagem e os nomes. É a lista de visitas da secretaria. Por ora pela conta de escola; a conta da rede espera o AC-05.
+- **P1, impacto baixo:** o gestor vê a escola dele entre as maiores quedas ou altas da rede.
+- **P3 a P6:** sem impacto.

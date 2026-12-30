@@ -239,7 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
-- **(AG, 30/12)** AG-03 (quantas escolas perderam matrícula, escola a escola) e AG-04 (o aviso em soma certa): AG-03 → #1109, depende do AC-05 para a conta da rede; AG-04 → #1110, entregue (#1112).
+- **(AG, 30/12)** AG-03 (quantas escolas perderam matrícula, escola a escola) e AG-04 (o aviso em soma certa): AG-03 → #1109, entregue (#1115: 36 de 60, com os nomes), chega à conta da rede com o AC-05; AG-04 → #1110, entregue (#1112).
 - **(AF, 29/12)** AF-03 (a série da matrícula da rede na ferramenta da rede): → #1105, entregue (#1107: perdeu 459, 3 de 3). Chega à conta da rede com o AC-05.
 - **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, entregue (#1103). Chega à conta da rede quando o AC-05 for decidido.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
