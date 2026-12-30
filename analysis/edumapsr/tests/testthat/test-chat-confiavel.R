@@ -279,7 +279,7 @@ test_that("chat_escola_infra_texto: o que tem e o que não tem, com rótulos (AF
 
 test_that("chat_escola_estrutura_sql: turmas da série e infraestrutura, filtradas na escola", {
   sql <- edumapsAnalytics:::chat_escola_estrutura_sql("31012319")
-  expect_named(sql, c("turmas", "infraestrutura"))
+  expect_named(sql, c("turmas", "especial", "infraestrutura"))
   expect_match(sql$turmas, "clean.censo_escolas_serie", fixed = TRUE)
   expect_match(sql$turmas, "e.co_entidade = 31012319", fixed = TRUE)
   expect_match(sql$infraestrutura, "in_banheiro_pne", fixed = TRUE)
@@ -324,4 +324,60 @@ test_that("chat_rede_serie_texto: perdeu ou ganhou, já calculado (AF-03)", {
 test_that("chat_numeros_texto: o ordinal é posição, não número (#1105)", {
   n <- edumapsAnalytics:::chat_numeros_texto("| 1ª | escola | 3,3 |; a 2º colocada; 459 matrículas", pequenos = TRUE)
   expect_equal(n$texto, c("3,3", "459"))
+})
+
+test_that("chat_ideb_linhas: as notas do SAEB e a aprovação na mesma frase (AG-01)", {
+  res <- data.frame(quem = c("a escola", "a rede (IDEB oficial do INEP)", "a média das escolas da rede"),
+                    rede = "municipal", etapa = c("anos finais", "anos finais", "anos finais"), ano = 2025L,
+                    ideb = c(4.1, 4.6, 4.5), escolas = c(NA, NA, 30L),
+                    matematica = c(220.30, 233.93, NA), portugues = c(225.13, 242.19, NA), aprovacao = c(100, 99.8, NA))
+  txt <- edumapsAnalytics:::chat_ideb_linhas(res)
+  expect_match(txt, "- a escola do gestor (rede municipal), anos finais, 2025: IDEB 4,1; notas do SAEB: matemática 220,30 e português 225,13; aprovação (rendimento do IDEB) 100,0%", fixed = TRUE)
+  expect_match(txt, "IDEB 4,6; notas do SAEB: matemática 233,93 e português 242,19", fixed = TRUE)
+  # a média das escolas fica sem notas
+  expect_true(endsWith(txt, "(não é o IDEB oficial), anos finais, 2025: IDEB 4,5"))
+  # as notas da resposta conferem com o resultado
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "Matemática 220,30 e português 225,13; IDEB 4,1.", list(res), pequenos = TRUE), 0)
+  sql <- edumapsAnalytics:::chat_ideb_sql("23100672", "2311306")
+  expect_match(sql, "round(nota_matematica, 2) AS matematica", fixed = TRUE)
+})
+
+test_that("chat_escola_especial_texto: o total da escola não é o de alunos com deficiência (AG-02)", {
+  esp <- data.frame(ano = 2025L, total = 689L, especial = 108L, classes_comuns = 108L, classes_exclusivas = 0L)
+  out <- edumapsAnalytics:::chat_escola_especial_texto(esp, data.frame(in_sala_atendimento_especial = 1L))
+  expect_match(out$texto, "- 108 de 689 alunos da escola são da educação especial (o total da escola, 689, NÃO é o número de alunos com deficiência)", fixed = TRUE)
+  expect_match(out$texto, "em classes comuns (incluídos): 108 de 108; em classes exclusivas (especiais): 0 de 108", fixed = TRUE)
+  expect_match(out$texto, "a escola TEM sala de atendimento educacional especializado (AEE)", fixed = TRUE)
+  expect_match(edumapsAnalytics:::chat_escola_especial_texto(esp)$texto, "sem informação da sala de AEE", fixed = TRUE)
+  expect_equal(out$contagens$classes_comuns, 108L)
+  expect_match(edumapsAnalytics:::chat_escola_especial_texto(data.frame())$texto, "sem dados")
+  sql <- edumapsAnalytics:::chat_escola_estrutura_sql("23100672")
+  expect_match(sql$especial, "qt_mat_esp_cc AS classes_comuns", fixed = TRUE)
+  expect_match(sql$especial, "co_entidade = 23100672", fixed = TRUE)
+})
+
+test_that("chat_fechar: sem redação, o resumo parte do texto das ferramentas prontas (#1108)", {
+  estado <- new.env()
+  edumapsAnalytics:::chat_registrar_consulta(estado, "SELECT 1", data.frame(in_biblioteca = 0L), pronta = TRUE)
+  txt <- edumapsAnalytics:::chat_guardar_texto(estado, "PROFESSORES:\n- com pós-graduação: entre 30 e 31 de 54")
+  expect_equal(txt, "PROFESSORES:\n- com pós-graduação: entre 30 e 31 de 54")
+  visto <- NULL
+  out <- edumapsAnalytics:::chat_fechar(list(resposta = "", sql = "SELECT 1", resultado = data.frame(in_biblioteca = 0L)),
+    estado, "Quantos têm pós?", list(), resumir = function(pergunta, sql, res, cfg) { visto <<- res; "Entre 30 e 31 de 54." })
+  expect_equal(out$redacao, "resumo")
+  expect_equal(visto$linha, c("PROFESSORES:", "- com pós-graduação: entre 30 e 31 de 54"))
+})
+
+test_that("chat_ideb_comparacao: a escola diante da rede em todas as etapas (AG-01)", {
+  res <- data.frame(quem = c("a escola", "a escola", "a rede (IDEB oficial do INEP)", "a rede (IDEB oficial do INEP)", "a rede (IDEB oficial do INEP)"),
+                    rede = c("municipal", "municipal", "municipal", "municipal", "estadual"),
+                    etapa = c("anos iniciais", "anos finais", "anos iniciais", "anos finais", "ensino médio"),
+                    ano = 2025L, ideb = c(5.3, 4.1, 5.8, 4.6, 3.9))
+  out <- edumapsAnalytics:::chat_ideb_comparacao(res)
+  expect_match(out$texto, "- anos iniciais: a escola 5,3, a rede 5,8 (IDEB oficial): ABAIXO da rede (0,5 ponto a menos)", fixed = TRUE)
+  expect_match(out$texto, "- anos finais: a escola 4,1, a rede 4,6 (IDEB oficial): ABAIXO da rede (0,5 ponto a menos)", fixed = TRUE)
+  expect_false(grepl("ensino médio", out$texto))
+  expect_equal(out$contagens$diferenca_ideb, c(0.5, 0.5))
+  expect_equal(edumapsAnalytics:::chat_ideb_comparacao(res[3:5, ])$texto, "")
 })
