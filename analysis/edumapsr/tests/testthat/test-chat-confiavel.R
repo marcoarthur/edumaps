@@ -191,7 +191,7 @@ test_that("chat_ideb_linhas: uma frase por linha, com quem, etapa e ano juntos",
 
 test_that("chat_rede_sql (#1101): os totais do painel da rede e o IDEB das escolas na edição mais recente", {
   sql <- edumapsAnalytics:::chat_rede_sql("3554102")
-  expect_named(sql, c("totais", "ideb", "serie"))
+  expect_named(sql, c("totais", "ideb", "serie", "escolas"))
   expect_match(sql$totais, "analytics.mv_rede_escolas WHERE co_municipio = '3554102' AND rede = 'municipal'", fixed = TRUE)
   expect_match(sql$ideb, "ano = (SELECT max(ano) FROM clean.ideb_notas_escolas WHERE ideb_observado IS NOT NULL)", fixed = TRUE)
   expect_match(edumapsAnalytics:::chat_rede_sql("3554102", "estadual")$ideb, "lower(rede) = 'estadual'", fixed = TRUE)
@@ -424,4 +424,33 @@ test_that("a ferramenta escola diz o que não cobre e onde buscar (#1113)", {
   p <- paste(edumapsAnalytics:::chat_system_prompt(edumapsAnalytics:::chat_curated_columns(glossario), glossario,
     list(cod_inep = "23100672", cod_municipio = "2311306")), collapse = " ")
   expect_match(p, "NÃO estão na ferramenta escola", fixed = TRUE)
+})
+
+test_that("chat_rede_escolas_texto: quantas escolas perderam e ganharam, com os nomes (AG-03)", {
+  esc <- data.frame(escola = c("JOSE BONIFACIO", "JOSE JUCA", "RAIMUNDO", "IGUAL", "SOBE POUCO", "SOBE MUITO", "NOVA"),
+                    ano_anterior = 2024L, ano = 2025L,
+                    matriculas_anterior = c(524L, 397L, 715L, 100L, 200L, 300L, NA),
+                    matriculas = c(431L, 322L, 689L, 100L, 210L, 380L, 50L))
+  out <- edumapsAnalytics:::chat_rede_escolas_texto(esc)
+  expect_match(out$texto, "ESCOLA A ESCOLA, DE 2024 PARA 2025", fixed = TRUE)
+  expect_match(out$texto, "das 6 escolas com matrícula nos dois anos: 3 PERDERAM matrícula, 2 GANHARAM e 1 ficaram iguais", fixed = TRUE)
+  expect_match(out$texto, "e 1 escola(s) sem matrícula em 2024", fixed = TRUE)
+  expect_match(out$texto, "as maiores quedas: JOSE BONIFACIO (524 → 431, -93); JOSE JUCA (397 → 322, -75); RAIMUNDO (715 → 689, -26)", fixed = TRUE)
+  expect_match(out$texto, "as maiores altas: SOBE MUITO (300 → 380, +80); SOBE POUCO (200 → 210, +10)", fixed = TRUE)
+  expect_equal(out$contagens[[1]]$perderam, 3L)
+  # a resposta com os números da ferramenta não ganha aviso, nem a diferença de uma escola
+  # numa consulta grande (sem pares)
+  grande <- rbind(esc, data.frame(escola = paste("E", 1:20), ano_anterior = 2024L, ano = 2025L,
+                                  matriculas_anterior = 1000L + 1:20 * 37L, matriculas = 1000L + 1:20 * 41L))
+  out2 <- edumapsAnalytics:::chat_rede_escolas_texto(grande)
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "3 de 6 escolas perderam; a maior queda foi a JOSE BONIFACIO, de 524 para 431 (-93).",
+    c(list(esc), out$contagens), pequenos = TRUE), 0)
+  expect_length(edumapsAnalytics:::chat_numeros_sem_fonte(
+    "A JOSE JUCA caiu 75 alunos, de 397 para 322.", c(list(grande), out2$contagens), pequenos = TRUE), 0)
+  expect_match(edumapsAnalytics:::chat_rede_escolas_texto(data.frame())$texto, "sem escolas")
+  sql <- edumapsAnalytics:::chat_rede_sql("2311306")$escolas
+  expect_match(sql, "co_municipio = 2311306 AND tp_dependencia = 3", fixed = TRUE)
+  expect_match(sql, "s.mu = 2311306 AND s.dep = 3", fixed = TRUE)
+  expect_false(edumapsAnalytics:::chat_select_estrela(sql))
 })

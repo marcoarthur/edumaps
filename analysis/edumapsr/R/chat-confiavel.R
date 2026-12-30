@@ -817,11 +817,12 @@ chat_tool_pdde <- function(con, contexto, estado) {
 #' modelo não ter de escrever a contagem.
 #' @param cod_municipio código IBGE (7 dígitos).
 #' @param rede "municipal" ou "estadual".
-#' @return lista com `totais` e `ideb` (SQL).
+#' @return lista com `totais`, `ideb`, `serie` (#1105) e `escolas` (#1109) (SQL).
 #' @keywords internal
 chat_rede_sql <- function(cod_municipio, rede = "municipal") {
   mun <- as.character(cod_municipio)
   stopifnot(grepl("^\\d{7}$", mun), rede %in% c("municipal", "estadual"))
+  dep <- if (rede == "municipal") 3L else 2L
   etapa <- "CASE etapa WHEN 'fundamental_i' THEN 'anos iniciais' WHEN 'fundamental_ii' THEN 'anos finais' WHEN 'ensino_medio' THEN 'ensino médio' ELSE etapa END"
   list(
     totais = sprintf(paste(
@@ -846,8 +847,65 @@ chat_rede_sql <- function(cod_municipio, rede = "municipal") {
       "sum(qt_mat_esp) AS educacao_especial, sum(qt_mat_prof) AS educacao_profissional",
       "FROM clean.censo_matriculas_serie WHERE co_municipio = %s AND tp_dependencia = %d",
       "GROUP BY nu_ano_censo ORDER BY nu_ano_censo"
-    ), mun, if (rede == "municipal") 3L else 2L)
+    ), mun, dep),
+    # #1109: escola a escola, as duas últimas edições; a escola entra pela
+    # rede e pelo município da edição mais recente
+    escolas = sprintf(paste(
+      "WITH u AS (SELECT max(nu_ano_censo) AS a1 FROM clean.censo_matriculas_serie),",
+      "s AS (SELECT co_entidade,",
+      "max(qt_mat_bas) FILTER (WHERE nu_ano_censo = (SELECT a1 FROM u)) AS m1,",
+      "max(qt_mat_bas) FILTER (WHERE nu_ano_censo = (SELECT a1 - 1 FROM u)) AS m0,",
+      "max(co_municipio) FILTER (WHERE nu_ano_censo = (SELECT a1 FROM u)) AS mu,",
+      "max(tp_dependencia) FILTER (WHERE nu_ano_censo = (SELECT a1 FROM u)) AS dep",
+      "FROM clean.censo_matriculas_serie WHERE nu_ano_censo >= (SELECT a1 - 1 FROM u)",
+      "AND co_entidade IN (SELECT co_entidade FROM clean.censo_matriculas_serie WHERE co_municipio = %s AND tp_dependencia = %d)",
+      "GROUP BY co_entidade)",
+      "SELECT e.no_entidade AS escola, (SELECT a1 - 1 FROM u) AS ano_anterior, (SELECT a1 FROM u) AS ano,",
+      "s.m0 AS matriculas_anterior, s.m1 AS matriculas",
+      "FROM s LEFT JOIN clean.censo_escolas e ON e.co_entidade = s.co_entidade AND e.nu_ano_censo = (SELECT a1 FROM u)",
+      "WHERE s.mu = %s AND s.dep = %d AND s.m1 > 0 ORDER BY s.m1 - s.m0, e.no_entidade"
+    ), mun, dep, mun, dep)
   )
+}
+
+#' As escolas da rede que perderam e ganharam matrícula, em frases (#1109)
+#'
+#' Rodada AG: "quantas escolas perderam matrícula?" parava em "a ferramenta
+#' não lista escola por escola" (eram 36 de 60). Aqui, a contagem entre as
+#' duas últimas edições e as maiores quedas e altas com os nomes.
+#' @param esc data.frame da consulta `escolas` de [chat_rede_sql()].
+#' @param n quantas escolas em cada lista.
+#' @return lista com `texto` e `contagens`.
+#' @keywords internal
+chat_rede_escolas_texto <- function(esc, n = 5L) {
+  if (is.null(esc) || !NROW(esc)) return(list(texto = "ESCOLA A ESCOLA: sem escolas desta rede na série.", contagens = list()))
+  num <- function(x) formatC(as.numeric(x), format = "d", big.mark = ".", decimal.mark = ",")
+  a0 <- esc$ano_anterior[[1]]; a1 <- esc$ano[[1]]
+  novas <- esc[is.na(esc$matriculas_anterior), , drop = FALSE]
+  d <- esc[!is.na(esc$matriculas_anterior), , drop = FALSE]
+  d$diferenca <- as.numeric(d$matriculas) - as.numeric(d$matriculas_anterior)
+  d$escola[is.na(d$escola)] <- "(escola sem nome no Censo)"
+  perd <- sum(d$diferenca < 0); ganh <- sum(d$diferenca > 0); igual <- sum(d$diferenca == 0)
+  lista <- function(x) paste(sprintf("%s (%s → %s, %s%s)", x$escola, num(x$matriculas_anterior), num(x$matriculas),
+                                     ifelse(x$diferenca > 0, "+", "-"), num(abs(x$diferenca))), collapse = "; ")
+  quedas <- head(d[d$diferenca < 0, , drop = FALSE][order(d$diferenca[d$diferenca < 0]), , drop = FALSE], n)
+  altas <- head(d[d$diferenca > 0, , drop = FALSE][order(-d$diferenca[d$diferenca > 0]), , drop = FALSE], n)
+  texto <- paste0(
+    sprintf(paste("ESCOLA A ESCOLA, DE %s PARA %s, SÓ AS ESCOLAS DESTA REDE (a contagem e as listas já estão",
+                  "completas: copie os números e NÃO refaça com run_sql, que misturaria outras redes):\n"), a0, a1),
+    sprintf("- das %d escolas com matrícula nos dois anos: %d PERDERAM matrícula, %d GANHARAM e %d ficaram iguais\n",
+            nrow(d), perd, ganh, igual),
+    if (nrow(novas)) sprintf("- e %d escola(s) sem matrícula em %s (nova na rede ou reaberta)\n", nrow(novas), a0) else "",
+    if (nrow(quedas)) sprintf("- as maiores quedas: %s\n", lista(quedas)) else "",
+    if (nrow(altas)) sprintf("- as maiores altas: %s", lista(altas)) else ""
+  )
+  # as diferenças das listas entram na conferência (a consulta tem valores demais para os pares)
+  lst <- rbind(quedas, altas)
+  list(texto = sub("\n$", "", texto),
+       contagens = list(
+         data.frame(escolas = nrow(d), perderam = perd, ganharam = ganh, iguais = igual, novas = nrow(novas)),
+         data.frame(diferenca = abs(lst$diferenca))
+       ))
 }
 
 #' A série da matrícula da rede em frases (#1105)
@@ -976,17 +1034,21 @@ chat_tool_rede <- function(con, contexto, estado) {
       chat_registrar_consulta(estado, sqls$ideb, ideb, "clean.ideb_notas_escolas", pronta = TRUE)
       chat_registrar_consulta(estado, sqls$serie, res$serie, "clean.censo_matriculas_serie", pronta = TRUE)
       serie <- chat_rede_serie_texto(res$serie)
-      estado$resultados <- c(estado$resultados, Filter(NROW, list(contagens, serie$contagens)))
-      txt <- paste0(chat_rede_totais_texto(res$totais), "\n", serie$texto, "\n",
+      chat_registrar_consulta(estado, sqls$escolas, res$escolas, "clean.censo_matriculas_serie", pronta = TRUE)
+      escolas <- chat_rede_escolas_texto(res$escolas)
+      estado$resultados <- c(estado$resultados, Filter(NROW, c(list(contagens, serie$contagens), escolas$contagens)))
+      txt <- paste0(chat_rede_totais_texto(res$totais), "\n", serie$texto, "\n", escolas$texto, "\n",
              chat_rede_ideb_texto(ideb, if (is.na(lim)) NULL else lim))
       chat_guardar_texto(estado, txt)
     },
     paste(
       "As contagens da rede municipal ou estadual do município da conta: escolas, matrículas por etapa (creche,",
       "pré-escola...), professores, a série da matrícula ano a ano (total e por etapa, com quanto a rede perdeu ou",
-      "ganhou entre as edições), e as escolas da rede pelo IDEB de cada etapa, com o nome: as 5 mais baixas, as 5",
+      "ganhou entre as edições), quantas escolas perderam ou ganharam matrícula (com as maiores quedas e altas, pelo",
+      "nome), e as escolas da rede pelo IDEB de cada etapa, com o nome: as 5 mais baixas, as 5",
       "mais altas e, com limite_ideb, quais ficam abaixo e acima do valor.",
-      "Use SEMPRE para perguntas de quantos alunos/escolas/professores da rede, de quanto a matrícula da rede caiu,",
+      "Use SEMPRE para perguntas de quantos alunos/escolas/professores da rede, de quantas/quais escolas perderam ou",
+      "ganharam matrícula, de quanto a matrícula da rede caiu,",
       "subiu, perdeu ou ganhou entre anos, e de quais escolas da rede têm o IDEB mais baixo, mais alto, abaixo ou",
       "acima de um valor, em vez de run_sql."
     ),

@@ -75,7 +75,9 @@ instalação; visitantes sem conta veem o convite para entrar.
   da edição mais recente: as mais baixas, as mais altas e quantas ficam
   abaixo de um valor, com os nomes. E a **série da matrícula da rede**, ano a
   ano, total e por etapa, com quanto a rede perdeu ou ganhou entre as edições
-  já calculado (#1105).
+  já calculado (#1105). E, escola a escola, quantas escolas da rede perderam,
+  ganharam ou mantiveram a matrícula entre as duas últimas edições, com as
+  maiores quedas e altas pelo nome (#1109).
 - Sistema pode responder a **formação dos professores**, as **turmas** e a
   **infraestrutura** da escola por consulta pronta, em frases (#1104). A
   pós-graduação conta a especialização. As turmas dizem a edição que ainda
