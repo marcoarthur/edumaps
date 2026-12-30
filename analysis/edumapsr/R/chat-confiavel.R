@@ -94,8 +94,28 @@ chat_numeros_texto <- function(texto, pequenos = FALSE) {
   data.frame(texto = achados[ok], valor = valor[ok], passo = passo[ok])
 }
 
-#' Os valores numéricos dos resultados (a soma de cada coluna e, nos pequenos,
-#' a diferença entre dois valores)
+#' As somas e as diferenças de dois valores de uma consulta pequena (#1110)
+#'
+#' Rodada AG: o aviso marcava somas certas que o modelo faz com dois valores
+#' da mesma consulta (pretos + pardos, creche + pré-escola, EJA + educação
+#' especial) e a diferença entre duas linhas da série da escola (715 → 689),
+#' quando o conjunto de todas as consultas passava de 60 valores. Os pares
+#' ficam dentro de cada consulta, só nas de até `limite` valores e sem os
+#' anos: com mais valores, as somas casariam com quase todo número inventado.
+#' @param res data.frame de uma consulta.
+#' @param limite máximo de valores distintos da consulta.
+#' @keywords internal
+chat_pares_consulta <- function(res, limite = 30) {
+  num <- unlist(lapply(res, function(col) if (is.numeric(col)) as.numeric(col[!is.na(col)]) else NULL), use.names = FALSE)
+  num <- unique(num[!(num == round(num) & num >= 1990 & num <= 2040)])
+  if (length(num) < 2 || length(num) > limite) return(numeric())
+  soma <- outer(num, num, "+"); dif <- abs(outer(num, num, "-"))
+  unique(c(soma[upper.tri(soma)], dif[upper.tri(dif)]))
+}
+
+#' Os valores numéricos dos resultados (a soma de cada coluna, as somas e as
+#' diferenças de dois valores de cada consulta pequena e, nos pequenos, a
+#' diferença entre dois valores de todas)
 #' @keywords internal
 chat_valores_resultados <- function(resultados) {
   vals <- numeric()
@@ -114,6 +134,7 @@ chat_valores_resultados <- function(resultados) {
       v <- v[!is.na(v)]
       if (length(v)) vals <- c(vals, v, if (length(v) > 1) sum(v))
     }
+    vals <- c(vals, chat_pares_consulta(res))
   }
   vals <- unique(vals)
   # as diferenças entre dois valores ("+0,6 em relação à rede", "−10 alunos"),

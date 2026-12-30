@@ -36,7 +36,9 @@ da escola, e confira lá antes de usar o número.
      no painel antes de usar. Quando a resposta vem só das consultas
      prontas da escola, até os números pequenos ("2 professores") são
      conferidos. Nas outras, os números até 10 ficam de fora, e o aviso
-     não cobre esses;
+     não cobre esses. A soma ou a diferença de dois números da mesma
+     consulta (pretos e pardos juntos, a creche e a pré-escola juntas, a
+     queda de um ano para o outro) conta como conferida e não ganha aviso;
    - **Tabelas**: de onde vieram os números;
    - **Respondido por …**: o modelo, local (na instalação) ou remoto;
    - **a nota**, com o link do painel da escola.
