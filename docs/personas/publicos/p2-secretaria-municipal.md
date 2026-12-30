@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AF, 29/12)** AF-03 (a série da matrícula da rede na ferramenta da rede): proposta de uma issue, esperando o OK do developer.
 - **(AE, 29/12)** AE-03 (as contagens da rede por ferramenta pronta) → #1101, entregue (#1103). Chega à conta da rede quando o AC-05 for decidido.
 - **(AC, 28/12)** AC-05 (o Assistente pela conta da rede) é decisão do developer; AC-02 → #1095. Refazer as perguntas da rede quando houver.
 - **(SV, 23/12)** Nada novo; o e-mail da plataforma no ambiente do piloto.
@@ -292,6 +293,13 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2026-12-29 — O Assistente com as contagens da rede (rodada AF)
+
+- **Tentou:** pela conta de uma escola de Ibirité (MG), quatro perguntas da rede: as escolas abaixo de 4,5, a EJA e a educação especial, a escola de IDEB mais alto e a variação da matrícula.
+- **Funciona:** as três contagens pela ferramenta da rede, certas, com os nomes e em menos de 35 s.
+- **Atrapalha (AF-03):** "a rede perdeu ou ganhou matrícula de 2024 para 2025?" levou 111 s e deu um ganho de 7.361, quando a rede perdeu 459 (com o aviso). A ferramenta da rede só tem o último Censo.
+- **Veredito:** o Assistente segue fora da conta da rede (AC-05); geral mantido.
 
 ### 2026-12-29 — O Assistente do Censo como entregue (rodada AE)
 

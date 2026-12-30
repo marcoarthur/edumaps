@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-29 — Rodada AF (o Assistente com as contagens da rede): a v2.115
+
+- [avaliacoes/2026-12-29-rodada-af.md](publicos/avaliacoes/2026-12-29-rodada-af.md): 10 perguntas novas em Ibirité (MG), 6 certas e meia; as de ferramenta pronta, todas certas. P1 AF-01 e AF-02; P2 AF-03. Vereditos mantidos.
+- No plano: a linha da versão, as lacunas e o "confiar no Assistente" de P1.
+- Pendências: o OK do developer para as issues; a decisão do AC-05.
+
 ### 2026-12-29 — As contagens da rede no Assistente (#1101, PR #1103): a v2.114
 
 - P2 impacto médio (as contagens da rede com os números do painel, por ora pela conta de escola); P1 baixo. Vereditos mantidos.

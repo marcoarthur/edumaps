@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 
 ## Pendências
 
+- **(AF, 29/12)** AF-01 (a pós-graduação dos professores contada errada, sem aviso) e AF-02 (a infraestrutura confusa no SQL livre): proposta de uma issue, esperando o OK do developer.
 - **(AE, 29/12)** AE-01 (o IDEB de outra edição sem o ano) e AE-02 (os inteiros pequenos fora da checagem): → #1100, entregue (#1102: 7 de 9 certas; o IDEB, 5 de 5).
 - **(AC, 28/12)** AC-01, AC-02 e AC-04 → #1095, entregue (#1097: 6 de 10 certas); AC-03 → #1096, entregue (#1099). Refazer as 10 perguntas da rodada quando a confiabilidade da resposta for entregue; avaliar também o provedor remoto, se o developer liberar.
 - **(SV, 23/12)** SV-01 decidido pelo developer (23/12): manter os servidores públicos do Overpass, decisão final. Não reabrir sem fato novo (por exemplo, um piloto que dependa do entorno).
@@ -275,6 +276,14 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2026-12-29 — O Assistente com as contagens da rede (rodada AF)
+
+- **Tentou:** seis perguntas novas, numa escola de Ibirité (MG) com anos iniciais e finais. Material em [avaliacoes/2026-12-29-rodada-af.md](avaliacoes/2026-12-29-rodada-af.md).
+- **Funciona:** o IDEB da escola diante do oficial da rede, nas duas etapas; o PDDE mês a mês; o tempo integral.
+- **Atrapalha (AF-01):** "um professor com pós-graduação" quando são 31 (30 com especialização), sem aviso.
+- **Atrapalha (AF-02):** a infraestrutura no SQL livre: um "Não" que contradiz a tabela, o banheiro acessível respondido com as rampas, a sala de leitura esquecida, nomes de coluna à vista.
+- **Veredito:** adotaria com ressalvas (para o Assistente); geral mantido.
 
 ### 2026-12-29 — O Assistente do Censo como entregue (rodada AE)
 
