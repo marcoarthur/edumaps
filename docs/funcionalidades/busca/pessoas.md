@@ -1,14 +1,14 @@
 ---
 titulo: A equipe da escola e da rede
 modulo: busca
-status: parcial
+status: ativo
 audiencia: [gestor, rede, pesquisador, controle]
 relacionadas: [folha-pagamento, escolas, comparar-redes-municipais]
 ---
 
 # A equipe da escola e da rede
 
-> Módulo: `busca` · Status: 🟡 parcial · Público: gestor, rede, pesquisador, controle
+> Módulo: `busca` · Status: 🟢 ativo · Público: gestor, rede, pesquisador, controle
 >
 > Antes chamada "Busca de pessoas". Nome e escopo decididos pelo developer em
 > 2026-12-30, depois da rodada BP de personas.
@@ -30,12 +30,14 @@ cargos.
 
 ## O que o sistema permite
 
-- *(planejado, #1116)* Sistema poderá mostrar ao gestor a composição da equipe da escola por função
-  e vínculo, ao lado da rede, e quem da equipe trabalha também em outra
-  escola.
-- *(planejado, #1116)* Sistema poderá mostrar à secretaria a equipe de cada escola, quem está em
-  mais de uma escola, quem está só no total da Secretaria e onde uma pessoa da
-  rede está lotada.
+- Sistema pode mostrar ao gestor a equipe da escola pela folha do SIOPE, por
+  função (magistério, auxiliar, apoio e administração) e vínculo (efetivo,
+  temporário, outro), com a parte de temporários ao lado da rede, e quem da
+  equipe trabalha também em outra escola da rede, com a outra escola. (#1116)
+- Sistema pode mostrar à secretaria a equipe de cada escola da rede, quantas
+  pessoas estão em mais de uma escola e quantas estão só no total da
+  Secretaria, e achar pelo nome onde uma pessoa da rede está na folha: só
+  dentro da rede da conta, sem CPF e sem contato. (#1116)
 - Sistema pode contar, por rede municipal, os profissionais com a carga
   horária somada acima de 60 h ou na folha de outro município no mesmo mês,
   como **indício** e não como irregularidade: em público, só as contagens de

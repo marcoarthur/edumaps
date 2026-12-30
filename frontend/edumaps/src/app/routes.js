@@ -16,7 +16,7 @@ import { ConfigPage, ConsentimentoVersoesPage, RedeContasPage, AdesoesNacionaisP
 import { RedePage,
   RedeEscolasPage,
   RedeMuralPage,
-  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedeAcumuloPage, RedePedidosPage, RedeAutoavaliacaoPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage, RedeRelatoriosPage, RedeRelatoriosSalvosPage, RedeRelatorioSalvoPage } from "@/features/rede";
+  RedeFormacoesPage, RedeCalendarioPage, RedeConferenciaCensoPage, RedeAcumuloPage, RedeEquipePage, RedePedidosPage, RedeAutoavaliacaoPage, RedeWhatsappPage, RedeConvitePage, RedeRelatorioPage, RedeIndicadoresPage, RedeDocumentoPage, RedeDinheiroPage, RedeIdebEsperadoPage, RedeRelatoriosPage, RedeRelatoriosSalvosPage, RedeRelatorioSalvoPage } from "@/features/rede";
 import { AdminTelemetryPage } from "@/features/admin";
 import { PublicaRespostaPage } from "@/features/resposta";
 import { InscricaoPublicaPage } from "@/features/inscricao";
@@ -41,6 +41,7 @@ import {
   GestorFormacaoPage,
   GestorCalendarioPage,
   GestorConferenciaCensoPage,
+  GestorEquipePage,
   GestorPedidosPage,
   GestorAutoavaliacaoPage,
   GestorAutoavaliacaoEditarPage,
@@ -121,6 +122,7 @@ export const routes = [
   { path: "/rede/formacoes", component: RedeFormacoesPage },   // #1011
   { path: "/rede/calendario", component: RedeCalendarioPage },   // #1029
   { path: "/rede/censo", component: RedeConferenciaCensoPage },   // #1030
+  { path: "/rede/equipe", component: RedeEquipePage },   // #1116
   { path: "/rede/acumulo", component: RedeAcumuloPage },   // #1117
   { path: "/rede/pedidos", component: RedePedidosPage },   // #1031
   { path: "/rede/autoavaliacao", component: RedeAutoavaliacaoPage },   // #1033
@@ -151,6 +153,7 @@ export const routes = [
   { path: "/gestor/formacao", component: GestorFormacaoPage },   // #993
   { path: "/gestor/calendario", component: GestorCalendarioPage },   // #1029
   { path: "/gestor/censo", component: GestorConferenciaCensoPage },   // #1030
+  { path: "/gestor/equipe", component: GestorEquipePage },   // #1116
   { path: "/gestor/pedidos", component: GestorPedidosPage },   // #1031
   { path: "/gestor/autoavaliacao", component: GestorAutoavaliacaoPage },   // #1033
   { path: "/gestor/autoavaliacao/:ano/editar", component: GestorAutoavaliacaoEditarPage },   // #1033

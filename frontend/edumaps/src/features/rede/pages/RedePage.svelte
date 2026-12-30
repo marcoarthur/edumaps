@@ -170,6 +170,7 @@
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/autoavaliacao" data-testid="link-rede-autoavaliacao">A autoavaliação das escolas</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/whatsapp" data-testid="link-rede-whatsapp">O WhatsApp da rede</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/censo" data-testid="link-rede-censo">A conferência do Censo</a>
+      <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/equipe" data-testid="link-rede-equipe">A equipe das escolas</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/acumulo" data-testid="link-rede-acumulo">O indício de acúmulo na folha</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/escolas">As contas das escolas</a>
       <a class="text-acao underline underline-offset-2 hover:no-underline" href="/rede/mural">O Mural das escolas</a>

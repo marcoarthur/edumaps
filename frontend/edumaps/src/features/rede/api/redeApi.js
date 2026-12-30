@@ -356,3 +356,12 @@ export function removerRedeWhatsapp(rede) {
 export function getRedeAcumulo(ano = null) {
   return apiClient.get(`/api/rede/acumulo${ano ? `?ano=${ano}` : ""}`);
 }
+
+/** #1116 (BP-01): a equipe das escolas da rede pela folha; `nome` busca dentro da rede (3 letras ou mais). */
+export function getRedeEquipe({ ano = null, nome = null } = {}) {
+  const q = new URLSearchParams();
+  if (ano) q.set("ano", String(ano));
+  if (nome) q.set("nome", nome);
+  const s = q.toString();
+  return apiClient.get(`/api/rede/equipe${s ? `?${s}` : ""}`);
+}

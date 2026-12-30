@@ -41,6 +41,7 @@ sub register ($self, $app, @args) {
   $auth->post('/whatsapp/ligar')->to('rede_whatsapp#ligar')->name('rede_whatsapp_ligar');
   $auth->delete('/whatsapp')->to('rede_whatsapp#remover')->name('rede_whatsapp_remover');
   $auth->get('/acumulo')->to('rede#acumulo')->name('rede_acumulo');                                 # #1117 (BP-02)
+  $auth->get('/equipe')->to('rede#equipe')->name('rede_equipe');                                    # #1116 (BP-01)
   # #1092 (RT-03): os relatórios do território pela conta da rede (os salvos: literais antes de /:id)
   $auth->get('/relatorios/recorte-padrao')->to('rede_relatorios#recorte_padrao')->name('rede_relatorios_recorte_padrao');
   $auth->get('/relatorios/assistentes')->to('rede_relatorios#assistentes')->name('rede_relatorios_assistentes');
