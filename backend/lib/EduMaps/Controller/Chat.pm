@@ -135,11 +135,20 @@ sub save_conversa ($self) {
   $v->optional('messages');
   return $self->bad_req if $v->has_error;
 
-  # validação manual de messages (array de objetos {role, content, meta})
-  my $messages = $input->{messages};
-  return $self->render(json => { error => 'messages deve ser um array' }, status => 400)
-    unless ref $messages eq 'ARRAY';
+  my $erro = _erro_mensagens($input->{messages});
+  return $self->render(json => { error => $erro }, status => 400) if $erro;
 
+  my $model = $self->instantiate_model(model => 'Chat::Conversas');
+  my $id = $model->save_conversa($gestor->{id} + 0, $input);
+  return $self->render(json => { error => 'Nenhuma mensagem para salvar' }, status => 400) unless $id;
+
+  $self->render(status => 201, json => { id => $id });
+}
+
+# Valida `messages` (array de objetos {role, content, meta}). Devolve a
+# mensagem de erro, ou undef. Usada ao salvar e ao continuar (#1128).
+sub _erro_mensagens ($messages) {
+  return 'messages deve ser um array' unless ref $messages eq 'ARRAY';
   my $valid_msgs = 0;
   for my $msg (@$messages) {
     next unless ref $msg eq 'HASH';
@@ -149,21 +158,39 @@ sub save_conversa ($self) {
     # Postgres recusaria com "invalid input syntax for type json" e a
     # requisição estoura em 500 com a página de erro em HTML.
     my $meta = $msg->{meta};
-    return $self->render(json => { error => 'meta deve ser um objeto JSON' }, status => 400)
-      if defined $meta && ref $meta ne 'HASH';
+    return 'meta deve ser um objeto JSON' if defined $meta && ref $meta ne 'HASH';
 
     my $role = $msg->{role} // '';
     my $content = $msg->{content} // '';
     $valid_msgs++ if $role =~ /^(user|assistant)$/ && length($content);
   }
-  return $self->render(json => { error => 'Nenhuma mensagem válida (role: user|assistant, content não vazio)' }, status => 400)
-    unless $valid_msgs;
+  return 'Nenhuma mensagem válida (role: user|assistant, content não vazio)' unless $valid_msgs;
+  return undef;
+}
+
+# ---------------------------------------------------------------------------
+# POST /api/chat/conversas/:id/mensagens
+#
+# #1128 (rodada HC, HC-01, D-HC-2): continuar uma conversa salva. As
+# mensagens novas entram no fim da MESMA conversa; só o dono a acha (a de
+# outro gestor dá 404, sem distinguir). Body: { titulo?, messages: [...] }.
+# ---------------------------------------------------------------------------
+sub append_conversa ($self) {
+  my $gestor = $self->stash('gestor') or return $self->unauthorized;
+  my $id = $self->param('id') // '';
+  return $self->render(json => { error => 'Conversa não encontrada' }, status => 404) unless $id =~ /^\d{1,12}\z/;
+  my $input = $self->req->json // {};
+  return $self->bad_req unless ref $input eq 'HASH';
+
+  my $erro = _erro_mensagens($input->{messages});
+  return $self->render(json => { error => $erro }, status => 400) if $erro;
+  my $titulo = $input->{titulo};
+  $titulo = undef if defined $titulo && (ref $titulo || $titulo !~ /\S/);
 
   my $model = $self->instantiate_model(model => 'Chat::Conversas');
-  my $id = $model->save_conversa($gestor->{id} + 0, $input);
-  return $self->render(json => { error => 'Nenhuma mensagem para salvar' }, status => 400) unless $id;
-
-  $self->render(status => 201, json => { id => $id });
+  my $n = $model->append_conversa($gestor->{id} + 0, $id + 0, { messages => $input->{messages}, titulo => $titulo });
+  return $self->render(json => { error => 'Conversa não encontrada' }, status => 404) unless defined $n;
+  $self->render(json => { id => $id + 0, novas => $n });
 }
 
 # ---------------------------------------------------------------------------

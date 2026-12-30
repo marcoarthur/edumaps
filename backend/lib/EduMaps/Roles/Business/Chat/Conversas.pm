@@ -33,6 +33,24 @@ sub save_conversa ($self, $gestor_id, $args) {
   return $conv->id;
 }
 
+# #1128 (D-HC-2): as mensagens novas no fim da conversa do gestor. Devolve
+# quantas entraram, ou undef se a conversa não é dele. A data de criação (a do
+# calendário) não muda; a de atualização sim, e o título só se veio.
+sub append_conversa ($self, $gestor_id, $id, $args) {
+  my $conv = $self->schema->resultset('ChatConversa')->search({ id => $id, gestor_id => $gestor_id })->single
+    or return undef;
+  my $n = 0;
+  my $txn = $self->schema->txn_scope_guard;
+  for my $msg (@{ $args->{messages} // [] }) {
+    next unless ref $msg eq 'HASH' && ($msg->{role} // '') =~ /^(user|assistant)$/ && length($msg->{content} // '');
+    $conv->add_to_mensagens({ role => $msg->{role}, content => $msg->{content}, meta => $msg->{meta} });
+    $n++;
+  }
+  $conv->update({ updated_at => \'now()', (defined $args->{titulo} ? (titulo => $args->{titulo}) : ()) });
+  $txn->commit;
+  return $n;
+}
+
 # Filtro por DIA de created_at, inclusivo nas duas pontas, no fuso `tz`
 # (o do navegador; sem ele, UTC, que é o fuso dos bancos) — o mesmo critério
 # do calendário. Usado pela lista e pelo export. Devolve pares para o `where`.
@@ -163,35 +181,51 @@ sub search_conversas ($self, $gestor_id, $q, $opts = {}) {
   my $per_page = $opts->{per_page} // 20;
   my $offset   = ($page - 1) * $per_page;
 
+  # #1129 (HC-02): a configuração `pt_sem_acento` (change busca_sem_acento)
+  # ignora os acentos ("matriculas" acha "Matrículas") e destaca a palavra do
+  # texto original; o título da conversa também entra. A conversa casa por uma
+  # mensagem (o trecho vem da primeira) ou só pelo título (o trecho é o título).
   my $sql = <<"SQL";
     WITH tsq AS (
-      SELECT plainto_tsquery('portuguese', ?) AS query
+      SELECT plainto_tsquery('public.pt_sem_acento', ?) AS query
     ),
-    casadas AS (
+    por_mensagem AS (
       SELECT DISTINCT ON (c.id)
-             c.id, c.titulo, c.created_at, c.updated_at,
-             ts_headline('portuguese',
-                         translate(m.content, ?, ''),
-                         tsq.query, ?) AS headline
+             c.id, ts_headline('public.pt_sem_acento', translate(m.content, ?, ''), tsq.query, ?) AS headline
       FROM clean.chat_conversas c
       JOIN clean.chat_mensagens m ON m.conversa_id = c.id
       CROSS JOIN tsq
       WHERE c.gestor_id = ?
-        AND to_tsvector('portuguese', m.content) @@ tsq.query
+        AND to_tsvector('public.pt_sem_acento', m.content) @@ tsq.query
       ORDER BY c.id, m.created_at, m.id
+    ),
+    casadas AS (
+      SELECT c.id, c.titulo, c.created_at, c.updated_at,
+             COALESCE(pm.headline,
+                      ts_headline('public.pt_sem_acento', translate(c.titulo, ?, ''), tsq.query, ?)) AS headline
+      FROM clean.chat_conversas c
+      CROSS JOIN tsq
+      LEFT JOIN por_mensagem pm ON pm.id = c.id
+      WHERE c.gestor_id = ?
+        AND (pm.id IS NOT NULL
+             OR to_tsvector('public.pt_sem_acento', COALESCE(c.titulo, '')) @@ tsq.query)
     )
     SELECT k.*,
-           (SELECT COUNT(*) FROM clean.chat_mensagens mm WHERE mm.conversa_id = k.id) AS msg_count
+           (SELECT COUNT(*) FROM clean.chat_mensagens mm WHERE mm.conversa_id = k.id) AS msg_count,
+           COUNT(*) OVER () AS total
     FROM casadas k
     ORDER BY k.created_at DESC, k.id DESC
     LIMIT ? OFFSET ?
 SQL
 
   my $sth = $self->schema->storage->dbh->prepare($sql);
-  $sth->execute($q, "$INI$FIM", "StartSel=$INI, StopSel=$FIM", $gestor_id, $per_page, $offset);
+  my $sel = "StartSel=$INI, StopSel=$FIM";
+  $sth->execute($q, "$INI$FIM", $sel, $gestor_id, "$INI$FIM", $sel, $gestor_id, $per_page, $offset);
 
   my @items;
+  my $total = 0;
   while (my $row = $sth->fetchrow_hashref) {
+    $total = $row->{total} + 0;
     my $partes = _partes_do_trecho($row->{headline});
     push @items, {
       id             => $row->{id} + 0,
@@ -204,20 +238,13 @@ SQL
     };
   }
 
-  # total count
-  my $count_sql = <<"SQL";
-    WITH tsq AS (
-      SELECT plainto_tsquery('portuguese', ?) AS query
-    )
-    SELECT COUNT(DISTINCT c.id)
-    FROM clean.chat_conversas c
-    JOIN clean.chat_mensagens m ON m.conversa_id = c.id
-    CROSS JOIN tsq
-    WHERE c.gestor_id = ?
-      AND to_tsvector('portuguese', m.content) @@ tsq.query
-SQL
-
-  my $total = $self->schema->storage->dbh->selectrow_array($count_sql, {}, $q, $gestor_id) // 0;
+  # Página além da última: o total sai de uma contagem à parte.
+  if (!@items && $offset > 0) {
+    $sth->execute($q, "$INI$FIM", $sel, $gestor_id, "$INI$FIM", $sel, $gestor_id, 1, 0);
+    my $row = $sth->fetchrow_hashref;
+    $total = $row ? $row->{total} + 0 : 0;
+    $sth->finish;
+  }
 
   return {
     items      => \@items,

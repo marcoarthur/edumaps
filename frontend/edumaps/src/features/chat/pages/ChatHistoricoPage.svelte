@@ -1,6 +1,7 @@
 <!-- src/features/chat/pages/ChatHistoricoPage.svelte -->
 <script>
   import { onMount } from "svelte";
+  import { router } from "@/app/router.svelte.js";
   import { ApiError } from "@/shared/api/client.js";
   import { restaurarSessao } from "@/features/gestor/utils/gestorAuth.js";
   import {
@@ -182,11 +183,11 @@
     }
   }
 
-  // "Ver conversa": a ChatPage ainda não sabe reabrir uma conversa salva
-  // (não lê id nem query param, e `getConversa` não é chamado em lugar
-  // nenhum). Em vez de deixar o clique como no-op silencioso, avisamos.
-  function abrirConversa() {
-    error = "Reabrir uma conversa salva ainda não está disponível.";
+  // #1128 (HC-01): "Ver conversa" abre a conversa salva no Assistente, para
+  // ler e continuar (as perguntas novas entram na mesma conversa).
+  function abrirConversa(id) {
+    if (!/^\d+$/.test(String(id ?? ""))) return;
+    router.navigate(`/chat/censo?conversa=${id}`);
   }
 
   // baixa o .md devolvido pela API. O `revokeObjectURL` vai num setTimeout:

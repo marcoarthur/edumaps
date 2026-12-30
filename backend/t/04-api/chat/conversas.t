@@ -261,6 +261,65 @@ subtest 'busca: uma linha por conversa, trecho sem marcação, contagem' => sub 
   $t->delete_ok("/api/chat/conversas/$id", $auth)->status_is(204);
 };
 
+subtest 'busca sem acento e pelo título (#1129)' => sub {
+  plan skip_all => 'migrations nao aplicadas' unless $has_tables;
+  my $auth = { Authorization => "Bearer $admin_token" };
+  my $id = $t->post_ok('/api/chat/conversas', $auth => json => {
+    titulo => 'Reunião de pais, março',
+    messages => [
+      { role => 'user',      content => 'Quantas matrículas de transição tem a escola?' },
+      { role => 'assistant', content => 'São 41 Matrículas na transição.' },
+    ],
+  })->status_is(201)->tx->res->json->{id};
+
+  my $json = $t->get_ok('/api/chat/conversas/search?q=matriculas+transicao', $auth)->status_is(200)->tx->res->json;
+  my ($c) = grep { $_->{id} == $id } @{ $json->{items} };
+  ok $c, 'sem acento acha a conversa com acento';
+  my @d = map { $_->{texto} } grep { $_->{destaque} } @{ $c->{snippet_partes} // [] };
+  ok( (grep { /matr[íi]culas/i } @d), 'o destaque mantém o acento do texto' );
+  ok( (grep { /^matrículas$/i } @d), 'a palavra destacada é a original, com acento' );
+
+  $json = $t->get_ok('/api/chat/conversas/search?q=reuniao+pais', $auth)->status_is(200)->tx->res->json;
+  ($c) = grep { $_->{id} == $id } @{ $json->{items} };
+  ok $c, 'acha pelo título, que não está nas mensagens';
+  like $c->{snippet}, qr/Reunião de pais/, 'o trecho é o título';
+  is $json->{total}, scalar(@{ $json->{items} }), 'total coerente';
+
+  $t->delete_ok("/api/chat/conversas/$id", $auth)->status_is(204);
+};
+
+subtest 'continuar a conversa salva (#1128)' => sub {
+  plan skip_all => 'migrations nao aplicadas' unless $has_tables;
+  my $auth = { Authorization => "Bearer $admin_token" };
+  my $id = $t->post_ok('/api/chat/conversas', $auth => json => {
+    titulo => 'distorção',
+    messages => [ { role => 'user', content => 'Qual a distorção idade-série?' }, { role => 'assistant', content => '12%.' } ],
+  })->status_is(201)->tx->res->json->{id};
+  my ($criada) = $dbh->selectrow_array('SELECT created_at FROM clean.chat_conversas WHERE id = ?', {}, $id);
+
+  $t->post_ok("/api/chat/conversas/$id/mensagens", $auth => json => {
+    messages => [ { role => 'user', content => 'E no 9º ano?' }, { role => 'assistant', content => '18%.' } ],
+  })->status_is(200)->json_is('/id' => $id)->json_is('/novas' => 2);
+
+  my $conv = $t->get_ok("/api/chat/conversas/$id", $auth)->status_is(200)->tx->res->json;
+  my $msgs = $conv->{mensagens} // $conv->{messages} // [];
+  is scalar(@$msgs), 4, 'as novas entram na mesma conversa';
+  is $msgs->[-1]{content}, '18%.', 'no fim';
+  is $conv->{titulo}, 'distorção', 'o título fica';
+  my ($criada2) = $dbh->selectrow_array('SELECT created_at FROM clean.chat_conversas WHERE id = ?', {}, $id);
+  is $criada2, $criada, 'a data de criação (a do calendário) não muda';
+
+  $t->post_ok("/api/chat/conversas/$id/mensagens", { Authorization => "Bearer $user_token" } => json => {
+    messages => [ { role => 'user', content => 'intruso' } ],
+  })->status_is(404, 'a conversa de outro gestor não existe para ele');
+  $t->post_ok("/api/chat/conversas/$id/mensagens", $auth => json => { messages => [] })->status_is(400);
+  $t->post_ok("/api/chat/conversas/abc/mensagens", $auth => json => { messages => [ { role => 'user', content => 'x' } ] })->status_is(404);
+  $t->post_ok("/api/chat/conversas/$id/mensagens", json => { messages => [ { role => 'user', content => 'x' } ] })->status_is(401);
+  is $dbh->selectrow_array('SELECT COUNT(*) FROM clean.chat_mensagens WHERE conversa_id = ?', {}, $id), 4, 'nada entrou pelos pedidos recusados';
+
+  $t->delete_ok("/api/chat/conversas/$id", $auth)->status_is(204);
+};
+
 subtest 'GET /api/chat/conversas/calendar — dias com conversas' => sub {
   plan skip_all => 'migrations nao aplicadas' unless $has_tables;
 

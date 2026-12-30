@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [ajuda-guiada-painel.md]
 funcionalidade: ../../funcionalidades/analise/historico-conversas.md
-ultima_revisao: 2026-11-01
+ultima_revisao: 2026-12-30
 ---
 
 # Reencontrar conversas com o Assistente do Censo
@@ -30,7 +30,9 @@ exporta tudo, algumas ou uma só em Markdown.
    o dia escolhido. Clique de novo no mesmo dia, ou em **Ver todas**, para
    voltar à lista completa. Use as setas do calendário para mudar de mês.
 4. **Por texto:** digite no campo de busca, acima da lista. Cada conversa
-   encontrada aparece uma vez, com o trecho em que o termo aparece destacado. A busca e o filtro
+   encontrada aparece uma vez, com o trecho em que o termo aparece destacado.
+   A busca ignora acentos (“matriculas” acha “Matrículas”) e olha também o
+   título que você deu à conversa. A busca e o filtro
    por dia não se somam:
    digitar uma busca desliga o dia, e escolher um dia limpa a busca.
 5. **Exportar:** **Exportar todas (.md)** baixa o histórico inteiro. Com um
@@ -40,7 +42,13 @@ exporta tudo, algumas ou uma só em Markdown.
    ela, inclusive as que passam das 20 mostradas na tela. Marque
    algumas e use **Exportar selecionadas**; ou use o ícone de exportar de uma
    conversa.
-6. **Como saber que deu certo:** com um dia escolhido, todas as conversas da
+6. **Continuar:** **Continuar no Assistente** abre a conversa no Assistente,
+   com as mensagens. As perguntas novas entram no fim, e **Salvar na
+   conversa** grava só as novas na mesma conversa, sem criar outra. O
+   Assistente responde a cada pergunta sozinha, sem ler as anteriores: diga de
+   novo a escola, a etapa ou o ano quando precisar. **Limpar conversa** solta a
+   conversa salva, e o próximo salvar cria uma nova.
+7. **Como saber que deu certo:** com um dia escolhido, todas as conversas da
    lista têm “Criada em” naquele dia.
 
 ## Entendendo os números
@@ -52,9 +60,8 @@ exportado também saem no seu horário (por exemplo, “25/09/2026 23:03”).
 
 ## Limitações conhecidas
 
-- Ainda não é possível reabrir uma conversa salva dentro do Assistente.
-- A busca procura no texto das mensagens, não no título da conversa.
-- A busca não ignora acentos (“matriculas” não encontra “Matrículas”).
+- Ao continuar uma conversa, o Assistente não lê as perguntas anteriores:
+  cada pergunta é respondida sozinha.
 - A busca mostra as 20 conversas mais recentes que casam, sem páginas seguintes: se o que procura não
   aparecer, use um termo mais específico.
 

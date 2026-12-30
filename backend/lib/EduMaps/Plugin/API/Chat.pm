@@ -21,6 +21,7 @@ sub register ($self, $app, @args) {
   $auth->get('/conversas/search')->to('chat#search_conversas')->name('chat_search_conversas');
   $auth->get('/conversas/export')->to('chat#export_conversas')->name('chat_export_conversas');
   $auth->get('/conversas/:id')->to('chat#show_conversa')->name('chat_show_conversa');
+  $auth->post('/conversas/:id/mensagens')->to('chat#append_conversa')->name('chat_append_conversa');   # #1128
   $auth->delete('/conversas/:id')->to('chat#delete_conversa')->name('chat_delete_conversa');
 }
 

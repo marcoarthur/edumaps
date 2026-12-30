@@ -36,6 +36,13 @@ anterior, e o pesquisador que precisa citá-lo.
 - Sistema pode exportar uma conversa, um conjunto selecionado, as conversas
   do dia escolhido no calendário, todas as que casam com uma busca ou todo o
   histórico em um arquivo Markdown, para leitura, citação ou arquivo.
+- Sistema pode encontrar conversas sem diferença de acento (“matriculas”
+  acha “Matrículas”, destacada como foi escrita) e também pelo título que o
+  gestor deu. (#1129)
+- Sistema pode reabrir uma conversa salva no assistente para continuar: as
+  perguntas novas entram no fim e são gravadas na mesma conversa, sem
+  duplicar. O assistente responde a cada pergunta sozinha, sem ler as
+  anteriores, e a tela diz isso. (#1128)
 - Sistema pode permitir que o gestor exclua uma conversa que não queira mais
   manter.
 
@@ -49,17 +56,13 @@ documento de trabalho.
 
 ## Limitações conhecidas
 
-- **Reabrir não funciona.** As conversas são guardadas e legíveis, mas
-  não é possível retomar uma conversa salva dentro do assistente: a
-  pergunta começa do zero. O histórico é registro e consulta, não sessão
-  retomada.
+- **Continuar não é memória.** A conversa salva reabre no assistente e
+  recebe as perguntas novas, mas o assistente responde a cada pergunta
+  sozinha, sem ler as anteriores (decisão D-HC-1 da rodada HC).
 - **Um dia por vez.** O filtro do calendário não seleciona intervalos, e não
   se combina com a busca por texto.
 - **A busca mostra até 20 conversas** (as mais recentes que casam), sem
   páginas seguintes; refine o termo se o que procura não aparecer.
-- **A busca não olha o título** da conversa, só o texto das mensagens.
-- **A busca não ignora acentos.** Procurar "matriculas" não encontra
-  "Matrículas"; é preciso digitar com acento.
 
 ## Relacionadas
 

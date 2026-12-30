@@ -266,3 +266,18 @@ describe("ChatHistoricoPage — exportar com dia escolhido", () => {
     expect(q.get("tz")).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
   });
 });
+
+describe("ChatHistoricoPage — continuar no Assistente (#1128)", () => {
+  it("abrir a conversa leva ao Assistente com o id", async () => {
+    render(ChatHistoricoPage);
+    const abrir = await screen.findAllByTestId("conversa-abrir");
+    expect(abrir[0]).toHaveAccessibleName("Abrir no Assistente: Matrículas");
+    const continuar = screen.getAllByTestId("conversa-continuar");
+    expect(continuar[0]).toHaveTextContent("Continuar no Assistente");
+    await fireEvent.click(continuar[0]);
+    expect(window.location.pathname).toBe("/chat/censo");
+    expect(window.location.search).toBe("?conversa=1");
+    expect(screen.queryByText(/ainda não está disponível/)).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+});
