@@ -12,7 +12,7 @@ test("rede-equipe @demo", async ({ demo, page }) => {
   demo.meta({
     titulo: "A equipe da escola e da rede, pela folha",
     descricao:
-      "A secretaria acha onde cada pessoa está na folha do SIOPE, quem está em duas escolas e quem está só na Secretaria. A diretora vê a equipe da escola por função e vínculo. Os nomes ficam nas contas, sem CPF e sem contato.",
+      "A secretaria acha onde cada pessoa está na folha do SIOPE e vê os efetivos ao lado do PNE. A diretora vê a equipe por função e vínculo. Em público, só as contagens. Os nomes ficam nas contas, sem CPF e sem contato.",
     funcionalidade: "A equipe da escola e da rede",
     publicos: ["secretaria", "gestor"],
   });
@@ -52,5 +52,13 @@ test("rede-equipe @demo", async ({ demo, page }) => {
   await demo.destacar(page.getByTestId("resposta"), "Catorze pessoas: doze no magistério, uma auxiliar e uma no apoio. A parte de temporários vem ao lado da rede.", 4);
   await demo.destacar(page.getByTestId("equipe-outra-pessoa"), "E o Bruno também está na Escola Jatobá, para combinar horários e substituições.", 3.5);
   await demo.destacar(page.getByTestId("equipe-como"), "O CPF não é mostrado, e os nomes ficam só na conta da escola e na da rede.", 3);
+
+  // Cena 3 — Em público, só as contagens (#1122).
+  await demo.cena("E em público?", "A folha da escola, sem login");
+  await page.evaluate(() => { localStorage.removeItem("edumaps_gestor_token"); localStorage.removeItem("edumaps_sessao_papel"); });
+  await demo.ir("/escola/payroll?inep=60974001&date=12-2025", "Qualquer pessoa abre a folha pública da escola.");
+  const quadro = page.getByTestId("equipe-publica");
+  await expect(quadro).toContainText("1 pessoa está também em outra escola da rede.");
+  await demo.destacar(quadro, "No alto, a equipe em contagens: as funções, a parte de temporários ao lado da rede e quantos estão em outra escola. Sem a lista de nomes no resumo.", 4.5);
   await demo.pausa(1);
 });

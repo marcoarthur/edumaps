@@ -105,6 +105,15 @@ subtest 'o gestor vê a equipe da escola e quem está em outra' => sub {
   is $jan->{mes}, 11, 'com o ano pedido, o mesmo critério';
 };
 
+subtest 'em público, só as contagens da escola (#1122)' => sub {
+  $t->get_ok("/api/school/$A/equipe?ano=19x7")->status_is(400);
+  my $r = $t->get_ok("/api/school/$A/equipe")->status_is(200)->tx->res->json;
+  is [ @{$r}{qw(ano mes)} ], [ $ANO, 11 ], 'o mesmo mês da conta da escola';
+  is [ @{ $r->{escola} }{qw(pessoas pct_temporarios multi_escola)} ], [ 3, 33.3, 1 ], 'a composição em contagens';
+  ok !exists $r->{tambem_em_outra}, 'sem a lista de quem está em outra escola';
+  unlike $t->tx->res->body, qr/EQUIPE|xxx\.\d|"cpf"/, 'nenhum nome nem CPF';
+};
+
 subtest 'a rede vê as escolas e busca pelo nome dentro da rede' => sub {
   my $pm = $t->app->model('Pesquisa');
   my $c = $pm->rede_conta_criar(undef, { nome => 'Rede Equipe', email => $REDE, cargo => 'Técnica' });

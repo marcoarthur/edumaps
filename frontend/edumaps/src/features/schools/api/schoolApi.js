@@ -31,6 +31,11 @@ export function getSchoolPayroll(codInep, date = "10-2025") {
   return apiClient.get(`${BASE}/${codInep}/payroll`, { date });
 }
 
+/** #1122 (EQ-02): a equipe da escola na folha, só contagens. */
+export function getEquipePublica(codInep, ano = null) {
+  return apiClient.get(`${BASE}/${codInep}/equipe${ano ? `?ano=${ano}` : ""}`);
+}
+
 export function getSchoolPanelData(codInep) {
   return apiClient.get(`${BASE}/${codInep}/panel/info`);
 }

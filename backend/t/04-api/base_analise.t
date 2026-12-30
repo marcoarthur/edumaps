@@ -765,6 +765,10 @@ subtest 'mês com a folha pela metade (#557)' => sub {
   is [ @$b[ @i{qw(meses_completos gasto_pessoal_meses_completos)} ] ], ['', ''], 'escola sem folha: vazio';
   is $b->[ $i{meses_folha_incompletos} ], '', 'escola sem folha: vazio';
   ok $i{meses_folha_incompletos} == $i{meses_folha} + 1, 'logo depois de meses_folha';
+  # #1122 (EQ-02): a equipe da escola no mês de referência (dezembro, completo)
+  is [ @$a[ @i{qw(folha_equipe_mes folha_equipe_pessoas folha_equipe_pct_temporarios folha_equipe_em_outra_escola)} ] ], ['12', '4', '0', '0'],
+    'a equipe da escola: 4 pessoas em dezembro, nenhuma temporária nem em outra escola';
+  is $b->[ $i{folha_equipe_pessoas} ], '', 'escola sem folha: vazio';
 
   my $r = $t->get_ok("/api/school/$A/finance?ano=$ANO_F")->status_is(200)->tx->res->json;
   is [ map { $_->{nome} } @{ $r->{meses_incompletos} // [] } ], ['maio'], 'painel financeiro com o mês incompleto';

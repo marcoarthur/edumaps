@@ -39,3 +39,13 @@ describe("equipe", () => {
     expect(buscaValida("bia")).toBe(true);
   });
 });
+
+import { resumoEquipePublica } from "./equipe.js";
+describe("resumoEquipePublica (#1122)", () => {
+  it("só contagens", () => {
+    const r = resumoEquipePublica({ ano: 1997, mes_nome: "Novembro", escola: comp, rede: { pct_temporarios: 40 } });
+    expect(r.frase).toMatch(/^Em novembro de 1997, a folha põe 3 pessoas na escola/);
+    expect(r.linhas).toEqual(["33,3% da equipe é temporária; na rede, 40%.", "1 pessoa está também em outra escola da rede."]);
+  });
+  it("sem escola na folha", () => expect(resumoEquipePublica({ escola: null })).toBe(null));
+});
