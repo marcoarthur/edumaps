@@ -65,7 +65,9 @@ instalação; visitantes sem conta veem o convite para entrar.
 - Sistema pode responder o IDEB **só da edição mais recente**. A etapa sem
   nota nessa edição é dita com o ano da última, sem o número antigo. Quando
   a resposta vem só das consultas prontas, até os números pequenos são
-  conferidos (#1100).
+  conferidos (#1100). A soma e a diferença de dois números da mesma consulta
+  pequena contam como conferidas, e o aviso fica para o número que não sai
+  do resultado (#1110).
 - Sistema pode responder as **contagens da rede do município** da conta,
   com os números do painel da rede, por uma consulta pronta (#1101). São as
   escolas, as matrículas por etapa (a creche, a pré-escola…) e os

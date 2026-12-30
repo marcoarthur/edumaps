@@ -381,3 +381,35 @@ test_that("chat_ideb_comparacao: a escola diante da rede em todas as etapas (AG-
   expect_equal(out$contagens$diferenca_ideb, c(0.5, 0.5))
   expect_equal(edumapsAnalytics:::chat_ideb_comparacao(res[3:5, ])$texto, "")
 })
+
+test_that("chat_numeros_sem_fonte: soma e diferença de dois valores de uma consulta não ganham aviso (AG-04)", {
+  f <- edumapsAnalytics:::chat_numeros_sem_fonte
+  # pretos + pardos (SQL livre, uma linha)
+  cor <- data.frame(qt_mat_bas_preta = 2L, qt_mat_bas_parda = 606L, qt_mat_bas_branca = 75L, qt_mat_bas_nd = 3L)
+  expect_length(f("2 pretos e 606 pardos: 608 no total.", list(cor), pequenos = TRUE), 0)
+  # creche + pré-escola e EJA + educação especial (os totais da rede)
+  ibi <- data.frame(rede = "municipal", escolas = 35L, matriculas = 15036L, creche = 907L, pre_escola = 2946L,
+                    anos_iniciais = 7321L, anos_finais = 3780L, ensino_medio = 0L, eja = 82L,
+                    educacao_especial = 807L, educacao_profissional = 0L, professores = 1178L, ano_censo = 2025L)
+  expect_length(f("A educação infantil tem 3.853 matrículas; EJA e educação especial, 889.", list(ibi)), 0)
+  # a diferença entre duas linhas da série da escola, com muitas outras consultas juntas
+  serie <- data.frame(ano = rep(c(2023L, 2024L, 2025L), each = 3), etapa = rep(c("total", "anos iniciais", "anos finais"), 3),
+                      matriculas = c(667L, 400L, 267L, 715L, 430L, 285L, 689L, 410L, 279L))
+  muitos <- data.frame(x = seq(1001, 1200, by = 3))
+  expect_length(f("A escola caiu 26 alunos, de 715 para 689.", list(serie, muitos)), 0)
+  # os números inventados das rodadas seguem com aviso
+  tau <- data.frame(rede = "municipal", escolas = 127L, matriculas = 39225L, creche = 5673L, pre_escola = 5606L,
+                    anos_iniciais = 15039L, anos_finais = 12454L, ensino_medio = 0L, eja = 93L,
+                    educacao_especial = 2014L, educacao_profissional = 360L, professores = 1807L, ano_censo = 2025L)
+  tau_serie <- data.frame(ano = 2023:2025, escolas = c(123L, 123L, 124L), matriculas = c(41051L, 40365L, 39225L),
+                          creche = c(5549L, 5863L, 5673L), pre_escola = c(5946L, 5994L, 5606L))
+  expect_true("26.847" %in% f("A rede tem 26.847 alunos na creche.", list(tau, tau_serie)))
+  ibi_serie <- data.frame(ano = 2023:2025, escolas = 35L, matriculas = c(15913L, 15495L, 15036L),
+                          creche = c(877L, 838L, 907L), pre_escola = c(3339L, 3186L, 2946L))
+  sem <- f("Em 2024 eram 8.675 matrículas: um ganho de 7.361.", list(ibi, ibi_serie))
+  expect_true(all(c("8.675", "7.361") %in% sem))
+  # consulta grande: sem pares
+  expect_length(edumapsAnalytics:::chat_pares_consulta(data.frame(x = 1:40 * 7)), 0)
+  # os anos não entram nos pares
+  expect_false(4049 %in% edumapsAnalytics:::chat_pares_consulta(data.frame(ano = 2024L, n = 2025L)))
+})
