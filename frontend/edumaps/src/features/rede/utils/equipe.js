@@ -46,7 +46,7 @@ export function respostaEscolaEquipe(d) {
 
 /** A frase-resposta de uma rede: { frase, itens } */
 export function respostaRedeEquipe(r) {
-  if (!r?.ano) return { frase: `A folha de ${r?.municipio ?? "a rede"} não está no SIOPE.`, itens: [] };
+  if (!r?.ano) return { frase: `A folha de ${r?.municipio ?? "a rede"} (SIOPE) não está na base do EduMaps.`, itens: [] };
   const esc = r.escolas ?? [];
   const frase = `Em ${quando(r)}, a folha de ${r.municipio} põe a equipe em ${plural(esc.length, "escola", "escolas")}; `
     + `${plural(r.pessoas_multi_escola ?? 0, "pessoa está", "pessoas estão")} em duas escolas ou mais e `
