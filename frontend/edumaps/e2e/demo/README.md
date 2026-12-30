@@ -197,6 +197,7 @@ Em 2026-12-30: 21 de 58 (36%).
 | `escola-busca` | a busca de escolas pelo nome, sem login, com uma escola real do banco de fixtures (#1135) | comunidade, gestor, pesquisa, imprensa |
 | `escola-painel` | o painel público da escola, sem login; as posições no município são do recorte do banco de fixtures, e o vídeo diz isso (#1135) | comunidade, gestor, pesquisa, imprensa |
 | `base-roteiro` | a ajuda guiada da base de análise, sem login (#1145) | pesquisa |
+| `historico-busca-dia` | o histórico do Assistente: quantas casam, "Mostrar mais" e a busca dentro do dia (#1147) | gestor, pesquisa |
 | `rede-roteiro` | a ajuda guiada do painel da rede, aberta pelo "?" do menu (#1131) | secretaria |
 | `historico-continuar` | a busca do histórico sem acento e pelo título, e a conversa salva aberta no Assistente para continuar (#1128, #1129) | gestor |
 | `analises-busca` | na página Análises, a busca pela pergunta acha a seção certa dentro de uma análise, e o link abre a seção recolhida (#1126) | pesquisa, secretaria, controle, imprensa |

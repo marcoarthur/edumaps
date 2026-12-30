@@ -675,6 +675,24 @@ if ($demo eq 'historico-continuar') {
   }
 }
 
+if ($demo eq 'historico-busca-dia') {
+  # #1147 (rodada HD): 22 conversas salvas da Diretora Helena sobre matrícula
+  # (texto fictício, sem chamar o modelo); duas no dia 10 deste mês, ao meio-dia
+  # de Brasília, para o dia e a busca valerem juntos; as outras, hoje.
+  my @ids;
+  for my $n (1 .. 22) {
+    my $r = $ua->post('/api/chat/conversas' => { Authorization => "Bearer $token" } => json => {
+      titulo => "Matrícula, consulta $n", messages => [
+        { role => 'user', content => "Como ficou a matrícula da turma $n?", meta => {} },
+        { role => 'assistant', content => "A turma $n tem matrículas declaradas no Censo.", meta => {} } ],
+    })->result;
+    die 'conversa: ' . $r->code . ' ' . $r->body . "\n" unless $r->is_success;
+    push @ids, $r->json->{id};
+  }
+  $dbh->do(q{UPDATE clean.chat_conversas SET created_at = (date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '9 days 12 hours')
+             AT TIME ZONE 'America/Sao_Paulo' WHERE id = ANY(?)}, {}, [ @ids[0, 1] ]);
+}
+
 if ($demo eq 'rede-acumulo') {
   # #1117 (BP-02): a folha fictícia de dezembro de 2025 de Vila Esperança. A
   # mesma pessoa aparece em duas linhas (uma por fonte), como no SIOPE: conta

@@ -180,6 +180,16 @@ sub search_conversas ($self, $gestor_id, $q, $opts = {}) {
   my $page     = $opts->{page} // 1;
   my $per_page = $opts->{per_page} // 20;
   my $offset   = ($page - 1) * $per_page;
+  # #1147 (rodada HD, HD-01): o dia escolhido no calendário recorta a busca,
+  # com o mesmo critério de _filtro_dia (o dia no fuso de quem usa).
+  my $tz = $opts->{tz} // 'UTC';
+  my ($dia_sql, @dia_bind) = ('');
+  for ([from => '>='], [to => '<=']) {
+    my ($k, $op) = @$_;
+    next unless $opts->{$k};
+    $dia_sql .= " AND (c.created_at AT TIME ZONE ?)::date $op ?::date";
+    push @dia_bind, $tz, $opts->{$k};
+  }
 
   # #1129 (HC-02): a configuração `pt_sem_acento` (change busca_sem_acento)
   # ignora os acentos ("matriculas" acha "Matrículas") e destaca a palavra do
@@ -206,7 +216,7 @@ sub search_conversas ($self, $gestor_id, $q, $opts = {}) {
       FROM clean.chat_conversas c
       CROSS JOIN tsq
       LEFT JOIN por_mensagem pm ON pm.id = c.id
-      WHERE c.gestor_id = ?
+      WHERE c.gestor_id = ?$dia_sql
         AND (pm.id IS NOT NULL
              OR to_tsvector('public.pt_sem_acento', COALESCE(c.titulo, '')) @@ tsq.query)
     )
@@ -220,7 +230,7 @@ SQL
 
   my $sth = $self->schema->storage->dbh->prepare($sql);
   my $sel = "StartSel=$INI, StopSel=$FIM";
-  $sth->execute($q, "$INI$FIM", $sel, $gestor_id, "$INI$FIM", $sel, $gestor_id, $per_page, $offset);
+  $sth->execute($q, "$INI$FIM", $sel, $gestor_id, "$INI$FIM", $sel, $gestor_id, @dia_bind, $per_page, $offset);
 
   my @items;
   my $total = 0;
@@ -240,7 +250,7 @@ SQL
 
   # Página além da última: o total sai de uma contagem à parte.
   if (!@items && $offset > 0) {
-    $sth->execute($q, "$INI$FIM", $sel, $gestor_id, "$INI$FIM", $sel, $gestor_id, 1, 0);
+    $sth->execute($q, "$INI$FIM", $sel, $gestor_id, "$INI$FIM", $sel, $gestor_id, @dia_bind, 1, 0);
     my $row = $sth->fetchrow_hashref;
     $total = $row ? $row->{total} + 0 : 0;
     $sth->finish;

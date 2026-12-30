@@ -266,7 +266,8 @@ sub delete_conversa ($self) {
 # GET /api/chat/conversas/search
 #
 # Busca full-text no conteúdo das mensagens.
-# Query: q (termo), page, per_page
+# Query: q (termo), page, per_page, from/to/tz (#1147: o dia do calendário,
+# com o mesmo critério da lista)
 # ---------------------------------------------------------------------------
 
 sub search_conversas ($self) {
@@ -276,12 +277,20 @@ sub search_conversas ($self) {
   $v->required('q', 'trim')->size(1, 200);
   $v->optional('page', 'trim')->num;
   $v->optional('per_page', 'trim')->num;
+  $v->optional('from', 'trim')->like(qr/^\d{4}-\d{2}-\d{2}$/);
+  $v->optional('to', 'trim')->like(qr/^\d{4}-\d{2}-\d{2}$/);
+  $v->optional('tz', 'trim');
   return $self->bad_req if $v->has_error;
 
   my $model = $self->instantiate_model(model => 'Chat::Conversas');
+  my $tz = $v->param('tz');
+  return $self->bad_req if defined $tz && !$model->fuso_valido($tz);
   my $res = $model->search_conversas($gestor->{id} + 0, $v->param('q'), {
     page     => $v->param('page') // 1,
     per_page => $v->param('per_page') // 20,
+    from     => $v->param('from'),
+    to       => $v->param('to'),
+    tz       => $tz,
   });
   $self->render(json => $res);
 }

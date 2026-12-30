@@ -111,59 +111,64 @@
     }
   }
 
-  function debouncedSearch() {
-    if (searchDebounce) clearTimeout(searchDebounce);
-    searchDebounce = setTimeout(async () => {
-      if (!searchQuery.trim()) {
-        searchResults = [];
-        isSearching = false;
-        return;
-      }
-      isSearching = true;
-      searchPage = 1;
-      try {
-        const res = await searchConversas({ q: searchQuery, page: 1, per_page: 20 });
-        searchResults = res.items;
-        searchTotal = res.total;
-      } catch (err) {
-        console.warn("[historico] erro na busca:", err);
-        searchResults = [];
-      } finally {
-        isSearching = false;
-      }
-    }, 300);
+  // #1147 (rodada HD): a busca recebe o dia do calendário (D-HD-1) e traz as
+  // páginas seguintes com "Mostrar mais" (D-HD-2), de 20 em 20.
+  const POR_BUSCA = 20;
+  let ultimaBusca = 0;
+  async function buscar(pagina = 1) {
+    const termo = searchQuery.trim();
+    if (!termo) {
+      searchResults = [];
+      searchTotal = 0;
+      isSearching = false;
+      return;
+    }
+    const pedido = ++ultimaBusca;
+    isSearching = true;
+    try {
+      const filtroDia = selectedDate ? { from: selectedDate, to: selectedDate } : {};
+      const res = await searchConversas(comFuso({ q: termo, page: pagina, per_page: POR_BUSCA, ...filtroDia }));
+      if (pedido !== ultimaBusca) return;
+      searchResults = pagina === 1 ? res.items : [...searchResults, ...res.items];
+      searchTotal = res.total;
+      searchPage = pagina;
+    } catch (err) {
+      if (pedido !== ultimaBusca) return;
+      console.warn("[historico] erro na busca:", err);
+      if (pagina === 1) searchResults = [];
+    } finally {
+      if (pedido === ultimaBusca) isSearching = false;
+    }
   }
 
-  // Busca e filtro por dia não se combinam (a busca do servidor não recebe
-  // datas): digitar uma busca desliga o dia, e escolher um dia limpa a busca.
+  function debouncedSearch() {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => buscar(1), 300);
+  }
+
   function handleSearchInput() {
-    if (searchQuery.trim() && selectedDate) {
-      selectedDate = "";
-      loadConversas();
-    }
     debouncedSearch();
   }
 
-  // Clicar no dia filtra a lista; clicar de novo no mesmo dia volta a todas.
+  // Clicar no dia filtra a lista (e a busca, se houver); clicar de novo no
+  // mesmo dia volta a todas.
   function onCalendarSelect(date) {
     selectedDate = date === selectedDate ? "" : date;
-    if (searchQuery.trim()) {
-      if (searchDebounce) clearTimeout(searchDebounce);
-      searchQuery = "";
-      searchResults = [];
-      isSearching = false;
-    }
+    if (searchQuery.trim()) buscar(1);
     loadConversas();
   }
 
   function limparDia() {
     selectedDate = "";
+    if (searchQuery.trim()) buscar(1);
     loadConversas();
   }
 
   const mensagemVazia = $derived(
-    selectedDate && !searchQuery.trim()
-      ? `Nenhuma conversa salva em ${formatarDia(selectedDate)}.`
+    selectedDate
+      ? searchQuery.trim()
+        ? `Nenhuma conversa salva em ${formatarDia(selectedDate)} casa com a busca.`
+        : `Nenhuma conversa salva em ${formatarDia(selectedDate)}.`
       : "Nenhuma conversa encontrada.",
   );
 
@@ -213,15 +218,14 @@
   }
 
   // "Todas" segue o recorte da tela: com busca, as que casam com ela (todas,
-  // não só as 20 mostradas); com um dia escolhido, as daquele dia.
-  // (Busca e dia não coexistem: um desliga o outro.)
+  // não só as mostradas); com um dia escolhido, as daquele dia; com os dois,
+  // as do dia que casam (#1147).
   function exportAll() {
     const termo = searchQuery.trim();
-    const recorte = termo
-      ? { q: termo }
-      : selectedDate
-        ? { from: selectedDate, to: selectedDate }
-        : {};
+    const recorte = {
+      ...(termo ? { q: termo } : {}),
+      ...(selectedDate ? { from: selectedDate, to: selectedDate } : {}),
+    };
     exportConversas(comFuso({ all: true, ...recorte }))
       .then(salvarMarkdown)
       .catch(err => {
@@ -288,6 +292,10 @@
           />
           {#if isSearching}
             <p class="text-xs text-gray-500 mt-1">Buscando...</p>
+          {:else if searchQuery.trim() && searchTotal}
+            <p class="text-xs text-gray-600 mt-1" data-testid="historico-busca-total">
+              {searchTotal === 1 ? "1 conversa casa" : `${searchTotal} conversas casam`} com a busca{searchResults.length < searchTotal ? `; mostrando ${searchResults.length}` : ""}.
+            </p>
           {/if}
         </label>
       </div>
@@ -300,13 +308,13 @@
              Há um único campo de busca, o desta página: a lista tinha um
              segundo, ligado ao mesmo texto, que fazia a mesma busca. Os
              handlers de exportar/excluir também eram stubs vazios na lista. -->
-        {#if selectedDate && !searchQuery.trim()}
+        {#if selectedDate}
           <div
             class="mb-3 flex items-center justify-between gap-2 rounded-md bg-blue-50 border border-blue-100 px-3 py-2 text-sm text-blue-900"
             role="status"
             data-testid="historico-filtro-dia"
           >
-            <span>Mostrando as conversas salvas em <strong>{formatarDia(selectedDate)}</strong>.</span>
+            <span>{searchQuery.trim() ? "Mostrando as que casam com a busca, salvas em" : "Mostrando as conversas salvas em"} <strong>{formatarDia(selectedDate)}</strong>.</span>
             <button type="button" onclick={limparDia} class="text-blue-700 font-medium hover:underline">Ver todas</button>
           </div>
         {/if}
@@ -326,6 +334,12 @@
           onDelete={handleDelete}
           onOpen={abrirConversa}
         />
+      {#if searchQuery.trim() && searchResults.length < searchTotal}
+        <div class="mt-3 flex justify-center">
+          <button type="button" onclick={() => buscar(searchPage + 1)} disabled={isSearching} data-testid="historico-mostrar-mais"
+            class="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-200 disabled:opacity-50">Mostrar mais</button>
+        </div>
+      {/if}
       <!-- A paginação é da lista completa (ou do dia); com busca ativa a tela
            mostra os resultados da busca, e paginar por baixo não muda nada. -->
       {#if totalPages > 1 && !searchQuery.trim()}
