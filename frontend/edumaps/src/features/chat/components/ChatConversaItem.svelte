@@ -67,6 +67,15 @@
     </div>
 
     <div class="flex items-center gap-2 flex-shrink-0">
+      <!-- #1128: a camada "abrir" (absolute) fica sob o texto do cartão; o
+           botão visível é o caminho certo para continuar a conversa. -->
+      <button
+        onclick={(e) => { e.stopPropagation(); onClick(); }}
+        class="px-2.5 py-1.5 text-sm font-medium text-blue-700 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors"
+        data-testid="conversa-continuar"
+      >
+        Continuar no Assistente
+      </button>
       <button
         onclick={(e) => { e.stopPropagation(); onExport(conversa.id); }}
         class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
@@ -93,6 +102,7 @@
   <button
     onclick={(e) => { e.stopPropagation(); onClick(); }}
     class="absolute inset-0 w-full h-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-    aria-label="Ver conversa"
+    aria-label={`Abrir no Assistente: ${conversa.titulo || "conversa sem título"}`}
+    data-testid="conversa-abrir"
   ></button>
 </article>

@@ -63,6 +63,16 @@ export function saveConversa(payload) {
 }
 
 /**
+ * #1128 (HC-01): as mensagens novas no fim de uma conversa salva do gestor.
+ * @param {string|number} id
+ * @param {{ messages: Array, titulo?: string }} payload
+ * @returns {Promise<{ id: number, novas: number }>}
+ */
+export function continuarConversa(id, payload) {
+  return apiClient.post(`/api/chat/conversas/${id}/mensagens`, payload);
+}
+
+/**
  * Lista conversas do gestor logado (paginado).
  * @param {Object} params
  * @param {number} [params.page=1]

@@ -653,6 +653,22 @@ if ($demo eq 'assistente-censo') {
   @out{qw(token papel)} = (login($ASSIST), 'gestor');
 }
 
+if ($demo eq 'historico-continuar') {
+  # #1128/#1129 (rodada HC): duas conversas salvas da Diretora Helena com o
+  # Assistente (texto fictício, sem chamar o modelo). A da reunião tem
+  # "Matrículas" e "transição" com acento; a busca sem acento acha.
+  for my $c (
+    [ 'Reunião de pais, março', [ [ user => 'Quantas matrículas de transição para o 6º ano a escola teve?' ],
+                                  [ assistant => 'Foram 41 Matrículas no 5º ano, a turma da transição para o 6º ano.' ] ] ],
+    [ 'Merenda', [ [ user => 'A escola tem cozinha?' ], [ assistant => 'Sim, a escola declara cozinha no Censo.' ] ] ],
+  ) {
+    my $r = $ua->post('/api/chat/conversas' => { Authorization => "Bearer $token" } => json => {
+      titulo => $c->[0], messages => [ map { { role => $_->[0], content => $_->[1], meta => {} } } @{ $c->[1] } ],
+    })->result;
+    die 'conversa: ' . $r->code . ' ' . $r->body . "\n" unless $r->is_success;
+  }
+}
+
 if ($demo eq 'rede-acumulo') {
   # #1117 (BP-02): a folha fictícia de dezembro de 2025 de Vila Esperança. A
   # mesma pessoa aparece em duas linhas (uma por fonte), como no SIOPE: conta

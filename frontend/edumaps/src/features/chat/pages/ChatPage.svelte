@@ -24,7 +24,7 @@
     extractChart,
     extractConferencia,
   } from "../api/chatApi.js";
-  import { saveConversa } from "../api/chatApi.js";
+  import { saveConversa, getConversa, continuarConversa } from "../api/chatApi.js";
   import { router } from "@/app/router.svelte.js";
   import ChatHistory from "../components/ChatHistory.svelte";
   import ChatInput from "../components/ChatInput.svelte";
@@ -38,6 +38,12 @@
 
   // ---- modal de salvar conversa -------------------------------------------
   let showSaveModal = $state(false);
+  // #1128 (HC-01): a conversa salva aberta pelo histórico (?conversa=ID). As
+  // mensagens até `baseCount` já estão gravadas; "Salvar na conversa" grava só
+  // as novas, na mesma conversa (D-HC-2).
+  let conversa = $state(null); // { id, titulo }
+  let baseCount = $state(0);
+  const novas = $derived(messages.length - baseCount);
   let saveTitle = $state("");
   let saving = $state(false);
   let saveError = $state(null);
@@ -71,6 +77,7 @@
       const me = await fetchMe();
       gestor = me;
       escopo = null;
+      await abrirConversaSalva();
       if (me?.cod_inep) {
         try {
           escopo = await getRecortePadrao(String(me.cod_inep));
@@ -88,6 +95,21 @@
       }
     } finally {
       carregando = false;
+    }
+  }
+
+  async function abrirConversaSalva() {
+    const id = new URLSearchParams(window.location.search).get("conversa") ?? "";
+    if (!/^\d{1,12}$/.test(id) || conversa?.id === Number(id)) return;
+    try {
+      const c = await getConversa(id);
+      const lista = c?.mensagens ?? c?.messages ?? [];
+      messages = lista.map((m) => ({ id: generateId(), role: m.role, content: m.content, meta: m.meta ?? {} }));
+      conversa = { id: Number(id), titulo: c?.titulo ?? null };
+      baseCount = messages.length;
+    } catch (err) {
+      if (is401(err)) throw err;
+      error = apiMessage(err, "Não foi possível abrir a conversa salva.");
     }
   }
 
@@ -195,6 +217,27 @@
   function clearChat() {
     messages = [];
     error = null;
+    // limpar também solta a conversa salva: o próximo salvar cria outra
+    conversa = null;
+    baseCount = 0;
+    if (window.location.search.includes("conversa=")) window.history.replaceState(window.history.state, "", "/chat/censo");
+  }
+
+  async function salvarNaConversa() {
+    if (!conversa || novas <= 0) return;
+    saving = true;
+    try {
+      await continuarConversa(conversa.id, {
+        messages: messages.slice(baseCount).map((m) => ({ role: m.role, content: m.content, meta: m.meta })),
+      });
+      baseCount = messages.length;
+      addToast("Perguntas novas salvas na conversa.", "success", 4000);
+    } catch (err) {
+      if (is401(err)) { precisaLogin = true; return; }
+      error = apiMessage(err, "Falha ao salvar na conversa");
+    } finally {
+      saving = false;
+    }
   }
 
   // ---- salvar conversa -----------------------------------------------------
@@ -256,6 +299,16 @@
         >
           Limpar conversa
         </button>
+        {#if conversa}
+        <button
+          onclick={salvarNaConversa}
+          disabled={novas <= 0 || saving}
+          data-testid="chat-salvar-na-conversa"
+          class="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 transition-colors"
+        >
+          Salvar na conversa
+        </button>
+        {:else}
         <button
           onclick={openSaveModal}
           disabled={messages.length === 0}
@@ -263,6 +316,7 @@
         >
           Salvar conversa
         </button>
+        {/if}
         <button
           onclick={goToHistorico}
           class="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-200 transition-colors"
@@ -272,6 +326,15 @@
       </div>
       {/if}
     </div>
+
+    {#if conversa}
+      <p class="mt-3 text-sm text-gray-700 bg-blue-50 border border-blue-200 rounded-md p-3" role="status" data-testid="chat-continuando">
+        Continuando a conversa <strong>{conversa.titulo || "sem título"}</strong>, salva no histórico. As perguntas novas entram no fim,
+        e "Salvar na conversa" as grava nela.
+        {novas > 0 ? `${novas} ${novas === 1 ? "mensagem nova ainda não salva" : "mensagens novas ainda não salvas"}.` : ""}
+        O Assistente responde a cada pergunta sozinha, sem ler as anteriores: diga de novo a escola, a etapa ou o ano quando precisar.
+      </p>
+    {/if}
 
     {#if error}
       <div class="mt-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md p-3 flex items-center justify-between">

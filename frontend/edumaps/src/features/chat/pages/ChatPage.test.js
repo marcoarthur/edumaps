@@ -200,4 +200,39 @@ describe("ChatPage", () => {
       await screen.findByText("Nenhuma mensagem ainda. Envie sua primeira pergunta!"),
     ).toBeInTheDocument();
   });
+
+  it("#1128: abre a conversa salva e grava só as perguntas novas nela", async () => {
+    let gravado = null;
+    server.use(
+      http.get("/api/chat/conversas/7", () => HttpResponse.json({
+        id: 7, titulo: "Distorção", mensagens: [
+          { role: "user", content: "Qual a distorção idade-série?", meta: {} },
+          { role: "assistant", content: "A distorção é de 12%.", meta: {} },
+        ],
+      })),
+      http.post("/api/chat/conversas/7/mensagens", async ({ request }) => {
+        gravado = await request.json();
+        return HttpResponse.json({ id: 7, novas: gravado.messages.length });
+      }),
+    );
+    window.history.replaceState(null, "", "/chat/censo?conversa=7");
+    render(ChatPage);
+    const aviso = await screen.findByTestId("chat-continuando");
+    expect(aviso).toHaveTextContent("Distorção");
+    expect(aviso).toHaveTextContent("sem ler as anteriores");
+    expect(await screen.findByText(/distorção é de 12%/)).toBeInTheDocument();
+    const salvar = screen.getByTestId("chat-salvar-na-conversa");
+    expect(salvar).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Salvar conversa" })).toBeNull();
+
+    await perguntar("Quantas escolas ativas existem?");
+    await waitFor(() => expect(salvar).not.toBeDisabled());
+    await fireEvent.click(salvar);
+    await waitFor(() => expect(gravado).not.toBeNull());
+    expect(gravado.messages[0]).toMatchObject({ role: "user", content: "Quantas escolas ativas existem?" });
+    expect(gravado.messages.some((m) => m.content === "A distorção é de 12%.")).toBe(false);
+    await waitFor(() => expect(salvar).toBeDisabled());
+    window.history.replaceState(null, "", "/");
+  });
 });
+
