@@ -78,7 +78,9 @@
 
   function dataHora(iso) {
     if (!iso) return "—";
-    const d = new Date(iso.replace(" ", "T"));
+    // #1164: o Postgres manda "2026-12-31 00:09:34.718985+00"; o fuso "+00"
+    // sem os minutos não é ISO, e a data aparecia crua e em UTC
+    const d = new Date(String(iso).replace(" ", "T").replace(/(\.\d{3})\d+/, "$1").replace(/([+-]\d{2})$/, "$1:00"));
     return Number.isNaN(d.getTime())
       ? iso
       : d.toLocaleDateString("pt-BR") +
@@ -194,6 +196,12 @@
             {:else}
               <div class="mt-3">
                 <OpcaoBars opcoes={p.opcoes ?? []} total={p.n_respondidas} />
+                {#if p.tipo === "multipla"}
+                  <!-- #1164: o % é das famílias que responderam, como no Mural -->
+                  <p class="mt-1 text-xs text-gray-600" data-testid="pesq-multipla-nota">
+                    Cada pessoa pode marcar mais de uma opção: o percentual é de quem respondeu à pergunta, e a soma passa de 100%.
+                  </p>
+                {/if}
               </div>
             {/if}
           </section>

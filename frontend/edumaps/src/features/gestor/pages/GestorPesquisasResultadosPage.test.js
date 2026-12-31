@@ -46,6 +46,9 @@ describe("GestorPesquisasResultadosPage", () => {
     expect(screen.getByTestId("opcao-bars")).toBeInTheDocument();
     expect(screen.getByText(/Tema 1/)).toBeInTheDocument();
     expect(screen.getByText(/Feira de foguetes!/)).toBeInTheDocument();
+    // #1164: a data da sugestão sai formatada (o mock manda o formato do Postgres)
+    expect(screen.getAllByText(/12\/09\/2026/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/\+00/)).toBeNull();
     expect(
       screen.queryByRole("heading", { name: "Entrar para ver resultados" }),
     ).not.toBeInTheDocument();

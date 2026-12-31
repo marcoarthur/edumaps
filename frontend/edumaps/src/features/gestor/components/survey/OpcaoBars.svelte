@@ -8,7 +8,9 @@
 
   const ROW_H = 30;
   const PAD_TOP = 18;
-  const LABEL_W = 118;
+  // #1164: a coluna do rótulo cresce com o rótulo mais longo (até 240 px);
+  // antes, "A comunicação com as famílias" saía cortado
+  const LABEL_W = $derived(Math.min(240, Math.max(118, ...opcoes.map((o) => String(o.label ?? "").length * 6.2))));
   const GAP = 10;
   const BAR_W = 132;
   const VALUE_W = 52;

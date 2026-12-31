@@ -198,8 +198,13 @@ sub survey_results ($self, $id) {
         $p->{id} + 0,
       );
       my %count = map { $_->{opcao_id} => $_->{c} + 0 } @$contagens;
-      my $total = 0;
-      $total += $_ for values %count;
+      # #1164 (rodada DR): o total é quem respondeu à pergunta, não a soma das
+      # marcas: na múltipla escolha, 9 de 10 famílias são 90% (como no Mural),
+      # e não 9 de 14 marcas. Na escolha única, dá o mesmo número.
+      my ($total) = map { $_->{n} + 0 } @{ $self->_rows(
+        'SELECT COUNT(DISTINCT resposta_id) AS n FROM clean.gestor_pesquisas_respostas_itens WHERE pergunta_id = ?',
+        $p->{id} + 0) };
+      $total //= 0;
 
       $entry->{opcoes} = [
         map {
