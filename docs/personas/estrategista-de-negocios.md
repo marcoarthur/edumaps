@@ -67,6 +67,12 @@
 
 ## Entradas
 
+### 2026-12-31 — Fim do ciclo de 30/12 (23 PRs, #1118 a #1165): a v2.124
+
+- A folha do SIOPE lida por pessoa (equipe, acúmulo, efetivos do PNE), a busca, os roteiros e os vídeos (29 de 58). P1 e P2 impacto alto; P4, P5 e P6 médio; P3 sem impacto. Vereditos mantidos.
+- No plano: a linha da versão; o risco "índice de pessoas" passa a mitigado (D-BP-1 aplicada); o passo 4h entregue, falta medir no volume real.
+- Pendências: o deploy e a medição no LXC na volta (~06/01); o AC-05; a nova rodada de personas depois dos merges.
+
 ### 2026-12-30 — Rodada BP, a busca de pessoas (planejada): a v2.123
 
 - A primeira rodada sobre uma funcionalidade que não existe: o escopo proposto e três decisões do developer (D-BP-1 a D-BP-3). Vereditos mantidos.
