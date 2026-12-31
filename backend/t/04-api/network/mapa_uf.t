@@ -38,11 +38,12 @@ subtest 'a malha da UF' => sub {
 
 subtest 'o mapa de cada indicador' => sub {
   for my $p (['geracao_futura', undef, 'divergente'], ['matriculas', 'total', 'divergente'], ['alem_geracao', 'creche', 'divergente'],
-             ['ideb', 'anos_finais', 'quintis'], ['ideb_inse', 'anos_iniciais', 'divergente'], ['pdde_retido', undef, 'pdde']) {
+             ['ideb', 'anos_finais', 'quintis'], ['ideb_inse', 'anos_iniciais', 'divergente'], ['pdde_retido', undef, 'pdde'],
+             ['magisterio_efetivo', undef, 'pne']) {
     my ($ind, $etapa, $escala) = @$p;
     my $url = "/api/redes/mapa-uf?uf=SP&indicador=$ind" . ($etapa ? "&etapa=$etapa" : '');
     $t->get_ok($url)->status_is(200)->json_is('/indicador', $ind)->json_is('/escala', $escala)
-      ->json_is('/versao', 'mapa-uf-v4')->json_is('/rede', 'municipal')->json_has('/fonte')->json_has('/indicadores/5')
+      ->json_is('/versao', 'mapa-uf-v5')->json_is('/rede', 'municipal')->json_has('/fonte')->json_has('/indicadores/5')
       ->json_is('/redes/1/id', 'estadual');
     my $r = $t->tx->res->json;
     is $r->{n_municipios}, $n_sp, "$ind: todos os municípios da UF";
@@ -108,6 +109,23 @@ subtest '#825: o IDEB contra o esperado pelo INSE' => sub {
 
 subtest 'sem indicador: a geração da pré até o último ano nascido' => sub {
   $t->get_ok('/api/redes/mapa-uf?uf=SP')->status_is(200)->json_is('/indicador', 'geracao_futura')->json_is('/etapa', 'pre_escola');
+};
+
+subtest 'o magistério efetivo: classes fixas pela referência do PNE (#1133)' => sub {
+  require EduMaps::Model::MapaUf;
+  my $M = 'EduMaps::Model::MapaUf';
+  is $M->classe_pne(undef), undef, 'sem valor, sem classe (o vínculo incerto)';
+  is $M->classe_pne(29.9), 1, 'menos de 30%: a crítica';
+  is $M->classe_pne(30), 2, '30% abre a classe 2';
+  is $M->classe_pne(69.9), 3, 'de 50% a 70%';
+  is $M->classe_pne(89.9), 4, 'abaixo da referência';
+  is $M->classe_pne(90), 5, '90%: a referência do PNE';
+  my $txt = $M->textos('pne', 'pct');
+  like $txt->[4], qr/referência do PNE/, 'a legenda diz referência';
+  ok !(grep { /cumpre/i } @$txt), 'a legenda não diz se cumpre (D-MF-3)';
+  $t->get_ok('/api/redes/mapa-uf?uf=SP&indicador=magisterio_efetivo')->status_is(200)
+    ->json_is('/quebras', [30, 50, 70, 90])->json_like('/aviso', qr/não o quadro de pessoal/)
+    ->json_like('/explica', qr/não diz se a rede cumpre/);
 };
 
 done_testing;

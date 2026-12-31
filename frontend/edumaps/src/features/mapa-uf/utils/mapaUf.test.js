@@ -100,3 +100,36 @@ describe("mapaUf (#825)", () => {
     expect(tabelaMapa(DADOS).cabecalho).not.toContain("ideb_esperado");
   });
 });
+
+// #1133 (MF-01): o magistério efetivo no mapa
+describe("o magistério efetivo (#1133)", () => {
+  const dados = {
+    indicador: "magisterio_efetivo", escala: "pne", unidade: "pct", rede: "municipal", versao: "mapa-uf-v5",
+    rotulo: "O magistério efetivo da rede municipal", periodo: { ano: 2025, mes: "dezembro", metodo: "efetivos-v1" },
+    classes: [1, 2, 3, 4, 5].map((c) => ({ classe: c, texto: `c${c}` })),
+    municipios: [
+      { codigo_ibge: "5100102", municipio: "A", valor: 22.5, classe: 1, magisterio: 40, magisterio_efetivos: 9, mes: 12, vinculo_incerto: false },
+      { codigo_ibge: "5100201", municipio: "B", valor: null, classe: null, magisterio: 30, magisterio_efetivos: 2, mes: 12, vinculo_incerto: true },
+    ],
+  };
+  it("cores sequenciais, do vermelho ao azul, e o cinza sem dado", () => {
+    expect(corClasse(1, "pne")).toBe("#b2182b");
+    expect(corClasse(5, "pne")).toBe("#2166ac");
+    expect(corClasse(null, "pne")).toBe(COR_SEM_DADO);
+  });
+  it("o valor sem sinal, e o vínculo incerto dito", () => {
+    expect(textoValor(dados, dados.municipios[0])).toBe("22,5% efetivo");
+    expect(textoValor(dados, dados.municipios[1])).toMatch(/vínculo incerto/);
+  });
+  it("o período é o mês da folha", () => {
+    expect(textoPeriodo(dados)).toBe("folha de dezembro de 2025");
+    expect(tituloMapa(dados)).toBe("O magistério efetivo da rede municipal (folha de dezembro de 2025)");
+  });
+  it("o CSV leva as contagens, o mês, o vínculo incerto e o método", () => {
+    const { cabecalho, linhas } = tabelaMapa(dados);
+    expect(cabecalho.slice(-5)).toEqual(["magisterio", "magisterio_efetivos", "mes", "vinculo_incerto", "versao_metodo"]);
+    expect(linhas[0].slice(-5)).toEqual([40, 9, 12, "não", "efetivos-v1"]);
+    expect(linhas[1].slice(-5)).toEqual([30, 2, 12, "sim", "efetivos-v1"]);
+  });
+});
+

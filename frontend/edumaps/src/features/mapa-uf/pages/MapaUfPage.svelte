@@ -93,6 +93,12 @@
       return m.devido ? `${(m.sem_pagar ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} sem pagamento de `
         + `${m.devido.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 })} devidos (${m.escolas} escolas)` : "";
     }
+    if (dados?.escala === "pne") {
+      if (!m.magisterio) return "";
+      // a rede pequena muda de classe com uma pessoa (a especialista geoespacial, rodada MF)
+      const base = m.magisterio < 10 ? "; base pequena: uma pessoa muda a parte em mais de 10 pontos" : "";
+      return `${m.magisterio_efetivos.toLocaleString("pt-BR")} de ${m.magisterio.toLocaleString("pt-BR")} no magistério${base}`;
+    }
     if (dados?.indicador === "ideb_inse") return textoEsperado(m);
     if (dados?.indicador === "ideb") {
       const tipo = dados.rede === "estadual" ? (m.escolas === 1 ? "estadual" : "estaduais") : (m.escolas === 1 ? "municipal" : "municipais");
@@ -119,7 +125,7 @@
   <header>
     <h1 class="text-2xl font-bold text-gray-900">O mapa da UF</h1>
     <p class="text-sm text-gray-600 mt-1">
-      Os municípios da UF coloridos por um indicador da rede municipal (as crianças da idade, a matrícula, o IDEB, o IDEB contra o esperado pelo INSE e o PDDE retido)
+      Os municípios da UF coloridos por um indicador da rede municipal (as crianças da idade, a matrícula, o IDEB, o IDEB contra o esperado pelo INSE, o PDDE retido e o magistério efetivo)
       ou da rede estadual (o IDEB, com o ensino médio, o IDEB contra o INSE e a matrícula).
       O mapa mostra onde o problema se concentra; a frase abaixo dele diz se há uma região que se destaca.
       <a href={uf ? `/municipio/comparar-redes?uf=${uf}` : "/municipio/comparar-redes"} class="text-blue-700 underline">Comparar as redes em tabela →</a>
@@ -179,7 +185,7 @@
         <MapaUf {malha} {dados} escolhido={escolhido?.codigo_ibge ?? null} onEscolher={(m) => { escolhido = m; }} />
         <div class="space-y-4">
           <div class="text-xs text-gray-700" data-testid="legenda-mapa-uf">
-            <p class="font-semibold mb-1">Classes ({dados.escala === "quintis" ? (dados.rede === "estadual" ? "quintis dos municípios da UF" : "quintis das redes da UF") : dados.escala === "divergente" ? "quebras fixas" : "parte do devido"})</p>
+            <p class="font-semibold mb-1">Classes ({dados.escala === "quintis" ? (dados.rede === "estadual" ? "quintis dos municípios da UF" : "quintis das redes da UF") : dados.escala === "divergente" ? "quebras fixas" : dados.escala === "pne" ? "quebras fixas, pela referência do PNE" : "parte do devido"})</p>
             <ul class="space-y-0.5">
               {#each dados.classes as c (c.classe)}
                 <li class="flex items-center gap-2" data-testid="legenda-classe">
