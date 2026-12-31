@@ -31,7 +31,7 @@ describe("PisoListaPage (#601)", () => {
     expect(screen.getByTestId("resumo-lista-piso")).toHaveTextContent("150 temporários, 1 efetivo");
     expect(mocks.getPisoLista).toHaveBeenCalledWith("5103403", "2026");
     expect(screen.getByTestId("csv-lista-piso").getAttribute("href")).toBe("/api/city/5103403/piso?ano=2026&formato=csv");
-    expect(screen.getByTestId("contagem-lista-piso")).toHaveTextContent("151 pessoas · página 1 de 2");
+    expect(screen.getByTestId("contagem-lista-piso")).toHaveTextContent("151 pessoas · página 1 de 16"); // #1167: 10 por página
     // a menor base por 40 h está na página 2 pela ordem de nome; ordenar traz para a primeira
     expect(screen.queryByText("PESSOA 999")).toBeNull();
     await fireEvent.click(screen.getByText("Base por 40 h"));

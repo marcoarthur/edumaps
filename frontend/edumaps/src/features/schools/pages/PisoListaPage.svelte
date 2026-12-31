@@ -8,7 +8,9 @@
   import { getPisoLista, urlPisoCsv } from "../api/pisoApi.js";
   import { textoQuebraAno, textoPisoCusto } from "@/features/fontes/utils.js";
 
-  const POR_PAGINA = 100;
+  // #1167: 100 por página davam 12 telas em Cuiabá (20, 3,7 no celular); a busca, a
+  // paginação e o CSV com a lista inteira seguem
+  const POR_PAGINA = 10;
   let dados = $state(null);
   let loading = $state(true);
   let erro = $state(null);
@@ -124,7 +126,7 @@
     </div>
     <!-- #1024: dez colunas não cabem no celular; a tabela rola, a página não -->
     <div class="overflow-x-auto" data-testid="tabela-lista-piso">
-      <DataTable {columns} data={visiveis} caption="Profissionais do magistério abaixo do piso no ano"
+      <DataTable denso {columns} data={visiveis} caption="Profissionais do magistério abaixo do piso no ano"
         onsort={(campo, dir) => { ordem = { campo, dir }; pagina = 0; }} />
     </div>
   {/if}

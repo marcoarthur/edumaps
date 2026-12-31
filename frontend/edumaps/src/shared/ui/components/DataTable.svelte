@@ -19,7 +19,9 @@
    */
   import { ordenar } from '../ordenar.js';
 
-  let { columns = [], data = [], caption = '', footer = '', rowKey = 'id', onsort = undefined } = $props();
+  let { columns = [], data = [], caption = '', footer = '', rowKey = 'id', onsort = undefined, denso = false } = $props();
+  // #1167: tabela de muitas colunas (a lista do piso) com a célula mais estreita
+  let cel = $derived(denso ? 'px-2 py-1' : 'px-4 py-2');
 
   // Chave do {#each}: o rowKey quando é único e preenchido em todas as linhas;
   // senão, a posição da linha em `data` (estável ao ordenar).
@@ -70,7 +72,7 @@
     <tr>
       {#each columns as col}
         <th
-          class="px-4 py-2 text-left border-b-2 border-gray-300 bg-gray-100"
+          class="{cel} text-left border-b-2 border-gray-300 bg-gray-100"
           class:sortable={col.sortable !== false}
           class:cursor-pointer={col.sortable !== false}
           class:hover:bg-gray-200={col.sortable !== false}
@@ -90,7 +92,7 @@
     {#each sortedData as row (chaveUnica ? row[rowKey] : posicao.get(row))}
       <tr class="border-b border-gray-200 hover:bg-gray-50">
         {#each columns as col}
-          <td class="px-4 py-2">
+          <td class={cel}>
             <!-- Snippet e texto vêm em propriedades separadas: adivinhar pelo
                  nome da função (snippet*) falha com o código minificado. -->
             {#if col.cell}
