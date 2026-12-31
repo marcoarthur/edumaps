@@ -357,6 +357,8 @@ sub register($self, $app, @args) {
   $auth->get('/:cod_inep/calendario/ics' => $check)->to('gestor_calendario#ics')->name('gestor_calendario_ics');
   # #1030: a conferência do Censo (o último publicado ao lado do anterior)
   $auth->get('/:cod_inep/censo' => $check)->to('gestor_censo#mostrar')->name('gestor_conferencia_censo');
+  # #1116 (BP-01): a equipe da escola pela folha do SIOPE
+  $auth->get('/:cod_inep/equipe' => $check)->to('gestor_equipe#mostrar')->name('gestor_equipe');
   # #1031: os pedidos da rede à escola (só a conta confirmada responde)
   $auth->get('/:cod_inep/pedidos' => $check)->to('gestor_pedidos#lista')->name('gestor_pedidos');
   $auth->post('/:cod_inep/pedidos/:id/responder' => [ @$check, id => qr/\d{1,18}/ ])

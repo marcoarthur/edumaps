@@ -15,6 +15,7 @@ export { default as RedeMuralPage } from "./pages/RedeMuralPage.svelte";
 export { default as RedeFormacoesPage } from "./pages/RedeFormacoesPage.svelte";
 export { default as RedeCalendarioPage } from "./pages/RedeCalendarioPage.svelte";   // #1029
 export { default as RedeConferenciaCensoPage } from "./pages/RedeConferenciaCensoPage.svelte";   // #1030
+export { default as RedeEquipePage } from "./pages/RedeEquipePage.svelte";   // #1116
 export { default as RedeAcumuloPage } from "./pages/RedeAcumuloPage.svelte";   // #1117
 export { default as RedePedidosPage } from "./pages/RedePedidosPage.svelte";   // #1031
 export { default as RedeAutoavaliacaoPage } from "./pages/RedeAutoavaliacaoPage.svelte";   // #1033

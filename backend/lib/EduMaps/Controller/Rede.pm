@@ -185,6 +185,22 @@ sub acumulo($self) {
   $self->render(json => $out);
 }
 
+# #1116 (BP-01): a equipe das escolas da rede e a busca pelo nome dentro da
+# rede (?nome=, 3 letras ou mais; D-BP-1: só no escopo da conta).
+sub equipe($self) {
+  require EduMaps::Model::FolhaEquipe;
+  my $ano = $self->param('ano');
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano && $ano ne '' && $ano !~ /^\d{4}$/;
+  my $nome = $self->param('nome');
+  return $self->render(status => 400, json => { erro => 'nome_longo' }) if defined $nome && length($nome) > 80;
+  my ($v) = $self->_redes_vinculo;
+  my $out = eval { EduMaps::Model::FolhaEquipe->rede($self->app->schema->storage->dbh, $v,
+    ano => (defined $ano && $ano ne '' ? $ano : undef), nome => $nome) };
+  unless ($out) { $self->app->log->error("Rede equipe: $@"); return $self->render(json => { error => 'Não foi possível carregar a equipe da rede agora.' }, status => 500) }
+  $self->render(json => $out);
+}
+
 sub calendario_ics($self) {
   my ($de, $ate) = ($self->param('de'), $self->param('ate'));
   unless ($de || $ate) {

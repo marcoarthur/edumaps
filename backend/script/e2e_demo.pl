@@ -95,6 +95,9 @@ sub limpar {
     $dbh->do('DELETE FROM clean.folha_acumulo_pessoa WHERE cod6 = ANY(?)', {}, \@acu);
     $dbh->do('DELETE FROM analytics.folha_acumulo_rede WHERE cod6 = ANY(?)', {}, \@acu);
   }
+  # #1116 (demo rede-equipe): a equipe calculada da folha fictícia
+  $dbh->do('DELETE FROM analytics.folha_equipe_escola WHERE cod6 = ANY(?)', {}, \@acu)
+    if $dbh->selectrow_array(q{SELECT to_regclass('analytics.folha_equipe_escola')});
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $ACU_INEP);
   # #1042/#1048 (demo rede-convite-escolas): as escolas fictícias 60974002 a
   # 60974009, as contas convidadas nelas e o e-mail fictício da plataforma
@@ -675,6 +678,39 @@ if ($demo eq 'rede-acumulo') {
   );
   $f->execute(@$_) for @linhas;
   $dbh->do('SELECT analytics.refresh_folha_acumulo_pedaco(2025, ?)', {}, '9');
+}
+
+if ($demo eq 'rede-equipe') {
+  # #1116 (BP-01): a folha fictícia de dezembro de 2025 de Vila Esperança, em
+  # duas escolas. Bruno está nas duas; Fernanda e Gustavo só no total da
+  # Secretaria; Ana aparece em duas linhas (uma por fonte) e conta uma vez.
+  # Os nomes são inventados.
+  rede_conta();
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+             tp_situacao_funcionamento) VALUES (?, '60974002', 'Escola Municipal Jatobá', ?, ?, 'Vila Esperança', 'ZZ', 1)}, {}, $ANO, $DEP, $MUN);
+  my $c1 = substr($MUN, 0, 6);
+  my $f = $dbh->prepare(q{INSERT INTO clean.remuneracao_municipal
+    (ano, mes, cod_municipio, cod_inep, cpf, nome_profissional, categoria, tipo, carga_horaria, situacao, salario_total)
+    VALUES (2025, 'Dezembro', ?, ?, ?, ?, ?, ?, ?, ?, 3000)});
+  my $doc = [ 'Docente habilitado em curso de pedagogia', 'Profissionais do magistério' ];
+  my $aux = [ 'Auxiliar/Assistente Educacional', 'Outros profissionais da educação' ];
+  my $apo = [ 'Profissionais que exercem funções de secretaria escolar, alimentação escolar (merendeiras), multimeios didáticos e infraestrutura',
+              'Outros profissionais da educação' ];
+  my @l = (
+    [ $INEP, 'xxx.981.001-xx', 'ANA FICTÍCIA DOS SANTOS', $doc, 40, 'Efetivo' ],
+    [ $INEP, 'xxx.981.001-xx', 'ANA FICTÍCIA DOS SANTOS', $doc, 40, 'Efetivo' ],   # a linha da outra fonte
+    [ $INEP, 'xxx.982.002-xx', 'BRUNO EXEMPLO PEREIRA', $doc, 20, 'Temporário' ],
+    [ '60974002', 'xxx.982.002-xx', 'BRUNO EXEMPLO PEREIRA', $doc, 20, 'Efetivo' ],
+    [ $INEP, 'xxx.983.003-xx', 'CARLA MODELO SOUZA', $aux, 40, 'Efetivo' ],
+    [ $INEP, 'xxx.984.004-xx', 'DIEGO TESTE LIMA', $apo, 40, 'Temporário' ],
+    [ '60974002', 'xxx.985.005-xx', 'ELISA DEMONSTRAÇÃO ROCHA', $apo, 40, 'Cedido' ],
+    [ 99999999, 'xxx.986.006-xx', 'FERNANDA FICTÍCIA ALVES', $apo, 40, 'Comissionado' ],
+    [ 99999999, 'xxx.987.007-xx', 'GUSTAVO EXEMPLO MOTA', $apo, 40, 'Efetivo' ],
+    (map { [ $INEP, sprintf('xxx.988.%03d-xx', $_), "PROFESSORA FICTÍCIA $_", $doc, 40, $_ <= 2 ? 'Temporário' : 'Efetivo' ] } 1 .. 10),
+    (map { [ '60974002', sprintf('xxx.989.%03d-xx', $_), "PROFESSOR FICTÍCIO $_", $doc, 40, 'Efetivo' ] } 1 .. 5),
+  );
+  $f->execute($c1, $_->[0], $_->[1], $_->[2], @{ $_->[3] }, $_->[4], $_->[5]) for @l;
+  $dbh->do('SELECT analytics.refresh_folha_equipe_municipio(2025, ?)', {}, $c1);
 }
 
 if ($demo eq 'rede-conferencia-censo') {

@@ -43,6 +43,7 @@ Para diretores e coordenadores que acompanham a escola no EduMaps. Comece por
 | saber onde fazer a formação em gestão (as ofertas da rede, da UF e as nacionais) | [Onde fazer a formação em gestão](formacao-em-gestao.md) |
 | saber o que vence este mês e o que está atrasado (o calendário da escola, com o arquivo da agenda) | [O calendário da escola](calendario-da-escola.md) |
 | conferir o Censo antes do Educacenso (o que a escola declarou e o que mudou) | [Conferir o Censo antes do Educacenso](conferencia-do-censo.md) |
+| ver a equipe da escola na folha, por função e vínculo, e quem está também em outra escola | [A equipe da escola](equipe-da-escola.md) |
 | responder ao que a secretaria pediu (documento ou confirmação, com prazo) | [Responder aos pedidos da rede](pedidos-da-rede.md) |
 | fazer a autoavaliação da escola com a comunidade (Indique) e levar as prioridades ao plano | [A autoavaliação da escola](autoavaliacao.md) |
 | comparar as redes do município | [Redes do município](rede-municipal.md) |
