@@ -31,8 +31,10 @@ público, a comparação das redes da UF mostra apenas as contagens.
    pessoas, para conferir**: o nome, a carga na rede, a carga somada, onde a
    pessoa está (as escolas da rede, o total da Secretaria, os outros
    municípios) e o motivo.
-3. **O que fazer:** conferir cada nome com o RH da rede. Se a carga ou a
-   escola estiverem erradas na folha, corrigir no próximo envio ao SIOPE.
+3. **O que fazer:** conferir cada nome com o RH da rede. **Baixar a lista
+   (CSV)**, abaixo da tabela, leva a lista ao RH numa planilha, com as mesmas
+   colunas da tela, o mês e o aviso. Se a carga ou a escola estiverem erradas
+   na folha, corrigir no próximo envio ao SIOPE.
 4. **Como saber que deu certo:** depois da carga nova da folha, a pessoa sai
    da lista.
 
@@ -71,7 +73,8 @@ público, a comparação das redes da UF mostra apenas as contagens.
   transparência. Aqui, só a conta da própria rede os vê; a página pública
   mostra apenas as contagens de cada rede.
 - O CPF não é mostrado.
-- Use a lista para conferir a folha, não para expor pessoas.
+- Use a lista para conferir a folha, não para expor pessoas. O CSV traz só o
+  que a tela mostra (sem CPF nem contato); guarde-o como guarda a folha.
 
 ## Perguntas frequentes
 

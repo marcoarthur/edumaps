@@ -11,6 +11,8 @@
   import { Resposta, Secao } from "@/shared/ui";
   import { respostaRedeEquipe, ondeEquipe, porcento, nDe, buscaValida } from "../utils/equipe.js";
   import { itemEfetivosRede } from "@/features/comparar-redes/utils/efetivos.js";   // #1121
+  import { csv, baixarCsv } from "@/features/ranking-recorte/utils/formato.js";
+  import { csvEquipeEscolas } from "../utils/listasCsv.js";   // #1151
 
   const MOSTRAR = 15;
   let carregando = $state(true);
@@ -140,6 +142,10 @@
               {todas[rede.co_municipio] ? "Mostrar só as primeiras" : `Mostrar as ${rede.escolas.length} escolas`}
             </button>
           {/if}
+          <button type="button" class="mt-2 ml-3 text-sm text-acao underline underline-offset-2" data-testid="rede-equipe-csv"
+            onclick={() => { const t = csvEquipeEscolas(rede, dados.metodo); baixarCsv(t.nome, csv(t.cabecalho, t.linhas)); }}>
+            Baixar a equipe das escolas (CSV)
+          </button>
         </Secao>
       {/if}
     </div>

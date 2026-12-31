@@ -53,6 +53,9 @@ cargos.
   nomes, com a carga na rede, a carga somada, as escolas e os outros
   municípios, sem CPF. A pessoa conta uma vez por escola, função e carga (o
   SIOPE repete a pessoa em linhas por fonte). (#1117)
+- Sistema pode entregar à conta da rede a lista do acúmulo e a equipe das
+  escolas em CSV, com o que a tela mostra, para o RH conferir antes do envio
+  ao SIOPE; sem CPF nem contato. (#1151)
 
 ## O que o sistema não faz
 
