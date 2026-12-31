@@ -148,6 +148,8 @@ sub limpar {
   $dbh->do('DELETE FROM clean.mural_suspensoes WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.mural_periodos_eleitorais WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);
   $dbh->do('DELETE FROM clean.rede_pedidos WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #1031
+  $dbh->do('DELETE FROM clean.reunioes WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-calendario)
+  $dbh->do('DELETE FROM clean.manutencao_necessidades WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-manutencao)
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.gestor_pesquisas WHERE cod_inep = ?', {}, $INEP);
   $dbh->do('DELETE FROM clean.relacoes WHERE cod_inep = ?', {}, $INEP);
@@ -330,6 +332,44 @@ elsif ($demo eq 'relacoes-associacoes') {
                ON CONFLICT (cnpj) DO NOTHING},
              {}, cnpj_dv(sprintf '9890%04d0001', ++$n), $a->[0], $a->[1], $a->[2], $a->[4], $MUN, $lon, $lat + $a->[3], $VERSAO);
   }
+}
+elsif ($demo eq 'gestor-calendario') {
+  # #1153 (rodada DN): o calendário junta os prazos que a escola já tem. Duas
+  # ações do plano relativas a hoje (uma atrasada, uma no mês) e a reunião do
+  # conselho agendada, gravada direto (sem participantes: nenhum aviso sai).
+  my ($atras, $breve, $reuniao) = $dbh->selectrow_array(q{SELECT (current_date - 9)::text, (current_date + 12)::text,
+    to_char((current_date + 5) + time '18:30', 'YYYY-MM-DD"T"HH24:MI:SS') || '-03:00'});
+  $m->acao_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id}, meta_id => $meta->{id},
+    descricao => 'Comprar os livros do cantinho de leitura', responsavel => 'Joana Lima', prazo => $atras, fonte_recurso => 'pdde' });
+  $m->acao_criar($INEP, $gid, $pid, { objetivo_id => $obj->{id},
+    descricao => 'Formar os professores do 2º ano na roda de leitura', responsavel => 'Coordenação pedagógica', prazo => $breve });
+  $dbh->do(q{INSERT INTO clean.reunioes (cod_inep, gestor_id, titulo, quando, duracao_min, onde_label, pauta_texto)
+             VALUES (?, ?, 'Reunião do conselho escolar', ?::timestamptz, 90, 'Sala de leitura', 'A prestação de contas do PDDE e o cantinho de leitura.')},
+           {}, $INEP, $gid, $reuniao);
+}
+elsif ($demo eq 'gestor-reunioes') {
+  # #1153 (rodada DN): a reunião do conselho de ontem, ainda agendada, e a
+  # próxima. Gravadas direto, sem participantes: nenhum aviso sai.
+  my ($ontem, $prox) = $dbh->selectrow_array(q{SELECT
+    to_char((current_date - 1) + time '18:30', 'YYYY-MM-DD"T"HH24:MI:SS') || '-03:00',
+    to_char((current_date + 20) + time '19:00', 'YYYY-MM-DD"T"HH24:MI:SS') || '-03:00'});
+  my $r = $dbh->prepare(q{INSERT INTO clean.reunioes (cod_inep, gestor_id, titulo, quando, duracao_min, onde_label, pauta_texto)
+                          VALUES (?, ?, ?, ?::timestamptz, ?, ?, ?) RETURNING id});
+  $r->execute($INEP, $gid, 'Reunião do conselho escolar', $ontem, 90, 'Sala de leitura',
+    "1. A prestação de contas do PDDE.\n2. O cantinho de leitura: onde montar e quem cuida.");
+  ($out{reuniao_id}) = $r->fetchrow_array;
+  $r->execute($INEP, $gid, 'Reunião de pais do 2º ano', $prox, 60, 'Pátio', 'A leitura em casa.');
+  $r->finish;
+}
+elsif ($demo eq 'gestor-manutencao') {
+  # #1153 (rodada DN): o Censo fictício da escola, com tudo o que a lista
+  # confere, menos o banheiro acessível, as rampas e a quadra.
+  my @tem = qw(in_agua_potavel in_energia_rede_publica in_esgoto_rede_publica in_lixo_servico_coleta in_banheiro in_cozinha
+               in_acessibilidade_corrimao in_acessibilidade_sinal_visual in_biblioteca_sala_leitura in_patio_coberto in_area_verde);
+  my @falta = qw(in_banheiro_pne in_acessibilidade_rampas in_quadra_esportes in_quadra_esportes_coberta in_quadra_esportes_descoberta
+                 in_energia_inexistente in_esgoto_inexistente);
+  $dbh->do('UPDATE clean.censo_escolas SET ' . join(', ', (map {"$_ = 1"} @tem), (map {"$_ = 0"} @falta))
+         . ' WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
 }
 elsif ($demo eq 'gestao-censo') {
   censo_gestao();
