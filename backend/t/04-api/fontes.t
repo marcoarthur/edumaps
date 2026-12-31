@@ -172,6 +172,12 @@ subtest 'arquivos do manifesto sem o caminho' => sub {
   is $a, [{ url => 'https://x/y.zip', sha256 => 'abc', bytes => 10, baixado_em => '2026-11-13' }],
     'só url, sha256, bytes e data; sem hash fica de fora';
   is EduMaps::Fontes::arquivos_publicos(undef), [], 'sem manifesto';
+  # #1166: o mesmo arquivo duas vezes sai uma vez; conteúdo igual com outra URL fica
+  my $d = EduMaps::Fontes::arquivos_publicos([
+    { url => 'https://x/a?p=0A', sha256 => 'igual', bytes => 586 },
+    { url => 'https://x/a?p=0B', sha256 => 'igual', bytes => 586 },
+    { url => 'https://x/a?p=0B', sha256 => 'igual', bytes => 586 } ]);
+  is [ map { $_->{url} } @$d ], [ 'https://x/a?p=0A', 'https://x/a?p=0B' ], 'repetido sai uma vez (#1166)';
 };
 
 subtest 'carga não registrada não é inventada' => sub {

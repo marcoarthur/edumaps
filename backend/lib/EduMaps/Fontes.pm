@@ -569,8 +569,12 @@ sub arquivos_publicos ($manifesto) {
   return [] unless defined $manifesto;
   my $lista = ref $manifesto ? $manifesto : eval { decode_json($manifesto) };
   return [] unless ref $lista eq 'ARRAY';
+  # #1166: o mesmo arquivo (URL e conteúdo) listado duas vezes no manifesto
+  # aparece uma vez só
+  my %visto;
   return [
     map { +{ url => $_->{url}, sha256 => $_->{sha256}, bytes => $_->{bytes}, baixado_em => $_->{baixado_em} } }
+    grep { !$visto{ join "\0", $_->{url} // '', $_->{sha256} }++ }
     grep { ref $_ eq 'HASH' && $_->{sha256} } @$lista
   ];
 }

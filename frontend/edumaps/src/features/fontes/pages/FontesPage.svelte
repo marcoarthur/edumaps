@@ -207,7 +207,8 @@
                 </p>
               {/if}
               <ul class="mt-1 space-y-1">
-                {#each f.carga.arquivos as a (a.sha256)}
+                <!-- #1166: o SHA (conteúdo igual) e até a URL podem repetir; a lista é estática, a chave é a posição -->
+                {#each f.carga.arquivos as a, i (i)}
                   <li class="break-all">
                     <a href={a.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 hover:underline">{a.url.split("/").pop()}</a>
                     {tamanho(a.bytes)} · <code class="text-gray-800">{a.sha256}</code>
