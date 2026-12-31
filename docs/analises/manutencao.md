@@ -1,4 +1,4 @@
-# O plano de manutenção (`manutencao-v2`)
+# O plano de manutenção (`manutencao-v3`)
 
 Issue #718, épico #712. Código: `EduMaps::Model::Manutencao`.
 
@@ -38,7 +38,11 @@ Regras gerais:
 ## O inventário
 
 O item ganhou o campo `conservacao` (bom, regular, ruim ou inservível). "Ruim" e
-"inservível" viram uma necessidade essencial: "Reparar ou substituir: <bem>".
+"inservível" viram uma necessidade: "Reparar ou substituir: <bem>". Desde a
+`manutencao-v3` (#1156), o bem importado do Censo herda a categoria que a
+lista do Censo dá ao item (o pátio e a área verde são desejáveis; a cozinha e
+o banheiro, essenciais); o bem cadastrado pelo gestor, ou fora da lista,
+segue essencial.
 Quando o bem volta a "bom" ou "regular", a necessidade fica resolvida (pelo
 inventário).
 

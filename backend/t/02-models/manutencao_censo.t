@@ -39,7 +39,19 @@ subtest 'a lista é curada' => sub {
   ok(!exists $ch{$_}, "$_ fora da lista (depende do prédio ou da etapa)") for qw(elevador auditorio laboratorio_ciencias);
   is(scalar(grep { $_->{categoria} eq 'essencial' } values %ch), 9, 'nove essenciais (v2: o material de educação especial)');
   is(scalar(grep { $_->{categoria} eq 'desejavel' } values %ch), 7, 'sete desejáveis (v2: a sala de AEE)');
-  is($EduMaps::Model::Manutencao::VERSAO, 'manutencao-v2', 'a versão');
+  is($EduMaps::Model::Manutencao::VERSAO, 'manutencao-v3', 'a versão');
+  is($EduMaps::Model::Manutencao::HISTORICO[0]{versao}, $EduMaps::Model::Manutencao::VERSAO, 'o histórico começa na atual');
+};
+
+subtest '#1156 (v3): a categoria do bem do inventário' => sub {
+  my $c = sub { EduMaps::Model::Manutencao->categoria_do_item(@_) };
+  is($c->('area_verde'), 'desejavel', 'a área verde do Censo é desejável');
+  is($c->('patio_coberto'), 'desejavel', 'o pátio coberto do Censo é desejável');
+  is($c->(undef), 'essencial', 'o bem cadastrado pelo gestor segue essencial');
+  is($c->('nao_existe'), 'essencial', 'fora da lista: essencial');
+  is($c->('sala_leitura'), 'desejavel', 'a sala de leitura (chave fora da regra in_<chave>)');
+  is($c->('quadra_coberta'), 'desejavel', 'a quadra coberta (chave fora da regra)');
+  is($c->('banheiro_pne'), 'essencial', 'o banheiro acessível é essencial');
 };
 
 subtest '#870: a educação especial só com matrícula da educação especial' => sub {
