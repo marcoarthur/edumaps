@@ -35,10 +35,12 @@ describe("catálogo das análises (#829)", () => {
 // #1126 (BA-01): a busca pela pergunta
 import { PERGUNTAS, buscarPerguntas, normalizar } from "./catalogo.js";
 import compararSrc from "@/features/comparar-redes/pages/CompararRedesPage.svelte?raw";
+import mapaSrc from "@/features/mapa-uf/pages/MapaUfPage.svelte?raw";   // #1143
+import baseSrc from "@/features/base-analise/pages/BaseAnalisePage.svelte?raw";   // #1143
 
 describe("a busca pela pergunta (#1126)", () => {
   it("uma pergunta por análise e uma por seção da comparação", () => {
-    expect(PERGUNTAS.filter((p) => !p.secao)).toHaveLength(8);
+    expect(PERGUNTAS.filter((p) => !p.secao && !p.query)).toHaveLength(8);
     expect(PERGUNTAS.filter((p) => p.analise === "comparar-redes" && p.secao)).toHaveLength(9);
   });
   it("cada seção do catálogo existe na página", () => {
@@ -50,6 +52,17 @@ describe("a busca pela pergunta (#1126)", () => {
     const ids = [...compararSrc.matchAll(/<Secao id="([^"]+)"/g)].map((m) => m[1]);
     const cat = PERGUNTAS.filter((p) => p.analise === "comparar-redes").map((p) => p.secao);
     expect(ids.filter((id) => !cat.includes(id))).toEqual([]);
+  });
+  it("#1143: a pergunta com filtro leva a um parâmetro que a página lê", () => {
+    const src = { "mapa-uf": mapaSrc, "base-analise": baseSrc };
+    const com = PERGUNTAS.filter((p) => p.query);
+    expect(com.map((p) => p.rota)).toEqual(["/uf/mapa?indicador=magisterio_efetivo", "/base-analise?blocos=remuneracao"]);
+    for (const p of com) {
+      const [chave] = p.query.split("=");
+      expect(src[p.analise], p.rota).toContain(`get("${chave}")`);
+    }
+    expect(buscarPerguntas("efetivos mapa").map((p) => p.rota)).toEqual(["/uf/mapa?indicador=magisterio_efetivo"]);
+    expect(buscarPerguntas("folha planilha").map((p) => p.analise)).toContain("base-analise");
   });
   it("sem acento e por todas as palavras", () => {
     expect(normalizar("Acúmulo")).toBe("acumulo");
