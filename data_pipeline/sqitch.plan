@@ -264,3 +264,4 @@ rede_escolas_ano_ideb_etapa [ideb_oficial_rede_escolas] 2026-12-28T16:00:00Z Mar
 relatorios_salvos_rede [relatorios_salvos_assistente] 2026-12-28T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1092 (RT-03): os salvos da conta da rede, sem escola (cod_inep opcional)
 folha_acumulo [folha_escola_ano_pedaco_menor] 2026-12-30T18:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1117 (BP-02): o indício de acúmulo na folha do SIOPE, por rede e mês, aos pedaços do CPF
 folha_equipe [folha_acumulo] 2026-12-30T19:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1116 (BP-01): a equipe de cada escola pela folha do SIOPE, por funcao, vinculo e quem esta em mais de uma escola
+folha_mes_referencia [folha_equipe] 2026-12-30T20:00:00Z Marco Arthur <arthurpbs@gmail.com> # #1120 (EQ-03): o mes de referencia da folha de cada rede, uma regra para a equipe e o acumulo

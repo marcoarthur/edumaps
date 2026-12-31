@@ -21,7 +21,7 @@ our $AVISO = 'É indício, não irregularidade. A pessoa é o CPF mascarado mais
   . 'A carga horária é a que o município declarou ao SIOPE.';
 our $COMO = 'A pessoa conta uma vez por município, escola, função e carga: o SIOPE repete a mesma pessoa '
   . 'na mesma escola em linhas por fonte de recurso, e somar as linhas inventaria acúmulos. '
-  . 'A carga é somada em todos os municípios da base, no mesmo mês. O mês é o último que cada rede declarou no ano. '
+  . 'A carga é somada em todos os municípios da base, no mesmo mês. O mês de cada rede é o mais recente com a maior parte da folha em escola, fora janeiro (nas férias, os temporários ainda não foram contratados), o mesmo da equipe das escolas. '
   . 'Uma pessoa que está em duas redes conta nas duas.';
 
 my %MES = (1 => 'janeiro', 2 => 'fevereiro', 3 => 'março', 4 => 'abril', 5 => 'maio', 6 => 'junho',
@@ -34,16 +34,22 @@ sub _pct ($n, $d) { $d ? 0 + sprintf('%.2f', 100 * $n / $d) : undef }
 # e o padrão: o ano com mais redes (no empate, o mais recente). Um ano novo
 # com poucas redes carregadas não vira a comparação da UF.
 sub anos ($class, $dbh, $cod6s) {
-  my $r = $dbh->selectall_arrayref(
-    'SELECT ano, count(DISTINCT cod6) FROM analytics.folha_acumulo_rede WHERE cod6 = ANY(?) GROUP BY 1 ORDER BY 1 DESC',
-    undef, $cod6s);
-  my ($padrao) = map { $_->[0] } sort { $b->[1] <=> $a->[1] || $b->[0] <=> $a->[0] } @$r;
+  # #1120: o padrão é o ano com mais redes de mês completo (analytics.folha_mes_ref),
+  # o mais recente no empate; um ano só de meses parciais não vira o padrão
+  my $r = $dbh->selectall_arrayref(<<~'SQL', undef, $cod6s);
+    SELECT a.ano, count(DISTINCT a.cod6) FILTER (WHERE m.completo), count(DISTINCT a.cod6)
+      FROM analytics.folha_acumulo_rede a
+      LEFT JOIN analytics.folha_mes_ref m ON m.cod6 = a.cod6 AND m.ano = a.ano
+     WHERE a.cod6 = ANY(?) GROUP BY 1 ORDER BY 1 DESC
+    SQL
+  my ($padrao) = map { $_->[0] } sort { $b->[1] <=> $a->[1] || $b->[2] <=> $a->[2] || $b->[0] <=> $a->[0] } @$r;
   return wantarray ? ([ map { 0 + $_->[0] } @$r ], defined $padrao ? 0 + $padrao : undef) : [ map { 0 + $_->[0] } @$r ];
 }
 
-# As contagens de cada rede no último mês que ela declarou no ano.
+# As contagens de cada rede no mês de referência do ano (#1120: o da
+# analytics.folha_mes_ref, a mesma regra da equipe; sem ele, o último mês).
 sub contagens ($class, $dbh, $cod6s, $ano) {
-  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ano, $cod6s);
+  my $rows = $dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, $ano, $cod6s, $ano);
     WITH r AS (
       SELECT cod6, mes, sum(pessoas)::int AS pessoas, sum(acima_60)::int AS acima_60,
              sum(acima_80)::int AS acima_80, sum(outro_municipio)::int AS outro_municipio,
@@ -52,7 +58,9 @@ sub contagens ($class, $dbh, $cod6s, $ano) {
        WHERE ano = ? AND cod6 = ANY(?)
        GROUP BY 1, 2
     )
-    SELECT DISTINCT ON (cod6) * FROM r ORDER BY cod6, mes DESC
+    SELECT DISTINCT ON (r.cod6) r.* FROM r
+      LEFT JOIN analytics.folha_mes_ref m ON m.cod6 = r.cod6 AND m.ano = ?
+     ORDER BY r.cod6, (r.mes = m.mes) DESC NULLS LAST, r.mes DESC
     SQL
   return { map { ($_->{cod6} => $_) } @$rows };
 }
