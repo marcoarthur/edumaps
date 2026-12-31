@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [rankings, fontes-e-metodologia]
 funcionalidade: ../../funcionalidades/analise/base-de-analise.md
-ultima_revisao: 2026-11-24
+ultima_revisao: 2026-12-30
 ---
 
 # Base de análise: indicadores por escola para baixar
@@ -314,6 +314,14 @@ assinatura.
     parte da folha em escola, fora janeiro): as pessoas (todas as funções,
     contadas uma vez), a parte com vínculo temporário, em %, e quantas estão
     também em outra escola da mesma rede.
+  - `rede_folha_pct_magisterio_efetivos`, `rede_folha_pct_nao_docentes_efetivos`
+    e `rede_folha_vinculo_incerto`: os efetivos **da rede municipal**, iguais
+    em todas as escolas dela. São a parte do magistério e a dos não docentes
+    da folha com vínculo efetivo, no mesmo mês de referência, em %. A
+    estratégia 18.1 do PNE pede 90% e 50%. Cedidos e comissionados contam como
+    não efetivos. Quando a rede declarou a maior parte da folha sem vínculo
+    legível, as duas partes ficam vazias e `rede_folha_vinculo_incerto` vale 1.
+    Escola de outra rede no mesmo município: vazias.
   - **Vazio:** escola fora da rede municipal, município sem folha nesse ano,
     ou município em que o SIOPE só traz o total da Secretaria, sem separar as
     escolas. A cobertura é pequena (poucos municípios carregados) e não é uma

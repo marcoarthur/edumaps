@@ -769,6 +769,21 @@ subtest 'mês com a folha pela metade (#557)' => sub {
   is [ @$a[ @i{qw(folha_equipe_mes folha_equipe_pessoas folha_equipe_pct_temporarios folha_equipe_em_outra_escola)} ] ], ['12', '4', '0', '0'],
     'a equipe da escola: 4 pessoas em dezembro, nenhuma temporária nem em outra escola';
   is $b->[ $i{folha_equipe_pessoas} ], '', 'escola sem folha: vazio';
+  # #1139 (BE-01): a folha toda sem vínculo legível ('Outros'): rede de vínculo incerto (D-BE-2)
+  my @ef = qw(rede_folha_pct_magisterio_efetivos rede_folha_pct_nao_docentes_efetivos rede_folha_vinculo_incerto);
+  $dbh->do(q{UPDATE clean.remuneracao_municipal SET situacao = 'Outros' WHERE cod_municipio = '600039' AND ano = ?}, undef, $ANO_F);
+  $dbh->do('SELECT analytics.refresh_salario_rede()');
+  $c = ler_csv($t->get_ok("/api/base-analise/csv?uf=AC&codigo_ibge=$MUN&blocos=remuneracao&ano_siope=$ANO_F")->tx);
+  ($a) = grep { $_->[0] eq $A } @$c;
+  ($b) = grep { $_->[0] eq $B } @$c;
+  is [ @$a[ @i{@ef} ] ], ['', '', '1'], 'efetivos da rede: vínculo incerto, as partes vazias e a marca';
+  is [ @$b[ @i{@ef} ] ], ['', '', ''], 'escola estadual no mesmo município: vazias (a folha é da rede municipal)';
+  $dbh->do(q{UPDATE clean.remuneracao_municipal SET situacao = CASE WHEN nome_profissional = 'DUDA' THEN 'Temporário' ELSE 'Efetivo' END
+              WHERE cod_municipio = '600039' AND ano = ?}, undef, $ANO_F);
+  $dbh->do('SELECT analytics.refresh_salario_rede()');
+  $c = ler_csv($t->get_ok("/api/base-analise/csv?uf=AC&codigo_ibge=$MUN&blocos=remuneracao&ano_siope=$ANO_F")->tx);
+  ($a) = grep { $_->[0] eq $A } @$c;
+  is [ @$a[ @i{@ef} ] ], ['100', '50', '0'], 'com o vínculo: 2 de 2 no magistério e 1 de 2 fora dele';
 
   my $r = $t->get_ok("/api/school/$A/finance?ano=$ANO_F")->status_is(200)->tx->res->json;
   is [ map { $_->{nome} } @{ $r->{meses_incompletos} // [] } ], ['maio'], 'painel financeiro com o mês incompleto';

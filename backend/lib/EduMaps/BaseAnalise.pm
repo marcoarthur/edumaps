@@ -518,6 +518,14 @@ sub _blocos {
           "Parte da equipe da escola com vínculo temporário no mês de referência, em %. Quem tem dois vínculos na escola conta nos dois. $SIOPE_VAZIO", 1],
         ['folha_equipe_em_outra_escola', 'eq.multi_escola',
           "Pessoas da equipe que, no mês de referência, estão também em outra escola da mesma rede. $SIOPE_VAZIO", 1],
+        # #1139 (rodada BE, BE-01): a parte de efetivos da rede (estratégia
+        # 18.1 do PNE, #1121), repetida em cada escola municipal (D-BE-1)
+        ['rede_folha_pct_magisterio_efetivos', 'CASE WHEN NOT ef.incerto THEN round(100.0 * ef.magisterio_efetivos / NULLIF(ef.magisterio, 0), 1) END',
+          "Da rede municipal (a mesma em todas as escolas dela): parte do magistério da folha com vínculo efetivo no mês de referência da rede (folha_equipe_mes), em %, pessoas contadas uma vez. A estratégia 18.1 do PNE pede 90%. Cedidos e comissionados contam como não efetivos. Vazio também com rede_folha_vinculo_incerto = 1. $SIOPE_VAZIO", 1],
+        ['rede_folha_pct_nao_docentes_efetivos', 'CASE WHEN NOT ef.incerto THEN round(100.0 * ef.nao_docentes_efetivos / NULLIF(ef.nao_docentes, 0), 1) END',
+          "Da rede municipal: parte dos profissionais não docentes da folha com vínculo efetivo no mês de referência, em %. A estratégia 18.1 do PNE pede 50%. Vazio também com rede_folha_vinculo_incerto = 1. $SIOPE_VAZIO", 1],
+        ['rede_folha_vinculo_incerto', 'CASE WHEN ef.incerto THEN 1 WHEN ef.cod6 IS NOT NULL THEN 0 END',
+          "Da rede municipal: 1 quando a rede declarou ao SIOPE a maior parte da folha do mês sem vínculo legível (outros, cedido, comissionado), e as duas partes de efetivos ficam vazias, sem número que pareça medida; 0 quando o vínculo é legível. $SIOPE_VAZIO", 1],
       ] },
     { id => 'porte', label => 'Porte do município', fonte => 'ibge_populacao',
       descricao => 'População estimada do município, a classe de tamanho do IBGE e as crianças na idade da creche e da pré-escola (Censo Demográfico).',
@@ -1515,6 +1523,12 @@ sub linhas ($class, $dbh, $recorte, $blocos, $ano_ideb = undef, $ano_siope = und
     $joins .= ' LEFT JOIN (SELECT q.cod_inep, q.mes, q.pessoas, q.temporarios, q.multi_escola'
             . ' FROM analytics.folha_equipe_escola q JOIN analytics.folha_mes_ref m ON m.cod6 = q.cod6 AND m.ano = q.ano AND m.mes = q.mes'
             . ' WHERE q.ano = ? AND q.cod_inep <> 99999999) eq ON eq.cod_inep = e.co_entidade';
+    push @jb, $ano_siope // -1;
+    # #1139 (BE-01): os efetivos da rede no mês de referência; só a escola municipal
+    $joins .= ' LEFT JOIN (SELECT r.cod6, r.magisterio, r.magisterio_efetivos, r.nao_docentes, r.nao_docentes_efetivos,'
+            . ' (r.pessoas > 0 AND 2 * r.sem_vinculo > r.pessoas) AS incerto'
+            . ' FROM analytics.folha_efetivos_rede r JOIN analytics.folha_mes_ref m ON m.cod6 = r.cod6 AND m.ano = r.ano AND m.mes = r.mes'
+            . ' WHERE r.ano = ?) ef ON ef.cod6 = left(e.co_municipio::text, 6) AND e.tp_dependencia = 3';
     push @jb, $ano_siope // -1;
   }
   if ($tem{contexto}) {   # #696
