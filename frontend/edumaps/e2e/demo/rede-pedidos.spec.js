@@ -12,7 +12,7 @@ test("rede-pedidos @demo", async ({ demo, page }) => {
     titulo: "Os pedidos da rede às escolas: pedir, responder e acompanhar",
     descricao:
       "A secretaria de educação pede às escolas uma confirmação, sempre com o motivo e o prazo. O pedido aparece no calendário e na lista de pedidos da escola; a diretora responde, e a secretaria vê quem respondeu e quem está atrasada, também no calendário da rede.",
-    funcionalidade: "Pedidos da rede às escolas",
+    funcionalidade: "Os pedidos da rede à escola",
     publicos: ["secretaria", "gestor"],
   });
   const entrarComo = (t, papel) =>

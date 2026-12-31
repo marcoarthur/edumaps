@@ -12,7 +12,7 @@ test("rede-convite-escolas @demo", async ({ demo, page }) => {
     titulo: "Convidar as diretoras: em lote e o convite vencido",
     descricao:
       "A secretaria de educação vê no painel da rede que um convite venceu sem uso, reenvia o link e convida várias escolas de uma vez, colando as linhas da planilha: a prévia diz quem será convidada e por que uma linha fica de fora.",
-    funcionalidade: "Contas das escolas da rede",
+    funcionalidade: "Visão da rede (secretaria): as contas das escolas",
     publicos: ["secretaria"],
   });
 

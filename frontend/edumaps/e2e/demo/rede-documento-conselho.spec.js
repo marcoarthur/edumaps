@@ -14,7 +14,7 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
     titulo: "Documento para o conselho: o ano de referência e o dinheiro da educação",
     descricao:
       "A secretaria monta o documento da rede para o conselho: escolhe o ano de referência, e o dinheiro da educação segue esse ano quando já há dado dele; senão, mostra o último ano com dado. O ano que não acabou diz até que mês vai, no documento e na página pública do município.",
-    funcionalidade: "Documento da rede para o conselho",
+    funcionalidade: "Visão da rede (secretaria): o documento para o conselho",
     publicos: ["secretaria", "conselho"],
   });
   const cab = page.getByTestId("doc-ano-dinheiro");
