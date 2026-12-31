@@ -10,6 +10,10 @@ use Mojo::Base -base, -signatures;
 # ao SIOPE" e mostra a meta ao lado, sem "cumpre" nem "descumpre".
 
 our $METODO   = 'efetivos-v1';
+# #1149 (rodada FM): o histórico do método, para o cartão de /fontes.
+our @HISTORICO = (
+  { versao => 'efetivos-v1', data => '2026-12-30', mudou => 'A parte do magistério e a dos não docentes com vínculo efetivo na folha de cada rede, no mês de referência, ao lado da estratégia 18.1 do PNE (90% e 50%); a rede de vínculo incerto fica sem a parte (#1121).' },
+);
 our $META_MAG = 90;
 our $META_ND  = 50;
 our $AVISO = 'É a folha que o município declarou ao SIOPE, não o quadro de pessoal da rede: cedidos e comissionados '

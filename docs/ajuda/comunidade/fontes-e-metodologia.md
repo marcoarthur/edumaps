@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [comparar-redes, painel-publico-da-escola, privacidade]
 funcionalidade: ../../funcionalidades/plataforma/fontes-de-dados.md
-ultima_revisao: 2026-12-18
+ultima_revisao: 2026-12-30
 ---
 
 # Fontes e metodologia
@@ -79,6 +79,15 @@ as páginas) abre a lista completa das bases, com o link oficial de cada órgão
    - o PDDE devido e o pago pelo dono da pendência (ex.: `pdde-retido-v2`).
 
    Veja [O dinheiro da educação](dinheiro-da-educacao.md).
+9. **Para citar a folha do SIOPE lida pelo EduMaps:** três cartões próprios,
+   com a versão, o histórico, a regra e o aviso que as telas mostram:
+   - a equipe da escola na folha (ex.: `equipe-v1`);
+   - o indício de acúmulo por rede (ex.: `acumulo-v1`), que é indício, não
+     irregularidade;
+   - os efetivos da rede pela estratégia 18.1 do PNE (ex.: `efetivos-v1`).
+
+   O método dos três, com o mês de referência comum, está em
+   [os métodos da folha](https://github.com/marcoarthur/edumaps/blob/main/docs/analises/folha-metodos.md).
 
 ## Entendendo os números
 - **"Carga não registrada"**: a base foi carregada antes de o registro de

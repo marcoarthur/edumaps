@@ -20,6 +20,10 @@ use Mojo::JSON qw(decode_json);
 # a #913, quando o job INEPIdeb passou a registrar)
 # aparece como "não registrada": nada é inventado para trás.
 
+use EduMaps::Model::FolhaEquipe ();     # #1149: o texto dos cartões da folha
+use EduMaps::Model::FolhaAcumulo ();
+use EduMaps::Model::FolhaEfetivos ();
+
 our @CATALOGO = (
   {
     id        => 'censo',
@@ -378,7 +382,7 @@ our @CATALOGO = (
     nome      => 'O mapa da UF, do EduMaps',
     orgao     => 'EduMaps',
     proprio   => 1,
-    descricao => 'Como os municípios da UF são classificados no mapa: as variações (as crianças da idade, a matrícula, o "além da geração") em escala divergente com quebras fixas em torno de zero, o IDEB da rede em quintis das redes da UF e o PDDE retido pela parte do devido sem pagamento. A rede estadual tem o IDEB (com o ensino médio) e a matrícula. '
+    descricao => 'Como os municípios da UF são classificados no mapa: as variações (as crianças da idade, a matrícula, o "além da geração") em escala divergente com quebras fixas em torno de zero, o IDEB da rede em quintis das redes da UF, o PDDE retido pela parte do devido sem pagamento e o magistério efetivo da rede municipal (método efetivos-v1) em classes fixas pela referência do PNE (30, 50, 70 e 90%). A rede estadual tem o IDEB (com o ensino médio) e a matrícula. '
       . 'A concentração compara a parte dos municípios de cada região geográfica intermediária do IBGE na classe crítica com a parte da UF. Para citar, use a versão abaixo.',
     url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/mapa-da-uf.md',
     metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/mapa-uf.md',
@@ -442,12 +446,60 @@ our @CATALOGO = (
     telas     => [],
     versao_de => 'assessor',
   },
+  {
+    # #1149 (rodada FM, FM-01): os métodos da folha do SIOPE, com o texto das
+    # telas (D-FM-1: o $COMO e o $AVISO de cada modelo)
+    id        => 'metodo_equipe',
+    nome      => 'A equipe da escola na folha, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => "$EduMaps::Model::FolhaEquipe::COMO $EduMaps::Model::FolhaEquipe::AVISO Em público, só contagens; os nomes ficam nas contas da escola e da rede. Para citar, use a versão abaixo.",
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/gestor/equipe-da-escola.md',
+    rotulo_url => 'Como ler',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/folha-metodos.md',
+    rotulo_metodologia => 'O método',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(ano)::text, max(ano)::text FROM analytics.folha_equipe_escola},
+    telas     => [qw(folha base_analise)],
+    versao_de => 'equipe',
+  },
+  {
+    id        => 'metodo_acumulo',
+    nome      => 'O indício de acúmulo por rede, do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => "$EduMaps::Model::FolhaAcumulo::COMO $EduMaps::Model::FolhaAcumulo::AVISO Para citar, use a versão abaixo.",
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/rede/indicio-de-acumulo.md',
+    rotulo_url => 'Como ler',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/folha-metodos.md',
+    rotulo_metodologia => 'O método',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(ano)::text, max(ano)::text FROM analytics.folha_acumulo_rede},
+    telas     => [qw(comparacao_redes)],
+    versao_de => 'acumulo',
+  },
+  {
+    id        => 'metodo_efetivos',
+    nome      => 'Os efetivos da rede pela folha (estratégia 18.1 do PNE), do EduMaps',
+    orgao     => 'EduMaps',
+    proprio   => 1,
+    descricao => "$EduMaps::Model::FolhaEfetivos::COMO $EduMaps::Model::FolhaEfetivos::AVISO Para citar, use a versão abaixo.",
+    url       => 'https://github.com/marcoarthur/edumaps/blob/main/docs/ajuda/comunidade/comparar-redes.md',
+    rotulo_url => 'Como ler',
+    metodologia => 'https://github.com/marcoarthur/edumaps/blob/main/docs/analises/folha-metodos.md',
+    rotulo_metodologia => 'O método',
+    tabelas   => [],
+    periodo_sql => q{SELECT min(ano)::text, max(ano)::text FROM analytics.folha_efetivos_rede},
+    telas     => [qw(comparacao_redes mapa_uf base_analise)],
+    versao_de => 'efetivos',
+  },
 );
 
 # Versão e histórico de uma base própria: `indices` (#462) ou `ivet` (#489).
 sub versao_propria ($class, $de) {
   # #771 (DR-02): os métodos do dinheiro da educação, com o histórico no próprio modelo
-  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse', diretrizes => 'Diretrizes::Versao', assessor => 'Assessor::Versao');
+  my %modelo = (execucao => 'ExecucaoEducacao', minimos => 'MinimosEducacao', uex_escola => 'UexEscola', retido => 'PddePrestacao', mapa_uf => 'MapaUf', ideb_inse => 'IdebInse', diretrizes => 'Diretrizes::Versao', assessor => 'Assessor::Versao',
+               equipe => 'FolhaEquipe', acumulo => 'FolhaAcumulo', efetivos => 'FolhaEfetivos');   # #1149
   if (my $m = $modelo{ $de // '' }) {
     my $pkg = "EduMaps::Model::$m";
     eval "require $pkg; 1" or die $@;

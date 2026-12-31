@@ -14,6 +14,10 @@ use Mojo::Base -base, -signatures;
 # analytics.folha_equipe_escola; os nomes, da folha, na hora.
 
 our $METODO = 'equipe-v1';
+# #1149 (rodada FM): o histórico do método, para o cartão de /fontes.
+our @HISTORICO = (
+  { versao => 'equipe-v1', data => '2026-12-30', mudou => 'A equipe de cada escola na folha do SIOPE no mês de referência da rede: as pessoas contadas uma vez por escola, por função (magistério, auxiliar, apoio e administração) e por vínculo, e quem está em mais de uma escola da rede (#1116, #1120).' },
+);
 our $COMO = 'A pessoa é o CPF mascarado mais o nome, contada uma vez por escola (o SIOPE repete a pessoa em linhas '
   . 'por fonte de recurso). Funções: magistério (como o município declarou ao SIOPE), auxiliar educacional, e apoio e '
   . 'administração (secretaria escolar, alimentação, manutenção). Quem tem duas funções ou dois vínculos na escola '
