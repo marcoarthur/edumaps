@@ -492,6 +492,7 @@ elsif ($demo eq 'rede-documento-conselho') {
   $pm->rede_vinculo_conceder(undef, $c->{conta}{id}, $DEP, $MUN);
   @out{qw(token papel)} = (login($REDE), 'rede');
   $dbh->do(q{INSERT INTO clean.malha_municipio (codigo_ibge, nome_municipio, sigla_uf) VALUES (?, 'Vila Esperança', 'ZZ')}, {}, "$MUN");
+  folha_vila_esperanca();   # #1141: a equipe na folha no documento
   my $tr = $dbh->prepare(q{INSERT INTO clean.transferencia_educ (codigo_ibge, nome_municipio, programa, valor_transferido, data_inicio, data_fim, dt_snapshot)
                            VALUES (?, 'Vila Esperança', ?, ?, ?, ?, '2026-12-01')});
   for my $r ([2024, 'FUNDEB', 1_480_000], [2024, 'PNAE', 212_000], [2024, 'PNATE', 64_000],
@@ -703,12 +704,13 @@ if ($demo eq 'rede-acumulo') {
   $dbh->do('SELECT analytics.refresh_folha_acumulo_pedaco(2025, ?)', {}, '9');
 }
 
-if ($demo eq 'rede-equipe') {
+# #1116 (BP-01): a folha fictícia de dezembro de 2025 de Vila Esperança;
+# também no documento para o conselho (#1141).
+sub folha_vila_esperanca {
   # #1116 (BP-01): a folha fictícia de dezembro de 2025 de Vila Esperança, em
   # duas escolas. Bruno está nas duas; Fernanda e Gustavo só no total da
   # Secretaria; Ana aparece em duas linhas (uma por fonte) e conta uma vez.
   # Os nomes são inventados.
-  rede_conta();
   $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
              tp_situacao_funcionamento) VALUES (?, '60974002', 'Escola Municipal Jatobá', ?, ?, 'Vila Esperança', 'ZZ', 1)}, {}, $ANO, $DEP, $MUN);
   my $c1 = substr($MUN, 0, 6);
@@ -735,6 +737,11 @@ if ($demo eq 'rede-equipe') {
   $f->execute($c1, $_->[0], $_->[1], $_->[2], @{ $_->[3] }, $_->[4], $_->[5]) for @l;
   $dbh->do('SELECT analytics.refresh_folha_equipe_municipio(2025, ?)', {}, $c1);
   $dbh->do('SELECT analytics.refresh_folha_efetivos_municipio(2025, ?)', {}, $c1);   # #1121
+}
+
+if ($demo eq 'rede-equipe') {
+  rede_conta();
+  folha_vila_esperanca();
 }
 
 if ($demo eq 'rede-conferencia-censo') {

@@ -6,14 +6,15 @@
 // dado, cada bloco mostra o último ano, e o cabeçalho diz qual. O ano que não
 // acabou diz até que mês vai (#1067), e a página pública do município diz
 // o mesmo, nos repasses (#1071) e no PDDE (#1075). Dados
-// fictícios do seed (Vila Esperança, UF "ZZ").
+// fictícios do seed (Vila Esperança, UF "ZZ"). A equipe na folha entra em
+// contagens (#1141).
 import { test, expect } from "./lib/demo.js";
 
 test("rede-documento-conselho @demo", async ({ demo, page }) => {
   demo.meta({
     titulo: "Documento para o conselho: o ano de referência e o dinheiro da educação",
     descricao:
-      "A secretaria monta o documento da rede para o conselho: escolhe o ano de referência, e o dinheiro da educação segue esse ano quando já há dado dele; senão, mostra o último ano com dado. O ano que não acabou diz até que mês vai, no documento e na página pública do município.",
+      "A secretaria monta o documento para o conselho: o ano de referência, o dinheiro da educação que o segue (ou o último ano com dado, e o ano corrente até o mês que chegou) e a equipe na folha em contagens, com os efetivos ao lado do PNE.",
     funcionalidade: "Visão da rede (secretaria): o documento para o conselho",
     publicos: ["secretaria", "conselho"],
   });
@@ -40,6 +41,14 @@ test("rede-documento-conselho @demo", async ({ demo, page }) => {
   await demo.destacar(din.getByText(new RegExp(`rede Municipal \\(${anoAtual}, até ${mes}`)), `Os repasses federais de ${anoAtual}, por programa, até ${mes}: o ano ainda não acabou.`, 2.5);
   await expect(fnde).toContainText("exercício 2025");
   await demo.destacar(fnde, "E a situação das escolas no FNDE, no exercício de 2025.", 1.5);
+
+  // Cena 2b — A equipe na folha (#1141): contagens, sem nomes.
+  await demo.cena("A equipe na folha", "Quem o dinheiro paga, em contagens");
+  const eq = page.getByTestId("doc-equipe");
+  await demo.rolar(eq);
+  await expect(eq).toContainText("dezembro de 2025");
+  await demo.destacar(page.getByTestId("doc-equipe-aviso"), `A folha de ${anoAtual} ainda não está na base: o documento usa a mais recente, de 2025, e diz isso.`, 3);
+  await demo.destacar(eq.getByRole("list"), "As pessoas nas escolas, a parte de temporários e a de efetivos ao lado da referência do PNE. Só contagens: a lista com os nomes fica na conta da rede.", 4.5);
 
   // Cena 3 — O ano que passou: tudo do mesmo ano.
   await demo.cena("O ano de 2024", "O dinheiro segue o ano de referência");

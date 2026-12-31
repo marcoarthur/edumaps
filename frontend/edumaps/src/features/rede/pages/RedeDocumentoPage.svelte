@@ -17,6 +17,7 @@
   import RedeDocumentoMural from "../components/RedeDocumentoMural.svelte";         // #1004
   import RedeDocumentoPedidos from "../components/RedeDocumentoPedidos.svelte";     // #1031
   import RedeDocumentoAutoavaliacao from "../components/RedeDocumentoAutoavaliacao.svelte";   // #1043
+  import RedeDocumentoEquipe from "../components/RedeDocumentoEquipe.svelte";   // #1141
   import { textoAnosDinheiro } from "../utils/anosDinheiro.js";   // #1056
   import MatriculasEvolucao from "@/shared/components/MatriculasEvolucao.svelte";   // #903
 
@@ -291,6 +292,7 @@
 
       {#if modo === "conselho"}
         <RedeDocumentoDinheiro ano={anoRef} onAnos={(a) => (anosDoDinheiro = a)} />
+        <RedeDocumentoEquipe ano={anoRef} />
         {@render blocoMatriculas()}
         {@render blocoPlanos()}
         {@render blocoMetas()}

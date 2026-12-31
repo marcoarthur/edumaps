@@ -28,7 +28,7 @@ describe("equipe", () => {
     expect(r.frase).toBe("Em novembro de 1997, a folha de Vila põe a equipe em 2 escolas; 1 pessoa está em duas escolas ou mais e 1 está só no total da Secretaria, sem escola.");
     expect(r.itens[1].texto).toBe("A escola com a maior parte de temporários: B (50%).");
   });
-  it("a rede sem folha", () => expect(respostaRedeEquipe({ municipio: "Vila" }).frase).toMatch(/não está no SIOPE/));
+  it("a rede sem folha", () => expect(respostaRedeEquipe({ municipio: "Vila" }).frase).toMatch(/não está na base do EduMaps/));
   it("onde", () => {
     expect(ondeEquipe({ escolas: [{ nome: "A" }, { nome: "B" }], secretaria: true })).toBe("A, B e o total da Secretaria");
     expect(ondeEquipe({ escolas: [], secretaria: true })).toBe("só o total da Secretaria");
