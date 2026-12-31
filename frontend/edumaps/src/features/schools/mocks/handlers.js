@@ -11,6 +11,8 @@ import {
 } from "./fixtures.js";
 
 export const schoolsHandlers = [
+  // #1122 (EQ-02): a equipe da escola na folha; por padrão, sem folha
+  http.get("/api/school/:codInep/equipe", () => HttpResponse.json({ tem_folha: false })),
   // #614: os anos com folha da rede municipal (o link do perfil da rede)
   http.get("/api/city/:codigoIbge/finance/anos", ({ params }) =>
     HttpResponse.json({ codigo_ibge: params.codigoIbge, anos: params.codigoIbge === "5103403" ? [2025, 2026] : [] })),

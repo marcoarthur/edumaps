@@ -37,6 +37,13 @@ total da Secretaria"). Listas grandes têm busca pelo nome e páginas de 100.
    Salário Total, Mês e Ano**. Clique no título de uma coluna para ordenar.
 4. **Como saber que deu certo:** o título mostra *"N profissional(is)
    listado(s)"*.
+5. **A equipe da escola:** acima da lista, o quadro **A equipe da escola**
+   resume a folha em contagens: quantas pessoas no magistério, como auxiliar e
+   no apoio; a parte de temporários ao lado da rede; e quantas pessoas estão
+   também em outra escola da rede. Usa o mês de referência da rede (o mais
+   recente com a maior parte da folha em escola, fora janeiro), que pode ser
+   outro que o da lista. Os nomes de quem está em outra escola ficam na conta
+   da escola ([A equipe da escola](equipe-da-escola.md)).
 
 ## Entendendo os números
 

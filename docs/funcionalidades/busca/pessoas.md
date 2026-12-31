@@ -42,6 +42,10 @@ cargos.
   cada rede, ao lado da referência do PNE (90% e 50%): em público, na
   comparação das redes da UF; na conta da rede, no alto da equipe das escolas.
   (#1121)
+- Sistema pode mostrar a equipe da escola em público, só em contagens, na
+  folha da escola (a composição, a parte de temporários ao lado da rede e
+  quantas pessoas estão em outra escola), e levar as mesmas contagens à base
+  de análise. (#1122)
 - Sistema pode contar, por rede municipal, os profissionais com a carga
   horária somada acima de 60 h ou na folha de outro município no mesmo mês,
   como **indício** e não como irregularidade: em público, só as contagens de

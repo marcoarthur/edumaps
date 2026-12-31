@@ -327,6 +327,19 @@ sub evolution($self) {
   $self->render(json => $result);
 }
 
+# #1122 (rodada EQ, EQ-02): a equipe da escola pela folha do SIOPE, em
+# público e só contagens: GET /api/school/:cod_inep/equipe[?ano=AAAA].
+sub equipe($self) {
+  my $ano = $self->param('ano');
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano && $ano ne '' && $ano !~ /^\d{4}$/;
+  require EduMaps::Model::FolhaEquipe;
+  my $out = eval { EduMaps::Model::FolhaEquipe->escola_publica($self->app->schema->storage->dbh, $self->param('cod_inep'),
+    ano => (defined $ano && $ano ne '' ? $ano : undef)) };
+  unless ($out) { $self->app->log->error("School equipe: $@"); return $self->render(json => { error => 'Não foi possível carregar a equipe agora.' }, status => 500) }
+  $self->render(json => $out);
+}
+
 sub payroll($self){
   my $v = $self->validation;
   $v->optional('date', 'trim')->like(qr<\d{2}[-]\d{4}>);

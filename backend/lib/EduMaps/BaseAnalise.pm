@@ -508,6 +508,16 @@ sub _blocos {
           "Meses do ano com folha da escola fora dos meses incompletos do município (veja meses_folha_incompletos). Sem mês incompleto, igual a meses_folha. $SIOPE_VAZIO", 1],
         ['gasto_pessoal_meses_completos', 'f.gasto_completos',
           "O gasto_pessoal_ano só dos meses completos (meses_completos), em reais. Para anualizar sem os meses incompletos: gasto_pessoal_meses_completos × 12 ÷ meses_completos. Dezembro, com o 13º, entra quando está completo. Sem mês incompleto, igual a gasto_pessoal_ano. $SIOPE_VAZIO", 1],
+        # #1122 (rodada EQ, EQ-02): a equipe da escola no mês de referência
+        # da rede (analytics.folha_equipe_escola e folha_mes_ref, #1116/#1120)
+        ['folha_equipe_mes', 'eq.mes',
+          "Mês de referência da equipe da escola na folha (1 a 12): o mais recente do ano com a maior parte da folha do município em escola, fora janeiro (nas férias, os temporários ainda não foram contratados). $SIOPE_VAZIO", 1],
+        ['folha_equipe_pessoas', 'eq.pessoas',
+          "Pessoas da escola na folha no mês de referência (folha_equipe_mes), contadas uma vez (o SIOPE repete a pessoa em linhas por fonte). Todas as funções: magistério, auxiliares, apoio e administração. $SIOPE_VAZIO", 1],
+        ['folha_equipe_pct_temporarios', 'round(100.0 * eq.temporarios / NULLIF(eq.pessoas, 0), 1)',
+          "Parte da equipe da escola com vínculo temporário no mês de referência, em %. Quem tem dois vínculos na escola conta nos dois. $SIOPE_VAZIO", 1],
+        ['folha_equipe_em_outra_escola', 'eq.multi_escola',
+          "Pessoas da equipe que, no mês de referência, estão também em outra escola da mesma rede. $SIOPE_VAZIO", 1],
       ] },
     { id => 'porte', label => 'Porte do município', fonte => 'ibge_populacao',
       descricao => 'População estimada do município, a classe de tamanho do IBGE e as crianças na idade da creche e da pré-escola (Censo Demográfico).',
@@ -1501,6 +1511,11 @@ sub linhas ($class, $dbh, $recorte, $blocos, $ano_ideb = undef, $ano_siope = und
     $joins .= " LEFT JOIN (SELECT cod6, string_agg((ARRAY['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'])[mes], ', ' ORDER BY mes) AS meses FROM ($SQL_MESES) q WHERE ano = ? GROUP BY cod6) mi"
             . ' ON mi.cod6 = left(e.co_municipio::text, 6)';
     push @jb, undef, undef, $ano_siope // -1;
+    # #1122 (EQ-02): a equipe da escola no mês de referência da rede
+    $joins .= ' LEFT JOIN (SELECT q.cod_inep, q.mes, q.pessoas, q.temporarios, q.multi_escola'
+            . ' FROM analytics.folha_equipe_escola q JOIN analytics.folha_mes_ref m ON m.cod6 = q.cod6 AND m.ano = q.ano AND m.mes = q.mes'
+            . ' WHERE q.ano = ? AND q.cod_inep <> 99999999) eq ON eq.cod_inep = e.co_entidade';
+    push @jb, $ano_siope // -1;
   }
   if ($tem{contexto}) {   # #696
     my $ano_dist = $anos->{distorcao_para}{ $ano_ideb // '' } // $anos->{distorcao} // -1;

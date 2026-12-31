@@ -3,6 +3,7 @@
   import { getSchoolPayroll, getSecretariaPayroll, getRedePayroll, getCityRedePayroll } from "../api/schoolApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import SchoolPayrollTable from "../components/SchoolPayrollTable.svelte";
+  import EquipeResumoEscola from "../components/EquipeResumoEscola.svelte";   // #1122
   import { ordenar } from "@/shared/ui";
 
   let payrollData = $state([]);
@@ -167,6 +168,9 @@
       <p class="text-sm">{error}</p>
     </div>
   {:else}
+    {#if inep && !secretaria && !rede && !ibge}
+      {#key inep}<EquipeResumoEscola {inep} />{/key}
+    {/if}
     {#if nomesIlegiveis > 0}
       <p class="text-xs text-gray-600" data-testid="nota-nome-ilegivel">
         {nomesIlegiveis === 1 ? "Um nome tem" : `${nomesIlegiveis} nomes têm`} "?" no lugar de uma letra: ela já veio

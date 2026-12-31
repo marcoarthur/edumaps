@@ -138,7 +138,7 @@ sub escola ($class, $dbh, $cod_inep, %o) {
     SELECT count(*)::int AS escolas, sum(pessoas)::int AS pessoas, sum(temporarios)::int AS temporarios
       FROM analytics.folha_equipe_escola WHERE ano = ? AND mes = ? AND cod6 = ? AND cod_inep <> 99999999
     SQL
-  my $pessoas = $esc ? $class->_pessoas($dbh, $class->_linhas($dbh, $cod6, $ano, $mes, cod_inep => $cod_inep)) : [];
+  my $pessoas = $esc && !$o{sem_nomes} ? $class->_pessoas($dbh, $class->_linhas($dbh, $cod6, $ano, $mes, cod_inep => $cod_inep)) : [];
   # quem da equipe está também em outra escola da rede
   my @outras = map {
     my $p = $_;
@@ -154,6 +154,15 @@ sub escola ($class, $dbh, $cod_inep, %o) {
     tambem_em_outra => \@outras,
     metodo => $METODO, como => $COMO, aviso => $AVISO,
   };
+}
+
+# #1122 (rodada EQ, EQ-02): a equipe da escola em público, só contagens (a
+# composição, a parte de temporários ao lado da rede e quantos estão em outra
+# escola). Os nomes ficam nas contas; a lista da folha pública segue como está.
+sub escola_publica ($class, $dbh, $cod_inep, %o) {
+  my $r = $class->escola($dbh, $cod_inep, %o, sem_nomes => 1);
+  delete $r->{tambem_em_outra};
+  return $r;
 }
 
 # A equipe das redes municipais do vínculo, para a conta da rede (com a busca

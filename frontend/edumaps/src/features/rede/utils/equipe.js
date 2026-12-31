@@ -68,3 +68,14 @@ export function ondeEquipe(p) {
 export function buscaValida(termo, min = 3) {
   return (termo ?? "").trim().length >= min;
 }
+
+/** #1122 (EQ-02): o resumo público da equipe da escola, só contagens. */
+export function resumoEquipePublica(d) {
+  if (!d?.escola) return null;
+  const e = d.escola;
+  const base = respostaEscolaEquipe({ ...d, tambem_em_outra: [] });
+  const outra = e.multi_escola
+    ? `${plural(e.multi_escola, "pessoa está", "pessoas estão")} também em outra escola da rede.`
+    : "Ninguém da equipe está em outra escola da rede.";
+  return { frase: base.frase, linhas: [base.itens[0].texto, outra] };
+}

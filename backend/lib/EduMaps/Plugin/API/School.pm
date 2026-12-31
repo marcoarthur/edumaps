@@ -50,6 +50,9 @@ sub register ($self, $app, @args) {
 
   $api->get('/:cod_inep/payroll' => $check)->to('school#payroll')->name('school_payroll');
 
+  # #1122 (EQ-02): a equipe da escola na folha, só contagens
+  $api->get('/:cod_inep/equipe' => $check)->to('school#equipe')->name('school_equipe');
+
   $api->get('/:cod_inep/payroll/last' => $check)->to('school#payroll_last')->name('school_last_payroll');
 
   # #585 (QE-01 da P2): a folha detalhada do total da Secretaria do município

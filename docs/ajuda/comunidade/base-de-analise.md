@@ -308,6 +308,12 @@ assinatura.
     até 2 reais. Não
     é a verificação do mínimo de 70% da lei, que usa a receita do Fundeb do
     município (fora da base). A folha da Secretaria, sem escola, não entra.
+  - `folha_equipe_mes`, `folha_equipe_pessoas`,
+    `folha_equipe_pct_temporarios` e `folha_equipe_em_outra_escola`: a equipe
+    da escola no mês de referência da rede (o mais recente do ano com a maior
+    parte da folha em escola, fora janeiro): as pessoas (todas as funções,
+    contadas uma vez), a parte com vínculo temporário, em %, e quantas estão
+    também em outra escola da mesma rede.
   - **Vazio:** escola fora da rede municipal, município sem folha nesse ano,
     ou município em que o SIOPE só traz o total da Secretaria, sem separar as
     escolas. A cobertura é pequena (poucos municípios carregados) e não é uma
