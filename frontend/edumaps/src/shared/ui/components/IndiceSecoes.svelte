@@ -8,7 +8,9 @@
   // Uso:
   //   <IndiceSecoes secoes={[{ id: "matriculas", rotulo: "Matrículas" }, …]} />
   /** @type {{ secoes: { id: string, rotulo: string }[], rotulo?: string }} */
-  let { secoes = [], rotulo = "Nesta página" } = $props();
+  // `tour`: o alvo da ajuda guiada (data-tour) no próprio <nav>; um invólucro
+  // quebraria o `sticky` (#1131).
+  let { secoes = [], rotulo = "Nesta página", tour = undefined } = $props();
 
   let atual = $state("");
 
@@ -39,7 +41,7 @@
 </script>
 
 {#if secoes.length}
-  <nav aria-label={rotulo} class="sticky top-0 z-20 bg-papel/95 py-2 backdrop-blur-sm border-b border-regua print:hidden" data-testid="indice-secoes">
+  <nav aria-label={rotulo} class="sticky top-0 z-20 bg-papel/95 py-2 backdrop-blur-sm border-b border-regua print:hidden" data-testid="indice-secoes" data-tour={tour}>
     <ul class="hidden sm:flex flex-wrap gap-x-5 gap-y-1 text-sm">
       {#each secoes as s (s.id)}
         <li>

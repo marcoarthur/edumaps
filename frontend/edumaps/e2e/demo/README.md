@@ -175,6 +175,7 @@ Se o demo precisa de dados que o seed não cria, eles entram no `e2e_demo.pl`, s
 | `rede-documento-conselho` | a secretaria monta o documento para o conselho: o ano de referência; sem dado do ano, o dinheiro mostra o último ano e o cabeçalho avisa; em 2024, os repasses, a execução e o PDDE seguem o ano (#1050, #1056, #1060) O ano corrente diz até que mês vão os repasses (#1067). | secretaria, conselho |
 | `rede-convite-escolas` | o painel da rede avisa do convite vencido; a secretaria reenvia o link e convida várias escolas colando a planilha, com a prévia por linha (#1042, #1048, #1054). O e-mail da plataforma é fictício e nada sai | secretaria |
 | `rede-pedidos` | a secretaria pede uma confirmação às escolas, com o motivo e o prazo; a diretora vê no calendário e responde; a secretaria vê a resposta e os prazos no calendário da rede (#1029, #1031) | secretaria, gestor |
+| `rede-roteiro` | a ajuda guiada do painel da rede, aberta pelo "?" do menu (#1131) | secretaria |
 | `historico-continuar` | a busca do histórico sem acento e pelo título, e a conversa salva aberta no Assistente para continuar (#1128, #1129) | gestor |
 | `analises-busca` | na página Análises, a busca pela pergunta acha a seção certa dentro de uma análise, e o link abre a seção recolhida (#1126) | pesquisa, secretaria, controle, imprensa |
 | `rede-equipe` | a secretaria acha pelo nome onde a pessoa está na folha da rede e vê a equipe de cada escola; a diretora vê a equipe da escola por função e vínculo e quem está também em outra escola (#1116) | secretaria, gestor |

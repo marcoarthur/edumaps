@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [buscar-escola, comparar-redes]
 funcionalidade: ../../funcionalidades/plataforma/ajuda-guiada.md
-ultima_revisao: 2026-12-19
+ultima_revisao: 2026-12-30
 ---
 
 # Usar a ajuda guiada na tela
@@ -41,11 +41,12 @@ menu.
 
 ## Limitações conhecidas
 
-- Por enquanto, têm roteiro a página inicial, a busca de escolas (com a
-  passagem para a comparação de redes), as **Análises** (como agrupar escolas
-  parecidas e ler o mapa) e o painel do gestor (ver
-  [ajuda do gestor](../gestor/ajuda-guiada-painel.md)). O botão **?** só
-  aparece nas páginas que têm roteiro.
+- Têm roteiro, entre as páginas abertas, a página inicial, a busca de
+  escolas (com a passagem para a comparação de redes), o agrupamento de
+  escolas e a **comparação das redes municipais da UF** (a UF primeiro, os
+  filtros e o índice das seções recolhidas). Nas contas, o painel do gestor
+  (ver [ajuda do gestor](../gestor/ajuda-guiada-painel.md)) e o **painel da
+  rede**. O botão **?** só aparece nas páginas que têm roteiro.
 - Enquanto o roteiro está aberto, os campos destacados não recebem cliques: o
   roteiro explica, não preenche. Feche-o para fazer sua busca.
 - A lembrança de que você já viu o roteiro fica no seu navegador. Em outro

@@ -589,6 +589,11 @@ sub rede_conta {
   return $c->{conta}{id};
 }
 
+if ($demo eq 'rede-roteiro') {
+  # #1131 (TG-01): a técnica da secretaria abre o roteiro do painel da rede.
+  rede_conta();
+}
+
 if ($demo eq 'rede-convite-escolas') {
   # #1042, #1048, #1054: três escolas a convidar e uma com o convite vencido.
   # O e-mail da plataforma é fictício (smtp.exemplo.test não existe) e o

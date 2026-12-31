@@ -68,14 +68,21 @@ o aprendizado dentro da própria tela, no momento em que a dúvida aparece.
 
 ## Limitações atuais
 
-- Têm roteiro a página inicial (primeiro acesso), a busca de escolas (com a
-  passagem para a comparação de redes), o painel do gestor, as análises e os
-  dez módulos do gestor, o Assistente do Censo e os painéis de Administração e
-  de Configuração — todas as páginas principais —, além das telas de criar e
-  editar pesquisa e reunião, dos resultados da pesquisa e dos detalhes de
-  reunião e de relação, dos relatórios salvos (lista e relatório), das
-  versões do consentimento e do histórico do Assistente: todas as telas da
-  plataforma que alguém usa para trabalhar.
+- O que tem roteiro, por conta (decisão D-TG-2 da rodada TG):
+  - **páginas abertas:** a página inicial (primeiro acesso), a busca de
+    escolas (com a passagem para a comparação de redes), o agrupamento de
+    escolas e a comparação das redes municipais da UF (#1131);
+  - **conta do gestor:** o painel, os dez módulos, o Assistente do Censo e o
+    histórico dele, as telas de criar e editar pesquisa e reunião, os
+    resultados da pesquisa, os detalhes de reunião e de relação e os
+    relatórios salvos;
+  - **conta da rede:** o painel da rede (#1131). As outras páginas da rede são
+    curtas e têm a frase-resposta no alto; página nova da rede que cresça
+    entra com o próprio roteiro (D-TG-1);
+  - **administração:** os painéis de Administração e de Configuração e as
+    versões do consentimento.
+- Não têm roteiro, entre as públicas, o mapa da UF, o contexto do IDEB, o
+  mercado, os rankings, a base de análise e o painel da escola.
 - O registro de “já vi este roteiro” fica no navegador: em outro aparelho, ou
   após limpar os dados do navegador, o roteiro volta a aparecer.
 
