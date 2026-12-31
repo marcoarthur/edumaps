@@ -24,6 +24,7 @@ acompanha as escolas da rede com uma conta de rede.
 | cadastrar a formação em gestão que a rede oferece às diretoras | [Cadastrar a formação em gestão da rede](formacao-da-rede.md) |
 | saber o que vence na rede (os prazos da rede e as ações das escolas por dia) | [O calendário da rede](calendario-da-rede.md) |
 | saber quais escolas da rede mudaram muito no Censo | [As escolas com mudança forte no Censo](conferencia-do-censo.md) |
+| conferir quem da folha da rede tem a carga somada acima de 60 h ou está na folha de outro município | [O indício de acúmulo na folha da rede](indicio-de-acumulo.md) |
 | pedir um documento ou uma confirmação às escolas e ver quem respondeu | [Os pedidos da rede às escolas](pedidos-da-rede.md) |
 | ver o retrato da rede pela autoavaliação das escolas e o que elas encaminharam | [A autoavaliação das escolas](autoavaliacao-das-escolas.md) |
 | cadastrar o WhatsApp da rede para as escolas avisarem as famílias, e ver o gasto | [O WhatsApp da rede](whatsapp-da-rede.md) |

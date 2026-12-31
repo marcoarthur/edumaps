@@ -44,6 +44,10 @@ my @RANK_INEPS = map { sprintf '609741%02d', $_ } 1 .. 20;
 # (60974121 a 60974126), num município fictício com malha e setores
 my @MV_INEPS = map { sprintf '609741%02d', $_ } 21 .. 26;
 my $MV_MUN   = 9997421;
+# #1117 (demo rede-acumulo): a folha fictícia de Vila Esperança e de um
+# município vizinho fictício, com a escola dele
+my $ACU_MUN  = 9997431;
+my $ACU_INEP = '60974131';
 my $MV_SETOR = '9997421000';   # prefixo dos setores fictícios
 my $DEP    = 3;                   # municipal
 my $MUN    = 9997401;
@@ -84,6 +88,14 @@ sub cnpj_dv ($base12) {
 my $CNPJ = cnpj_dv('423189500001');
 
 sub limpar {
+  # #1117 (demo rede-acumulo): a folha fictícia e o indício calculado dela
+  my @acu = (substr($MUN, 0, 6), substr($ACU_MUN, 0, 6));
+  $dbh->do('DELETE FROM clean.remuneracao_municipal WHERE cod_municipio = ANY(?)', {}, \@acu);
+  if ($dbh->selectrow_array(q{SELECT to_regclass('clean.folha_acumulo_pessoa')})) {
+    $dbh->do('DELETE FROM clean.folha_acumulo_pessoa WHERE cod6 = ANY(?)', {}, \@acu);
+    $dbh->do('DELETE FROM analytics.folha_acumulo_rede WHERE cod6 = ANY(?)', {}, \@acu);
+  }
+  $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ?', {}, $ACU_INEP);
   # #1042/#1048 (demo rede-convite-escolas): as escolas fictícias 60974002 a
   # 60974009, as contas convidadas nelas e o e-mail fictício da plataforma
   my @vizinhas = map { sprintf '609740%02d', $_ } 2 .. 9;
@@ -634,6 +646,35 @@ if ($demo eq 'assistente-censo') {
     for [provider => 'ollama'], [model => $ENV{DEMO_OLLAMA_MODEL} // 'qwen3.5:9b'],
         [url => $ENV{DEMO_OLLAMA_URL} // 'http://host.docker.internal:11434'];
   @out{qw(token papel)} = (login($ASSIST), 'gestor');
+}
+
+if ($demo eq 'rede-acumulo') {
+  # #1117 (BP-02): a folha fictícia de dezembro de 2025 de Vila Esperança. A
+  # mesma pessoa aparece em duas linhas (uma por fonte), como no SIOPE: conta
+  # uma vez. Duas pessoas passam de 60 h; duas estão também na folha de
+  # Lagoa Serena (fictícia). Os nomes são inventados.
+  rede_conta();
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf, tp_situacao_funcionamento)
+             VALUES (?, ?, 'Escola Municipal Lagoa Serena', 3, ?, 'Lagoa Serena', 'ZZ', 1)}, {}, $ANO, $ACU_INEP, $ACU_MUN);
+  my ($c1, $c2) = (substr($MUN, 0, 6), substr($ACU_MUN, 0, 6));
+  my $f = $dbh->prepare(q{INSERT INTO clean.remuneracao_municipal
+    (ano, mes, cod_municipio, cod_inep, cpf, nome_profissional, categoria, tipo, carga_horaria, situacao, salario_total)
+    VALUES (2025, 'Dezembro', ?, ?, ?, ?, ?, 'Profissionais do magistério', ?, ?, 3000)});
+  my $doc = 'Docente habilitado em curso de pedagogia';
+  my @linhas = (
+    [ $c1, $INEP, 'xxx.971.001-xx', 'ANA FICTÍCIA DOS SANTOS', $doc, 40, 'Efetivo' ],
+    [ $c1, $INEP, 'xxx.971.001-xx', 'ANA FICTÍCIA DOS SANTOS', $doc, 40, 'Efetivo' ],   # a linha da outra fonte
+    [ $c1, $INEP, 'xxx.972.002-xx', 'BRUNO EXEMPLO PEREIRA', $doc, 40, 'Efetivo' ],
+    [ $c1, '60974002', 'xxx.972.002-xx', 'BRUNO EXEMPLO PEREIRA', $doc, 30, 'Temporário' ],
+    [ $c1, 99999999, 'xxx.973.003-xx', 'CARLA MODELO SOUZA', 'Auxiliar/Assistente Educacional', 40, 'Efetivo' ],
+    [ $c1, $INEP, 'xxx.973.003-xx', 'CARLA MODELO SOUZA', $doc, 30, 'Temporário' ],
+    [ $c2, $ACU_INEP, 'xxx.973.003-xx', 'CARLA MODELO SOUZA', $doc, 20, 'Temporário' ],
+    [ $c1, $INEP, 'xxx.974.004-xx', 'DANIEL TESTE OLIVEIRA', $doc, 20, 'Efetivo' ],
+    [ $c2, $ACU_INEP, 'xxx.974.004-xx', 'DANIEL TESTE OLIVEIRA', $doc, 20, 'Efetivo' ],
+    map { [ $c1, $INEP, sprintf('xxx.975.%03d-xx', $_), "PROFISSIONAL FICTÍCIO $_", $doc, 40, 'Efetivo' ] } 1 .. 16,
+  );
+  $f->execute(@$_) for @linhas;
+  $dbh->do('SELECT analytics.refresh_folha_acumulo_pedaco(2025, ?)', {}, '9');
 }
 
 if ($demo eq 'rede-conferencia-censo') {

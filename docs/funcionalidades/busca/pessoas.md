@@ -1,14 +1,14 @@
 ---
 titulo: A equipe da escola e da rede
 modulo: busca
-status: planejado
+status: parcial
 audiencia: [gestor, rede, pesquisador, controle]
 relacionadas: [folha-pagamento, escolas, comparar-redes-municipais]
 ---
 
 # A equipe da escola e da rede
 
-> Módulo: `busca` · Status: ⚪ planejado · Público: gestor, rede, pesquisador, controle
+> Módulo: `busca` · Status: 🟡 parcial · Público: gestor, rede, pesquisador, controle
 >
 > Antes chamada "Busca de pessoas". Nome e escopo decididos pelo developer em
 > 2026-12-30, depois da rodada BP de personas.
@@ -28,17 +28,21 @@ cargos.
 - **Pesquisa e controle:** a composição e o indício de acúmulo em contagens,
   comparáveis entre as redes da UF.
 
-## O que o sistema permite (planejado)
+## O que o sistema permite
 
-- Sistema poderá mostrar ao gestor a composição da equipe da escola por função
+- *(planejado, #1116)* Sistema poderá mostrar ao gestor a composição da equipe da escola por função
   e vínculo, ao lado da rede, e quem da equipe trabalha também em outra
   escola.
-- Sistema poderá mostrar à secretaria a equipe de cada escola, quem está em
+- *(planejado, #1116)* Sistema poderá mostrar à secretaria a equipe de cada escola, quem está em
   mais de uma escola, quem está só no total da Secretaria e onde uma pessoa da
   rede está lotada.
-- Sistema poderá contar, por rede, os profissionais com carga horária somada
-  acima de 60 h ou na folha de outro município, como **indício** e não como
-  irregularidade.
+- Sistema pode contar, por rede municipal, os profissionais com a carga
+  horária somada acima de 60 h ou na folha de outro município no mesmo mês,
+  como **indício** e não como irregularidade: em público, só as contagens de
+  cada rede da UF, na comparação das redes; para a conta da própria rede, os
+  nomes, com a carga na rede, a carga somada, as escolas e os outros
+  municípios, sem CPF. A pessoa conta uma vez por escola, função e carga (o
+  SIOPE repete a pessoa em linhas por fonte). (#1117)
 
 ## O que o sistema não faz
 
