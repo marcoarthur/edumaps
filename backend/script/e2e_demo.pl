@@ -383,7 +383,7 @@ elsif ($demo eq 'gestor-reunioes') {
   $r->execute($INEP, $gid, 'Reunião de pais do 2º ano', $prox, 60, 'Pátio', 'A leitura em casa.');
   $r->finish;
 }
-elsif ($demo eq 'gestor-manutencao' || $demo eq 'gestor-inventario') {
+elsif ($demo eq 'gestor-manutencao' || $demo eq 'gestor-inventario' || $demo eq 'gestor-assessor') {
   # #1153 (rodada DN): o Censo fictício da escola, com tudo o que a lista
   # confere, menos o banheiro acessível, as rampas e a quadra. O inventário
   # (#1155, rodada DO) importa os recursos desse Censo.
@@ -393,6 +393,9 @@ elsif ($demo eq 'gestor-manutencao' || $demo eq 'gestor-inventario') {
                  in_energia_inexistente in_esgoto_inexistente);
   $dbh->do('UPDATE clean.censo_escolas SET ' . join(', ', (map {"$_ = 1"} @tem), (map {"$_ = 0"} @falta))
          . ' WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
+  # o assessor (#1169, rodada DS) cruza as necessidades essenciais sem fonte com o
+  # PDDE recebido no ano
+  repasses() if $demo eq 'gestor-assessor';
 }
 elsif ($demo eq 'gestao-censo') {
   censo_gestao();
