@@ -189,6 +189,8 @@ sub rede ($class, $dbh, $vinculos, %o) {
       $r->{pessoas_multi_escola} = 0 + ($multi // 0);
       $r->{so_secretaria} = $sec ? $sec->{pessoas} : 0;
       $r->{pct_temporarios} = _pct($tmp, $tot);
+      require EduMaps::Model::FolhaEfetivos;   # #1121 (EQ-01): os efetivos do PNE, no mesmo mês
+      $r->{efetivos} = EduMaps::Model::FolhaEfetivos->rede_mes($dbh, $cod6, $ano, $mes);
       $r->{busca} = defined $nome ? do {
         my $ps = $class->_pessoas($dbh, $class->_linhas($dbh, $cod6, $ano, $mes, nome => $nome));
         my @ord = sort { $a->{nome} cmp $b->{nome} } @$ps;

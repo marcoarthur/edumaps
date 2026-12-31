@@ -29,6 +29,9 @@ test("rede-equipe @demo", async ({ demo, page }) => {
   const frase = page.getByTestId("resposta-frase");
   await expect(frase).toContainText("põe a equipe em 2 escolas; 1 pessoa está em duas escolas ou mais e 2 estão só no total da Secretaria");
   await demo.destacar(frase, "A folha de dezembro põe a equipe em duas escolas. Uma pessoa está nas duas, e duas estão só na Secretaria, sem escola.", 4);
+  const efetivos = page.getByTestId("resposta-item").first();
+  await expect(efetivos).toContainText("88,2% do magistério é efetivo na folha (a referência do PNE é 90%)");
+  await demo.destacar(efetivos, "Oitenta e oito por cento do magistério é efetivo, perto da referência de noventa do Plano Nacional de Educação. Nos não docentes, quarenta por cento, abaixo da referência de cinquenta.", 5);
 
   await demo.digitar(page.getByTestId("rede-equipe-termo"), "bruno", "Ela procura o Bruno pelo nome.");
   await demo.clicar(page.getByRole("button", { name: "Buscar" }), "E busca.");

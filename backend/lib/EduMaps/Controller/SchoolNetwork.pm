@@ -109,6 +109,24 @@ sub acumulo($self) {
   $self->render(json => EduMaps::Model::FolhaAcumulo->uf($self->app->schema->storage->dbh, $uf, porte => $porte, ano => $ano));
 }
 
+# #1121 (rodada EQ, EQ-01): os efetivos da folha das redes municipais da UF,
+# pela estratégia 18.1 do PNE. Só contagens.
+sub efetivos($self) {
+  my $uf    = uc($self->param('uf') // '');
+  my $porte = $self->param('porte');
+  $porte = undef if defined $porte && $porte eq '';
+  my $ano = $self->param('ano');
+  $ano = undef if defined $ano && $ano eq '';
+  return $self->render(status => 400, json => { erro => 'uf_invalida' })
+    unless grep { $_ eq $uf } @EduMaps::BaseAnalise::UFS;
+  return $self->render(status => 400, json => { erro => 'porte_invalido' })
+    if defined $porte && !EduMaps::Porte->valido($porte);
+  return $self->render(status => 400, json => { erro => 'ano_invalido' })
+    if defined $ano && $ano !~ /^\d{4}$/;
+  require EduMaps::Model::FolhaEfetivos;
+  $self->render(json => EduMaps::Model::FolhaEfetivos->uf($self->app->schema->storage->dbh, $uf, porte => $porte, ano => $ano));
+}
+
 # #825 (GE-01): o mapa da UF, os municípios por um indicador com a classe,
 # a legenda e a concentração regional. Sem indicador: o catálogo.
 sub mapa_uf($self) {

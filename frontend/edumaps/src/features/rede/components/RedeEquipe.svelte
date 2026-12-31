@@ -10,6 +10,7 @@
   import { ApiError } from "@/shared/api/client.js";
   import { Resposta, Secao } from "@/shared/ui";
   import { respostaRedeEquipe, ondeEquipe, porcento, nDe, buscaValida } from "../utils/equipe.js";
+  import { itemEfetivosRede } from "@/features/comparar-redes/utils/efetivos.js";   // #1121
 
   const MOSTRAR = 15;
   let carregando = $state(true);
@@ -54,7 +55,9 @@
     <p class="text-gray-700 mt-4" role="note" data-testid="rede-equipe-sem-municipal">A folha do SIOPE é a da rede municipal, e esta conta não tem rede municipal ligada.</p>
   {/if}
   {#each dados.redes as rede (rede.co_municipio)}
-    {@const resp = respostaRedeEquipe(rede)}
+    {@const base = respostaRedeEquipe(rede)}
+    {@const ef = itemEfetivosRede(rede.efetivos)}
+    {@const resp = { frase: base.frase, itens: ef ? [ef, ...base.itens] : base.itens }}
     {@const lista = todas[rede.co_municipio] ? rede.escolas ?? [] : (rede.escolas ?? []).slice(0, MOSTRAR)}
     <div data-testid="rede-equipe-{rede.co_municipio}" class="space-y-2">
       {#if (rede.anos ?? []).length > 1}

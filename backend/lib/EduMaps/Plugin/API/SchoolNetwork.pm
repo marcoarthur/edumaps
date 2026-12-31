@@ -24,6 +24,7 @@ sub register ($self, $app, @args) {
   $r->get('/api/redes/pdde-retido')->to('school_network#pdde_retido')->name('redes_pdde_retido');
   # #1117 (BP-02): o indício de acúmulo na folha, só as contagens de cada rede da UF
   $r->get('/api/redes/acumulo')->to('school_network#acumulo')->name('redes_acumulo');
+  $r->get('/api/redes/efetivos')->to('school_network#efetivos')->name('redes_efetivos');   # #1121
   # #825 (GE-01): o mapa da UF (os municípios por um indicador) e a malha dela
   $r->get('/api/redes/mapa-uf')->to('school_network#mapa_uf')->name('redes_mapa_uf');
   $r->get('/api/redes/mapa-uf/malha')->to('school_network#mapa_uf_malha')->name('redes_mapa_uf_malha');

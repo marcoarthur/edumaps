@@ -38,6 +38,10 @@ cargos.
   pessoas estão em mais de uma escola e quantas estão só no total da
   Secretaria, e achar pelo nome onde uma pessoa da rede está na folha: só
   dentro da rede da conta, sem CPF e sem contato. (#1116)
+- Sistema pode mostrar a parte de efetivos no magistério e nos não docentes de
+  cada rede, ao lado da referência do PNE (90% e 50%): em público, na
+  comparação das redes da UF; na conta da rede, no alto da equipe das escolas.
+  (#1121)
 - Sistema pode contar, por rede municipal, os profissionais com a carga
   horária somada acima de 60 h ou na folha de outro município no mesmo mês,
   como **indício** e não como irregularidade: em público, só as contagens de
