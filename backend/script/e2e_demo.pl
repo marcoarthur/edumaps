@@ -150,6 +150,7 @@ sub limpar {
   $dbh->do('DELETE FROM clean.rede_pedidos WHERE tp_dependencia = ? AND co_municipio = ?', {}, $DEP, $MUN);   # #1031
   $dbh->do('DELETE FROM clean.reunioes WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-calendario)
   $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(contatos contato_grupos);   # #1158 (demo gestor-contatos)
+  $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(escola_documentos escola_documentos_auditoria);   # #1161 (demo gestor-documentos)
   $dbh->do('DELETE FROM clean.manutencao_necessidades WHERE cod_inep = ?', {}, $INEP);   # #1153 (demo gestor-manutencao)
   $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(inventario_itens inventario_fornecedores inventario_categorias);   # #1155
   $dbh->do('DELETE FROM clean.planos_gestao WHERE cod_inep = ?', {}, $INEP);
