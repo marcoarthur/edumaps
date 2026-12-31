@@ -1,4 +1,5 @@
 <script>
+  import { onMount, tick } from "svelte";
   // src/shared/ui/components/Secao.svelte
   //
   // Uma seção de página (#1008). Separa-se das vizinhas por uma régua e por
@@ -15,6 +16,20 @@
   /** @type {{ id: string, titulo: string, resumo?: string, recolhivel?: boolean, aberta?: boolean,
    *           nivel?: 2|3, acoes?: import('svelte').Snippet, children?: import('svelte').Snippet }} */
   let { id, titulo, resumo = "", recolhivel = false, aberta = $bindable(true), nivel = 2, acoes, children } = $props();
+
+  // #1126 (D-BA-2): o link com #id abre a seção recolhida e rola até ela
+  // (na chegada à página e quando o hash muda na mesma página).
+  async function abrirPeloHash() {
+    if (!recolhivel || typeof window === "undefined" || window.location.hash !== `#${id}`) return;
+    aberta = true;
+    await tick();
+    document.getElementById(id)?.scrollIntoView?.({ block: "start" });
+  }
+  onMount(() => {
+    abrirPeloHash();
+    window.addEventListener("hashchange", abrirPeloHash);
+    return () => window.removeEventListener("hashchange", abrirPeloHash);
+  });
 
   const corpoId = $derived(`${id}-corpo`);
   const tituloId = $derived(`${id}-titulo`);

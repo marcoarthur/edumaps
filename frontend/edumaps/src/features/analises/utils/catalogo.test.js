@@ -31,3 +31,32 @@ describe("catálogo das análises (#829)", () => {
     expect(ROTAS_ANALISES).toEqual(expect.arrayContaining(["/uf/mapa", "/cluster/geotag"]));
   });
 });
+
+// #1126 (BA-01): a busca pela pergunta
+import { PERGUNTAS, buscarPerguntas, normalizar } from "./catalogo.js";
+import compararSrc from "@/features/comparar-redes/pages/CompararRedesPage.svelte?raw";
+
+describe("a busca pela pergunta (#1126)", () => {
+  it("uma pergunta por análise e uma por seção da comparação", () => {
+    expect(PERGUNTAS.filter((p) => !p.secao)).toHaveLength(8);
+    expect(PERGUNTAS.filter((p) => p.analise === "comparar-redes" && p.secao)).toHaveLength(9);
+  });
+  it("cada seção do catálogo existe na página", () => {
+    for (const p of PERGUNTAS.filter((x) => x.analise === "comparar-redes" && x.secao)) {
+      expect(compararSrc, p.secao).toContain(`<Secao id="${p.secao}"`);
+    }
+  });
+  it("toda seção da comparação está no catálogo", () => {
+    const ids = [...compararSrc.matchAll(/<Secao id="([^"]+)"/g)].map((m) => m[1]);
+    const cat = PERGUNTAS.filter((p) => p.analise === "comparar-redes").map((p) => p.secao);
+    expect(ids.filter((id) => !cat.includes(id))).toEqual([]);
+  });
+  it("sem acento e por todas as palavras", () => {
+    expect(normalizar("Acúmulo")).toBe("acumulo");
+    expect(buscarPerguntas("temporarios").map((p) => p.secao)).toContain("efetivos");
+    expect(buscarPerguntas("pdde").map((p) => p.rota)).toContain("/municipio/comparar-redes#pdde");
+    expect(buscarPerguntas("fundeb 70").map((p) => p.secao)).toEqual(["minimos"]);
+    expect(buscarPerguntas("x")).toEqual([]);
+    expect(buscarPerguntas("zzzz")).toEqual([]);
+  });
+});

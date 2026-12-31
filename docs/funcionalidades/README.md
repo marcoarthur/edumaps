@@ -36,7 +36,7 @@
 |------------|--------|--------|
 | [Busca de escolas](busca/escolas.md) | Encontrar escolas por nome/município, com contato, mapa e atalhos de acesso. | 🟢 |
 | [Escolas similares](busca/similaridade.md) | Identificar escolas semelhantes para comparação e troca de experiências. | 🟢 |
-| [Busca de análises](busca/analises.md) | Explorar as análises disponíveis por tema, recorte e indicador. | ⚪ |
+| [Busca de análises](busca/analises.md) | Achar a análise pela pergunta: a busca em `/analises` mostra as perguntas que cada seção responde, com o link que abre a seção. | 🟢 |
 | [A equipe da escola e da rede](busca/pessoas.md) | A equipe da escola e da rede pela folha do SIOPE: composição por função e vínculo, quem está em mais de uma escola e o indício de acúmulo por rede; a busca pelo nome só no escopo da conta, sem contato. As contagens vão a público; os nomes, só à escola e à rede da conta. | 🟢 |
 
 ### analise

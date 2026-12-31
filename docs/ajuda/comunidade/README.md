@@ -28,6 +28,7 @@ comunidade escolar.
 | saber o que pesa no IDEB das escolas de uma rede: o território, os alunos ou a gestão | [O que pesa no IDEB da rede](contexto-do-ideb.md) |
 | saber em que redes a reprovação e o abandono mais tiram do IDEB | [Onde a reprovação mais tira do IDEB](ideb-fluxo-redes.md) |
 | saber qual análise responde à minha pergunta | [As análises do EduMaps](analises.md) |
+| achar pela palavra (temporários, Fundeb, PDDE) a seção que responde | [Achar a análise pela pergunta](busca-de-analises.md) |
 | ver no mapa onde, no estado, um problema das redes municipais se concentra (a geração que vem, a matrícula, o IDEB, o PDDE retido) | [O mapa da UF](mapa-da-uf.md) |
 | ver as redes de um estado ou as escolas de um município em ordem | [Rankings de redes e de escolas](rankings.md) |
 | saber em que posição uma escola está no município e no estado | [Posição da escola](posicao-da-escola.md) |
