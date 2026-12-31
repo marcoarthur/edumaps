@@ -32,14 +32,16 @@ exporta tudo, algumas ou uma só em Markdown.
 4. **Por texto:** digite no campo de busca, acima da lista. Cada conversa
    encontrada aparece uma vez, com o trecho em que o termo aparece destacado.
    A busca ignora acentos (“matriculas” acha “Matrículas”) e olha também o
-   título que você deu à conversa. A busca e o filtro
-   por dia não se somam:
-   digitar uma busca desliga o dia, e escolher um dia limpa a busca.
+   título que você deu à conversa. Abaixo do campo, a tela diz quantas
+   conversas casam; quando passam de 20, **Mostrar mais** traz as seguintes.
+   A busca e o dia se somam: com um dia escolhido, a busca vale só nele, e o
+   aviso azul diz os dois. **Ver todas** tira o dia e mantém a busca.
 5. **Exportar:** **Exportar todas (.md)** baixa o histórico inteiro. Com um
    dia escolhido, o botão vira **Exportar as do dia (.md)** e baixa só as
    conversas daquele dia, num arquivo com a data do dia. Com uma busca, vira
    **Exportar as da busca (.md)** e baixa **todas** as conversas que casam com
-   ela, inclusive as que passam das 20 mostradas na tela. Marque
+   ela (só as do dia, se houver um escolhido), mesmo as que a tela ainda não
+   mostrou. Marque
    algumas e use **Exportar selecionadas**; ou use o ícone de exportar de uma
    conversa.
 6. **Continuar:** **Continuar no Assistente** abre a conversa no Assistente,

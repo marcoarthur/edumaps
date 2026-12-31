@@ -380,6 +380,31 @@ subtest 'tz: calendário e lista contam o dia no fuso do navegador' => sub {
   $t->delete_ok("/api/chat/conversas/$id", $auth)->status_is(204);
 };
 
+# #1147 (rodada HD): a busca dentro do dia escolhido (no fuso) e as páginas seguintes
+subtest 'busca: o dia do calendário recorta, e as páginas seguintes vêm' => sub {
+  plan skip_all => 'migrations nao aplicadas' unless $has_tables;
+  my $auth = { Authorization => "Bearer $admin_token" };
+  my @ids;
+  for my $quando ('2001-04-10 01:30:00+00', '2001-04-12 15:00:00+00') {   # 09/04 e 12/04 em SP
+    my $id = $t->post_ok('/api/chat/conversas', $auth => json => {
+      titulo => 'hd', messages => [ { role => 'user', content => 'quarentena zebrada' } ],
+    })->status_is(201)->tx->res->json->{id};
+    $t->app->schema->resultset('ChatConversa')->find($id)->update({ created_at => $quando });
+    push @ids, $id;
+  }
+  my $sp = 'tz=America/Sao_Paulo';
+  my $r = $t->get_ok("/api/chat/conversas/search?q=zebrada&from=2001-04-09&to=2001-04-09&$sp", $auth)->status_is(200)->tx->res->json;
+  is [ map { $_->{id} } @{ $r->{items} } ], [ $ids[0] ], 'só a do dia local escolhido';
+  is $r->{total}, 1, 'o total também é do dia';
+  is $t->get_ok("/api/chat/conversas/search?q=zebrada&from=2001-04-10&to=2001-04-10&$sp", $auth)->tx->res->json->{total}, 0,
+    'e não no dia UTC';
+  my $p2 = $t->get_ok('/api/chat/conversas/search?q=zebrada&per_page=1&page=2', $auth)->tx->res->json;
+  is [ $p2->{total}, scalar @{ $p2->{items} }, $p2->{items}[0]{id} ], [ 2, 1, $ids[0] ], 'a segunda página traz a mais antiga';
+  $t->get_ok('/api/chat/conversas/search?q=zebrada&from=10-04-2001', $auth)->status_is(400);
+  $t->get_ok('/api/chat/conversas/search?q=zebrada&tz=Marte/Olimpo', $auth)->status_is(400);
+  $t->delete_ok("/api/chat/conversas/$_", $auth)->status_is(204) for @ids;
+};
+
 subtest 'GET /api/chat/conversas/export — exporta .md' => sub {
   plan skip_all => 'migrations nao aplicadas' unless $has_tables;
 

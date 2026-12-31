@@ -108,7 +108,13 @@ describe("ChatHistoricoPage — filtro por dia", () => {
     expect(await screen.findByText(/Nenhuma conversa salva em \d{2}\/\d{2}\/\d{4}\./)).toBeInTheDocument();
   });
 
-  it("digitar uma busca desliga o filtro do dia", async () => {
+  // #1147 (D-HD-1): o dia e a busca se somam
+  it("buscar com um dia escolhido busca dentro do dia, e a faixa diz os dois", async () => {
+    const pedidos = [];
+    server.use(http.get("/api/chat/conversas/search", ({ request }) => {
+      pedidos.push(new URL(request.url).searchParams);
+      return HttpResponse.json(pagina([TODAS[1]]));
+    }));
     render(ChatHistoricoPage);
     await screen.findByText("IDEB");
     await fireEvent.click(await botaoDoDia());
@@ -116,21 +122,52 @@ describe("ChatHistoricoPage — filtro por dia", () => {
 
     const busca = screen.getByRole("textbox", { name: "Buscar nas conversas salvas" });
     await fireEvent.input(busca, { target: { value: "ideb" } });
-    await waitFor(() => expect(screen.queryByTestId("historico-filtro-dia")).toBeNull());
-    expect(pedidosLista.at(-1).get("from")).toBeNull();
-    expect(await botaoDoDia()).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => expect(pedidos.length).toBeGreaterThan(0));
+    expect(pedidos.at(-1).get("from")).toBe(DIA);
+    expect(pedidos.at(-1).get("to")).toBe(DIA);
+    expect(screen.getByTestId("historico-filtro-dia")).toHaveTextContent("casam com a busca");
+    expect(await botaoDoDia()).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("escolher um dia limpa a busca", async () => {
+  it("escolher um dia mantém a busca e a refaz no dia; 'Ver todas' tira só o dia", async () => {
+    const pedidos = [];
+    server.use(http.get("/api/chat/conversas/search", ({ request }) => {
+      pedidos.push(new URL(request.url).searchParams);
+      return HttpResponse.json(pagina([TODAS[1]]));
+    }));
     render(ChatHistoricoPage);
     await screen.findByText("IDEB");
     const busca = screen.getByRole("textbox", { name: "Buscar nas conversas salvas" });
     await fireEvent.input(busca, { target: { value: "ideb" } });
+    await waitFor(() => expect(pedidos.length).toBe(1));
+    expect(pedidos[0].get("from")).toBeNull();
 
     await fireEvent.click(await botaoDoDia());
-    await waitFor(() => expect(busca).toHaveValue(""));
-    expect(await screen.findByTestId("historico-filtro-dia")).toBeInTheDocument();
-    expect(pedidosLista.at(-1).get("from")).toBe(DIA);
+    expect(busca).toHaveValue("ideb");
+    await waitFor(() => expect(pedidos.at(-1).get("from")).toBe(DIA));
+
+    await fireEvent.click(screen.getByRole("button", { name: "Ver todas" }));
+    expect(busca).toHaveValue("ideb");
+    await waitFor(() => expect(pedidos.at(-1).get("from")).toBeNull());
+  });
+});
+
+// #1147 (D-HD-2): além das 20, "Mostrar mais"
+describe("ChatHistoricoPage — mostrar mais", () => {
+  it("diz quantas casam e traz a página seguinte embaixo", async () => {
+    server.use(http.get("/api/chat/conversas/search", ({ request }) => {
+      const p = Number(new URL(request.url).searchParams.get("page"));
+      const item = p === 1 ? TODAS[1] : TODAS[0];
+      return HttpResponse.json({ items: [item], total: 2, total_pages: 2, page: p, per_page: 20 });
+    }));
+    render(ChatHistoricoPage);
+    await screen.findByText("Matrículas");
+    await fireEvent.input(screen.getByRole("textbox", { name: "Buscar nas conversas salvas" }), { target: { value: "x1" } });
+    expect(await screen.findByTestId("historico-busca-total")).toHaveTextContent("2 conversas casam com a busca; mostrando 1.");
+    await fireEvent.click(screen.getByTestId("historico-mostrar-mais"));
+    await waitFor(() => expect(screen.queryByTestId("historico-mostrar-mais")).toBeNull());
+    expect(screen.getByText("IDEB")).toBeInTheDocument();
+    expect(screen.getByText("Matrículas")).toBeInTheDocument();
   });
 });
 

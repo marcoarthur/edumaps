@@ -43,6 +43,9 @@ anterior, e o pesquisador que precisa citá-lo.
   perguntas novas entram no fim e são gravadas na mesma conversa, sem
   duplicar. O assistente responde a cada pergunta sozinha, sem ler as
   anteriores, e a tela diz isso. (#1128)
+- Sistema pode buscar dentro do dia escolhido no calendário, na lista e na
+  exportação, sem que um apague o outro, e dizer quantas conversas casam,
+  trazendo as seguintes com "Mostrar mais". (#1147)
 - Sistema pode permitir que o gestor exclua uma conversa que não queira mais
   manter.
 
@@ -59,10 +62,8 @@ documento de trabalho.
 - **Continuar não é memória.** A conversa salva reabre no assistente e
   recebe as perguntas novas, mas o assistente responde a cada pergunta
   sozinha, sem ler as anteriores (decisão D-HC-1 da rodada HC).
-- **Um dia por vez.** O filtro do calendário não seleciona intervalos, e não
-  se combina com a busca por texto.
-- **A busca mostra até 20 conversas** (as mais recentes que casam), sem
-  páginas seguintes; refine o termo se o que procura não aparecer.
+- **Um dia por vez.** O filtro do calendário não seleciona intervalos (o dia
+  se combina com a busca por texto desde a #1147).
 
 ## Relacionadas
 
