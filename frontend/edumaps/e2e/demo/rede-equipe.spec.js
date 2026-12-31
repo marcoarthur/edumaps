@@ -54,9 +54,15 @@ test("rede-equipe @demo", async ({ demo, page }) => {
   await demo.destacar(page.getByTestId("equipe-como"), "O CPF não é mostrado, e os nomes ficam só na conta da escola e na da rede.", 3);
 
   // Cena 3 — Em público, só as contagens (#1122).
-  await demo.cena("E em público?", "A folha da escola, sem login");
+  await demo.cena("E em público?", "O painel e a folha da escola, sem login");
   await page.evaluate(() => { localStorage.removeItem("edumaps_gestor_token"); localStorage.removeItem("edumaps_sessao_papel"); });
-  await demo.ir("/escola/payroll?inep=60974001&date=12-2025", "Qualquer pessoa abre a folha pública da escola.");
+  // #1137 (PE-01): a linha da equipe no painel público leva à folha do mês
+  await demo.ir("/escola/panel?inep=60974001", "Qualquer pessoa abre o painel público da escola.");
+  const linha = page.getByTestId("painel-equipe");
+  await expect(linha).toContainText("da equipe é temporária");
+  await demo.destacar(linha, "Logo abaixo da frase do alto, a equipe numa linha: as pessoas na folha e a parte temporária ao lado da rede.", 4);
+  await demo.clicar(page.getByTestId("painel-equipe-link"), "O link abre a folha da escola no mesmo mês.");
+  await expect(page).toHaveURL(/escola\/payroll\?inep=60974001&date=12-2025/);
   const quadro = page.getByTestId("equipe-publica");
   await expect(quadro).toContainText("1 pessoa está também em outra escola da rede.");
   await demo.destacar(quadro, "No alto, a equipe em contagens: as funções, a parte de temporários ao lado da rede e quantos estão em outra escola. Sem a lista de nomes no resumo.", 4.5);

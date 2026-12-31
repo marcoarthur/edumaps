@@ -79,3 +79,21 @@ export function resumoEquipePublica(d) {
     : "Ninguém da equipe está em outra escola da rede.";
   return { frase: base.frase, linhas: [base.itens[0].texto, outra] };
 }
+
+/**
+ * #1137 (rodada PE, PE-01): a linha da equipe no painel público da escola.
+ * Só contagens (D-PE-2). { texto, href } ou null (sem resposta da API).
+ */
+export function linhaEquipePainel(d, inep) {
+  if (!d) return null;
+  if (!d.tem_folha) return { texto: "A folha da rede (SIOPE) não está na base do EduMaps: a equipe da escola não aparece.", href: null };
+  if (!d.escola) return { texto: "A folha do SIOPE não traz esta escola: a rede pode declarar a equipe só no total da Secretaria.", href: null };
+  const e = d.escola;
+  const mes = d.mes ? String(d.mes).padStart(2, "0") : null;
+  return {
+    texto: `Em ${quando(d)}, a folha põe ${plural(e.pessoas, "pessoa", "pessoas")} na escola; `
+      + `${pct(e.pct_temporarios)} da equipe é temporária (na rede, ${pct(d.rede?.pct_temporarios)}).`,
+    href: mes && d.ano ? `/escola/payroll?inep=${inep}&date=${mes}-${d.ano}` : null,
+  };
+}
+

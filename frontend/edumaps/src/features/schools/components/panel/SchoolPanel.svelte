@@ -9,6 +9,7 @@
   import SchoolMap from './SchoolMap.svelte';
   import SchoolIvet from './SchoolIvet.svelte';
   import { Resposta, IndiceSecoes, Secao } from '@/shared/ui';
+  import EquipeLinhaPainel from './EquipeLinhaPainel.svelte';   // #1137
   import { respostaEscola, resumoEtapas, resumoInfra } from '../../utils/respostaEscola.js';
 
   /**
@@ -82,7 +83,7 @@
 </script>
 
 <div class="flex flex-col gap-2">
-  <header class="space-y-1">
+  <header class="space-y-1" data-tour="escola-cabecalho">
     <h1 class="text-pagina font-semibold text-tinta">{school.nome}</h1>
     <p class="text-gray-700" data-testid="escola-metadados">{metadados}</p>
     <nav aria-label="Outras páginas da escola" class="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
@@ -96,11 +97,12 @@
     </nav>
   </header>
 
-  <div class="pt-3">
+  <div class="pt-3" data-tour="escola-resposta">
     <Resposta frase={resposta.frase} itens={resposta.itens} />
   </div>
+  {#if school.id_escola}<EquipeLinhaPainel inep={school.id_escola} />{/if}
 
-  <IndiceSecoes {secoes} />
+  <IndiceSecoes {secoes} tour="escola-indice" />
 
   <div class="[&>section:first-child]:border-t-0">
     {#if indicators.length > 0}
