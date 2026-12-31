@@ -364,6 +364,11 @@ elsif ($demo eq 'gestor-contatos') {
   # profissionais (nome e cargo, sem contato).
   folha_vila_esperanca();
 }
+elsif ($demo eq 'pesquisa-resposta') {
+  # #1163 (rodada DR): a pesquisa publicada, com 9 respostas; a família responde
+  # pelo link público e a diretora vê a resposta somada.
+  pesquisa(9);
+}
 elsif ($demo eq 'gestor-reunioes') {
   # #1153 (rodada DN): a reunião do conselho de ontem, ainda agendada, e a
   # próxima. Gravadas direto, sem participantes: nenhum aviso sai.

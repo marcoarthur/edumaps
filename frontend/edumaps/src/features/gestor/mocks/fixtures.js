@@ -141,7 +141,7 @@ export const RESULTADOS_FIXTURE = {
       n_respondidas: 2,
       pct: 50,
       respostas_texto: [
-        { texto: "Feira de foguetes!", respondida_em: "2026-09-12T10:00:00" },
+        { texto: "Feira de foguetes!", respondida_em: "2026-09-12 13:00:00.123456+00" },
         { texto: "Robótica com sucata", respondida_em: "2026-09-12T11:00:00" },
       ],
     },

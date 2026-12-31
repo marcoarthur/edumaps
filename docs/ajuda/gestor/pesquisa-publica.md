@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [lista-com-qr, envios-por-email]
 funcionalidade: ../../funcionalidades/gestor/pesquisas.md
-ultima_revisao: 2026-11-02
+ultima_revisao: 2026-12-30
 ---
 
 # Pesquisa com a comunidade
@@ -53,7 +53,9 @@ uma.
 - Em cada pergunta de escolha, cada opção mostra a contagem e o percentual,
   e abaixo das barras, quantas pessoas responderam **aquela pergunta** — é a
   base do percentual (uma pergunta não obrigatória pode ter menos respostas que
-  o total).
+  o total). Na pergunta de **várias opções**, cada pessoa pode marcar mais de
+  uma: o percentual de cada opção é de quem respondeu, e a soma passa de 100%
+  (o mesmo número que vai ao Mural).
 - Sem nenhuma resposta, a página avisa “Ninguém respondeu ainda”. As barras
   continuam aparecendo com “0 (0%)”: leia como **sem dado (n/d)**, não como
   um resultado de zero por cento.

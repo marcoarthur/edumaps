@@ -121,4 +121,15 @@ subtest 'rascunho não publica' => sub {
   $t->get_ok($U, $auth)->json_like('/previa/motivo', qr/rascunho/);
 };
 
+subtest '#1164: os resultados da diretora contam as famílias, como o Mural' => sub {
+  my $r = $t->get_ok("/api/gestor/pesquisas/$pid/resultados", $auth)->status_is(200)->tx->res->json;
+  my ($m) = grep { $_->{tipo} eq 'multipla' } @{ $r->{perguntas} };
+  is $m->{n_respondidas}, 10, 'a múltipla: 10 famílias responderam (14 marcas)';
+  my %pct = map { $_->{id} => $_->{pct} } @{ $m->{opcoes} };
+  is $pct{d}, 100, 'd: 10 de 10 famílias';
+  is $pct{e}, 20, 'e: 2 de 10 famílias';
+  my ($u) = grep { $_->{tipo} eq 'unica' } @{ $r->{perguntas} };
+  is $u->{n_respondidas}, $r->{n_respostas}, 'a única: uma marca por resposta, o mesmo número';
+};
+
 done_testing;
