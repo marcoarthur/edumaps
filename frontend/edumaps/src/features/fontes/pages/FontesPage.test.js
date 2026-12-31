@@ -56,6 +56,23 @@ describe("FontesPage (#428)", () => {
     expect(screen.getByTestId("fonte-siope")).toHaveTextContent("Arquivos da última carga");
   });
 
+  it("#1166: dois arquivos com o mesmo conteúdo (o mesmo SHA) não derrubam a página", async () => {
+    const { server } = await import("../../../mocks/server.js");
+    const { http, HttpResponse } = await import("msw");
+    const { FONTES_FIXTURE } = await import("../mocks/fixtures.js");
+    const pdde = { id: "pdde_info", nome: "PDDE Info", orgao: "FNDE", descricao: "x", telas: [],
+      periodo: { inicio: "2023", fim: "2025", texto: "2023–2025" }, licenca: "x",
+      carga: { data: "2026-12-25", arquivos: [
+        { url: "https://exemplo.test/excel?programas=0A", sha256: "9193ab", bytes: 586 },
+        { url: "https://exemplo.test/excel?programas=0B", sha256: "9193ab", bytes: 586 },
+        { url: "https://exemplo.test/excel?programas=0B", sha256: "9193ab", bytes: 586 }] } };
+    server.use(http.get("*/api/fontes", () => HttpResponse.json([...FONTES_FIXTURE.filter((f) => f.id !== pdde.id), pdde])));
+    render(FontesPage);
+    const card = await screen.findByTestId("fonte-pdde_info");
+    expect(card).toHaveTextContent("Arquivos da última carga (3), com SHA-256");
+    expect(screen.queryByText(/Carregando as fontes/)).toBeNull();
+  });
+
   it("SIOPE: a lista dos municípios com folha, com os anos (#512)", async () => {
     render(FontesPage);
     const lista = await screen.findByTestId("cobertura-siope");
