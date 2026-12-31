@@ -164,8 +164,10 @@
     try {
       const res = await importContatos(inep, lista);
       resultadoImport = res;
-      const [listaAtualizada] = await Promise.all([listContatos(inep)]);
+      // #1159: a linha com grupo novo cria o grupo; a lista de grupos volta junto
+      const [listaAtualizada, g] = await Promise.all([listContatos(inep), listGrupos(inep)]);
       contatos = listaAtualizada;
+      grupos = g;
       textoImport = "";
       addToast(`${res.n_inseridos} contato(s) importado(s).`, "success");
     } catch (err) {
