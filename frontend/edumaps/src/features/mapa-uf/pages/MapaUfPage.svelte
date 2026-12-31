@@ -122,7 +122,7 @@
 </script>
 
 <div class="space-y-6">
-  <header>
+  <header data-tour="mapa-cabecalho">
     <h1 class="text-2xl font-bold text-gray-900">O mapa da UF</h1>
     <p class="text-sm text-gray-600 mt-1">
       Os municípios da UF coloridos por um indicador da rede municipal (as crianças da idade, a matrícula, o IDEB, o IDEB contra o esperado pelo INSE, o PDDE retido e o magistério efetivo)
@@ -132,7 +132,7 @@
     </p>
   </header>
 
-  <div class="flex flex-wrap items-end gap-3" data-testid="filtros">
+  <div class="flex flex-wrap items-end gap-3" data-testid="filtros" data-tour="mapa-filtros">
     <label class="text-sm text-gray-600 flex flex-col gap-1">UF
       <select bind:value={uf} onchange={() => { escolhido = null; todosCriticos = false; carregar(); }} class="h-9 px-2 rounded-md border border-gray-300 text-sm bg-white" data-testid="filtro-uf">
         <option value="">Escolha a UF</option>
@@ -181,7 +181,7 @@
         <p class="text-sm font-medium text-gray-900 bg-amber-50 border border-amber-200 rounded-card px-3 py-2" data-testid="mapa-uf-concentracao">{frase}</p>
       {/if}
 
-      <div class="grid gap-4 lg:grid-cols-[1fr_18rem]">
+      <div class="grid gap-4 lg:grid-cols-[1fr_18rem]" data-tour="mapa-mapa">
         <MapaUf {malha} {dados} escolhido={escolhido?.codigo_ibge ?? null} onEscolher={(m) => { escolhido = m; }} />
         <div class="space-y-4">
           <div class="text-xs text-gray-700" data-testid="legenda-mapa-uf">
@@ -230,7 +230,7 @@
     </section>
 
     {#if regioes.length}
-      <section class="space-y-2" data-testid="mapa-uf-regioes">
+      <section class="space-y-2" data-testid="mapa-uf-regioes" data-tour="mapa-regioes">
         <h3 class="text-base font-semibold text-gray-900">As regiões intermediárias</h3>
         <div class="overflow-x-auto">
           <table class="min-w-full text-sm">

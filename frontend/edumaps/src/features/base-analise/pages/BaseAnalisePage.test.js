@@ -206,3 +206,16 @@ describe("BaseAnalisePage (#439)", () => {
     expect(screen.queryByTestId("dica-etapas")).toBeNull();
   });
 });
+
+// #1145 (TM-02): o roteiro da base aponta para o markup real
+import { seletorDoAlvo } from "@/shared/tour/tourManager.svelte.js";
+import tourBase from "@/shared/tour/tours/baseAnalise.js";
+describe("tour base-analise × markup (#1145)", () => {
+  beforeEach(() => _resetFontes());
+  afterEach(() => window.history.replaceState({}, "", "/"));
+  it("todos os alvos existem depois do catálogo", async () => {
+    const { container } = abrir("?uf=SP");
+    await screen.findByTestId("total-recorte");
+    expect(tourBase.passos.map((p) => p.alvo).filter((a) => !container.querySelector(seletorDoAlvo(a)))).toEqual([]);
+  });
+});

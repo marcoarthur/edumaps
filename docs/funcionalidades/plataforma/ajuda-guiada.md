@@ -71,8 +71,8 @@ o aprendizado dentro da própria tela, no momento em que a dúvida aparece.
 - O que tem roteiro, por conta (decisão D-TG-2 da rodada TG):
   - **páginas abertas:** a página inicial (primeiro acesso), a busca de
     escolas (com a passagem para a comparação de redes), o agrupamento de
-    escolas, a comparação das redes municipais da UF (#1131) e o painel público
-    da escola (#1137);
+    escolas, a comparação das redes municipais da UF (#1131), o painel público
+    da escola (#1137), o mapa da UF e a base de análise (#1145);
   - **conta do gestor:** o painel, os dez módulos, o Assistente do Censo e o
     histórico dele, as telas de criar e editar pesquisa e reunião, os
     resultados da pesquisa, os detalhes de reunião e de relação e os
@@ -83,7 +83,7 @@ o aprendizado dentro da própria tela, no momento em que a dúvida aparece.
   - **administração:** os painéis de Administração e de Configuração e as
     versões do consentimento.
 - Não têm roteiro, entre as públicas, o mapa da UF, o contexto do IDEB, o
-  mercado, os rankings e a base de análise.
+  mercado e os rankings.
 - O registro de “já vi este roteiro” fica no navegador: em outro aparelho, ou
   após limpar os dados do navegador, o roteiro volta a aparecer.
 
