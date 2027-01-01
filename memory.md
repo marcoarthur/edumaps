@@ -4,6 +4,12 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2027-01-01 (2): rodada LQ, o cartaz do QR (modo autônomo)
+
+- **Rodada LQ** (as listas com QR, P1 e P6): LQ-01 a LQ-04 → #1175, PR #1176 mergeado (CI verde). O cartaz A4 em `/gestor/listas/cartaz` (só dado público, só com o QR ativo); o prazo e as vagas na linha; os plurais sem "(s)" na página das listas. O demo `gestor-listas` leva a cobertura a 32/58.
+- **LQ-04 (achado no demo):** `canais.inscricao.enabled` é 0 por padrão. Desligado, o QR gerado não abre, e a família lê "expirou ou foi revogado". A lista traz `inscricao_habilitada`; a página e a janela do QR avisam; o cartaz não sai. Sem `public_base_url`, o link vinha relativo: a tela completa com o endereço do site. **No LXC, conferir as duas chaves no Painel.**
+- Imagens locais reconstruídas, md5 OK e as duas filas de pé. Nota técnica 403, ciclo `2027-01-01-listas-cartaz.md`.
+
 ## Sessão 2027-01-01: rodada PQ, encerrar a pesquisa (modo autônomo)
 
 - **Rodada PQ** (as pesquisas com a comunidade, P1): PQ-01 a PQ-03 → #1171, PR #1172 mergeado (CI verde). Encerrar é definitivo e usa o estado `arquivada`, sem migração (D-PQ-1 a D-PQ-4); o link da encerrada diz a data; a lista mostra o número de respostas e o resultado, o período. O demo `gestor-pesquisas` leva a cobertura a 31/58.

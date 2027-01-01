@@ -238,6 +238,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto médio: a secretaria gera a EDA sozinha, e a "Minha escola" não vem mais de outra diretora pelo cache.
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto alto: o IDEB, os alunos e a matrícula da escola certos e em menos de um minuto, com o aviso do número sem fonte.
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): mantido. Impacto médio: a pesquisa com a comunidade se encerra, e a lista e o resultado dizem quantos responderam e de quando a quando.
+- [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): mantido. Impacto médio: o cartaz do QR para imprimir, o prazo e as vagas na linha da lista, e o aviso quando as inscrições estão desligadas.
 
 ## Pendências
 
@@ -279,6 +280,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2027-01-01 — As listas com QR (rodada LQ)
+
+- **Responde em parte:** cria a lista, escolhe o que coletar e lê os inscritos por estado. Faltava o caminho até a parede: o cartaz (LQ-01) e o prazo do QR na linha (LQ-02). Ao gravar o demo, apareceu o LQ-04: com as inscrições desligadas na plataforma, o QR gerado não abria. → #1175, entregue (#1176), com o demo (LQ-03). Detalhe na [rodada LQ](avaliacoes/2027-01-01-rodada-lq.md).
 
 ### 2027-01-01 — As pesquisas com a comunidade (rodada PQ)
 

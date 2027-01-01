@@ -231,6 +231,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): sem impacto: os relatórios exigem a conta do gestor ou da rede.
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): sem impacto: sem conta de gestor.
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto direto: a consulta publicada no Mural ganha um período fechado.
+- [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto direto: a parceira que mobiliza as famílias usa o cartaz com o contexto e o aviso de privacidade.
 
 ## Pendências
 
@@ -265,6 +266,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2027-01-01 — As listas com QR (rodada LQ)
+
+- **Leitura:** a parceira que organiza o mutirão com a escola precisa do cartaz com o contexto e o aviso de privacidade; um QR solto gera desconfiança. → #1175, entregue (#1176). Detalhe na [rodada LQ](avaliacoes/2027-01-01-rodada-lq.md).
 
 ### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
 

@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2027-01-01 — Rodada LQ e o ciclo de 01/01 à tarde (#1176): a v2.126
+
+- **Versão:** v2.126 (tag local, sem remoto).
+- **O que mudou:** o cartaz do QR e o prazo na lista (impacto médio para a P1); a P6 usa o cartaz; a P2, a P3, a P4 e a P5 ficam sem impacto. Vídeos: 32 de 58.
+- **Fato de negócio:** as inscrições por QR vêm desligadas por padrão. Um piloto com listas precisa delas ligadas no ambiente hospedado; a tela agora avisa.
+- **Pendências:** a medição no hospedado (~06/01).
+
 ### 2027-01-01 — Rodada PQ e o ciclo de 01/01 (#1172, #1174): a v2.125
 
 - **Versão:** v2.125 (tag local, sem remoto).
