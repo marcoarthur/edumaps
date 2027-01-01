@@ -238,6 +238,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): sem impacto: usa a base de análise.
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto: lê a consulta só pelo Mural, e o agregado não mudou.
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto: não lê contatos.
+- [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): sem impacto: não tem conta de escola.
 
 ## Pendências
 

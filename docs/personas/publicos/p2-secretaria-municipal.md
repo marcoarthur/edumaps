@@ -238,6 +238,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto baixo: a conta da rede ainda não entra no Assistente (AC-05). Adendo #1103: as contagens da rede (escolas por faixa de IDEB, matrículas por etapa) saem com os números do painel, por ora pela conta de escola.
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto direto: a secretaria não vê as pesquisas da escola; a consulta no Mural deixa de mudar depois de encerrada.
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto: a rede não vê as listas das escolas (dado pessoal).
+- [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): mantido. Impacto médio: a diretora chega sabendo que a secretaria confirma a conta, e a conta na escola errada deixa de acontecer.
 
 ## Pendências
 
@@ -297,6 +298,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2027-01-01 — O cadastro da diretora (rodada CG)
+
+- **Leitura:** quer que a diretora chegue sabendo da confirmação pela secretaria, e que a conta não nasça na escola errada por um INEP trocado. → #1177, entregue (#1178). Detalhe na [rodada CG](avaliacoes/2027-01-01-rodada-cg.md).
 
 ### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
 

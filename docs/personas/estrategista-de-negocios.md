@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2027-01-01 — Rodada CG e o ciclo de 01/01 à noite (#1178): a v2.127
+
+- **Versão:** v2.127 (tag local, sem remoto).
+- **O que mudou:** o cadastro da diretora procura a escola pelo nome (impacto alto para a P1); a confirmação pela secretaria é dita no cadastro (médio para a P2); a P3 a P6 ficam sem impacto. Vídeos: 33 de 58.
+- **Leitura de negócio:** a primeira tela do piloto com escolas deixa de depender de a diretora saber o INEP.
+- **Pendências:** a medição no hospedado (~06/01).
+
 ### 2027-01-01 — Rodada LQ e o ciclo de 01/01 à tarde (#1176): a v2.126
 
 - **Versão:** v2.126 (tag local, sem remoto).

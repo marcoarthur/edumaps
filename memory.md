@@ -4,6 +4,12 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2027-01-01 (3): rodada CG, o cadastro pelo nome da escola (modo autônomo)
+
+- **Rodada CG** (o cadastro da diretora, P1 e P2): CG-01 a CG-03 → #1177, PR #1178 mergeado (CI verde). O cadastro procura a escola pelo nome (`/api/school/suggestions` agora com `uf` e `rede`) e mostra um quadro da escola antes de cadastrar; a paralisada ou extinta não pode ser escolhida; o texto da confirmação pela secretaria substitui "não verificamos a titularidade". Demo `gestor-acesso` (escola fictícia 60974008): a cobertura vai a 33/58.
+- Imagens locais reconstruídas, md5 OK e as duas filas de pé. Nota técnica 404, ciclo `2027-01-01-cadastro-escola-pelo-nome.md`.
+- Sem issue: a senha mínima de 6 caracteres.
+
 ## Sessão 2027-01-01 (2): rodada LQ, o cartaz do QR (modo autônomo)
 
 - **Rodada LQ** (as listas com QR, P1 e P6): LQ-01 a LQ-04 → #1175, PR #1176 mergeado (CI verde). O cartaz A4 em `/gestor/listas/cartaz` (só dado público, só com o QR ativo); o prazo e as vagas na linha; os plurais sem "(s)" na página das listas. O demo `gestor-listas` leva a cobertura a 32/58.
