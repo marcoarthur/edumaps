@@ -233,6 +233,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): impacto baixo: o IDEB da privada na tabela das redes vem como "média das escolas", com a edição.
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): sem impacto: não tem conta de rede pública.
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): sem impacto: sem conta de gestor de escola pública.
+- [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto: não tem conta de escola pública.
 
 ## Pendências
 

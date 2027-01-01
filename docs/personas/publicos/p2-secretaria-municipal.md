@@ -236,6 +236,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): mantido. Impacto alto: o IDEB oficial da rede ao lado da média das escolas e a edição de cada IDEB na tabela das redes.
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto alto: a técnica gera a EDA do município pela conta da rede e salva os seus.
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto baixo: a conta da rede ainda não entra no Assistente (AC-05). Adendo #1103: as contagens da rede (escolas por faixa de IDEB, matrículas por etapa) saem com os números do painel, por ora pela conta de escola.
+- [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto direto: a secretaria não vê as pesquisas da escola; a consulta no Mural deixa de mudar depois de encerrada.
 
 ## Pendências
 

@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2027-01-01 — Rodada PQ e o ciclo de 01/01 (#1172, #1174): a v2.125
+
+- **Versão:** v2.125 (tag local, sem remoto).
+- **O que mudou:** a pesquisa com a comunidade ganha fim (encerrar, o total e o período): impacto médio para a P1; a P2 e a P6 ganham a consulta estável no Mural; a P3, a P4 e a P5 ficam sem impacto. Vídeos: 31 de 58.
+- **Correções:** a contagem de ciclos ("132" → 206 arquivos em `ciclos/`) e as versões no README do plano (diziam v2.110).
+- **Pendências:** a medição no ambiente hospedado, quando ele voltar (~06/01); o CSV do resultado da pesquisa para a secretaria fica sem issue.
+
 ### 2026-12-31 — Fim do ciclo de 30/12 (23 PRs, #1118 a #1165): a v2.124
 
 - A folha do SIOPE lida por pessoa (equipe, acúmulo, efetivos do PNE), a busca, os roteiros e os vídeos (29 de 58). P1 e P2 impacto alto; P4, P5 e P6 médio; P3 sem impacto. Vereditos mantidos.

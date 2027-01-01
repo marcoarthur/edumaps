@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2027-01-01: rodada PQ, encerrar a pesquisa (modo autônomo)
+
+- **Rodada PQ** (as pesquisas com a comunidade, P1): PQ-01 a PQ-03 → #1171, PR #1172 mergeado (CI verde). Encerrar é definitivo e usa o estado `arquivada`, sem migração (D-PQ-1 a D-PQ-4); o link da encerrada diz a data; a lista mostra o número de respostas e o resultado, o período. O demo `gestor-pesquisas` leva a cobertura a 31/58.
+- **#1173 → PR #1174 mergeado:** bomba de data no `mural_retiradas.t` (o pedido de 400 dias caía dois anos antes de 1/1 a ~4/2). Quebrou o CI de todos os PRs no primeiro dia do ano.
+- Imagens locais reconstruídas (backend, minion, minion-analytics e frontend), md5 OK e as duas filas de pé. Nota técnica 402, ciclo `2027-01-01-pesquisa-encerrar.md`.
+- Sem issue: o resultado da pesquisa em CSV para a secretaria.
+
 ## Sessão 2026-12-30: a equipe, o acúmulo e a busca de análises (modo autônomo)
 
 - **Modo autônomo até as 23h** (rodadas, issues e PRs com as decisões recomendadas; **sem merge nem download**).

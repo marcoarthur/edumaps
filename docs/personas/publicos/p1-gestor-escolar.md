@@ -237,6 +237,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2026-12-28 — os relatórios na edição mais recente do IDEB](ciclos/2026-12-28-relatorios-ideb-ultima-edicao.md): mantido. Impacto alto: a EDA tem um IDEB só, o de 2025, e o cartão da escola só as etapas ofertadas.
 - [2026-12-28 — os relatórios pela conta da rede](ciclos/2026-12-28-relatorios-pela-rede.md): mantido. Impacto médio: a secretaria gera a EDA sozinha, e a "Minha escola" não vem mais de outra diretora pelo cache.
 - [2026-12-29 — a resposta confiável do Assistente](ciclos/2026-12-29-assistente-confiavel.md): mantido. Impacto alto: o IDEB, os alunos e a matrícula da escola certos e em menos de um minuto, com o aviso do número sem fonte.
+- [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): mantido. Impacto médio: a pesquisa com a comunidade se encerra, e a lista e o resultado dizem quantos responderam e de quando a quando.
 
 ## Pendências
 
@@ -278,6 +279,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2027-01-01 — As pesquisas com a comunidade (rodada PQ)
+
+- **Responde em parte:** monta, publica e lê o resultado. Faltava o fim: o link aceitava resposta para sempre (PQ-01), a lista não dizia quantos responderam e o resultado não dizia o período (PQ-02). → #1171, entregue (#1172), com o demo (PQ-03). Detalhe na [rodada PQ](avaliacoes/2027-01-01-rodada-pq.md).
 
 ### 2026-12-30 — A busca de pessoas, planejada (rodada BP)
 
