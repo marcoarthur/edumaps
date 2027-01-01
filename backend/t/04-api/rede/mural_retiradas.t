@@ -63,8 +63,9 @@ my $imagem = sub ($inep, $retirada = undef) {
 my $MOTIVO = 'Texto do pedido que nunca vai ao conselho.';
 my $pedido = sub ($id, %o) {
   $dbh->do(q{INSERT INTO clean.mural_imagem_pedidos (imagem_id, motivo, origem_hash, criado_em, resolvido_em, resolvido_por, decisao)
-             VALUES (?, ?, 'teste1004', now() - ?::interval, CASE WHEN ?::text IS NULL THEN NULL ELSE now() END, ?, ?::text)},
-           {}, $id, $MOTIVO, $o{ha} // '1 hour', $o{decisao}, $o{por}, $o{decisao});
+             VALUES (?, ?, 'teste1004', COALESCE(?::timestamptz, now() - interval '1 hour'),
+                     CASE WHEN ?::text IS NULL THEN NULL ELSE now() END, ?, ?::text)},
+           {}, $id, $MOTIVO, $o{em}, $o{decisao}, $o{por}, $o{decisao});
 };
 
 # A: uma foto com dois pedidos mantidos pela rede e um em aberto; outra apagada
@@ -78,7 +79,11 @@ $pedido->($a2, decisao => 'apagar');
 my $b1 = $imagem->($E{B});
 $pedido->($b1, decisao => 'repor');
 $imagem->($E{B}, 'rede');
-$pedido->($imagem->($E{B}), ha => '400 days');
+# #1173: o pedido antigo vai no meio do ano anterior. "400 dias atrás" caía
+# dois anos antes entre 1º de janeiro e ~4 de fevereiro.
+my ($ANO_PASSADO_MEIO) = $dbh->selectrow_array(q{SELECT make_timestamptz(
+  extract(year FROM now() AT TIME ZONE 'America/Sao_Paulo')::int - 1, 6, 15, 12, 0, 0, 'America/Sao_Paulo')});
+$pedido->($imagem->($E{B}), em => $ANO_PASSADO_MEIO);
 $pedido->($imagem->($E{C}));
 
 my ($ANO) = $dbh->selectrow_array(q{SELECT extract(year FROM now() AT TIME ZONE 'America/Sao_Paulo')::int});
