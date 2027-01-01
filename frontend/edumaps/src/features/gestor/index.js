@@ -8,6 +8,7 @@ export { default as GestorPesquisasWizardPage } from "./pages/GestorPesquisasWiz
 export { default as GestorPesquisasResultadosPage } from "./pages/GestorPesquisasResultadosPage.svelte";
 export { default as GestorContatosPage } from "./pages/ContatosPage.svelte";
 export { default as GestorListasPage } from "./pages/ListasPage.svelte";
+export { default as GestorListaCartazPage } from "./pages/ListaCartazPage.svelte"; // #1175
 export { default as GestorReunioesPage } from "./pages/ReunioesPage.svelte";
 export { default as GestorReunioesWizardPage } from "./pages/ReunioesWizardPage.svelte";
 export { default as GestorReuniaoDetailPage } from "./pages/ReuniaoDetailPage.svelte";

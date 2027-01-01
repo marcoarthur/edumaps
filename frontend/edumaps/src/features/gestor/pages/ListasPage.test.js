@@ -129,8 +129,8 @@ describe("ListasPage", () => {
       expect(estados[1]).toContain("Pendente");
 
       const contadores = screen.getByTestId("contadores-confirmacao");
-      expect(contadores.textContent).toMatch(/1\s*confirmado\(s\)/);
-      expect(contadores.textContent).toMatch(/1\s*pendente\(s\)/);
+      expect(contadores.textContent).toMatch(/1\s*confirmado\b/);
+      expect(contadores.textContent).toMatch(/1\s*pendente\b/);
     });
 
     it("lista sem exigência mostra 'Não exigida' e esconde os contadores", async () => {
@@ -178,7 +178,7 @@ describe("ListasPage", () => {
         expect(estados.every((t) => t.includes("Pendente"))).toBe(true);
       });
       expect(screen.getByRole("checkbox", { name: "Exigir confirmação do telefone" })).toBeChecked();
-      expect(screen.getByTestId("contadores-confirmacao").textContent).toMatch(/2\s*pendente\(s\)/);
+      expect(screen.getByTestId("contadores-confirmacao").textContent).toMatch(/2\s*pendentes\b/);
     });
 
     it("avisa quando o PATCH falha", async () => {
@@ -247,9 +247,9 @@ describe("ListasPage", () => {
       );
 
       const contadores = screen.getByTestId("contadores-confirmacao");
-      expect(contadores.textContent).toMatch(/1\s*confirmado\(s\)/);
-      expect(contadores.textContent).toMatch(/2\s*pendente\(s\)/);
-      expect(contadores.textContent).toMatch(/1\s*parcial\(is\)/);
+      expect(contadores.textContent).toMatch(/1\s*confirmado\b/);
+      expect(contadores.textContent).toMatch(/2\s*pendentes\b/);
+      expect(contadores.textContent).toMatch(/1\s*parcial\b/);
     });
 
     it("filtra por estado parcial", async () => {
@@ -449,7 +449,7 @@ describe("ListasPage", () => {
       await fireEvent.click(screen.getByRole("button", { name: "Remover" }));
       await waitFor(() => expect(screen.queryByText("Paulo Pendente")).not.toBeInTheDocument());
       const linha = screen.getByText("Responsáveis 7ºB").closest("[data-testid='lista-row']");
-      await waitFor(() => expect(linha.textContent).toContain("1 contato(s)"));
+      await waitFor(() => expect(linha.textContent).toContain("1 contato "));
     });
   });
 
@@ -565,5 +565,33 @@ describe("ListasPage", () => {
       await fireEvent.click(screen.getByRole("tab", { name: "Funil" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("Período inválido.");
     });
+  });
+
+  it("#1175: a linha diz até quando o QR vale e as vagas, com o plural certo", async () => {
+    server.use(http.get("/api/gestor/:cod_inep/canais/listas", () => HttpResponse.json([{
+      id: 9, cod_inep: 11000040, nome: "Reunião de pais", coleta: "telefone", n_membros: 1,
+      exige_confirmacao: false,
+      qrcode: { token: "t", url: "http://x/inscricao/t", expira_em: "2099-03-15T12:00:00Z", usos: 40, max_usos: 50, status: "ativo" },
+    }])));
+    render(ListasPage);
+    await screen.findByText("Reunião de pais");
+    expect(screen.getByTestId("lista-qr-ativo")).toHaveTextContent("QR ativo até 15/03 · 40 de 50 inscrições");
+    expect(screen.getByTestId("lista-row")).toHaveTextContent("1 contato ·");
+  });
+
+  it("#1175 (LQ-04): avisa quando as inscrições por QR estão desligadas", async () => {
+    server.use(http.get("/api/gestor/:cod_inep/canais/listas", () => HttpResponse.json([{
+      id: 9, cod_inep: 11000040, nome: "Reunião de pais", coleta: "telefone", n_membros: 0,
+      exige_confirmacao: false, qrcode: null, inscricao_habilitada: false,
+    }])));
+    render(ListasPage);
+    await screen.findByText("Reunião de pais");
+    expect(screen.getByTestId("inscricao-desligada")).toHaveTextContent("desligadas na plataforma");
+  });
+
+  it("#1175: sem o aviso quando as inscrições estão ligadas", async () => {
+    render(ListasPage);
+    await screen.findByText("Responsáveis 6ºA");
+    expect(screen.queryByTestId("inscricao-desligada")).toBeNull();
   });
 });

@@ -7,6 +7,7 @@
   // rotacionar (validados aqui; o 400 do backend chega por `erroGerar`) e o
   // estado do QR (ativo, expirado, esgotado, revogado).
   import QRCode from "qrcode";
+  import { linkAbsoluto } from "../../utils/qrLink.js";
   import { QR_ESTADOS, estadoQr, opcoesQr } from "../../utils/qrEstado.js";
 
   /** @type {{lista: object, qrcode?: object|null, gerando?: boolean, revogando?: boolean, erroGerar?: string|null, onFechar: Function, onGerar: (opcoes: {expira_em?: string, max_usos?: number}) => void, onRevogar: Function}} */
@@ -42,7 +43,8 @@
   let copiado = $state(false);
   let linkInput = $state(null);
 
-  const url = $derived(qrcode?.url ?? "");
+  // #1175: o link sem endereço (Painel sem public_base_url) não abre na câmera
+  const url = $derived(linkAbsoluto(qrcode?.url));
 
   $effect(() => {
     const alvo = url;
@@ -218,6 +220,19 @@
             >{copiado ? "Copiado!" : "Copiar link"}</button>
           </div>
         </label>
+
+        {#if lista?.inscricao_habilitada === false}
+          <p class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2" data-testid="qr-inscricao-desligada">
+            As inscrições por QR estão desligadas na plataforma: este link não abre para as famílias. Peça à administração para ligá-las.
+          </p>
+        {:else if estado === "ativo" && lista?.id != null}
+          <!-- #1175: o cartaz para imprimir (só com o QR ativo, D-LQ-3) -->
+          <a
+            href={`/gestor/listas/cartaz?lista=${lista.id}`}
+            data-testid="qr-cartaz"
+            class="block text-center px-3 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
+          >Imprimir cartaz</a>
+        {/if}
 
         <dl class="grid grid-cols-2 gap-3 text-sm">
           <div class="rounded-md border border-gray-200 p-3">

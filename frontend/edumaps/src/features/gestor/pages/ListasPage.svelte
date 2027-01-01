@@ -377,6 +377,21 @@
     restaurarSessao();
     carregarTudo();
   });
+  // #1175: o plural certo, sem "(s)"
+  function plural(n, um, varios) {
+    return `${n} ${n === 1 ? um : varios}`;
+  }
+
+  // #1175: "QR ativo até 15/02 · 40 de 50 inscrições", com o que houver
+  function resumoQrAtivo(qr) {
+    const partes = ["QR ativo"];
+    if (qr?.expira_em) {
+      const d = new Date(qr.expira_em);
+      if (!Number.isNaN(d.getTime())) partes[0] += ` até ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
+    }
+    if (qr?.max_usos != null) partes.push(`${qr.usos ?? 0} de ${qr.max_usos} inscrições`);
+    return partes.join(" · ");
+  }
 </script>
 
 <div class="space-y-6">
@@ -430,6 +445,13 @@
   {:else if precisaLogin}
     <GestorLoginCard onLogin={onLogin} mensagem="Entre para gerenciar as listas e QR codes." />
   {:else}
+    {#if listas.some((l) => l.inscricao_habilitada === false)}
+      <!-- #1175 (LQ-04): o QR gerado com as inscrições desligadas não abre -->
+      <div class="rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-sm p-4" data-testid="inscricao-desligada">
+        As inscrições por QR estão desligadas na plataforma: o link dos QR não abre para as famílias.
+        Peça à administração para ligá-las no Painel de Configuração antes de divulgar ou imprimir um cartaz.
+      </div>
+    {/if}
     <section class="rounded-card bg-white border border-gray-200 shadow-card p-5 space-y-3" data-tour="listas-suas">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-gray-900">Suas listas ({listas.length})</h2>
@@ -508,11 +530,12 @@
               <div class="min-w-0">
                 <p class="text-sm font-medium text-gray-900">{lista.nome}</p>
                 <p class="text-xs text-gray-500">
-                  {lista.n_membros ?? 0} contato(s) · {COLETA_RESUMO[lista.coleta ?? "telefone"] ?? lista.coleta}
+                  {plural(lista.n_membros ?? 0, "contato", "contatos")} · {COLETA_RESUMO[lista.coleta ?? "telefone"] ?? lista.coleta}
                   {#if lista.qrcode}
                     {@const eq = estadoQr(lista.qrcode)}
                     {#if eq === "ativo"}
-                      · <span class="text-green-700 font-medium">QR ativo</span>
+                      <!-- #1175: até quando vale e quantas vagas, sem abrir a janela -->
+                      · <span class="text-green-700 font-medium" data-testid="lista-qr-ativo">{resumoQrAtivo(lista.qrcode)}</span>
                     {:else}
                       · <span class="text-amber-700 font-medium">QR {QR_ESTADOS[eq].rotulo.toLowerCase()}</span>
                     {/if}
@@ -620,10 +643,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           {#if listaSel?.exige_confirmacao}
             <p class="text-xs text-gray-600" data-testid="contadores-confirmacao">
-              <span class="font-semibold text-green-700">{listaSel.membros_confirmados ?? 0}</span> confirmado(s)
-              · <span class="font-semibold text-amber-700">{listaSel.membros_pendentes ?? 0}</span> pendente(s)
+              <span class="font-semibold text-green-700">{listaSel.membros_confirmados ?? 0}</span> {(listaSel.membros_confirmados ?? 0) === 1 ? "confirmado" : "confirmados"}
+              · <span class="font-semibold text-amber-700">{listaSel.membros_pendentes ?? 0}</span> {(listaSel.membros_pendentes ?? 0) === 1 ? "pendente" : "pendentes"}
               {#if nParciais > 0}
-                <span class="text-gray-500">(<span class="font-semibold text-orange-700">{nParciais}</span> parcial(is))</span>
+                <span class="text-gray-500">(<span class="font-semibold text-orange-700">{nParciais}</span> {nParciais === 1 ? "parcial" : "parciais"})</span>
               {/if}
             </p>
           {/if}
