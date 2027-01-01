@@ -61,6 +61,14 @@ export function finalizarPesquisa(id) {
   return apiClient.post(`${BASE}/${id}/finalizar`);
 }
 
+/** Encerra a pesquisa publicada (publicada -> arquivada, definitivo; #1171).
+ * @param {string|number} id
+ * @returns {Promise<object>}
+ */
+export function encerrarPesquisa(id) {
+  return apiClient.post(`${BASE}/${id}/encerrar`);
+}
+
 /** Exclui um rascunho.
  * @param {string|number} id
  * @returns {Promise<null>}

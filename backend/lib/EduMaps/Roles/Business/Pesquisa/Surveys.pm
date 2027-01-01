@@ -76,7 +76,9 @@ sub list_surveys ($self, $cod_inep) {
   my $rows = $self->_rows(
     'SELECT s.id, s.cod_inep, s.gestor_id, s.titulo, s.status, s.token,
             s.created_at, s.updated_at, g.nome AS gestor_nome,
-            COUNT(p.id) AS n_perguntas
+            COUNT(p.id) AS n_perguntas,
+            (SELECT COUNT(*) FROM clean.gestor_pesquisas_respostas r
+              WHERE r.pesquisa_id = s.id) AS n_respostas
      FROM   clean.gestor_pesquisas s
      JOIN   clean.gestores g ON g.id = s.gestor_id
      LEFT JOIN clean.gestor_pesquisas_perguntas p ON p.pesquisa_id = s.id
@@ -97,6 +99,7 @@ sub list_surveys ($self, $cod_inep) {
       token      => $r->{token},
       gestor     => { nome => $r->{gestor_nome} },
       n_perguntas => $r->{n_perguntas} + 0,
+      n_respostas => $r->{n_respostas} + 0,   # #1171
       created_at => $r->{created_at},
       updated_at => $r->{updated_at},
     };
@@ -126,6 +129,20 @@ sub finalize_survey ($self, $id) {
     'UPDATE clean.gestor_pesquisas
      SET    status = \'publicada\', updated_at = NOW()
      WHERE  id = ? AND status = \'rascunho\'
+     RETURNING id',
+    $id + 0,
+  );
+  return $row ? $self->survey_detail($id + 0) : undef;
+}
+
+# #1171 (D-PQ-1, D-PQ-2): encerrar é definitivo e usa o estado `arquivada`;
+# a publicada não se edita, então o updated_at passa a ser a data do
+# encerramento.
+sub close_survey ($self, $id) {
+  my $row = $self->_row(
+    'UPDATE clean.gestor_pesquisas
+     SET    status = \'arquivada\', updated_at = NOW()
+     WHERE  id = ? AND status = \'publicada\'
      RETURNING id',
     $id + 0,
   );

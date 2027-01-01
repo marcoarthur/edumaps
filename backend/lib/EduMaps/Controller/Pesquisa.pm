@@ -214,6 +214,18 @@ sub finalize($self) {
   $self->render(json => $survey);
 }
 
+# #1171: encerrar a publicada (definitivo, D-PQ-2)
+sub encerrar($self) {
+  my $model = $self->instantiate_model(model => 'Pesquisa');
+  my $state = $self->_pesquisa_da_escola or return;
+  return $self->_render_conflict('Só a pesquisa publicada pode ser encerrada')
+    if $state->{status} ne 'publicada';
+
+  my $survey = $model->close_survey($self->param('id'));
+  return $self->_render_conflict('Só a pesquisa publicada pode ser encerrada') unless $survey;
+  $self->render(json => $survey);
+}
+
 sub destroy($self) {
   my $model = $self->instantiate_model(model => 'Pesquisa');
   my $state = $self->_pesquisa_da_escola or return;
@@ -494,6 +506,8 @@ sub publica_resposta($self) {
   if ($result->{error} eq 'validation') {
     return $self->render(json => { error => $result->{detalhe} || 'Resposta inválida' }, status => 400);
   }
+  return $self->_render_conflict('Esta pesquisa foi encerrada e não recebe mais respostas.')
+    if $result->{error} eq 'closed';
   return $self->_render_not_found('Pesquisa não encontrada ou não está mais aberta');
 }
 

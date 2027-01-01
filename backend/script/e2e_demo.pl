@@ -369,6 +369,11 @@ elsif ($demo eq 'pesquisa-resposta') {
   # pelo link público e a diretora vê a resposta somada.
   pesquisa(9);
 }
+elsif ($demo eq 'gestor-pesquisas') {
+  # #1171 (rodada PQ): a pesquisa publicada com 9 respostas, de 9 dias até
+  # ontem; a diretora lê quantos e de quando, e encerra.
+  pesquisa(9);
+}
 elsif ($demo eq 'gestor-reunioes') {
   # #1153 (rodada DN): a reunião do conselho de ontem, ainda agendada, e a
   # próxima. Gravadas direto, sem participantes: nenhum aviso sai.

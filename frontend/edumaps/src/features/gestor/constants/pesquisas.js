@@ -26,7 +26,7 @@ export const ANSWER_TYPE_LABELS = Object.fromEntries(
 export const STATUS_LABELS = {
   rascunho: "Rascunho",
   publicada: "Publicada",
-  arquivada: "Arquivada",
+  arquivada: "Encerrada", // #1171 (D-PQ-1): o estado arquivada é a pesquisa encerrada
 };
 
 export const LIMITS = {

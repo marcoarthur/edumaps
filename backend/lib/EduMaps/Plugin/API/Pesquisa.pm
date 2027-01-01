@@ -42,6 +42,7 @@ sub register ($self, $app, @args) {
   $signed->get('/:id'        => $with_id)->to('pesquisa#show')->name('pesquisa_show');
   $signed->put('/:id'        => $with_id)->to('pesquisa#update')->name('pesquisa_update');
   $signed->post('/:id/finalizar' => $with_id)->to('pesquisa#finalize')->name('pesquisa_finalize');
+  $signed->post('/:id/encerrar' => $with_id)->to('pesquisa#encerrar')->name('pesquisa_encerrar');
   $signed->delete('/:id'     => $with_id)->to('pesquisa#destroy')->name('pesquisa_destroy');
   $signed->get('/:id/resultados' => $with_id)->to('pesquisa#resultados')->name('pesquisa_resultados');
 }

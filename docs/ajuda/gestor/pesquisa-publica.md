@@ -6,7 +6,7 @@ nivel: basico
 status: parcial
 relacionadas: [lista-com-qr, envios-por-email]
 funcionalidade: ../../funcionalidades/gestor/pesquisas.md
-ultima_revisao: 2026-12-30
+ultima_revisao: 2027-01-01
 ---
 
 # Pesquisa com a comunidade
@@ -26,7 +26,8 @@ uma.
 1. **Onde ir:** no **Painel do Gestor**, **👥 Comunidade** > **📋 Pesquisas da comunidade**. É
    preciso estar logado como gestor: sem login, a tela pede **E-mail** e
    **Senha**. A lista mostra as pesquisas da **sua** escola com o estado
-   (**Rascunho**, **Publicada**, **Arquivada**).
+   (**Rascunho**, **Publicada**, **Encerrada**) e, nas publicadas e
+   encerradas, quantas pessoas responderam.
 2. **Criar:** **+ Nova pesquisa**. O assistente tem etapas:
    - **Dados da pesquisa**: o **Título** (3 letras ou mais) e o **Convite à
      comunidade (opcional)**;
@@ -44,12 +45,21 @@ uma.
    [envio por e-mail](envios-por-email.md).
 5. **Ver os resultados:** **Resultados** na linha da pesquisa. Pode ser preciso
    entrar com a sua conta de gestor.
-6. **Como saber que deu certo:** o total de respostas no alto da página de
-   resultados começa a subir.
+6. **Como saber que deu certo:** o número de respostas na lista e o total no
+   alto da página de resultados começam a subir.
+7. **Encerrar:** quando a pesquisa tiver cumprido o seu papel, **Encerrar** na
+   linha dela e, na confirmação que aparece ali mesmo, **Encerrar** de novo. É
+   definitivo: o link para de aceitar respostas e, a quem o abrir, diz que a
+   pesquisa foi encerrada e quando. O resultado continua na lista. Para
+   perguntar de novo, crie outra pesquisa: reabrir somaria respostas de dois
+   momentos diferentes.
 
 ## Entendendo os números
 
-- No alto, o **total de respostas** da pesquisa.
+- No alto, o **total de respostas** da pesquisa e o estado: **Recebendo
+  respostas** ou **Encerrada em** (a data).
+- Logo abaixo, o **período das respostas**: da primeira à última. É o que a
+  ata do conselho costuma pedir.
 - Em cada pergunta de escolha, cada opção mostra a contagem e o percentual,
   e abaixo das barras, quantas pessoas responderam **aquela pergunta** — é a
   base do percentual (uma pergunta não obrigatória pode ter menos respostas que
@@ -69,7 +79,7 @@ uma.
 
 - Depois de publicada, a pesquisa não pode ser editada: **Ver** só mostra como
   ela está.
-- Não há botão para encerrar a pesquisa: o link continua aceitando respostas.
+- A pesquisa encerrada não reabre.
 - O bloqueio de respostas repetidas é **leve**: barra a segunda resposta do
   mesmo aparelho e navegador, mas não impede que a mesma pessoa responda de
   outro aparelho.

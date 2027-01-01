@@ -75,7 +75,8 @@
       submitted = true;
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        error = "Você já respondeu esta pesquisa neste dispositivo.";
+        // #1171: 409 também é a pesquisa encerrada; a mensagem vem do servidor
+        error = err.message || "Você já respondeu esta pesquisa neste dispositivo.";
       } else {
         error =
           err instanceof ApiError
@@ -85,6 +86,11 @@
     } finally {
       enviando = false;
     }
+  }
+
+  function dataBr(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
   }
 
   onMount(() => {
@@ -126,6 +132,17 @@
         <p class="text-xs text-gray-400">
           Verifique se o link está completo ou peça outro ao gestor da escola.
         </p>
+      </div>
+
+    {:else if survey?.encerrada}
+      <!-- #1171 (D-PQ-3): o link da encerrada não some; diz quando fechou -->
+      <div class="rounded-card bg-white border border-gray-200 shadow-card p-8 text-center space-y-3"
+        data-testid="pesquisa-encerrada">
+        <h1 class="text-lg font-bold text-gray-900">{survey.titulo}</h1>
+        <p class="text-sm text-gray-700">
+          Esta pesquisa foi encerrada{survey.encerrada_em ? ` em ${dataBr(survey.encerrada_em)}` : ""} e não recebe mais respostas.
+        </p>
+        <p class="text-xs text-gray-500">Obrigado pelo interesse. O resultado fica com a escola.</p>
       </div>
 
     {:else if submitted}
