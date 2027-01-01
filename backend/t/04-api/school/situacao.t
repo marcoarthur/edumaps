@@ -65,6 +65,8 @@ subtest 'a sugestão traz a situação' => sub {
   is [ @{ $por{$INEP_EXTINTA} }{qw(situacao ano_censo)} ], ['extinta', 2005], 'a extinta';
   is [ map { "$_->{situacao}:$_->{ano_censo}" } grep { $_->{id} == $INEP_PARALISADA } @$s ], ['paralisada:2005'],
     'a paralisada uma vez só, no Censo mais recente (antes, uma linha por ano, com o mesmo id)';
+  # #1177 (CG-01): a UF e a rede, para o cadastro da diretora escolher a escola certa
+  is [ @{ $por{$INEP_EXTINTA} }{qw(uf rede)} ], ['ZZ', 'municipal'], 'a UF e a rede';
 };
 
 done_testing;

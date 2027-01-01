@@ -180,9 +180,14 @@ sub suggests($self, $params = {}) {
   my $limit = $params->{limit} // 50;
   (my $termo = $params->{no_entidade}) =~ s/([%_\\])/\\$1/g;
   my $rows = $self->schema->storage->dbh->selectall_arrayref(<<~'SQL', { Slice => {} }, "%$termo%", $limit);
-    SELECT id, nome, municipio, situacao, ano_censo
+    SELECT id, nome, municipio, uf, rede, situacao, ano_censo
       FROM (SELECT DISTINCT ON (co_entidade)
                    co_entidade AS id, no_entidade AS nome, no_municipio AS municipio, nu_ano_censo AS ano_censo,
+                   -- #1175/#1177 (CG-01): a UF desempata o município homônimo e a
+                   -- rede diz de quem é a escola, no cadastro da diretora
+                   sg_uf AS uf,
+                   CASE tp_dependencia WHEN 1 THEN 'federal' WHEN 2 THEN 'estadual'
+                                       WHEN 3 THEN 'municipal' WHEN 4 THEN 'privada' END AS rede,
                    CASE tp_situacao_funcionamento WHEN 1 THEN 'em_atividade' WHEN 2 THEN 'paralisada'
                                                   WHEN 3 THEN 'extinta' WHEN 4 THEN 'extinta' END AS situacao
               FROM clean.censo_escolas

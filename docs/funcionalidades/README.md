@@ -62,7 +62,7 @@
 ### gestor
 | Capacidade | Resumo | Status |
 |------------|--------|--------|
-| [Acesso do gestor](gestor/acesso.md) | Entrar ou se cadastrar para gerir a escola. | 🟢 |
+| [Acesso do gestor](gestor/acesso.md) | Entrar ou se cadastrar para gerir a escola, procurando a escola pelo nome. | 🟢 |
 | [Painel do gestor](gestor/painel.md) | Central de gestão: no alto, o que a escola precisa fazer agora; o raio-x da escola em seções recolhidas; os módulos; a gestão da escola no Censo ao lado da rede. | 🟢 |
 | [O calendário da escola e da rede](gestor/calendario.md) | "O que vence este mês?": os prazos que a escola já tem no EduMaps (plano, PDDE e adesões, Mural, assessor, reuniões, relações) numa página, com os atrasados no alto e o arquivo da agenda; a rede vê os prazos dela e as ações das escolas por dia. | 🟢 |
 | [A conferência do Censo](gestor/conferencia-do-censo.md) | "O Censo deste ano vai sair certo?": o último Censo publicado da escola ao lado do anterior, com aviso nas mudanças fortes (matrícula que caiu, etapa que zerou, item essencial que sumiu), para conferir antes do Educacenso; a rede vê as escolas com mudança forte. Não escreve no Educacenso. | 🟢 |

@@ -1,8 +1,9 @@
 <!-- src/features/gestor/pages/GestorAcessoPage.svelte -->
 <script>
-  // Acesso do gestor: ponto de entrada para login e cadastro, sem checagem de
-  // propriedade (o usuário informa a escola). Após entrar/cadastrar, vai para
-  // o painel do gestor. Reusa os endpoints existentes de /perfil e /login.
+  // Acesso do gestor: ponto de entrada para login e cadastro. A diretora
+  // procura a escola pelo nome (ou pelo INEP) e vê qual é antes de cadastrar
+  // (#1177); a secretaria confirma a conta quando a rede usa o EduMaps. Após
+  // entrar/cadastrar, vai para o painel do gestor. Reusa os endpoints existentes de /perfil e /login.
   import { onMount } from "svelte";
   import { cadastrarGestor, loginGestor, fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
   import { ApiError } from "@/shared/api/client.js";
@@ -10,6 +11,9 @@
   import { restaurarSessao } from "../utils/gestorAuth.js";
   import { setSessaoToken, clearSessaoToken } from "../utils/gestorSession.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
+  import InputAutocomplete from "@/shared/ui/components/InputAutocomplete.svelte";
+  import { fetchSchoolSuggestions } from "@/features/schools/api/autocompleteApi.js";
+  import { getSchoolInfo } from "@/features/schools/api/schoolApi.js";
 
   const params = new URLSearchParams(window.location.search);
   const inepInicial = params.get("inep") ?? "";
@@ -28,6 +32,53 @@
   });
   let erro = $state(null);
   let salvando = $state(false);
+
+  // #1177 (CG-01): a diretora procura a escola pelo nome e confirma qual é
+  // antes de cadastrar; o INEP continua para quem o sabe.
+  const REDES = { municipal: "rede municipal", estadual: "rede estadual", federal: "rede federal", privada: "rede privada" };
+  const SITUACOES = { paralisada: "paralisada", extinta: "extinta" };
+  let busca = $state("");
+  let escolha = $state(null);       // { inep, nome, municipio, uf, rede }
+  let porInep = $state(Boolean(inepInicial));
+  let erroEscola = $state(null);
+
+  function inep8(id) {
+    return String(id).padStart(8, "0");
+  }
+
+  function escolher(s) {
+    erroEscola = null;
+    if (s.situacao && s.situacao !== "em_atividade") {
+      // D-CG-2: não há o que gerir numa escola fora de funcionamento
+      erroEscola = `${s.nome} está ${SITUACOES[s.situacao] ?? s.situacao}${s.ano_censo ? ` no Censo de ${s.ano_censo}` : ""}: não dá para cadastrar a gestão dela.`;
+      return;
+    }
+    escolha = { inep: inep8(s.id), nome: s.nome, municipio: s.municipio, uf: s.uf, rede: s.rede };
+    cadastro.cod_inep = escolha.inep;
+  }
+
+  function trocarEscola() {
+    escolha = null;
+    busca = "";
+    cadastro.cod_inep = "";
+    erroEscola = null;
+  }
+
+  async function conferirInep() {
+    erroEscola = null;
+    escolha = null;
+    const inep = cadastro.cod_inep.trim();
+    if (!/^\d{8}$/.test(inep)) return;
+    try {
+      const info = await getSchoolInfo(inep);
+      escolha = {
+        inep, nome: info.escola, municipio: info.municipio, uf: info.uf,
+        rede: info.tipo ? String(info.tipo).toLowerCase() : null,
+      };
+    } catch {
+      erroEscola = "Não achamos escola com este código INEP. Confira o número ou procure pelo nome.";
+    }
+  }
 
   async function verificarSessao() {
     carregando = true;
@@ -58,8 +109,8 @@
   async function cadastrar() {
     erro = null;
     const { cod_inep, nome, email, senha } = cadastro;
-    if (!/^\d{8}$/.test(cod_inep.trim())) {
-      erro = "Informe o código INEP da escola (8 dígitos).";
+    if (!escolha || !/^\d{8}$/.test(cod_inep.trim())) {
+      erro = "Escolha a sua escola (pelo nome ou pelo código INEP).";
       return;
     }
     if (nome.trim().length < 2) {
@@ -111,7 +162,10 @@
     }
   }
 
-  onMount(verificarSessao);
+  onMount(() => {
+    verificarSessao();
+    if (inepInicial) conferirInep();
+  });
 </script>
 
 <div class="space-y-6 max-w-xl mx-auto">
@@ -166,20 +220,66 @@
       <div class="rounded-card bg-white border border-gray-200 shadow-card p-6 space-y-4">
         <header>
           <h2 class="text-lg font-bold text-gray-900">Cadastrar como gestor</h2>
-          <p class="mt-1 text-sm text-gray-600">
-            Informe a escola e seus dados. Não verificamos a titularidade neste momento.
+          <p class="mt-1 text-sm text-gray-600" data-testid="cadastro-confirmacao">
+            <!-- #1177 (CG-02, D-CG-3) -->
+            Procure a sua escola e informe os seus dados. Se a secretaria da sua rede usa o EduMaps,
+            ela confirma a sua conta; até lá, os apontes do painel ficam fechados, e o resto funciona desde já.
           </p>
         </header>
-
-        <label class="block">
-          <span class="block text-sm font-medium text-gray-700">Código INEP da escola</span>
-          <input
-            bind:value={cadastro.cod_inep}
-            inputmode="numeric"
-            placeholder="8 dígitos"
-            class="mt-1 w-full h-10 px-3 rounded-md border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </label>
+        {#if escolha}
+          <div class="rounded-md border border-emerald-200 bg-emerald-50 p-3 flex items-start justify-between gap-3" data-testid="cadastro-escola">
+            <div class="text-sm">
+              <p class="text-xs text-emerald-800">Você vai se cadastrar na gestão de</p>
+              <p class="font-semibold text-gray-900">{escolha.nome}</p>
+              <p class="text-xs text-gray-700">
+                {escolha.municipio}{escolha.uf ? ` (${escolha.uf})` : ""}{escolha.rede && REDES[escolha.rede] ? ` · ${REDES[escolha.rede]}` : ""} · INEP {escolha.inep}
+              </p>
+            </div>
+            <button type="button" onclick={trocarEscola} class="text-xs text-blue-700 hover:underline shrink-0">Trocar</button>
+          </div>
+        {:else if !porInep}
+          <div data-testid="cadastro-busca-escola">
+            <InputAutocomplete
+              id="cadastro-escola"
+              label="Sua escola"
+              placeholder="Digite o nome da escola"
+              bind:value={busca}
+              fetchSuggestions={fetchSchoolSuggestions}
+              getOptionLabel={(e) => e.nome}
+              getOptionKey={(e) => e.id}
+              noResultsText="Nenhuma escola com este nome"
+              onSelect={escolher}
+            >
+              {#snippet option(e)}
+                <span>{e.nome}</span>
+                <span class="text-gray-500"> · {e.municipio}{e.uf ? ` (${e.uf})` : ""}{e.rede && REDES[e.rede] ? ` · ${REDES[e.rede]}` : ""}</span>
+                {#if e.situacao && e.situacao !== "em_atividade"}
+                  <span class="ml-1 text-xs text-amber-800 bg-amber-100 rounded px-1">{SITUACOES[e.situacao] ?? e.situacao}</span>
+                {/if}
+              {/snippet}
+            </InputAutocomplete>
+            <button type="button" onclick={() => { porInep = true; erroEscola = null; }} class="mt-1 text-xs text-blue-700 hover:underline">
+              Sei o código INEP da escola
+            </button>
+          </div>
+        {:else}
+          <label class="block">
+            <span class="block text-sm font-medium text-gray-700">Código INEP da escola</span>
+            <input
+              bind:value={cadastro.cod_inep}
+              oninput={() => { if (/^\d{8}$/.test(cadastro.cod_inep.trim())) conferirInep(); else escolha = null; }}
+              inputmode="numeric"
+              placeholder="8 dígitos"
+              class="mt-1 w-full h-10 px-3 rounded-md border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </label>
+          <button type="button" onclick={() => { porInep = false; cadastro.cod_inep = ""; erroEscola = null; }} class="text-xs text-blue-700 hover:underline">
+            Procurar pelo nome
+          </button>
+        {/if}
+        {#if erroEscola}
+          <p class="text-sm text-amber-800" role="alert" data-testid="cadastro-escola-erro">{erroEscola}</p>
+        {/if}
         <label class="block">
           <span class="block text-sm font-medium text-gray-700">Seu nome</span>
           <input bind:value={cadastro.nome} placeholder="Seu nome completo" class="mt-1 w-full h-10 px-3 rounded-md border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
