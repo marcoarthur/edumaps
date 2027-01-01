@@ -4,7 +4,7 @@
   // responsável e ações por estado (rascunho: continuar/excluir). A escola vem
   // da sessão (/me), não da URL; sem sessão, mostra o login.
   import { onMount } from "svelte";
-  import { listPesquisas, deletePesquisa, fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
+  import { listPesquisas, deletePesquisa, encerrarPesquisa, fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
   import { restaurarSessao } from "../utils/gestorAuth.js";
   import { setSessaoToken, clearSessaoToken } from "../utils/gestorSession.js";
   import GestorLoginCard from "../components/survey/GestorLoginCard.svelte";
@@ -19,6 +19,9 @@
   let error = $state(null);
   let deleting = $state(null);
   let precisaLogin = $state(false);
+  // #1171: a confirmação de encerrar fica na própria linha
+  let confirmando = $state(null);
+  let encerrando = $state(null);
 
   async function load() {
     loading = true;
@@ -56,6 +59,28 @@
     } finally {
       deleting = null;
     }
+  }
+
+  async function encerrar(id) {
+    encerrando = id;
+    try {
+      await encerrarPesquisa(id);
+      addToast("Pesquisa encerrada. O link não recebe mais respostas.", "success");
+      confirmando = null;
+      await load();
+    } catch (err) {
+      addToast(
+        err instanceof ApiError ? err.message : "Não foi possível encerrar.",
+        "error",
+      );
+    } finally {
+      encerrando = null;
+    }
+  }
+
+  function dataBr(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "—";
   }
 
   async function sair() {
@@ -187,8 +212,16 @@
             </div>
             <p class="mt-1 text-xs text-gray-500">
               {s.n_perguntas} pergunta{s.n_perguntas === 1 ? "" : "s"} ·
-              criada por {s.gestor?.nome} · atualizada {dataHora(s.updated_at)}
+              criada por {s.gestor?.nome} ·
+              {#if s.status === "arquivada"}encerrada em {dataBr(s.updated_at)}{:else}atualizada {dataHora(s.updated_at)}{/if}
             </p>
+            {#if s.status !== "rascunho"}
+              <!-- #1171: quantos responderam, sem abrir o resultado -->
+              <p class="mt-1 text-sm text-gray-800" data-testid="pesq-n-respostas">
+                <span class="font-semibold">{s.n_respostas ?? 0}</span>
+                {(s.n_respostas ?? 0) === 1 ? "resposta" : "respostas"}
+              </p>
+            {/if}
           </div>
           <div class="flex items-center gap-2">
             <a
@@ -206,7 +239,27 @@
               >
                 {deleting === s.id ? "Excluindo…" : "Excluir"}
               </button>
+            {:else if confirmando === s.id}
+              <span class="text-xs text-gray-700" data-testid="pesq-encerrar-confirma">
+                Encerrar de vez? O link para de aceitar respostas.
+              </span>
+              <button
+                type="button"
+                onclick={() => encerrar(s.id)}
+                disabled={encerrando === s.id}
+                class="px-3 py-1.5 rounded-md bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50 transition-colors"
+              >
+                {encerrando === s.id ? "Encerrando…" : "Encerrar"}
+              </button>
+              <button
+                type="button"
+                onclick={() => (confirmando = null)}
+                class="px-3 py-1.5 rounded-md bg-gray-100 text-gray-700 text-xs font-medium hover:bg-gray-200 transition-colors"
+              >
+                Cancelar
+              </button>
             {:else}
+              {#if s.status === "publicada"}
               <button
                 type="button"
                 onclick={() => copiarLink(s)}
@@ -214,6 +267,14 @@
               >
                 Copiar link
               </button>
+              <button
+                type="button"
+                onclick={() => (confirmando = s.id)}
+                class="px-3 py-1.5 rounded-md text-red-600 text-xs font-medium hover:bg-red-50 transition-colors"
+              >
+                Encerrar
+              </button>
+              {/if}
               <a
                 href={`/gestor/pesquisas/resultados?pesquisa=${s.id}&inep=${inep}`}
                 class="px-3 py-1.5 rounded-md bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition-colors"

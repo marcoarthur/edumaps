@@ -98,4 +98,45 @@ describe("GestorPesquisasPage", () => {
     expect(addToast).not.toHaveBeenCalled();
     window.confirm.mockRestore();
   });
+
+  it("#1171: diz quantos responderam e encerra com a confirmação na linha", async () => {
+    logado();
+    let encerrou = null;
+    server.use(
+      http.post("/api/gestor/pesquisas/:id/encerrar", ({ params }) => {
+        encerrou = params.id;
+        return HttpResponse.json({ id: Number(params.id), status: "arquivada" });
+      }),
+    );
+    renderWithQuery("");
+    await screen.findByText("Semana de ciências: temas de interesse");
+    expect(screen.getByTestId("pesq-n-respostas")).toHaveTextContent("7 respostas");
+
+    await fireEvent.click(screen.getByRole("button", { name: "Encerrar" }));
+    expect(screen.getByTestId("pesq-encerrar-confirma")).toHaveTextContent(/não recebe|para de aceitar/);
+    expect(encerrou).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: "Encerrar" }));
+
+    await waitFor(() => expect(addToast).toHaveBeenCalledWith(
+      "Pesquisa encerrada. O link não recebe mais respostas.", "success",
+    ));
+    expect(encerrou).toBe("2");
+  });
+
+  it("#1171: a encerrada mostra a data e não oferece o link nem o encerrar", async () => {
+    logado();
+    server.use(http.get("/api/gestor/pesquisas", () => HttpResponse.json([{
+      id: 3, cod_inep: 11000040, gestor_id: 7, titulo: "Festa junina", status: "arquivada",
+      token: "cccccccc-bbbb-4ccc-8ddd-eeeeeeeeeeee", gestor: { nome: "Marina Souza" },
+      n_perguntas: 2, n_respostas: 1, created_at: "2026-05-01T10:00:00", updated_at: "2026-06-02T10:00:00",
+    }])));
+    renderWithQuery("");
+    await screen.findByText("Festa junina");
+    expect(screen.getByText("Encerrada")).toBeInTheDocument();
+    expect(screen.getByText(/encerrada em 02\/06\/2026/)).toBeInTheDocument();
+    expect(screen.getByTestId("pesq-n-respostas")).toHaveTextContent("1 resposta");
+    expect(screen.queryByRole("button", { name: "Copiar link" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Encerrar" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Resultados" })).toBeInTheDocument();
+  });
 });

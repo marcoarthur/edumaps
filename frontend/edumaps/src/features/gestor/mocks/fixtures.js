@@ -37,6 +37,7 @@ export const SURVEY_FIXTURES = [
     token: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
     gestor: { nome: "Marina Souza" },
     n_perguntas: 1,
+    n_respostas: 7,
     created_at: "2026-09-10T14:00:00",
     updated_at: "2026-09-11T08:00:00",
   },
@@ -119,6 +120,9 @@ export const SESSION_TOKEN = "88888888-9999-4aaa-8bbb-cccccccccccc";
 
 export const RESULTADOS_FIXTURE = {
   n_respostas: 4,
+  status: "publicada",
+  encerrada_em: null,
+  periodo: { primeira: "2026-09-11", ultima: "2026-09-12" },
   perguntas: [
     {
       id: 21,

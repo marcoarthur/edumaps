@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/svelte";
 import { PUBLIC_TOKEN } from "@/features/gestor/mocks/fixtures.js";
 import PublicaRespostaPage from "./PublicaRespostaPage.svelte";
+import { server } from "../../../mocks/server.js";
+import { http, HttpResponse } from "msw";
 
 function renderPage(token = PUBLIC_TOKEN) {
   return render(PublicaRespostaPage, { props: { token } });
@@ -76,5 +78,28 @@ describe("PublicaRespostaPage", () => {
     renderPage("token-inexistente");
     await screen.findByText(/não encontrada ou não publicada/);
     expect(screen.getByText(/Verifique se o link/)).toBeInTheDocument();
+  });
+
+  it("#1171: o link da pesquisa encerrada diz quando fechou, sem o formulário", async () => {
+    server.use(http.get("/api/gestor/pesquisas/publica/:token", () => HttpResponse.json({
+      id: 2, titulo: "Semana de ciências: temas de interesse", descricao: null,
+      encerrada: true, encerrada_em: "2026-09-20", perguntas: [],
+    })));
+    renderPage();
+    await screen.findByTestId("pesquisa-encerrada");
+    expect(screen.getByTestId("pesquisa-encerrada")).toHaveTextContent(
+      "Esta pesquisa foi encerrada em 20/09/2026 e não recebe mais respostas.",
+    );
+    expect(screen.queryByRole("button", { name: "Enviar resposta" })).toBeNull();
+  });
+
+  it("#1171: se encerrar enquanto a pessoa responde, mostra a mensagem do servidor", async () => {
+    server.use(http.post("/api/gestor/pesquisas/publica/:token/resposta", () => HttpResponse.json(
+      { error: "Esta pesquisa foi encerrada e não recebe mais respostas." }, { status: 409 },
+    )));
+    renderPage();
+    await screen.findByRole("heading", { name: /Semana de ciências/ });
+    await responderTema(0);
+    await screen.findByText("Esta pesquisa foi encerrada e não recebe mais respostas.");
   });
 });

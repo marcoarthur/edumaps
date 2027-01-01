@@ -14,11 +14,22 @@ requires qw(schema);
 
 sub survey_for_public ($self, $token) {
   my $survey = $self->_row(
-    'SELECT id, titulo, descricao
+    'SELECT id, titulo, descricao, status, updated_at::date::text AS encerrada_em
      FROM   clean.gestor_pesquisas
-     WHERE  token::text = ? AND status = \'publicada\'',
+     WHERE  token::text = ? AND status IN (\'publicada\', \'arquivada\')',
     $token,
   ) or return;
+
+  # #1171 (D-PQ-3): o link da encerrada não some; diz quando fechou e não
+  # mostra as perguntas.
+  return {
+    id           => $survey->{id} + 0,
+    titulo       => $survey->{titulo},
+    descricao    => $survey->{descricao},
+    encerrada    => Mojo::JSON::true,
+    encerrada_em => $survey->{encerrada_em},
+    perguntas    => [],
+  } if $survey->{status} eq 'arquivada';
 
   my $perguntas = $self->_rows(
     'SELECT id, ordem, texto, tipo, obrigatoria, opcoes
@@ -224,7 +235,25 @@ sub survey_results ($self, $id) {
     push @out, $entry;
   }
 
-  return { n_respostas => $n, perguntas => \@out };
+  # #1171: o estado e o período das respostas (o que a ata pede)
+  my $meta = $self->_row(
+    'SELECT p.status, p.updated_at::date::text AS atualizada_em,
+            MIN(r.respondida_em)::date::text AS primeira,
+            MAX(r.respondida_em)::date::text AS ultima
+     FROM   clean.gestor_pesquisas p
+     LEFT JOIN clean.gestor_pesquisas_respostas r ON r.pesquisa_id = p.id
+     WHERE  p.id = ?
+     GROUP  BY p.id',
+    $id + 0,
+  ) // {};
+
+  return {
+    n_respostas  => $n,
+    status       => $meta->{status},
+    encerrada_em => ($meta->{status} // '') eq 'arquivada' ? $meta->{atualizada_em} : undef,
+    periodo      => $n ? { primeira => $meta->{primeira}, ultima => $meta->{ultima} } : undef,
+    perguntas    => \@out,
+  };
 }
 
 # ---------------------------------------------------------------

@@ -102,6 +102,10 @@
     if (token) setApiToken(token);
     carregarResultados();
   });
+  function dataBr(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "—";
+  }
 </script>
 
 <div class="space-y-4">
@@ -151,10 +155,24 @@
           <span class="text-2xl font-bold text-gray-900">{dados.n_respostas}</span>
           resposta{dados.n_respostas === 1 ? "" : "s"} no total
         </p>
-        <span class="rounded-full bg-green-100 text-green-800 px-3 py-1 text-[11px] font-semibold">
-          Pesquisa publicada
-        </span>
+        <!-- #1171: o estado de verdade, e não um selo fixo -->
+        {#if dados.status === "arquivada"}
+          <span class="rounded-full bg-gray-100 text-gray-700 px-3 py-1 text-[11px] font-semibold" data-testid="pesq-estado">
+            Encerrada{dados.encerrada_em ? ` em ${dataBr(dados.encerrada_em)}` : ""}
+          </span>
+        {:else}
+          <span class="rounded-full bg-green-100 text-green-800 px-3 py-1 text-[11px] font-semibold" data-testid="pesq-estado">
+            Recebendo respostas
+          </span>
+        {/if}
       </div>
+      {#if dados.periodo}
+        <p class="text-sm text-gray-700" data-testid="pesq-periodo">
+          {dados.periodo.primeira === dados.periodo.ultima
+            ? `Respostas de ${dataBr(dados.periodo.primeira)}.`
+            : `Respostas de ${dataBr(dados.periodo.primeira)} a ${dataBr(dados.periodo.ultima)}.`}
+        </p>
+      {/if}
 
       <section class="space-y-1" data-testid="pesquisa-mural">
         <p class="text-[11px] text-gray-500">

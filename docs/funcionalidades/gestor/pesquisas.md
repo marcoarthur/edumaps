@@ -30,6 +30,11 @@ responde.
 - Sistema pode gerar um link público de resposta para compartilhar.
 - Sistema pode bloquear respostas repetidas do mesmo dispositivo (bloqueio leve).
 - Sistema pode agregar as respostas em resultados com contagens e percentuais.
+- Sistema pode mostrar na lista quantas pessoas responderam a cada pesquisa e,
+  no resultado, o período das respostas (da primeira à última) e o estado.
+- Sistema pode encerrar a pesquisa, de forma definitiva: o link deixa de
+  aceitar respostas e diz que a pesquisa foi encerrada e quando; o resultado
+  fica.
 
 ## Valor
 
@@ -38,8 +43,7 @@ fortalecendo a participação da comunidade.
 
 ## Limitações conhecidas
 
-- Não há como encerrar ou arquivar uma pesquisa: o link publicado segue
-  aceitando respostas.
+- A pesquisa encerrada não reabre: para perguntar de novo, outra pesquisa.
 - Pesquisa publicada não pode ser editada.
 - O compartilhamento é só por link (sem QR) e os resultados não são
   exportados.

@@ -522,4 +522,55 @@ subtest 'resultados: exigem login do gestor da escola' => sub {
   is $tx->{respostas_texto}->[0]{texto}, 'Gostaria de mais oficinas.', 'texto preservado';
 };
 
+subtest 'encerrar (#1171)' => sub {
+  plan skip_all => 'clean.gestor_pesquisas_respostas ausente (migration nao aplicada)'
+    unless $t->app->schema->storage->dbh->selectrow_array("SELECT to_regclass('clean.gestor_pesquisas_respostas')");
+
+  # a lista diz quantos responderam
+  my ($item) = grep { $_->{id} == $pesquisa_id }
+    @{ $t->get_ok("/api/gestor/pesquisas?inep=$INEP", \%AUTH)->status_is(200)->tx->res->json };
+  is $item->{n_respostas}, 1, 'lista traz o número de respostas';
+
+  # o resultado diz o estado e o período
+  my $res = $t->get_ok("/api/gestor/pesquisas/$pesquisa_id/resultados", \%AUTH)->status_is(200)->tx->res->json;
+  is $res->{status}, 'publicada', 'resultado traz o estado';
+  like $res->{periodo}{primeira} // '', qr/^\d{4}-\d{2}-\d{2}$/, 'período: primeira resposta';
+  ok !defined $res->{encerrada_em}, 'aberta não tem data de encerramento';
+
+  # sem sessão, de outra escola e rascunho não encerram
+  $t->post_ok("/api/gestor/pesquisas/$pesquisa_id/encerrar")->status_is(401);
+  $t->post_ok("/api/gestor/pesquisas/$pesquisa_id/encerrar",
+    { Authorization => "Bearer $outra_token" })->status_is(404);
+  my $rasc = $t->post_ok('/api/gestor/pesquisas', \%AUTH, json => {
+    titulo => 'Rascunho que não encerra', perguntas => [] })->status_is(201)->tx->res->json;
+  $t->post_ok("/api/gestor/pesquisas/$rasc->{id}/encerrar", \%AUTH)->status_is(409)->json_has('/error');
+
+  # a dona encerra
+  my $enc = $t->post_ok("/api/gestor/pesquisas/$pesquisa_id/encerrar", \%AUTH)
+    ->status_is(200)->tx->res->json;
+  is $enc->{status}, 'arquivada', 'encerrada vira arquivada (D-PQ-1)';
+
+  # definitivo (D-PQ-2)
+  $t->post_ok("/api/gestor/pesquisas/$pesquisa_id/encerrar", \%AUTH)->status_is(409);
+  $t->post_ok("/api/gestor/pesquisas/$pesquisa_id/finalizar", \%AUTH)->status_is(409);
+
+  # o link mostra que encerrou, sem as perguntas (D-PQ-3)
+  my $form = $t->get_ok("/api/gestor/pesquisas/publica/$TOKEN")->status_is(200)->tx->res->json;
+  ok $form->{encerrada}, 'link diz que a pesquisa foi encerrada';
+  like $form->{encerrada_em}, qr/^\d{4}-\d{2}-\d{2}$/, 'com a data';
+  is scalar(@{ $form->{perguntas} }), 0, 'sem as perguntas';
+
+  # e recusa resposta nova
+  $t->post_ok("/api/gestor/pesquisas/publica/$TOKEN/resposta", json => {
+    identificador_dispositivo => 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    respostas => [],
+  })->status_is(409)->json_like('/error', qr/encerrada/);
+
+  # o resultado continua e diz quando encerrou
+  $res = $t->get_ok("/api/gestor/pesquisas/$pesquisa_id/resultados", \%AUTH)->status_is(200)->tx->res->json;
+  is $res->{status}, 'arquivada', 'resultado da encerrada';
+  like $res->{encerrada_em} // '', qr/^\d{4}-\d{2}-\d{2}$/, 'com a data do encerramento';
+  is $res->{n_respostas}, 1, 'as respostas ficam';
+};
+
 done_testing();
