@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [painel-do-gestor, ajuda-guiada-painel, problemas-comuns]
 funcionalidade: ../../funcionalidades/gestor/acesso.md
-ultima_revisao: 2026-12-15
+ultima_revisao: 2027-01-01
 ---
 
 # Primeiros passos: criar conta e entrar como gestor
@@ -16,8 +16,8 @@ ultima_revisao: 2026-12-15
 
 ## Em 30 segundos
 
-Você cria a sua conta informando o código INEP da escola, o seu nome, e-mail e
-uma senha. Ao terminar, já entra direto no **Painel do Gestor** da sua escola.
+Você cria a sua conta procurando a escola pelo nome (ou pelo código INEP) e
+informando o seu nome, e-mail e uma senha. Ao terminar, já entra direto no **Painel do Gestor** da sua escola.
 Nas próximas vezes, basta entrar com o e-mail e a senha.
 
 ## Passo a passo
@@ -33,8 +33,13 @@ Nas próximas vezes, basta entrar com o e-mail e a senha.
      Por esse caminho o formulário já abre em **Criar conta** com o código
      INEP da escola preenchido.
 2. **O que fazer:** escolha **Criar conta** e preencha:
-   - **Código INEP da escola** (8 dígitos; aparece na busca e no painel da
-     escola);
+   - **Sua escola:** digite o nome da escola e escolha na lista. Cada
+     sugestão mostra o município, a UF e a rede (municipal, estadual...), para
+     separar escolas de mesmo nome. A escola paralisada ou extinta aparece
+     marcada e não pode ser escolhida. Se você sabe o código INEP, use **Sei o
+     código INEP da escola**;
+   - confira o quadro **Você vai se cadastrar na gestão de**, com o nome, o
+     município e o INEP da escola. Se não for a sua, **Trocar**;
    - **Seu nome**, **E-mail** e **Senha** (mínimo de 6 caracteres);
    - **Telefone (opcional)** e **Cargo (opcional)**.
 3. Clique em **Cadastrar e entrar**.
@@ -119,9 +124,9 @@ escola tem zero daquilo.
 
 ## Perguntas frequentes
 
-- **Não sei o código INEP da minha escola.** Procure a escola em **Busca
-  Escola**: o código aparece no painel da escola. Pelo link **Você é o
-  gestor?** do cartão da busca ele já vem preenchido.
+- **Não sei o código INEP da minha escola.** Não precisa: procure a escola
+  pelo nome no próprio cadastro. Pelo link **Você é o gestor?** do cartão da
+  **Busca Escola**, ela já vem escolhida.
 - **O e-mail com o link não chegou.** Confira o spam e se o e-mail digitado é
   o da sua conta. A tela não diz se a conta existe, por segurança.
 - **O link diz que “não vale mais”.** Ele venceu (30 minutos), já foi usado ou

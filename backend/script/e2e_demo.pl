@@ -373,6 +373,13 @@ elsif ($demo eq 'pesquisa-resposta') {
   # pelo link público e a diretora vê a resposta somada.
   pesquisa(9);
 }
+elsif ($demo eq 'gestor-acesso') {
+  # #1177 (rodada CG): uma escola fictícia sem gestor, que a diretora acha
+  # pelo nome no cadastro (as vizinhas 60974002..09 e as contas delas saem
+  # na limpeza).
+  $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
+             tp_situacao_funcionamento) VALUES (?, '60974008', 'Escola Municipal Sucupira', 3, ?, 'Vila Esperança', 'ZZ', 1)}, {}, $ANO, $MUN);
+}
 elsif ($demo eq 'gestor-listas') {
   # #1175 (rodada LQ): o nome da escola, que o cartaz lê do perfil público.
   # A lista, o QR e a inscrição nascem no próprio vídeo.

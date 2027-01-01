@@ -21,7 +21,11 @@ Diretores, coordenadores e demais gestores escolares.
 
 ## O que o sistema permite
 
-- Sistema pode cadastrar o gestor informando a escola e seus dados. O
+- Sistema pode cadastrar o gestor informando a escola e seus dados. A escola
+  é procurada pelo nome (ou pelo código INEP), com o município, a UF e a rede
+  em cada sugestão, e aparece confirmada antes do cadastro; a escola
+  paralisada ou extinta não pode ser escolhida. O cadastro avisa que, se a
+  secretaria da rede usa o EduMaps, ela confirma a conta. O
   cadastro só cria contas: um e-mail que já tem conta (com maiúsculas ou não)
   não é recadastrado nem alterado por ali; a pessoa é orientada a entrar com a
   senha.
