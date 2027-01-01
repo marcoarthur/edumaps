@@ -6,7 +6,7 @@ nivel: basico
 status: ativo
 relacionadas: [envios-por-email, contatos-e-grupos, pesquisa-publica]
 funcionalidade: ../../funcionalidades/gestor/listas-autoinscricao.md
-ultima_revisao: 2026-11-04
+ultima_revisao: 2027-01-01
 ---
 
 # Listas com QR para a comunidade se inscrever
@@ -37,7 +37,11 @@ lista.
    A janela mostra o QR, o **Link de inscrição** com **Copiar link**, os
    **Usos** e quando **Expira em**.
 4. **Divulgar:** mostre o QR na tela, cole o link nos canais oficiais da escola
-   ou imprima um cartaz com o QR.
+   ou imprima o cartaz: na janela do QR ativo, **Imprimir cartaz** abre uma
+   página A4 com o nome da escola e da lista, a descrição, o QR, o link, o
+   prazo e o aviso de privacidade. O botão **Imprimir cartaz** dessa página usa
+   a impressão do navegador, que também salva em PDF. O cartaz não mostra
+   quantas pessoas se inscreveram nem o nome de ninguém.
 5. **Ver quem se inscreveu:** **Inscrições** na linha da lista. A tabela mostra
    nome, telefone e/ou e-mail, quando, o estado da confirmação e selos como
    **Saiu dos envios**. Filtre por **Estado** (Confirmados, Parciais,
@@ -48,8 +52,10 @@ lista.
    **Saídas**, com as taxas de conversão e um gráfico dia a dia.
 7. **Encerrar ou trocar o QR:** em **Ver QR**, **Revogar QR** desliga o link na
    hora; **Gerar novo QR (o atual deixa de funcionar)** troca o link.
-8. **Como saber que deu certo:** a linha da lista mostra **QR ativo** e, depois
-   das primeiras inscrições, o número de contatos sobe.
+8. **Como saber que deu certo:** a linha da lista mostra **QR ativo**, com o
+   prazo e as vagas quando houver (ex.: “QR ativo até 31/01 · 40 de 60
+   inscrições”), e, depois das primeiras inscrições, o número de contatos
+   sobe.
 
 Para mandar e-mail à lista, use **Enviar e-mail** na linha dela — veja
 [Enviar e-mails para quem se inscreveu nas listas](envios-por-email.md).
@@ -74,8 +80,12 @@ Para mandar e-mail à lista, use **Enviar e-mail** na linha dela — veja
 
 ## Limitações conhecidas
 
-- A janela do QR não tem botão de baixar ou imprimir: para um cartaz, salve a
-  imagem do QR pela tela ou use o link num gerador de cartaz da escola.
+- O cartaz só sai com o QR ativo. Com o QR vencido, esgotado ou revogado,
+  gere um novo antes de imprimir.
+- Se a página avisa que **as inscrições por QR estão desligadas na
+  plataforma**, o link não abre para as famílias, mesmo com o QR gerado: a
+  administração liga as inscrições no Painel de Configuração. Até lá, não
+  divulgue o QR nem imprima o cartaz.
 - O QR de uma lista é só para **inscrição**. Pesquisas têm o próprio link,
   gerado ao publicar (veja [Pesquisa com a comunidade](pesquisa-publica.md)).
 - Um QR **expirado** ou **esgotado** não aceita mais inscrições; gere um novo.

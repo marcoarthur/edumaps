@@ -120,6 +120,9 @@ sub limpar {
   # #1032 (demo rede-canais): o WhatsApp fictício da rede e os envios das escolas
   $dbh->do('DELETE FROM clean.canal_envios WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
   $dbh->do("DELETE FROM clean.$_ WHERE tp_dependencia = ? AND co_municipio = ?", {}, $DEP, $MUN) for qw(rede_whatsapp_modelos rede_whatsapp_contas);
+  # #1175 (demo gestor-listas): as listas da escola (o QR, as inscrições e os
+  # acessos caem em cascata; os contatos, logo abaixo) e as exclusões
+  $dbh->do("DELETE FROM clean.$_ WHERE cod_inep = ?", {}, $INEP) for qw(canal_segmentos canal_listas canal_exclusoes);
   # #1033 (demo autoavaliacao-indique): as autoavaliações da escola e das vizinhas
   my $avs = $dbh->selectcol_arrayref('SELECT id FROM clean.autoavaliacoes WHERE cod_inep = ANY(?::bigint[])', {}, [ $INEP, @vizinhas ]);
   if (@$avs) {
@@ -129,6 +132,7 @@ sub limpar {
   # #1030 (demo rede-conferencia-censo): as duas edições da série das escolas
   $dbh->do("DELETE FROM clean.$_ WHERE co_entidade = ANY(?)", {}, [ $INEP, @vizinhas ]) for qw(censo_escolas_serie censo_matriculas_serie);
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.email.%' AND updated_by = 'e2e-demo'});
+  $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'canais.inscricao.%' AND updated_by = 'e2e-demo'});   # #1175
   # #1092 (demo rede-relatorios): o LLM local da demo e os jobs dos relatórios
   $dbh->do(q{DELETE FROM app_config.items WHERE key LIKE 'integrations.assistant_censo.%' AND updated_by = 'e2e-demo'});
   $dbh->do(q{DELETE FROM minion_jobs WHERE task IN ('relatorio_gerar', 'chat_ask')})
@@ -368,6 +372,14 @@ elsif ($demo eq 'pesquisa-resposta') {
   # #1163 (rodada DR): a pesquisa publicada, com 9 respostas; a família responde
   # pelo link público e a diretora vê a resposta somada.
   pesquisa(9);
+}
+elsif ($demo eq 'gestor-listas') {
+  # #1175 (rodada LQ): o nome da escola, que o cartaz lê do perfil público.
+  # A lista, o QR e a inscrição nascem no próprio vídeo.
+  $dbh->do(q{INSERT INTO clean.escolas (codigo_inep, escola) VALUES (?, 'Escola Municipal Ipê Amarelo')}, {}, $INEP);
+  # as inscrições por QR ligadas, com o endereço do vite preview do demo
+  $app->model('AppConfig')->config_put("canais.inscricao.$_->[0]", $_->[1], 'e2e-demo')
+    for [enabled => 'true'], [public_base_url => 'http://127.0.0.1:4173'];
 }
 elsif ($demo eq 'gestor-pesquisas') {
   # #1171 (rodada PQ): a pesquisa publicada com 9 respostas, de 9 dias até

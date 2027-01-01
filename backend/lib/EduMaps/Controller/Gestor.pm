@@ -405,7 +405,12 @@ sub grupos_destroy($self) {
 sub canais_listas_index($self) {
   return unless $self->_gestor_inep_ok;
   my $model = $self->instantiate_model(model => 'Canal');
-  $self->render(json => $model->listar_listas($self->param('cod_inep')));
+  my $listas = $model->listar_listas($self->param('cod_inep'));
+  # #1175 (LQ-04): com as inscrições desligadas no Painel, o link do QR não
+  # abre; a tela avisa antes de a escola imprimir o cartaz
+  my $hab = $model->inscricao_config->{enabled} ? Mojo::JSON::true : Mojo::JSON::false;
+  $_->{inscricao_habilitada} = $hab for @$listas;
+  $self->render(json => $listas);
 }
 
 sub canais_listas_create($self) {
@@ -452,6 +457,7 @@ sub canais_listas_show($self) {
   my $model = $self->instantiate_model(model => 'Canal');
   my $lista = $model->detalhe_lista($self->param('cod_inep'), $self->param('id'));
   return $self->_render_not_found('Lista não encontrada') unless $lista;
+  $lista->{inscricao_habilitada} = $model->inscricao_config->{enabled} ? Mojo::JSON::true : Mojo::JSON::false;   # #1175
   $self->render(json => $lista);
 }
 

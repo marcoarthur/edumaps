@@ -152,4 +152,21 @@ describe("QRModal", () => {
       expect(screen.queryByRole("button", { name: "Revogar QR" })).not.toBeInTheDocument();
     });
   });
+
+  it("#1175: com o QR ativo, leva ao cartaz; com o revogado, não", async () => {
+    renderModal();
+    await screen.findByTestId("qr-modal");
+    expect(screen.getByTestId("qr-cartaz").getAttribute("href")).toBe("/gestor/listas/cartaz?lista=1");
+    cleanup();
+    renderModal({ qrcode: { ...QRCODE, status: "revogado" } });
+    await screen.findByTestId("qr-modal");
+    expect(screen.queryByTestId("qr-cartaz")).toBeNull();
+  });
+
+  it("#1175 (LQ-04): com as inscrições desligadas, avisa e não leva ao cartaz", async () => {
+    renderModal({ lista: { ...LISTA, inscricao_habilitada: false } });
+    await screen.findByTestId("qr-modal");
+    expect(screen.getByTestId("qr-inscricao-desligada")).toBeInTheDocument();
+    expect(screen.queryByTestId("qr-cartaz")).toBeNull();
+  });
 });

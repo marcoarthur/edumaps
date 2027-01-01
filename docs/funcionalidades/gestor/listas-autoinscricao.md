@@ -37,6 +37,13 @@ pelo celular.
 - Sistema pode reconhecer quem já estava inscrito pelo telefone, evitando
   duplicatas sem descartar a submissão anterior.
 - Sistema pode listar os inscritos de cada lista para o gestor.
+- Sistema pode montar o **cartaz do QR para imprimir** (A4, ou PDF pelo
+  navegador): a escola, a lista, a descrição, o QR, o link, o prazo e o aviso
+  de privacidade, sem nenhum dado de inscrito; só com o QR ativo e com as
+  inscrições ligadas na plataforma.
+- Sistema pode mostrar na linha de cada lista até quando o QR vale e quantas
+  vagas ele já usou, e avisar quando as inscrições por QR estão desligadas na
+  plataforma (o link não abriria).
 - Gestor pode escolher **o que cada lista coleta** — telefone, e-mail, os dois,
   ou qualquer um deles — e definir **validade e limite de inscrições** do QR.
 - Gestor pode **exigir a confirmação dos contatos** numa lista (o e-mail é

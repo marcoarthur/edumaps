@@ -130,12 +130,18 @@ subtest 'listas: criar, listar, detalhe, desativar (soft delete)' => sub {
     ->status_is(200)->tx->res->json;
   ok ref($lista) eq 'ARRAY', 'listagem é array';
   ok grep({ $_->{id} == $lista_id } @$lista), 'lista aparece na listagem';
+  # #1175 (LQ-04): a lista diz se as inscrições estão ligadas no Painel
+  my $hab = $t->app->model('AppConfig')->inscricao_config->{enabled} ? 1 : 0;
+  my ($item) = grep { $_->{id} == $lista_id } @$lista;
+  ok exists $item->{inscricao_habilitada}, 'listagem diz se a inscrição está ligada';
+  is(($item->{inscricao_habilitada} ? 1 : 0), $hab, 'conforme o Painel');
 
   my $d = $t->get_ok("/api/gestor/$INEP/canais/listas/$lista_id", $auth->())
     ->status_is(200)->tx->res->json;
   is $d->{nome}, 'Alunos 6ºA', 'detalhe';
   is $d->{gestor_nome}, 'Gestor Canais', 'gestor_nome';
   is $d->{n_inscricoes}, 0, 'contagem de inscrições';
+  is(($d->{inscricao_habilitada} ? 1 : 0), $hab, 'o detalhe também diz (#1175)');
 
   $t->get_ok("/api/gestor/$INEP/canais/listas/999999999", $auth->())
     ->status_is(404)->json_has('/error');

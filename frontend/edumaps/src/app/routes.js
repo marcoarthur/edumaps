@@ -28,6 +28,7 @@ import {
   GestorPesquisasResultadosPage,
   GestorContatosPage,
   GestorListasPage,
+  GestorListaCartazPage,
   GestorReunioesPage,
   GestorReunioesWizardPage,
   GestorReuniaoDetailPage,
@@ -138,6 +139,7 @@ export const routes = [
   { path: "/admin", component: AdminTelemetryPage },
   { path: "/gestor/contatos", component: GestorContatosPage },
   { path: "/gestor/listas", component: GestorListasPage },
+  { path: "/gestor/listas/cartaz", component: GestorListaCartazPage }, // #1175
   { path: "/gestor/envios", component: GestorEnviosPage },
   { path: "/gestor/segmentos", component: GestorSegmentosPage },
   { path: "/gestor/reunioes", component: GestorReunioesPage },
