@@ -176,6 +176,10 @@ sub limpar {
     $dbh->do('DELETE FROM clean.rede_auditoria WHERE gestor_id = ANY(?)', {}, $ids);
     $dbh->do('DELETE FROM clean.gestores WHERE id = ANY(?)', {}, $ids);
   }
+  # #1179: a área de influência e o entorno do demo gestor-influencia
+  $dbh->do('DELETE FROM clean.escola_influencia WHERE co_entidade = ?', {}, $INEP);
+  $dbh->do('DELETE FROM clean.escola_entorno_socioeconomico WHERE co_entidade = ?', {}, $INEP)
+    if $dbh->selectrow_array(q{SELECT to_regclass('clean.escola_entorno_socioeconomico')});
   $dbh->do('DELETE FROM clean.censo_escolas WHERE co_entidade = ? AND nu_ano_censo = ?', {}, $INEP, $ANO);
   # #1081 (demo escola-fora-de-funcionamento): a escola fictícia paralisada
   $dbh->do('DELETE FROM clean.ideb_notas_escolas WHERE id_escola = ?', {}, $INEP_PARALISADA);
@@ -950,6 +954,27 @@ if ($demo eq 'rede-canais') {
     $dbh->do(q{INSERT INTO clean.canal_envio_destinatarios (envio_id, email_hash, status, processado_em, wa_cobrada, wa_categoria, wa_situacao)
                SELECT ?, 'demo' || g, 'enviado', now() - ?::interval, true, 'utility', 'delivered' FROM generate_series(1, ?) g}, {}, $id, $quando, $n);
   }
+}
+
+if ($demo eq 'gestor-influencia') {
+  # #1179 (rodada AI): a área de influência já calculada (três círculos em
+  # volta da escola) e o entorno do Censo 2022, com números fictícios; o raio
+  # de 1 km tem um setor suprimido, para o aviso do sigilo.
+  my ($lon, $lat) = (-62.9, 5.1);
+  $dbh->do(q{UPDATE clean.censo_escolas SET latitude = ?, longitude = ?, geometry = ST_SetSRID(ST_MakePoint(?, ?), 4674)
+             WHERE co_entidade = ? AND nu_ano_censo = ?}, {}, $lat, $lon, $lon, $lat, $INEP, $ANO);
+  for my $r (500, 1000, 2000) {
+    $dbh->do(q{INSERT INTO clean.escola_influencia (co_entidade, nu_ano_censo, tier, raio_m, geom, computado_em)
+               VALUES (?, ?, 'buffer', ?, ST_SetSRID(ST_Buffer(ST_MakePoint(?, ?)::geography, ?)::geometry, 4674), now() - interval '3 days')},
+      {}, $INEP, $ANO, $r, $lon, $lat, $r);
+  }
+  my $e = $dbh->prepare(q{INSERT INTO clean.escola_entorno_socioeconomico (co_entidade, nu_ano_censo, raio_m, n_setores, n_setores_suprimidos,
+                            pop_total, densidade_pop_km2, renda_resp_media, pct_analfabeto, pct_agua_sem_rede, pct_esgoto_inadequado,
+                            pct_lixo_inadequado, pct_sem_banheiro, cobertura_pct)
+                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)});
+  $e->execute($INEP, $ANO, 500,  3, 0, 2140, 2725, 1480, 0.094, 0.21, 0.46, 0.08, 0.02, 1);
+  $e->execute($INEP, $ANO, 1000, 9, 1, 7310, 2327, 1620, 0.088, 0.18, 0.41, 0.07, 0.015, 0.91);
+  $e->execute($INEP, $ANO, 2000, 24, 1, 19850, 1580, 1790, 0.081, 0.15, 0.37, 0.05, 0.012, 0.96);
 }
 
 if ($demo eq 'escola-entorno') {

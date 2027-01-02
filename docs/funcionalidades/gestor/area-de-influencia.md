@@ -37,6 +37,11 @@ querem uma leitura comum entre a escola e os órgãos públicos.
   a borda de cada raio que traz o **raio**, a **leitura do entorno** (população e
   densidade estimadas no entorno, Censo 2022) e a **área em km²**; quando não há
   leitura, mostra "—" — nunca zero.
+- Sistema pode **responder quem mora em volta da escola** no raio escolhido
+  (começa em 1 km): a frase com a população, a renda média do responsável e a
+  parte dos domicílios sem água da rede, e seis números do entorno (renda,
+  analfabetismo de 15 anos ou mais, água, esgoto, lixo e banheiro), com o
+  aviso quando parte do entorno está sem dado por sigilo do IBGE.
 - Sistema pode **desenhar a isócrona** da escola — o alcance a pé em **15 min**
   e de carro em **45 min** — como grades hexagonais no mapa, cada faixa com sua
   cor e um liga/desliga na legenda.

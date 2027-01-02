@@ -23,9 +23,15 @@ const COMPUTADO_EM = new Date(Date.now() - 3 * 86_400_000).toISOString();
 // Leitura do entorno socioeconômico (Censo 2022) por raio, como o backend
 // devolve em properties.entorno; `null` = sem leitura (ausência ≠ 0, #154).
 const ENTORNO = {
-  500: { pop_total: 5362, densidade_pop_km2: 6867.39 },
-  1000: { pop_total: 20039, densidade_pop_km2: 6416.18 },
-  2000: { pop_total: 68556, densidade_pop_km2: 5487.59 },
+  500: { pop_total: 5362, densidade_pop_km2: 6867.39, renda_resp_media: 1620.4, pct_analfabeto: 0.071,
+         pct_agua_sem_rede: 0.12, pct_esgoto_inadequado: 0.34, pct_lixo_inadequado: 0.05, pct_sem_banheiro: 0.004,
+         cobertura_pct: 1, n_setores: 4, n_setores_suprimidos: 0 },
+  1000: { pop_total: 20039, densidade_pop_km2: 6416.18, renda_resp_media: 1850.9, pct_analfabeto: 0.064,
+          pct_agua_sem_rede: 0.09, pct_esgoto_inadequado: 0.28, pct_lixo_inadequado: null, pct_sem_banheiro: 0.01,
+          cobertura_pct: 0.88, n_setores: 11, n_setores_suprimidos: 1 },
+  2000: { pop_total: 68556, densidade_pop_km2: 5487.59, renda_resp_media: 2210, pct_analfabeto: 0.052,
+          pct_agua_sem_rede: 0.06, pct_esgoto_inadequado: 0.2, pct_lixo_inadequado: 0.02, pct_sem_banheiro: 0.008,
+          cobertura_pct: 1, n_setores: 37, n_setores_suprimidos: 0 },
 };
 
 function feature(raio_m) {

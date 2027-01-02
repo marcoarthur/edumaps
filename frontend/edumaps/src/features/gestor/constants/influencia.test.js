@@ -30,7 +30,7 @@ describe("constantes da área de influência", () => {
   });
 
   it("propósito do raio, com default", () => {
-    expect(radiusPurpose(500)).toMatch(/Equipamentos/);
+    expect(radiusPurpose(500)).toMatch(/equipamentos e vias/);
     expect(radiusPurpose(4)).toMatch(/Área de influência/);
   });
 
@@ -84,4 +84,20 @@ describe("constantes da área de influência", () => {
     expect(cartela.area).toBe("—");
     expect(cartela.color).toBe("#64748b");
   });
+
+  it("#1179: porcentagem, reais, frase e aviso do sigilo", async () => {
+    const { formatPct, formatReais, fraseEntorno, avisoSigilo } = await import("./influencia.js");
+    expect(formatPct(0.123)).toBe("12%");
+    expect(formatPct(0.001)).toBe("menos de 1%");
+    expect(formatPct(0)).toBe("0%");
+    expect(formatPct(null)).toBe("—");
+    expect(formatReais(1850.9)).toBe("R$ 1.851");
+    expect(formatReais(undefined)).toBe("—");
+    expect(fraseEntorno(1000, { pop_total: 100 })).toBe("A até 1 km da escola, moram cerca de 100 pessoas (Censo 2022 do IBGE).");
+    expect(fraseEntorno(500, { pop_total: null })).toBeNull();
+    expect(avisoSigilo({ cobertura_pct: 1, n_setores_suprimidos: 0 })).toBeNull();
+    expect(avisoSigilo({ cobertura_pct: 1, n_setores_suprimidos: 2 })).toMatch(/^Parte do entorno está sem dado/);
+    expect(avisoSigilo({ cobertura_pct: 0.8, n_setores_suprimidos: 0 })).toMatch(/\(20% da área\)/);
+  });
 });
+
