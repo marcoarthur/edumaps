@@ -384,6 +384,46 @@ elsif ($demo eq 'gestor-acesso') {
   $dbh->do(q{INSERT INTO clean.censo_escolas (nu_ano_censo, co_entidade, no_entidade, tp_dependencia, co_municipio, no_municipio, sg_uf,
              tp_situacao_funcionamento) VALUES (?, '60974008', 'Escola Municipal Sucupira', 3, ?, 'Vila Esperança', 'ZZ', 1)}, {}, $ANO, $MUN);
 }
+elsif ($demo eq 'gestor-envios') {
+  # #1181 (rodada EV): a lista "Famílias do 5º ano" com 24 inscritos fictícios
+  # (e-mails em exemplo.test) e o aviso da semana passada já concluído: 21
+  # saíram, 2 falharam, 1 ficou de fora (saiu da lista antes). O vídeo compõe
+  # um novo aviso até a prévia, sem disparar.
+  $dbh->do(q{INSERT INTO clean.escolas (codigo_inep, escola) VALUES (?, 'Escola Municipal Ipê Amarelo')}, {}, $INEP);
+  my $lista = $app->model('Canal')->criar_lista(cod_inep => $INEP, gestor_id => $gid, nome => 'Famílias do 5º ano',
+                                                coleta => 'email')->{id};
+  my @nomes = ('Ana Ribeiro', 'Bruno Costa', 'Carla Nunes', 'Diego Lima', 'Elisa Rocha', 'Fábio Alves', 'Gabriela Dias',
+               'Hugo Martins', 'Isabel Freitas', 'João Pereira', 'Karina Souza', 'Lucas Mendes', 'Marta Gomes', 'Nelson Barros',
+               'Olívia Teixeira', 'Paulo Moreira', 'Quésia Araújo', 'Rafael Pinto', 'Sônia Cardoso', 'Tiago Ramos',
+               'Úrsula Campos', 'Vítor Farias', 'Wanda Lopes', 'Yara Duarte');
+  my (@cont, $i);
+  for my $n (@nomes) {
+    my ($cid) = $dbh->selectrow_array(q{INSERT INTO clean.contatos (cod_inep, gestor_id, nome, email) VALUES (?, ?, ?, ?) RETURNING id},
+      {}, $INEP, $gid, "$n (fictícia)", sprintf('familia%02d@exemplo.test', ++$i));
+    $dbh->do(q{INSERT INTO clean.canal_lista_membros (lista_id, contato_id, origem, validado) VALUES (?, ?, 'qrcode', true)}, {}, $lista, $cid);
+    push @cont, [$cid, sprintf('familia%02d@exemplo.test', $i)];
+  }
+  my ($eid) = $dbh->selectrow_array(q{INSERT INTO clean.canal_envios (cod_inep, gestor_id, alvo_tipo, alvo_id, alvo_nome, canal, operacao,
+                                        assunto, corpo, status, destinatarios, enviados, falhas, ignorados, iniciado_em, concluido_em, created_at)
+                                      VALUES (?, ?, 'lista', ?, 'Famílias do 5º ano', 'email', 'aviso', 'Reunião de pais na sexta, às 18h',
+                                        'A reunião de pais do 5º ano é na sexta, às 18h, na sala de leitura.', 'concluido', 24, 21, 2, 1,
+                                        now() - interval '7 days', now() - interval '7 days' + interval '4 minutes', now() - interval '7 days 2 hours')
+                                      RETURNING id}, {}, $INEP, $gid, $lista);
+  my $d = $dbh->prepare(q{INSERT INTO clean.canal_envio_destinatarios (envio_id, contato_id, lista_id, email, email_hash, status, erro, processado_em)
+                          VALUES (?, ?, ?, ?, md5(?), ?, ?, now() - interval '7 days' + interval '2 minutes')});
+  for my $k (0 .. $#cont) {
+    my ($st, $erro) = $k == 4 || $k == 17 ? ('falhou', '550 caixa postal inexistente')
+                    : $k == 9            ? ('ignorado_optout', undef)
+                    :                      ('enviado', undef);
+    $d->execute($eid, $cont[$k][0], $lista, $cont[$k][1], $cont[$k][1], $st, $erro);
+  }
+  # o e-mail da plataforma fictício (smtp.exemplo.test não existe; o vídeo
+  # não dispara), para a página não abrir com "e-mail indisponível"
+  $app->model('AppConfig')->config_put("canais.email.$_->[0]", $_->[1], 'e2e-demo')
+    for [enabled => 'true'], [smtp_host => 'smtp.exemplo.test'], [from => 'nao-responda@exemplo.test'],
+        [public_base_url => 'http://127.0.0.1:4173'];
+  $out{lista} = 'Famílias do 5º ano';
+}
 elsif ($demo eq 'gestor-listas') {
   # #1175 (rodada LQ): o nome da escola, que o cartaz lê do perfil público.
   # A lista, o QR e a inscrição nascem no próprio vídeo.

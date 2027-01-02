@@ -6,7 +6,7 @@ nivel: intermediario
 status: ativo
 relacionadas: [lista-com-qr, contatos-e-grupos]
 funcionalidade: ../../funcionalidades/gestor/envios-email.md
-ultima_revisao: 2026-12-21
+ultima_revisao: 2027-01-02
 ---
 
 # Enviar e-mails, Telegram e WhatsApp para quem se inscreveu nas listas
@@ -19,15 +19,16 @@ ultima_revisao: 2026-12-21
 Você escreve o e-mail, escolhe uma lista (ou uma lista dinâmica), confere a
 prévia e envia na hora ou agenda. Os e-mails saem aos poucos, dentro da cota
 diária da escola, e cada um leva um link para a pessoa deixar de receber. Ao
-final, você vê quantos foram enviados, quantos falharam e quantos ficaram de
-fora.
+final, uma frase diz a quantas pessoas o envio saiu, quantas falharam e
+quantas ficaram de fora, com o atalho para ver quem falhou.
 
 ## Passo a passo
 
 1. **Onde ir:** em **Listas e QR** (veja como chegar lá em
    [Listas com QR](lista-com-qr.md)), use **Envios** no topo da página. Para já
    começar com a lista escolhida, use **Enviar e-mail** na linha da lista (ou
-   da lista dinâmica). Se pedir, entre com a sua conta de gestor.
+   da lista dinâmica). Se pedir, entre com a sua conta de gestor. A página se
+   chama **Envios às listas**.
 2. **O que ver:** no topo, os limites de hoje: **Saldo de hoje**, **Enviados
    hoje**, **Cota diária** e **Máx. por envio**. Abaixo, **Envios**, com o
    estado de cada um (Rascunho, Agendado, Enviando, Pausado (cota do dia),
@@ -40,7 +41,7 @@ fora.
      **Modelo da mensagem** e preencha os campos (o nome da escola e o link
      para sair entram sozinhos), e o assunto vira só o título no histórico;
    - **Enviar para**: uma das **Listas** ou das **Listas dinâmicas**;
-   - **Motivo (operação)**: Aviso, Informação, Pedido, Convite, Lembrete ou
+   - **Motivo**: Aviso, Informação, Pedido, Convite, Lembrete ou
      Alerta (aparece no rodapé do e-mail);
    - **Assunto** e **Mensagem**. Linha em branco separa parágrafos, `- item`
      vira lista e `**negrito**` vira negrito; o quadro **Como fica** mostra o
@@ -56,16 +57,19 @@ fora.
 5. **Enviar:** **Enviar agora**, ou **Agendar…**, escolha **Data e hora do
    envio** e clique em **Agendar**. Uma janela confirma quantas pessoas vão
    receber; confirme com **Enviar** ou **Agendar**.
-6. **Acompanhar:** o envio abre sozinho no detalhe (na lista, use **Ver**). Os
-   números se atualizam enquanto ele está agendado ou enviando. Em
+6. **Acompanhar:** o envio abre sozinho no detalhe (na lista, use **Ver**). No
+   alto, uma frase responde a quem chegou: "Saiu para 21 das 24 pessoas. 2
+   falharam…". Agendado, ela diz quando sai; enviando, quantas já saíram. Se
+   houve falha, **Ver quem falhou** mostra essas pessoas na tabela. Os
+   números se atualizam enquanto o envio está agendado ou enviando, e os
+   quadros com zero não aparecem. Em
    **Destinatários**, filtre por **Estado** (Pendentes, Enviados, Falharam,
    Cancelados, Saíram da lista, Dados removidos).
 7. **Cancelar, se preciso:** **Cancelar envio** no detalhe, enquanto ele está
    agendado, enviando, pausado ou suspenso. Quem já recebeu não é afetado;
    quem ainda não recebeu não recebe mais.
-8. **Como saber que deu certo:** o selo do envio vira **Concluído** e
-   **Pendentes** chega a 0. Confira **Falhas** e **Ignorados** para saber quem
-   ficou sem receber.
+8. **Como saber que deu certo:** o selo do envio vira **Concluído**, e a frase
+   do detalhe diz a quantas pessoas ele saiu e quem ficou sem receber.
 
 ### Mandar só para parte das pessoas: listas dinâmicas
 

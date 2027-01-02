@@ -60,6 +60,9 @@ responde pelo bom uso do remetente.
   destinatários, quantos enviados, quantas falhas, quantos ignorados e quantas
   pessoas saíram da lista a partir dele, com a situação de cada destinatário
   (endereços parcialmente ocultos).
+  Uma frase no alto responde a quem chegou, conforme o estado (quando sai, quantas já
+  saíram, a quantas chegou e quantas falharam), com o atalho para ver quem
+  falhou.
 - Gestor pode ver o **saldo da cota do dia** e é avisado quando a escola está
   **suspensa** pela administração ou quando o e-mail da instalação não está
   disponível.

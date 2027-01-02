@@ -59,3 +59,36 @@ describe("constants/envios", () => {
     expect(localParaIsoUtc("lixo")).toBeNull();
   });
 });
+
+// #1181: a frase "chegou a quem" e os plurais
+import { fraseEnvio, plural } from "./envios.js";
+
+const env = (status, c, extra = {}) => ({ status, contadores: c, ...extra });
+
+describe("fraseEnvio (#1181)", () => {
+  it("rascunho não tem frase", () => {
+    expect(fraseEnvio(env("rascunho", {}))).toBeNull();
+    expect(fraseEnvio(null)).toBeNull();
+  });
+  it("concluído, com ignorados e saídas", () => {
+    const f = fraseEnvio(env("concluido", { destinatarios: 120, enviados: 117, falhas: 0, ignorados: 3, optouts: 1 }));
+    expect(f.texto).toBe("Saiu para 117 das 120 pessoas. 3 pessoas ficaram de fora por ter saído da lista ou ter os dados removidos antes do envio. 1 pessoa saiu da lista a partir deste envio.");
+    expect(f.falhas).toBe(0);
+  });
+  it("uma pessoa só", () => {
+    expect(fraseEnvio(env("concluido", { destinatarios: 1, enviados: 1 })).texto).toBe("Saiu para 1 da 1 pessoa.");
+  });
+  it("em andamento, pausado e cancelado", () => {
+    expect(fraseEnvio(env("enviando", { destinatarios: 50, enviados: 20 })).texto).toMatch(/^Já saiu para 20 das 50 pessoas; o resto sai aos poucos/);
+    expect(fraseEnvio(env("pausado_cota", { destinatarios: 50, enviados: 40 })).texto).toMatch(/o resto sai amanhã/);
+    expect(fraseEnvio(env("cancelado", { destinatarios: 50, enviados: 10, falhas: 2 })).texto)
+      .toBe("Cancelado: saiu para 10 das 50 pessoas; 38 pessoas não recebem mais. 2 falharam: o e-mail ou o contato pode estar errado.");
+  });
+  it("agendado diz quando", () => {
+    expect(fraseEnvio(env("agendado", { destinatarios: 0 }, { agendado_para: "2027-01-10T12:00:00Z" })).texto).toMatch(/^Sai em .*2027.*\.$/);
+  });
+  it("plural", () => {
+    expect(plural(1, "pessoa", "pessoas")).toBe("1 pessoa");
+    expect(plural(0, "pessoa", "pessoas")).toBe("0 pessoas");
+  });
+});

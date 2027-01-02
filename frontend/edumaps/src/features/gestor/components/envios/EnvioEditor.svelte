@@ -285,13 +285,13 @@
   const descricaoConfirmacao = $derived.by(() => {
     if (!confirmando) return "";
     const n = confirmando.estimativa?.destinatarios ?? 0;
-    const base = `${n} destinatário(s) vão receber "${form.assunto.trim()}"`;
+    const base = `${n === 1 ? "1 pessoa vai" : `${n} pessoas vão`} receber "${form.assunto.trim()}"`;
     const quandoTxt =
       confirmando.modo === "agendar"
         ? ` em ${formatarDataHora(confirmando.agendado_para)}.`
         : " agora.";
     const ign = (confirmando.estimativa?.ignorados_optout ?? 0) + (confirmando.estimativa?.ignorados_duplicado ?? 0);
-    return base + quandoTxt + (ign > 0 ? ` ${ign} endereço(s) ficam de fora (saíram da lista ou repetidos).` : "")
+    return base + quandoTxt + (ign > 0 ? ` ${ign === 1 ? "1 endereço fica" : `${ign} endereços ficam`} de fora (saíram da lista ou repetidos).` : "")
       + (whatsapp ? ` ${custoTexto(confirmando.estimativa)}` : "");
   });
 
@@ -349,7 +349,7 @@
 
   {#if limites}
     <p class="text-xs text-gray-600" data-testid="editor-saldo">
-      Saldo de hoje: <strong>{limites.saldo_hoje}</strong> de {limites.cota_diaria} mensagem(ns).
+      Saldo de hoje: <strong>{limites.saldo_hoje}</strong> de {limites.cota_diaria} {limites.cota_diaria === 1 ? "mensagem" : "mensagens"}.
     </p>
   {/if}
 
@@ -396,10 +396,10 @@
         </select>
       </label>
       <label class="block text-sm text-gray-700">
-        Motivo (operação)
+        Motivo
         <select
           bind:value={form.operacao}
-          aria-label="Motivo (operação)"
+          aria-label="Motivo"
           class="mt-1 w-full h-9 px-2 rounded-md border border-gray-300 text-sm bg-white"
         >
           {#each OPERACOES as o (o.valor)}
@@ -571,12 +571,12 @@
     <section class="rounded-md border border-gray-200 p-3 space-y-2" data-testid="previa-final" aria-label={TITULO_PREVIA[previa.canal] ?? TITULO_PREVIA.email}>
       <h3 class="text-sm font-semibold text-gray-900">{TITULO_PREVIA[previa.canal] ?? TITULO_PREVIA.email}</h3>
       <p class="text-xs text-gray-600" data-testid="previa-estimativa">
-        Estimativa: <strong>{previa.estimativa?.destinatarios ?? 0}</strong> destinatário(s)
+        Estimativa: <strong>{previa.estimativa?.destinatarios ?? 0}</strong> {(previa.estimativa?.destinatarios ?? 0) === 1 ? "pessoa" : "pessoas"}
         {#if (previa.estimativa?.ignorados_optout ?? 0) > 0}
           · {previa.estimativa.ignorados_optout} saíram da lista
         {/if}
         {#if (previa.estimativa?.ignorados_duplicado ?? 0) > 0}
-          · {previa.estimativa.ignorados_duplicado} repetido(s)
+          · {previa.estimativa.ignorados_duplicado} {previa.estimativa.ignorados_duplicado === 1 ? "repetido" : "repetidos"}
         {/if}
         {#if (previa.estimativa?.sem_canal ?? 0) > 0}
           · {previa.estimativa.sem_canal} sem {SEM_CANAL[previa.canal] ?? "e-mail"}

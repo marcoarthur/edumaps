@@ -235,7 +235,7 @@ function rodape(envio) {
   const lista = listaDe(listaId)?.nome ?? envio.alvo.nome ?? "";
   return [
     "--",
-    `Você recebe este e-mail porque se inscreveu na lista "${lista}" da escola ${CANAIS_ESCOLA_NOME}.`,
+    `Você recebe este e-mail porque se inscreveu na lista "${lista}" (${CANAIS_ESCOLA_NOME}).`,
     `Motivo: ${ROTULO_OPERACAO[envio.operacao] ?? envio.operacao}.`,
     `Não quer mais receber mensagens desta lista? ${PRIVACIDADE_BASE}/privacidade/sair/EXEMPLO`,
     `Privacidade e remoção dos seus dados: ${PRIVACIDADE_BASE}/privacidade`,
