@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2027-01-02 — Rodada AI e o ciclo de 02/01 (#1180): a v2.128
+
+- **Versão:** v2.128 (tag local, sem remoto).
+- **O que mudou:** a área de influência responde quem mora em volta da escola (impacto alto para a P1); baixo para a P2; a P3 a P6 ficam sem impacto. Vídeos: 34 de 58.
+- **Leitura de negócio:** um dado que já era calculado (o entorno do Censo 2022) passa a ser visto pela diretora, sem custo de dado novo.
+- **Pendências:** a leitura pública do entorno (P6), a decidir pelo developer; a medição no hospedado (~06/01).
+
 ### 2027-01-01 — Rodada CG e o ciclo de 01/01 à noite (#1178): a v2.127
 
 - **Versão:** v2.127 (tag local, sem remoto).

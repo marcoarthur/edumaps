@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2027-01-02: rodada AI, quem mora em volta da escola (modo autônomo)
+
+- **Rodada AI** (a área de influência, P1; leitura P2 e P6): AI-01 a AI-04 → #1179, PR #1180 mergeado (CI verde). A seção mostra, no raio escolhido (começa em 1 km), a frase com a população, a renda do responsável e a água, e seis números do entorno (Censo 2022), com o aviso do sigilo do IBGE; sem jargão. Só tela: o `entorno` já vinha da API. Demo `gestor-influencia`: a cobertura vai a 34/58.
+- Imagens locais reconstruídas, bundle OK e as duas filas de pé. Nota técnica 405, ciclo `2027-01-02-quem-mora-em-volta.md`.
+- Sem issue: a leitura agregada do entorno pública (P6, decisão do developer); comparar com o município. A rodada pulou "Normas do PDDE" para o demo: o banco de fixtures não tem o acervo de normas e a consulta depende do modelo de linguagem.
+- No LXC (~06/01): conferir o entorno real (o Docker local não tem `escola_entorno_socioeconomico` preenchida).
+
 ## Sessão 2027-01-01 (3): rodada CG, o cadastro pelo nome da escola (modo autônomo)
 
 - **Rodada CG** (o cadastro da diretora, P1 e P2): CG-01 a CG-03 → #1177, PR #1178 mergeado (CI verde). O cadastro procura a escola pelo nome (`/api/school/suggestions` agora com `uf` e `rede`) e mostra um quadro da escola antes de cadastrar; a paralisada ou extinta não pode ser escolhida; o texto da confirmação pela secretaria substitui "não verificamos a titularidade". Demo `gestor-acesso` (escola fictícia 60974008): a cobertura vai a 33/58.

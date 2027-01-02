@@ -239,6 +239,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto direto: a secretaria não vê as pesquisas da escola; a consulta no Mural deixa de mudar depois de encerrada.
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto: a rede não vê as listas das escolas (dado pessoal).
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): mantido. Impacto médio: a diretora chega sabendo que a secretaria confirma a conta, e a conta na escola errada deixa de acontecer.
+- [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): mantido. Impacto baixo: não vê a seção; o retrato do território das escolas sai do mesmo lugar.
 
 ## Pendências
 

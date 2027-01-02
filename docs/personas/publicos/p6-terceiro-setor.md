@@ -233,6 +233,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): sem impacto direto: a consulta publicada no Mural ganha um período fechado.
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto direto: a parceira que mobiliza as famílias usa o cartaz com o contexto e o aviso de privacidade.
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): sem impacto: não tem conta de escola.
+- [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): sem impacto: a seção segue só do gestor; a leitura pública fica para decisão do developer.
 
 ## Pendências
 
@@ -267,6 +268,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2027-01-02 — A área de influência (rodada AI)
+
+- **Leitura:** a leitura agregada do entorno (Censo 2022) não tem dado pessoal e poderia ser pública; a seção segue só do gestor. Detalhe sem issue, para decisão do developer. Ver a [rodada AI](avaliacoes/2027-01-02-rodada-ai.md).
 
 ### 2027-01-01 — As listas com QR (rodada LQ)
 

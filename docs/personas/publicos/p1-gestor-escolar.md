@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — encerrar a pesquisa com a comunidade](ciclos/2027-01-01-pesquisa-encerrar.md): mantido. Impacto médio: a pesquisa com a comunidade se encerra, e a lista e o resultado dizem quantos responderam e de quando a quando.
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): mantido. Impacto médio: o cartaz do QR para imprimir, o prazo e as vagas na linha da lista, e o aviso quando as inscrições estão desligadas.
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): mantido. Impacto alto: o cadastro procura a escola pelo nome e mostra qual é antes de criar a conta.
+- [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): mantido. Impacto alto: a área de influência responde quem mora em volta da escola (renda, analfabetismo, saneamento).
 
 ## Pendências
 
@@ -281,6 +282,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2027-01-02 — A área de influência (rodada AI)
+
+- **A tela guardava a resposta:** a renda, o analfabetismo e o saneamento do entorno chegavam e não apareciam; só a população, com jargão (IVET, tier, MapBiomas) (AI-01 a AI-03). → #1179, entregue (#1180), com o demo (AI-04). Detalhe na [rodada AI](avaliacoes/2027-01-02-rodada-ai.md).
 
 ### 2027-01-01 — O cadastro (rodada CG)
 
