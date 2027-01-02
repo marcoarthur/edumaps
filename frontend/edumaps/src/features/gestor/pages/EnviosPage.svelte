@@ -1,6 +1,6 @@
 <!-- src/features/gestor/pages/EnviosPage.svelte -->
 <script>
-  // Envios por e-mail para as listas da escola (issue #216, Fase 3, onda 1).
+  // Envios às listas da escola (e-mail, Telegram, WhatsApp da rede) (issue #216, Fase 3, onda 1).
   // Painel de limites (saldo do dia, cota, suspensão, SMTP), lista de envios
   // com selo de estado, contadores e datas; "Novo envio" abre o editor de
   // rascunho; um envio já disparado abre o detalhe (contadores ao vivo).
@@ -11,6 +11,7 @@
   import { listEnvios, getEnvio, getLimitesEnvio, listSegmentos } from "../api/gestorEnviosApi.js";
   import { listListas } from "../api/gestorCanaisApi.js";
   import { fetchMe, logoutGestor } from "../api/gestorPesquisasApi.js";
+  import { getSchoolInfo } from "@/features/schools/api/schoolApi.js";
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
   import { restaurarSessao } from "../utils/gestorAuth.js";
@@ -26,6 +27,7 @@
 
   let inep = $state(null);
   let gestor = $state(null);
+  let nomeEscola = $state(null);
   let carregando = $state(true);
   let error = $state(null);
   let precisaLogin = $state(false);
@@ -91,6 +93,8 @@
       const me = await fetchMe();
       inep = me.cod_inep;
       gestor = me;
+      // #1181: o nome da escola no subtítulo (a falha não impede a página)
+      getSchoolInfo(String(inep).padStart(8, "0")).then((i) => { nomeEscola = i?.escola ?? null; }).catch(() => {});
       const [lims, pagina1, ls, segs] = await Promise.all([
         getLimitesEnvio(inep),
         listEnvios(inep, { page: 1, per_page: POR_PAGINA }),
@@ -223,8 +227,8 @@
 
   const resumoContadores = (c = {}) =>
     `${c.enviados ?? 0}/${c.destinatarios ?? 0} enviados` +
-    ((c.falhas ?? 0) > 0 ? ` · ${c.falhas} falha(s)` : "") +
-    ((c.pendentes ?? 0) > 0 ? ` · ${c.pendentes} pendente(s)` : "");
+    ((c.falhas ?? 0) > 0 ? ` · ${c.falhas} ${c.falhas === 1 ? "falha" : "falhas"}` : "") +
+    ((c.pendentes ?? 0) > 0 ? ` · ${c.pendentes} ${c.pendentes === 1 ? "pendente" : "pendentes"}` : "");
 
   function dataDoEnvio(e) {
     if (e.status === "agendado" && e.agendado_para) return `agendado para ${formatarDataHora(e.agendado_para)}`;
@@ -238,9 +242,10 @@
 <div class="space-y-6">
   <header class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">Envios por e-mail</h1>
-      <p class="text-sm text-gray-600 mt-1">
-        {inep ? `Escola ${inep} · ` : ""}mande avisos por e-mail para quem se inscreveu nas suas listas.
+      <!-- #1181 (EV-02): o nome da página, da escola e os três canais -->
+      <h1 class="text-2xl font-bold text-gray-900">Envios às listas</h1>
+      <p class="text-sm text-gray-600 mt-1" data-testid="envios-subtitulo">
+        {nomeEscola ? `${nomeEscola} · ` : inep ? `Escola ${inep} · ` : ""}mande avisos a quem se inscreveu nas suas listas, por e-mail, Telegram ou o WhatsApp da rede.
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">

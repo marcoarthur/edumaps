@@ -157,7 +157,7 @@
     {/if}
     {#if listasExcluidas.length > 0}
       <p class="text-xs text-amber-700" data-testid="listas-excluidas-aviso">
-        {listasExcluidas.length} lista(s) deste critério foram excluídas e saem dele ao salvar.
+        {listasExcluidas.length === 1 ? "1 lista deste critério foi excluída e sai" : `${listasExcluidas.length} listas deste critério foram excluídas e saem`} dele ao salvar.
       </p>
     {/if}
   </fieldset>
@@ -209,7 +209,7 @@
       <p class="text-xs text-red-600">{erroPrevia}</p>
     {:else if previa}
       <p class="text-sm text-gray-800">
-        <strong data-testid="segmento-previa-total">{previa.destinatarios}</strong> destinatário(s) com e-mail
+        <strong data-testid="segmento-previa-total">{previa.destinatarios}</strong> {previa.destinatarios === 1 ? "pessoa" : "pessoas"} com e-mail
         {#if previaCarregando}<span class="text-xs text-gray-400">(atualizando…)</span>{/if}
       </p>
       {#if previa.listas_ignoradas?.length > 0}

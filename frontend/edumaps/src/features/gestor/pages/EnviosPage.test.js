@@ -63,8 +63,11 @@ describe("EnviosPage", () => {
       expect(screen.getByLabelText("Estado: Pausado (cota do dia)")).toBeInTheDocument();
       expect(screen.getByLabelText("Estado: Enviando")).toBeInTheDocument();
       expect(screen.getByLabelText("Estado: Rascunho")).toBeInTheDocument();
-      expect(screen.getByText(/1\/3 enviados · 2 pendente\(s\)/)).toBeInTheDocument();
+      expect(screen.getByText(/1\/3 enviados · 2 pendentes/)).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Listas dinâmicas" })).toHaveAttribute("href", "/gestor/segmentos");
+      // #1181 (EV-02): o nome da página diz os três canais
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Envios às listas");
+      expect(screen.getByTestId("envios-subtitulo")).toHaveTextContent("por e-mail, Telegram ou o WhatsApp da rede");
     });
 
     it("avisa suspensão e SMTP indisponível", async () => {
@@ -122,7 +125,7 @@ describe("EnviosPage", () => {
       irPara("?novo=1&alvo_tipo=lista&alvo_id=4");
       render(EnviosPage);
       await screen.findByTestId("envio-editor");
-      await fireEvent.change(screen.getByLabelText("Motivo (operação)"), { target: { value: "convite" } });
+      await fireEvent.change(screen.getByLabelText("Motivo"), { target: { value: "convite" } });
       await fireEvent.input(screen.getByLabelText("Assunto"), { target: { value: "Festa" } });
       await fireEvent.input(screen.getByLabelText("Mensagem"), {
         target: { value: "Venha!\n\n- **sábado**\n- 10h" },
@@ -135,7 +138,7 @@ describe("EnviosPage", () => {
       const final = await screen.findByTestId("previa-final");
       expect(final).toHaveTextContent("Motivo: Convite.");
       expect(final).toHaveTextContent("/privacidade/sair/EXEMPLO");
-      expect(screen.getByTestId("previa-estimativa")).toHaveTextContent("3 destinatário(s)");
+      expect(screen.getByTestId("previa-estimativa")).toHaveTextContent("3 pessoas");
       const criado = getEnviosMock().find((e) => e.assunto === "Festa");
       expect(criado).toMatchObject({ status: "rascunho", operacao: "convite", alvo: { tipo: "lista", id: 4 } });
     });
@@ -230,7 +233,7 @@ describe("EnviosPage", () => {
       await abrirRascunho1();
       await fireEvent.click(screen.getByRole("button", { name: "Enviar agora" }));
       const dlg = await screen.findByTestId("disparo-dialog");
-      expect(dlg).toHaveTextContent("3 destinatário(s) vão receber");
+      expect(dlg).toHaveTextContent("3 pessoas vão receber");
       await fireEvent.click(within(dlg).getByRole("button", { name: "Enviar" }));
       expect(await screen.findByTestId("envio-detalhe")).toBeInTheDocument();
       expect(getEnviosMock().find((e) => e.id === 1).status).toBe("enviando");
@@ -270,7 +273,7 @@ describe("EnviosPage", () => {
       [{ motivo: "alvo_inexistente" }, /não existe mais/],
       [{ motivo: "sem_destinatarios" }, /Ninguém nesta lista tem e-mail/],
       [{ motivo: "acima_do_teto", teto: 2000 }, /máximo de 2000 destinatários/],
-      [{ motivo: "cota_insuficiente", saldo: 7 }, /restam 7 e-mail\(s\)/],
+      [{ motivo: "cota_insuficiente", saldo: 7 }, /restam 7 mensagens/],
     ])("disparo 409 %o mostra a mensagem em PT-BR", async (corpo, msg) => {
       server.use(
         http.post(`${URL_ENVIO}/disparar`, () =>
@@ -292,7 +295,7 @@ describe("EnviosPage", () => {
       await fireEvent.input(screen.getByLabelText("Mensagem"), { target: { value: "Texto" } });
       await fireEvent.click(screen.getByRole("button", { name: "Enviar agora" }));
       const dlg = await screen.findByTestId("disparo-dialog");
-      expect(dlg).toHaveTextContent("0 destinatário(s)");
+      expect(dlg).toHaveTextContent("0 pessoas");
       await fireEvent.click(within(dlg).getByRole("button", { name: "Enviar" }));
       expect(await within(dlg).findByRole("alert")).toHaveTextContent(/Ninguém nesta lista/);
     });
@@ -327,6 +330,20 @@ describe("EnviosPage", () => {
   });
 
   describe("detalhe", () => {
+    it("#1181: a frase diz a quantas chegou, com o atalho para as falhas; sem quadros com zero", async () => {
+      irPara("?id=3");
+      render(EnviosPage);
+      const frase = await screen.findByTestId("envio-frase");
+      expect(frase).toHaveTextContent("Saiu para 1 das 2 pessoas. 1 falhou: o e-mail ou o contato pode estar errado.");
+      expect(screen.queryByTestId("contador-cancelados")).toBeNull();
+      expect(screen.queryByTestId("contador-pendentes")).toBeNull();
+      expect(await screen.findAllByTestId("destinatario-row")).toHaveLength(2);
+      await fireEvent.click(screen.getByTestId("envio-ver-falhas"));
+      await waitFor(() => expect(screen.getAllByTestId("destinatario-row")).toHaveLength(1));
+      expect(screen.getByLabelText("Filtrar destinatários por estado").value).toBe("falhou");
+      expect(screen.getByRole("columnheader", { name: "E-mail" })).toBeInTheDocument();
+    });
+
     it("mostra as saídas (contadores.optouts) do envio", async () => {
       irPara("?id=2");
       render(EnviosPage);

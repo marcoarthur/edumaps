@@ -278,7 +278,7 @@ subtest 'disparo para lista: fotografia, lote, rodapé, cabeçalhos, idempotênc
   like $ana->{envelope}, qr{^List-Unsubscribe-Post: List-Unsubscribe=One-Click\r$}m, 'One-Click';
   like $ana->{envelope}, qr{^Precedence: bulk\r$}m, 'Precedence';
   like $ana->{envelope}, qr/Reunião na sexta\.\n\n--\n/, 'corpo + separador';
-  like $ana->{envelope}, qr/Você recebe este e-mail porque se inscreveu na lista "Lista A renomeada" da escola Escola $INEP\./,
+  like $ana->{envelope}, qr/Você recebe este e-mail porque se inscreveu na lista "Lista A renomeada" \(Escola $INEP\)\./,
     'rodapé com lista e escola';
   like $ana->{envelope}, qr/Motivo: Aviso\./, 'motivo';
   like $ana->{envelope}, qr/Não quer mais receber mensagens desta lista\? \Q$link\E/, 'link de saída';

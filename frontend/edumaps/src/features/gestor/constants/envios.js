@@ -1,6 +1,6 @@
 // src/features/gestor/constants/envios.js
 //
-// Rótulos e mensagens do envio por e-mail para listas (issue #216, Fase 3).
+// Rótulos e mensagens do envio às listas (e-mail, Telegram, WhatsApp) (issue #216, Fase 3).
 // Fonte dos valores: contrato congelado da onda 1
 // (docs/specs/2026-10-12-envio-email-listas-qr.execucao.md).
 import { ApiError } from "@/shared/api/client.js";
@@ -103,7 +103,7 @@ export function mensagemMotivo(data) {
         : "O envio passa do máximo de destinatários por envio.";
     case "cota_insuficiente":
       return data?.saldo != null
-        ? `A cota de hoje não basta: restam ${data.saldo} e-mail(s). Agende para outro dia.`
+        ? `A cota de hoje não basta: ${data.saldo === 1 ? "resta 1 mensagem" : `restam ${data.saldo} mensagens`}. Agende para outro dia.`
         : "A cota de hoje não basta. Agende para outro dia.";
     case "sem_email_gestor":
       return "Sua conta de gestor não tem e-mail cadastrado para receber o teste.";
@@ -135,4 +135,49 @@ export function localParaIsoUtc(valor) {
 
 export function formatarDataHora(iso) {
   return iso ? new Date(iso).toLocaleString("pt-BR") : "—";
+}
+
+/** #1181 (EV-03): "1 pessoa", "3 pessoas". */
+export const plural = (n, um, varios) => `${n} ${Number(n) === 1 ? um : varios}`;
+
+/**
+ * #1181 (EV-01): a frase que responde "chegou a quem?" no detalhe, conforme o
+ * estado, a partir dos contadores. Devolve { texto, falhas } (falhas > 0
+ * mostra o atalho para ver quem), ou null no rascunho.
+ */
+export function fraseEnvio(envio) {
+  if (!envio || envio.status === "rascunho") return null;
+  const c = envio.contadores ?? {};
+  const dest = c.destinatarios ?? 0;
+  const env = c.enviados ?? 0;
+  const falhas = c.falhas ?? 0;
+  const ign = c.ignorados ?? 0;
+  const saidas = c.optouts ?? 0;
+  const de = `${env} ${dest === 1 ? "da" : "das"} ${plural(dest, "pessoa", "pessoas")}`;
+  const partes = [];
+  switch (envio.status) {
+    case "agendado":
+      partes.push(`Sai em ${formatarDataHora(envio.agendado_para)}${dest > 0 ? `, para ${plural(dest, "pessoa", "pessoas")}` : ""}.`);
+      break;
+    case "enviando":
+      partes.push(`Já saiu para ${de}; o resto sai aos poucos, no ritmo da plataforma.`);
+      break;
+    case "pausado_cota":
+      partes.push(`Já saiu para ${de}; a cota de hoje acabou, e o resto sai amanhã, sozinho.`);
+      break;
+    case "suspenso":
+      partes.push(`Saiu para ${de} antes de os envios da escola serem suspensos.`);
+      break;
+    case "cancelado": {
+      const resto = Math.max(0, dest - env - falhas - ign);
+      partes.push(`Cancelado: saiu para ${de}${resto > 0 ? `; ${plural(resto, "pessoa não recebe", "pessoas não recebem")} mais` : ""}.`);
+      break;
+    }
+    default:
+      partes.push(`Saiu para ${de}.`);
+  }
+  if (falhas > 0) partes.push(`${plural(falhas, "falhou", "falharam")}: o e-mail ou o contato pode estar errado.`);
+  if (ign > 0) partes.push(`${plural(ign, "pessoa ficou", "pessoas ficaram")} de fora por ter saído da lista ou ter os dados removidos antes do envio.`);
+  if (saidas > 0) partes.push(`${plural(saidas, "pessoa saiu", "pessoas saíram")} da lista a partir deste envio.`);
+  return { texto: partes.join(" "), falhas };
 }

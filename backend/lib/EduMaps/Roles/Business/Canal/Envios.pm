@@ -544,7 +544,9 @@ sub envio_texto ($self, %p) {
     $corpo,
     '',
     '--',
-    sprintf(q{Você recebe %s porque se inscreveu na lista "%s" da escola %s.},
+    # #1181: o nome da escola entre parênteses; "da escola Escola Municipal…"
+    # repetia a palavra
+    sprintf(q{Você recebe %s porque se inscreveu na lista "%s" (%s).},
             (($p{canal} // 'email') eq 'telegram' ? 'esta mensagem' : 'este e-mail'), $lista, $escola),
     "Motivo: $rotulo.",
     "Não quer mais receber mensagens desta lista? $p{link_saida}",

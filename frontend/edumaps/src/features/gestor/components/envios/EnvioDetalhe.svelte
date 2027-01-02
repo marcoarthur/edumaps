@@ -1,6 +1,6 @@
 <!-- src/features/gestor/components/envios/EnvioDetalhe.svelte -->
 <script>
-  // Detalhe de um envio por e-mail (issue #216): estado, contadores ao vivo,
+  // Detalhe de um envio às listas (issue #216; a frase-resposta, #1181): estado, contadores ao vivo,
   // destinatários mascarados (paginados, filtro por estado) e "Cancelar".
   // Enquanto o envio está agendado/enviando, recarrega a cada 5 s; o polling
   // para quando o estado muda ou o componente sai da tela.
@@ -19,6 +19,7 @@
     rotuloCanal,
     mensagemErroEnvio,
     formatarDataHora,
+    fraseEnvio,
   } from "../../constants/envios.js";
   import { ApiError } from "@/shared/api/client.js";
   import { addToast } from "@/shared/stores/toastStore.js";
@@ -144,6 +145,14 @@
     carregando = false;
   });
 
+  // #1181 (EV-01): a resposta numa frase; os quadros com zero somem (D-EV-1)
+  const frase = $derived(fraseEnvio(envio));
+  const SEMPRE = new Set(["destinatarios", "enviados"]);
+  const contadoresVisiveis = $derived(
+    CONTADORES.filter(([k]) => SEMPRE.has(k) || (envio?.contadores?.[k] ?? 0) > 0),
+  );
+  const porEmail = $derived((envio?.canal ?? "email") === "email");
+
   const CONTADORES = [
     ["destinatarios", "Destinatários"],
     ["enviados", "Enviados"],
@@ -194,8 +203,18 @@
         </div>
       </div>
 
+      {#if frase}
+        <p class="text-sm text-gray-800" data-testid="envio-frase">
+          {frase.texto}
+          {#if frase.falhas > 0}
+            <button type="button" class="ml-1 text-blue-700 hover:underline" data-testid="envio-ver-falhas"
+              onclick={() => mudarFiltro("falhou")}>Ver quem falhou</button>
+          {/if}
+        </p>
+      {/if}
+
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="envio-contadores">
-        {#each CONTADORES as [chave, rotulo] (chave)}
+        {#each contadoresVisiveis as [chave, rotulo] (chave)}
           <div class="rounded-md bg-gray-50 p-2">
             <dt class="text-[11px] text-gray-500">{rotulo}</dt>
             <dd class="text-lg font-semibold text-gray-900" data-testid={`contador-${chave}`}>
@@ -260,7 +279,7 @@
             <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
               <tr>
                 <th class="text-left font-medium px-4 py-2">Nome</th>
-                <th class="text-left font-medium px-4 py-2">E-mail</th>
+                {#if porEmail}<th class="text-left font-medium px-4 py-2">E-mail</th>{/if}
                 <th class="text-left font-medium px-4 py-2">Estado</th>
                 <th class="text-left font-medium px-4 py-2 hidden sm:table-cell">Quando</th>
               </tr>
@@ -269,7 +288,7 @@
               {#each destinatarios.items as d (d.id)}
                 <tr data-testid="destinatario-row">
                   <td class="px-4 py-2 text-gray-900">{d.nome ?? "—"}</td>
-                  <td class="px-4 py-2 text-gray-600 font-mono text-xs">{d.email ?? "—"}</td>
+                  {#if porEmail}<td class="px-4 py-2 text-gray-600 font-mono text-xs">{d.email ?? "—"}</td>{/if}
                   <td class="px-4 py-2 text-xs">
                     {rotuloDestinatario(d.status)}
                     {#if d.erro}<span class="block text-red-600">{d.erro}</span>{/if}
