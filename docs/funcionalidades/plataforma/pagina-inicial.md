@@ -27,7 +27,13 @@ setor.
 - Sistema pode encaminhar cada público pela sua pergunta: **Conhecer uma
   escola** (a busca), **Minha escola** (o painel do gestor), **Minha rede**
   (o painel da rede), **Fiscalizar** (a comparação das redes da UF) e
-  **Pesquisar dados** (a base de análise e as análises).
+  **Pesquisar e atuar** (a base de análise, as análises e o mapa da UF, onde
+  as redes mais precisam).
+- Sistema pode achar a escola pelo nome na própria página inicial, com o
+  município, a UF e a rede em cada sugestão, e abrir o painel público dela.
+- Sistema pode dizer o próximo passo de quem ainda não tem conta: a diretora
+  cria a conta da escola na hora; a secretaria lê que a conta da rede é aberta
+  pela administração e pode ver a rede do município sem conta.
 - Sistema pode oferecer o roteiro de boas-vindas num convite discreto, sem
   abri-lo sozinho por cima da primeira tela.
 - Sistema pode mostrar no menu do visitante só as entradas públicas:

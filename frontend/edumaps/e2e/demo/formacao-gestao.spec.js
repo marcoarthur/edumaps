@@ -11,7 +11,7 @@ test("formacao-gestao @demo", async ({ demo, page }) => {
     titulo: "Formação em gestão: a diretora acha o curso; a rede cadastra o seu",
     descricao:
       "A partir do cartão do Censo, a diretora vê onde fazer a formação em gestão: as ofertas da rede, da UF e as nacionais, com a carga declarada, a fonte e a data da conferência. A secretaria cadastra a formação da rede, que só as escolas dela veem. Sem ranking.",
-    funcionalidade: "Painel do gestor: a trilha de formação em gestão",
+    funcionalidade: "Trilha de formação em gestão",
     publicos: ["gestor", "secretaria"],
   });
   const entrarComo = async (t, papel) => {

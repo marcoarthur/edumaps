@@ -19,6 +19,7 @@ comunidade escolar.
 
 | Quero… | Página |
 |---|---|
+| saber por onde começar, pela página inicial | [Por onde começar](por-onde-comecar.md) |
 | encontrar uma escola pelo nome ou no mapa | [Buscar escola](buscar-escola.md) |
 | ver os dados de uma escola | [Painel público da escola](painel-publico-da-escola.md) |
 | ver o que a própria escola publica (ações e metas) | [O Mural da escola](mural-da-escola.md) |

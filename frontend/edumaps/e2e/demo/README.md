@@ -170,7 +170,7 @@ de 2026-12-17). A régua é a ficha, não o número de vídeos:
   Com escola real do banco de fixtures, o que depende do total do município
   (as posições) é do recorte, e o vídeo diz isso numa nota.
 
-Em 2026-12-30: 21 de 58 (36%); com a rotina da escola (#1153), 24 de 58 (41%); com o plano e o inventário (#1155), 26 de 58 (45%); com os contatos (#1158), 27 de 58 (47%); com os documentos (#1161), 28 de 58 (48%); com a resposta de pesquisa (#1163), 29 de 58 (50%); com o assessor (#1169), 30 de 58 (52%). Em 2027-01-01, com as pesquisas da escola (#1171), 31 de 58 (53%); com as listas e o cartaz do QR (#1175), 32 de 58 (55%); com o cadastro da diretora (#1177), 33 de 58 (57%); com a área de influência (#1179), 34 de 58 (59%); com os envios às listas (#1181), 35 de 58 (60%).
+Em 2026-12-30: 21 de 58 (36%); com a rotina da escola (#1153), 24 de 58 (41%); com o plano e o inventário (#1155), 26 de 58 (45%); com os contatos (#1158), 27 de 58 (47%); com os documentos (#1161), 28 de 58 (48%); com a resposta de pesquisa (#1163), 29 de 58 (50%); com o assessor (#1169), 30 de 58 (52%). Em 2027-01-01, com as pesquisas da escola (#1171), 31 de 58 (53%); com as listas e o cartaz do QR (#1175), 32 de 58 (55%); com o cadastro da diretora (#1177), 33 de 58 (57%); com a área de influência (#1179), 34 de 58 (59%); com os envios às listas (#1181), 35 de 58 (60%); com a página inicial e o nome do demo da trilha de formação corrigido (#1183), 37 de 58 (64%).
 
 ## O que está pronto
 
@@ -212,5 +212,6 @@ Em 2026-12-30: 21 de 58 (36%); com a rotina da escola (#1153), 24 de 58 (41%); c
 | `gestor-acesso` | a diretora procura a escola pelo nome no cadastro (com o município, a UF e a rede), confere qual é, cria a conta e entra no painel; a tela avisa que a secretaria confirma a conta quando a rede usa o EduMaps (#1177) | gestor, secretaria |
 | `gestor-influencia` | a diretora vê quem mora em volta da escola (Censo 2022): a população, a renda do responsável, o analfabetismo e o saneamento a até 500 m, 1 km e 2 km, com o aviso do sigilo, e os três círculos no mapa (#1179) | gestor, secretaria |
 | `gestor-envios` | a diretora lê numa frase a quantas famílias o aviso chegou e quantas falharam, vê quem falhou, e compõe um aviso novo até a prévia, sem disparar (#1181) | gestor |
+| `pagina-inicial` | a página inicial por público: a família procura a escola pelo nome ali mesmo e abre o painel público; criar a conta da escola, a conta da rede e onde as redes mais precisam (#1183) | comunidade, gestor, secretaria, controle, pesquisa |
 
 Sem narração, os oito rodam em cerca de 6 minutos (#975). Com a narração (#978), os vídeos ficam cerca de 1,5 vez mais longos (523 s no total, de 42 s a 89 s cada) e a execução completa leva cerca de 11 minutos: 9,5 de gravação, mais a conversão e a mixagem. A primeira execução também sintetiza as falas (cerca de 2,5 vezes mais rápido que a fala), e as seguintes as leem do cache. O seed de cada um fica em `backend/script/e2e_demo.pl seed <demo>`. O "Seguir Murais" está fora: não existe e fica fora da v1 da spec (VD-02).
