@@ -22,6 +22,9 @@
     entornoLabel,
     formatAreaKm2,
     formatComputedAt,
+    leiturasEntorno,
+    fraseEntorno,
+    avisoSigilo,
   } from "../constants/influencia.js";
 
   /** @type {{ inep: string|number }} */
@@ -40,6 +43,19 @@
     !!status && (status.escola?.latitude != null || features.length > 0),
   );
   const computedLabel = $derived(formatComputedAt(status?.computado_em));
+
+  // #1179 (D-AI-1): a leitura do entorno começa no raio de 1 km, o bairro
+  let raioLeitura = $state(1000);
+  const raiosComLeitura = $derived(features.map((f) => f.properties.raio_m));
+  const raioAtivo = $derived(
+    raiosComLeitura.includes(raioLeitura) ? raioLeitura : (raiosComLeitura[0] ?? null),
+  );
+  const entornoAtivo = $derived(
+    features.find((f) => f.properties.raio_m === raioAtivo)?.properties.entorno ?? null,
+  );
+  const frase = $derived(fraseEntorno(raioAtivo, entornoAtivo));
+  const aviso = $derived(avisoSigilo(entornoAtivo));
+  const leituras = $derived(leiturasEntorno(entornoAtivo));
 
   function toggleRadius(raio) {
     hidden = { ...hidden, [raio]: !hidden[raio] };
@@ -77,15 +93,16 @@
 
 <section id="influencia" class="space-y-4 scroll-mt-4" data-tour="gestor-influencia">
   <div class="flex items-center gap-2">
-    <h2 class="text-lg font-bold text-gray-900">Área de influência (IVET)</h2>
+    <h2 class="text-lg font-bold text-gray-900">Área de influência</h2>
+    <!-- #1179 (AI-03): o "?" em palavras de quem usa -->
     <InfoHint
       title="O que é a área de influência"
-      text="É o entorno da escola usado para ler o território no índice IVET. A base é um buffer de raio documentado ao redor da escola, calculado e materializado no servidor (metodologia influencia-v1)."
+      text="É o entorno da escola que o EduMaps usa para ler o território: três círculos em volta da escola, de 500 m, 1 km e 2 km. Não é a zona de matrícula."
       items={[
-        'A leitura exibida é a população e a densidade estimadas no entorno da escola, por raio (Censo 2022). Onde não há dado, aparece "—" (nunca zero).',
-        'Cada raio serve a um grupo de indicadores na metodologia: 500 m (equipamentos e vias), 1 km (uso do solo), 2 km (queimada e chuva) — leituras ainda não materializadas.',
-        'A geometria já vem calculada do banco — este painel apenas a exibe, sem recalcular.',
-        'A geometria por escola só é mostrada ao gestor da própria escola; não é dado público.',
+        'Os números do entorno vêm do Censo 2022 do IBGE, estimados para a parte de cada setor censitário que fica dentro do círculo. Onde não há dado, aparece "—" (nunca zero).',
+        'Os mesmos números entram no índice de vulnerabilidade do território da escola (IVET).',
+        'A área é calculada uma vez, no servidor; abrir a página não a recalcula.',
+        'A área por escola só aparece para o gestor da própria escola.',
       ]}
     />
   </div>
@@ -98,20 +115,56 @@
     </p>
   {:else if missing}
     <p class="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-md p-3">
-      A área de influência desta escola ainda não foi calculada. Ela é gerada
-      pela rotina de materialização do território.
+      A área de influência desta escola ainda não foi calculada. Ela aparece
+      aqui quando o EduMaps processar o território da sua escola; o resto do
+      painel funciona sem ela.
     </p>
   {:else if error}
     <p class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md p-3">
       {error}
     </p>
   {:else}
+    <!-- #1179 (AI-01, AI-02): quem mora em volta da escola, no raio escolhido -->
+    <div class="rounded-md border border-gray-200 bg-white p-3 space-y-3" data-testid="influencia-entorno">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm font-semibold text-gray-900">Quem mora em volta da escola</span>
+        <div class="flex gap-1" role="group" aria-label="Raio da leitura">
+          {#each raiosComLeitura as r (r)}
+            <button
+              type="button"
+              class={`h-7 px-2 rounded border text-xs ${r === raioAtivo ? "bg-gray-900 text-white border-gray-900" : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"}`}
+              aria-pressed={r === raioAtivo}
+              data-testid={`influencia-raio-${r}`}
+              onclick={() => (raioLeitura = r)}
+            >até {radiusLabel(r)}</button>
+          {/each}
+        </div>
+      </div>
+      {#if frase}
+        <p class="text-sm text-gray-800" data-testid="influencia-frase">{frase}</p>
+      {:else}
+        <p class="text-sm text-gray-600" data-testid="influencia-frase">Não há leitura do Censo 2022 para este raio.</p>
+      {/if}
+      {#if aviso}
+        <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1" data-testid="influencia-sigilo">{aviso}</p>
+      {/if}
+      {#if entornoAtivo}
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-sm" data-testid="influencia-leituras">
+          {#each leituras as l (l.id)}
+            <div class="flex items-baseline justify-between gap-2 border-b border-gray-100 py-1">
+              <dt class="text-gray-600">{l.rotulo}</dt>
+              <dd class="font-semibold text-gray-900 whitespace-nowrap">{l.valor}</dd>
+            </div>
+          {/each}
+        </dl>
+      {/if}
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="flex flex-col gap-3">
         <p class="text-sm text-gray-600">
-          A plataforma considera o entorno da escola em três raios. A leitura é a
-          população e a densidade estimadas no entorno (Censo 2022). Ligue ou
-          desligue um raio na legenda.
+          Os três círculos no mapa, com a população e a densidade de cada um.
+          Ligue ou desligue um círculo na legenda.
         </p>
 
         <ul class="flex flex-col gap-2">
@@ -146,9 +199,10 @@
           {/each}
         </ul>
 
-        <p class="text-xs text-gray-500">
-          {status.versao} · tier {status.tier} · Censo {status.nu_ano_censo}{#if computedLabel},
-            calculada em {computedLabel}{/if}
+        <p class="text-xs text-gray-500" data-testid="influencia-proveniencia">
+          {#if computedLabel}Calculada em {computedLabel}, com{:else}Com{/if} a posição da escola
+          no Censo Escolar {status.nu_ano_censo} e a população do Censo 2022 do IBGE.
+          Método {status.versao}.
         </p>
       </div>
 

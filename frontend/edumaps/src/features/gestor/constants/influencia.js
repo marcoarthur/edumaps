@@ -41,11 +41,12 @@ export function ringCartela(props = {}) {
   };
 }
 
-// Grupo de indicadores que usa cada raio (defaults do §4 da metodologia).
+// Para que serve cada raio nas leituras de território (§4 da metodologia),
+// em palavras de quem usa (#1179, AI-03: sem o nome das bases).
 export const INFLUENCIA_PURPOSE = {
-  500: "Equipamentos e vias (feições locais)",
-  1000: "Uso do solo e densidade (MapBiomas)",
-  2000: "Queimada e chuva (INMET, MapBiomas fogo)",
+  500: "O que fica a poucos passos: equipamentos e vias",
+  1000: "O bairro: quem mora perto e o uso do solo",
+  2000: "A região: queimadas e chuva",
 };
 
 /** Para que serve o raio (default genérico se não for um raio conhecido). */
@@ -107,4 +108,78 @@ export function formatComputedAt(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
   return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+// #1179 (AI-01, D-AI-2): a leitura do entorno que a diretora usa para planejar.
+// As proporções vêm em [0, 1]; a renda, em R$ por mês. A renda per capita não
+// entra: o IBGE não a publica por setor.
+export const LEITURAS_ENTORNO = [
+  { id: "renda_resp_media", rotulo: "Renda média do responsável pelo domicílio", formato: "reais" },
+  { id: "pct_analfabeto", rotulo: "Pessoas de 15 anos ou mais que não sabem ler e escrever", formato: "pct" },
+  { id: "pct_agua_sem_rede", rotulo: "Domicílios sem água da rede geral", formato: "pct" },
+  { id: "pct_esgoto_inadequado", rotulo: "Domicílios com esgoto inadequado (fossa rudimentar, vala, rio ou nenhum)", formato: "pct" },
+  { id: "pct_lixo_inadequado", rotulo: "Domicílios sem coleta de lixo", formato: "pct" },
+  { id: "pct_sem_banheiro", rotulo: "Domicílios sem banheiro de uso exclusivo", formato: "pct" },
+];
+
+function numero(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Proporção em [0,1] → "12%"; abaixo de 1%, "menos de 1%"; ausente → "—". */
+export function formatPct(value) {
+  const n = numero(value);
+  if (n === null) return "—";
+  const p = n * 100;
+  if (p > 0 && p < 0.5) return "menos de 1%";
+  return `${Math.round(p).toLocaleString("pt-BR")}%`;
+}
+
+/** Reais por mês, sem centavos: "R$ 1.850"; ausente → "—". */
+export function formatReais(value) {
+  const n = numero(value);
+  if (n === null) return "—";
+  return `R$ ${Math.round(n).toLocaleString("pt-BR")}`;
+}
+
+/** As seis leituras do entorno de um raio, já formatadas ("—" sem dado). */
+export function leiturasEntorno(entorno) {
+  return LEITURAS_ENTORNO.map((l) => ({
+    ...l,
+    valor: l.formato === "reais" ? formatReais(entorno?.[l.id]) : formatPct(entorno?.[l.id]),
+  }));
+}
+
+/**
+ * A frase-resposta do raio escolhido (AI-02). Só diz o que tem dado; sem
+ * leitura nenhuma, devolve null (a tela diz que não há leitura).
+ */
+export function fraseEntorno(raio, entorno) {
+  if (!entorno) return null;
+  const onde = `A até ${radiusLabel(raio)} da escola`;
+  const partes = [];
+  const pop = numero(entorno.pop_total);
+  if (pop !== null) partes.push(`moram cerca de ${formatCount(pop)} pessoas`);
+  const renda = numero(entorno.renda_resp_media);
+  if (renda !== null) partes.push(`a renda média do responsável pelo domicílio é ${formatReais(renda)} por mês`);
+  const agua = numero(entorno.pct_agua_sem_rede);
+  if (agua !== null) partes.push(`${formatPct(agua)} dos domicílios não têm água da rede`);
+  if (!partes.length) return null;
+  const ultima = partes.pop();
+  return `${onde}, ${partes.length ? `${partes.join("; ")}; e ${ultima}` : ultima} (Censo 2022 do IBGE).`;
+}
+
+/**
+ * D-AI-3: parte do entorno sem dado (setor suprimido por sigilo do IBGE, ou
+ * cobertura abaixo de 95%). Devolve o aviso ou null.
+ */
+export function avisoSigilo(entorno) {
+  if (!entorno) return null;
+  const cob = numero(entorno.cobertura_pct);
+  const sup = numero(entorno.n_setores_suprimidos) ?? 0;
+  if (sup <= 0 && (cob === null || cob >= 0.95)) return null;
+  const quanto = cob !== null && cob < 0.95 ? ` (${formatPct(1 - cob)} da área)` : "";
+  return `Parte do entorno${quanto} está sem dado: o IBGE não publica setores com poucos domicílios, por sigilo. Os números valem para o resto da área.`;
 }
