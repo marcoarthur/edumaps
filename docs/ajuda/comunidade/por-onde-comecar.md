@@ -1,7 +1,7 @@
 ---
 titulo: "Por onde começar: a página inicial"
-publico: [comunidade, gestor, rede, pesquisador, controle]
-modulo: plataforma
+publico: [comunidade, gestor, rede]
+modulo: comunidade
 nivel: basico
 status: ativo
 relacionadas: [buscar-escola.md, ajuda-guiada.md, fontes-e-metodologia.md]
