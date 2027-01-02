@@ -18,7 +18,7 @@ ultima_revisao: 2026-10-25
 Qualquer pessoa pode buscar escolas públicas pelo nome, município ou outros filtros na busca pública do EduMaps.
 
 ## Passo a passo
-1. **Onde ir:** Página inicial/busca pública do EduMaps
+1. **Onde ir:** a busca pública do EduMaps. Na página inicial, o campo **Nome da escola** já acha a escola pelo nome e abre o painel dela (ver [Por onde começar](por-onde-comecar.md))
 2. **Digite** o nome da escola, município ou termo desejado. No campo
    **Município**, escolha a sugestão com a UF (ex.: *Vitória · ES*): a busca
    traz só as escolas daquele município. Sem escolher a sugestão, o município

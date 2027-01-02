@@ -8,6 +8,18 @@
   import { router } from "@/app/router.svelte.js";
   import Logo from "@/shared/ui/components/Logo.svelte";
   import { tourManager } from "@/shared/tour";
+  import InputAutocomplete from "@/shared/ui/components/InputAutocomplete.svelte";
+  import { fetchSchoolSuggestions } from "@/features/schools/api/autocompleteApi.js";
+
+  // #1183 (HI-01, D-HI-1): a escola pelo nome, na própria página inicial,
+  // com as sugestões do cadastro (município, UF, rede, situação)
+  const REDES = { municipal: "rede municipal", estadual: "rede estadual", federal: "rede federal", privada: "rede privada" };
+  const SITUACOES = { paralisada: "paralisada", extinta: "extinta" };
+  let busca = $state("");
+
+  function abrirEscola(e) {
+    router.navigate(`/escola/panel?inep=${String(e.id).padStart(8, "0")}`);
+  }
 
   const PUBLICOS = [
     {
@@ -16,7 +28,7 @@
       quem: "Famílias, a comunidade e as escolas particulares",
       pergunta: "Como está a escola do meu bairro: o IDEB, a infraestrutura e o que ela mesma publica.",
       href: "/escola/search",
-      acao: "Buscar a escola",
+      acao: "Ou buscar no mapa, com filtros",
     },
     {
       id: "gestor",
@@ -25,6 +37,8 @@
       pergunta: "O que a minha escola precisa fazer agora, e como ela está ao lado das parecidas.",
       href: "/gestor",
       acao: "Entrar no painel da escola",
+      // #1183 (HI-02): quem ainda não tem conta a cria na hora
+      extras: [{ href: "/gestor?modo=cadastro", rotulo: "Criar a conta da escola" }],
     },
     {
       id: "rede",
@@ -33,6 +47,9 @@
       pergunta: "Quais escolas da rede pedem atenção, e para onde vai o dinheiro da educação.",
       href: "/rede",
       acao: "Entrar no painel da rede",
+      // #1183 (HI-03, D-HI-2)
+      nota: "A conta da rede é aberta pela administração do EduMaps. Sem ela, a comparação das redes do município já responde muita coisa.",
+      extras: [{ href: "/municipio/compare", rotulo: "Ver a rede do município sem conta" }],
     },
     {
       id: "fiscalizar",
@@ -44,12 +61,16 @@
     },
     {
       id: "pesquisar",
-      rotulo: "Pesquisar dados",
-      quem: "Universidades e o terceiro setor",
-      pergunta: "Os indicadores por escola de uma UF, com a fonte e a versão de cada coluna.",
+      // #1183 (HI-04, D-HI-3): o terceiro setor pergunta onde atuar
+      rotulo: "Pesquisar e atuar",
+      quem: "Universidades, institutos e o terceiro setor",
+      pergunta: "Os indicadores por escola de uma UF, com a fonte e a versão de cada coluna, e onde as redes mais precisam.",
       href: "/base-analise",
       acao: "Baixar a base de análise",
-      extra: { href: "/analises", rotulo: "Ver as análises" },
+      extras: [
+        { href: "/analises", rotulo: "Ver as análises" },
+        { href: "/uf/mapa", rotulo: "Onde as redes mais precisam (o mapa da UF)" },
+      ],
     },
   ];
 
@@ -83,13 +104,37 @@
           </div>
           <div class="space-y-2">
             <p class="text-gray-800">{p.pergunta}</p>
+            {#if p.id === "escola"}
+              <div class="max-w-md" data-testid="home-busca-escola">
+                <InputAutocomplete
+                  id="home-escola"
+                  label="Nome da escola"
+                  placeholder="Digite o nome da escola"
+                  bind:value={busca}
+                  fetchSuggestions={fetchSchoolSuggestions}
+                  getOptionLabel={(e) => e.nome}
+                  getOptionKey={(e) => e.id}
+                  noResultsText="Nenhuma escola com este nome"
+                  onSelect={abrirEscola}
+                >
+                  {#snippet option(e)}
+                    <span>{e.nome}</span>
+                    <span class="text-gray-500"> · {e.municipio}{e.uf ? ` (${e.uf})` : ""}{e.rede && REDES[e.rede] ? ` · ${REDES[e.rede]}` : ""}</span>
+                    {#if e.situacao && e.situacao !== "em_atividade"}
+                      <span class="ml-1 text-xs text-amber-800 bg-amber-100 rounded px-1">{SITUACOES[e.situacao] ?? e.situacao}</span>
+                    {/if}
+                  {/snippet}
+                </InputAutocomplete>
+              </div>
+            {/if}
+            {#if p.nota}<p class="text-sm text-gray-600" data-testid="nota-{p.id}">{p.nota}</p>{/if}
             <p class="flex flex-wrap gap-x-5 gap-y-1">
               <a href={p.href} onclick={(e) => go(e, p.href)}
                 class="font-semibold text-acao underline underline-offset-4 hover:no-underline">{p.acao}</a>
-              {#if p.extra}
-                <a href={p.extra.href} onclick={(e) => go(e, p.extra.href)}
-                  class="text-acao underline underline-offset-4 hover:no-underline">{p.extra.rotulo}</a>
-              {/if}
+              {#each p.extras ?? [] as x (x.href)}
+                <a href={x.href} onclick={(e) => go(e, x.href)}
+                  class="text-acao underline underline-offset-4 hover:no-underline">{x.rotulo}</a>
+              {/each}
             </p>
           </div>
         </li>
