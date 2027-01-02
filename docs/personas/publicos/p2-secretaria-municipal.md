@@ -241,6 +241,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): mantido. Impacto médio: a diretora chega sabendo que a secretaria confirma a conta, e a conta na escola errada deixa de acontecer.
 - [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): mantido. Impacto baixo: não vê a seção; o retrato do território das escolas sai do mesmo lugar.
 - [2027-01-02 — os envios dizem a quem chegou](ciclos/2027-01-02-envios-a-quem-chegou.md): mantido. Impacto baixo: o envio pelo WhatsApp da rede diz a quem chegou com a mesma clareza.
+- [2027-01-02 — a página inicial acha a escola pelo nome](ciclos/2027-01-02-pagina-inicial.md): mantido. Impacto baixo: a página diz quem abre a conta da rede e leva à rede do município sem conta.
 
 ## Pendências
 
@@ -300,6 +301,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - O assessor como foi entregue (2026-12-15, **adotaria em piloto**): AE-02 (a que políticas aderir e quantas escolas isso abre) → #894; AE-04 (a contagem por sinal e de quem é a pendência) → #895.
 
 ## Entradas
+
+### 2027-01-02 — A página inicial (rodada HI)
+
+- **Sem conta, sem caminho:** "Entrar no painel da rede" levava a um login, sem dizer quem abre a conta nem o que se vê sem ela (HI-03). → #1183, entregue (#1184). Falta um canal para pedir a conta (decisão do developer). Detalhe na [rodada HI](avaliacoes/2027-01-02-rodada-hi.md).
 
 ### 2027-01-01 — O cadastro da diretora (rodada CG)
 

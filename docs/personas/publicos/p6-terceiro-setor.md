@@ -235,6 +235,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): sem impacto: não tem conta de escola.
 - [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): sem impacto: a seção segue só do gestor; a leitura pública fica para decisão do developer.
 - [2027-01-02 — os envios dizem a quem chegou](ciclos/2027-01-02-envios-a-quem-chegou.md): sem impacto: não manda mensagens pela escola.
+- [2027-01-02 — a página inicial acha a escola pelo nome](ciclos/2027-01-02-pagina-inicial.md): mantido. Impacto médio: "Pesquisar e atuar" nomeia o terceiro setor e leva ao mapa da UF.
 
 ## Pendências
 
@@ -269,6 +270,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - Onde a reprovação derruba o IDEB? (2026-12-12, **adotaria**): DX-03 → #882, entregue (#883).
 
 ## Entradas
+
+### 2027-01-02 — A página inicial (rodada HI)
+
+- **Onde atuar:** a entrada juntava o terceiro setor à universidade e oferecia só a planilha (HI-04). → #1183, entregue (#1184): "Pesquisar e atuar", com o mapa da UF. Detalhe na [rodada HI](avaliacoes/2027-01-02-rodada-hi.md).
 
 ### 2027-01-02 — A área de influência (rodada AI)
 

@@ -242,6 +242,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): mantido. Impacto alto: o cadastro procura a escola pelo nome e mostra qual é antes de criar a conta.
 - [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): mantido. Impacto alto: a área de influência responde quem mora em volta da escola (renda, analfabetismo, saneamento).
 - [2027-01-02 — os envios dizem a quem chegou](ciclos/2027-01-02-envios-a-quem-chegou.md): mantido. Impacto médio: o detalhe do envio diz a quem chegou numa frase, com o atalho para as falhas.
+- [2027-01-02 — a página inicial acha a escola pelo nome](ciclos/2027-01-02-pagina-inicial.md): mantido. Impacto médio: a família acha a escola pelo nome na página inicial; a diretora sem conta vê "Criar a conta da escola".
 
 ## Pendências
 
@@ -283,6 +284,10 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - PDI, trilha e onboarding (2026-12-18, rodada PD, proposta): PD-01 a PD-06; decisão do developer (18/12): o plano é só da diretora e o índice mantém a via de acesso. PD-02 e PD-05 → #992, PD-06 → #993, a literatura → #994; o plano privado (PD-01, PD-04) e o primeiro ano no cargo (PD-03) depois da #994.
 
 ## Entradas
+
+### 2027-01-02 — A página inicial (rodada HI)
+
+- **O passo seguinte:** a família não achava a escola pelo nome na página inicial, e "Entrar no painel" não dizia que a conta se cria na hora (HI-01, HI-02). → #1183, entregue (#1184), com o demo. Detalhe na [rodada HI](avaliacoes/2027-01-02-rodada-hi.md).
 
 ### 2027-01-02 — Os envios às listas (rodada EV)
 

@@ -4,6 +4,19 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2027-01-02 (3): rodada HI, a página inicial (modo autônomo)
+
+- **Rodada HI** (a página inicial, P1 a P6): HI-01 a HI-05 → #1183, PR #1184 mergeado (CI verde).
+  - A página inicial procura a escola pelo nome ali mesmo (as sugestões do cadastro, #1177) e abre o painel público.
+  - "Criar a conta da escola"; a frase de quem abre a conta da rede e "Ver a rede do município sem conta".
+  - "Pesquisar e atuar" com o mapa da UF (P6).
+  - Demo `pagina-inicial`; o demo `formacao-gestao` agora usa o título da ficha. A cobertura vai a 37/58.
+  - Ajuda nova `comunidade/por-onde-comecar.md`.
+- **O CI caiu uma vez:** o validador da ajuda (`tools/help-wiki/export.py`) só aceita `publico` em {administrador, comunidade, desenvolvedor, gestor, rede} e `modulo` em {administrador, comunidade, desenvolvedor, gestor}. Rodar o script antes do push de uma ajuda nova.
+- Só a imagem do frontend foi reconstruída; o bundle foi conferido e as duas filas estão de pé. Nota técnica 407, ciclo `2027-01-02-pagina-inicial.md`.
+- Decisão do developer, sem issue: um canal para pedir a conta da rede.
+- No LXC (~06/01): a auditoria de telas das páginas públicas (a página inicial ganhou um campo).
+
 ## Sessão 2027-01-02 (2): rodada EV, os envios dizem a quem chegou (modo autônomo)
 
 - **Rodada EV** (os envios às listas, P1; leitura P2): EV-01 a EV-05 → #1181, PR #1182 mergeado (CI verde). O detalhe do envio responde a quem chegou numa frase (`fraseEnvio`, por estado), com "Ver quem falhou"; os quadros com zero somem; a página "Envios às listas" com o nome da escola; a coluna E-mail só no e-mail; os plurais sem "(s)". O rodapé do e-mail passa de "da escola Escola…" para o nome entre parênteses (backend, `_envelope`). Demo `gestor-envios`: a cobertura vai a 35/58.

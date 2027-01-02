@@ -67,6 +67,19 @@
 
 ## Entradas
 
+### 2027-01-02 — Rodada HI e o ciclo de 02/01 à tarde (#1184): a v2.130
+
+- **Versão:** v2.130 (tag local, sem remoto).
+- **O que mudou:**
+  - impacto médio para a P1 e a P6: a página inicial acha a escola pelo nome, e "Pesquisar e atuar" leva ao mapa da UF;
+  - impacto baixo para a P2 e a P3;
+  - a P4 e a P5 ficam sem impacto.
+
+  Vídeos: 37 de 58.
+- **Leitura de negócio:** a porta de entrada passa a converter quem chega sem conta. A diretora vê que cria a conta na hora. A secretaria vê que a conta da rede depende da administração, e não há como pedi-la pela página.
+- **Proposta (decisão do developer):** um canal para pedir a conta da rede (formulário que chega à administração). É o funil de venda da P2.
+- **Pendências:** a medição no hospedado (~06/01).
+
 ### 2027-01-02 — Rodada EV e o ciclo de 02/01 à tarde (#1182): a v2.129
 
 - **Versão:** v2.129 (tag local, sem remoto).
