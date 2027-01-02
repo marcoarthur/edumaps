@@ -4,6 +4,13 @@
 > e/ou informado pelo usuário, para retomar o contexto em sessões futuras.
 > As seções abaixo ficam em ordem cronológica reversa (sessão mais recente no topo).
 
+## Sessão 2027-01-02 (2): rodada EV, os envios dizem a quem chegou (modo autônomo)
+
+- **Rodada EV** (os envios às listas, P1; leitura P2): EV-01 a EV-05 → #1181, PR #1182 mergeado (CI verde). O detalhe do envio responde a quem chegou numa frase (`fraseEnvio`, por estado), com "Ver quem falhou"; os quadros com zero somem; a página "Envios às listas" com o nome da escola; a coluna E-mail só no e-mail; os plurais sem "(s)". O rodapé do e-mail passa de "da escola Escola…" para o nome entre parênteses (backend, `_envelope`). Demo `gestor-envios`: a cobertura vai a 35/58.
+- Imagens locais reconstruídas, md5 e bundle OK, as duas filas de pé. Nota técnica 406, ciclo `2027-01-02-envios-a-quem-chegou.md`.
+- `t/04-api/canais/envios.t` não roda no banco local (versão do schema do Minion no banco mais nova que a do Mojo::Pg do host); o CI passou.
+- No LXC (~06/01): conferir o link de saída absoluto na prévia (`public_base_url`).
+
 ## Sessão 2027-01-02: rodada AI, quem mora em volta da escola (modo autônomo)
 
 - **Rodada AI** (a área de influência, P1; leitura P2 e P6): AI-01 a AI-04 → #1179, PR #1180 mergeado (CI verde). A seção mostra, no raio escolhido (começa em 1 km), a frase com a população, a renda do responsável e a água, e seis números do entorno (Censo 2022), com o aviso do sigilo do IBGE; sem jargão. Só tela: o `entorno` já vinha da API. Demo `gestor-influencia`: a cobertura vai a 34/58.

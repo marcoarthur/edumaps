@@ -237,6 +237,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto: não tem conta de escola pública.
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): sem impacto: a conta de gestão é da escola pública.
 - [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): sem impacto: a seção é do gestor da escola pública.
+- [2027-01-02 — os envios dizem a quem chegou](ciclos/2027-01-02-envios-a-quem-chegou.md): sem impacto: a página é do gestor da escola pública.
 
 ## Pendências
 

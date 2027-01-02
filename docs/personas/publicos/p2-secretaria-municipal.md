@@ -240,6 +240,7 @@ Veredito ao fim de cada ciclo ([fechamentos](ciclos/README.md)):
 - [2027-01-01 — o cartaz do QR das listas](ciclos/2027-01-01-listas-cartaz.md): sem impacto: a rede não vê as listas das escolas (dado pessoal).
 - [2027-01-01 — o cadastro procura a escola pelo nome](ciclos/2027-01-01-cadastro-escola-pelo-nome.md): mantido. Impacto médio: a diretora chega sabendo que a secretaria confirma a conta, e a conta na escola errada deixa de acontecer.
 - [2027-01-02 — quem mora em volta da escola](ciclos/2027-01-02-quem-mora-em-volta.md): mantido. Impacto baixo: não vê a seção; o retrato do território das escolas sai do mesmo lugar.
+- [2027-01-02 — os envios dizem a quem chegou](ciclos/2027-01-02-envios-a-quem-chegou.md): mantido. Impacto baixo: o envio pelo WhatsApp da rede diz a quem chegou com a mesma clareza.
 
 ## Pendências
 

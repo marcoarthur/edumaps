@@ -67,6 +67,13 @@
 
 ## Entradas
 
+### 2027-01-02 — Rodada EV e o ciclo de 02/01 à tarde (#1182): a v2.129
+
+- **Versão:** v2.129 (tag local, sem remoto).
+- **O que mudou:** os envios às listas dizem a quem chegou (impacto médio para a P1); baixo para a P2 (o WhatsApp da rede que ela paga); a P3 a P6 ficam sem impacto. Vídeos: 35 de 58.
+- **Leitura de negócio:** o canal próprio da escola com a comunidade passa a mostrar o resultado, que é o que a diretora precisa para confiar nele no lugar do grupo de WhatsApp.
+- **Pendências:** a medição no hospedado (~06/01).
+
 ### 2027-01-02 — Rodada AI e o ciclo de 02/01 (#1180): a v2.128
 
 - **Versão:** v2.128 (tag local, sem remoto).
